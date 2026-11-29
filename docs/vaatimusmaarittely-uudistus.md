@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.88  
+**Versio:** 0.12.89  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 27.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -191,6 +191,14 @@ Markdown-ohjeita ei validoida JSON Scheman avulla. Niiden tarkistuksiin kuuluvat
 
 #### Skeemakokonaisuuden rakenne ja validointiperiaatteet
 
+
+Tietomallien looginen skeemaluettelo kattaa määritykset (tehtävätyyppi, tehtävätyyppikohtainen asetusskeema, profiili ja aihe–tehtävätyyppi-määritys), syöteaineistot (lähderekisteri ja lähde-ehdotukset), tehtävän siirron (tehtäväpyyntö ja muuttumaton `resolved_config`), tuottajan toimituksen (toimitusmetatiedot, havainnot ja laaduntarkistusten tulokset), vastaanottajan tiedot (kanoninen ajotietue ja tapahtumahistoria) sekä ylläpidon tiedot (lähdetilastot, säilytyspolitiikka ja muu rakenteinen ylläpitotila). Nämä loogiset ryhmät sijoitetaan yhteiseen `common/`, `configuration/`, `task/`, `delivery/` ja `receiver/`-hakemistorakenteeseen. Jokaisella itsenäisesti tallennettavalla ja validoitavalla tietoaineistolla on oma pääskeemansa; vain yhden aineiston sisällä käytettävä sisäkkäinen rakenne ei tarvitse erillistä pääskeemaa. Yhteisiä osaskeemoja käytetään vain, kun kenttien semantiikka ja rajoitteet ovat samat.
+
+Yhteiset määritelmät voivat kattaa tunnisteet, aikaleimat ja IANA-aikavyöhykkeet, Git-commit-SHA:t, semanttiset versiot, URL-osoitteet ja repositorioviittaukset, kieli- ja maakoodit, lähde- ja sisältökanavaviittaukset sekä yhteiset tilat ja luokittelut. Jokaisessa kentässä määritellään tietotyyppi, pakollisuus, sallitut arvot ja tarvittaessa pituus-, lukumäärä- ja numeeriset rajat sekä riippuvuudet. Pakollisen kentän puuttuminen hylätään; valinnainen kenttä jätetään pois, ja `null` sallitaan vain, kun sillä on määritelty merkitys. Tyhjä taulukko tarkoittaa nollaa alkiota, ei tuntematonta tietoa. Toimintaan vaikuttavat raja-arvot ja aikavälit ovat konfiguroitavia yleisen konfiguroitavuusperiaatteen mukaisesti, ellei niitä ole erikseen hyväksytty kiinteiksi vaatimuksiksi.
+
+Skeema tarkistaa viittauksen rakenteen ja muodon; toiminnallinen validointi varmistaa kohteen olemassaolon oikeassa repositoriossa ja revisiossa sekä tietueiden välisen eheyden. Tarkistettavia ehtoja ovat esimerkiksi profiilin kuuluminen tehtävätyyppiin, lähde- ja kanavaviittausten löytyminen tehtävän käyttämästä lähderekisterirevisiosta, toimituksen `run_id`-tunnisteen vastaavuus aktiiviseen tehtävään sekä tarkistusyritysten viittaukset olemassa oleviin lähteisiin ja kanaviin. JSON Schema vastaa yksittäisen aineiston rakenteesta; ohjelmallinen validointi vastaa viittausten, revisioiden, määritysten yhdistämisen ja aikaleimojen semanttisen johdonmukaisuuden tarkistamisesta. Virheilmoitus yksilöi tiedoston, kenttäpolun ja virhetyypin sekä kuvaa ongelman suomeksi. Riippumattomat virheet kerätään, mutta virheestä riippuvat jatkotarkistukset ohitetaan; automaattisia arvauksia tai korjauksia eikä osittaisia tehtäväpyyntöjä muodosteta.
+
+Jokainen itsenäinen tietosopimus versioidaan erikseen semanttisesti: PATCH on yhteensopiva korjaus, MINOR taaksepäin yhteensopiva lisäys ja MAJOR yhteensopimaton rakenteellinen muutos. Skeemakokonaisuus kiinnitetään muuttumattomaan ohjelmistorevisioon. Tehtäväpyynnöllä ja toimitusmetatiedoilla on omat `schema_version`-kenttänsä; niitä ei lisätä automaattisesti jokaiseen sisäiseen tietueeseen. JSON-tiedostot, `events.jsonl`-tapahtumarivit, RSS/XML ja Markdown-ohjeet tarkistetaan kukin omilla formaattikohtaisilla tarkistuksillaan. Pääskeemojen kelvolliset ja virheelliset esimerkit, yhteisten osaskeemojen ja viittausten latautuminen, suljettujen objektien toiminta sekä rakenteellinen ja toiminnallinen validointi testataan myöhemmässä toteutus- ja CI-vaiheessa.
 Skeemahakemisto jaetaan neljään tietomallien vastuualueeseen yhteisten osaskeemojen lisäksi:
 
 ```text
@@ -1180,13 +1188,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R1. Tietomallit ja skeemat
 
-**A1.** **Skeemojen tarkat rakenteet**
-   - **A1.1** Määritellään pääskeemojen täydelliset kenttäluettelot, tietotyypit ja pakollisuus.
-   - **A1.2** Määritellään kenttäkohtaiset rajat, sallitut arvot ja taulukoiden täsmälliset rajat.
-   - **A1.3** Ratkaistaan yhteisten osaskeemojen lopullinen jako, nimet ja uudelleenkäyttö.
-   - **A1.4** Määritellään skeemojen väliset viittaukset ja niiden eheyden tarkistus.
-   - **A1.5** Täsmennetään rakenteellisen ja toiminnallisen validoinnin työnjako, virheraportointi ja validointikoodin vastuut.
-   - *Rajaus:* skeemahakemiston jako, JSON Schema -versio ja yleiset sulkevuusperiaatteet on päätetty.
 
 **A2.** **Laaduntarkistusten parametrit**
    - **A2.1** Luetellaan kunkin tarkistuksen tarvitsemat parametrit ja niiden tarkoitus.
@@ -1277,6 +1278,8 @@ Peruspromptin tulee ohjata raportintekijää käsittelemään lähdeaineistoa ti
 Tuottajakohtaiset toteutusohjeet ja integraation tekniset asetukset voivat täydentää yhteistä peruspromptia, mutta ne eivät saa muuttaa yhteistä tietosopimusta, tehtäväpyynnön määrityksiä tai vastaanottavan järjestelmän julkaisuehtoja. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen.
 
 ## 18. Muutokset
+
+- **0.12.89 – 29.11.2026:** kirjattiin hyväksytty A1:n skeemamalli: itsenäisten tietoaineistojen skeemaluettelo ja vastuut, yhteisten osaskeemojen käyttö, kenttien pakollisuus- ja null-säännöt, viittausten eheys, rakenteellisen ja toiminnallisen validoinnin työnjako, tietosopimusten semanttinen versiointi sekä formaattikohtaiset testausvaatimukset. A1 poistettiin avoimista suunnittelukysymyksistä. A5:n, A6:n, A7:n ja A8:n hyväksyttyjä tietomalleja ei avattu uudelleen. Skeematiedostoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
 
 - **0.12.88 – 27.11.2026:** kirjattiin hyväksytty A18:n ohjelmisto- ja instanssirepositorion toimitusmalli suunnitteluperiaatteisiin. Määriteltiin yhteisen ohjelmiston ja instanssikohtaisten tietojen vastuunjako, GitHub Releases -jakelu, semanttinen versionumerointi ja muuttumattomaan commit-SHA:han kiinnittäminen, ylläpitäjän hyväksymät päivitykset, versioyhteensopivuus ja migraatiot, tietomuutokset huomioiva palautus sekä uuden instanssin aloituspohja. A18 poistettiin avoimista suunnittelukysymyksistä. Toteutusta, skeemoja, testejä, työnkulkuja tai automaatioita ei muutettu.
 
