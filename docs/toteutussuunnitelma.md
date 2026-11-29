@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.134  
+**Versio:** 0.3.135  
 **Päiväys:** 29.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.90](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.91](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1225,6 +1225,21 @@ Havaintojen yhteenveto sisältää kentät `summary`, `finding_count`, `category
 
 Yksittäiset havainnot toimitetaan erillisessä `findings.json`-tiedostossa silloin, kun tehtävätyyppi edellyttää niiden toimittamista; `metadata.json` sisältää yhteenvedon eikä kopioi yksittäisiä havaintoja. Kun yksittäiset havainnot toimitetaan, `finding_count`- ja `category_counts`-arvojen on vastattava niitä.
 
+**Tehtävätyyppikohtainen kategoriarakenne ja elinkaari**
+
+- Kukin tehtävätyyppi määrittelee omat raportoitavien havaintojen kategoriansa. Yhteistä pakollista kategoriavalikoimaa ei ole. Tehtävätyypillä on oltava vähintään yksi aktiivinen kategoria. Kategoriat pidetään tarkoituksenmukaisen karkeina; järjestelmä ei muodosta niitä automaattisesti havaintojen otsikoista tai sisällöstä.
+- Kategorian määritystietue sisältää kentät `category_id`, `name`, `description`, `usage_guidance` ja `status`. `category_id` on tehtävätyypin sisällä yksilöllinen, pysyvä koneellinen tunniste. Sen syntaksina käytetään pieniä ASCII-kirjaimia, numeroita ja tarvittaessa yhdysmerkkejä (sama tunnistesyntaksi kuin muissa tehtävätyypin tunnisteissa). Tunniste ei riipu nimestä tai kuvauksesta. Sama tunniste voi esiintyä eri tehtävätyypeissä eri merkityksessä; tunnisteen yksilöllisyys ja pysyvyys koskevat aina yhtä tehtävätyyppiä.
+- `name` on käyttäjälle näytettävä nimi, `description` tiivis merkityksen kuvaus ja `usage_guidance` tarkentaa sisällyttämis- ja poissulkemisrajoja sekä tarvittaessa erottelua lähellä olevista kategorioista. `status` on `active` tai `retired`.
+- Jokaisella raportoitavalla havainnolla on täsmälleen yksi ensisijainen kategoria. Havainnon `category`-kenttään tallennetaan `category_id`, ei nimeä tai kuvausta. Kategoria valitaan havainnon keskeisen sisällön perusteella `usage_guidance`-ohjeen mukaisesti; havaintoa ei luokitella moneen kategoriaan vain siksi, että sillä on useita sivuaspekteja. Tehtävätyyppi voi halutessaan määritellä `other`-tyyppisen jäännöskategorian, mutta sitä ei vaadita.
+- Kategoria ei ole vakavuusluokka, lähteen luotettavuusluokka eikä laaduntarkistuksen tulos. Raportoitavilla havainnoilla ei ole yleistä vakavuusluokkaa. Laaduntarkistusten omat havainnot ja niiden vakavuusarvot (`critical`, `major`, `minor`, `info`) pysyvät erillään raportoitavien havaintojen kategorioista.
+- Vastaanottaja tarkistaa, että havainnon `category` vastaa kyseisen ajon tehtävätyypin määrityksessä olevaa aktiivista kategoriatunnistetta. Tuntematon tunniste tai uudessa havainnossa käytetty käytöstä poistettu tunniste hylätään; vastaanottaja ei päättele tarkoitettua kategoriaa, keksi näyttönimeä eikä korvaa tai luokittele havaintoa uudelleen.
+- Kategorian nimeä, kuvausta tai käyttöohjetta voidaan muuttaa, jos käsitteellinen merkitys säilyy. Tällainen muutos ei muuta tunnistetta eikä kirjoita historiallisia havaintoja uudelleen. Jos kategorian käsitteellinen merkitys muuttuu olennaisesti, luodaan uusi tunniste. Käytöstä poistettuja tunnisteita ei koskaan käytetä uudelleen saman tehtävätyypin sisällä.
+- Käytöstä poistaminen tehdään asettamalla `status: retired`. Poistettua kategoriaa ei voi valita uusiin tehtävätyypin määrityksiin eikä käyttää uusissa havainnoissa. Historialliset havainnot säilyvät sellaisinaan. Niitä ei siirretä automaattisesti uuteen kategoriaan.
+- Historiallinen havainto tulkitaan sen ajon alkuperäisen tehtävätyyppimäärityksen revision ja muuttumattoman `resolved_config`-snapshotin perusteella. Ajon määrityssnapshot säilyttää käytetyt kategoriat ja niiden kuvaukset; myöhemmät nimeämis-, kuvaus- tai elinkaarimuutokset eivät muuta vanhan ajon tulkintaa. Uusien ajojen määritykset sisältävät vain aktiiviset kategoriat.
+- `category_counts`-yhteenvedon avaimina käytetään kategoriatunnisteita. Kun `findings.json` toimitetaan, vastaanottaja tarkistaa yksittäisten havaintojen määrän ja kategoriakohtaisten lukumäärien vastaavuuden. Vastaanottaja ei muuta tuottajan luokituksia.
+- Uutisseurannan esimerkkitunnisteet `announcement`, `release`, `event`, `personnel_change`, `controversy` ja `other` ovat vain esimerkkejä yhdestä mahdollisesta tehtävätyypistä; ne eivät ole järjestelmän oletusluettelo eivätkä muiden tehtävätyyppien vaatimuksia.
+
+
 Laadunvarmistuksen tarkistustietueiden aiemmin hyväksytty rakenne säilyy: `check_id`, `result`, `checked_at`, `findings`, valinnainen `notes` ja tilanteen mukaan `reason`. Tulokset ovat `passed`, `issues_found`, `not_run`, `not_applicable` ja `execution_error`; havaintojen vakavuudet ovat `critical`, `major`, `minor` ja `info`. Tehtävätyypin määritys ratkaisee vaaditut tarkistukset. Puuttuva tarkistustietue ei merkitse onnistumista. Vastaanottaja tarkistaa tarkistusten kattavuuden ja rakenteellisen kelvollisuuden muuttamatta tuottajan tuloksia.
 
 **6. Tuottajan tiedot**
@@ -1366,14 +1381,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R1. Tietomallit ja skeemat
 
 
-**A3.** **Raportoitavien havaintojen kategoriat**
-   - **A3.1** Tunnistetaan kunkin tehtävätyypin tarvitsemat kategoriat.
-   - **A3.2** Määritellään tehtävätyyppikohtaiset pysyvät kategoriatunnisteet.
-   - **A3.3** Määritellään kategorioiden nimet, kuvaukset ja käyttörajat.
-   - **A3.4** Määritellään tuntemattomien tai vanhentuneiden kategorioiden käsittely.
-   - **A3.5** Määritellään kategorioiden muuttamisen ja käytöstä poistamisen säännöt.
-   - *Rajaus:* yhteistä kaikkien tehtävätyyppien luokittelua ei muodosteta.
-
 **A4.** **Tiedostoroolien parametrit**
    - **A4.1** Luetteloidaan toimituspaketin tiedostoroolit ja niiden tarkoitukset.
    - **A4.2** Määritellään roolikohtaiset parametrit, tyypit ja pakollisuus.
@@ -1437,6 +1444,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
    - *Rajaus:* älykäs ylläpito ei muodosta rinnakkaista tehtäväjonoa eikä ohita yhteistä sarjallisuutta tai deterministisiä suojatarkistuksia.
 
 ### Versiohistoria
+
+- **0.3.135 (29.11.2026):** kirjattiin hyväksytty A3:n raportoitavien havaintojen tehtävätyyppikohtainen kategoriarakenne ja elinkaari: pysyvät tunnisteet, nimet ja käyttörajat, yksi ensisijainen kategoria havaintoa kohti, tuntemattomien ja käytöstä poistettujen tunnisteiden validointi, historiallisten määrityssnapshotien säilyttäminen sekä kategorioiden muuttamisen ja käytöstä poistamisen säännöt. A3 poistettiin avoimista suunnittelukysymyksistä. Raportoitavat kategoriat pidettiin erillään laaduntarkistusten vakavuusluokista. Skeemoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
 
 - **0.3.134 (29.11.2026):** kirjattiin hyväksytty A2:n laaduntarkistusmalli pysyvään skeemasuunnittelun osioon: kahdeksan uudelleenkäytettävää tarkistustyyppiä oletusparametreineen, tehtävätyyppikohtainen valinta, ennen ajoa muuttumattomaan `resolved_config`-snapshotiin ratkaistavat parametrit, tarkistuskohtaiset parametriskeemat ja riippuvuuksien validointi sekä tuottajan ja vastaanottajan vastuurajat. A2 poistettiin avoimista suunnittelukysymyksistä. Skeemoja, tarkistusten toteutusta, testejä, työnkulkuja tai automaatioita ei luotu tai muutettu.
 
