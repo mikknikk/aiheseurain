@@ -1,8 +1,8 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.91  
+**Versio:** 0.12.92  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
-**Päiväys:** 29.11.2026  
+**Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`
@@ -554,7 +554,30 @@ Rakenteiset havainnot toimitetaan `findings.json`-tiedostossa vain, jos tehtäv�
 
 #### Toimituspaketin tiedostoroolit ja tiedostoluettelo
 
-Tehtävätyypin määritys määrittelee sallitut ja vaaditut tiedostoroolit. Rooli kuvaa tiedoston tarkoitusta ja polku sen sijaintia. Jokaisella roolilla on tehtävätyypin sisällä pysyvä ja yksilöllinen `file_id`. Roolimäärityksen kentät ovat `file_id`, `name`, `description`, `media_type`, `status_requirements` ja `parameters`. `parameters` on aina objekti; jos rooli ei tarvitse lisäasetuksia, arvo on `{}`. Roolikohtainen skeema määrittelee sallitut parametrit ja niiden tyypit sekä mahdolliset rajat. Tuntemattomat parametrit hylätään. Parametreilla voidaan kuvata esimerkiksi sisältömuotoa, kieltä tai roolikohtaisia sisältörajoituksia, mutta niillä ei määritellä uudelleen tiedoston tunnistetta, polkua, kokoa, tiivistettä tai tulostilakohtaisia vaatimuksia. `status_requirements` määrittelee kullekin tuottajan tulostilalle arvon `required`, `optional` tai `forbidden`. Tämä korvaa erilliset yleisen pakollisuuden ja sallittujen tilojen kentät, jotta päällekkäisiä tai ristiriitaisia sääntöjä ei synny.
+#### Tiedostoroolien tyypit, parametrit ja riippuvuudet
+
+Tehtävätyypin määritys valitsee toimituspaketissa käytettävät tiedostoroolit ja niiden tehtävätyyppikohtaiset asetukset. Roolin pysyvä `file_id` yksilöi roolin kyseisen tehtävätyypin sisällä; erillinen `role_type` kertoo, minkä ohjelmiston tukeman yleisen roolisopimuksen ja parametriskeeman mukaan tiedostoa tulkitaan. Roolimäärityksen kentät ovat `file_id`, `role_type`, `name`, `description`, `media_type`, `status_requirements`, `max_count`, `parameters` ja tarvittaessa `dependencies`.
+
+Ensimmäisen version yhteiset roolityypit ovat:
+- `report_item`: julkaistava RSS-item tiedostossa `item.xml`; tiedosto sisältää yhden RSS-itemin ja koko raportin HTML:n `<content:encoded>`-elementissä.
+- `findings`: rakenteiset raportoitavat havainnot tiedostossa `findings.json`; tiedoston juurirakenne sisältää `schema_version`- ja `findings`-kentät.
+
+`metadata.json` toimitetaan aina, kun tuottaja pystyy muodostamaan toimituksen. Se on toimituksen metatietotiedosto, ei tavallinen sisältötiedostorooli. Ensimmäisessä versiossa ei ole yleistä liite- tai kuvaroolia eikä yleistä mielivaltaisten tiedostojen liittämistä. Muita roolityyppejä voidaan lisätä myöhemmin ohjelmiston versioituun roolisopimukseen.
+
+Roolityypin ohjelmistosopimus määrittää roolin sisällöllisen tarkoituksen, sallitun mediatyypin tai mediatyypit sekä roolikohtaisen parametriskeeman. Tehtävätyyppi valitsee tuetun `role_type`-arvon, antaa sille oman pysyvän `file_id`-tunnisteen ja voi rajata käyttöä sekä asettaa parametrien arvoja sopimuksen sallimissa rajoissa. Tehtävätyyppi ei voi muuttaa roolityypin teknistä merkitystä, skeemaa eikä tiedoston eheyden tarkistussääntöjä. Tuntematon tai kyseisessä ohjelmistorevisiossa tukematon roolityyppi hylätään.
+
+Jokaisen roolin `parameters` on aina objekti; jos lisäasetuksia ei ole, arvo on `{}`. Parametreilla voidaan määrittää roolityypin sallimissa rajoissa esimerkiksi sisältömuoto, kieli, sisältörajoitukset ja muut sisällön tuottamiseen tai tulkintaan vaikuttavat asetukset. Parametreilla ei voi määritellä uudelleen `file_id`- tai `role_type`-arvoa, roolin tarkoitusta, tiedoston polkua tai nimeä, mediatyypin sopimusta, tiedostomäärää, kokoa tai tiivistettä, tulostilakohtaisia vaatimuksia eikä roolien välisiä riippuvuuksia.
+
+Kullekin tuetulle roolityypille kuuluu ohjelmistorevisioon sidottu parametriskeema. Skeema määrittää parametrien nimet, tietotyypit, pakollisuuden, sallitut arvot, numeeriset rajat, mahdolliset keskinäiset ehdot ja oletusarvot. Tuntemattomat parametrit ja virheelliset arvot hylätään ennen tehtävän muodostamista. Puuttuva parametri saa skeeman oletusarvon; jos parametrilla ei ole oletusarvoa eikä se ole pakollinen, se jätetään pois. `null` hyväksytään vain, jos skeema määrittelee sille nimenomaisen merkityksen. Oletusarvot ratkaistaan ennen ajoa tehtävän `resolved_config`-snapshotiin, eikä raportintuottaja voi muuttaa niitä ajon aikana. Käytetty roolisopimus ja parametriskeema määräytyvät A18:n mukaisesti tehtävän kiinnitetystä `software_revision`-revisiosta; historialliset ajot tulkitaan alkuperäisen ohjelmistorevision ja muuttumattoman määrityssnapshotin perusteella.
+
+Roolimääritys sisältää `status_requirements`-kentässä jokaiselle tuottajan tulostilalle arvon `required`, `optional` tai `forbidden`. `required` tarkoittaa vähintään yhtä tiedostoa, `optional` nollaa tai useampaa ja `forbidden` sitä, ettei roolia saa toimittaa kyseisessä tulostilassa. `max_count` määrittää roolin suurimman sallitun tiedostomäärän; oletusarvo on 1. Tehtävätyyppi voi sallia useampia tiedostoja asettamalla suuremman enimmäismäärän, mutta ensimmäisessä versiossa ei määritellä erillistä yli yhden tiedoston vähimmäismäärää. Nollan salliva tila määräytyy aina `status_requirements`-arvosta, eikä `max_count` voi tehdä kiellettyä tai puuttuvaa roolia sallituksi.
+
+Tehtävätyypin määritys voi määritellä roolien välisiä riippuvuuksia. `requires` ilmaisee, että yhden roolin esiintyminen edellyttää toisen roolin esiintymistä; `conflicts_with` ilmaisee, etteivät kaksi roolia saa esiintyä samassa toimituksessa. Viittaukset tehdään saman tehtävätyypin `file_id`-tunnisteisiin. Tuntemattomat viittaukset, itseensä viittaaminen ja ristiriitaiset tai kehämäiset riippuvuusketjut hylätään määrityksen validoinnissa. Roolien tilakohtaiset vaatimukset, määrärajoitukset ja riippuvuudet tarkistetaan yhdessä toimituksen tulostilan perusteella. Roolin parametrit eivät muuta riippuvuuksia.
+
+Jokainen toimitettu sisältötiedosto kuuluu täsmälleen yhteen tehtävätyypin määrittelemään rooliin ja sillä on täsmälleen yksi tiedostoluettelon tietue. Tiedostopolut ovat yksilöllisiä. Puuttuva pakollinen tiedosto, kielletty rooli, enimmäismäärän ylitys, tehtävätyypin määrityksessä kahdesti esiintyvä file_id-tunniste, täyttymätön riippuvuus, ristiriitainen roolipari tai tehtävätyypin ulkopuolinen tiedosto johtaa toimituksen hylkäämiseen. Saman roolin useat tiedostot ovat sallittuja enintään max_count-arvoon asti. Vastaanottaja ei lisää puuttuvia tiedostoja, muuta tiedoston roolia, päättele tarkoitusta tiedostonimestä eikä korjaa ristiriitaista pakettia. Virheet kirjataan olemassa oleviin toimituksen virheluokkiin; uusia yleisiä virheluokkia ei lisätä ilman toteutuksessa osoitettua tarvetta.
+
+Ohjelmisto määrittelee tuetut roolityypit ja niiden parametriskeemat; tehtävätyyppi valitsee roolit ja määrittää niiden tehtäväkohtaiset tunnisteet, parametrit, tilavaatimukset, määrärajoitukset ja riippuvuudet; tehtävän muodostaja ratkaisee parametrit ennen ajoa ja tallentaa snapshotin; raportintuottaja muodostaa tiedostot sopimuksen mukaisesti; vastaanottaja validoi tiedostot, roolit, määrät, tilat ja riippuvuudet. Tämä päätös määrittelee tietomallin ja vastuut, mutta ei luo skeematiedostoja, validointikoodia, testejä, työnkulkuja tai automaatioita.
+
 
 `metadata.json` sisältää kaikkien toimitettujen sisältötiedostojen luettelon. Tietue sisältää kentät `file_id`, `path`, `media_type`, `size_bytes` ja `sha256`. Koko tavuina ja SHA-256-tiiviste ovat pakollisia jokaiselle luetteloidulle sisältötiedostolle. `metadata.json` ei sisälly omaan luetteloonsa. Polut ovat toimituspaketin juureen suhteutettuja, käyttävät `/`-erotinta eivätkä saa olla absoluuttisia tai sisältää `..`-siirtymiä tai symbolisia linkkejä. Tyhjät hakemistot eivät kuulu paketin tietosisältöön. Roolin sallittu tiedostomäärä määritellään tehtävätyypissä; oletusarvo on yksi tiedosto roolia kohti.
 
@@ -1224,14 +1247,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R1. Tietomallit ja skeemat
 
 
-**A4.** **Tiedostoroolien parametrit**
-   - **A4.1** Luetteloidaan toimituspaketin tiedostoroolit ja niiden tarkoitukset.
-   - **A4.2** Määritellään roolikohtaiset parametrit, tyypit ja pakollisuus.
-   - **A4.3** Määritellään roolikohtaiset parametriskeemat ja oletusarvot.
-   - **A4.4** Määritellään roolien riippuvuudet ja tehtävätyyppikohtaiset rajoitukset.
-   - **A4.5** Määritellään puuttuvien, toistuvien ja ristiriitaisten roolien käsittely.
-   - *Rajaus:* parameters on aina objekti ja tuntemattomat parametrit hylätään.
-
 ### R2. Lähderekisteri ja lähdetilastot
 
 ### R3. Raportintekijä ja käyttöliittymät
@@ -1298,6 +1313,7 @@ Tuottajakohtaiset toteutusohjeet ja integraation tekniset asetukset voivat täyd
 
 ## 18. Muutokset
 
+- **0.12.92 – 30.11.2026:** kirjattiin hyväksytty A4:n tiedostoroolimalli: ohjelmistorevisioon sidotut yleiset roolityypit ja parametriskeemat, tehtävätyyppikohtaiset pysyvät `file_id`-tunnisteet, `status_requirements`- ja `max_count`-säännöt, roolien riippuvuudet, oletusarvojen ratkaiseminen `resolved_config`-snapshotiin sekä puuttuvien, ylimääräisten ja ristiriitaisten tiedostojen hylkääminen. A4 poistettiin avoimista suunnittelukysymyksistä. Skeemoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
 - **0.12.91 – 29.11.2026:** kirjattiin hyväksytty A3:n raportoitavien havaintojen tehtävätyyppikohtainen kategoriarakenne ja elinkaari: pysyvät tunnisteet, nimet ja käyttörajat, yksi ensisijainen kategoria havaintoa kohti, tuntemattomien ja käytöstä poistettujen tunnisteiden validointi, historiallisten määrityssnapshotien säilyttäminen sekä kategorioiden muuttamisen ja käytöstä poistamisen säännöt. A3 poistettiin avoimista suunnittelukysymyksistä. Raportoitavat kategoriat pidettiin erillään laaduntarkistusten vakavuusluokista. Skeemoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
 
 - **0.12.90 – 29.11.2026:** kirjattiin hyväksytty A2:n laaduntarkistusmalli: kahdeksan uudelleenkäytettävää tarkistustyyppiä oletusparametreineen, tehtävätyyppikohtainen valinta, ennen ajoa ratkaistava muuttumaton `resolved_config`, tarkistuskohtaiset parametriskeemat ja riippuvuuksien validointi sekä erilliset tuottajan laaduntarkistukset ja vastaanottajan tekniset tarkistukset. A2 poistettiin avoimista suunnittelukysymyksistä. Skeemoja, tarkistusten toteutusta, testejä, työnkulkuja tai automaatioita ei luotu tai muutettu.
