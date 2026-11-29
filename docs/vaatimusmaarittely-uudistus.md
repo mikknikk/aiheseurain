@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.89  
+**Versio:** 0.12.90  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 29.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -475,6 +475,26 @@ Laaduntarkistuksen määrittelytietue sisältää aina kentät `check_id`, `name
 Parametrien oletusarvot määritellään tarkistuskohtaisessa skeemassa. Määritysten käsittely soveltaa skeemassa määriteltyä oletusarvoa, kun parametria ei ole annettu ja oletusarvo on olemassa; JSON Schema -skeeman kuvaileva `default`-arvo ei yksinään muuta aineistoa automaattisesti. Oletusarvon käyttäminen ei muodosta erillistä ajokohtaista tarkistustulosta. Parametrien tarkat nimet ja rakenteet ovat tarkistuskohtaisia, eivät yleisen tietomallin kiinteä luettelo.
 
 `check_id` on yksilöllinen saman tehtävätyypin tarkistusmäärittelyjen kesken. Sama tunniste voi esiintyä eri tehtävätyypeissä, jos se tarkoittaa samaa käsitteellistä tarkistusta. Tunniste ei riipu nimestä, kuvauksesta, parametreista tai teknisestä toteutuksesta. Pelkkä nimen, kuvauksen tai parametrien yhteensopiva täsmennys ei edellytä tunnisteen vaihtamista; jos tarkistuksen käsitteellinen tarkoitus muuttuu olennaisesti, sille luodaan uusi tunniste. Poistettua tunnistetta ei käytetä uudelleen.
+
+### Laaduntarkistusten tarkistustyypit ja parametrit
+
+Laaduntarkistukset valitaan tehtävätyypin mukaan; kaikille tehtävätyypeille ei ole yhteistä pakollista tarkistusjoukkoa. Ensimmäisessä versiossa käytetään uudelleenkäytettävää tarkistustyyppien kirjastoa. Tehtävätyyppi valitsee tarkistukset ja määrittelee niiden pakollisuuden sekä parametrit. Tarkistuksen `required` tarkoittaa, että ajokohtainen tulostietue on toimitettava, ei sitä, että tuloksen pitäisi olla `passed` tai ettei tarkistuksessa saisi olla havaintoja. Tulosluokat säilyvät: `passed`, `issues_found`, `not_run`, `not_applicable` ja `execution_error`. Yleistä automaattista vakavuusrajaa tai vastaanottajan uutta laatupäätöstä ei lisätä.
+
+Jokaisella tarkistustyypillä on oma parametriskeemansa, joka määrittelee parametrien nimet, tyypit, pakollisuuden, oletusarvot, sallitut arvot, numeeriset rajat ja parametrien väliset riippuvuudet. Parametrit ratkaistaan ennen tehtävän käynnistymistä muuttumattomaan `resolved_config`-snapshotiin; raportintuottaja ei muuta niitä ajon aikana. Puuttuva parametri saa skeeman oletusarvon määritysten ratkaisuvaiheessa, sillä JSON Schema -skeeman `default`-annotaatio ei yksin muuta JSON-aineistoa. Tuntemattomat parametrit ja virheelliset arvot hylätään eikä niitä arvata tai korjata automaattisesti. `parameters` on aina objekti ja asetuksettomassa tarkistuksessa `{}`.
+
+Parametrien riippuvuudet tarkistetaan saman tarkistuksen sisällä. Jos esimerkiksi `allow_out_of_period_supplements` on `false`, täydennyksen merkintää ja päivämäärää koskevat asetukset eivät saa muodostaa ristiriitaista yhdistelmää. Tarkistusten välisiä riippuvuuksia tai suoritusjärjestystä ei ensimmäisessä versiossa määritellä. Vastaanottaja tarkistaa tulostietueiden rakenteen ja pakollisen kattavuuden muuttamatta tuottajan tuloksia. Vastaanottajan deterministiset tekniset tarkistukset, kuten RSS/XML:n ja toimituspaketin validointi, pysyvät erillään raportintuottajan laaduntarkistuksista.
+
+Ensimmäisen version uudelleenkäytettävät tarkistustyypit ja niiden oletusparametrit:
+
+1. **`source_traceability` – lähteiden jäljitettävyys:** `require_source_for_each_finding` (totuusarvo, oletus `true`); `minimum_source_refs_per_finding` (kokonaisluku vähintään 1, oletus `1`).
+2. **`claim_support` – väitteiden lähdetuki:** `minimum_supporting_sources` (kokonaisluku vähintään 1, oletus `1`); `require_direct_support` (totuusarvo, oletus `true`); `require_primary_source_when_available` (totuusarvo, oletus `false`).
+3. **`conflict_handling` – ristiriitaisten tietojen käsittely:** `require_material_conflict_disclosure` ja `require_explanation_for_conflicts` (totuusarvoja, oletus `true`).
+4. **`uncertainty_disclosure` – epävarmuuden ilmaiseminen:** `require_uncertainty_disclosure` ja `require_distinction_between_confirmation_levels` (totuusarvoja, oletus `true`).
+5. **`duplicate_detection` – duplikaattien tunnistus:** `comparison_scope` (enum, oletus `current_report_and_history`); `similarity_threshold` (numero välillä 0–1, oletus `0.90`).
+6. **`period_compliance` – seuranta-aikavälin noudattaminen:** `allow_out_of_period_supplements` (totuusarvo, oletus `true`); `require_supplement_label` ja `require_supplement_date` (totuusarvoja, oletus `true`).
+7. **`coverage_completeness` – kattavuuden täydellisyys:** `required_coverage_items` (yksilöllisten merkkijonojen taulukko, oletus `[]`); `minimum_coverage_ratio` (numero välillä 0–1, oletus `1.0`). Tyhjä luettelo tarkoittaa, ettei ennalta määrättyjä kattavuuskohteita ole.
+8. **`language_readability` – kielen ja luettavuuden tarkistus:** `target_language` (kielikoodi, oletus `fi`); `check_clarity` ja `check_redundancy` (totuusarvoja, oletus `true`).
+
 
 Tarkistuksella ei ole erillistä versionumerokenttää. Käytetty tarkistusmäärittely yksilöityy tehtävätyypin määrityksen kautta, ja sen sisältö voidaan jäljittää tehtäväpyynnön `instance_revision`-revisiosta. `required: true` tarkoittaa, että toimituksessa on oltava kyseisen tarkistuksen ajokohtainen tulostietue. `required: false` tarkoittaa, että tarkistuksen voi jättää suorittamatta ja tällöin tulostietue voidaan jättää pois; jos valinnainen tarkistus suoritetaan, sen tulos kirjataan samalla tulostietuerakenteella. Pakollinen tarkistus voi saada tuloksen `not_applicable`, kun soveltumattomuus perustellaan. Pakollisen tarkistuksen puuttuva tulostietue on toimituksen validointivirhe.
 
@@ -1189,14 +1209,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R1. Tietomallit ja skeemat
 
 
-**A2.** **Laaduntarkistusten parametrit**
-   - **A2.1** Luetellaan kunkin tarkistuksen tarvitsemat parametrit ja niiden tarkoitus.
-   - **A2.2** Määritellään parametrien nimet, tyypit, pakollisuus, rajat ja sallitut arvot.
-   - **A2.3** Määritellään tarkistuskohtaiset parametriskeemat ja niiden validointiehdot.
-   - **A2.4** Päätetään tarkistuskohtaisten oletusarvojen täsmälliset arvot.
-   - **A2.5** Määritellään keskinäisten riippuvuuksien ja virheellisten yhdistelmien käsittely.
-   - *Rajaus:* parameters on aina objekti, asetukseton arvo on tyhjä objekti ja tuntemattomat parametrit hylätään.
-
 **A3.** **Raportoitavien havaintojen kategoriat**
    - **A3.1** Tunnistetaan kunkin tehtävätyypin tarvitsemat kategoriat.
    - **A3.2** Määritellään tehtävätyyppikohtaiset pysyvät kategoriatunnisteet.
@@ -1278,6 +1290,8 @@ Peruspromptin tulee ohjata raportintekijää käsittelemään lähdeaineistoa ti
 Tuottajakohtaiset toteutusohjeet ja integraation tekniset asetukset voivat täydentää yhteistä peruspromptia, mutta ne eivät saa muuttaa yhteistä tietosopimusta, tehtäväpyynnön määrityksiä tai vastaanottavan järjestelmän julkaisuehtoja. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen.
 
 ## 18. Muutokset
+
+- **0.12.90 – 29.11.2026:** kirjattiin hyväksytty A2:n laaduntarkistusmalli: kahdeksan uudelleenkäytettävää tarkistustyyppiä oletusparametreineen, tehtävätyyppikohtainen valinta, ennen ajoa ratkaistava muuttumaton `resolved_config`, tarkistuskohtaiset parametriskeemat ja riippuvuuksien validointi sekä erilliset tuottajan laaduntarkistukset ja vastaanottajan tekniset tarkistukset. A2 poistettiin avoimista suunnittelukysymyksistä. Skeemoja, tarkistusten toteutusta, testejä, työnkulkuja tai automaatioita ei luotu tai muutettu.
 
 - **0.12.89 – 29.11.2026:** kirjattiin hyväksytty A1:n skeemamalli: itsenäisten tietoaineistojen skeemaluettelo ja vastuut, yhteisten osaskeemojen käyttö, kenttien pakollisuus- ja null-säännöt, viittausten eheys, rakenteellisen ja toiminnallisen validoinnin työnjako, tietosopimusten semanttinen versiointi sekä formaattikohtaiset testausvaatimukset. A1 poistettiin avoimista suunnittelukysymyksistä. A5:n, A6:n, A7:n ja A8:n hyväksyttyjä tietomalleja ei avattu uudelleen. Skeematiedostoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
 
