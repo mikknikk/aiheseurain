@@ -628,7 +628,7 @@ prompts/
   producer/<prompt_id>/v<version>.txt
 ```
 
-Jokaisella promptilla on pysyvä `prompt_id`, prompttityyppi, nimi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `registry.json` on promptien yhteinen metatietorekisteri. Käynnistyspromptien tietueessa ylläpidetään lisäksi kanonista versiota, ChatGPT:ssä käyttöön vahvistettua versiota, käyttöönoton vahvistusajankohtaa ja tilaa. Tuottajan promptit eivät ole ajastettuun tehtävään erikseen kopioitavia käyttöönottoartefakteja: ne luetaan tehtäväpyynnön `software_revision`-arvon osoittamasta muuttumattomasta ohjelmistorevisiosta.
+Jokaisella promptilla on pysyvä `prompt_id`, promptityyppi, nimi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `registry.json` on promptien yhteinen metatietorekisteri. Käynnistyspromptien tietueessa ylläpidetään lisäksi kanonista versiota, ChatGPT:ssä käyttöön vahvistettua versiota, käyttöönoton vahvistusajankohtaa ja tilaa. Tuottajan promptit eivät ole ajastettuun tehtävään erikseen kopioitavia käyttöönottoartefakteja: ne luetaan tehtäväpyynnön `software_revision`-arvon osoittamasta muuttumattomasta ohjelmistorevisiosta.
 
 Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena tiedostona; aiempaa tiedostoa ei ylikirjoiteta eikä versionumeroa käytetä uudelleen. Semanttinen versionumerointi toimii seuraavasti: PATCH korjaa rajatun epäselvyyden tai virheen, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti promptin vastuuta, toimintatapaa tai yhteensopivuutta. Git-historia säilyttää aiemmat versiot.
 
