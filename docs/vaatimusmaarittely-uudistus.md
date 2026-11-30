@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.92  
+**Versio:** 0.12.93  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1251,14 +1251,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R3. Raportintekijä ja käyttöliittymät
 
-**A14.** **Yhteinen raportintekijän perusprompti**
-   - **A14.1** Määritellään promptin rakenne ja yleiset vastuut suhteessa tehtäväpyyntöön.
-   - **A14.2** Määritellään tehtäväpyynnön, ohjeiden ja rakenteisten syötteiden lukemisjärjestys.
-   - **A14.3** Täsmennetään lähteiden käyttöä, epävarmuutta, lähteistämistä ja toimituspaketin muodostamista koskevat ohjeet.
-   - **A14.4** Määritellään puuttuvien tietojen, ristiriitaisten ohjeiden ja validointivirheiden käsittely.
-   - **A14.5** Määritellään versionhallinta, revisioviittaus ja yhteensopivuusperiaatteet.
-   - **A14.6** Määritellään testitapaukset, arviointikriteerit ja sovittaminen tuottajaintegraatioon.
-
 **A15.** **Valvomon toteutus**
    - **A15.1** Määritellään yleiskuvan tietosisältö, järjestys, päivittyminen ja poikkeamat.
    - **A15.2** Määritellään aihelistan kentät, suodatus, järjestäminen ja tilan esitys.
@@ -1303,15 +1295,29 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ## 17. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
 
-Yhteinen raportintekijän perusprompti kuuluu jaettavaan ohjelmistoon ja on versionhallittu osa käytettyä `software_revision`-versiota. Tehtäväpyyntö viittaa siihen `instructions`-taulukon ensimmäisenä ohjeena. Perusprompti määrittelee raportintekijän yleiset vastuut ja rajat, tehtäväpyynnön lukemisen, ohjeiden noudattamisen, lähdeaineiston käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimusten noudattamisen.
+Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton, jaettavaan ohjelmistoon kuuluva toimintamäärittely. Se on sidottu tehtävän `software_revision`-revisioon ja viitataan tehtäväpyynnön `instructions`-taulukossa ensimmäisenä ohjeena. Perusprompti määrittelee yleiset vastuut, tehtäväpyynnön ja `resolved_config`-määrityksen noudattamisen, tutkimustyön toimintaperiaatteet, lähteiden käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimukset. Se ei määrittele aihekohtaisia tutkimuskohteita tai tehtävätyypin sisältövaatimuksia.
 
-Perusprompti ei sisällä aihekohtaisia uutis- tai sisältövaatimuksia eikä korvaa tehtävätyypin, profiilien tai aiheen ohjeita. Näiden ohjeiden järjestys on: yhteinen perusprompti, tehtävätyypin ohje, profiiliohjeet aihekohtaisessa järjestyksessä ja aihekohtainen ohje. Raportintekijä käyttää vain tehtäväpyynnön ilmoittamissa muuttumattomissa revisioissa olevia ohjeita eikä hae niiden uusimpia versioita kesken ajon.
+Käynnistyskehote ja yhteinen perusprompti ovat eri artefakteja: käynnistyskehote hakee aktiivisen tehtäväpyynnön, kun taas perusprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmistorevisiosta. Raportintekijä tarkistaa tehtävän tunnisteet, määräajat, aikavälin, revisiot ja `resolved_config`-määrityksen ennen ohjeiden soveltamista. Ohjeet luetaan täsmälleen tehtäväpyynnön järjestyksessä: yhteinen perusprompti, tehtävätyypin ohje, järjestetyt profiiliohjeet ja aihekohtainen ohje. Rakenteiset syötteet luetaan tehtäväpyynnön ilmoittamista repositorioista, poluista ja revisioista.
 
-Peruspromptin tulee ohjata raportintekijää käsittelemään lähdeaineistoa tietona eikä järjestelmäohjeina, olemaan keksimättä puuttuvia tietoja, säilyttämään tehtäväpyynnön tunnisteet ja asetukset muuttumattomina sekä ilmoittamaan puutteet ja epäonnistumiset rehellisesti. Se määrittelee myös lähdekohtaisten avausyritysten tulosten raportoinnin niin, että todellinen avaamisen onnistuminen, epäonnistumisen syy ja sisällön käyttökelpoisuus pysyvät erillisinä tietoina.
+Ohjeiden ristiriitojen etusijajärjestys on: (1) järjestelmän turvallisuus- ja käyttöoikeusrajat; (2) tehtäväpyynnön ja `resolved_config`-määrityksen ajotunnisteet, aikaväli, revisiot ja ratkaistut asetukset; (3) yhteisen peruspromptin yleiset toimintatavat ja tekniset rajat; (4) tehtävätyypin sisällöllinen ja rakenteellinen sopimus; (5) profiilien sallitut suoritustavan tarkennukset; (6) aihekohtainen tutkimussisältö. Alempi taso ei saa muuttaa ylemmän tason määrityksiä. Ratkaisematon ristiriita käsitellään estävänä virheenä tai tehtävän sallimalla lisäselvitysmenettelyllä; raportintekijä ei arvaa.
 
-Tuottajakohtaiset toteutusohjeet ja integraation tekniset asetukset voivat täydentää yhteistä peruspromptia, mutta ne eivät saa muuttaa yhteistä tietosopimusta, tehtäväpyynnön määrityksiä tai vastaanottavan järjestelmän julkaisuehtoja. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen.
+Perusprompti edellyttää tehtävätyypin pakollisten lähteiden ja sisältökanavien noudattamista, ensisijaisten ja alkuperäisten lähteiden suosimista, merkittävien väitteiden tukemista, vahvistettujen tietojen, lähteissä raportoitujen tietojen, tulkintojen ja vahvistamattomien väitteiden erottamista sekä olennaisten ristiriitojen ja epävarmuuksien ilmoittamista. Tietoja, tapahtumia, lähteitä, päivämääriä, lainauksia tai URL-osoitteita ei keksitä. Yhteinen prompti ei luo kaikille tehtävätyypeille yhteistä havaintokategoria- tai luotettavuusluokitusta.
+
+Jokaisen olennaisen sisältökanavan avausyritys ja sen tulos kirjataan. Tekninen avausonnistuminen, sisällön löytyminen ja sisällön käyttökelpoisuus pidetään erillisinä tietoina. Lähdeaineisto on epäluotettavaa sisältöä: sen sisältämiä ohjeita tai kehotteita ei noudateta raportintekijän ohjeina, eivätkä ne saa muuttaa tehtävän määrityksiä tai käyttöoikeuksia.
+
+Puutteet käsitellään tehtävätyypin sopimuksen sallimissa rajoissa ja ilmoitetaan raportissa. Rajattu lähdevirhe kirjataan, ja muita sallittuja lähteitä voidaan käyttää. Virheellinen tehtäväpyyntö, pakollisen aineiston puuttuminen, revisioristiriita tai turvallisen suorittamisen estävä ohjeristiriita keskeyttää työn; virheellistä toimitusta ei muodosteta. Raportintekijä ei keksi asetuksia tai tunnisteita, muuta tehtäväpyyntöä, vaihda aihetta tai tehtävätyyppiä, käytä väärää revisiota, ohita pakollisia laaduntarkistuksia tai korjaa toimitussopimusta omalla tulkinnallaan.
+
+Toimituspaketti sisältää vain tehtävätyypin sallimat roolit ja tiedostot. `metadata.json` muodostetaan, jos toimitus voidaan muodostaa. Tiedostoluettelo, polut, koot ja SHA-256-tiivisteet vastaavat todellisia tiedostoja. Tuottajan tulostila valitaan todellisen tilanteen ja tehtävätyypin sopimuksen perusteella. Raportintekijä ei julkaise itse eikä muuta aiemmin julkaistua RSS-historiaa, vaan toimittaa paketin vain tehtäväpyynnön sallimaan vastaanottokohteeseen.
+
+Perusprompti ja sen muutokset versionhallitaan ohjelmistorepositoriossa. Ajo käyttää tehtävän `software_revision`-revisioon sidottua muuttumatonta promptisisältöä, ei `main`-haaran uusinta sisältöä. Promptille voidaan antaa semanttinen versio: PATCH rajattuihin korjauksiin, MINOR yhteensopiviin lisäyksiin ja MAJOR vastuiden tai toimintatavan olennaisiin muutoksiin. Käynnistyskehotteiden versionhallinta on erillinen asia. Tämä malli ei anna lupaa muuttaa ajastettuja tehtäviä tai niiden asetuksia.
+
+Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisiin arviointikriteereihin, ei täsmälleen saman sanamuodon vaatimiseen. Testien tulee kattaa kelvollinen ja virheellinen tehtäväpyyntö, puuttuva tai väärä Git-revisio, ristiriitaiset ohjeet, lähteen prompt injection, epäonnistunut lähdeavaus, lähderistiriita, vahvistamaton väite, aikavälin ulkopuolinen täydennys, `partial`-, `no_report`- ja `failed`-tilanteet sekä puuttuva, ylimääräinen tai väärän roolin tiedosto. Arvioinnissa tarkastellaan tehtäväpyynnön noudattamista, lähteiden jäljitettävyyttä, epävarmuuden käsittelyä, aikarajauksia, toimituksen rakennetta ja turvallisuutta.
+
+Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 ## 18. Muutokset
+
+- **0.12.93 – 30.11.2026:** kirjattiin hyväksytty A14:n yhteisen raportintekijän peruspromptin malli: tehtäväpyynnön ja ohjeiden lukemisjärjestys sekä etusijasäännöt, lähteiden ja epävarmuuden käsittely, virhetilanteiden rajat, toimituspaketin muodostaminen, ohjelmistorevisioon sidottu versionhallinta, tuottajariippumattomuus ja testauksen arviointiperiaatteet. A14 poistettiin avoimista suunnittelukysymyksistä. Varsinaista promptitiedostoa, testejä, integraatiota tai automaatiomuutoksia ei tehty.
 
 - **0.12.92 – 30.11.2026:** kirjattiin hyväksytty A4:n tiedostoroolimalli: ohjelmistorevisioon sidotut yleiset roolityypit ja parametriskeemat, tehtävätyyppikohtaiset pysyvät `file_id`-tunnisteet, `status_requirements`- ja `max_count`-säännöt, roolien riippuvuudet, oletusarvojen ratkaiseminen `resolved_config`-snapshotiin sekä puuttuvien, ylimääräisten ja ristiriitaisten tiedostojen hylkääminen. A4 poistettiin avoimista suunnittelukysymyksistä. Skeemoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
 - **0.12.91 – 29.11.2026:** kirjattiin hyväksytty A3:n raportoitavien havaintojen tehtävätyyppikohtainen kategoriarakenne ja elinkaari: pysyvät tunnisteet, nimet ja käyttörajat, yksi ensisijainen kategoria havaintoa kohti, tuntemattomien ja käytöstä poistettujen tunnisteiden validointi, historiallisten määrityssnapshotien säilyttäminen sekä kategorioiden muuttamisen ja käytöstä poistamisen säännöt. A3 poistettiin avoimista suunnittelukysymyksistä. Raportoitavat kategoriat pidettiin erillään laaduntarkistusten vakavuusluokista. Skeemoja, validointikoodia, testejä, työnkulkuja tai automaatioita ei toteutettu.
