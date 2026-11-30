@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.1  
+**Versio:** 0.1.2  
 **Päiväys:** 30.11.2026  
 **Tila:** tehtäväkartta; vaiheen 2 toteutus hyväksytty ja dokumentoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
