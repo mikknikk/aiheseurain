@@ -34,7 +34,7 @@ Esimerkiksi tapahtumalokit, tietomallien kuvaukset ja lähderekisterien dokument
 
 ### Ajastettujen automaatioiden ja tuottajien promptit
 
-Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut `.txt`-tekstit säilytetään repositorion `prompts/`-hakemistossa. Hakemiston rakenne, yhteinen rekisteri ja käyttöönoton menettely kuvataan dokumentissa [prompttien versionhallinta](../prompts/README.md).
+Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut `.txt`-tekstit säilytetään repositorion `prompts/`-hakemistossa. Hakemiston rakenne, yhteinen rekisteri ja käyttöönoton menettely kuvataan dokumentissa [promptien versionhallinta](../prompts/README.md).
 
 - Käynnistyspromptit tallennetaan polkuun `prompts/startup/<prompt_id>/v<version>.txt` ja tuottajapromptit polkuun `prompts/producer/<prompt_id>/v<version>.txt`.
 - Jokaisella promptilla on pysyvä `prompt_id`, tyyppi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `prompt_id` ei ole sama asia kuin ajastetun tehtävän `task_id`.
