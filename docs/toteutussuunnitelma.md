@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.157  
+**Versio:** 0.3.158  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -31,7 +31,7 @@ Nykyinen mikknikk/aiheseurain-repositorio toimii Aiheseuraimen yhteisen ohjelmis
 
 Instanssirepositorio on tästä erillinen. Se sisältää kyseisen instanssin aiheet, seurattavat aihe–profiili–tehtävätyyppi-yhdistelmät, profiilit, tehtävätyypit, lähderekisterit, instanssikohtaiset ohjeet, tehtäväpyynnöt, ajotiedot, toimitusarkiston ja julkaistavat RSS-syötteet. Valvomo ja RSS-lukija käyttävät instanssirepositorion tietoja, mutta niiden yhteinen käyttöliittymäkoodi kuuluu ohjelmistorepoon.
 
-Ensimmäisen instanssirepositorion nimeä ei ole vielä päätetty eikä sitä oleteta tämän suunnitelman perusteella jo luoduksi. Tehtäväpyynnön loogiset software- ja instance-repositoriotunnisteet ratkaistaan käyttöönoton määrityksestä. Ohjelmiston ja instanssin nimet, käyttöönottokohtaiset Pages-asetukset sekä yhteisen koodin jakelun ja päivittämisen täsmällinen tekninen mekanismi viimeistellään toteutustiketeissä. Hyväksytty arkkitehtuuriperiaate on, että instanssi käyttää täsmälliseen ohjelmistorevisioon kiinnitettyä yhteistä koodia; yhteistä koodia ei kopioida käsin instanssirepoon rinnakkaisena ylläpidettävänä versiona.
+Ensimmäisen instanssirepositorion nimeä ei ole vielä päätetty eikä sitä oleteta tämän suunnitelman perusteella jo luoduksi. Tehtäväpyynnön loogiset software- ja instance-repositoriotunnisteet ratkaistaan käyttöönoton määrityksestä. Ohjelmiston jakelumalliksi on jo päätetty GitHub Releases -julkaisut semanttisella versionumeroinnilla sekä jokaisen julkaisun kiinnittäminen muuttumattomaan commit-SHA:han. Toteutustiketeissä viimeistellään tämän päätöksen mukainen julkaisutyönkulku, instanssin käyttämän koodin lataamisen tai uudelleenkäytettävien työnkulkujen tekninen toteutus, päivitysmenettelyn yksityiskohdat ja käyttöönottokohtaiset Pages-asetukset. Hyväksytty arkkitehtuuriperiaate on, että instanssi käyttää täsmälliseen ohjelmistorevisioon kiinnitettyä yhteistä koodia; yhteistä koodia ei kopioida käsin instanssirepoon rinnakkaisena ylläpidettävänä versiona.
 ### 2.2 GitHub Actions ei tarvitse tekoälyä
 
 GitHub Actionsin ohjaus- ja julkaisukerros on tavallista determinististä ohjelmistologiikkaa. Se ei tarvitse omaa kielimallia, tekoälyagenttia tai muuta tekoälypalvelua.
@@ -1422,6 +1422,7 @@ Aiheseurain suunnitellaan alusta lähtien julkiseksi, jaettavaksi ohjelmistoksi,
 - Instanssi käyttää nimenomaisesti valittua ohjelmistoversiota. Uuden ohjelmistoversion julkaiseminen ei päivitä instanssia automaattisesti; instanssin ylläpitäjä päättää päivityksestä ja sen ajankohdasta. Käytössä oleva versio on voitava jäljittää.
 - Ensimmäinen toteutus pysyy yksinkertaisena: yksi instanssi, yksi raportintuottaja ja sarjallinen tehtävänkäsittely. Tämä ratkaisu ei edellytä monen instanssin keskitettyä palvelua, monivuokraaja-arkkitehtuuria, käyttäjähallintapalvelua tai rinnakkaisten raportintuottajien varausmekanismia.
 - **Valvomo ja RSS-lukija** ovat instanssikohtaisia palvelunäkymiä. Niiden yhteinen lähdekoodi, käyttöliittymäkomponentit ja yleinen toiminnallisuus kuuluvat ohjelmistorepoon. Instanssikohtaiset aiheet, asetukset, raportit, RSS-syötteet, ajotiedot ja muut näytettävät tiedot kuuluvat instanssirepoon.
+- **Etusivu** kuuluu yhteiseen käyttöliittymätoteutukseen. Se toimii Pages-sivuston aloitusnäkymänä ja tarjoaa selkeät siirtymät Valvomoon, RSS-lukijaan ja projektin keskeisiin tietoihin. Etusivun sisältö pidetään instanssiriippumattomana; instanssikohtaisia aiheita, raportteja tai syötteitä ei kovakoodata siihen.
 - Käyttöliittymien on saatava instanssin tiedot määritellyn rajapinnan tai tietosopimuksen kautta. Yhteinen käyttöliittymäkoodi ei saa sisältää yhden instanssin aiheita, syötteitä, raportteja tai muita instanssikohtaisia arvoja kovakoodattuina.
 - Ensimmäisessä versiossa sekä Valvomo että RSS-lukija julkaistaan julkisina ilman kirjautumista tai käyttöoikeusjärjestelmää. Tämä on mahdollista, koska ensimmäisen version käyttötarkoitukseen ei kuulu salaisten tai yksityisten tietojen käsittely.
 - Julkisen Valvomon ja RSS-lukijan käyttämät tiedostot, rajapinnat ja selaimelle toimitettava sisältö eivät saa sisältää salaisuuksia, käyttöoikeustunnuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä. Tietojen piilottaminen pelkästään käyttöliittymän esitystasolla ei riitä.
@@ -1695,7 +1696,7 @@ Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittamin
 
 ### Versiohistoria
 
-- **0.3.157 (30.11.2026):** täsmennettiin ohjelmisto- ja instanssirepositorion vastuunjakoa, muutettiin myöhempien versioiden GitHub App- ja ruleset-ratkaisut uudelleenarvioitaviksi vaihtoehdoiksi, lisättiin määritysten ja rekisterien oma toteutusvaihe sekä tuotiin A16:n tietoturvatarkistukset vastaanotto- ja julkaisuketjuun alusta lähtien.
+- **0.3.158 (30.11.2026):** täsmennettiin, että GitHub Releases -jakelumalli, semanttinen versionumerointi ja commit-SHA-kiinnitys on jo päätetty ja että toteutustiketeissä ratkaistaan vain tekniset yksityiskohdat. Lisättiin yhteinen etusivu osaksi käyttöliittymätoteutusta.
 
 - **0.3.156 (30.11.2026):** siistittiin vielä kehitysversion käyttöä kuvaavaa sanastoa: korvattiin ensimmäisen version yhteydessä tarpeettomat tuotantokäyttöönotto- ja tuotantoajo-termit täsmällisillä käyttöönotto- ja suoritusilmauksilla.
 
