@@ -1,5 +1,5 @@
 /**
- * Tarkistaa Aiheseuraimen README.md- ja docs/-hakemiston Markdown-dokumentaation.
+ * Tarkistaa Aiheseuraimen README.md-, docs/- ja prompts/-hakemistojen Markdown-dokumentaation.
  * Skripti ei muuta tiedostoja. Virheet estävät GitHub Actions -työnkulun onnistumisen.
  */
 import fs from "node:fs";
@@ -38,7 +38,7 @@ function versionOf(markdown) {
   return { value: versions[0]?.[1] ?? null, count: versions.length };
 }
 
-collectMarkdown(path.join(root, "docs"));
+for (const directory of ["docs", "prompts"]) {\n  const absolute = path.join(root, directory);\n  if (fs.existsSync(absolute) && fs.statSync(absolute).isDirectory()) collectMarkdown(absolute);\n}
 
 for (const relative of files) {
   const absolute = path.join(root, relative);
