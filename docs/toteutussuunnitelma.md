@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.153  
+**Versio:** 0.3.154  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
-**Perusta:** [Vaatimusmäärittely 0.12.109](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.111](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1624,7 +1624,7 @@ A21 täsmentää A20:n ylläpidon tehtävä- ja suoritusmallin. Se ei muuta A20:
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä sille suunnitella erillistä tuotantoon siirtymistä. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa, vaikka GitHub-yhteys tai käyttöoikeudet sen mahdollistaisivat. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää muutosten katselmointiin ja ihmisen hyväksyntään, mutta se on vapaaehtoinen eikä GitHub teknisesti pakota sitä tai pakollisia tarkistuksia haarasäännöillä.
 
-Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laaduntarkistuksia, tietoturvatarkistuksia tai julkaisukohtaisia validointeja. Tarkistusten tulokset käsitellään niiden omien sääntöjen mukaan, eikä epäonnistunutta pakollista tarkistusta saa merkitä onnistuneeksi. Arkiston append-only-eheys ja tuotantoroolien vastuunjako ovat tavoitearkkitehtuurissa kuvattuja tietojen käsittelysääntöjä; ne eivät tarkoita, että ensimmäisessä versiossa otettaisiin käyttöön haarasuojaus tai tuotantoympäristö.
+Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laaduntarkistuksia, tietoturvatarkistuksia tai julkaisukohtaisia validointeja. Tarkistusten tulokset käsitellään niiden omien sääntöjen mukaan, eikä epäonnistunutta pakollista tarkistusta saa merkitä onnistuneeksi. Arkiston append-only-eheys ja tehtäväroolien vastuunjako ovat tavoitearkkitehtuurissa kuvattuja tietojen käsittelysääntöjä; ne eivät tarkoita, että ensimmäisessä versiossa otettaisiin käyttöön haarasuojaus tai vakavan tuotantokäytön ympäristö.
 
 GitHubin teknisiä haarasuojaussääntöjä ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa, jos Aiheseuraimen käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi. Ensimmäisen version kehittämistä tai käyttöä ei saa estää niiden puuttumisen vuoksi.
 
@@ -1636,13 +1636,7 @@ Muut kehitysympäristön käytännöt säilyvät haarasuojauksesta riippumatta:
 - Automaattisia laatutarkistuksia laajennetaan toteutuksen edetessä RSS/XML:ään, JSON-skeemoihin, dokumenttilinkkeihin, määritysten eheyteen ja soveltuviin saavutettavuustarkistuksiin.
 - Merkittävistä muutoksista ylläpidetään CHANGELOG-tietoja, ja ohjelmistoversioille voidaan tehdä GitHub Releases -julkaisuja sekä rajattuja Git-tageja hyväksyttyjen kehityksen kiintopisteiden merkitsemiseksi.
 - Tavallisista dokumentti- tai koodimuutoksista tai toteutussuunnitelman yksittäisistä väliversioista ei luoda tageja automaattisesti.
-
-- GitHub Actions -riippuvuudet kiinnitetään commit-SHA:han ja työnkulkujen oikeudet rajataan vähimmäistarpeeseen.
-- `SECURITY.md` kuvaa haavoittuvuuksien ilmoitus- ja käsittelytavan.
-- Automaattisia laatutarkistuksia laajennetaan toteutuksen edetessä RSS/XML:ään, JSON-skeemoihin, dokumenttilinkkeihin, määritysten eheyteen ja soveltuviin saavutettavuustarkistuksiin.
-- Merkittävistä muutoksista ylläpidetään CHANGELOG-tietoja, ja ohjelmistoversioille voidaan tehdä GitHub Releases -julkaisuja sekä rajattuja Git-tageja hyväksyttyjen kehityksen kiintopisteiden merkitsemiseksi.
-- Tavallisista dokumentti- tai koodimuutoksista tai toteutussuunnitelman yksittäisistä väliversioista ei luoda tageja automaattisesti.
-- Kun koko toteutussuunnitelma on tarkistettu ja hyväksytty, sen hyväksytty lähtötilanne voidaan merkitä erillisellä annoted Git-tagilla. Tagin nimi ja kuvaus yksilöivät hyväksytyn suunnittelutilanteen.
+- Kun koko toteutussuunnitelma on tarkistettu ja hyväksytty, sen hyväksytty lähtötilanne voidaan merkitä erillisellä annotated Git-tagilla. Tagin nimi ja kuvaus yksilöivät hyväksytyn suunnittelutilanteen.
 - Varsinaiset ohjelmistoversiotagit otetaan käyttöön vasta ohjelmiston toteutuksen alettua. Versiotunnisteet noudattavat semanttista versionumerointia, esimerkiksi `v0.1.0`.
 - Julkisesta ohjelmistoversiosta voidaan lisäksi luoda GitHub Release. Tagit eivät korvaa commit-historiaa, GitHub Issues -tehtäviä tai toteutussuunnitelman versionumerointia.
 - Tagin luominen on erillinen toimenpide: hyväksytyn suunnitteluratkaisun kirjaaminen tähän dokumenttiin ei itsessään luo tagia.
@@ -1690,6 +1684,8 @@ Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän
 Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.154 (30.11.2026):** viimeisteltiin kehitysympäristön käytäntöjen yhtenäinen luettelo, poistettiin viimeinen päällekkäisyys, korjattiin annotated Git-tag -termi ja synkronoitiin vaatimusmäärittelyn viittaus versioon 0.12.111.
 
 - **0.3.153 (30.11.2026):** yhdenmukaistettiin ihmishyväksynnän toimintatapa haarasuojauksen puuttumisen kanssa: PR on vapaaehtoinen katselmointiväline, hyväksyntä sidotaan täsmälliseen muutossisältöön ja revisioon, eikä hyväksyntäporttia pakoteta teknisesti. Korjattiin vaatimusmäärittelyn toimituskanavan ja myöhempien versioiden suojausmallin erottelu. Poistettiin kehitysympäristön käytäntöjen päällekkäinen luettelo ja päivitettiin tila sekä sanasto. Synkronoitiin vaatimusmäärittelyn viittaus versioon 0.12.110.
 
