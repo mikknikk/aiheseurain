@@ -5,7 +5,7 @@
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
-> Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
+> Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty. Vaiheen 2 valmisteluun liittyvät tiketit #269–#273 ovat erikseen kuvattu hyväksyntää edeltävä poikkeus.
 
 ## 1. Tavoite
 
