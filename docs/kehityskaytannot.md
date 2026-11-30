@@ -4,7 +4,7 @@ Tämä dokumentti määrittää repositorion dokumentaation, skriptien ja muun y
 
 ## Muutoshistoria
 
-- **30.11.2026:** päivitettiin ensimmäisen version kehitysvaiheen ja haarasuojauksen rajaus; poistettiin vanhentuneet automaatiokäsikirjaesimerkit ja kuvattiin promptien nykyinen versionhallintamalli. Korvattiin viittaus poistuneeseen esimerkkiskriptiin yleisellä kommentointiperiaatteella.
+- **30.11.2026:** päivitettiin ensimmäisen version kehitysvaiheen ja haarasuojauksen rajaus; poistettiin vanhentuneet automaatiokäsikirjaesimerkit ja kuvattiin promptien nykyinen versionhallintamalli. Korvattiin viittaus poistuneeseen esimerkkiskriptiin yleisellä kommentointiperiaatteella. Täsmennettiin Markdown-laaduntarkistuksen kattamaan README.md, docs/ ja prompts/ alihakemistoineen.
 
 ## Dokumentaation luokat ja kirjoitustavat
 
@@ -66,7 +66,7 @@ Haarasuojauksen puuttuminen ei poista CI-tarkistuksia, testejä, dokumentaation 
 
 ## Markdown-dokumentaation automaattinen laaduntarkistus
 
-README.md-tiedoston ja docs/-hakemiston Markdown-dokumentit tarkistetaan GitHub Actionsissa. Tarkistus varmistaa yhden H1-pääotsikon, loogisen otsikkohierarkian, versionumeromerkinnän yksikertaisuuden, saman sisältöosion kopioitumisen, README:n versionumeroviittaukset sekä sisäisten linkkien kohteet ja otsikkoankkurit.
+README.md-tiedosto sekä `docs/`- ja `prompts/`-hakemistojen kaikki Markdown-tiedostot alihakemistoineen tarkistetaan GitHub Actionsissa. Tarkistus varmistaa yhden H1-pääotsikon, loogisen otsikkohierarkian, versionumeromerkinnän yksikertaisuuden, saman sisältöosion kopioitumisen sekä sisäisten linkkien kohteet ja otsikkoankkurit. `prompts/`-hakemiston varsinaiset `.txt`-promptit eivät ole Markdown-dokumentaatiota eivätkä kuulu tähän tarkistukseen. README:ssa ei ylläpidetä muiden dokumenttien versionumeroviittauksia.
 
 Tarkistuksen toteutus, rajaukset ja paikallinen suorittaminen on kuvattu dokumentissa [dokumentaation automaattinen laaduntarkistus](dokumentaation-laaduntarkistus.md). Tarkistus ei korvaa sisällöllistä katselmointia eikä saavutettavuuden manuaalista arviointia.
 
