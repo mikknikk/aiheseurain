@@ -1191,7 +1191,7 @@ Ajotietueen tilat kuvaavat nykyistä vahvistettua tilannetta. Tietueen päivitt�
 - **Ehdotuksen hyväksyntä (`approval.status`):** `not_required`, `pending`, `approved` tai `rejected`. Tämä on ehdotuskohtainen tila, ei automaattisesti koko ylläpitotehtävän tila.
 - **Muutoksen tila (`change.status`):** `not_proposed`, `proposed`, `not_applied`, `applied`, `verified` tai `failed`.
 - **Julkaisu (`publication.status`):** `not_started`, `not_required`, `pending`, `publishing`, `published` tai `failed`. Ylläpitotehtävän julkaisu on oletusarvoisesti `not_required`; hyväksytty `no_report`-seurantatulos ei tuota RSS-itemiä.
-- **Ajon kokonaislopputila (`outcome`):** vastaanottajan vahvistama ajon tulos, jonka sallitut arvot ja muodostamissäännöt ovat tehtäväluokkakohtaisia.
+- **Ajon kokonaislopputila (`outcome`):** `active`, `succeeded`, `partial`, `no_report`, `failed`, `rejected` tai `timed_out`. `no_report` on vain tracking-ajon lopputila; maintenance-ajon onnistunut `no_action` on `succeeded`. Lopputila kuvaa vastaanottajan vahvistamaa koko ajon tulosta, ei tuottajan tulosta tai ehdotuksen hyväksyntää.
 
 Tuottajan tulos, vastaanoton käsittely, tehtävän elinkaari, ehdotuksen hyväksyntä, muutoksen toteutuminen, julkaisu ja ajon kokonaislopputila ovat eri asioita. Yhden näkökulman tila ei yksin määrää muiden näkökulmien tilaa. Esimerkiksi toimituksen hyväksyminen ei tarkoita julkaisun onnistumista eikä ehdotuksen valmistuminen sen hyväksymistä. A12:n mukainen aktiivisen tehtävän vapauttaminen edellyttää, että tehtävän suoritus on päätetty ja yhteiset tapahtumat kirjattu.
 
