@@ -12,11 +12,29 @@
       "$ref": "../common/primitives.schema.json#/$defs/timestamp"
     },
     "period": {
-      "enum": [
-        "30d",
-        "90d",
-        "all"
-      ]
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "rolling",
+            "all"
+          ]
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "from": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "to": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        }
+      }
     },
     "sources": {
       "type": "array",
@@ -108,5 +126,65 @@
     "calculated_at",
     "period",
     "sources"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "period": {
+            "properties": {
+              "kind": {
+                "const": "rolling"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
+      "then": {
+        "properties": {
+          "period": {
+            "required": [
+              "days"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "period": {
+            "properties": {
+              "kind": {
+                "const": "all"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
+      "then": {
+        "properties": {
+          "period": {
+            "not": {
+              "required": [
+                "days"
+              ]
+            }
+          }
+        }
+      }
+    }
   ]
 }
