@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.139  
+**Versio:** 0.3.140  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.95](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.96](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1382,6 +1382,54 @@ Näppäimistö- ja ruudunlukijakäytön käytännön testaaminen, kohdistuksen m
 
 Automaattisten testien tulee lisäksi kattaa näkymien tietosisältö ja toiminta, suodatus ja järjestäminen, URL-tilan säilyminen, puuttuvat ja vanhentuneet tiedot, ristiriitatilanteet sekä tyhjät, lataus- ja virhetilat. Näyttöleveyksiä ja zoomausta testataan automaattisesti soveltuvissa selaintesteissä.
 
+#### Julkisten sisältöjen tietoturvatarkistukset (A16)
+
+Tietoturvatarkistukset kattavat koko julkisen instanssirepositorion ja GitHub Pages -julkaisuketjun, eivät vain Valvomon käyttöliittymää. Tarkistusten piiriin kuuluvat ohjelmistokoodi ja julkiset määritykset, aiheet ja seurattavat yhdistelmät, tehtäväpyynnöt ja niiden ratkaistut määritykset, lähderekisterit ja lähde-ehdotukset, ajotiedot ja tapahtumahistoria, raportit, RSS-syötteet, Valvomolle muodostettavat aineistot sekä muut julkaistavat tiedostot ja metatiedot. Myös tuotetut raportit ja muut generoidut artefaktit tarkistetaan ennen niiden julkaisemista. Tarkistukset suoritetaan sekä muutosten yhteydessä että ennen julkaisua.
+
+Tarkistuksissa huomioidaan vähintään seuraavat riskiluokat:
+- salaisuudet, kuten API-avaimet, salasanat ja muut tunnistetiedot;
+- henkilötiedot, kuten yksityiset yhteystiedot ja henkilötunnisteet;
+- luottamuksellinen sisältö, kuten sisäiset muistiinpanot tai yksityiset lähdetiedot;
+- muu julkiseen julkaisuun kuulumaton aineisto;
+- vaaralliset tai yksityiseen kohteeseen johtavat tiedostoviittaukset ja linkit.
+
+Ensimmäinen versio ei käsittele salaisuuksia eikä yksityisiä tai luottamuksellisia tietoja. Tarkistusten tehtävä on ehkäistä tällaisten tietojen päätyminen julkiseen repositorioon tai julkaisuun. Tarkastelu ei rajoitu käyttöliittymässä näkyviin kenttiin: tietoa ei saa sisällyttää julkisiin tiedostoihin, selaimelle toimitettavaan aineistoon tai julkaisuketjun artefakteihin silloinkaan, kun käyttöliittymä ei näytä sitä.
+
+Automaattiset tarkistukset muodostetaan toisiaan täydentävistä menetelmistä:
+- tunnettujen salaisuusmallien tunnistus ja tarkoitukseen soveltuva salaisuuksien skannaustyökalu;
+- julkisten tiedostojen ja hakemistojen sallittujen sijaintien luetteloon perustuva tarkistus;
+- JSON-, XML-, RSS- ja muiden rakenteisten tiedostojen skeema- ja muotov validointi sekä kiellettyjen tai yksityisten kenttien tunnistus;
+- generoitujen raporttien ja muiden julkaisuartefaktien tarkistus ennen julkaisemista;
+- soveltuvien ohjelmistoriippuvuuksien tunnettujen haavoittuvuuksien tarkistus;
+- Git-historian tarkistus, jotta nykyisestä tiedostosta poistettu salaisuus ei jää huomaamatta aiempiin committeihin.
+
+Pelkkä avainsanahaku ei riitä: tarkistukset yhdistävät salaisuuksien tunnistuksen, tiedostokohtaiset säännöt, sallitut julkaisusijainnit ja rakenteiset skeemat. Tarkkojen skannaustyökalujen, sääntöjen ja teknisten asetusten valinta tehdään myöhemmässä toteutussuunnittelussa.
+
+Löydökset luokitellaan seuraavasti:
+- **critical:** todennäköinen salaisuus tai käyttöoikeustunniste; julkaisu estetään;
+- **high:** henkilötieto tai luottamuksellinen sisältö; julkaisu estetään;
+- **warning:** epäilyttävä osuma, jonka luonne ei ole automaattisesti varma; julkaisu odottaa manuaalista arviointia;
+- **note:** muu huomionarvoinen mutta ei suoraan estävä riski; löydös kirjataan.
+
+Tarkistuksen epäonnistuminen, aikakatkaisu tai tuloksen puuttuminen ei merkitse onnistumista: julkaisua ei jatketa, jos pakollista tarkistusta ei voida suorittaa tai sen tulosta ei voida luotettavasti tulkita. Epäilyttävää sisältöä ei poisteta, korjata tai muokata automaattisesti, vaan löydös raportoidaan ja julkaisu pysäytetään sovitun vakavuusluokan mukaisesti.
+
+Väärän positiivisen poikkeus sidotaan yksittäiseen, täsmällisesti yksilöityyn löydökseen. Poikkeukseen kirjataan perustelu, hyväksyjä ja hyväksymisajankohta versionhallittuun poikkeusmääritykseen. Poikkeus ei ohita muita tarkistuksia, ja se arvioidaan uudelleen, jos tiedosto tai tarkistussääntö muuttuu. Tavallisella poikkeuksella ei voi ohittaa critical-löydöstä.
+
+Julkaisuketjun pakollinen järjestys on:
+1. muutoksen tai uuden raporttitoimituksen vastaanotto;
+2. rakenteisten tiedostojen ja skeemojen validointi;
+3. tietoturvatarkistukset;
+4. löydösten ja mahdollisten hyväksyttyjen poikkeusten arviointi;
+5. julkaisuartefaktin muodostaminen;
+6. muodostetun artefaktin uusi tietoturvatarkistus;
+7. GitHub Pages -julkaisu vain, jos kaikki pakolliset tarkistukset ovat onnistuneet eikä estäviä löydöksiä ole.
+
+Samat pakolliset tarkistukset koskevat jokaista julkaisupolkua. Mikään vaihtoehtoinen tai manuaalinen julkaisupolku ei saa ohittaa niitä. Ensimmäisessä versiossa tarkistukset toteutetaan GitHub Actions -työnkuluissa; erillistä jatkuvaa tietoturvavalvontapalvelua tai monimutkaista poikkeusten hallintajärjestelmää ei rakenneta. Poikkeukset riittävät tallentaa perusteltuna, versionhallittuna määrityksenä.
+
+Myöhemmässä toteutuksessa testataan vähintään synteettisen testisalaisuuden tunnistus tiedostosta ja Git-historiasta, yksityisten kenttien tunnistus, sallittujen esimerkkiaineistojen läpäisy, väärän positiivisen poikkeuksen rajaus, estävän löydöksen vaikutus julkaisun pysäyttämiseen, tarkistuksen virhe- ja aikakatkaisutilanteet sekä se, ettei julkaisemattomaksi tarkoitettu aineisto päädy Pages-artifaktiin. Testeissä käytetään vain synteettisiä arvoja, ei oikeita salaisuuksia tai henkilötietoja.
+
+A16:n hyväksyminen määrittelee tietoturvatarkistusten toimintamallin. Se ei vielä luo skannereita, sääntöjä, poikkeusmäärityksiä, testejä tai GitHub Actions -työnkulkuja eikä muuta nykyisiä julkaisuasetuksia tai automaatioita.
+
 #### Julkaisut, versioiden kiinnittäminen ja yhteensopivuus
 
 Ohjelmisto julkaistaan GitHub Releases -julkaisuina semanttisesti versioituina kokonaisuuksina. Jokainen julkaisu sidotaan yksiselitteiseen, muuttumattomaan Git-commit-SHA:han. Instanssirepositorio tallentaa käytössä olevan ohjelmistoversion kiinnityksenä kyseiseen commit-SHA:han; tuotantoajo ei käytä liikkuvaa haaraa eikä pelkkää muuttuvaa tunnistetta. Tehtäväpyynnön `software_revision` vastaa käytössä olevaa kiinnitettyä ohjelmistorevisiota.
@@ -1489,14 +1537,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R3. Raportintekijä ja käyttöliittymät
 
-**A16.** **Julkisten käyttöliittymien tietoturvatarkistukset**
-   - **A16.1** Luetteloidaan julkisiin tiedostoihin ja rajapintoihin päätyvät tietolähteet.
-   - **A16.2** Määritellään salaisuuksien, käyttöoikeustunnusten ja yksityisten tietojen tunnistusmenetelmät.
-   - **A16.3** Määritellään tarkistusten kattavuus lähdekoodille, määrityksille, ajotiedoille ja julkaistulle sisällölle.
-   - **A16.4** Määritellään löydösten vakavuudet ja ehdot, joilla julkaisu estetään.
-   - **A16.5** Määritellään väärien positiivisten käsittely, poikkeusten hyväksyntä ja auditointijälki.
-   - **A16.6** Määritellään CI- ja julkaisuprosessin tarkistukset sekä niiden testaus.
-
 ### R4. Historiatiedot, toimitusmalli ja myöhemmät käyttöoikeudet
 
 
@@ -1523,6 +1563,9 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
    - *Rajaus:* älykäs ylläpito ei muodosta rinnakkaista tehtäväjonoa eikä ohita yhteistä sarjallisuutta tai deterministisiä suojatarkistuksia.
 
 ### Versiohistoria
+
+- **0.3.140 (30.11.2026):** kirjattiin hyväksytty A16:n julkisten sisältöjen tietoturvatarkistusten malli: koko julkisen repositorion ja Pages-julkaisuketjun kattavuus, tarkistettavat tietoluokat ja automaattiset tarkistusmenetelmät, löydösten vakavuudet ja julkaisun estäminen, löydöskohtaiset perustellut poikkeukset, pakollinen tarkistusjärjestys sekä testausperiaatteet. A16 poistettiin avoimista suunnittelukysymyksistä. Skannereita, sääntöjä, testejä, työnkulkuja, julkaisuasetuksia tai automaatioita ei toteutettu.
+
 
 - **0.3.139 (30.11.2026):** hyväksyttiin seurattavan yhdistelmän pysyvä `tracking_id`-tunniste, sen välittäminen tehtäväpyyntöön ja ajohistoriaan sekä yhdistelmien näyttäminen Valvomossa. RSS-syötteiden nykyinen aihe–tehtävätyyppi-kohtainen nimeäminen säilytettiin; eri `tracking_id`-tunnisteiset yhdistelmät käyttävät samaa syötettä, jos niiden aihe ja tehtävätyyppi ovat samat.
 - **0.3.138 (30.11.2026):** kirjattiin hyväksytty A15:n Valvomon malli: yleiskatsaus, aihe- ja ajohistorianäkymät, lähdetilastojen sijoittuminen, navigointi ja URL-rakenne, julkisen vain luku -käyttöliittymän tietolähteet ja päivitystapa sekä automaattisesti testattavien saavutettavuusvaatimusten priorisointi. Näppäimistö- ja ruudunlukijakäytön käytännön testaus huomioidaan toteutuksessa, mutta sitä ei asetettu ensimmäisen version automaattiseksi hyväksymisehdoksi. A15 poistettiin avoimista suunnittelukysymyksistä. Käyttöliittymää, testejä, Pages-julkaisua tai automaatioita ei toteutettu.
