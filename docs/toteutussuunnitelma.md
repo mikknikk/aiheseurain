@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.146  
+**Versio:** 0.3.147  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
 **Perusta:** [Vaatimusmäärittely 0.12.102](vaatimusmaarittely-uudistus.md)
@@ -1321,6 +1321,49 @@ Valinnainen `producer`-objekti sisältää pakollisen `producer_type`-kentän, j
 
 Tämä tietomalli ei muuta A6:ssa määriteltyä vastaanottajan ajotietuetta tai tapahtumahistoriaa, A13:n toimituspakettien säilytystä eikä A17:n historiatietojen säilytystä. Rekisterin ulkopuolisten lähteiden rekisteröinti noudattaa A7:ssa määriteltyä ehdotus- ja ylläpitomallia. Tarkat JSON Schema -rakenteet, kenttien koneelliset tyypit, pituus- ja lukumäärärajat sekä validointitestit määritellään myöhemmässä skeema- ja toteutustyössä.
 
+
+#### 2.6.12 Yhteinen tehtäväluokkien toimitus-, tulos- ja tapahtumasopimus (A21:n täsmennys)
+
+Tämä kohta on kanoninen täsmennys tehtäväluokkien yhteiselle suoritus- ja vastaanottomallille. Se täydentää kohtia 2.2.1, 2.6.1, 2.6.1.1, 2.6.7, 2.6.10 ja 2.6.11. Jos näissä aiemmissa kohdissa on tämän kanssa ristiriitaisia seurantatehtäväkeskeisiä oletuksia, tätä kohtaa sovelletaan. Aiemmat kuuden tietoryhmän toimitusmetatiedot kuvaavat seurantatehtävän toimitusta, eivät ylläpitotehtävän pakollista rakennetta.
+
+**Yhteinen toimituksen ulkokuori.** Molempien tehtäväluokkien toimitus sisältää vähintään schema_version-, task_class-, run_id-, delivery_id-, software_revision- ja instance_revision-tiedot sekä tuottajan tunniste- ja versiotiedot ja luokkakohtaisen tulosobjektin. Vastaanottaja muodostaa ja ylläpitää attempt_id-tunnisteet. Yhteiset tunnisteet ja revisiot tarkistetaan alkuperäistä tehtäväpyyntöä vasten. delivery_id säilyy samana saman toimituksen uudelleenlähetyksissä. Luokkakohtainen tulosobjekti on tyypitetty ja toisensa poissulkeva; väärän luokan kenttiä ei hyväksytä.
+
+**Seurantatehtävän toimitus.** tracking-toimitus käyttää kuuden tietoryhmän mallia, johon kuuluvat tunnisteet ja versiot, tehtävän kuvaus ja period, tuottajan tulos, lähdetarkistukset, havainnot ja laadunvarmistus sekä valinnaiset tuottajatiedot. Seurantatehtävän tulostilat ovat success, partial, no_report ja failed. RSS-itemiä edellytetään vain silloin, kun tehtävätyypin ja tulostilan mukainen raportti on tuotettu; no_report ei tuota RSS-itemiä.
+
+**Ylläpitotehtävän toimitus.** maintenance-toimitus sisältää tehtäväpyynnön mukaiset maintenance_task_id-, maintenance_type_id-, scope- ja trigger-tiedot. Se ei sisällä eikä edellytä topic_id-, task_type-, tracking_id-, period-, history- tai profiles-kenttiä. Ylläpidon tulosobjektissa on vähintään:
+- result_status: completed, partial tai failed;
+- result_kind: yksi tai useampi tehtävätyypin sallima arvo, kuten analysis, proposal, no_action tai change;
+- summary: lyhyt tuloksen yhteenveto;
+- observations: rakenteiset havainnot ja niiden kohdeviittaukset;
+- proposals: mahdolliset muutosehdotukset, niiden perustelut, vaikutusalue, riskit, palautettavuus ja täsmällinen muutossisältö tai PR-viittaus;
+- checks: suoritettujen pakollisten determinististen tarkistusten tunnisteet, tulokset ja todennettavat viitteet;
+- approval: tarvittaessa hyväksyntäpyynnön, hyväksynnän tai hylkäyksen viitteet;
+- changes: mahdolliset toteutetut muutokset, niiden kohderevisiot ja varmennustulokset.
+
+Tehtävätyypin määritys määrittelee, mitkä tulosobjektin osat ovat pakollisia ja niiden tarkat rakenteet. Tyhjä tai puuttuva tulos ei tarkoita onnistumista. Ylläpitotehtävä voi valmistua no_action-tulokseen ilman muutosehdotusta tai muutosta. Ylläpitotehtävä ei oletusarvoisesti tuota RSS-itemiä eikä sen toimitukseen sovelleta RSS/XML- tai raportin HTML-tarkistuksia. Ylläpidon tuottama PR tai muu muutosehdotus on tuloksen viite, ei RSS-julkaisu.
+
+**Tilojen vastuunjako.** Tuottajan tulos, vastaanottajan toimituskäsittely, tehtävän elinkaari, hyväksyntäpäätös, muutoksen toteutuminen ja ajon kokonaislopputila ovat eri tietoja:
+- producer kuvaa tuottajan ilmoittamaa tulosta. Seurantatehtävän arvot ovat success, partial, no_report ja failed; ylläpitotehtävän arvot ovat completed, partial ja failed.
+- receiver kuvaa toimituksen vastaanottoa, validointia, hyväksymistä/hylkäämistä ja arkistointia.
+- task_lifecycle kuvaa tehtävän tilaa: pending, running, waiting_approval, completed, failed, cancelled tai expired. waiting_approval on ylläpitotehtävissä käytettävä tila.
+- approval kuvaa yksittäisen ehdotuksen päätöstä: not_required, pending, approved tai rejected.
+- change kuvaa muutoksen tilaa: not_proposed, proposed, not_applied, applied, verified tai failed.
+- publication kuvaa RSS-julkaisua. Ylläpitotehtävällä sen tila on not_required, ellei erillinen hyväksytty tehtävätyyppisopimus nimenomaisesti määrittele RSS-julkaisua.
+- outcome kuvaa ajon kokonaislopputilaa vastaanottajan näkökulmasta.
+
+Ylläpitotehtävä voi olla completed, vaikka ehdotus olisi hylätty tai sitä ei hyväksyttäisi toteutettavaksi. Hyväksynnän puuttuminen ei itsessään ole tekninen virhe. Ajon lopputilaa ei päätellä pelkästään tuottajan tuloksesta.
+
+**Hyväksynnän ja muutoksen sidonta.** Jokainen hyväksyntää edellyttävä ehdotus yksilöidään pysyvällä proposal_id-tunnisteella. Hyväksyntä kirjataan vähintään proposal_id-, hyväksytyn muutossisällön muuttumattoman tiivisteen (esimerkiksi SHA-256), hyväksytyn Git-commit-SHA:n tai PR:n täsmällisen head-SHA:n, päätöksen, hyväksyjän ja päätösajan avulla. Hyväksyntä koskee vain yksilöityä sisältöä ja revisiota. Jos ehdotus, PR:n head tai hyväksyttävä muutossisältö muuttuu hyväksynnän jälkeen, hyväksyntä ei kata uutta versiota ja uusi hyväksyntä vaaditaan. Muutoksen toteutus ja sen jälkeinen deterministinen varmennus kirjataan erillisinä tapahtumina. PR:n hyväksyntäportin on oltava teknisesti pakotettu; pelkkä dokumentoitu toimintatapa ei riitä. Ensimmäisen version tekninen toteutus ratkaistaan käyttöoikeudet ja GitHubin suojausominaisuudet huomioivassa toteutussuunnittelussa. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
+
+**Yhteinen jono ja uudelleenyritykset.** Yhteinen valintaprosessi käsittelee seurantatehtävien erääntymiset sekä ylläpitotehtävien scheduled-, event- ja manual-käynnistykset. Kelpoisuus ja tehtävän vanheneminen tarkistetaan ennen valintaa. Kun molemmissa luokissa on kelpoisia tehtäviä, valinta vuorottelee luokkien välillä ja noudattaa konfiguroitavaa saman luokan peräkkäisten tehtävien enimmäismäärää; saman luokan sisällä valitaan pisimpään odottanut kelpoinen tehtävä, ellei tehtäväkohtainen määräaika edellytä muuta hyväksyttyä priorisointia. Jos toisessa luokassa ei ole kelpoisia tehtäviä, toisen luokan tehtäviä voidaan suorittaa. Uudelleenyritys on sidottu alkuperäiseen tehtävään ja sen run_id-tunnisteeseen, se on rajattu ja idempotentti eikä saa ohittaa muita tehtäviä rajattomasti. Uusi erillinen suoritus saa uuden run_id-tunnisteen. Vanhentunut tehtävä merkitään expired-tilaan eikä sitä käynnistetä.
+
+**Kanoniset tapahtumat.** Yhteinen tapahtumahistoria sisältää vähintään tehtävän ja ajon muodostamisen, jonoon lisäämisen, valinnan, käynnistämisen, määräajan umpeutumisen, toimituksen vastaanoton, validoinnin, hyväksymisen/hylkäämisen, uudelleenyrityksen, arkistoinnin ja ajon päättämisen. Ylläpidon tapahtumat ovat yksikäsitteisesti maintenance_started, maintenance_observation_recorded, maintenance_proposal_created, maintenance_approval_requested, maintenance_approved, maintenance_rejected, maintenance_change_applied, maintenance_check_completed ja maintenance_completed. Lisäksi tarvittaessa kirjataan maintenance_change_verified ja maintenance_failed. Ylläpidon tapahtumaluetteloa ei toisteta eri kohdissa eri versioina. Jokainen hyväksyntä- ja muutostapahtuma viittaa proposal_id-tunnisteeseen ja täsmälliseen hyväksyttyyn tai toteutettuun revisioon. Tapahtumat lisätään append-only-periaatteella; korjaus tehdään uudella tapahtumalla.
+
+**Vastaanoton tarkistukset.** Kaikille tehtäväluokille tarkistetaan yhteiset tunnisteet, revisiot, tehtäväluokan ja tehtäväpyynnön vastaavuus, viittausten eheys, toimituksen eheys, tietoluokat sekä pakolliset deterministiset ja tietoturvatarkistukset. tracking-toimitukselle suoritetaan lisäksi seurantatehtävän metatieto-, lähde-, havainto-, laadunvarmistus- ja RSS-tarkistukset. maintenance-toimitukselle suoritetaan ylläpitotuloksen, ehdotusten, hyväksyntäviitteiden, muutosten, oikeusrajojen ja tehtävätyypin pakollisten tarkistusten validointi. Ylläpitotehtävälle ei sovelleta seurantajakson, lähdehavaintojen tai RSS-itemin pakollisuutta. Puuttuva, epäonnistunut tai aikakatkaistu pakollinen deterministinen tarkistus estää pysyvän muutoksen; tarkistussääntöjä ei saa alentaa tai ohittaa.
+
+**Ensimmäisen version rajaus.** Ensimmäisessä versiossa on yksi raportintuottaja ja yksi aktiivinen tehtävä. Rinnakkaista ylläpitojonoa, erillistä hyväksyntäpalvelua tai automaattista promptien käyttöönottoa ei toteuteta. Codexin GitHub-identiteetin erillinen tarkistus jätetään pois. Tämä rajaus ei poista ihmisen hyväksyntää edellyttävien muutosten teknistä hyväksyntäporttia, tehtäväkohtaisia oikeusrajoja, auditointia eikä pakollisia deterministisiä tarkistuksia.
+
+
 ### 2.7 Jaettava ohjelmisto ja erilliset instanssit
 
 Aiheseurain suunnitellaan alusta lähtien julkiseksi, jaettavaksi ohjelmistoksi, jonka käyttäjäkohtaiset instanssit ovat siitä erillisiä. Ohjelmiston ja instanssin erottaminen on arkkitehtuurin perusratkaisu, ei myöhempään monen käyttäjän palvelualustaan varautuva lisäominaisuus.
@@ -1569,16 +1612,17 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 ## 4. Ehdotettu toteutuksen vaiheistus
 
 1. Uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan ja tietosopimusten mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana.
-2. Tehtävätyyppien, määritysprofiilien ja aihekohtaisten määritysten sekä toimitussopimuksen skeemojen määrittely, mukaan lukien tehtäväpyynnön, toimituksen ja kanonisen ajohistorian erilliset tietosopimukset.
-3. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
-4. Yhteinen tehtäväpyyntömalli ja ajonhallinta: `task_class`-luokat `tracking` ja `maintenance`, luokkakohtaiset skeemat, `run_id`, yksi yhteinen reilu sarjallinen jono sekä enintään yksi aktiivinen tehtävä.
-5. Ylläpitotehtävien suoritus- ja tulossopimus, tapahtumahistoria sekä GitHub Pull Request -hyväksynnän pakotettavat säännöt.
-6. Vastaanottohaara ja Git push -toimituspaketin käsittely.
-7. Seuranta- ja ylläpitotehtävien erilliset validointipolut, kanoninen ajohistoria, lähdekohtaisten avausyritysten tallennus ja idempotentti RSS-julkaisu.
-8. Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
-9. RSS-lukijan yhteensopivuuden varmistaminen.
-10. Hyväksyttyjen GitHub-käytäntöjen ja laajennettujen laatutarkistusten käyttöönotto.
-11. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
+2. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen määrittely: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
+3. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
+4. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
+5. Kanonisen run.json-ajotietueen, yhteisen events.jsonl-tapahtumahistorian, tehtäväluokkakohtaisten tilojen ja hyväksyntä-/muutostapahtumien toteutus.
+6. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
+7. Vastaanottohaara ja Git push -toimituspaketin käsittely sekä idempotentti RSS-julkaisu.
+8. Ylläpidon ehdotus-, täsmälliseen revisioon sidottu ihmishyväksyntä-, toteutus- ja varmennusprosessi; PR-hyväksyntäportin tekninen pakottaminen. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
+9. Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
+10. RSS-lukijan yhteensopivuuden varmistaminen sekä hyväksyttyjen GitHub-käytäntöjen ja laajennettujen laatutarkistusten käyttöönotto.
+11. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit.
+12. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
 
 Vaiheistus on suunnitteluehdotus. Se ei anna lupaa käynnistää tuotantoa tai muuttaa nykyisiä automaatioita.
 
@@ -1617,6 +1661,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
 ### Versiohistoria
+
+- **0.3.147 (30.11.2026):** yhtenäistettiin A21:n jälkeinen tehtäväluokkien yhteinen suoritus- ja vastaanottomalli. Määriteltiin kanoninen ylläpitotehtävän toimitus- ja tulosobjekti, erotettiin tuottajan tulos, vastaanoton tila, tehtävän elinkaari, hyväksyntä, muutoksen tila ja RSS-julkaisu, koottiin ylläpidon tapahtumatyypit yhteen luetteloon sekä täsmennettiin hyväksynnän sitominen täsmälliseen muutossisältöön/revisioon. Yhtenäistettiin jonon valinta, vanheneminen ja uudelleenyritysten reiluus sekä päivitettiin toteutusvaiheistus. Codexin GitHub-identiteetin erillinen tarkistus jätettiin ensimmäisen version ulkopuolelle. Ei toteutettu koodia, skeemoja, testejä, työnkulkuja, GitHub-asetuksia tai automaatiomuutoksia.
 
 - **0.3.146 (30.11.2026):** synkronoitiin A21:n hyväksytty malli koko tehtäväpyynnön, yhteisen jonon, ajohistorian ja vaiheistuksen kanssa. Erotettiin seuranta- ja ylläpitotehtävien luokkakohtaiset tietosisällöt, lisättiin ylläpidon tapahtumat ja tuloksen käsittelymalli sekä laajennettiin vaiheistus kattamaan ylläpitotehtävien suoritus ja Valvomon ylläpitohistoria. Erillinen Codexin GitHub-identiteetin tarkistus rajattiin ensimmäisen version ulkopuolelle. Ei toteutettu skeemoja, koodia, työnkulkuja, GitHub-asetuksia tai automaatiomuutoksia.
 
