@@ -199,5 +199,135 @@
     "actor",
     "references",
     "details"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "delivery_received",
+              "delivery_digest_verified",
+              "delivery_duplicate_detected",
+              "delivery_conflict_detected",
+              "delivery_accepted",
+              "delivery_rejected",
+              "delivery_archived"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "delivery_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "retry_scheduled",
+              "retry_started"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "attempt_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "maintenance_proposal_created",
+              "maintenance_approval_requested",
+              "maintenance_approved",
+              "maintenance_rejected",
+              "maintenance_change_applied",
+              "maintenance_check_completed",
+              "maintenance_change_verified"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "proposal_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "retention_exception_set",
+              "retention_exception_released"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "required": [
+              "artifact",
+              "retention_until"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "managed_artifact_deleted"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "required": [
+              "artifact"
+            ]
+          }
+        }
+      }
+    }
   ]
 }
