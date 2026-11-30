@@ -1,0 +1,41 @@
+name: Test instance schema
+
+on:
+  pull_request:
+    paths:
+      - "schemas/definitions/instance.schema.json"
+      - "schemas/examples/**"
+      - "scripts/validate_instance.py"
+      - "tests/test_instance_schema.py"
+      - "requirements.txt"
+      - ".github/workflows/test-instance-schema.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "schemas/definitions/instance.schema.json"
+      - "schemas/examples/**"
+      - "scripts/validate_instance.py"
+      - "tests/test_instance_schema.py"
+      - "requirements.txt"
+      - ".github/workflows/test-instance-schema.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hae ohjelmistorepositorio
+        uses: actions/checkout@v4
+      - name: Ota Python käyttöön
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Asenna skeemavalidoinnin riippuvuus
+        run: python -m pip install -r requirements.txt
+      - name: Suorita instanssin skeematestit
+        run: python -m unittest discover -s tests -p "test_instance_schema.py" -v
+      - name: Validoi kelvollinen esimerkki
+        run: python scripts/validate_instance.py --instance schemas/examples/instance-valid.json

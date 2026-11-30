@@ -1,0 +1,2 @@
+# JSON Schema Draft 2020-12 -validointi ja format-tarkistukset.
+jsonschema==4.23.0
