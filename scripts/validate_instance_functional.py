@@ -199,6 +199,8 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                     errors.append(f"{task_path} | maintenance_task_id | missing_reference | ylläpitotehtävää ei löydy")
                 elif entry[1].get("maintenance_type_id")!=task.get("maintenance_type_id") or entry[1].get("scope")!=task.get("scope") or entry[1].get("trigger")!=task.get("trigger"):
                     errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomääritystä")
+                elif task.get("resolved_config")!=entry[1].get("settings"):
+                    errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa instanssimääritystä")
         except Exception as e:
             errors.append(f"{task_path} | <juuri> | task | tehtäväpyynnön tarkistus epäonnistui: {e}")
     if delivery_path and task_path:
