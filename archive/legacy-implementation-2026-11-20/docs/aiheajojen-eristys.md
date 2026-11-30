@@ -216,7 +216,7 @@ Vikainjektiotestit kattavat API-kuittauksen katoamisen RSS-julkaisun jälkeen, j
 
 Tämä on sovellustason append-only-malli GitHubin runtime-haarassa, ei väite siitä, että ylläpitäjän oikeuksilla tehty haaran historian muuttaminen olisi teknisesti mahdotonta. SHA-256 sitoo tapahtumat niiden sisältöön ja paljastaa tietueen muuttamisen, kun sitä luetaan skeeman ja tunnisteen tarkistavan lukijan kautta.
 
-Auditointilokiin ei tallenneta raporttitekstiä, RSS:n raakasisältöä, lähdepaketteja, promptteja, tunnuksia tai salaisuuksia. Kerääjä on read-only; tallennusluokka tekee vain auditointitietueiden kirjoitukset runtime-haaraan. Näytösvahti ei kuulu topic-auditointiin.
+Auditointilokiin ei tallenneta raporttitekstiä, RSS:n raakasisältöä, lähdepaketteja, prompteja, tunnuksia tai salaisuuksia. Kerääjä on read-only; tallennusluokka tekee vain auditointitietueiden kirjoitukset runtime-haaraan. Näytösvahti ei kuulu topic-auditointiin.
 
 ## Lähdeauditointi ja varjotilan vertailu (#214)
 
