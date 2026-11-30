@@ -165,7 +165,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                         expected_path=profile_entry[0].relative_to(instance_root).as_posix()
                         if profile_ref.get("repository")!="instance" or profile_ref.get("path")!=expected_path:
                             errors.append(f"{task_path} | profiles[{index}] | repository_mismatch | profiiliviittaus ei osoita instanssin oikeaan tiedostoon")
-                        if revisions and profile_ref.get("revision")!=revisions.get("instance"):
+                        if profile_ref.get("revision") and revisions and profile_ref.get("revision")!=revisions.get("instance"):
                             errors.append(f"{task_path} | profiles[{index}].revision | revision_mismatch | profiili ei ole tehtävän instanssirevisiossa")
                     task_type=types.get(task.get("task_type"))
                     if task_type:
