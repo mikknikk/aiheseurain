@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.107  
+**Versio:** 0.12.108  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -854,6 +854,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 18. Muutokset
+
+- **0.12.108 – 30.11.2026:** yhdenmukaistettiin toteutussuunnitelman avoimien suunnittelukysymysten kuvaus: A1–A21 on ratkaistu, eikä tyhjiä R1–R5-ryhmiä ylläpidetä avoimina kohteina. Päivitettiin toteutussuunnitelman version viittaus.
 
 - **0.12.107 – 30.11.2026:** täsmennettiin, että ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan eikä siirry vakavaan tuotantokäyttöön. Rajattiin haarasuojaus ensimmäisen version ulkopuolelle; PR-menettely on vapaaehtoinen katselmoinnin ja ihmishyväksynnän väline. Automaattiset tarkistukset ja julkaisukohtaiset validoinnit säilyvät. Päivitettiin saavutettavuus-, RSS-, prompti- ja kehityskäytäntöjen nykytilakuvaukset.
 
