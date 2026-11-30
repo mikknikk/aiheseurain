@@ -1718,6 +1718,7 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 
 ### Versiohistoria
 
+- **0.3.166 (30.11.2026):** keskitettiin instanssin ohjelmistorevision SHA-kiinnityksen tarkistuslogiikka ja testit ohjelmistorepoon. Instanssirepoon jätettiin vain instanssikohtainen `config/software.json` ja käynnistystyönkulku; yhteinen uudelleenkäytettävä työnkulku hakee instanssin määritykset ja suorittaa tarkistuksen ohjelmistorepon kiinnitetystä revisiosta. Tarkistus kattaa myös käynnissä olevan uudelleenkäytettävän työnkulun revision vastaavuuden. Instanssikohtainen README ja rakennekuvaus säilyivät instanssirepossa.
 - **0.3.165 (30.11.2026):** kirjattiin vaiheen 2 toteutuksen valmistuminen ja hyväksyntä. Instanssin perustietoskeema, uudelleenkäytettävä käynnistystyönkulku sekä instanssin SHA-kiinnitetty käynnistysketju testattiin; Pages-julkaisun asetus tarkistettiin pois käytöstä. Hyväksyttyjä arkkitehtuuriratkaisuja ei muutettu.
 - **0.3.164 (30.11.2026):** toteutussuunnitelma hyväksyttiin kokonaisuutena. Hyväksytty versio toimii vaiheen 2 toteutuksen perustana; hyväksyntä ei merkitse vaiheen 2 toteutuksen valmistumista.
 
@@ -1915,4 +1916,3 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 - **0.3.121 (26.11.2026):** hyväksyttiin A12:n jonon ja uudelleenyritysten toimintamalli: vaihekohtaiset aikarajat ja yritysrajat, kasvava viive ja jitter, virheluokat, epäonnistuneen aiheen palautuminen normaaliin erääntymisvalintaan, idempotenssi, keskeytyksistä palautuminen, myöhäiset toimitukset, manuaalisen toiminnan rajat, arkistokaranteeni, Valvomon havaittavuus ja ensimmäisen version rajaukset. A11:n ja A12:n ratkaistut alatehtävät poistettiin avoimien tehtävien luettelosta; jäljelle jäävien tunnisteita ei muutettu. Synkronoitiin vaatimusmäärittely ja README. Toteutusta, skeemoja, testejä tai automaatioita ei muutettu.
 
 
-- **0.3.166 (30.11.2026):** keskitettiin instanssin ohjelmistorevision SHA-kiinnityksen tarkistuslogiikka ja testit ohjelmistorepoon. Instanssirepoon jätettiin vain instanssikohtainen `config/software.json` ja käynnistystyönkulku; yhteinen uudelleenkäytettävä työnkulku hakee instanssin määritykset ja suorittaa tarkistuksen ohjelmistorepon kiinnitetystä revisiosta. Tarkistus kattaa myös käynnissä olevan uudelleenkäytettävän työnkulun revision vastaavuuden. Instanssikohtainen README ja rakennekuvaus säilyivät instanssirepossa.
