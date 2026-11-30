@@ -47,7 +47,7 @@ Raportintuottajan tutkimus- ja raportointikyvykkyys on tästä erillinen. Ohjaus
 
 Ensimmäisessä toteutusvaiheessa käytetään yhtä raportintuottajaa. Raportintuottaja toimii pull-mallilla: se käynnistyy omalla ajastuksellaan, lukee GitHubista tehtävänanto-ohjeen ja hakee sen osoittaman tehtäväpyynnön.
 
-- GitHub Actions valitsee seuraavan aiheen ja muodostaa yhden tehtäväpyynnön raportintuottajan noudettavaksi.
+- GitHub Actions valitsee yhteisestä jonosta seuraavan kelpoisen tehtävän ja muodostaa yhden tehtäväpyynnön. Seurantatehtävän valinta perustuu aihe–profiili–tehtävätyyppi-yhdistelmän erääntymiseen; ylläpitotehtävän valinta perustuu sen ajastettuun, tapahtumaperusteiseen tai manuaaliseen käynnistykseen. Molemmat noudattavat samaa reilua sarjallista valintaa.
 - Tehtäväpyyntö sisältää yhteisen `task_class`- ja `run_id`-tunnisteen sekä tehtäväluokkansa mukaiset tunnisteet ja tiedot. Seurantatehtävä yksilöidään `tracking_id`-tunnisteella; ylläpitotehtävä `maintenance_task_id`-tunnisteella. Ylläpitotehtävä ei edellytä aihe- tai seurantatyypin tunnisteita.
 - Raportintuottaja ei itse valitse seuraavaa aihetta eikä muuta jonotuksen ohjaustietoja.
 - Tehtäväpyyntö valmistellaan ennakkoon; raportintuottajan ei tarvitse käynnistää GitHub Actions -ajoa eikä odottaa erillistä hyväksyntävastausta tehtävää hakiessaan.
