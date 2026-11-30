@@ -27,6 +27,26 @@ class FunctionalTests(unittest.TestCase):
  def test_protected_override(self):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["settings"]["secret"]=True; self.put(p,d)
   self.assertTrue(any("protected_override" in e for e in validate(self.i,self.s,self.revs)))
+
+ def test_task_snapshot_must_match_profile_and_topic_merge(self):
+  task={"schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","software_revision":"a"*40,"instance_revision":"b"*40,
+        "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
+        "inputs":[],"instructions":[],"resolved_config":{"scope":"wrong","terms":["x"]},
+        "tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","topic_id":"topic","task_type":"news",
+        "period":{"from":"2026-11-30T12:00:00+02:00","to":None},"history":{"revision":"b"*40},
+        "profiles":[{"id":"general","repository":"instance","path":"config/profiles/general.json"}]}
+  task_path=self.i/"data/task.json"; self.put(task_path,task)
+  errors=validate(self.i,self.s,self.revs,task_path=task_path)
+  self.assertTrue(any("merge_mismatch" in e for e in errors))
+ def test_task_input_path_must_stay_inside_its_repository(self):
+  task={"task_class":"maintenance","run_id":"run-1","software_revision":"a"*40,"instance_revision":"b"*40,
+        "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
+        "inputs":[{"id":"bad","kind":"source_registry","repository":"instance","path":"../../outside.json"}],
+        "instructions":[],"resolved_config":{},"maintenance_task_id":"debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d",
+        "maintenance_type_id":"integrity-review","scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual"}}
+  task_path=self.i/"data/task.json"; self.put(task_path,task)
+  errors=validate(self.i,self.s,self.revs,task_path=task_path)
+  self.assertTrue(any("missing_file" in e for e in errors))
  def test_bad_revision_manifest(self): self.assertTrue(validate(self.i,self.s,{"software":"bad","instance":"b"*40}))
  def test_path_escape(self):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["instruction"]="../../escape.md"; self.put(p,d)
