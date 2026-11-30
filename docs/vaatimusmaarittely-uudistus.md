@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.97  
+**Versio:** 0.12.98  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -64,25 +64,30 @@ Instanssin yleinen aikavyöhyke määritetään muutettavalla järjestelmätason
 
 ### 3.1 Valvomo – ensisijainen käyttöliittymä
 
-Valvomo on järjestelmän ensisijainen käyttöliittymä. Ensimmäisen version kolme päänäkymää ovat:
+Valvomo on järjestelmän ensisijainen käyttöliittymä. Ensimmäisen version neljä päänäkymää ovat:
 
 1. **Yleiskuva:** järjestelmän tila, mahdollinen käynnissä oleva ajo, seuraavaksi käsiteltävä aihe ja näkyvät poikkeamat.
 2. **Aiheet:** aiheiden aktiivisuus, viimeisin onnistunut seuranta ja seuraava erääntymisaika.
 3. **Ajohistoria:** ajon seuranta-aikaväli, tulos, lähteiden tarkistustilanne, raportin ja julkaisun tila sekä mahdolliset virheet.
+4. **Ylläpito:** älykkään ylläpidon tehtävät, uusien lähteiden etsintä, lähde-ehdotukset, ylläpidon havainnot ja ihmisen hyväksyntää odottavat muutokset.
 
 Valvomon tulee näyttää myös ajot, joista ei syntynyt RSS-itemiä. Ajon tilaa ei saa päätellä pelkästään RSS-syötteistä. Puuttuva tieto esitetään tuntemattomana, ei onnistumisena tai epäonnistumisena.
 
 Lähdekattavuus ja julkaisun tila esitetään ajon tietojen yhteydessä. Niitä varten ei tarvita erillisiä analytiikka- tai mittaristonäkymiä ensimmäisessä versiossa.
 
-Valvomon yleiskuva näyttää tietojen viimeisimmän päivitysajan ja ajantasaisuuden, käynnissä olevan ajon ja sen vaiheen, seuraavaksi ajettavan aiheen ja arvioidun ajankohdan, viimeisimmät onnistuneet ja epäonnistuneet ajot, merkittävät virheet ja poikkeamat sekä tiiviin lähteiden toimivuusyhteenvedon. Käynnissä-tila edellyttää tuoretta ja todennettavaa käynnissäolomerkintää; vanhentunutta tietoa ei esitetä ajantasaisena.
+Valvomon yleiskuva näyttää tietojen viimeisimmän päivitysajan ja ajantasaisuuden, käynnissä olevan ajon ja sen vaiheen, seuraavaksi ajettavan aiheen ja arvioidun ajankohdan, viimeisimmät onnistuneet ja epäonnistuneet ajot, merkittävät virheet ja poikkeamat sekä tiiviin lähteiden toimivuusyhteenvedon. Lisäksi se näyttää ylläpidon viimeisimmän tehtävän ja tuloksen, seuraavan suunnitellun ylläpitotehtävän, käsittelyä odottavien ehdotusten ja hyväksyntää odottavien muutosten määrät sekä ylläpidon nostamat ongelmat. Käynnissä-tila edellyttää tuoretta ja todennettavaa käynnissäolomerkintää; vanhentunutta tietoa ei esitetä ajantasaisena.
 
 Aihelista sisältää kaikki instanssin aiheet, myös passiiviset. Aiheesta esitetään nimi ja tunniste, aktiivisuus, viimeisin ajo ja sen tulos, viimeisin onnistunut ajo, seuraava suunniteltu ajo sekä siihen liittyvät tehtävätyypit. Listaa voi hakea nimen tai tunnisteen perusteella, suodattaa aktiivisuuden ja tilan mukaan sekä järjestää nimen, viimeisimmän ajon tai seuraavan ajoajan mukaan. Aihekohtaisesta näkymästä pääsee kyseisen aiheen ajohistoriaan valmiiksi suodatettuna. Aiheen alla näytetään myös kaikki siihen liittyvät seurattavat yhdistelmät erillisinä kohteina. Jokaisella yhdistelmällä on pysyvä, instanssin sisällä yksilöllinen `tracking_id`-tunniste. Yhdistelmän tiedoissa näytetään tehtävätyyppi, käytetyt profiilit, aktiivisuus, yhdistelmäkohtainen suoritusväli, viimeisin ajo ja tulos, viimeisin onnistuminen sekä seuraava suunniteltu ajo. Yhdistelmän näkymästä pääsee sen omaan ajohistoriaan ja lähdekattavuuteen.
 
 Ajohistoria näyttää suoritukset aikajärjestyksessä ja sisältää vähintään ajotunnisteen (`run_id`), seurattavan yhdistelmän tunnisteen (`tracking_id`), aiheen, tehtävätyypin, käytetyt profiilit, seuranta-aikavälin, aloitus- ja päättymisajan, raportintuottajan tuloksen, vastaanottajan käsittelytuloksen, raportin ja julkaisun tilan, lähdekattavuuden sekä virheet. Historiaa voi suodattaa `tracking_id`-tunnisteen, aiheen, tehtävätyypin, ajanjakson, ajotunnisteen, vastaanottajan tuloksen, julkaisutilan ja virheiden perusteella. Ajon yksityiskohdissa tapahtumat esitetään aikajärjestyksessä. Tuottajan tulos ja vastaanottajan käsittelytulos pidetään erillisinä, eikä tapahtumahistoriaa korvata viimeisimmän tilannekuvan perusteella.
 
-Lähdekattavuus ja lähdetilastot sisältyvät Valvomon näkymiin: yleiskuvassa esitetään tiivistelmä ja suodatettavat lähde- ja sisältökanavakohtaiset tilastot, ajokohtaisessa näkymässä kyseisen ajon lähdekattavuus ja tarkistusyritykset. Tilastoissa esitetään tarkistusyritysten määrä, onnistumiset ja epäonnistumiset, onnistumisaste nimittäjineen, viimeisin onnistuminen ja epäonnistuminen, kehityssuunta sekä tarkistamista edellyttävät huomautukset. Laskenta noudattaa luvussa 8 määriteltyjä lähdetilastojen sääntöjä. Erillistä neljättä analytiikkanäkymää ei vaadita.
+Lähdekattavuus ja lähdetilastot sisältyvät Valvomon näkymiin: yleiskuvassa esitetään tiivistelmä ja suodatettavat lähde- ja sisältökanavakohtaiset tilastot, ajokohtaisessa näkymässä kyseisen ajon lähdekattavuus ja tarkistusyritykset. Tilastoissa esitetään tarkistusyritysten määrä, onnistumiset ja epäonnistumiset, onnistumisaste nimittäjineen, viimeisin onnistuminen ja epäonnistuminen, kehityssuunta sekä tarkistamista edellyttävät huomautukset. Laskenta noudattaa luvussa 8 määriteltyjä lähdetilastojen sääntöjä.
 
-Valvomon päänavigaatiossa ovat Yleiskatsaus, Aiheet ja Ajohistoria. Näkymillä on vakaat osoitteet `/`, `/topics/`, `/topics/{topic_id}/`, `/runs/`, `/runs/{run_id}/` ja `/#sources`. Suodatusvalinnat tallennetaan URL-parametreihin, jotta näkymiä voi jakaa linkkeinä ja selaimen edellinen- ja seuraava-toiminnot säilyvät käyttökelpoisina. Navigoinnin valittu tila ilmaistaan ohjelmallisesti.
+Ylläpito-näkymä kokoaa ylläpitotehtävien tilat ja historian, jonossa ja käynnissä olevat tehtävät, uusien lähteiden etsinnän löydökset ja lähde-ehdotukset, lähteiden arvioinnit, lähdetilastoihin liittyvät huomiot, eheys- ja dokumentaatiohavainnot sekä ihmisen hyväksyntää odottavat muutosehdotukset. Ehdotuksesta esitetään muutoksen kohde, nykyinen ja ehdotettu tila, perustelut, lähteet ja näyttö, vaikutukset, riskit ja epävarmuudet, palautettavuus sekä determinististen tarkistusten tulokset. Käyttöliittymä erottaa havainnon, ehdotuksen, ihmisen hyväksynnän ja toteutetun muutoksen toisistaan.
+
+Ensimmäisessä versiossa Valvomo on vain luku -käyttöliittymä eikä siinä voi hyväksyä tai hylätä ehdotuksia. Valvomo näyttää käsittelytilan ja linkin GitHubin ehdotukseen tai Pull Requestiin. Ihminen tarkastaa ja hyväksyy tai hylkää muutoksen GitHubissa. Hyväksyntä sidotaan täsmälleen tarkastettuun muutosehdotuksen revisioon tai commit-SHA:han; hyväksynnän jälkeinen sisällöllinen muutos edellyttää uutta hyväksyntää. Hyväksyntä, hylkäys, toteutus ja tarkistusten tulokset tallennetaan erillisinä tapahtumina. Myöhemmässä A19:n mukaisessa vaiheessa hyväksyntä voidaan toteuttaa myös Valvomossa tunnistautuneelle käyttäjälle; käyttöoikeus tarkistetaan palvelinpuolella ja päätös sidotaan täsmälleen hyväksyttyyn muutokseen.
+
+Valvomon päänavigaatiossa ovat Yleiskatsaus, Aiheet, Ajohistoria ja Ylläpito. Näkymillä on vakaat osoitteet `/`, `/topics/`, `/topics/{topic_id}/`, `/runs/`, `/runs/{run_id}/`, `/maintenance/`, `/maintenance/{maintenance_task_id}/`, `/maintenance/proposals/{proposal_id}/` ja `/#sources`. Suodatusvalinnat tallennetaan URL-parametreihin, jotta näkymiä voi jakaa linkkeinä ja selaimen edellinen- ja seuraava-toiminnot säilyvät käyttökelpoisina. Ylläpitotehtävillä ja ehdotuksilla on suorat osoitteet. Navigoinnin valittu tila ilmaistaan ohjelmallisesti.
 
 Valvomo on ensimmäisessä versiossa staattinen, julkinen ja vain luku -käyttöliittymä. Se lukee käyttöliittymälle valmisteltuja julkisia instanssitietoja. GitHub Pagesiin julkaistaan vain käyttöliittymän tarvitsemat hyväksytyt tiedot; raakoja toimituspaketteja tai sisäisiä arkistotiedostoja ei julkaista sellaisinaan. Tietoja päivitetään sivun latautuessa tai käyttäjän käynnistämällä päivityksellä. Jatkuvaa kyselyä tai reaaliaikaista yhteyttä ei toteuteta ensimmäisessä versiossa. Näkymä kertoo tietojen muodostamis- tai päivitysajan. Puuttuvat, vanhentuneet, ristiriitaiset, latautuvat ja virheelliset tiedot esitetään erikseen ja ymmärrettävästi. Käyttöliittymässä ei ole GitHub-kirjoitustunnuksia eikä toimintoja, joilla voisi muuttaa aiheita, määrityksiä, aikatauluja tai automaatioita.
 
@@ -310,6 +315,33 @@ Yhteisen tarkistustyönkulun voi käynnistää myös manuaalisesti esimerkiksi y
 Ajon epäonnistuminen ei merkitse aihetta onnistuneesti käsitellyksi eikä anna sille etuoikeutettua uusintavuoroa. Epäonnistunut ajo tallennetaan, ja aihe palaa normaalin erääntyneiden yhdistelmien valinnan piiriin. Seuraava erääntymishetki perustuu suunniteltuihin aikataulurajoihin; epäonnistuminen ei nollaa eikä siirrä aikataulua. Yhden ongelmallisen aiheen käsittely ei saa estää muiden erääntyneiden aiheiden etenemistä.
 
 Käyttäjän erikseen käynnistämä ajo voidaan erottaa ajastetusta ajosta. Käynnistystapa ja tuottaja kirjataan ajotietoihin, kun ne ovat tiedossa. Nykyisten automaatioiden asetuksia ei muuteta tämän määrittelyn perusteella.
+
+### 4.6 Älykäs ylläpito
+
+Älykäs ylläpito on aiheista ja tehtävätyypeistä riippumaton kyvykkyys, joka voi tarkastella ja ylläpitää Aiheseuraimen lähdepohjaa, määrityksiä, tietojen eheyttä, dokumentaatiota ja toimintaa. Ylläpitotehtäviä ovat lähde-ehdotusten arviointi ja duplikaattien tunnistaminen, lähdetilastojen ja poikkeamien tarkastelu, tietojen ja viittausten eheystarkastukset, dokumentaation ristiriitojen ja vanhentuneiden viittausten tunnistaminen sekä toistuvien käyttö- ja suoritusvirheiden analysointi. Tehtävätyypit, tehtävien laajuus, syötteet, käynnistystavat ja niiden asetukset määritellään konfiguraatiossa; ylläpito ei saa tehdä mielivaltaisia muutoksia seurantasisältöön, aikatauluihin tai toimintaperiaatteisiin.
+
+Älykäs ylläpito voi etsiä itsenäisesti uusia lähteitä määritellyille seurantatyypeille. Haku rajataan kyseisen seurantatyypin ja seurattavan yhdistelmän määrityksillä, kuten aiheella, tehtävätyypillä, profiileilla, kielillä, lähdelajeilla ja muilla asetetuilla hakuehdoilla. Ylläpito kirjaa löytämistavan, ajankohdan, alkuperän ja näytön, arvioi lähteen soveltuvuuden, luotettavuuden ja päällekkäisyydet sekä muodostaa lähdekohtaisen ehdotuksen. Lähteen löytäminen tai arvioiminen ei itsessään lisää lähdettä rekisteriin eikä oikeuta käyttämään sitä automaattisesti. Ehdotukset käsitellään A7:n lähde-ehdotusmallin mukaisesti; rekisteriin siirto edellyttää erikseen määriteltyä hyväksyntää tai nimenomaisesti sallittua automaattista käsittelyä sekä onnistuneita validointeja.
+
+Ylläpitoajot ovat tavallisia jonotettuja tehtäviä: ne käyttävät samaa tehtäväjonoa ja yhden aktiivisen tehtävän sarjallista käsittelyä kuin muutkin tehtävät. Erillistä rinnakkaista ylläpitojonoa ei ole. Jonotusjärjestyksen on turvattava sekä seurantatehtävien että ylläpitotehtävien eteneminen ilman, että kumpikaan tehtäväryhmä syrjäyttää toisen jatkuvasti.
+
+Ylläpidolla on kolme toimintatasoa:
+1. **Neuvova:** ylläpito analysoi ja raportoi havaintoja sekä suosittelee toimenpiteitä; se ei tee pysyviä muutoksia.
+2. **Valmisteleva:** ylläpito muodostaa muutosehdotuksen tai valmiin korjausmuutoksen, mutta odottaa ihmisen hyväksyntää.
+3. **Rajattu itsenäinen:** ylläpito saa tehdä vain ennalta nimenomaisesti sallittuja, rajattuja muutostyyppejä ilman tapauskohtaista hyväksyntää, kun kaikki pakolliset deterministiset tarkistukset onnistuvat. Taso ei voi itse laajentaa oikeuksiaan tai siirtyä itsenäisesti korkeammalle toimintatasolle.
+
+Toimintataso ja sallittujen toimien tarkka luettelo ratkaistaan ylläpitotehtävän määrityksessä ja tallennetaan tehtävän muuttumattomaan `resolved_config`-snapshotiin. Oletusarvo on neuvova tai valmisteleva toiminta; itsenäinen toiminta sallitaan vain eksplisiittisesti määritellyille toimille. Esimerkiksi johdetun välimuistin uudelleenrakentaminen voidaan sallia itsenäisesti. Lähderekisterin muutokset edellyttävät nimenomaista sääntöä ja validointia. Seuranta-asetusten, tehtäväohjeiden, yhteisen peruspromptin, aikataulujen, suoritusvälien, käyttöoikeuksien tai tietoturvarajausten muuttaminen, historiatietojen poistaminen sekä ohjelmiston julkaisu eivät kuulu itsenäisesti sallittuihin muutoksiin, vaan edellyttävät ihmisen hyväksyntää tai ovat kokonaan kiellettyjä kyseiseltä toimintatasolta. A8:n lähdetilastojen huomautukset eivät yksin oikeuta automaattiseen luotettavuusluokituksen tai lähderekisterin muuttamiseen. A7:n ehdotuksen tilasiirtymät ja `merged`-tilan edellyttämä varmennettu rekisteripäivitys säilyvät voimassa.
+
+Ylläpito arvioi päätösten luotettavuutta ja epävarmuutta huomioimalla aineiston kattavuuden ja ajantasaisuuden, lähteiden alkuperän ja luotettavuuden, tietojen keskinäisen yhdenmukaisuuden, ristiriidat ja duplikaatit sekä muutoksen vaikutuksen ja palautettavuuden. Arvio voidaan ilmaista tasoina korkea, keskitasoinen tai matala; yleistä kaikille tehtäville yhteistä numeerista kynnystä ei aseteta. Tehtäväkohtaiset numeeriset rajat määritellään konfiguraatiossa yleisen konfiguroitavuusperiaatteen mukaisesti. Puutteelliset tai ristiriitaiset lähtötiedot, tuntemattomat vaikutukset, oikeusrajan ylitys, epäonnistunut pakollinen tarkistus tai erikseen hyväksyntää vaativa toimi pysäyttävät kyseisen muutoksen ja siirtävät asian ihmisen arvioitavaksi.
+
+Muutosehdotus sisältää vähintään muutoksen kohteen, nykyisen ja ehdotetun tilan, perustelut, lähteet ja muun näytön, vaikutukset, riskit ja epävarmuudet, palautettavuuden sekä suoritetut deterministiset tarkistukset. Ehdotuksen tekeminen, ihmisen hyväksyntä ja muutoksen toteutuminen ovat erillisiä tapahtumia. Hyväksyntä koskee täsmälleen tarkastettua ehdotusrevisiota tai commit-SHA:ta; ehdotuksen muuttuminen hyväksynnän jälkeen mitätöi aiemman hyväksynnän muuttuneen sisällön osalta.
+
+Ensimmäisessä versiossa ihmisen hyväksyntä ja hylkäys tehdään GitHubissa, käytännössä ehdotuksen sisältävän Pull Requestin tarkastuksena ja hyväksyntänä. Valvomo näyttää ehdotuksen käsittelytilan ja linkin GitHubiin, mutta ei tarjoa hyväksymis- tai hylkäystoimintoa. Myöhemmässä A19:n mukaisessa tunnistautumista ja käyttöoikeuksia edellyttävässä vaiheessa hyväksyntä voidaan tehdä myös Valvomossa; käyttöoikeus tarkistetaan palvelinpuolella ja päätös sidotaan täsmälleen hyväksyttyyn muutokseen.
+
+Ylläpidon auditointitietoihin kuuluvat tehtävän tunniste ja tyyppi, käynnistystapa, käytetty malli/tekijä ja ohjelmistorevisio, määrityssnapshot, syöteaineistojen revisiot, havainnot ja perustelut, luottamus- ja epävarmuusarvio, ehdotettu ja toteutettu muutos, determinististen tarkistusten tulokset, ihmisen hyväksyntä tai hylkäys tekijöineen ja ajankohtineen sekä lopputulos. Auditointiin ei tallenneta salaisuuksia tai tarpeettomia henkilötietoja.
+
+Deterministiset skeema-, viittaus-, duplikaatti-, versio-, tietoluokka-, käyttöoikeus- ja A16:n tietoturvatarkistukset ovat pakollisia kaikilla toimintatasoilla. Puuttuva, epäonnistunut tai aikakatkaistu pakollinen tarkistus estää pysyvän muutoksen. Ylläpito voi korjata omaa keskeneräistä ehdotustaan ja yrittää tarkistusta uudelleen rajatusti, mutta se ei saa muuttaa tarkistussääntöjä, alentaa vaatimuksia tai ohittaa niitä. Pysyvät muutokset tehdään kokonaisina ja atomisina; osittaisia muutoksia ei jätetä voimaan. Virhetilanteessa muutos estetään, lähtörevisiot säilytetään, uudelleenyritykset ovat idempotentteja ja palautus tehdään vain, jos se on tunnetusti turvallinen ja kirjattu auditointiin.
+
+Ylläpito ei muuta nykyisten automaatioiden ajastuksia, suoritusvälejä, ohjeita tai kohdekeskusteluja eikä luo korvaavia automaatioita havaintojensa perusteella. A20 määrittelee toimintaperiaatteet; toteutus, testit, työnkulut, käyttöoikeudet ja automaatiot suunnitellaan ja hyväksytään erikseen.
 
 ## 5. Ajon suoritusprosessi
 
@@ -1295,16 +1327,7 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
-**A20.** **Yleinen älykkään ylläpidon toimintamalli**
-   - **A20.1** Määritellään, millaisia aiheista riippumattomia ylläpitotehtäviä älykäs ylläpito voi käsitellä.
-   - **A20.2** Määritellään ylläpitotehtävien liittyminen samaan tehtäväjonoon ja yhden aktiivisen tehtävän sarjalliseen käsittelyyn.
-   - **A20.3** Päätetään neuvovan, osittain automaattisen ja itsenäisemmän ylläpidon toimintatasot sekä niiden valinta- ja rajausehdot.
-   - **A20.4** Määritellään luottamuksen, epävarmuuden ja lisätietotarpeen arviointi sekä ihmiskäsittelyyn eskalointi.
-   - **A20.5** Rajataan älykkään ylläpitäjän sallitut päätökset, rekisteri- ja tiedostomuutokset sekä muut käyttöoikeudet.
-   - **A20.6** Määritellään päätösten perustelut, lähteet, tekijä, ajankohta ja muu auditointijälki.
-   - **A20.7** Määritellään determinististen validointien, duplikaattitarkistusten ja eheysvaatimusten pakollisuus kaikilla toimintatasoilla.
-   - **A20.8** Määritellään virhetilanteet, keskeyttäminen, palautuminen ja ihmisen tekemän korjauksen menettely.
-   - *Rajaus:* älykäs ylläpito ei muodosta rinnakkaista tehtäväjonoa eikä ohita yhteistä sarjallisuutta tai deterministisiä suojatarkistuksia.
+
 
 ## 17. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
 
@@ -1329,6 +1352,8 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 ## 18. Muutokset
+
+- **0.12.98 – 30.11.2026:** kirjattiin hyväksytty A20:n älykkään ylläpidon toimintamalli, mukaan lukien itsenäinen uusien lähteiden etsintä seurantatyyppien määrittelemissä rajoissa, yhteinen sarjallinen tehtäväjono, kolme toimintatasoa, rajatut itsenäiset muutokset, ihmisen hyväksyntää edellyttävät muutokset, auditointi, pakolliset deterministiset tarkistukset ja virheistä palautuminen. A20 poistettiin avoimista suunnittelukysymyksistä. A15:n Valvomoon lisättiin neljäs Ylläpito-näkymä, ehdotusten käsittelyhistorian esittäminen ja ensimmäisen version GitHub-pohjainen hyväksyntämenettely; myöhempi Valvomo-hyväksyntä sidottiin A19:n käyttöoikeusmalliin. Toteutusta, skeemoja, testejä, työnkulkuja, käyttöoikeuksia tai automaatioita ei muutettu.
 
 - **0.12.97 – 30.11.2026:** kirjattiin hyväksytty A19:n myöhempi käyttöoikeusmalli: julkisen ja rajatun tiedon erottelu, erillinen rajatun aineiston tallennus, tunnistautumisen ja vähimpien oikeuksien periaatteet, salaisuuksienhallinta, auditointi sekä A16:n ja A18:n säilyvät rajapinnat. A19 poistettiin avoimista suunnittelukysymyksistä. Ensimmäisen version toimintoja, käyttöoikeuksia, tunnuksia tai automaatioita ei muutettu.
 
