@@ -13,7 +13,7 @@ Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei otet
 
 ## Repositorioiden vastuunjako
 
-Tämä mikknikk/aiheseurain-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Erillinen instanssirepositorio sisältää tietyn Aiheseurain-instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaistavat RSS-syötteet. Ensimmäisen instanssirepositorion nimeä ei ole vielä päätetty. Repositorioiden välinen koodin jakelu ja käyttöönoton tarkka mekanismi viimeistellään toteutustiketeissä.
+Tämä mikknikk/aiheseurain-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Erillinen instanssirepositorio sisältää tietyn Aiheseurain-instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaistavat RSS-syötteet. Ensimmäisen instanssirepositorion nimeä ei ole vielä päätetty. Ohjelmiston jakelumalliksi on päätetty GitHub Releases, semanttinen versionumerointi ja julkaisujen kiinnittäminen muuttumattomaan commit-SHA:han. Toteutustiketeissä viimeistellään tämän mallin mukaiset tekniset julkaisun, koodin lataamisen ja instanssin päivityksen yksityiskohdat.
 
 Valvomon ja RSS-lukijan yhteinen toteutuskoodi kuuluu ohjelmistoon, mutta käyttöliittymät käyttävät instanssikohtaisia tietoja. Ohjelmisto- ja instanssirevisiot kiinnitetään tehtäväpyyntöihin erikseen.
 
