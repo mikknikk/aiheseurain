@@ -32,18 +32,19 @@ Esimerkiksi tapahtumalokit, tietomallien kuvaukset ja lähderekisterien dokument
 - Älä kopioi Markdowniin tietoa, jonka koneellisesti ylläpidettävä ensisijainen lähde on JSON- tai skeematiedosto.
 - Kerro, mikä on tiedon ensisijainen lähde ja miten sitä ylläpidetään.
 
-### Ajastettujen automaatioiden käynnistyskehotteet
+### Ajastettujen automaatioiden ja tuottajien promptit
 
-ChatGPT:n ajastettujen tehtävien käynnistyskehotteet ovat erillisiä, tarkasti kopioitavia tekstipohjia. Niiden kanoniset, versioidut tekstit säilytetään repositorion `prompts/`-hakemistossa. Käytännöt ja tiedostorakenne on määritelty dokumentissa [käynnistyskehotteiden versionhallinta](../prompts/README.md).
+Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut `.txt`-tekstit säilytetään repositorion `prompts/`-hakemistossa. Hakemiston rakenne, yhteinen rekisteri ja käyttöönoton menettely kuvataan dokumentissa [prompttien versionhallinta](../prompts/README.md).
 
-- Jokaisella ajastetulla tehtävällä on pysyvä `task_id`; jokaisella sen käynnistyskehotteen versiolla on semanttinen versionumero.
-- Tallenna jokainen versio omaan muuttumattomaan tiedostoonsa: `prompts/<task_id>/v<version>.txt`. Älä ylikirjoita vanhaa versiota.
-- Kehotetiedoston sisältö on täsmälleen ChatGPT:n tehtäväasetuksiin kopioitava teksti. Älä lisää tiedostoon otsikoita tai selityksiä.
-- Ylläpidä `prompts/registry.json`-tiedostossa uusinta GitHub-versiota ja erikseen ChatGPT:ssä käyttöön vahvistettua versiota. Älä merkitse uutta versiota käyttöön otetuksi ennen kuin asetusten teksti on täsmäytetty.
-- Kehotteen päivitys GitHubissa ei päivitä ChatGPT:n tehtäväasetuksia. Niiden muuttaminen edellyttää käyttäjän nimenomaista lupaa; suojausperiaatteet ovat dokumentissa [automaatioiden hallinnan suojausperiaatteet](automaation-hallintaperiaatteet.md).
-- Ajon alussa tarkistetaan tehtävätunniste ja kehotteen versio. Puuttuva tai ristiriitainen versiotieto estää varsinaisen seuranta-ajon.
-- Kehote ohjaa ensisijaiseen käsikirjaan. Varsinaiset tehtävärajaukset ja toimintatavat kuuluvat käsikirjaan, eivät käynnistyskehotteen kopioon.
-- Palautus vanhaan versioon tehdään hallittuna uutena käyttöönottona; vanhaa tiedostoa ei muuteta eikä historiaa poisteta.
+- Käynnistyspromptit tallennetaan polkuun `prompts/startup/<prompt_id>/v<version>.txt` ja tuottajapromptit polkuun `prompts/producer/<prompt_id>/v<version>.txt`.
+- Jokaisella promptilla on pysyvä `prompt_id`, tyyppi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `prompt_id` ei ole sama asia kuin ajastetun tehtävän `task_id`.
+- Ylläpidä molempien prompttityyppien metatietoja yhteisessä `prompts/registry.json`-tiedostossa. Käynnistyspromptin ChatGPT:ssä käyttöön otettu versio ja täsmäytyksen ajankohta kirjataan erikseen. Tuottajapromptin käyttöversio määräytyy tehtäväpyynnön muuttumattoman `software_revision`-arvon perusteella.
+- `.txt`-tiedosto sisältää vain kopioitavan promptitekstin. Älä lisää siihen Markdown-otsikoita tai selityksiä.
+- Älä koskaan ylikirjoita julkaistua prompttiversiota. Luo jokainen uusi versio uutena tiedostona.
+- GitHubissa tehty muutos ei päivitä ChatGPT:n ajastetun tehtävän asetuksia. Niiden muuttaminen edellyttää käyttäjän nimenomaista lupaa; ajastusta, aikavyöhykettä tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
+- Käynnistyspromptin ajon alussa tarkistetaan `prompt_id`, versio ja käyttöönoton tila. Tuottajaprompti haetaan täsmälleen tehtävän ilmoittamasta `software_revision`-revisiosta.
+- Tehtävätyypin, profiilien ja aiheiden ohjeet säilyvät omissa määritystiedostoissaan. Niitä ei kopioida yhteisiin promptteihin.
+- Myöhemmin voidaan muodostaa koottuja tuottajakohtaisia promptikokonaisuuksia, mutta niiden lähdeversiot on yksilöitävä eikä käsin ylläpidettävää rinnakkaista totuutta luoda.
 
 Vanhoja dokumentteja ei muotoilla automaattisesti tämän käytäntömuutoksen yhteydessä. Niitä uudistetaan asteittain, jotta ohjeiden merkitys tai koneellisesti tulkittavat osat eivät muutu vahingossa.
 
@@ -55,7 +56,7 @@ Jokaisella kehitystehtävällä tulee olla yksi label kustakin luokasta:
 
 | Luokka | Labelit | Merkitys |
 |---|---|---|
-| Komponentti | `component:automaatio`, `component:etusivu`, `component:lukija`, `component:valvomo`, `component:kehitysymparisto` | Mihin Aiheseuraimen komponenttiin tehtävä kuuluu |
+| Komponentti | `component:kehitysjono`, `component:lukija`, `component:valvomo`, `component:aiheseurain` | Mihin Aiheseuraimen komponenttiin tehtävä kuuluu |
 | Prioriteetti | `priority:P0`, `priority:P1`, `priority:P2`, `priority:P3` | Tehtävän prioriteetti |
 | Tila | `status:backlog`, `status:ready-for-development`, `status:in-progress`, `status:done` | Tehtävän etenemisen tila |
 
