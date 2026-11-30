@@ -176,6 +176,15 @@ def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
             errors.append(f"{loc}.languages: arvon on oltava taulukko")
         if not isinstance(source.get("regions"), list):
             errors.append(f"{loc}.regions: arvon on oltava taulukko")
+        elif any(not isinstance(region, str) or not re.fullmatch(r"[A-Z]{2}|global", region) for region in source["regions"]):
+            errors.append(f"{loc}.regions: käytä ISO 3166-1 alpha-2 -koodeja tai arvoa global")
+        if isinstance(source.get("languages"), list) and any(
+            not isinstance(language, str) or not re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", language)
+            for language in source["languages"]
+        ):
+            errors.append(f"{loc}.languages: käytä BCP 47 -kielitunnisteita")
+        if not isinstance(source.get("technical_access"), dict):
+            errors.append(f"{loc}.technical_access: arvon on oltava objekti")
 
         if ("timezone" in source) != ("timezone_basis" in source):
             errors.append(f"{loc}: timezone ja timezone_basis on annettava yhdessä")
@@ -208,6 +217,12 @@ def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
                 errors.append(f"{channel_loc}.channel_type: tuntematon kanavatyyppi")
             if not valid_url(channel.get("url")):
                 errors.append(f"{channel_loc}.url: vaaditaan absoluuttinen HTTP(S)-osoite")
+            if not isinstance(channel.get("technical_access"), dict):
+                errors.append(f"{channel_loc}.technical_access: arvon on oltava objekti")
+            for optional_list in ("languages", "regions"):
+                values = channel.get(optional_list)
+                if values is not None and not isinstance(values, list):
+                    errors.append(f"{channel_loc}.{optional_list}: arvon on oltava taulukko")
             if ("timezone" in channel) != ("timezone_basis" in channel):
                 errors.append(f"{channel_loc}: timezone ja timezone_basis on annettava yhdessä")
             if "timezone" in channel and isinstance(channel.get("timezone"), str):
@@ -373,6 +388,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.interval: arvo tai yksikkö ei ole kelvollinen")
             if not isinstance(data.get("settings"), dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
+            check_protected_keys(data.get("settings"), f"{loc}.settings", errors)
             registry_ref = data.get("source_registry")
             if registry_ref != {"repository": "instance", "path": "data/sources/registry.json"}:
                 errors.append(f"{loc}.source_registry: viittauksen on osoitettava instanssin yhteiseen lähderekisteriin")
@@ -458,6 +474,7 @@ def validate_instance_configs(root: Path) -> list[str]:
             if not isinstance(settings, dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
             else:
+                check_protected_keys(settings, f"{loc}.settings", errors)
                 if settings.get("activity_level") not in {"advisory", "preparatory", "bounded_autonomous"}:
                     errors.append(f"{loc}.settings.activity_level: tuntematon toimintataso")
                 if not isinstance(settings.get("allowed_actions"), list):
