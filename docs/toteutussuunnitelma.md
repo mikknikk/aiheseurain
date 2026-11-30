@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.137  
+**Versio:** 0.3.138  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.93](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.94](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1336,6 +1336,49 @@ Aiheseurain suunnitellaan alusta lähtien julkiseksi, jaettavaksi ohjelmistoksi,
 - Jos myöhempi käyttötarve edellyttää luottamuksellisen tiedon käsittelyä, tietojen erottelu ja käyttöoikeuksien tekninen toteutus suunnitellaan erikseen ennen tällaisen tiedon käyttöönottoa.
 - Repositorioiden nimet ja täsmälliset hakemistorakenteet ratkaistaan myöhemmässä teknisessä suunnittelussa. Ohjelmiston jakelumalliksi on kuitenkin päätetty GitHub Releases ja semanttinen versionumerointi; julkaisujen tekninen työnkulku ja yksittäiset migraatiototeutukset täsmennetään toteutussuunnittelussa.
 
+#### Valvomon näkymät ja toimintaperiaatteet (A15)
+
+Valvomo on ensimmäisessä versiossa staattinen, julkinen ja vain luku -käyttöliittymä. Se käyttää instanssille valmisteltuja julkisia tietoja; GitHub Pagesiin julkaistaan vain käyttöliittymän tarvitsemat hyväksytyt tiedot. Raakoja toimituspaketteja tai sisäisiä arkistotiedostoja ei julkaista sellaisinaan. Käyttöliittymässä ei ole GitHub-kirjoitustunnuksia eikä toimintoja, joilla voisi muuttaa aiheita, määrityksiä, aikatauluja tai automaatioita.
+
+Valvomossa on kolme pääosiota: yleiskatsaus, aiheet ja ajohistoria. Lähdekattavuus ja lähdetilastot sisältyvät näihin näkymiin; erillistä neljättä analytiikkanäkymää ei tehdä ensimmäisessä versiossa.
+
+**Yleiskatsaus** näyttää tietojen viimeisimmän päivitysajan ja ajantasaisuuden, käynnissä olevan ajon ja sen vaiheen, seuraavaksi ajettavan aiheen ja arvioidun ajankohdan, viimeisimmät onnistuneet ja epäonnistuneet ajot, merkittävät virheet ja poikkeamat sekä tiiviin lähteiden toimivuusyhteenvedon. Vanhentunutta tietoa ei esitetä ajantasaisena. Käynnissä oleva ajo näytetään vain tuoreen ja todennettavan käynnissäolomerkinnän perusteella.
+
+**Aiheet**-näkymä näyttää kaikki instanssissa määritellyt aiheet, myös passiiviset. Aiheesta esitetään nimi ja tunniste, aktiivisuus, viimeisin ajo ja sen tulos, viimeisin onnistunut ajo, seuraava suunniteltu ajo sekä aiheeseen liittyvät tehtävätyypit. Listaa voi hakea nimen tai tunnisteen perusteella, suodattaa aktiivisuuden ja tilan mukaan sekä järjestää nimen, viimeisimmän ajon tai seuraavan ajoajan mukaan. Aihekohtaisesta näkymästä pääsee kyseisen aiheen ajohistoriaan valmiiksi suodatettuna.
+
+**Ajohistoria** näyttää suoritukset aikajärjestyksessä. Ajokohtaisia tietoja ovat `run_id`, aihe, tehtävätyyppi, seuranta-aikaväli, aloitus- ja päättymisaika, raportintuottajan ilmoittama tulos, vastaanottajan käsittelytulos, raportin ja julkaisun tila, lähdekattavuus sekä mahdolliset virheet. Historiaa voi suodattaa aiheen, tehtävätyypin, ajanjakson, ajotunnisteen, vastaanottajan tuloksen, julkaisutilan ja virheiden perusteella. Ajon yksityiskohdissa tapahtumat esitetään aikajärjestyksessä: käynnistyminen ja määräajat, lähde- ja sisältökanavatarkistukset, tuottajan tulos ja laaduntarkistukset, vastaanotto ja validointi, hyväksyminen tai hylkääminen sekä julkaisun varmennus. Tapahtumahistoriaa ei korvata viimeisimmän tilannekuvan perusteella. Tuottajan tulos ja vastaanottajan käsittelytulos pidetään erillisinä.
+
+**Lähdekattavuus ja lähdetilastot** esitetään yleiskuvassa tiivistelmänä ja suodatettavina lähde- ja sisältökanavakohtaisina tilastoina sekä ajokohtaisessa näkymässä kyseisen ajon lähdekattavuutena ja tarkistusyrityksinä. Näytettäviä tietoja ovat tarkistusyritysten määrä, onnistumiset ja epäonnistumiset, onnistumisaste nimittäjineen, viimeisin onnistuminen ja epäonnistuminen, kehityssuunta sekä tarkistamista edellyttävät huomautukset. Laskenta noudattaa A8:ssa hyväksyttyä mallia; käyttöliittymä ei muodosta siitä poikkeavia tunnuslukuja. Huomautukset ovat ylläpitäjän arviointipyyntöjä eivätkä muuta lähderekisteriä automaattisesti.
+
+Päänavigaatiossa ovat Yleiskatsaus, Aiheet ja Ajohistoria. Vakaa URL-rakenne on:
+
+\`\`\`text
+/
+ /topics/
+ /topics/{topic_id}/
+ /runs/
+ /runs/{run_id}/
+ /#sources
+\`\`\`
+
+Suodatusvalinnat tallennetaan URL-parametreihin, jotta näkymiä voi jakaa linkkeinä ja selaimen edellinen- ja seuraava-toiminnot säilyvät käyttökelpoisina. Navigoinnin tila on ilmaistava ohjelmallisesti.
+
+Tietoja päivitetään sivun latautuessa tai käyttäjän käynnistämällä päivityksellä. Ensimmäisessä versiossa ei käytetä jatkuvaa kyselyä eikä reaaliaikaista yhteyttä. Näkymä kertoo tietojen muodostamis- tai päivitysajan. Puuttuvat, vanhentuneet, ristiriitaiset, latautuvat ja virheelliset tiedot esitetään erikseen ja ymmärrettävästi.
+
+**Saavutettavuuden ja testauksen periaate koskee koko Aiheseurainta**, ei vain Valvomoa. Koko järjestelmä suunnitellaan mahdollisimman saavutettavaksi, ja WCAG 2.2 AAA on pitkän aikavälin tavoite. Vaatimustenmukaisuutta ei kuitenkaan väitetä ilman riittävää testausta.
+
+Ensimmäisessä versiossa kehityksessä ja CI-testauksessa priorisoidaan ominaisuuksia, jotka voidaan toteuttaa ja todentaa automaattisesti:
+- semanttinen HTML, asianmukainen otsikkorakenne ja sivun kielimääritys;
+- käyttöliittymäelementtien ohjelmalliset nimet ja tarpeellisten kuvien vaihtoehtoiset tekstit;
+- tekstin ja taustan kontrastit sekä väristä riippumattomat tila- ja virheilmoitukset;
+- responsiivisuus eri näyttöleveyksillä sekä tekstin suurentaminen ja zoomaus;
+- HTML-rakenteen, linkkien ja muiden teknisten ominaisuuksien validointi;
+- automaattiset saavutettavuustarkistukset osana käyttöliittymän CI-testejä.
+
+Näppäimistö- ja ruudunlukijakäytön käytännön testaaminen, kohdistuksen manuaalinen arviointi ja avustavien teknologioiden yhteensopivuuden käytännön testaaminen huomioidaan toteutuksessa, mutta niitä ei aseteta ensimmäisen version automaattisiksi hyväksymisehdoiksi, koska niiden luotettava todentaminen edellyttää tässä kehitysympäristössä puuttuvaa manuaalista testausta tai erityistä ympäristöä. Toteutusratkaisuilla ei kuitenkaan saa tietoisesti heikentää näitä ominaisuuksia; käytetään mahdollisuuksien mukaan vakiintuneita saavutettavia HTML-rakenteita ja komponentteja. Testausraporteissa erotetaan automaattisesti tarkistetut ominaisuudet, tarkistamatta jääneet ominaisuudet ja havaitut puutteet.
+
+Automaattisten testien tulee lisäksi kattaa näkymien tietosisältö ja toiminta, suodatus ja järjestäminen, URL-tilan säilyminen, puuttuvat ja vanhentuneet tiedot, ristiriitatilanteet sekä tyhjät, lataus- ja virhetilat. Näyttöleveyksiä ja zoomausta testataan automaattisesti soveltuvissa selaintesteissä.
+
 #### Julkaisut, versioiden kiinnittäminen ja yhteensopivuus
 
 Ohjelmisto julkaistaan GitHub Releases -julkaisuina semanttisesti versioituina kokonaisuuksina. Jokainen julkaisu sidotaan yksiselitteiseen, muuttumattomaan Git-commit-SHA:han. Instanssirepositorio tallentaa käytössä olevan ohjelmistoversion kiinnityksenä kyseiseen commit-SHA:han; tuotantoajo ei käytä liikkuvaa haaraa eikä pelkkää muuttuvaa tunnistetta. Tehtäväpyynnön `software_revision` vastaa käytössä olevaa kiinnitettyä ohjelmistorevisiota.
@@ -1443,15 +1486,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R3. Raportintekijä ja käyttöliittymät
 
-**A15.** **Valvomon toteutus**
-   - **A15.1** Määritellään yleiskuvan tietosisältö, järjestys, päivittyminen ja poikkeamat.
-   - **A15.2** Määritellään aihelistan kentät, suodatus, järjestäminen ja tilan esitys.
-   - **A15.3** Määritellään ajohistorian suodatus, tapahtumien tarkastelu ja virheiden esitys.
-   - **A15.4** Määritellään lähdekattavuuden ja lähdetilastojen sijoittuminen Valvomoon.
-   - **A15.5** Määritellään navigointi, URL-rakenne, tyhjät, lataus- ja virhetilat.
-   - **A15.6** Määritellään tietojen päivitystapa ja riippuvuus instanssin julkisista tiedostoista.
-   - **A15.7** Määritellään saavutettavuus-, responsiivisuus- ja käytettävyyskriteerit sekä testaus.
-
 **A16.** **Julkisten käyttöliittymien tietoturvatarkistukset**
    - **A16.1** Luetteloidaan julkisiin tiedostoihin ja rajapintoihin päätyvät tietolähteet.
    - **A16.2** Määritellään salaisuuksien, käyttöoikeustunnusten ja yksityisten tietojen tunnistusmenetelmät.
@@ -1486,6 +1520,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
    - *Rajaus:* älykäs ylläpito ei muodosta rinnakkaista tehtäväjonoa eikä ohita yhteistä sarjallisuutta tai deterministisiä suojatarkistuksia.
 
 ### Versiohistoria
+
+- **0.3.138 (30.11.2026):** kirjattiin hyväksytty A15:n Valvomon malli: yleiskatsaus, aihe- ja ajohistorianäkymät, lähdetilastojen sijoittuminen, navigointi ja URL-rakenne, julkisen vain luku -käyttöliittymän tietolähteet ja päivitystapa sekä automaattisesti testattavien saavutettavuusvaatimusten priorisointi. Näppäimistö- ja ruudunlukijakäytön käytännön testaus huomioidaan toteutuksessa, mutta sitä ei asetettu ensimmäisen version automaattiseksi hyväksymisehdoksi. A15 poistettiin avoimista suunnittelukysymyksistä. Käyttöliittymää, testejä, Pages-julkaisua tai automaatioita ei toteutettu.
 
 - **0.3.137 (30.11.2026):** kirjattiin hyväksytty A14:n yhteisen raportintekijän peruspromptin malli: tehtäväpyynnön ja ohjeiden lukemisjärjestys sekä etusijasäännöt, lähteiden ja epävarmuuden käsittely, virhetilanteiden rajat, toimituspaketin muodostaminen, ohjelmistorevisioon sidottu versionhallinta, tuottajariippumattomuus ja testauksen arviointiperiaatteet. A14 poistettiin avoimista suunnittelukysymyksistä. Varsinaista promptitiedostoa, testejä, integraatiota tai automaatiomuutoksia ei tehty.
 
