@@ -81,3 +81,18 @@ jobs:
       - name: Validoi instanssin vaiheen 3 määritykset ja viittaukset
         working-directory: software
         run: python scripts/validate_instance_configs.py --instance-root ../instance
+
+      - name: Kirjaa tarkistettavat muuttumattomat revisiot
+        env:
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+          INSTANCE_REVISION: ${{ github.sha }}
+        run: |
+          printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+
+      - name: Validoi määritysten ja aineistojen väliset viittaukset
+        working-directory: software
+        run: >-
+          python scripts/validate_instance_functional.py
+          --instance-root ../instance
+          --software-root .
+          --revisions "$RUNNER_TEMP/aiheseurain-revisions.json"
