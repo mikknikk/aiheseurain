@@ -77,3 +77,7 @@ jobs:
           --schema schemas/definitions/instance.schema.json
           --expected-repository "$EXPECTED_REPOSITORY"
           --check-github
+
+      - name: Validoi instanssin vaiheen 3 määritykset ja viittaukset
+        working-directory: software
+        run: python scripts/validate_instance_configs.py --instance-root ../instance
