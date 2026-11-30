@@ -1,4 +1,4 @@
-name: Test instance schema
+name: Test instance contracts
 
 on:
   pull_request:
@@ -6,8 +6,9 @@ on:
       - "schemas/definitions/instance.schema.json"
       - "schemas/examples/**"
       - "scripts/validate_instance.py"
-      - "tests/test_instance_schema.py"
+      - "tests/test_*.py"
       - "requirements.txt"
+      - ".github/workflows/instance-start.yml"
       - ".github/workflows/test-instance-schema.yml"
   push:
     branches:
@@ -16,8 +17,9 @@ on:
       - "schemas/definitions/instance.schema.json"
       - "schemas/examples/**"
       - "scripts/validate_instance.py"
-      - "tests/test_instance_schema.py"
+      - "tests/test_*.py"
       - "requirements.txt"
+      - ".github/workflows/instance-start.yml"
       - ".github/workflows/test-instance-schema.yml"
 
 permissions:
@@ -33,9 +35,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Asenna skeemavalidoinnin riippuvuus
+      - name: Asenna validoinnin riippuvuudet
         run: python -m pip install -r requirements.txt
-      - name: Suorita instanssin skeematestit
-        run: python -m unittest discover -s tests -p "test_instance_schema.py" -v
+      - name: Suorita instanssin sopimustestit
+        run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validoi kelvollinen esimerkki
         run: python scripts/validate_instance.py --instance schemas/examples/instance-valid.json
