@@ -1,11 +1,13 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.150  
+**Versio:** 0.3.151  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.107](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.108](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
+
+- **0.3.151 (30.11.2026):** palautettiin haarasuojauksesta riippumattomat kehityskäytännöt, kuten riippuvuuksien seuranta, Actions-riippuvuuksien SHA-kiinnitys ja tietoturvaohje. Poistettiin tyhjät R1–R5-ryhmäotsikot, koska A1–A21 on ratkaistu eikä uusia avoimia arkkitehtuuripäätöksiä ole. Synkronoitiin vaatimusmäärittelyn viittaus versioon 0.12.108.
 
 - **0.3.150 (30.11.2026):** kirjattiin ensimmäisen version jatkuva kehitysvaihe ja rajaus pois vakavasta tuotantokäytöstä. Poistettiin haarasuojauksen tekninen käyttöönotto ensimmäisen version vaatimuksista; PR-menettely säilyy vapaaehtoisena katselmoinnin ja ihmishyväksynnän välineenä. Täsmennettiin, että automaattiset tarkistukset ja julkaisukohtaiset validoinnit säilyvät. Korjattiin vaatimusmäärittelyn viittaus versioon 0.12.107. Päivitettiin RSS- ja saavutettavuusohjeiden sekä promptien ja kehityskäytäntöjen kuvaukset vastaamaan nykyistä toteutustilannetta.
 
@@ -1630,6 +1632,15 @@ Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laa
 
 GitHubin teknisiä haarasuojaussääntöjä ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa, jos Aiheseuraimen käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi. Ensimmäisen version kehittämistä tai käyttöä ei saa estää niiden puuttumisen vuoksi.
 
+Muut kehitysympäristön käytännöt säilyvät haarasuojauksesta riippumatta:
+
+- Dependabot seuraa käytössä olevia riippuvuuksia. Päivitykset käsitellään ehdotuksina, eivät automaattisina tuotantoon vietävinä muutoksina.
+- GitHub Actions -riippuvuudet kiinnitetään commit-SHA:han ja työnkulkujen oikeudet rajataan vähimmäistarpeeseen.
+- `SECURITY.md` kuvaa haavoittuvuuksien ilmoitus- ja käsittelytavan.
+- Automaattisia laatutarkistuksia laajennetaan toteutuksen edetessä RSS/XML:ään, JSON-skeemoihin, dokumenttilinkkeihin, määritysten eheyteen ja soveltuviin saavutettavuustarkistuksiin.
+- Merkittävistä muutoksista ylläpidetään CHANGELOG-tietoja, ja ohjelmistoversioille voidaan tehdä GitHub Releases -julkaisuja sekä rajattuja Git-tageja hyväksyttyjen kehityksen kiintopisteiden merkitsemiseksi.
+- Tavallisista dokumentti- tai koodimuutoksista tai toteutussuunnitelman yksittäisistä väliversioista ei luoda tageja automaattisesti.
+
 2. Dependabot seuraa käytössä olevia riippuvuuksia. Päivitykset tulevat ehdotuksina, eivät automaattisesti tuotantoon.
 3. GitHub Actions -riippuvuudet kiinnitetään commit-SHA:han ja työnkulkujen oikeudet rajataan vähimmäistarpeeseen.
 4. `SECURITY.md` kuvaa haavoittuvuuksien ilmoitus- ja käsittelytavan.
@@ -1680,20 +1691,9 @@ Luetteloa ylläpidetään suunnittelun edetessä. Kun myöhemmäksi jätetty asi
 
 ## 6. Avoimet tekniset yksityiskohdat
 
-Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvitaan vielä päätös ennen kuin toteutussuunnitelma voidaan viimeistellä ja toteutustiketit muodostaa. Jokainen A-kokonaisuus ja sen alakohdat kuvaavat päätettävää asiaa, eivät toteutustyötä. Ryhmäotsikoiden tunnisteet ovat R1–R5; yksittäisten avointen tehtävien tunnisteet ovat erikseen A1–A21. Näitä tunnisteavaruuksia ei sekoiteta. Ratkaistut kokonaisuudet siirretään pysyviin aihepiirilukuihin; tällä hetkellä tässä luettelossa ei ole avoimia A-tunnisteisia päätöskokonaisuuksia. Kun ratkaisu hyväksytään, se siirretään tämän luettelon sijasta asianomaiseen aihepiirilukuun; toteutuksen, testien ja käyttöönoton tehtävät kirjataan myöhemmin erikseen GitHub Issuesiin. Luettelo pidetään yhdenmukaisena vaatimusmäärittelyn kanssa.
+A1–A21 on ratkaistu ja niiden päätökset on siirretty pysyviin aihepiirilukuihin. Tällä hetkellä ei ole avoimia arkkitehtuuripäätöksiä, jotka estäisivät toteutussuunnitelman viimeistelyn tai toteutustikettien muodostamisen. Toteutus-, testaus- ja käyttöönottotyöt kirjataan erikseen GitHub Issuesiin; niitä ei pidetä tämän luettelon avoimina suunnittelukysymyksinä.
 
-### R1. Tietomallit ja skeemat
-
-
-### R2. Lähderekisteri ja lähdetilastot
-
-### R3. Raportintekijä ja käyttöliittymät
-
-### R4. Historiatiedot, toimitusmalli ja myöhemmät käyttöoikeudet
-
-
-
-### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
+Avoimia teknisiä yksityiskohtia lisätään tähän vain, jos toteutuksen suunnittelussa ilmenee aidosti uusi päätöstä vaativa kysymys.
 
 ### Versiohistoria
 
