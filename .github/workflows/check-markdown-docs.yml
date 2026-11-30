@@ -6,6 +6,7 @@ on:
     paths:
       - "README.md"
       - "docs/**/*.md"
+      - "prompts/**/*.md"
       - ".github/scripts/check_markdown_docs.mjs"
       - ".github/workflows/check-markdown-docs.yml"
       - "tests/markdown-docs.test.mjs"
@@ -13,6 +14,7 @@ on:
     paths:
       - "README.md"
       - "docs/**/*.md"
+      - "prompts/**/*.md"
       - ".github/scripts/check_markdown_docs.mjs"
       - ".github/workflows/check-markdown-docs.yml"
       - "tests/markdown-docs.test.mjs"

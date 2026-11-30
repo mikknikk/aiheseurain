@@ -69,7 +69,6 @@ Vanhan toteutuksen käyttöliittymäkoodi on arkistoitu eikä sen aiempia testit
 
 ## Manuaalisen saavutettavuustestauksen menettely
 
-17.11.2026 tehdyn lähdekoodikatselmoinnin rajaus, havainnot, korjaukset ja tekemättä jääneet manuaaliset testit on kirjattu [saavutettavuuskatselmoinnin raporttiin](../archive/legacy-implementation-2026-11-20/docs/saavutettavuuskatselmointi-2026-11-17.md). Raportti ei ole WCAG-vaatimustenmukaisuustodistus.
 
 Automaattiset testit eivät korvaa manuaalista arviointia. Testaa GitHubissa renderöidyt keskeiset Markdown-dokumentit sekä RSS-sisältöä näyttävä käytännössä käytetty lukija. Kun uusi Valvomo toteutetaan, lisää se testattaviin kohteisiin ja arvioi myös sen lataus- ja virhetilat, automaatiokorttien erillisyys, aihekierron esitystapa ja GitHub Actions -vaiheiden ymmärrettävyys. Älä yleistä yhden selaimen tai ruudunlukijan tulosta kaikkiin käyttöympäristöihin.
 
