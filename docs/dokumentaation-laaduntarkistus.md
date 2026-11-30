@@ -2,7 +2,7 @@
 
 ## Tarkoitus
 
-Aiheseuraimen dokumentaation laaduntarkistus ehkäisee rakenteellisia virheitä, joita voi syntyä esimerkiksi dokumenttia päivitettäessä tai sisältöä kopioitaessa. Tarkistus suoritetaan GitHub Actionsissa, kun README:tä, docs/-hakemiston Markdown-tiedostoja tai tarkistuksen omaa koodia muutetaan.
+Aiheseuraimen dokumentaation laaduntarkistus ehkäisee rakenteellisia virheitä, joita voi syntyä esimerkiksi dokumenttia päivitettäessä tai sisältöä kopioitaessa. Tarkistus suoritetaan GitHub Actionsissa, kun README.md-, docs/- tai prompts/-hakemiston Markdown-tiedostoja tai tarkistuksen omaa koodia muutetaan.
 
 Tarkistus täydentää ihmisen tekemää katselmointia. Se ei arvioi tekstin asiasisällön oikeellisuutta, ymmärrettävyyttä tai saavutettavuutta kokonaisuutena eikä väitä WCAG-vaatimusten täyttymistä.
 
