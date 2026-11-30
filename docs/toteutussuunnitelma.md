@@ -35,7 +35,18 @@ Tehtäväpyynnön loogiset `software`- ja `instance`-repositoriotunnisteet ratka
 
 #### Ohjelmistorevision kanoninen määritys ja työnkulun kiinnitys
 
-Instanssirepositoriossa `config/software.json` on ohjelmistorevision kanoninen määritys. Se sisältää vähintään skeemaversion, ohjelmistorepositorion tunnisteen, käytettävän ohjelmistorevision sekä päivityskäytännön. Ensimmäisessä versiossa päivityskäytäntö on manuaalinen. `software_revision` on täsmälleen 40 heksadesimaalimerkkiä sisältävä Git-commit-SHA, ei haara-, tagi- tai muu liikkuva viite.
+Instanssirepositoriossa `config/software.json` on ohjelmistorevision kanoninen määritys. Sen pakolliset kentät ovat `schema_version`, `software_repository`, `software_revision` ja `update_policy`. Esimerkkirakenne on:
+
+```json
+{
+  "schema_version": "1.0.0",
+  "software_repository": "mikknikk/aiheseurain",
+  "software_revision": "40-HEKSADESIMAALIMERKIN-COMMIT-SHA",
+  "update_policy": "manual"
+}
+```
+
+Ensimmäisessä versiossa päivityskäytäntö on manuaalinen (`manual`). `software_revision` on täsmälleen 40 heksadesimaalimerkkiä sisältävä Git-commit-SHA, ei haara-, tagi- tai muu liikkuva viite.
 
 Instanssin käynnistystyönkulku kutsuu ohjelmistorepon uudelleenkäytettävää GitHub Actions -työnkulkua `uses`-viittauksella, jonka pääte on sama commit-SHA kuin `config/software.json`-tiedoston `software_revision`-arvo. GitHub Actionsin `uses`-viittausta ei voi muodostaa dynaamisesti JSON-asetuksesta, joten SHA esiintyy tarkoituksellisesti kahdessa paikassa: JSON-määrityksessä ja työnkulun staattisessa `uses`-viittauksessa. Tämä ei muodosta kahta itsenäistä totuuslähdettä, koska niiden vastaavuus tarkistetaan automaattisesti.
 
