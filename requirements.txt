@@ -1,2 +1,4 @@
 # JSON Schema Draft 2020-12 -validointi ja format-tarkistukset.
 jsonschema==4.23.0
+# GitHub Actions -työnkulun YAML-rakenteen automaattiset testit.
+PyYAML==6.0.2

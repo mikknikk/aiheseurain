@@ -1,0 +1,65 @@
+name: Validate Aiheseurain instance
+
+on:
+  workflow_call:
+    inputs:
+      software_revision:
+        description: "config/software.json-tiedostoon ja uses-viittaukseen kiinnitetty 40-merkkinen ohjelmistorevisio."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate instance configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Tarkista ohjelmistorevision SHA-muoto
+        env:
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+        run: |
+          if [[ ! "$SOFTWARE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Virhe: software_revision ei ole 40-merkkinen lowercase commit-SHA."
+            exit 1
+          fi
+
+      - name: Hae kutsuva instanssirevisio
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: instance
+          persist-credentials: false
+
+      - name: Hae ohjelmiston kiinnitetty revisio
+        uses: actions/checkout@v4
+        with:
+          repository: mikknikk/aiheseurain
+          ref: ${{ inputs.software_revision }}
+          path: software
+          persist-credentials: false
+
+      - name: Ota Python käyttöön
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Asenna kiinnitetyn ohjelmistorevision validointiriippuvuus
+        run: python -m pip install -r software/requirements.txt
+
+      - name: Validoi instanssin perustiedot
+        working-directory: software
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+        run: >-
+          python scripts/validate_instance.py
+          --instance ../instance/config/instance.json
+          --schema schemas/definitions/instance.schema.json
+          --expected-repository "$EXPECTED_REPOSITORY"
+          --check-github
