@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:delivery:observation:1.0.0",
+  "$id": "https://schemas.aiheseurain/delivery/observation.schema.json",
   "title": "Raportoitava havainto",
   "type": "object",
   "properties": {

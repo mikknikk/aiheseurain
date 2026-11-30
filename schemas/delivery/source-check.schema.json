@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:delivery:source-check:1.0.0",
+  "$id": "https://schemas.aiheseurain/delivery/source-check.schema.json",
   "title": "Lähteen tarkistus",
   "type": "object",
   "properties": {
