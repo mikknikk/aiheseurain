@@ -1,80 +1,95 @@
-# Ajastettujen käynnistyskehotteiden versionhallinta
+# Prompttien versionhallinta
 
-Tämä hakemisto sisältää Aiheseuraimen ajastettujen ChatGPT-tehtävien kanoniset käynnistyskehotteet ja niiden versiorekisterin.
+Tämä hakemisto sisältää Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut tekstit sekä niiden yhteisen rekisterin.
 
 ## Hakemistorakenne
-
-Jokaisella ajastetulla tehtävällä on pysyvä tehtävätunniste (`task_id`). Sen jokainen käynnistyskehotteen versio tallennetaan omaan tiedostoonsa:
 
 ```text
 prompts/
   README.md
   registry.json
-  <task_id>/
-    v1.0.0.txt
-    v1.0.1.txt
+  startup/
+    <prompt_id>/
+      v1.0.0.txt
+      v1.0.1.txt
+  producer/
+    <prompt_id>/
+      v1.0.0.txt
+      v1.1.0.txt
 ```
 
-Tehtävätunniste yksilöi ajastetun tehtävän. Versionumero yksilöi kyseisen tehtävän käynnistyskehotteen sisällön. Tehtävän tunniste ei vaihdu, kun kehotetta päivitetään.
+Prompttien tyypit ovat:
 
-## Kehotetiedostojen säännöt
+- **`startup` – käynnistysprompti:** tuottaja- tai käyttöympäristökohtainen ohje aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen. Esimerkiksi ChatGPT:n ajastetulle tehtävälle tarkoitettu käynnistysprompti.
+- **`producer` – tuottajaprompti:** yhteinen, tehtävästä toiseen sovellettava toimintakehote. Ensimmäinen tällainen on A14:n mukainen raportintuottajan perusprompti.
 
-- `.txt`-tiedosto sisältää vain ChatGPT:n tehtäväasetuksiin kopioitavan käynnistyskehotteen.
-- Älä lisää kehotetekstiin Markdown-otsikoita, selityksiä, versionhallinnan kommentteja tai muuta tehtävän asetuksiin kuulumatonta tekstiä.
-- Jokainen julkaistu versio on muuttumaton. Älä muokkaa tai ylikirjoita aiempaa versiota.
-- Käynnistyskehotteen tulee ilmoittaa tehtävätunnisteensa ja käytössä oleva versionumeronsa yksiselitteisesti sekä ohjata ensisijaiseen toimintakäsikirjaan.
-- Käynnistyskehotteen tulee viitata automaatioiden hallinnan suojausperiaatteisiin ja kieltää ajastuksen, tehtävän asetusten tai kohdekeskustelun muuttaminen ilman käyttäjän nimenomaista valtuutusta.
+Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-## Versionumerointi
+## Tekstitiedostojen säännöt
 
-Käytä semanttista versionumerointia muodossa `MAJOR.MINOR.PATCH`:
+- Jokainen versio tallennetaan omaan UTF-8 `.txt`-tiedostoonsa.
+- Tiedosto sisältää vain sellaisenaan käytettävän promptitekstin. Älä lisää Markdown-otsikoita, selityksiä, metatietoja tai versionhallinnan kommentteja.
+- Julkaistu versiotiedosto on muuttumaton. Uusi versio luodaan aina uutena tiedostona; aiempaa versiota ei ylikirjoiteta eikä versionumeroa käytetä uudelleen.
+- Käynnistysprompti ilmoittaa oman `prompt_id`-tunnisteensa ja versionumeronsa sekä ohjaa ensisijaiseen toimintakäsikirjaan.
+- Käynnistysprompti viittaa automaatioiden hallinnan suojausperiaatteisiin ja kieltää ajastuksen, tehtävän asetusten tai kohdekeskustelun muuttamisen ilman käyttäjän nimenomaista valtuutusta.
+- Tuottajaprompti ei sisällä käynnistysmekanismin ohjeita. Se haetaan tehtäväpyynnön ilmoittamasta muuttumattomasta `software_revision`-revisiosta.
 
-- **PATCH**: kirjoitusvirheen tai rajatun epäselvyyden korjaus, joka ei muuta tehtävän toimintaa olennaisesti.
-- **MINOR**: yhteensopiva lisäys tai tarkennus, joka ei muuta tehtävän perusroolia tai aiempien ohjeiden merkitystä.
-- **MAJOR**: yhteensopimaton muutos tai olennainen muutos tehtävän vastuisiin, suoritusprosessiin tai tulosvaatimuksiin.
+## Yhteinen rekisteri
 
-Uusi versio tallennetaan aina uutena tiedostona. Versionumeroa ei koskaan käytetä uudelleen.
+`registry.json` on molempien prompttityyppien metatietojen kanoninen rekisteri. Jokaisessa tietueessa ylläpidetään vähintään:
 
-## Rekisteri
+- `prompt_id`: pysyvä prompttitunniste;
+- `prompt_type`: `startup` tai `producer`;
+- `name`: ihmiselle ymmärrettävä nimi;
+- `canonical_version`: uusin GitHubissa oleva versio;
+- `purpose`: promptin tarkoitus;
+- `compatibility`: yhteensopivuustiedot, kuten vaadittu tehtäväpyyntö- tai ohjeversio;
+- `status`: promptin elinkaaren tila;
+- `notes`: tarvittaessa lyhyt huomio.
 
-`registry.json` on tehtäväkohtaisten versiotietojen kanoninen rekisteri. Jokaisessa tehtävätietueessa ylläpidetään vähintään:
+Käynnistyspromptin tietueessa ylläpidetään lisäksi:
 
-- `task_id`: ajastetun tehtävän pysyvä tunniste;
-- `name`: ihmiselle ymmärrettävä tehtävän nimi;
-- `canonical_version`: uusin GitHubissa oleva kehotteen versio;
-- `deployed_version`: ChatGPT-tehtävässä käyttöön otettu ja tekstiltään täsmäytetty versio, tai `null`, jos käyttöönottoa ei ole vahvistettu;
-- `deployment_verified_at`: vahvistuksen ajankohta tai `null`;
-- `status`: esimerkiksi `draft`, `pending_deployment`, `active` tai `blocked`;
-- `notes`: tarvittaessa lyhyt huomio käyttöönoton tilasta.
+- `deployed_version`: ChatGPT:n tehtäväasetuksiin kopioitu ja tekstiltään täsmäytetty versio tai `null`;
+- `deployment_verified_at`: täsmäytyksen ajankohta tai `null`;
+- käyttöönoton tila, joka erottaa luonnoksen, käyttöönottoa odottavan, aktiivisen ja estetyn promptin.
 
-Älä lisää rekisteriin vanhan järjestelmän tehtäviä automaattisesti. Uusi tehtävätietue lisätään, kun kyseinen tehtävä määritellään uudessa järjestelmässä. Älä keksi tehtävätunnisteita tai väitä käyttöönottoa vahvistetuksi ilman tarkistusta.
+Tuottajapromptin käyttöä ei vahvisteta kopioimalla sitä ajastettuun tehtävään. Sen täsmällinen versio määräytyy tehtävän `software_revision`-arvon sekä tehtäväpyynnön ohjeviittauksen perusteella. Rekisteri kertoo kanonisen version; käytössä olevan ohjelmistorevision tiedosto säilyy muuttumattomana Git-historiassa.
 
-## Päivitys- ja käyttöönottojärjestys
+Älä lisää rekisteriin vanhan järjestelmän tehtäviä automaattisesti. Älä keksi tunnisteita tai väitä käynnistyspromptin käyttöönottoa vahvistetuksi ilman tekstin tarkistamista.
 
-1. Tarkista tehtävän nykyinen tunniste, kanoninen versio ja ChatGPT:ssä käyttöön vahvistettu versio.
-2. Luo uusi versiotiedosto muuttamatta vanhaa.
-3. Päivitä `registry.json` siten, että `canonical_version` osoittaa uuteen versioon ja tila ilmaisee, ettei sitä ole vielä otettu ChatGPT:ssä käyttöön.
-4. Tarkista uusi kehoteteksti ja sen viittaukset käsikirjoihin.
-5. Pyydä käyttäjältä erillinen lupa ChatGPT-tehtävän asetusten muuttamiseen. Pelkkä pyyntö päivittää GitHub-dokumentaatio ei ole tällainen lupa.
-6. Käyttäjän luvalla kopioi uusi teksti tehtävän asetuksiin muuttamatta ajastusta, aikavyöhykettä tai kohdekeskustelua.
+## Semanttinen versionumerointi
+
+Käytä muotoa `MAJOR.MINOR.PATCH`:
+
+- **PATCH:** kirjoitusvirheen tai rajatun epäselvyyden korjaus, joka ei muuta toimintaa olennaisesti.
+- **MINOR:** yhteensopiva lisäys tai tarkennus, joka ei muuta promptin perusroolia.
+- **MAJOR:** yhteensopimaton muutos tai olennainen muutos promptin vastuisiin, suoritusprosessiin tai tulosvaatimuksiin.
+
+## Päivitys ja käyttöönotto
+
+1. Tarkista promptin tunniste, tyyppi, nykyinen kanoninen versio ja yhteensopivuustiedot.
+2. Luo uusi `.txt`-versiotiedosto muuttamatta aiempaa versiota.
+3. Päivitä `registry.json` kanonisen version ja tilan osalta.
+4. Tarkista promptitekstin sisältö, ohjeviittaukset ja yhteensopivuus.
+5. Käynnistyspromptin ChatGPT-käyttöönottoon pyydä käyttäjältä erillinen lupa. Pelkkä GitHub-dokumentaation tai prompttitiedoston päivityspyyntö ei ole lupa muuttaa ajastettua tehtävää.
+6. Käyttäjän luvalla kopioi uusi käynnistysprompti tehtävän asetuksiin muuttamatta ajastusta, aikavyöhykettä, muita asetuksia tai kohdekeskustelua.
 7. Vertaa tehtävän asetuksiin tallennettua koko tekstiä kanoniseen tiedostoon.
-8. Vasta onnistuneen täsmäytyksen jälkeen päivitä `deployed_version`, `deployment_verified_at` ja tila `active`-arvoon.
-9. Jos täsmäytys ei onnistu tai tehtävän asetuksia ei voida tarkistaa, älä merkitse käyttöönottoa vahvistetuksi.
+8. Vasta onnistuneen täsmäytyksen jälkeen päivitä `deployed_version`, `deployment_verified_at` ja tila aktiiviseksi.
+9. Jos asetuksia ei voida tarkistaa tai teksti ei täsmää, älä merkitse käyttöönottoa vahvistetuksi.
+
+Tuottajapromptin käyttö sidotaan `software_revision`-arvoon. Uusi GitHub-versio ei muuta jo käynnissä olevan tai aiemmin muodostetun tehtäväpyynnön käyttämää revisiota.
 
 ## Ajon alun tarkistus
 
-Jokaisen ajon alussa tehtävän on ilmoitettava oma `task_id` ja käynnistyskehotteen versio. Niitä verrataan rekisteriin.
+Käynnistyspromptia käyttävän tehtävän on ilmoitettava `prompt_id` ja käytössä oleva versio. Ne tarkistetaan rekisteristä. Ajo estetään, jos tunniste puuttuu, versiotieto on ristiriidassa tai uusi kanoninen versio odottaa käyttöönottoa.
 
-- Ajon saa aloittaa vain, kun tehtävätunniste on tunnettu ja versiotiedot ovat johdonmukaiset.
-- Käytössä olevan version on vastattava sekä rekisterin `deployed_version`-arvoa että kanonista versiota.
-- Jos uusi kanoninen versio odottaa käyttöönottoa, ajo estetään, kunnes versiot on täsmäytetty.
-- Jos tunniste, versio tai käyttöönoton tila puuttuu tai on ristiriitainen, keskeytä ennen tutkimustyötä ja raportoi ristiriita.
-- Ajon suorittaminen ei anna lupaa korjata ristiriitaa muuttamalla ChatGPT-tehtävän asetuksia.
+Tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmistorevisiosta. Tuottaja ei hae uusinta versiota muuttuvasta `main`-haarasta eikä korvaa tehtäväpyynnön ilmoittamaa versiota omalla oletuksellaan.
 
 ## Palautus aiempaan versioon
 
-Aiemman version palauttaminen tehdään uutena hallittuna käyttöönottona. Vanhaa tiedostoa ei muuteta eikä poisteta. Rekisteriin kirjataan erikseen kanoninen versio ja ChatGPT:ssä käyttöön vahvistettu versio; niiden ei tarvitse olla sama ennen käyttöönoton valmistumista.
+Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönottona. Vanhaa tiedostoa ei muuteta eikä historiaa poisteta. Käynnistyspromptien rekisterissä kanoninen ja käyttöönotossa vahvistettu versio pidetään erillisinä. Tuottajapromptin palautus tapahtuu valitsemalla hyväksytty ohjelmistorevisio, jossa kyseinen promptiversio on mukana.
 
 ## Muutoshistoria
 
+- **1.1.0 – 2026-11-30:** yhdistetty käynnistys- ja tuottajapromptien versionhallinta yhteiseen rekisteriin. Säilytetty vanhan mallin `.txt`-tiedostomuoto, muuttumattomat versiot, semanttinen versionumerointi ja käyttöönoton tekstintäsmäytys. Erotettu käynnistyspromptien ChatGPT-käyttöönotto tuottajapromptien ohjelmistorevisioon sidotusta käytöstä.
 - **1.0.0 – 2026-11-20:** palautettu ajastettujen käynnistyskehotteiden tehtäväkohtainen versionhallinta ja määritelty tiedostorakenne, rekisteri, semanttinen versionumerointi, käyttöönoton vahvistus sekä ajon alun tarkistus.
