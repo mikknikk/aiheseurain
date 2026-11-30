@@ -19,6 +19,15 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Tarkista ohjelmistorevision SHA-muoto
+        env:
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+        run: |
+          if [[ ! "$SOFTWARE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Virhe: software_revision ei ole 40-merkkinen lowercase commit-SHA."
+            exit 1
+          fi
+
       - name: Hae kutsuva instanssirevisio
         uses: actions/checkout@v4
         with:
