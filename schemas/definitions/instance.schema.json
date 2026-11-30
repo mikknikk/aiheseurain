@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:instance:1.0.0",
+  "title": "Aiheseuraimen instanssin perustiedot",
+  "description": "Instanssirepositorion config/instance.json-tiedoston tietosopimus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "instance_id",
+    "name",
+    "repository",
+    "timezone",
+    "visibility"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Tämän tietosopimuksen versio."
+    },
+    "instance_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+      "description": "Instanssin pysyvä UUIDv4-tunniste."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": ".*\\S.*",
+      "description": "Ihmiselle näytettävä instanssin nimi."
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 140,
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9._-]{1,100}$",
+      "description": "GitHub-repositorion omistaja/nimi-tunniste."
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "IANA-aikavyöhyketunniste. Nimen olemassaolo tarkistetaan ajonaikaisesti IANA-tietokantaa vasten."
+    },
+    "visibility": {
+      "type": "string",
+      "enum": ["public", "private", "internal"],
+      "description": "Instanssirepositorion ilmoitettu näkyvyys. Arvo ei muuta GitHub-asetusta, ja sen on vastattava GitHub API:n palauttamaa todellista näkyvyyttä."
+    }
+  }
+}
