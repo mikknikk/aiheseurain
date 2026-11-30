@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.93  
+**Versio:** 0.12.94  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -73,6 +73,18 @@ Valvomo on järjestelmän ensisijainen käyttöliittymä. Ensimmäisen version k
 Valvomon tulee näyttää myös ajot, joista ei syntynyt RSS-itemiä. Ajon tilaa ei saa päätellä pelkästään RSS-syötteistä. Puuttuva tieto esitetään tuntemattomana, ei onnistumisena tai epäonnistumisena.
 
 Lähdekattavuus ja julkaisun tila esitetään ajon tietojen yhteydessä. Niitä varten ei tarvita erillisiä analytiikka- tai mittaristonäkymiä ensimmäisessä versiossa.
+
+Valvomon yleiskuva näyttää tietojen viimeisimmän päivitysajan ja ajantasaisuuden, käynnissä olevan ajon ja sen vaiheen, seuraavaksi ajettavan aiheen ja arvioidun ajankohdan, viimeisimmät onnistuneet ja epäonnistuneet ajot, merkittävät virheet ja poikkeamat sekä tiiviin lähteiden toimivuusyhteenvedon. Käynnissä-tila edellyttää tuoretta ja todennettavaa käynnissäolomerkintää; vanhentunutta tietoa ei esitetä ajantasaisena.
+
+Aihelista sisältää kaikki instanssin aiheet, myös passiiviset. Aiheesta esitetään nimi ja tunniste, aktiivisuus, viimeisin ajo ja sen tulos, viimeisin onnistunut ajo, seuraava suunniteltu ajo sekä siihen liittyvät tehtävätyypit. Listaa voi hakea nimen tai tunnisteen perusteella, suodattaa aktiivisuuden ja tilan mukaan sekä järjestää nimen, viimeisimmän ajon tai seuraavan ajoajan mukaan. Aihekohtaisesta näkymästä pääsee kyseisen aiheen ajohistoriaan valmiiksi suodatettuna.
+
+Ajohistoria näyttää suoritukset aikajärjestyksessä ja sisältää vähintään ajotunnisteen, aiheen, tehtävätyypin, seuranta-aikavälin, aloitus- ja päättymisajan, raportintuottajan tuloksen, vastaanottajan käsittelytuloksen, raportin ja julkaisun tilan, lähdekattavuuden sekä virheet. Historiaa voi suodattaa aiheen, tehtävätyypin, ajanjakson, ajotunnisteen, vastaanottajan tuloksen, julkaisutilan ja virheiden perusteella. Ajon yksityiskohdissa tapahtumat esitetään aikajärjestyksessä. Tuottajan tulos ja vastaanottajan käsittelytulos pidetään erillisinä, eikä tapahtumahistoriaa korvata viimeisimmän tilannekuvan perusteella.
+
+Lähdekattavuus ja lähdetilastot sisältyvät Valvomon näkymiin: yleiskuvassa esitetään tiivistelmä ja suodatettavat lähde- ja sisältökanavakohtaiset tilastot, ajokohtaisessa näkymässä kyseisen ajon lähdekattavuus ja tarkistusyritykset. Tilastoissa esitetään tarkistusyritysten määrä, onnistumiset ja epäonnistumiset, onnistumisaste nimittäjineen, viimeisin onnistuminen ja epäonnistuminen, kehityssuunta sekä tarkistamista edellyttävät huomautukset. Laskenta noudattaa luvussa 8 määriteltyjä lähdetilastojen sääntöjä. Erillistä neljättä analytiikkanäkymää ei vaadita.
+
+Valvomon päänavigaatiossa ovat Yleiskatsaus, Aiheet ja Ajohistoria. Näkymillä on vakaat osoitteet `/`, `/topics/`, `/topics/{topic_id}/`, `/runs/`, `/runs/{run_id}/` ja `/#sources`. Suodatusvalinnat tallennetaan URL-parametreihin, jotta näkymiä voi jakaa linkkeinä ja selaimen edellinen- ja seuraava-toiminnot säilyvät käyttökelpoisina. Navigoinnin valittu tila ilmaistaan ohjelmallisesti.
+
+Valvomo on ensimmäisessä versiossa staattinen, julkinen ja vain luku -käyttöliittymä. Se lukee käyttöliittymälle valmisteltuja julkisia instanssitietoja. GitHub Pagesiin julkaistaan vain käyttöliittymän tarvitsemat hyväksytyt tiedot; raakoja toimituspaketteja tai sisäisiä arkistotiedostoja ei julkaista sellaisinaan. Tietoja päivitetään sivun latautuessa tai käyttäjän käynnistämällä päivityksellä. Jatkuvaa kyselyä tai reaaliaikaista yhteyttä ei toteuteta ensimmäisessä versiossa. Näkymä kertoo tietojen muodostamis- tai päivitysajan. Puuttuvat, vanhentuneet, ristiriitaiset, latautuvat ja virheelliset tiedot esitetään erikseen ja ymmärrettävästi. Käyttöliittymässä ei ole GitHub-kirjoitustunnuksia eikä toimintoja, joilla voisi muuttaa aiheita, määrityksiä, aikatauluja tai automaatioita.
 
 ### 3.2 RSS-lukija – toissijainen käyttöliittymä
 
@@ -1148,7 +1160,11 @@ Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, tuotan
 - Julkaisun epäonnistuminen ei saa jättää syötettä virheelliseen tai osittaiseen tilaan.
 - Valvomo ei saa sisältää GitHub-kirjoitustunnuksia tai muita salaisuuksia.
 - Ensimmäisen version julkinen Valvomo näyttää vain julkisuuteen soveltuvia instanssin tietoja. Salaisuuksia tai yksityisiä tietoja ei saa sisällyttää käyttöliittymän lukemiin julkisiin tiedostoihin tai rajapintoihin, vaikka niitä ei näytettäisi näkymässä.
-- Käyttöliittymän saavutettavuus testataan. WCAG 2.2 AAA -vaatimustenmukaisuutta ei väitetä ilman asianmukaisia testejä.
+- Koko Aiheseurain suunnitellaan mahdollisimman saavutettavaksi; WCAG 2.2 AAA on pitkän aikavälin tavoite, mutta vaatimustenmukaisuutta ei väitetä ilman riittävää testausta.
+- Ensimmäisessä versiossa saavutettavuuden kehityksessä ja CI-testauksessa priorisoidaan automaattisesti toteutettavat ja todennettavat asiat: semanttinen HTML ja otsikkorakenne, sivun kielimääritys, käyttöliittymäelementtien ohjelmalliset nimet, tarpeellisten kuvien vaihtoehtoiset tekstit, kontrastit, väristä riippumattomat tila- ja virheilmoitukset, responsiivisuus, tekstin suurentaminen ja zoomaus sekä HTML-rakenteen ja linkkien validointi.
+- Automaattiset saavutettavuustarkistukset liitetään käyttöliittymän CI-testeihin. Automaattiset tarkistukset eivät yksin osoita WCAG-vaatimustenmukaisuutta.
+- Näppäimistö- ja ruudunlukijakäytön käytännön testaaminen, kohdistuksen manuaalinen arviointi ja avustavien teknologioiden yhteensopivuuden käytännön testaaminen huomioidaan toteutuksessa, mutta niitä ei aseteta ensimmäisen version automaattisiksi hyväksymisehdoiksi. Toteutus ei saa tietoisesti heikentää näitä ominaisuuksia, ja mahdollisuuksien mukaan käytetään vakiintuneita saavutettavia HTML-rakenteita ja komponentteja.
+- Testausraporteissa erotetaan automaattisesti tarkistetut ominaisuudet, tarkistamatta jääneet ominaisuudet ja havaitut puutteet.
 - Uusien skriptien tulee sisältää ymmärrettävät kommentit myös ylläpitäjälle, joka ei ole ohjelmoinnin asiantuntija.
 
 ## 12. Kehitystehtävien hallinta GitHub Projectsissa
@@ -1251,15 +1267,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R3. Raportintekijä ja käyttöliittymät
 
-**A15.** **Valvomon toteutus**
-   - **A15.1** Määritellään yleiskuvan tietosisältö, järjestys, päivittyminen ja poikkeamat.
-   - **A15.2** Määritellään aihelistan kentät, suodatus, järjestäminen ja tilan esitys.
-   - **A15.3** Määritellään ajohistorian suodatus, tapahtumien tarkastelu ja virheiden esitys.
-   - **A15.4** Määritellään lähdekattavuuden ja lähdetilastojen sijoittuminen Valvomoon.
-   - **A15.5** Määritellään navigointi, URL-rakenne, tyhjät, lataus- ja virhetilat.
-   - **A15.6** Määritellään tietojen päivitystapa ja riippuvuus instanssin julkisista tiedostoista.
-   - **A15.7** Määritellään saavutettavuus-, responsiivisuus- ja käytettävyyskriteerit sekä testaus.
-
 **A16.** **Julkisten käyttöliittymien tietoturvatarkistukset**
    - **A16.1** Luetteloidaan julkisiin tiedostoihin ja rajapintoihin päätyvät tietolähteet.
    - **A16.2** Määritellään salaisuuksien, käyttöoikeustunnusten ja yksityisten tietojen tunnistusmenetelmät.
@@ -1316,6 +1323,8 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 ## 18. Muutokset
+
+- **0.12.94 – 30.11.2026:** kirjattiin hyväksytty A15:n Valvomon malli: yleiskuva, aihelista, ajohistoria, lähdetilastojen sijoittuminen, suodatus ja navigointi, URL-rakenne, julkisen vain luku -käyttöliittymän tietolähteet ja päivitys sekä koko Aiheseurainta koskeva saavutettavuusperiaate. Automaattisesti testattavat saavutettavuusvaatimukset priorisoidaan; näppäimistö- ja ruudunlukijakäytön käytännön testaus huomioidaan toteutuksessa mutta ei aseteta ensimmäisen version automaattiseksi hyväksymisehdoksi. A15 poistettiin avoimista suunnittelukysymyksistä. Käyttöliittymää, testejä, Pages-julkaisua tai automaatioita ei toteutettu.
 
 - **0.12.93 – 30.11.2026:** kirjattiin hyväksytty A14:n yhteisen raportintekijän peruspromptin malli: tehtäväpyynnön ja ohjeiden lukemisjärjestys sekä etusijasäännöt, lähteiden ja epävarmuuden käsittely, virhetilanteiden rajat, toimituspaketin muodostaminen, ohjelmistorevisioon sidottu versionhallinta, tuottajariippumattomuus ja testauksen arviointiperiaatteet. A14 poistettiin avoimista suunnittelukysymyksistä. Varsinaista promptitiedostoa, testejä, integraatiota tai automaatiomuutoksia ei tehty.
 
