@@ -53,8 +53,8 @@ Määritysten kanoniset sijainnit ovat:
 
 - `config/task-types/{id}.json`: tehtävätyypin oletukset, asetusskeeman viite, sallitut ylikirjoituspolut, käsittely- ja raportointivaatimukset sekä oletus- ja pakolliset lähteet.
 - `config/profiles/{id}.json`: uudelleenkäytettävä profiili, joka kuuluu täsmälleen yhdelle tehtävätyypille.
-- `config/topics/{topic_id}.json`: aihe ja seurattava aihe–profiili–tehtävätyyppi-yhdistelmä. Pysyvä `tracking_id) yksilöi yhdistelmän; suoritusväli kuuluu tähän samaan tiedostoon.
-- `config/maintenance-tasks/{id}.json`: pysyvä UUIDv4-`maintenance_task_id), `maintenance_type_id), eksplisiittinen scope, trigger, toimintataso ja sallittujen toimien allowlist.
+- `config/topics/{topic_id}.json`: aihe ja seurattava aihe–profiili–tehtävätyyppi-yhdistelmä. Pysyvä `tracking_id`) yksilöi yhdistelmän; suoritusväli kuuluu tähän samaan tiedostoon.
+- `config/maintenance-tasks/{id}.json`: pysyvä UUIDv4-`maintenance_task_id`, `maintenance_type_id`, eksplisiittinen scope, trigger, toimintataso ja sallittujen toimien allowlist.
 - `data/sources/registry.json`: yksi yhteinen lähderekisteri lähteineen ja sisältökanavineen.
 
 Ihmiselle tarkoitetut pitkät tehtävä-, profiili- ja aiheohjeet ovat erillisissä Markdown-tiedostoissa, joihin JSON-määritykset viittaavat. Koneelliset asetukset eivät kopioidu ohjetiedostoihin.
