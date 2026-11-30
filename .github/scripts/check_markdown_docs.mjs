@@ -38,7 +38,10 @@ function versionOf(markdown) {
   return { value: versions[0]?.[1] ?? null, count: versions.length };
 }
 
-for (const directory of ["docs", "prompts"]) {\n  const absolute = path.join(root, directory);\n  if (fs.existsSync(absolute) && fs.statSync(absolute).isDirectory()) collectMarkdown(absolute);\n}
+for (const directory of ["docs", "prompts"]) {
+  const absolute = path.join(root, directory);
+  if (fs.existsSync(absolute) && fs.statSync(absolute).isDirectory()) collectMarkdown(absolute);
+}
 
 for (const relative of files) {
   const absolute = path.join(root, relative);
