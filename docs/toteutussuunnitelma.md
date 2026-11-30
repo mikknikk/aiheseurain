@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.161  
+**Versio:** 0.3.162  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -32,6 +32,16 @@ Nykyinen `mikknikk/aiheseurain`-repositorio toimii Aiheseuraimen yhteisen ohjelm
 Instanssirepositorio on tästä erillinen. Se sisältää yhden käyttäjän instanssin aiheet, seurattavat aihe–profiili–tehtävätyyppi-yhdistelmät, profiilit, tehtävätyypit, lähderekisterit, instanssikohtaiset ohjeet, tehtäväpyynnöt, ajotiedot, toimitusarkiston ja julkaistavat RSS-syötteet. Ensimmäinen instanssirepositorio on `mikknikk/aiheseuranta`. Lähtökohtana on yksi instanssirepositorio käyttäjää kohden; eri aiheita ei jaeta omiin repositorioihinsa, vaan ne erotellaan instanssin sisäisillä tunnisteilla ja määrityksillä. Erillinen aihekohtainen repositorio voi olla perusteltu vain, jos aihe tarvitsee oman käyttöoikeusrajan, ylläpitäjäjoukon tai itsenäisen elinkaaren. Valvomo ja RSS-lukija käyttävät instanssirepositorion tietoja, mutta niiden yhteinen käyttöliittymäkoodi kuuluu ohjelmistorepoon.
 
 Tehtäväpyynnön loogiset `software`- ja `instance`-repositoriotunnisteet ratkaistaan käyttöönoton määrityksestä. Ensimmäisessä versiossa instanssi käyttää yhteistä ohjelmistokoodia täsmälliseen, muuttumattomaan commit-SHA:han sidottuna. GitHub Releases -julkaisuja, semanttisesti versioituja julkaisuartefakteja tai niiden julkaisu- ja päivitystyönkulkua ei toteuteta ensimmäisessä versiossa. Niiden käyttöönotto arvioidaan myöhemmässä versiossa. Yhteistä koodia ei kopioida käsin instanssirepoon rinnakkaisena ylläpidettävänä versiona.
+
+#### Ohjelmistorevision kanoninen määritys ja työnkulun kiinnitys
+
+Instanssirepositoriossa `config/software.json` on ohjelmistorevision kanoninen määritys. Se sisältää vähintään skeemaversion, ohjelmistorepositorion tunnisteen, käytettävän ohjelmistorevision sekä päivityskäytännön. Ensimmäisessä versiossa päivityskäytäntö on manuaalinen. `software_revision` on täsmälleen 40 heksadesimaalimerkkiä sisältävä Git-commit-SHA, ei haara-, tagi- tai muu liikkuva viite.
+
+Instanssin käynnistystyönkulku kutsuu ohjelmistorepon uudelleenkäytettävää GitHub Actions -työnkulkua `uses`-viittauksella, jonka pääte on sama commit-SHA kuin `config/software.json`-tiedoston `software_revision`-arvo. GitHub Actionsin `uses`-viittausta ei voi muodostaa dynaamisesti JSON-asetuksesta, joten SHA esiintyy tarkoituksellisesti kahdessa paikassa: JSON-määrityksessä ja työnkulun staattisessa `uses`-viittauksessa. Tämä ei muodosta kahta itsenäistä totuuslähdettä, koska niiden vastaavuus tarkistetaan automaattisesti.
+
+Instanssirepon CI-tarkistus lukee `config/software.json`-tiedoston ja käynnistystyönkulun, validoi SHA:n muodon sekä vertaa JSON-arvoa `uses`-viittauksen SHA-osaan. Puuttuva, virheellinen tai keskenään poikkeava arvo aiheuttaa tarkistuksen epäonnistumisen ja estää kyseisen käynnistysmäärityksen hyväksymisen. Tarkistuksen tulee lisäksi varmistaa, että viittaus kohdistuu odotettuun ohjelmistorepositorioon ja sen uudelleenkäytettävään työnkulkuun. Ohjelmistorevision päivitys tehdään yhtenä muutoksena: sekä JSON-määritys että työnkulun SHA päivitetään yhdessä, minkä jälkeen vastaavuus tarkistetaan CI:ssä.
+
+Tehtäväpyynnön `software_revision` muodostetaan tästä kanonisesta määrityksestä, ja se kertoo ajossa tosiasiallisesti käytetyn ohjelmistorevision. `instance_revision` yksilöi edelleen instanssirepon tehtävässä käytetyn määritysrevision. Näitä kenttiä ei korvata toisillaan eikä `config/software.json`-tiedoston omaa instanssirevisiota sekoiteta ohjelmistorevisioon. Aiemman ajon revisiot säilyvät tehtäväpyynnössä ja ajohistoriassa muuttumattomina.
 ### 2.2 GitHub Actions ei tarvitse tekoälyä
 
 GitHub Actionsin ohjaus- ja julkaisukerros on tavallista determinististä ohjelmistologiikkaa. Se ei tarvitse omaa kielimallia, tekoälyagenttia tai muuta tekoälypalvelua.
@@ -1654,20 +1664,21 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 ## 4. Ehdotettu toteutuksen vaiheistus
 
 1. Ohjelmistorepositorion uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana. Perustamisvaiheessa tarkistetaan, että `.github/dependabot.yml` seuraa GitHub Actions -riippuvuuksia ja että `SECURITY.md` sisältää haavoittuvuuksien turvallisen ilmoittamisen ja käsittelyn ohjeet. Tiedostot ovat jo olemassa; niitä ei luoda uudelleen.
-2. Instanssin määritysmallin ja rekisterien toteutus: aiheet, profiilit, tehtävätyypit, seurattavat yhdistelmät, ylläpitotehtävien määritykset, lähderekisterit ja muut hyväksytyssä arkkitehtuurissa määritellyt instanssikohtaiset tietoaineistot.
-3. Yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Skeemat sijoitetaan ohjelmistorepoon ja instanssin määritystiedot instanssirepoon.
-4. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
-5. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
-6. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
-7. Kanonisen run.json-ajotietueen, yhteisen events.jsonl-tapahtumahistorian, tehtäväluokkakohtaisten tilojen ja hyväksyntä-/muutostapahtumien toteutus.
-8. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
-9. Vastaanottoprosessin ja toimituspaketin käsittelyn toteutus. A16:n pakolliset tietoturvatarkistukset liitetään vastaanotto- ja julkaisuketjuun alusta lähtien: tarkistuksia ei siirretä myöhempään laatutarkistusten laajennusvaiheeseen. Pakollisen tarkistuksen epäonnistuminen estää kyseisen toimituksen tai julkaisun.
-10. Idempotentin RSS-julkaisun, hyväksyttyjen sisältöjen Pages-rakennuksen ja julkaisun jälkeisen varmennuksen toteutus.
-11. Ylläpidon ehdotus-, tarvittaessa täsmälliseen revisioon sidottu ihmishyväksyntä-, toteutus- ja varmennusprosessi. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline eikä hyväksyntäporttia tai haarasuojausta pakoteta teknisesti. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
-12. Yhteisen käyttöliittymärungon ja instanssiriippumattoman Etusivun toteutus sekä Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
-13. RSS-lukijan yhteensopivuuden varmistaminen ja käyttöliittymien saavutettavuuden tarkistukset.
-14. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit sekä ohjelmisto- ja instanssirepositorion välisen revisiokiinnityksen ja käyttöönoton testaus.
-15. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
+2. Instanssin perustietojen ja ohjelmistokiinnityksen toteutus: `config/instance.json` ja `config/software.json`, ohjelmistorevision kanoninen määritys, SHA:han kiinnitetty käynnistystyönkulku sekä CI-tarkistus, joka vertaa JSON-määrityksen ja työnkulun `uses`-viittauksen commit-SHA-arvoja.
+3. Instanssin määritysmallin ja rekisterien toteutus: aiheet, profiilit, tehtävätyypit, seurattavat yhdistelmät, ylläpitotehtävien määritykset, lähderekisterit ja muut hyväksytyssä arkkitehtuurissa määritellyt instanssikohtaiset tietoaineistot.
+4. Yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Skeemat sijoitetaan ohjelmistorepoon ja instanssin määritystiedot instanssirepoon.
+5. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
+6. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
+7. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
+8. Kanonisen run.json-ajotietueen, yhteisen events.jsonl-tapahtumahistorian, tehtäväluokkakohtaisten tilojen ja hyväksyntä-/muutostapahtumien toteutus.
+9. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
+10. Vastaanottoprosessin ja toimituspaketin käsittelyn toteutus. A16:n pakolliset tietoturvatarkistukset liitetään vastaanotto- ja julkaisuketjuun alusta lähtien: tarkistuksia ei siirretä myöhempään laatutarkistusten laajennusvaiheeseen. Pakollisen tarkistuksen epäonnistuminen estää kyseisen toimituksen tai julkaisun.
+11. Idempotentin RSS-julkaisun, hyväksyttyjen sisältöjen Pages-rakennuksen ja julkaisun jälkeisen varmennuksen toteutus.
+12. Ylläpidon ehdotus-, tarvittaessa täsmälliseen revisioon sidottu ihmishyväksyntä-, toteutus- ja varmennusprosessi. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline eikä hyväksyntäporttia tai haarasuojausta pakoteta teknisesti. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
+13. Yhteisen käyttöliittymärungon ja instanssiriippumattoman Etusivun toteutus sekä Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
+14. RSS-lukijan yhteensopivuuden varmistaminen ja käyttöliittymien saavutettavuuden tarkistukset.
+15. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit sekä ohjelmisto- ja instanssirepositorion välisen revisiokiinnityksen ja käyttöönoton testaus.
+16. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
 
 Vaiheistus on suunnitteluehdotus. Se ei anna lupaa ottaa järjestelmää vakavaan tuotantokäyttöön tai muuttaa nykyisiä automaatioita.
 
@@ -1695,6 +1706,8 @@ Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän
 Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.162 (30.11.2026):** määriteltiin instanssin `config/software.json` ohjelmistorevision kanoniseksi määritykseksi, samaan commit-SHA:han sidottu GitHub Actions -käynnistystyönkulku ja CI:n vastaavuustarkistus. Täsmennettiin `software_revision`- ja `instance_revision`-kenttien vastuut sekä lisättiin instanssin perustaminen ja ohjelmistokiinnityksen validointi toteutusvaiheistukseen.
 
 - **0.3.161 (30.11.2026):** yhdenmukaistettiin RSS-historian polku muotoon `feeds/{topic_id}/{task_type_id}.xml`, täsmennettiin julkisen repositorion tietoturvan ennaltaehkäisy- ja havaitsemisraja, rajattiin GitHub Releases ensimmäisen version ulkopuolelle, vahvistettiin ensimmäisen instanssirepositorion nimeksi `mikknikk/aiheseuranta` ja korjattiin toteutusvaiheen ensimmäinen kohta tarkistamaan jo olemassa olevat tietoturva- ja riippuvuustiedostot.
 
