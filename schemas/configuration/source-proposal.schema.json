@@ -55,7 +55,55 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "https://schemas.aiheseurain/common/sources.schema.json#/$defs/channel"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "kind"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "url": {
+            "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/url"
+          },
+          "kind": {
+            "enum": [
+              "website",
+              "rss",
+              "atom",
+              "api",
+              "social",
+              "search",
+              "other"
+            ]
+          },
+          "language": {
+            "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/language"
+          },
+          "region": {
+            "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/country"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "access": {
+            "enum": [
+              "public",
+              "login_required",
+              "restricted",
+              "unknown"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
       }
     },
     "provenance": {
