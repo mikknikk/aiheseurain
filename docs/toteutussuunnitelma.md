@@ -1,11 +1,13 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.149  
+**Versio:** 0.3.150  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.105](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.107](vaatimusmaarittely-uudistus.md)
 
-> Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
+> Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
+
+- **0.3.150 (30.11.2026):** kirjattiin ensimmäisen version jatkuva kehitysvaihe ja rajaus pois vakavasta tuotantokäytöstä. Poistettiin haarasuojauksen tekninen käyttöönotto ensimmäisen version vaatimuksista; PR-menettely säilyy vapaaehtoisena katselmoinnin ja ihmishyväksynnän välineenä. Täsmennettiin, että automaattiset tarkistukset ja julkaisukohtaiset validoinnit säilyvät. Korjattiin vaatimusmäärittelyn viittaus versioon 0.12.107. Päivitettiin RSS- ja saavutettavuusohjeiden sekä promptien ja kehityskäytäntöjen kuvaukset vastaamaan nykyistä toteutustilannetta.
 
 ## 1. Tavoite
 
@@ -1622,16 +1624,11 @@ A21 täsmentää A20:n ylläpidon tehtävä- ja suoritusmallin. Se ei muuta A20:
 
 ## 3. Kehitysympäristön hyväksytty tavoitetila
 
-Toteutussuunnitelmaan sisältyvät seuraavat käyttäjän hyväksymät GitHub-käytännöt:
+Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä sille suunnitella erillistä tuotantoon siirtymistä. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa, vaikka GitHub-yhteys tai käyttöoikeudet sen mahdollistaisivat. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää muutosten katselmointiin ja ihmisen hyväksyntään, mutta se on vapaaehtoinen eikä GitHub teknisesti pakota sitä tai pakollisia tarkistuksia haarasäännöillä.
 
-1. `main`-haaran suojaus: estetään haaran poistaminen ja force push. Suorat kirjoitukset sallitaan kehitysvaiheessa; pull request ei ole yleinen pakollinen ehto. Kaikki muutokset käynnistävät soveltuvat automaattiset tarkistukset. Julkaisu ei saa edetä, jos julkaisukohtaiset validoinnit epäonnistuvat. Dokumentaatiomuutosten tarkistuksiin kuuluvat vähintään dokumenttilinkkien sekä versio- ja README-viittausten johdonmukaisuus.
+Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laaduntarkistuksia, tietoturvatarkistuksia tai julkaisukohtaisia validointeja. Tarkistusten tulokset käsitellään niiden omien sääntöjen mukaan, eikä epäonnistunutta pakollista tarkistusta saa merkitä onnistuneeksi. Arkiston append-only-eheys ja tuotantoroolien vastuunjako ovat tavoitearkkitehtuurissa kuvattuja tietojen käsittelysääntöjä; ne eivät tarkoita, että ensimmäisessä versiossa otettaisiin käyttöön haarasuojaus tai tuotantoympäristö.
 
-
-`raportit-arkisto` suojataan poistamista ja force pushia vastaan samalla perustasolla kuin `main`. Lisäksi arkiston tuotantotietojen append-only-eheys varmennetaan automaattisesti: uusi käsittely saa lisätä tietoja, mutta aiempia arkistoituja tuotantotapahtumia tai alkuperäisiä toimituspaketteja ei saa muuttaa tai poistaa. Pelkkä force pushin esto ei riitä tämän ehdon toteuttamiseen. Arkistoinnin takaisinlukutarkistus tehdään ennen inbox-toimituksen poistamista. Kehitysvaiheessa avustaja saa käyttäjän valtuutuksella kirjoittaa kaikkiin haaroihin, myös `raportit-arkisto`-haaraan; tämä ylläpito-oikeus ei muuta tuotantoajojen vastuunjakoa eikä oikeuta muuttamaan tuotantohistoriaa jälkikäteen.
-
-`main`-haaran pakolliset julkaisuehdot ovat toimituspaketin ja sen tunnisteiden validointi, skeema- ja eheystarkistukset, RSS/XML-rakenteen kelvollisuus, oikean syötetiedoston ja GUIDin tarkistus sekä sen varmistaminen, että julkaisu sisältää vain hyväksytyn toimituksen julkistettavan sisällön. Tarkistusten tulee valmistua ennen julkaisua; julkaisun jälkeinen tarkistus varmentaa julkaistun sisällön. Käyttöliittymä- tai muut toisistaan riippumattomat testit eivät saa muodostua seurantavalidoinnin tarpeettomaksi riippuvuudeksi.
-
-Tarkistuksen ohittaminen ei ole normaali virheenkäsittelykeino. Jos poikkeus on välttämätön, siitä kirjataan vähintään ohituksen syy, tekijä, ajankohta, vaikutus ja hyväksyntä. Julkaisun turvallisuutta, toimituksen eheyttä tai arkiston muuttumattomuutta varmistavaa tarkistusta ei saa ohittaa siten, että virheellinen tai varmentamaton sisältö pääsee julkaisuun tai arkistohistoria muuttuu huomaamatta. Jos pakollinen tarkistus ei ole käytettävissä, julkaisu keskeytetään.
+GitHubin teknisiä haarasuojaussääntöjä ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa, jos Aiheseuraimen käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi. Ensimmäisen version kehittämistä tai käyttöä ei saa estää niiden puuttumisen vuoksi.
 
 2. Dependabot seuraa käytössä olevia riippuvuuksia. Päivitykset tulevat ehdotuksina, eivät automaattisesti tuotantoon.
 3. GitHub Actions -riippuvuudet kiinnitetään commit-SHA:han ja työnkulkujen oikeudet rajataan vähimmäistarpeeseen.
@@ -1875,4 +1872,4 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 Tämä dokumentti täydentyy teknisten yksityiskohtien ratkaisun perusteella. Uusi toteutus suunnitellaan ja rakennetaan puhtaalta pöydältä; vanhaa arkistoitua toteutusta ei käytetä lähtökohtana. Käyttäjä tarkistaa ja hyväksyy toteutussuunnitelman kokonaisuutena ennen tikettien luomista.
 
-Toteutussuunnitelman hyväksyminen, tikettien luominen, toteutuksen aloittaminen ja tuotantoon siirtyminen ovat erillisiä vaiheita. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
+Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
