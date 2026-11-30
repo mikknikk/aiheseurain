@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.95  
+**Versio:** 0.12.96  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1146,6 +1146,13 @@ Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, tuotan
 ## 11. Turvallisuus, eheys ja testaus
 
 - Testit eivät saa kirjoittaa tuotannon RSS-syötteisiin tai muuttaa tuotannon seurantatilaa.
+- Julkisen instanssirepositorion ja GitHub Pages -julkaisuketjun tietoturvatarkistukset kattavat lähdekoodin, määritykset, tehtäväpyynnöt ja ratkaistut määritykset, lähderekisterit ja ehdotukset, ajotiedot ja tapahtumahistorian, raportit, RSS-syötteet, Valvomon aineistot sekä kaikki muut julkiset tiedostot ja metatiedot. Tarkistukset tehdään muutosten yhteydessä ja ennen julkaisua; myös generoidut raportit ja julkaisuartefaktit tarkistetaan.
+- Tarkistettavia tietoluokkia ovat salaisuudet ja käyttöoikeustunnisteet, henkilötiedot, luottamuksellinen sisältö, muu julkiseen julkaisuun kuulumaton aineisto sekä vaaralliset tai yksityisiin kohteisiin johtavat viittaukset. Ensimmäinen versio ei käsittele salaisuuksia tai yksityisiä/luottamuksellisia tietoja; niiden päätyminen julkisiin aineistoihin estetään.
+- Automaattiset menetelmät täydentävät toisiaan: salaisuuksien skannaus, julkisten tiedostojen sallittujen sijaintien tarkistus, rakenteisten tiedostojen skeema- ja muotov validointi, kiellettyjen kenttien tunnistus, generoitujen artefaktien skannaus, soveltuvien riippuvuuksien haavoittuvuustarkistus sekä Git-historian skannaus. Pelkkä avainsanahaku ei riitä.
+- Löydösten vakavuudet ovat critical, high, warning ja note. Critical- ja high-löydökset estävät julkaisun; warning edellyttää manuaalista arviointia ennen julkaisua; note kirjataan. Pakollisen tarkistuksen epäonnistuminen, aikakatkaisu tai puuttuva tulos estää julkaisun. Epäilyttävää sisältöä ei korjata tai poisteta automaattisesti.
+- Väärän positiivisen poikkeus sidotaan yksittäiseen löydökseen ja versionhallittuun määritykseen; siihen kirjataan perustelu, hyväksyjä ja aika. Poikkeus ei ohita muita tarkistuksia, ja se arvioidaan uudelleen tiedoston tai säännön muuttuessa. Tavallisella poikkeuksella ei voi ohittaa critical-löydöstä.
+- Julkaisuprosessi etenee rakenteisesta validoinnista tietoturvatarkistuksiin, löydösten arviointiin, julkaisuartefaktin muodostamiseen ja artefaktin uuteen skannaukseen. GitHub Pages -julkaisu sallitaan vain kaikkien pakollisten tarkistusten onnistuttua ja estävien löydösten puuttuessa. Kaikki julkaisupolut noudattavat samoja tarkistuksia.
+- Ensimmäisessä versiossa tarkistukset toteutetaan GitHub Actionsissa ilman erillistä tietoturvavalvontapalvelua tai monimutkaista poikkeusten hallintajärjestelmää. Testeissä käytetään vain synteettisiä salaisuuksia ja tietoja. Testaus kattaa tiedosto- ja historiaskannauksen, yksityiset kentät, sallitut esimerkit, poikkeuksen rajauksen, julkaisun eston, tarkistusvirheet ja sen, ettei julkaisematon aineisto päädy Pagesiin.
 - Määritysten eheys tarkistetaan ennen ajoa. Virheellinen tai ristiriitainen määritys estää ajon.
 - Koko instanssissa saa olla ensimmäisessä versiossa kerrallaan enintään yksi aktiivinen raportointitehtävä. Seuraava tehtävä käynnistetään vasta, kun edellinen on ratkaistu onnistuneesti tai kirjattu epäonnistuneeksi.
 - Eri aiheiden rinnakkaista käsittelyä tai tehtävien varaus-, lukitus- tai kilpailutilanteiden hallintaa ei toteuteta ensimmäisessä versiossa.
@@ -1269,14 +1276,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R3. Raportintekijä ja käyttöliittymät
 
-**A16.** **Julkisten käyttöliittymien tietoturvatarkistukset**
-   - **A16.1** Luetteloidaan julkisiin tiedostoihin ja rajapintoihin päätyvät tietolähteet.
-   - **A16.2** Määritellään salaisuuksien, käyttöoikeustunnusten ja yksityisten tietojen tunnistusmenetelmät.
-   - **A16.3** Määritellään tarkistusten kattavuus lähdekoodille, määrityksille, ajotiedoille ja julkaistulle sisällölle.
-   - **A16.4** Määritellään löydösten vakavuudet ja ehdot, joilla julkaisu estetään.
-   - **A16.5** Määritellään väärien positiivisten käsittely, poikkeusten hyväksyntä ja auditointijälki.
-   - **A16.6** Määritellään CI- ja julkaisuprosessin tarkistukset sekä niiden testaus.
-
 ### R4. Historiatiedot, toimitusmalli ja myöhemmät käyttöoikeudet
 
 
@@ -1325,6 +1324,9 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 ## 18. Muutokset
+
+- **0.12.96 – 30.11.2026:** kirjattiin hyväksytty A16:n julkisten sisältöjen tietoturvatarkistusten malli vaatimuslukuun 11: koko julkisen repositorion ja Pages-julkaisuketjun kattavuus, tietoluokat ja tarkistusmenetelmät, löydösten vakavuudet, julkaisun estävät ehdot, poikkeusten rajaus, pakollinen julkaisuprosessin tarkistusjärjestys ja testausperiaatteet. A16 poistettiin avoimista suunnittelukysymyksistä. Skannereita, sääntöjä, testejä, työnkulkuja tai automaatioita ei toteutettu.
+
 
 - **0.12.95 – 30.11.2026:** hyväksyttiin seurattavan yhdistelmän pysyvä `tracking_id`-tunniste, sen sisällyttäminen tehtäväpyyntöön ja kanoniseen ajotietueeseen sekä yhdistelmien näyttäminen ja suodattaminen Valvomossa. RSS-syötteiden nykyinen aihe–tehtävätyyppi-kohtainen nimeäminen säilytettiin; eri `tracking_id`-tunnisteiset yhdistelmät käyttävät samaa syötettä, jos niiden aihe ja tehtävätyyppi ovat samat.
 - **0.12.94 – 30.11.2026:** kirjattiin hyväksytty A15:n Valvomon malli: yleiskuva, aihelista, ajohistoria, lähdetilastojen sijoittuminen, suodatus ja navigointi, URL-rakenne, julkisen vain luku -käyttöliittymän tietolähteet ja päivitys sekä koko Aiheseurainta koskeva saavutettavuusperiaate. Automaattisesti testattavat saavutettavuusvaatimukset priorisoidaan; näppäimistö- ja ruudunlukijakäytön käytännön testaus huomioidaan toteutuksessa mutta ei aseteta ensimmäisen version automaattiseksi hyväksymisehdoksi. A15 poistettiin avoimista suunnittelukysymyksistä. Käyttöliittymää, testejä, Pages-julkaisua tai automaatioita ei toteutettu.
