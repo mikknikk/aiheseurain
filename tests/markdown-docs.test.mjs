@@ -76,5 +76,5 @@ test("hylkää puuttuvan sisäisen linkin kohteen", () => {
 test("tarkistaa myös prompts-hakemiston Markdown-dokumentit", () => {
   const result = runFixture("# Ohje\n", null, "## Virheellinen promptiohje\n");
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /prompts[\\/]README\\.md: dokumentissa pitää olla täsmälleen yksi H1/);
+  assert.ok(result.stderr.includes("prompts/README.md: dokumentissa pitää olla täsmälleen yksi H1"), result.stderr);
 });
