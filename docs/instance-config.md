@@ -66,3 +66,56 @@ Vaiheessa 3 luodaan instanssikohtaiset JSON-määritykset ja niiden väliset vii
 Vaiheessa 4 lisätään JSON Schema Draft 2020-12 -skeemat ja yleinen skeemavalidointikerros. Vaiheen 3 tarkistin ei väitä korvaavansa myöhempää rakenteellista skeemavalidointia. Se tarkistaa tunnisteiden yksilöllisyyden, lähde- ja kanavaviittaukset, ohjetiedostojen olemassaolon, Markdownin paikalliset linkit sekä suojattujen asetusten rajat. Se estää tunnettujen tunniste- ja viittausvirheiden päätymisen instanssin käynnistystarkistuksesta läpi.
 
 Esimerkkimääritykset pidetään pois käytöstä, kunnes käyttäjä hyväksyy niiden käyttöönoton. Esimerkkiaihe ei saa aktivoitua, eikä tyhjä lähderekisteri tarkoita, että lähdevalinta olisi hyväksytty.
+
+
+## Vaiheen 4 skeemat ja validointi
+
+Ohjelmistorepon `schemas/`-hakemisto sisältää Draft 2020-12 -skeemat seuraaville aineistoryhmille:
+
+- `common/`: yhteiset perustyypit sekä lähde- ja sisältökanavarakenteet;
+- `configuration/`: tehtävätyypit, tehtävätyyppikohtaiset asetusskeemat, profiilit, aihemääritykset, lähderekisteri ja lähde-ehdotukset;
+- `task/`: tracking- ja maintenance-luokan tehtäväpyynnöt;
+- `delivery/`: molempien tehtäväluokkien toimitusmetatiedot, havainnot, lähdetarkistukset ja laaduntarkistukset;
+- `receiver/`: kanoninen ajotietue, tapahtumat, lähdetilastot ja säilytystiedot.
+
+Jokaisella skeemalla on pysyvä URI-tunniste. Suhteelliset `$ref`-viittaukset ja yhteisten osaskeemojen URI-viittaukset ratkaistaan saman ohjelmistorevision paikallisista tiedostoista. Skeemoja ei haeta verkosta tai liikkuvasta haarasta. Vaiheen 2 `schemas/definitions/instance.schema.json` säilyy erillisenä instanssin perustietojen skeemana.
+
+### Rakenteellinen validointi
+
+Yhteinen tarkistin on `scripts/validate_schemas.py`. Se tarkistaa skeemojen Draft 2020-12 -rakenteen ja viittausten ratkaistavuuden, validoi JSON-tiedostoja valittua pääskeemaa vasten sekä tarkistaa `events.jsonl`-tiedoston rivi kerrallaan.
+
+Esimerkkejä:
+
+```bash
+python scripts/validate_schemas.py --check-schemas
+python scripts/validate_schemas.py --schema schemas/configuration/topic.schema.json config/topics/example-topic.json
+python scripts/validate_schemas.py --events-jsonl runs/example-run/events.jsonl
+```
+
+Virheraportti kertoo tiedoston, kenttäpolun, virhetyypin ja suomenkielisen selityksen. Tarkistin ei muuta eikä normalisoi lähdeaineistoa. Riippumattomat virheet raportoidaan samalla ajolla.
+
+### Toiminnallinen validointi
+
+Rakenteellinen skeema ei voi yksin todistaa, että toiseen tiedostoon viitattu profiili, tehtävätyyppi, lähde tai sisältökanava todella on olemassa oikeassa repositoriossa ja oikeassa commit-revisiossa. Tätä varten on erillinen `scripts/validate_instance_functional.py`.
+
+Toiminnallinen tarkistin varmistaa muun muassa:
+
+- profiilien olemassaolon, tehtävätyyppisidonnaisuuden ja järjestyksen;
+- lähde- ja sisältökanavaviittausten löytymisen instanssin samasta lähderekisteristä;
+- tehtävätyyppien asetusskeemojen löytymisen kiinnitetystä ohjelmistorevisiosta;
+- ohjetiedostojen ja muiden polkuviittausten pysymisen oikean repositorion sisällä;
+- oletusten, profiilien ja aiheen asetusten yhdistämisjärjestyksen sekä sallitut ylikirjoituspolut;
+- `resolved_config`-arvon kelpoisuuden tehtävätyypin asetusskeemaa vasten;
+- tehtäväpyynnön, toimituksen ja ajotietueen tunnisteiden ja revisioiden vastaavuuden silloin, kun kyseiset tietueet annetaan tarkistettaviksi;
+- aikaleimojen ja seurantajakson keskinäisen järjestyksen.
+
+Käynnistystyönkulku antaa tarkistimelle täsmälliset ohjelmisto- ja instanssirevisiot. Tarkistin ei hae liikkuvaa haaraa eikä korjaa puuttuvia viittauksia.
+
+```bash
+python scripts/validate_instance_functional.py \
+  --instance-root ../aiheseuranta \
+  --software-root . \
+  --revisions /path/to/aiheseurain-revisions.json
+```
+
+Molemmat tarkistukset suoritetaan GitHub Actionsissa. Rakenteelliset skeematestit, positiiviset ja negatiiviset tapaukset sekä toiminnallisen validoinnin regressiotestit kuuluvat ohjelmistorepoon; instanssirepoon ei kopioida yhteisiä skriptejä tai testejä.
