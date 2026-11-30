@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.144  
+**Versio:** 0.3.145  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.100](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.101](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1543,6 +1543,29 @@ Deterministiset skeema-, viittaus-, duplikaatti-, versio-, tietoluokka-, käytt�
 
 Ylläpito ei muuta nykyisten automaatioiden ajastuksia, suoritusvälejä, ohjeita tai kohdekeskusteluja eikä luo korvaavia automaatioita havaintojensa perusteella. A20 määrittelee toimintaperiaatteet; toteutus, testit, työnkulut, käyttöoikeudet ja automaatiot suunnitellaan ja hyväksytään erikseen.
 
+
+#### Ylläpitotehtävien tietomalli ja suoritusprosessi (A21)
+
+Ylläpitotehtävät ovat seurannasta erillinen tehtäväluokka, mutta ne käyttävät samaa tehtäväpyyntöjen, jonotuksen, ajohistorian ja vastaanoton perusrakennetta. Tehtäväpyyntömalli on yhteinen, tyypitetty rakenne: juuritason `task_class` erottaa seuranta- (`tracking`) ja ylläpitotehtävän (`maintenance`) toisistaan, ja luokkakohtaiset tiedot ovat omissa osissaan. Yhteisiä tietoja ovat vähintään skeemaversio, `run_id`, ohjelmisto- ja instanssirevisiot, tehtävän muodostamis- ja määräaikatiedot, ohje- ja syöteviittaukset sekä muuttumaton `resolved_config`. Seurantatehtävän osa säilyttää nykyiset pakolliset `tracking_id`-, `topic_id`-, `task_type`- ja profiilitiedot. Ylläpitotehtävän osa sisältää `maintenance_task_id`-, `maintenance_type_id`-, `scope`- ja `trigger`-tiedot; siltä ei vaadita `tracking_id`-, `topic_id`- tai `task_type`-kenttiä. Tuntemattomia tai väärään tehtäväluokkaan kuuluvia kenttiä ei hyväksytä.
+
+`maintenance_task_id` yksilöi pysyvän ylläpitotehtävän määrityksen. Samaa tunnistetta voidaan käyttää tehtävän eri ajastetuissa tai tapahtumaperusteisissa suorituksissa. Jokainen yksittäinen suoritus yksilöidään omalla `run_id)-tunnisteellaan, ja kanoninen ajotietue sekä tapahtumahistoria viittaavat sekä `run_id)- että `maintenance_task_id)-tunnisteeseen. `tracking_id` ei ole ylläpitotehtävän pakollinen tunniste. Ylläpidon `scope` määrittelee yksiselitteisesti, koskeeko tehtävä koko instanssia vai rajattua joukkoa kohteita; se voi sisältää yhden tai useamman `tracking_id)-tunnisteen tai muita tuettujen tietokohteiden viittauksia. Puuttuvaa laajuutta ei päätellä tehtävän nimestä tai käynnistystavasta.
+
+Käynnistystavat ovat `scheduled` (ajastettu), `event` (tapahtumaperusteinen) ja `manual` (käyttäjän pyytämä). Käynnistystieto sisältää tyypin lisäksi lähteen ja todennettavan viitteen: ajastetussa käynnistyksessä aikataulun tunnisteen ja erääntymishetken, tapahtumaperusteisessa käynnistyksessä käynnistävän tapahtuman tunnisteen ja manuaalisessa käynnistyksessä pyytäjän tunnisteen. Käynnistystapa ei itsessään laajenna tehtävän toimintaoikeuksia. Aikataulut ja tapahtumien ehdot määritellään ylläpitotehtävän määrityksessä ja ratkaistaan `resolved_config)-snapshotiin.
+
+Ylläpitotehtävät käyttävät samaa yhteistä sarjallista jonoa kuin seuranta-ajot; erillistä ylläpitojonoa tai rinnakkaista suorittajaa ei muodosteta. Jonon valinta huomioi tehtäväluokan, odotusajan ja tehtävän erääntymisen. Kun molemmissa luokissa on odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen. Saman luokan sisällä vanhin kelvollinen tehtävä saa etusijan; odotusajan kasvu ei saa johtaa tehtävän pysyvään nälkiintymiseen. Jos toisessa luokassa ei ole kelvollisia tehtäviä, jono voi jatkaa toisen luokan käsittelyä. Vanhentunut tehtävä merkitään `expired)-tilaan eikä sitä suoriteta. Uudelleenyritykset ovat rajattuja, idempotentteja ja kirjataan saman suorituksen tapahtumahistoriaan; uusi erillinen suoritus saa uuden `run_id)-tunnisteen.
+
+Ylläpitosuorituksen elinkaaritilat ovat `pending` (jonossa), `running` (käynnissä), `waiting_approval` (hyväksyntää odottava), `completed` (käsittely päättynyt), `failed` (suoritus epäonnistunut), `cancelled` (peruutettu) ja `expired` (vanhentunut). Tila kuvaa suorituksen elinkaarta; hyväksynnän tai hylkäyksen päätös ja muutoksen toteutuminen tallennetaan lisäksi erillisinä tulos- ja tapahtumatietoina. Näin esimerkiksi hylätty muutosehdotus voidaan kirjata loppuun käsitellyksi ilman, että ihmisen päätös tulkitaan tekniseksi suoritusvirheeksi. Tilasiirtymät kirjataan append-only-tapahtumahistoriaan.
+
+Ensimmäisen version ylläpitotehtävien vähimmäislaajuus kattaa lähteiden etsimisen ja lähde-ehdotusten valmistelun, lähteiden tilastojen tarkastelun, tietojen ja viittausten eheyden tarkistamisen, dokumentaation ylläpidon sekä toiminnan analysoinnin ja raportoinnin. Uusien lähteiden löytäminen ei lisää niitä automaattisesti rekisteriin; lähteiden rekisteröinti noudattaa A7:n hyväksyttyä ehdotus- ja hyväksyntämallia. Toimintatasot ja sallittujen muutosten luettelo määräytyvät A20:n mukaisesti ja ovat osa muuttumatonta `resolved_config)-snapshotia.
+
+Ensimmäisen version älykkään ylläpidon toimija on Codex. Jokaisesta suorituksesta kirjataan Codex toimijana, käytetty malli ja versio sekä GitHubissa todennettava tekninen identiteetti ja sen tekemät toimenpiteet. Käyttöoikeudet rajataan vähimpään tarvittavaan: Codex voi lukea tehtävän laajuuteen kuuluvia tietoja, tehdä analyysejä ja ehdotuksia sekä luoda muutoksia sisältäviä haaroja ja Pull Requesteja. Se ei saa hyväksyä tai yhdistää omaa ehdotustaan, muuttaa haarasuojausta tai laajentaa omia oikeuksiaan. Jos käytetyn GitHub-yhteyden oikeuksia ei voida teknisesti rajata tai hyväksyntäketjua pakottaa, kyseistä pysyvää muutosta ei saa suorittaa automaattisesti. A19:n myöhempi käyttöoikeusmalli koskee myös Codexia.
+
+Ihmisen hyväksyntä toteutetaan ensimmäisessä versiossa GitHub Pull Request -menettelyllä. Pysyvä muutos tehdään erillisessä haarassa ja esitetään Pull Requestissa. Haarasäännöt edellyttävät Pull Requestia, onnistuneita pakollisia tarkistuksia ja vähintään yhtä ehdotuksen tekijästä riippumatonta ihmishyväksyntää. Hyväksyntä kohdistuu täsmälliseen commit-SHA:han; uusien commitien lisääminen hyväksynnän jälkeen mitätöi aiemman hyväksynnän tai edellyttää uuden commitin hyväksymistä. Codexilla ei ole yhdistämisoikeutta. Hylkäys säilytetään perusteluineen historiassa. Yhdistämisen jälkeen järjestelmä tarkistaa, että hyväksytty muutos todella tallentui ja pakolliset tarkistukset onnistuivat. Epäonnistunutta tai varmentamatonta muutosta ei merkitä toteutetuksi; korjaus ja uudelleenyritys käsitellään uutena jäljitettävänä tapahtumana. A20:n rajatut itsenäiset toimet ovat erillinen ennalta sallittu polku, eivätkä ne saa käyttää Pull Request -hyväksyntää kiertävää reittiä korkeamman riskin muutoksiin.
+
+Valvomon Ylläpito-näkymä lukee tiedot kanonisista ylläpitotehtävä-, ajotietue- ja tapahtumatiedoista sekä GitHubin Pull Request -tiedoista. Se näyttää tehtävän ja suorituksen tunnisteet, tyypin ja laajuuden, käynnistystavan, jonotustilan, aikaleimat, suorittajan, käytetyt revisiot, havainnot, perustelut, epävarmuudet, ehdotetut ja toteutuneet muutokset, tarkistusten tulokset, Pull Requestin ja commit-SHA:n, hyväksyjän ja hyväksyntäajan sekä virheet ja lopputuloksen. Näkymä erottaa havainnon, ehdotuksen, hyväksynnän ja toteutuneen muutoksen. Ensimmäisen version Valvomo on vain luku -käyttöliittymä; hyväksyntä ja hylkäys tehdään GitHubissa.
+
+A21 täsmentää A20:n ylläpidon tehtävä- ja suoritusmallin. Se ei muuta A20:n kolmea toimintatasoa, pakollisia deterministisiä tarkistuksia, hyväksyntää vaativien muutosten rajoja tai yhteisen sarjallisen tehtäväjonon periaatetta. Se ei luo ylläpitotehtävien toteutusta, skeemoja, GitHub-sääntöjä, työnkulkuja tai automaatioita eikä muuta nykyisiä automaatioita tai niiden ajastuksia.
+
 ## 3. Kehitysympäristön hyväksytty tavoitetila
 
 Toteutussuunnitelmaan sisältyvät seuraavat käyttäjän hyväksymät GitHub-käytännöt:
@@ -1604,7 +1627,7 @@ Luetteloa ylläpidetään suunnittelun edetessä. Kun myöhemmäksi jätetty asi
 
 ## 6. Avoimet tekniset yksityiskohdat
 
-Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvitaan vielä päätös ennen kuin toteutussuunnitelma voidaan viimeistellä ja toteutustiketit muodostaa. Jokainen A-kokonaisuus ja sen alakohdat kuvaavat päätettävää asiaa, eivät toteutustyötä. Ryhmäotsikoiden tunnisteet ovat R1–R5; yksittäisten avointen tehtävien tunnisteet ovat erikseen A1–A21. Näitä tunnisteavaruuksia ei sekoiteta. Kun ratkaisu hyväksytään, se siirretään tämän luettelon sijasta asianomaiseen aihepiirilukuun; toteutuksen, testien ja käyttöönoton tehtävät kirjataan myöhemmin erikseen GitHub Issuesiin. Luettelo pidetään yhdenmukaisena vaatimusmäärittelyn kanssa.
+Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvitaan vielä päätös ennen kuin toteutussuunnitelma voidaan viimeistellä ja toteutustiketit muodostaa. Jokainen A-kokonaisuus ja sen alakohdat kuvaavat päätettävää asiaa, eivät toteutustyötä. Ryhmäotsikoiden tunnisteet ovat R1–R5; yksittäisten avointen tehtävien tunnisteet ovat erikseen A1–A21. Näitä tunnisteavaruuksia ei sekoiteta. Ratkaistut kokonaisuudet siirretään pysyviin aihepiirilukuihin; tällä hetkellä tässä luettelossa ei ole avoimia A-tunnisteisia päätöskokonaisuuksia. Kun ratkaisu hyväksytään, se siirretään tämän luettelon sijasta asianomaiseen aihepiirilukuun; toteutuksen, testien ja käyttöönoton tehtävät kirjataan myöhemmin erikseen GitHub Issuesiin. Luettelo pidetään yhdenmukaisena vaatimusmäärittelyn kanssa.
 
 ### R1. Tietomallit ja skeemat
 
@@ -1619,22 +1642,9 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
-### A21. Ylläpitotehtävien tietomalli ja suoritusprosessi
-
-A20 määrittelee älykkään ylläpidon toimintaperiaatteet, mutta ylläpitotehtävän toteuttamiseen tarvittava tehtävä- ja ajomalli on vielä ratkaisematta. A21:ssä päätetään vähintään seuraavat kokonaisuudet:
-
-1. **Yhteinen tehtäväpyyntömalli:** miten seuranta- ja ylläpitotehtävät esitetään saman tehtäväjonon tehtävinä. Mallin tulee erottaa seuranta- ja ylläpitotehtävän pakolliset tiedot ilman, että ylläpitotehtävältä vaaditaan aiheetonta `topic_id`-, `task_type`- tai `tracking_id`-tunnistetta. Päätetään, käytetäänkö yhteistä tehtäväkuorta tehtävätyyppikohtaisine osineen vai muuta yhteensopivaa rakennetta.
-2. **Tunnisteet ja ajohistoria:** ylläpitotehtävän pysyvä tunniste (`maintenance_task_id`), yksittäisen suorituksen `run_id`, mahdollinen ylläpitotehtävän laajuus sekä niiden suhde seurannan `tracking_id`-tunnisteeseen ja yhteiseen kanoniseen ajohistoriaan.
-3. **Käynnistystavat ja aikataulutus:** ylläpidon ajastetut, tapahtumaperusteiset ja manuaaliset käynnistystavat, tehtäväkohtaiset suoritusvälit ja niiden konfigurointi. Päätetään myös, mitkä käynnistystavat kuuluvat ensimmäiseen versioon.
-4. **Yhteisen jonon oikeudenmukaisuus:** konkreettinen jonotus- ja vuorotteluperiaate, jolla seuranta- ja ylläpitotehtävät etenevät ilman jatkuvaa syrjäyttämistä. Päätetään vanhentuneiden tai toistuvasti epäonnistuneiden jonotehtävien käsittely sekä uudelleenyritysten vaikutus jonopaikkaan.
-5. **Ensimmäisen version ylläpitokyvykkyydet:** mitkä A20:n määrittelemistä ylläpitotoiminnoista ovat v1:n pakollinen vähimmäislaajuus. Arvioitavia toimintoja ovat lähde-ehdotusten käsittely ja uusien lähteiden etsintä, lähteiden soveltuvuuden ja duplikaattien arviointi, lähdetilastojen poikkeamien tarkastelu sekä perustason eheys- ja dokumentaatiotarkistukset.
-6. **Ylläpidon suorittaja ja oikeudet:** toimiiko Codex ensimmäisen version varsinaisena älykkäänä ylläpitotoimijana, millä käyttö- ja GitHub-oikeuksilla se toimii, miten toimijan identiteetti ja oikeusrajat varmennetaan sekä miten nämä toteutetaan A16:n ja A19:n rajoituksia rikkomatta. A20:n hyväksytyt toimintatasot ja rajaukset säilyvät lähtökohtina.
-7. **Ihmisen hyväksyntä ja GitHub-työnkulku:** kuka luo muutoksia sisältävät Pull Requestit, millä oikeuksilla tarkastaja hyväksyy ja muutokset yhdistetään, miten hyväksyntä sidotaan täsmälleen tarkastettuun commit-SHA:han, miten muuttunut ehdotus mitätöi aiemman hyväksynnän sekä miten hylkäys, korjaus ja epäonnistunut toteutus kirjataan. Hyväksynnän on oltava teknisesti pakotettu portti, ei pelkkä kommentti tai Valvomon näyttämä tila.
-8. **Valvomon ylläpitohistoria ja tietosopimus:** mitä tehtävä-, ajo-, jono-, ehdotus-, hyväksyntä-, muutos-, tarkistus- ja virhetietoja ylläpitonäkymä tarvitsee, mistä kanonisista tietueista tiedot luetaan ja miten tapahtumien järjestys, revisiot ja auditointijälki säilyvät.
-
-A21:n ratkaisu ei saa avata uudelleen A20:n hyväksyttyjä toimintatasoja, pakollisia deterministisiä tarkistuksia, hyväksyntää vaativien muutosten rajoja tai periaatetta yhdestä yhteisestä sarjallisesta tehtäväjonosta. Nykyisten automaatioiden ajastuksia, asetuksia tai kohdekeskusteluja ei muuteta suunnitteluratkaisun perusteella.
-
 ### Versiohistoria
+
+- **0.3.145 (30.11.2026):** kirjattiin hyväksytty A21:n ylläpitotehtävien tietomalli ja suoritusprosessi: yhteinen tyypitetty tehtäväpyyntömalli, ylläpitotehtävän ja suorituksen erilliset tunnisteet, käynnistystavat, reilu sarjallinen jonotus, elinkaaritilat, ensimmäisen version ylläpitotoimintojen rajaus, Codexin rooli ja oikeusrajat, GitHub Pull Request -hyväksyntä sekä Valvomon ylläpitohistorian tietotarpeet. A21 poistettiin avoimista suunnittelukysymyksistä. Toteutusta, skeemoja, GitHub-asetuksia, testejä, työnkulkuja tai automaatioita ei muutettu.
 
 - **0.3.144 (30.11.2026):** yhdistettiin käynnistys- ja tuottajapromptien versionhallintamallit yhteiseen `registry.json`-rekisteriin ja yhtenäiseen `.txt`-versiotiedostojen käytäntöön; täsmennettiin käynnistyspromptien käyttöönoton täsmäytys sekä tuottajapromptien revisiosidonnainen käyttö. Lisättiin A21 avoimeksi suunnittelukokonaisuudeksi ylläpitotehtävien tietomallista ja suoritusprosessista. Korjattiin vaatimusmäärittelyn viittaus, suunnitelman otsikkonumerointia ja kehityskäytäntöjen label-luetteloa. Varsinaisia promptitiedostoja, rekisteritietueita, skeemoja, toteutusta, testejä, työnkulkuja tai automaatioita ei luotu tai muutettu.
 
