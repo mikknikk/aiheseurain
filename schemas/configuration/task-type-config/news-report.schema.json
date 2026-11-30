@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:configuration:task-type-config:news-report:1.0.0",
+  "$id": "https://schemas.aiheseurain/configuration/task-type-config/news-report.schema.json",
   "title": "news-report",
   "type": "object",
   "additionalProperties": false,

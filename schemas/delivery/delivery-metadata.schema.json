@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:delivery:delivery-metadata:1.0.0",
+  "$id": "https://schemas.aiheseurain/delivery/delivery-metadata.schema.json",
   "title": "Tuottajan toimituksen metatiedot",
   "oneOf": [
     {

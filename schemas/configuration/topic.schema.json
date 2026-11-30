@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:configuration:topic:1.0.0",
+  "$id": "https://schemas.aiheseurain/configuration/topic.schema.json",
   "title": "Aihe–tehtävätyyppi-yhdistelmän määritys",
   "type": "object",
   "additionalProperties": false,
@@ -88,7 +88,7 @@
         "entries": {
           "type": "array",
           "items": {
-            "$ref": "urn:aiheseurain:schema:common:sources:1.0.0#/$defs/sourceReference"
+            "$ref": "https://schemas.aiheseurain/common/sources.schema.json#/$defs/sourceReference"
           }
         }
       }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:configuration:task-type:1.0.0",
+  "$id": "https://schemas.aiheseurain/configuration/task-type.schema.json",
   "title": "Tehtävätyypin määritys",
   "type": "object",
   "additionalProperties": false,
@@ -90,13 +90,13 @@
     "default_sources": {
       "type": "array",
       "items": {
-        "$ref": "urn:aiheseurain:schema:common:sources:1.0.0#/$defs/sourceReference"
+        "$ref": "https://schemas.aiheseurain/common/sources.schema.json#/$defs/sourceReference"
       }
     },
     "required_sources": {
       "type": "array",
       "items": {
-        "$ref": "urn:aiheseurain:schema:common:sources:1.0.0#/$defs/sourceReference"
+        "$ref": "https://schemas.aiheseurain/common/sources.schema.json#/$defs/sourceReference"
       }
     },
     "instruction": {
