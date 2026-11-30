@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.116  
+**Versio:** 0.12.117  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -53,7 +53,7 @@ Tämä on vaatimusmäärittely, ei tekninen toteutussuunnitelma. Se ei lukitse t
 
 Yhteinen, uudelleenkäytettävä ohjelmisto ylläpidetään erillisessä ohjelmistorepositoriossa. Se sisältää yhteisen ohjelmakoodin, GitHub Actions -työnkulut, skeemat ja tietosopimukset, käyttöliittymien lähdekoodin, testit sekä kehittäjä- ja käyttöönottodokumentaation. Instanssirepositorio sisältää yhden käyttöönoton aiheet, tehtävätyypit, profiilit, lähderekisterit, asetukset ja tilan sekä RSS-syötteet, raportit ja ajohistorian. Yhteistä ohjelmistokoodia ei kopioida instanssirepositorioon ylläpidettäväksi. Ohjelmiston ja instanssin välinen tiedonsiirto perustuu versioituihin, dokumentoituihin rajapintoihin ja tietosopimuksiin.
 
-Ensimmäisessä versiossa instanssin käyttämä yhteinen ohjelmistorevisio yksilöidään muuttumattomalla Git-commit-SHA:lla; liikkuvaa haaraa tai muuttuvaa tunnistetta ei käytetä suorituksen ohjelmistoversion yksilöintiin. Ensimmäisessä versiossa ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä toteuteta Release-artefaktien julkaisu- tai päivitystyönkulkua. GitHub Releases ja semanttisesti versioidut ohjelmistojulkaisut arvioidaan myöhemmässä versiossa. Instanssirevision ja ohjelmistorevision kiinnitys säilyvät erillisinä.
+Ensimmäisessä versiossa instanssin käyttämä yhteinen ohjelmistorevisio yksilöidään muuttumattomalla Git-commit-SHA:lla; liikkuvaa haaraa tai muuttuvaa tunnistetta ei käytetä suorituksen ohjelmistoversion yksilöintiin. Instanssin `config/software.json` on ohjelmistorevision kanoninen määritys. Instanssin käynnistystyönkulku kiinnittää saman ohjelmistorevision staattisessa GitHub Actions `uses`-viittauksessa. Koska `uses`-viittausta ei voi muodostaa dynaamisesti JSON-asetuksesta, sama SHA esiintyy sekä JSON-määrityksessä että työnkulussa. Instanssin CI tarkistaa niiden vastaavuuden ja hylkää puuttuvan, virheellisen tai poikkeavan SHA:n. Ohjelmistorevision päivityksessä molemmat arvot muutetaan samassa muutoksessa. Tehtäväpyynnön `software_revision` johdetaan kanonisesta määrityksestä; `instance_revision` yksilöi erikseen instanssirepon käytetyn commitin. Ensimmäisessä versiossa ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä toteuteta Release-artefaktien julkaisu- tai päivitystyönkulkua. GitHub Releases ja semanttisesti versioidut ohjelmistojulkaisut arvioidaan myöhemmässä versiossa.
 
 Ennen päivitystä tarkistetaan ohjelmiston, skeemojen ja instanssin asetusten yhteensopivuus sekä tarvittavat migraatiot. Yhteensopimaton yhdistelmä estetään. Palautus aiempaan ohjelmistoversioon huomioi myös mahdolliset tietomuutokset ja edellyttää yhteensopivaa tietojen palautusta tai erikseen määriteltyä käänteistä migraatiota. Tehtävien käyttämät ohjelmisto- ja instanssirevisiot sekä `resolved_config`-snapshot säilyttävät aiempien ajojen lähtötilan muuttumattomana.
 
@@ -841,6 +841,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 15. Muutokset
+
+- **0.12.117 – 30.11.2026:** määriteltiin instanssin `config/software.json` ohjelmistorevision kanoniseksi lähteeksi, käynnistystyönkulun samaan SHA:han kiinnitetty `uses`-viittaus ja CI:n vastaavuustarkistus. Täsmennettiin tehtäväpyynnön `software_revision`- ja `instance_revision`-kenttien erilliset vastuut.
 
 - **0.12.116 – 30.11.2026:** täsmennettiin käyttäjäkohtainen instanssirepositoriomalli ja ensimmäisen instanssin nimeksi `mikknikk/aiheseuranta`, rajattiin GitHub Releases ensimmäisen version ulkopuolelle ja erotettiin julkiseen repositorioon päätymisen ennaltaehkäisy Actions-tarkistusten jälkikäteisestä havaitsemis- ja julkaisunestotehtävästä. Täsmennettiin myös, että jo julkiseen historiaan päätynyt tunniste on mitätöitävä tai vaihdettava eikä tiedoston poistaminen yksin riitä.
 
