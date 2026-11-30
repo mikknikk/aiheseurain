@@ -372,7 +372,6 @@ Tehtäväpyynnön juuritason kentät ovat:
 
 - schema_version: tehtäväpyynnön rakenteen semanttinen versio;
 - run_id: yksilöllinen ajotunniste;
-- tracking_id: pysyvän seurattavan yhdistelmän tunniste;
 - tracking_id: seurattavan yhdistelmän pysyvä tunniste;
 - topic_id ja task_type: aiheen ja tehtävätyypin tunnisteet;
 - software_revision ja instance_revision: käytettyjen ohjelmisto- ja instanssirevisioiden commit-tunnisteet;
@@ -1099,7 +1098,7 @@ Ensimmäisessä versiossa ei toteuteta rinnakkaisten raportointiajojen käsittel
 
 Tuottajan toimitusmetatiedot muodostavat kuuden hyväksytyn tietoryhmän kokonaisuuden. Ne ovat erillään vastaanottajan kanonisesta ajotietueesta ja tapahtumahistoriasta.
 
-1. **Tunnisteet ja versiot:** `schema_version`, `run_id`, `delivery_id`, `topic_id`, `task_type`, `software_revision` ja `instance_revision`. Tehtäväpyynnöstä saadut tunnisteet ja revisiot säilytetään muuttumattomina. Tuottaja muodostaa `delivery_id`-tunnisteen ja käyttää samaa tunnistetta uudelleenlähetyksissä. Vastaanottajan `attempt_id` ei kuulu tuottajan metatietoihin.
+1. **Tunnisteet ja versiot:** `schema_version`, `run_id`, `tracking_id`, `delivery_id`, `topic_id`, `task_type`, `software_revision` ja `instance_revision`. Tehtäväpyynnöstä saadut tunnisteet ja revisiot säilytetään muuttumattomina. Tuottaja muodostaa `delivery_id`-tunnisteen ja käyttää samaa tunnistetta uudelleenlähetyksissä. Vastaanottajan `attempt_id` ei kuulu tuottajan metatietoihin.
 2. **Tehtävän kuvaus:** `period`-objekti, jossa ovat `from`- ja `to`-ajankohdat. `to` voi olla `null`, jos päätepistettä ei ole ennalta määritelty.
 3. **Tuottajan tulos:** `status` (`success`, `partial`, `no_report` tai `failed`), `started_at` ja `completed_at`. Aikaleimat ovat tehtäväpyynnön `resolved_config.timezone`-asetuksen mukaisia paikallisia ISO 8601 -aikaleimoja numeerisine UTC-offseteineen. Puuttuvaa toimitusta ei tulkita tuottajan ilmoittamaksi epäonnistumiseksi.
 4. **Lähdetarkistukset:** erilliset `sources`, `channels`, `external_sources`, `external_channels` ja `check_attempts` -tietuejoukot. Rekisterilähteet ja -kanavat viitataan vakailla tunnisteilla ja tarvittavilla revisiotiedoilla. Rekisterin ulkopuoliset lähteet kuvataan toimituskohtaisesti riittävillä perustiedoilla, eikä niitä rekisteröidä automaattisesti. Tarkistusyritys sisältää `check_attempt_id`, `source_ref`, `channel_ref`, `checked_at`, `technical_status`, saatavilla olevan `http_status`- ja `response_time_ms`-tiedon, `new_content_found`, `relevant_content_found` sekä tarvittaessa `error_code`, `error_message` ja `notes`. Tekninen onnistuminen erotetaan sisällöllisestä tuloksesta; arvioimaton tulos ei ole sama kuin `false`. `check_attempt_id` ei ole vastaanottajan `attempt_id`.
