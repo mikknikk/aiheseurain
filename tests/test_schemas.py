@@ -64,7 +64,7 @@ EXAMPLES = {
     "receiver/event.schema.json":{
         "event_id":"event-1","run_id":"run-1","sequence":1,"event_type":"run_created","occurred_at":STAMP,
         "actor":{"type":"system"},"references":{},"details":{}},
-    "receiver/source-statistics.schema.json":{"schema_version":"1.0.0","calculated_at":STAMP,"period":"30d","sources":[]},
+    "receiver/source-statistics.schema.json":{"schema_version":"1.0.0","calculated_at":STAMP,"period":{"kind":"rolling","days":30,"from":STAMP,"to":STAMP},"sources":[]},
     "receiver/retention-policy.schema.json":{"schema_version":"1.0.0","updated_at":STAMP,"timezone":"Europe/Helsinki",
         "policies":[{"artifact_type":"run","retention_days":365,"archive_before_delete":True,"exceptions_allowed":True}]},
     "receiver/retention-exception.schema.json":{"schema_version":"1.0.0","exception_id":UUID,"artifact_type":"run",
@@ -126,6 +126,26 @@ class SchemaContractTests(unittest.TestCase):
         errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
         self.assertTrue(errors)
 
+    def test_event_details_are_constrained_by_event_type(self):
+        candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
+        candidate["event_type"] = "delivery_received"
+        errors = validate_data(candidate, SCHEMAS / "receiver/event.schema.json", self.catalog, "event")
+        self.assertTrue(errors)
+        candidate["references"] = {"delivery_id":"delivery-1"}
+        self.assertEqual(validate_data(candidate, SCHEMAS / "receiver/event.schema.json", self.catalog, "event"), [])
+
+    def test_maintenance_events_require_proposal_reference(self):
+        candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
+        candidate["event_type"] = "maintenance_approved"
+        errors = validate_data(candidate, SCHEMAS / "receiver/event.schema.json", self.catalog, "event")
+        self.assertTrue(errors)
+        candidate["references"] = {"proposal_id":UUID}
+        self.assertEqual(validate_data(candidate, SCHEMAS / "receiver/event.schema.json", self.catalog, "event"), [])
+
+    def test_statistics_window_is_configurable(self):
+        candidate = copy.deepcopy(EXAMPLES["receiver/source-statistics.schema.json"])
+        candidate["period"] = {"kind":"rolling","days":17,"from":STAMP,"to":STAMP}
+        self.assertEqual(validate_data(candidate, SCHEMAS / "receiver/source-statistics.schema.json", self.catalog, "statistics"), [])
     def test_receiver_event_types_are_closed(self):
         candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
         candidate["event_type"] = "made_up_event"
