@@ -1,1 +1,0 @@
-"""Palveluntarjoajien adapterit ja testitoteutukset."""
