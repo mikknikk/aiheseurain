@@ -12,7 +12,8 @@ function runFixture(document, readmeVersion = "1.0.0") {
   // Luo erillisen väliaikaisen repositorion, jotta virheelliset testit eivät koske oikeita tiedostoja.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aiheseurain-docs-"));
   fs.mkdirSync(path.join(root, "docs"));
-  fs.writeFileSync(path.join(root, "README.md"), "# Testirepo\n\n[Ohje (" + readmeVersion + ")](docs/guide.md)\n");
+  const linkLabel = readmeVersion ? "Ohje (" + readmeVersion + ")" : "Ohje";
+  fs.writeFileSync(path.join(root, "README.md"), "# Testirepo\n\n[" + linkLabel + "](docs/guide.md)\n");
   fs.writeFileSync(path.join(root, "docs/guide.md"), document);
   const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
   fs.rmSync(root, { recursive: true, force: true });
@@ -40,6 +41,11 @@ test("hylkää useamman versionumeromerkinnän", () => {
   const result = runFixture("# Ohje\n\n**Versio:** 1.0.0\n\n**Versio:** 1.0.1\n");
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Versio.*useammin kuin kerran/);
+});
+
+test("hyväksyy README-linkin ilman dokumentin versionumeroa", () => {
+  const result = runFixture("# Ohje\n\n**Versio:** 1.0.0\n", null);
+  assert.equal(result.status, 0, result.stderr);
 });
 
 test("hylkää README:n ja dokumentin ristiriitaiset versionumerot", () => {
