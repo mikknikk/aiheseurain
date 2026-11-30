@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.111  
+**Versio:** 0.12.112  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -52,7 +52,7 @@ Tämä on vaatimusmäärittely, ei tekninen toteutussuunnitelma. Se ei lukitse t
 
 Yhteinen, uudelleenkäytettävä ohjelmisto ylläpidetään erillisessä ohjelmistorepositoriossa. Se sisältää yhteisen ohjelmakoodin, GitHub Actions -työnkulut, skeemat ja tietosopimukset, käyttöliittymien lähdekoodin, testit sekä kehittäjä- ja käyttöönottodokumentaation. Instanssirepositorio sisältää yhden käyttöönoton aiheet, tehtävätyypit, profiilit, lähderekisterit, asetukset ja tilan sekä RSS-syötteet, raportit ja ajohistorian. Yhteistä ohjelmistokoodia ei kopioida instanssirepositorioon ylläpidettäväksi. Ohjelmiston ja instanssin välinen tiedonsiirto perustuu versioituihin, dokumentoituihin rajapintoihin ja tietosopimuksiin.
 
-Ohjelmisto jaetaan GitHub Releases -julkaisuina käyttäen semanttista versionumerointia. Jokainen julkaisu sidotaan muuttumattomaan Git-commit-SHA:han, ja instanssi kiinnittää käyttämänsä ohjelmistoversion tähän tunnisteeseen. Liikkuvaa haaraa tai muuttuvaa tunnistetta ei käytetä tuotantoajon version yksilöintiin. Julkaisu ei päivitä instanssia automaattisesti: ylläpitäjä hyväksyy päivityksen ja sen käyttöönoton.
+Ohjelmisto jaetaan GitHub Releases -julkaisuina käyttäen semanttista versionumerointia. Jokainen julkaisu sidotaan muuttumattomaan Git-commit-SHA:han, ja instanssi kiinnittää käyttämänsä ohjelmistoversion tähän tunnisteeseen. Liikkuvaa haaraa tai muuttuvaa tunnistetta ei käytetä suorituksen ohjelmistoversion yksilöintiin. Julkaisu ei päivitä instanssia automaattisesti: ylläpitäjä hyväksyy päivityksen ja sen käyttöönoton.
 
 Ennen päivitystä tarkistetaan ohjelmiston, skeemojen ja instanssin asetusten yhteensopivuus sekä tarvittavat migraatiot. Yhteensopimaton yhdistelmä estetään. Palautus aiempaan ohjelmistoversioon huomioi myös mahdolliset tietomuutokset ja edellyttää yhteensopivaa tietojen palautusta tai erikseen määriteltyä käänteistä migraatiota. Tehtävien käyttämät ohjelmisto- ja instanssirevisiot sekä `resolved_config`-snapshot säilyttävät aiempien ajojen lähtötilan muuttumattomana.
 
@@ -374,7 +374,7 @@ Vastaanottavan järjestelmän validointi on julkaisun portinvartija. Minkään t
 
 - Yhteisen ohjelmiston tulee olla julkaistavissa ja jaettavissa erillään yksittäisen käyttöönoton tiedoista.
 - Kaikkien instanssirepositoriossa tarvittavien GitHub Actions -työnkulkujen ja muun suoritettavan tai ylläpidettävän ohjelmistokoodin on oltava saatavilla yhteisestä ohjelmistorepositoriosta. Ohjelmistorepo on jaettavan lähdekoodin ja versioidun jakelun ensisijainen lähde.
-- Instanssin Actions-työnkulut voivat kutsua ohjelmistorepon uudelleenkäytettäviä työnkulkuja tai ladata tarvittavan koodin ohjelmistoreposta. Käytetty ohjelmistoversio on lukittava muuttumattomaan commit-tunnisteeseen tai vastaavaan muuttumattomaan julkaisutunnisteeseen; liikkuvaa haaraa ei käytetä tuotantoajon version yksilöintiin. Ohjelmistorepon uusi julkaisu ei päivitä instanssia automaattisesti. Koodin lataamiseen annetaan vain tarvittava lukuoikeus.
+- Instanssin Actions-työnkulut voivat kutsua ohjelmistorepon uudelleenkäytettäviä työnkulkuja tai ladata tarvittavan koodin ohjelmistoreposta. Käytetty ohjelmistoversio on lukittava muuttumattomaan commit-tunnisteeseen tai vastaavaan muuttumattomaan julkaisutunnisteeseen; liikkuvaa haaraa ei käytetä suorituksen ohjelmistoversion yksilöintiin. Ohjelmistorepon uusi julkaisu ei päivitä instanssia automaattisesti. Koodin lataamiseen annetaan vain tarvittava lukuoikeus.
 - Ohjelmistorepon mukana on toimitettava täsmälliset asennus-, käyttöönotto-, päivitys- ja palautusohjeet, joiden avulla instanssin käynnistystyönkulut liitetään yhteiseen toteutukseen, ohjelmistoversio lukitaan ja päivitetään sekä aiempaan tunnettuun versioon palataan. Ohjeiden on yksilöitävä yhteensopivat ohjelmisto- ja instanssiversiot sekä tarvittavat asetukset ja käyttöoikeudet. Instanssirepoon ei ylläpidetä dokumentoimattomia kopioita yhteisestä ohjelmistosta.
 - Yhden instanssin omat aiheet, seurantatehtävät, määritykset, profiilit, lähderekisterit, ajohistoria, RSS-syötteet ja muut käyttöönoton tiedot kuuluvat instanssille. Niitä ei käsitellä jaettavan ohjelmiston lähdekoodina tai ohjelmistoversion sisältönä.
 - Ohjelmiston tulee pystyä lukemaan ja käsittelemään instanssin tietoja määritellyn rajapinnan ja tietosopimusten kautta. Se ei saa olettaa, että ohjelmistokoodi ja instanssin tiedot sijaitsevat samassa Git-repositoriossa tai määrätyissä suhteellisissa tiedostopoluissa.
@@ -430,7 +430,7 @@ Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä o
 
 Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laaduntarkistuksia, tietoturvatarkistuksia tai julkaisukohtaisia validointeja. Soveltuvat tarkistukset suoritetaan normaalisti, niiden todelliset tulokset kirjataan, eikä epäonnistunutta tai tekemättä jäänyttä pakollista tarkistusta saa merkitä onnistuneeksi. Jos tarkistus on määritelty julkaisun turvallisuuden tai sisällön oikeellisuuden kannalta pakolliseksi, sen epäonnistuminen estää kyseisen julkaisutoimenpiteen myös kehitysvaiheessa.
 
-Tuotantotuottajan ja vastaanottajan vastuunjako, arkiston append-only-periaate sekä toimituksen validointi ovat tavoitearkkitehtuurin tietojen käsittelysääntöjä. Ne eivät tarkoita, että ensimmäiseen versioon toteutetaan tuotantoympäristö tai haarasuojaus. GitHubin haarasuojausta ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa vain, jos järjestelmän käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi.
+Raportintuottajan ja vastaanottajan vastuunjako, arkiston append-only-periaate sekä toimituksen validointi ovat tavoitearkkitehtuurin tietojen käsittelysääntöjä. Ne eivät tarkoita, että ensimmäiseen versioon toteutetaan vakavan tuotantokäytön ympäristö tai haarasuojaus. GitHubin haarasuojausta ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa vain, jos järjestelmän käyttötarkoitus muuttuu ja tällaiselle suojaukselle syntyy erillinen tarve.
 
 ### 9.2.3 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
 
@@ -744,7 +744,7 @@ Tässä vaiheessa ei:
 - aktivoida seurantamoduuleja tai käynnistetä tuotantojulkaisuja;
 - toteuteta uutta teknistä arkkitehtuuria ennen vaatimusmäärittelyn ja toteutussuunnitelman hyväksyntää;
 - luoda tarpeettomia rinnakkaisia agentteja, tietokantoja tai julkaisupolkuja;
-- rakentaa ensimmäiseen versioon erillistä HTTPS-vastaanottopalvelua tai käyttäjäkohtaista tunnistautumista; tuotantotuottajan erillinen GitHub App on myöhempien versioiden tavoitemalli eikä kuulu ensimmäiseen versioon, ja vastaanottajan omaa GitHub Appia ei käytetä oletuksena, jos Actionsin rajatut oikeudet riittävät;
+- rakentaa ensimmäiseen versioon erillistä HTTPS-vastaanottopalvelua tai käyttäjäkohtaista tunnistautumista; erillinen raportintuottajan GitHub App on mahdollinen myöhempien versioiden malli eikä kuulu ensimmäiseen versioon, ja vastaanottajan omaa GitHub Appia ei käytetä oletuksena, jos Actionsin rajatut oikeudet riittävät;
 - kopioida koko RSS-syötettä raporttituottajan käsiteltäväksi ja palautettavaksi;
 - muokata tai poistaa vanhoja RSS-itemeitä automaattisesti;
 - tehdä Valvomosta RSS-lukijan tai GitHub Projectsin korvaajaa.
@@ -838,6 +838,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 17. Muutokset
+
+- **0.12.112 – 30.11.2026:** yhdenmukaistettiin ohjelmistoversion kiinnityksen sanasto ja täsmennettiin raportintuottajan ja vastaanottajan roolijaon olevan käsittelysääntö, ei ensimmäisessä versiossa teknisesti haarasuojauksella pakotettu oikeusraja. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.155.
 
 - **0.12.111 – 30.11.2026:** täsmennettiin Codex Connectorin toimitustestin merkitys: se ei osoita haarakohtaisten käyttöoikeuksien teknistä rajaamista. Korjattiin toteutussuunnitelman viittaus versioon 0.3.154.
 
