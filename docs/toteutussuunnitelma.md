@@ -927,7 +927,7 @@ RSS-julkaisu, kanonisen ajotietueen päivitys ja tarvittavat uudet tapahtumat ta
 
 `run.json` on vastaanottajan ylläpitämä ajon nykytilan yhteenveto. Sen tietoryhmät ovat:
 
-- ajon ja tehtäväluokan tunnisteet: `run_id` ja `task_class` sekä luokkakohtaiset tunnisteet (`tracking_id`, `topic_id`, `task_type` tai `maintenance_task_id`, `maintenance_type_id`);
+- ajon ja tehtäväluokan tunnisteet: `run_id` ja `task_class` sekä tyypitetty luokkakohtainen tehtäväobjekti. Tracking-ajossa se sisältää `tracking_id`, `topic_id` ja `task_type`; maintenance-ajossa `maintenance_task_id`, `maintenance_type_id` ja `scope`;
 - ylläpitotehtävän `scope` tai seurantatehtävän `period`;
 - ohjelmisto- ja instanssirevisiot;
 - tehtävän ajankohdat;
@@ -937,9 +937,9 @@ RSS-julkaisu, kanonisen ajotietueen päivitys ja tarvittavat uudet tapahtumat ta
 - julkaisun tila ja RSS-itemin viittaus;
 - tietueen luonti- ja viimeisin varmennettu päivitysaikaleima.
 
-Tuottajan metatietoja ei kopioida `run.json`-tiedostoon. Tuottajan `status`, vastaanottajan käsittelytila ja ylläpitotehtävän elinkaaritila ovat erillisiä tietoja. Seurantatehtävän tuottajatulokset (`success`, `partial`, `no_report`, `failed`) eivät kuvaa ylläpitotehtävän tilaa. Ylläpidon elinkaaritilat ovat `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` ja `expired`; hyväksyntäpäätös ja muutoksen toteutuminen kirjataan erillisinä tulostietoina. Jos toimitusta ei saada, tuottajan tilaa ei päätellä.
+Tuottajan metatietoja ei kopioida `run.json`-tiedostoon. Tuottajan tulos, vastaanoton käsittely, tehtävän elinkaari, ehdotuksen hyväksyntä, muutoksen tila, julkaisu ja ajon kokonaislopputila ovat erillisiä näkökulmia. Tracking-tuottajan tulostilat ovat `success`, `partial`, `no_report` ja `failed`; maintenance-tuottajan tulostilat ovat `completed`, `partial` ja `failed`. `pending` kuuluu tehtävän tai vastaanoton elinkaareen, ei tuottajan tulokseen. Tehtävän elinkaaren tilat ja `waiting_approval`-tilan täsmällinen soveltuvuus määritellään kohdassa 2.6.12. Jos toimitusta ei saada, tuottajan tilaa ei päätellä.
 
-`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor` ja `details`. Tapahtumatyyppien kanoninen luettelo ja ylläpidon tapahtumien yksilöivät kentät määritellään kohdassa 2.6.12. Kunkin tapahtumatyypin `details`-kentän sallittu sisältö määritellään erikseen.
+`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor`, `references` ja `details`. Kaikkien yhteisten ja tehtäväluokkakohtaisten tapahtumatyyppien ainoa kanoninen luettelo on kohdassa 2.6.12; tässä kohdassa ei ylläpidetä rinnakkaista tapahtumaluetteloa. Kunkin tapahtumatyypin `details`-kentän sallittu sisältö määritellään erikseen.
 
 Tapahtumahistoriaan lisätään vain uusia rivejä. Aiemmat tapahtumat eivät muutu eivätkä katoa. `sequence` on yhden ajon sisällä yksilöllinen ja kasvava; `event_id` on yksilöllinen. Aikaleimat noudattavat yhteistä ISO 8601 -muotoa numeerisine UTC-offsetteineen. Tapahtuma kuvaa todennettua tapahtumaa, ei oletusta. `run.json` muodostetaan tapahtumahistorian ja hyväksyttyjen toimitustietojen perusteella.
 
