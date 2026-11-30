@@ -43,3 +43,26 @@ IANA-aikavyöhykkeen olemassaolo tarkistetaan skeeman lisäksi Pythonin `zoneinf
 ## Ylläpito
 
 Jos tietosopimusta muutetaan yhteensopimattomasti, skeeman ja `schema_version`-arvon versio nostetaan hallitusti. Päivitä samalla esimerkit, testit ja tämä dokumentti. Instanssin `config/instance.json` päivitetään samaan aikaan, kun uusi tietosopimus otetaan käyttöön.
+
+
+## Vaiheen 3 instanssimääritykset
+
+Instanssikohtaiset tehtävätyypit, profiilit, aiheet, ylläpitotehtävät ja lähderekisteri sijaitsevat instanssirepositoriossa. Yhteiset tarkistus- ja testitoteutukset sijaitsevat tässä ohjelmistorepositoriossa. Instanssirepo ei sisällä yhteisiä Python-skriptejä tai testejä.
+
+Määritysten kanoniset sijainnit ovat:
+
+- `config/task-types/{id}.json`: tehtävätyypin oletukset, asetusskeeman viite, sallitut ylikirjoituspolut, käsittely- ja raportointivaatimukset sekä oletus- ja pakolliset lähteet.
+- `config/profiles/{id}.json`: uudelleenkäytettävä profiili, joka kuuluu täsmälleen yhdelle tehtävätyypille.
+- `config/topics/{topic_id}.json`: aihe ja seurattava aihe–profiili–tehtävätyyppi-yhdistelmä. Pysyvä `tracking_id) yksilöi yhdistelmän; suoritusväli kuuluu tähän samaan tiedostoon.
+- `config/maintenance-tasks/{id}.json`: pysyvä UUIDv4-`maintenance_task_id), `maintenance_type_id), eksplisiittinen scope, trigger, toimintataso ja sallittujen toimien allowlist.
+- `data/sources/registry.json`: yksi yhteinen lähderekisteri lähteineen ja sisältökanavineen.
+
+Ihmiselle tarkoitetut pitkät tehtävä-, profiili- ja aiheohjeet ovat erillisissä Markdown-tiedostoissa, joihin JSON-määritykset viittaavat. Koneelliset asetukset eivät kopioidu ohjetiedostoihin.
+
+### Vaiheiden 3 ja 4 raja
+
+Vaiheessa 3 luodaan instanssikohtaiset JSON-määritykset ja niiden väliset viittaukset sekä tarkistetaan pysyvät tunnisteet, ohjetiedostojen olemassaolo ja keskeinen viittausten eheys. Tehtävätyypin asetusskeeman viite on tällöin vakaa suunniteltu polku ohjelmistorepossa.
+
+Vaiheessa 4 lisätään JSON Schema Draft 2020-12 -skeemat ja yleinen skeemavalidointikerros. Vaiheen 3 tarkistin ei väitä korvaavansa myöhempää rakenteellista skeemavalidointia. Se estää kuitenkin tunnettujen tunniste- ja viittausvirheiden päätymisen instanssin käynnistystarkistuksesta läpi.
+
+Esimerkkimääritykset pidetään pois käytöstä, kunnes käyttäjä hyväksyy niiden käyttöönoton. Esimerkkiaihe ei saa aktivoitua, eikä tyhjä lähderekisteri tarkoita, että lähdevalinta olisi hyväksytty.
