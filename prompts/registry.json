@@ -1,5 +1,5 @@
 {
   "schema_version": "1.0.0",
-  "description": "Aiheseuraimen ajastettujen ChatGPT-käynnistyskehotteiden versiorekisteri.",
+  "description": "Aiheseuraimen käynnistys- ja tuottajapromptien yhteinen versiorekisteri.",
   "tasks": []
 }
