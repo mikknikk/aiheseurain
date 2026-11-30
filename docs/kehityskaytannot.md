@@ -39,7 +39,7 @@ Esimerkiksi tapahtumalokit, tietomallien kuvaukset ja lähderekisterien dokument
 
 Aiheseuraimen kaikki kehitystehtävät tallennetaan GitHub Issues -tehtävinä yksinomaan ohjelmistorepositorioon `mikknikk/aiheseurain`, myös silloin, kun tehtävän toteutus kohdistuu instanssirepoon. Instanssirepositoriossa ei ylläpidetä erillistä kehitystikettijonoa. GitHub Project **Aiheseurain** näyttää ohjelmistorepon kehitystehtävät. Issue-labelit ovat tehtävien tilan, prioriteetin ja komponentin ensisijainen tietolähde. Status-, Priority- ja Component-kentät synkronoidaan Projectiin automaattisesti. Käytä uusissa tehtävissä ja tehtäviä päivitettäessä seuraavaa kolmen luokan mallia; komponenttien kanoninen joukko on sama viiden vaihtoehdon joukko, jota Projectin asetukset ja synkronointitoteutus käyttävät. Katso [Project-synkronoinnin ohje](github-project-synkronointi.md).
 
-Jokaisella kehitystehtävällä tulee olla yksi label kustakin luokasta:
+Jokaisella kehitystehtävällä tulee olla yksi label kustakin luokasta. **Kaikki kolme labelia asetetaan jo tikettiä luotaessa.** Tikettiä ei jätetä hetkeksikään tarkoituksellisesti ilman luokittelua eikä sen käsittelyä aloiteta ennen kuin labelit ovat paikoillaan. Ennen tiketin luomista päätetään sen komponentti, prioriteetti ja alkutila; luontitoiminnossa annetaan kaikki kolme labelia samalla kertaa. Jos tiketti joudutaan luomaan käyttöliittymässä, jossa labelien lisääminen ei onnistu luontivaiheessa, labelit lisätään heti tiketin luomisen jälkeen ennen muuta käsittelyä. Tiketin luoja tarkistaa lopuksi, että GitHub Issue näyttää täsmälleen yhden labelin kustakin kolmesta luokasta.
 
 | Luokka | Labelit | Merkitys |
 |---|---|---|
