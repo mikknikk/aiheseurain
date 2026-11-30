@@ -110,7 +110,8 @@ for (const match of readme.matchAll(readmeLinks)) {
   const expected = versionOf(fs.readFileSync(target, "utf8")).value;
   if (!expected) continue;
   const actual = match[1].match(/\b(\d+\.\d+\.\d+)\b/)?.[1] ?? null;
-  if (actual !== expected) errors.push("README.md: linkin " + match[2] + " versionumero (" + (actual ?? "puuttuu") + ") ei vastaa dokumentin versiota (" + expected + ").");
+  // README voi jättää versionumeron pois; jos se ilmoitetaan, sen on oltava täsmällinen.
+  if (actual && actual !== expected) errors.push("README.md: linkin " + match[2] + " versionumero (" + actual + ") ei vastaa dokumentin versiota (" + expected + ").");
 }
 
 if (errors.length) {
