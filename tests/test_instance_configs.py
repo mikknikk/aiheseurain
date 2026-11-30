@@ -39,10 +39,17 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             "settings": {}, "instruction": "docs/profiles/general-news.md",
         })
         self.write("docs/profiles/general-news.md", "# Esimerkkiprofiili\n")
+        self.write("config/profiles/regional-context.json", {
+            "schema_version": "1.0.0", "id": "regional-context",
+            "task_type": "news-report", "description": "Toinen esimerkkiprofiili.",
+            "settings": {"content_scope": "example-region"},
+            "instruction": "docs/profiles/regional-context.md",
+        })
+        self.write("docs/profiles/regional-context.md", "# Toinen profiili\n")
         self.write("config/topics/example-topic.json", {
             "schema_version": "1.0.0", "topic_id": "example-topic",
             "tracking_id": str(uuid.uuid4()), "task_type": "news-report",
-            "enabled": False, "profiles": ["general-news"],
+            "enabled": False, "profiles": ["general-news", "regional-context"],
             "interval": {"value": 7, "unit": "day"}, "settings": {},
             "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
             "source_selection": {"mode": "inherit", "entries": []},
@@ -221,6 +228,21 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         errors = self.errors()
         self.assertTrue(any("priority-arvon" in error for error in errors))
         self.assertTrue(any("roles-listassa" in error for error in errors))
+
+
+    def test_duplicate_profile_in_topic_is_rejected(self) -> None:
+        topic_path = self.root / "config/topics/example-topic.json"
+        topic = json.loads(topic_path.read_text(encoding="utf-8"))
+        topic["profiles"] = ["general-news", "general-news"]
+        self.write("config/topics/example-topic.json", topic)
+        self.assertTrue(any("esiintyy kahdesti" in error for error in self.errors()))
+
+    def test_event_trigger_requires_an_event_reference(self) -> None:
+        task_path = self.root / "config/maintenance-tasks/example-integrity-review.json"
+        task = json.loads(task_path.read_text(encoding="utf-8"))
+        task["trigger"] = {"mode": "event"}
+        self.write("config/maintenance-tasks/example-integrity-review.json", task)
+        self.assertTrue(any("event_id" in error for error in self.errors()))
 
 
 if __name__ == "__main__":
