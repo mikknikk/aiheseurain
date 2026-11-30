@@ -6,7 +6,7 @@ from scripts.validate_instance_functional import validate
 class FunctionalTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); base=Path(self.tmp.name); self.i=base/"instance"; self.s=base/"software"
-  for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","data/sources","docs/profiles","docs/topics"): (self.i/f).mkdir(parents=True,exist_ok=True)
+  for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","data/sources","docs/task-types","docs/profiles","docs/topics"): (self.i/f).mkdir(parents=True,exist_ok=True)
   (self.s/"schemas/configuration/task-type-config").mkdir(parents=True)
   self.put(self.i/"data/sources/registry.json",{"sources":[{"id":"src","channels":[{"channel_id":"web"}]}]})
   self.put(self.i/"config/task-types/news.json",{"id":"news","instruction":"docs/task-types/news.md","config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/news.schema.json"},"defaults":{"scope":"global"},"overridable_paths":["/scope","/terms"],"default_sources":[],"required_sources":[]})
