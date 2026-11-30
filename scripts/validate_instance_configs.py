@@ -482,6 +482,8 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.description: ei saa olla tyhjä")
             if not isinstance(data.get("enabled"), bool):
                 errors.append(f"{loc}.enabled: arvon on oltava totuusarvo")
+            if data.get("enabled") is True and "example" in path.stem:
+                errors.append(f"{loc}: esimerkinomaista ylläpitotehtävää ei saa aktivoida")
             scope = data.get("scope")
             if not isinstance(scope, dict) or scope.get("kind") not in {"instance", "tracking_ids", "paths"}:
                 errors.append(f"{loc}.scope: laajuuden on oltava eksplisiittinen")
