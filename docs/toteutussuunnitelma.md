@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.148  
+**Versio:** 0.3.149  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.104](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.105](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -112,7 +112,7 @@ Ensimmäisessä vaiheessa ei toteuteta erillistä toimijakohtaista varausmekanis
 
 Tehtävän käsittelyn jumiutumista vastaan toteutetaan ensimmäiseen versioon rajattu palautumismekanismi:
 
-- Tehtäväpyynnöllä on määräaika. Jos raportintuottajan tulosta ei saavu määräaikaan mennessä, ajo käsitellään epäonnistuneena.
+- Tehtäväpyynnöllä on määräaika. Jos hyväksyttävää toimitusta ei saavu määräaikaan mennessä, vastaanottaja kirjaa ajon kokonaislopputilaksi `timed_out`. Tätä ei tulkita tuottajan ilmoittamaksi `failed`-tulokseksi. Tehtävän elinkaaritila ja vastaanottajan tapahtumat kirjataan erillisinä kanonisen tilamallin mukaisesti.
 - Toimituksen vastaanotto- tai käsittelyvirheen jälkeen voidaan tehdä konfiguraation sallimia automaattisia käsittely- ja uudelleenyrityksiä. Yritysten määrä ja laskentatapa määritellään tehtävätyypin määrityksissä ja välitetään tehtäväpyynnön `resolved_config`-kentässä; niitä ei kovakoodata yhteiseen toteutukseen.
 - Kun yritykset on käytetty tai tehtävän määräaika umpeutuu, epäonnistuminen kirjataan kanoniseen ajohistoriaan ja jonotus etenee seuraavaan tehtävään. Yksittäinen epäonnistunut tehtävä ei saa estää muiden aiheiden käsittelyä. Määräajan umpeutuminen ei kuitenkaan yksin estä alkuperäisen ajon myöhäisen toimituksen jälkikäsittelyä kohdassa 2.3.2 määritellyin ehdoin.
 - Tehtävän määräaika, uudelleenyritysten määrä ja muut vastaavat käsittelyrajat määritellään konfiguraatiossa. Tehtävätyypin määritys ja tarvittaessa profiilit tarjoavat arvot, jotka ratkaistaan tehtäväpyynnön `resolved_config`-kenttään. Raportintuottaja ja vastaanottava toteutus noudattavat näitä arvoja eivätkä käytä omia piilotettuja oletuksiaan.
@@ -127,15 +127,16 @@ Tehtävän käsittelyn jumiutumista vastaan toteutetaan ensimmäiseen versioon r
 
 Ajon elinkaari erottaa kolme tietoa: raportintuottajan ilmoittaman **tuottajan tuloksen**, vastaanottajan suorittaman **käsittelyn** sekä vastaanottajan muodostaman **ajon lopputilan**. Tuottajan tulos tallennetaan vain toimitetun tuloksen perusteella. Vastaanottajan aikakatkaisu tai muu käsittelyhavainto ei ole tuottajan ilmoittama epäonnistuminen.
 
-Vastaanottajan näkökulmasta ajo onnistuu vasta, kun toimitus on tunnistettu oikeaan `run_id`-ajoon, pakolliset validoinnit läpäisty, raportti hyväksytty ja mahdollinen RSS-julkaisu varmennettu sekä kirjattu. Osittainen raportti voidaan hyväksyä, jos se täyttää julkaisuehdot ja puutteet kuvataan raportissa. Pelkkä vastaanotto tai validoinnin läpäisy ei riitä onnistumiseen.
+Vastaanottajan näkökulmasta tracking-ajo onnistuu, kun toimitus on tunnistettu oikeaan `run_id`-ajoon, pakolliset validoinnit läpäisty, raportti hyväksytty ja vaadittu RSS-julkaisu varmennettu sekä kirjattu. Hyväksytty `no_report` voi olla onnistunut ajo ilman RSS-julkaisua. Osittainen raportti voidaan hyväksyä, jos se täyttää julkaisuehdot ja puutteet kuvataan raportissa. Maintenance-ajo onnistuu, kun luokkakohtainen toimitus on validoitu ja tehtävän tulos hyväksytty; RSS-julkaisua ei edellytetä, ellei ylläpitotehtävän sopimus nimenomaisesti niin määrää. `no_action` on maintenance-ajon kelvollinen onnistunut tulos. Pelkkä vastaanotto tai validoinnin läpäisy ei riitä onnistumiseen.
 
 Aktiivinen käsittely päättyy ja tehtävä vapautetaan, kun:
-- hyväksytty toimitus on validoitu ja julkaisu onnistunut;
+- tracking-tehtävässä hyväksytty toimitus on validoitu ja vaadittu julkaisu onnistunut tai hyväksytty `no_report`-tulos on kirjattu;
+- maintenance-tehtävässä luokkakohtainen toimitus on validoitu ja hyväksytty;
 - toimitus on hylätty eikä konfiguraation sallimia käsittely- tai uudelleenyritysmahdollisuuksia ole jäljellä;
 - vastaanoton, tallennuksen, julkaisun tai muun pakollisen vaiheen virhettä ei saada korjattua konfiguroiduissa rajoissa; tai
 - määräaika umpeutuu ilman hyväksyttävää toimitusta ja vastaanottaja kirjaa aikakatkaisun.
 
-Aktiivinen tehtävä vapautetaan vasta, kun vastaanottajan käsittely on päätetty ja ajon lopputila kirjattu kanoniseen ajohistoriaan. Seuraavaa tehtävää ei muodosteta tai käynnistetä ennen tätä. Yksittäinen epäonnistunut yritys ei vapauta tehtävää, jos käsittelyä voidaan vielä jatkaa. Epäonnistuminen ei automaattisesti käynnistä uutta erillistä tehtävää.
+Aktiivinen tehtävä vapautetaan, kun sen käsittely on päätetty tai tehtävä siirtyy hyväksyntää odottavaan tilaan ja tämä siirtymä on kirjattu kanoniseen ajohistoriaan. Hyväksyntää odottava tehtävä ei pidä yhteisen jonon aktiivista paikkaa varattuna. Hyväksyntätapahtuma käynnistää tarvittaessa saman `maintenance_task_id`-tehtävän uuden suorituksen uudella `run_id`-tunnisteella. Seuraavaa tehtävää ei käynnistetä ennen aktiivisen käsittelyn päättymistä tai hyväksyntäodotuksen kirjaamista. Yksittäinen epäonnistunut yritys ei vapauta tehtävää, jos käsittelyä voidaan vielä jatkaa. Epäonnistuminen ei automaattisesti käynnistä uutta erillistä tehtävää.
 
 Uudelleenyritysten määrä, yritysten laskentatapa, määräajat ja muut vastaavat käsittelyrajat ovat konfiguroitavia toimintaparametreja. Niitä ei kovakoodata yhteiseen ohjelmistoon kiinteinä lukumäärinä tai aikarajoina. Arvot määritellään tehtävätyypin määrityksissä ja tarvittaessa profiileissa, yhdistetään normaalin määritysjärjestyksen mukaisesti ja välitetään raportintuottajalle `resolved_config`-kentässä. Toteutus noudattaa ratkaistuja arvoja eikä käytä piilotettuja oletuksia. Arvojen tietotyypit, pakollisuus, sallitut rajat ja mahdolliset oletusarvot määritellään tehtävätyypin skeemassa. Puuttuva tai virheellinen pakollinen arvo estää tehtäväpyynnön muodostamisen.
 
@@ -162,7 +163,7 @@ Yksi yhteinen GitHub Actions -työnkulku muodostaa tehtäväpyynnöt, valvoo mä
 
 - Työnkulku tarkistaa aktiivisen tehtävän, määräajat ja jonon tallennetusta tilasta.
 - Kun aktiivista tehtävää ei ole, valinta huomioi erääntyneet seurantatehtävät sekä ajastetut, tapahtumaperusteiset ja manuaalisesti pyydetyt ylläpitotehtävät.
-- Kelvolliset tehtävät valitaan yhteisillä reiluussäännöillä: tehtäväluokkien vuorottelu ja konfiguroitava saman luokan peräkkäisten tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen. Luokan sisällä vanhin kelvollinen ja pisimpään odottanut tehtävä saa etusijan.
+- Kelvolliset tehtävät valitaan yhteisillä reiluussäännöillä: tehtäväluokkien vuorottelu ja konfiguroitava saman luokan peräkkäisten tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen. Luokan sisällä vanhin kelvollinen ja pisimpään odottanut tehtävä saa etusijan. Ensimmäisessä versiossa määräaika ei ohita tehtäväluokkien vuorottelua tai luokan sisäistä ikäjärjestystä: määräaikaa käytetään tehtävän kelpoisuuden ja vanhenemisen arviointiin, ei erilliseksi prioriteettiohitukseksi.
 - Vanhentunut tehtävä merkitään `expired`-tilaan eikä sitä käynnistetä. Uudelleenyritykset ovat rajattuja, idempotentteja ja saman suorituksen tapahtumahistoriaan kirjattuja; uusi erillinen suoritus saa uuden `run_id`-tunnisteen.
 - Jos aktiivinen tehtävä on yhä voimassa, työnkulku jättää sen ennalleen eikä muodosta rinnakkaista tehtävää.
 - Raportintuottaja tai ylläpitotoimija hakee tehtävän omalla aikataulullaan. Tehtäväpyynnön muodostaminen ei edellytä erillistä ilmoitus- tai käynnistysyhteyttä.
@@ -174,7 +175,7 @@ Yhteisen työnkulun kiinteä tarkistusväli on **15 minuuttia**. Se on eri asia 
 Ensimmäisessä versiossa seuranta- ja ylläpitotehtävät käyttävät samaa yhteistä jonoa, yhtä aktiivisen tehtävän paikkaa ja yhtä sarjallista suoritusmallia. Erillistä ylläpitojonoa, rinnakkaista ylläpitosuorittajaa tai kahta samanaikaista aktiivista tehtävää ei ole.
 
 - Uusi tehtävä muodostetaan vasta, kun edellinen tehtävä on ratkaistu tai päätetty epäonnistuneeksi/vanhentuneeksi sovittujen palautumissääntöjen mukaisesti.
-- Jonon valinta huomioi tehtäväluokan, odotusajan ja erääntymisen. Kun molemmissa luokissa on kelvollisia odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät nälkiintymisen.
+- Jonon valinta huomioi tehtäväluokan, odotusajan ja erääntymisen. Kun molemmissa luokissa on kelvollisia odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät nälkiintymisen. Ensimmäisessä versiossa määräaika ei muodosta vuorottelun ohittavaa prioriteettipoikkeusta; vanhentuneet tehtävät poistuvat valintakelpoisuudesta.
 - Saman luokan sisällä vanhin kelvollinen tehtävä saa etusijan. Jos toisessa luokassa ei ole kelvollisia tehtäviä, jono voi jatkaa toisen luokan tehtävillä.
 - Vanhentunutta tehtävää ei suoriteta. Uudelleenyritykset eivät muodosta erillistä jonoa eivätkä rinnakkaista suoritusta.
 - `run_id` yksilöi yhden suorituksen; ylläpitotehtävän `maintenance_task_id` tai seurattavan yhdistelmän `tracking_id` yksilöi pysyvän tehtävän/kohteen.
@@ -1343,7 +1344,7 @@ Ylläpitotehtävä voi olla completed, vaikka ehdotus olisi hylätty tai sitä e
 
 **Hyväksynnän ja muutoksen sidonta.** Jokainen hyväksyntää edellyttävä ehdotus yksilöidään pysyvällä proposal_id-tunnisteella. Hyväksyntä kirjataan vähintään proposal_id-, hyväksytyn muutossisällön muuttumattoman tiivisteen (esimerkiksi SHA-256), hyväksytyn Git-commit-SHA:n tai PR:n täsmällisen head-SHA:n, päätöksen, hyväksyjän ja päätösajan avulla. Hyväksyntä koskee vain yksilöityä sisältöä ja revisiota. Ihmishyväksyntä vaaditaan niille muutostyypeille, jotka A20:n toimintataso- ja oikeusrajasäännöt määrittelevät hyväksyntävelvollisiksi. Ennalta valtuutettu, allowlistattu, rajattu ja turvallisesti palautettava muutos voidaan toteuttaa ilman tapauskohtaista ihmishyväksyntää vain, jos tehtävän muuttumaton `resolved_config` sallii kyseisen muutostyypin ja kaikki pakolliset deterministiset tarkistukset onnistuvat. Ylläpito ei voi itse laajentaa sallittujen muutosten joukkoa tai nostaa toimintatasoaan. Jos ehdotus, PR:n head tai hyväksyttävä muutossisältö muuttuu hyväksynnän jälkeen, aiempi hyväksyntä ei kata uutta versiota ja uusi hyväksyntä vaaditaan. Muutoksen toteutus ja sen jälkeinen deterministinen varmennus kirjataan erillisinä tapahtumina. PR:n hyväksyntäportin on oltava teknisesti pakotettu; pelkkä dokumentoitu toimintatapa ei riitä. Ensimmäisen version tekninen toteutus ratkaistaan käyttöoikeudet ja GitHubin suojausominaisuudet huomioivassa toteutussuunnittelussa. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
 
-**Yhteinen jono ja uudelleenyritykset.** Yhteinen valintaprosessi käsittelee seurantatehtävien erääntymiset sekä ylläpitotehtävien scheduled-, event- ja manual-käynnistykset. Kelpoisuus ja tehtävän vanheneminen tarkistetaan ennen valintaa. Kun molemmissa luokissa on kelpoisia tehtäviä, valinta vuorottelee luokkien välillä ja noudattaa konfiguroitavaa saman luokan peräkkäisten tehtävien enimmäismäärää; saman luokan sisällä valitaan pisimpään odottanut kelpoinen tehtävä, ellei tehtäväkohtainen määräaika edellytä muuta hyväksyttyä priorisointia. Jos toisessa luokassa ei ole kelpoisia tehtäviä, toisen luokan tehtäviä voidaan suorittaa. Uudelleenyritys on sidottu alkuperäiseen tehtävään ja sen run_id-tunnisteeseen, se on rajattu ja idempotentti eikä saa ohittaa muita tehtäviä rajattomasti. Uusi erillinen suoritus saa uuden run_id-tunnisteen. Vanhentunut tehtävä merkitään expired-tilaan eikä sitä käynnistetä.
+**Yhteinen jono ja uudelleenyritykset.** Yhteinen valintaprosessi käsittelee seurantatehtävien erääntymiset sekä ylläpitotehtävien scheduled-, event- ja manual-käynnistykset. Kelpoisuus ja tehtävän vanheneminen tarkistetaan ennen valintaa. Kun molemmissa luokissa on kelpoisia tehtäviä, valinta vuorottelee luokkien välillä ja noudattaa konfiguroitavaa saman luokan peräkkäisten tehtävien enimmäismäärää; saman luokan sisällä valitaan pisimpään odottanut kelpoinen tehtävä, eikä tehtäväkohtainen määräaika muuta tätä järjestystä; määräaikaa käytetään vain kelpoisuuden ja vanhenemisen tarkistamiseen. Jos toisessa luokassa ei ole kelpoisia tehtäviä, toisen luokan tehtäviä voidaan suorittaa. Uudelleenyritys on sidottu alkuperäiseen tehtävään ja sen run_id-tunnisteeseen, se on rajattu ja idempotentti eikä saa ohittaa muita tehtäviä rajattomasti. Uusi erillinen suoritus saa uuden run_id-tunnisteen. Vanhentunut tehtävä merkitään expired-tilaan eikä sitä käynnistetä.
 
 **Kanoninen tapahtumaluettelo.** Tämä on Aiheseuraimen ensimmäisen version ainoa tapahtumatyyppien luettelo. Kaikki tapahtumat tallennetaan yhteiseen `events.jsonl`-historiaan samalla rakenteella (`event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor`, `references`, `details`). Luokkakohtaisesti soveltumattomia tapahtumia ei luoda. Tapahtuman nimi on pysyvä tunniste; sen merkitystä ei muuteta jälkikäteen.
 
@@ -1698,6 +1699,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
 ### Versiohistoria
+
+- **0.3.149 (30.11.2026):** korjattiin yleisen tehtävän valmistumisen RSS-julkaisuehto tehtäväluokkatietoiseksi, erotettiin määräajan umpeutuminen tuottajan `failed`-tuloksesta ja määriteltiin sen ajon lopputilaksi `timed_out`. Täsmennettiin, ettei hyväksyntää odottava ylläpitotehtävä pidä yhteisen jonon aktiivista paikkaa varattuna ja että hyväksyntä voi käynnistää uuden suorituksen samalla ylläpitotehtävän tunnisteella. Tehtäväluokkien reiluus säilyy deterministisenä: määräaika ei ohita vuorottelua tai saman luokan ikäjärjestystä ensimmäisessä versiossa. Ei muutettu automaatioita, skeemoja, testejä, työnkulkuja tai GitHub-asetuksia.
 
 - **0.3.148 (30.11.2026):** harmonisoitiin A21:n jälkeiset yhteiset tehtävä-, ajo-, tila- ja tapahtumasopimukset. Korjattiin tuottajan tulostilat erilleen tehtävän elinkaaresta, määriteltiin yksi kanoninen tapahtumaluettelo ja sen soveltuvuus tehtäväluokittain, täsmennettiin saman suorituksen teknisten uusintojen ja uuden varsinaisen suorituksen `run_id`-säännöt, erotettiin hyväksyntää odottava tehtävä ehdotuksen erillisestä hyväksyntätilasta, säilytettiin A20:n rajattu autonomia sekä synkronoitiin Valvomon yleiskuva ja ajohistoria tehtäväluokkatietoisiksi. Korjattiin myös vanhat koodimuotoilun virheet. Ei muutettu toteutusta, skeemoja, testejä, työnkulkuja, GitHub-asetuksia tai automaatioita.
 
