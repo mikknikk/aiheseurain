@@ -589,7 +589,7 @@ Ajon tilanäkökulmat ovat erillisiä, eikä niitä yhdistetä yhdeksi yleiseksi
 - **Ehdotuksen hyväksyntä:** `not_required`, `pending`, `approved` tai `rejected`; tila on ehdotuskohtainen.
 - **Muutoksen tila:** `not_proposed`, `proposed`, `not_applied`, `applied`, `verified` tai `failed`.
 - **Julkaisu:** `not_started`, `not_required`, `pending`, `publishing`, `published` tai `failed`. Ylläpidossa julkaisu on oletusarvoisesti `not_required`.
-- **Ajon kokonaislopputila:** vastaanottajan vahvistama tulos, jonka sallitut arvot määräytyvät tehtäväluokan mukaan.
+- **Ajon kokonaislopputila:** `active`, `succeeded`, `partial`, `no_report`, `failed`, `rejected` tai `timed_out`. `no_report` on vain tracking-ajon lopputila; maintenance-ajon onnistunut `no_action` on `succeeded`. Lopputila kuvaa vastaanottajan vahvistamaa koko ajon tulosta, ei tuottajan tulosta tai ehdotuksen hyväksyntää.
 
 Tilojen sallitut siirtymät määritellään skeema- ja käsittelysäännöissä. Yhden tilan perusteella ei päätellä muiden tilojen arvoja. Toimituksen hyväksyminen ei tarkoita julkaisun onnistumista, eikä vastaanottajan tekninen virhe muuta tuottajan ilmoittamaa tulosta. Ylläpitotehtävä voi olla `completed`, vaikka ehdotuksen hyväksyntä olisi `pending`; hyväksyntä ei pidä tehtävän aktiivisen suorituksen paikkaa avoinna, ellei hyväksyntä kuulu nimenomaisesti saman tehtävän suoritusvaatimuksiin. A12:n mukaisesti aktiivinen tehtävä vapautetaan vasta, kun tehtävän oma suoritus ja sitä koskevat tapahtumat on kirjattu.
 
