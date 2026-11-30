@@ -38,12 +38,12 @@ Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versi
 
 - Käynnistyspromptit tallennetaan polkuun `prompts/startup/<prompt_id>/v<version>.txt` ja tuottajapromptit polkuun `prompts/producer/<prompt_id>/v<version>.txt`.
 - Jokaisella promptilla on pysyvä `prompt_id`, tyyppi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `prompt_id` ei ole sama asia kuin ajastetun tehtävän `task_id`.
-- Ylläpidä molempien prompttityyppien metatietoja yhteisessä `prompts/registry.json`-tiedostossa. Käynnistyspromptin ChatGPT:ssä käyttöön otettu versio ja täsmäytyksen ajankohta kirjataan erikseen. Tuottajapromptin käyttöversio määräytyy tehtäväpyynnön muuttumattoman `software_revision`-arvon perusteella.
+- Ylläpidä molempien promptityyppien metatietoja yhteisessä `prompts/registry.json`-tiedostossa. Käynnistyspromptin ChatGPT:ssä käyttöön otettu versio ja täsmäytyksen ajankohta kirjataan erikseen. Tuottajapromptin käyttöversio määräytyy tehtäväpyynnön muuttumattoman `software_revision`-arvon perusteella.
 - `.txt`-tiedosto sisältää vain kopioitavan promptitekstin. Älä lisää siihen Markdown-otsikoita tai selityksiä.
-- Älä koskaan ylikirjoita julkaistua prompttiversiota. Luo jokainen uusi versio uutena tiedostona.
+- Älä koskaan ylikirjoita julkaistua promptiversiota. Luo jokainen uusi versio uutena tiedostona.
 - GitHubissa tehty muutos ei päivitä ChatGPT:n ajastetun tehtävän asetuksia. Niiden muuttaminen edellyttää käyttäjän nimenomaista lupaa; ajastusta, aikavyöhykettä tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
 - Käynnistyspromptin ajon alussa tarkistetaan `prompt_id`, versio ja käyttöönoton tila. Tuottajaprompti haetaan täsmälleen tehtävän ilmoittamasta `software_revision`-revisiosta.
-- Tehtävätyypin, profiilien ja aiheiden ohjeet säilyvät omissa määritystiedostoissaan. Niitä ei kopioida yhteisiin promptteihin.
+- Tehtävätyypin, profiilien ja aiheiden ohjeet säilyvät omissa määritystiedostoissaan. Niitä ei kopioida yhteisiin prompteihin.
 - Myöhemmin voidaan muodostaa koottuja tuottajakohtaisia promptikokonaisuuksia, mutta niiden lähdeversiot on yksilöitävä eikä käsin ylläpidettävää rinnakkaista totuutta luoda.
 
 Vanhoja dokumentteja ei muotoilla automaattisesti tämän käytäntömuutoksen yhteydessä. Niitä uudistetaan asteittain, jotta ohjeiden merkitys tai koneellisesti tulkittavat osat eivät muutu vahingossa.
