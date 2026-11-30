@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.8  
+**Versio:** 0.1.9  
 **Päiväys:** 30.11.2026  
-**Tila:** tehtäväkartta; vaiheet 2 ja 3 toteutettu ja hyväksytty 30.11.2026; vaiheen 4 tiketit muodostettu 30.11.2026  
+**Tila:** tehtäväkartta; vaiheet 2, 3 ja 4 toteutettu ja hyväksytty 30.11.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -94,28 +94,44 @@ Työ on jaettu seuraaviin GitHub-issueihin:
 
 ### Vaihe 4 – Yhteiset ja instanssikohtaiset skeemat
 
-**Tavoite:** toteuttaa JSON Schema Draft 2020-12 -skeemat ja yleinen rakenteellinen skeemavalidointi hyväksytyn A1-mallin mukaisesti.
+<badge color="success">Valmis ja hyväksytty 30.11.2026</badge>
 
-Vaihe on jaettu seuraaviin GitHub-issueihin:
+**Tavoite:** toteuttaa JSON Schema Draft 2020-12 -skeemat, yleinen rakenteellinen validointikerros sekä erillinen usean aineiston toiminnallinen validointi hyväksytyn A1-mallin mukaisesti.
 
-| Issue | Aihe | Riippuvuus |
+Vaiheen GitHub-issuekokonaisuus:
+
+| Issue | Aihe | Lopputulos |
 |---|---|---|
-| [#294](https://github.com/mikknikk/aiheseurain/issues/294) | Vaiheen 4 kokoava seurantatiketti | Vaiheet 2 ja 3 |
-| [#288](https://github.com/mikknikk/aiheseurain/issues/288) | Yhteiset JSON Schema -määritelmät ja skeemahakemiston rakenne | Vaiheet 2 ja 3 |
-| [#289](https://github.com/mikknikk/aiheseurain/issues/289) | Instanssin määritysten JSON Schema -pääskeemat | #288 |
-| [#290](https://github.com/mikknikk/aiheseurain/issues/290) | Tehtäväpyynnön JSON Schema -skeemat | #288 |
-| [#291](https://github.com/mikknikk/aiheseurain/issues/291) | Tuottajan toimituksen JSON Schema -skeemat | #288 |
-| [#292](https://github.com/mikknikk/aiheseurain/issues/292) | Vastaanottajan ajotietueiden ja ylläpitotietojen JSON Schema -skeemat | #288 |
-| [#293](https://github.com/mikknikk/aiheseurain/issues/293) | Yhteinen skeemavalidointikirjasto ja CI-tarkistukset | #288–#292 |
-| [#295](https://github.com/mikknikk/aiheseurain/issues/295) | Määritysten ja tietoaineistojen välinen toiminnallinen validointi | #289–#293 |
+| [#294](https://github.com/mikknikk/aiheseurain/issues/294) | Vaiheen 4 kokoava seurantatiketti | Suljettu Done |
+| [#288](https://github.com/mikknikk/aiheseurain/issues/288) | Yhteiset JSON Schema -määritelmät ja skeemahakemiston rakenne | Suljettu Done |
+| [#289](https://github.com/mikknikk/aiheseurain/issues/289) | Instanssin määritysten JSON Schema -pääskeemat | Suljettu Done |
+| [#290](https://github.com/mikknikk/aiheseurain/issues/290) | Tehtäväpyynnön JSON Schema -skeemat | Suljettu Done |
+| [#291](https://github.com/mikknikk/aiheseurain/issues/291) | Tuottajan toimituksen JSON Schema -skeemat | Suljettu Done |
+| [#292](https://github.com/mikknikk/aiheseurain/issues/292) | Vastaanottajan ajotietueiden ja ylläpitotietojen JSON Schema -skeemat | Suljettu Done |
+| [#293](https://github.com/mikknikk/aiheseurain/issues/293) | Yhteinen skeemavalidointikirjasto ja CI-tarkistukset | Suljettu Done |
+| [#295](https://github.com/mikknikk/aiheseurain/issues/295) | Määritysten ja tietoaineistojen välinen toiminnallinen validointi | Suljettu Done |
 
-Skeemat kattavat määritykset, tehtäväpyynnöt, tuottajan toimitukset, vastaanottajan ajotiedot ja ylläpidon tietoaineistot. Yhteiset osaskeemat sijoitetaan `common/`-hakemistoon ja pääskeemat vastuualueisiin `configuration/`, `task/`, `delivery/` ja `receiver/`.
+**Toteutus:**
 
-Vaiheessa 2 toteutettua `config/instance.json`-perustietoskeemaa ei toteuteta uudelleen. JSON Schema tarkistaa yksittäisen aineiston rakenteen; usean aineiston väliset viittaukset, revisioiden yhteensopivuus ja määritysten yhdistämisjärjestys toteutetaan erillisessä toiminnallisen validoinnin tikettissä #295. Markdown-ohjeiden tarkistukset säilyvät erillään JSON Schema -validoinnista.
+- `schemas/common/` sisältää yhteiset perustyypit sekä lähde- ja sisältökanavarakenteet. `schemas/configuration/`, `schemas/task/`, `schemas/delivery/` ja `schemas/receiver/` sisältävät vastuualueidensa pääskeemat. Kaikki skeemat käyttävät Draft 2020-12 -standardia, pysyviä hierarkkisia URI-tunnisteita ja paikallisesti ratkaistavia viittauksia.
+- Määritysskeemat kattavat tehtävätyypit ja niiden asetusskeemat, profiilit, aihe–tehtävätyyppi-yhdistelmät, lähderekisterin ja lähde-ehdotukset. Lähde-ehdotuksen kanavat eivät sisällä rekisteriin lisättäviä tunnisteita ennen hyväksyttyä rekisteröintiä.
+- Tehtäväpyynnön skeema erottaa toisensa poissulkevilla `oneOf`-vaihtoehdoilla tracking- ja maintenance-luokat. Tuottajan toimitusskeema erottaa samoin luokkakohtaiset tulokset, havainnot, lähdetarkistukset ja laaduntarkistukset.
+- Vastaanottajan skeemat kattavat kanonisen ajotietueen, A21:n kanonisen tapahtumatyypistöön perustuvan tapahtumarivin, lähdetilastot sekä säilytyspolitiikan ja -poikkeukset.
+- Vaiheen 2 `schemas/definitions/instance.schema.json` säilytettiin ennallaan eikä sitä kopioitu. Instanssirepositorion tehtävätyyppimääritysten asetusskeemaviittaukset päivitettiin vastaamaan uutta `schemas/configuration/task-type-config/`-sijaintia.
+- `scripts/validate_schemas.py` tarkistaa skeemojen rakenteen ja kaikki paikalliset viittaukset, validoi JSON-tiedostoja pääskeemoja vasten ja tarkistaa `events.jsonl`-tiedoston rivi kerrallaan. Virheet raportoidaan tiedoston, kenttäpolun, virhetyypin ja suomenkielisen selityksen kanssa.
+- `scripts/validate_instance_functional.py` tarkistaa usean tiedoston väliset viittaukset, profiilien soveltuvuuden ja järjestyksen, lähde- ja kanavaviittaukset, repositorio- ja revisioviittaukset, tiedostopolkujen rajat, määritysten yhdistämisjärjestyksen, suojatut ylikirjoitukset, `resolved_config`-snapshotin sekä tehtäväpyynnön, toimituksen ja ajotietueen keskinäisen johdonmukaisuuden.
+- Instanssin käynnistystyönkulku suorittaa sekä rakenteellisen että toiminnallisen tarkistuksen muuttumattomilla ohjelmisto- ja instanssirevisioilla. Ohjelmiston ja instanssin kiinnitykset ovat samat kuin tarkistuksessa käytetyt commitit.
 
-**Tuotokset:** versioidut skeemat, yhteiset osaskeemat, yleinen validointikerros, CI-tarkistukset ja niitä todentavat testit.
+**Testaus ja varmennus:**
 
-**Riippuvuudet:** vaiheet 2 ja 3. Vaihe 5 voi hyödyntää skeemaperustaa vasta vaiheen 4 hyväksynnän jälkeen.
+- Ohjelmistorepon CI:n koko testikokonaisuus: 68 testiä, kaikki hyväksytty. Työnkulku [#46515660192](https://github.com/mikknikk/aiheseurain/actions/runs/46515660192) onnistui commitissa `bab252a1374c55cc8bde8c33325d95f457ec8472`.
+- Instanssin käynnistysvalidointi: kaikki perustietojen, vaiheen 3 määritysten, ohjelmistokiinnityksen ja vaiheen 4 toiminnallisen validoinnin vaiheet onnistuivat. Työnkulku [#46515935229](https://github.com/mikknikk/aiheseuranta/actions/runs/46515935229) onnistui instanssirevisiossa `b4264b314acc14aba4dc994afb4e9594bbcaeec1`.
+- Muutoksen laajuiset positiiviset, negatiiviset, viittausten ratkaisu-, luokkien erottelu-, polku-, revisio- ja määritysten yhdistämistestit kuuluvat ohjelmistorepon testikokonaisuuteen.
+- Rakenteellinen ja toiminnallinen validointi on erotettu toisistaan. Markdown-ohjeiden laaduntarkistus säilyy omana CI-tarkistuksenaan.
+
+**Tuotokset:** versioidut skeemat, yhteiset osaskeemat, rakenteellinen validointikirjasto, toiminnallinen validointityökalu, CI-tarkistukset ja niitä todentavat testit.
+
+**Riippuvuudet:** vaiheet 2 ja 3. Vaihe 5 voi hyödyntää skeemaperustaa vaiheen 4 hyväksynnän jälkeen.
 
 ### Vaihe 5 – Tehtäväpyynnön tietosopimus
 
@@ -392,6 +408,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.9 (30.11.2026):** merkittiin vaihe 4 valmiiksi ja hyväksytyksi. Dokumentoitiin yhteiset ja pääskeemat, rakenteellinen sekä toiminnallinen validointi, CI-testien tulokset ja instanssin onnistunut käynnistysvalidointi.
 
 - **0.1.8 (30.11.2026):** lisättiin erillinen issue #295 määritysten ja tietoaineistojen väliselle toiminnalliselle validoinnille. Täsmennettiin vaiheen 4 seitsemän tiketin kokonaisuus ja riippuvuudet.
 
