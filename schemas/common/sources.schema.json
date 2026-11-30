@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:common:sources:1.0.0",
+  "$id": "https://schemas.aiheseurain/common/sources.schema.json",
   "title": "Yhteiset lähde- ja sisältökanavarakenteet",
   "$defs": {
     "sourceReference": {

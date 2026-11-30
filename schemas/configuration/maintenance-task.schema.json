@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:configuration:maintenance-task:1.0.0",
+  "$id": "https://schemas.aiheseurain/configuration/maintenance-task.schema.json",
   "title": "Ylläpitotehtävän määritys",
   "type": "object",
   "additionalProperties": false,

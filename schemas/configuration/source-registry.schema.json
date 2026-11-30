@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:configuration:source-registry:1.0.0",
+  "$id": "https://schemas.aiheseurain/configuration/source-registry.schema.json",
   "title": "Lähderekisteri",
   "type": "object",
   "additionalProperties": false,

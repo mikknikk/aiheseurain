@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:configuration:source-proposal:1.0.0",
+  "$id": "https://schemas.aiheseurain/configuration/source-proposal.schema.json",
   "title": "Lähde-ehdotus",
   "type": "object",
   "additionalProperties": false,
