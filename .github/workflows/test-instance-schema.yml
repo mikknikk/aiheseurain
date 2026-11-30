@@ -18,6 +18,7 @@ on:
       - "schemas/definitions/instance.schema.json"
       - "schemas/examples/**"
       - "scripts/validate_instance.py"
+      - "scripts/validate_instance_configs.py"
       - "tests/test_*.py"
       - "requirements.txt"
       - ".github/workflows/instance-start.yml"
