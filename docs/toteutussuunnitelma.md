@@ -79,24 +79,109 @@ GitHub Actions ratkaisee tehtävätyypin oletukset, profiilit ja aihekohtaiset a
 
 Tehtäväpyynnön rakenteesta on lisäksi hyväksytty seuraavat periaatteet:
 
-- Juuritason `schema_version` on pakollinen merkkijono, joka käyttää semanttista versionumerointia (esimerkiksi `1.0.0`). Se kuvaa vain tehtäväpyynnön JSON-rakennetta.
-- `tracking_id` on pakollinen, pysyvä ja instanssin sisällä yksilöllinen tunniste seurattavalle yhdistelmälle. Se ei muutu, vaikka yhdistelmän nimi, profiilit tai muut asetukset muuttuisivat; tunnistetta ei käytetä uudelleen toiseen yhdistelmään. `tracking_id` ei sisälly `run_id`-tunnisteeseen.
-- `run_id` on pakollinen, ihmisluettava tunniste muodossa `YYYYMMDD-HHMMSS-{offset}-{topic_id}-{task_type}`, jossa `{offset}` on aina mukana muodossa `pHHMM` tai `mHHMM`. `p` tarkoittaa positiivista ja `m` negatiivista UTC-offsetia; esimerkiksi Suomen talviajan offset on `p0200` ja kesäajan `p0300`. Päivä ja kellonaika muodostetaan yleisen `timezone`-asetuksen paikallisesta ajasta ja offset kyseisen ajanhetken todellisesta IANA-aikavyöhykesäännöstä. Aikaleiman on oltava todellinen kalenteripäivä ja kellonaika; virheellisiä arvoja ei normalisoida. Offset on pakollinen myös silloin, kun paikallinen kellonaika ei ole kaksiselitteinen. Näin syksyn kellonsiirrossa kahdesti esiintyvä paikallinen kellonaika saa eri tunnisteen ilman erillistä järjestysnumeroa. Tunnisteen `topic_id`- ja `task_type`-osien on vastattava täsmälleen tehtäväpyynnön samannimisiä kenttiä. Validointi tehdään muodostamalla yleisen aikavyöhykkeen paikallisesta aikaleimasta, offsetista ja kenttien arvoista odotettu `run_id` ja vertaamalla sitä annettuun tunnisteeseen. Näin tunnisteiden sisäiset yhdysmerkit sallitaan eikä tunnistetta tarvitse jakaa osiin epäluotettavalla tavalla. Ylimääräiset tai poikkeavat osat hylätään. Tunniste ei sisällä profiileja. Ensimmäisessä versiossa yksi raportintuottaja käsittelee tehtäviä sarjallisesti, joten satunnaista tai juoksevaa lisäosaa ei tarvita. Tunnistetta käytetään myös toimitushakemiston nimenä. Jos muodostettu tunniste on jo käytössä, sitä ei saa ylikirjoittaa: ajanhetkeä siirretään seuraavalla yhdellä absoluuttisella sekunnilla (UTC-ajassa) ja uusi paikallinen aika sekä offset muodostetaan uudelleen yleisen aikavyöhykkeen sääntöjen mukaan.
-- Erillistä `task_id`-kenttää ei lisätä. `run_id` yksilöi yksittäisen ajon; `tracking_id` yksilöi seurattavan yhdistelmän. `topic_id` ja `task_type` kuvaavat yhdistelmän aihetta ja tehtävätyyppiä.
-- `topic_id`- ja `task_type`-tunnisteissa käytetään samaa syntaksia: sallittuja ovat pienet ASCII-kirjaimet `a–z`, numerot `0–9` ja yhdysmerkki (`-`). Tunnisteen on alettava ja päätyttävä kirjaimeen tai numeroon, eikä yhdysmerkkejä saa olla peräkkäin. Välilyönnit, alaviivat, pisteet, kauttaviivat, ääkköset ja muut erikoismerkit eivät ole sallittuja. Tunnisteille ei aseteta erillistä enimmäispituutta tässä vaiheessa. Virheellinen tunniste hylätään; sitä ei normalisoida automaattisesti. Syntaksin tarkistava säännöllinen lauseke on `^[a-z0-9]+(?:-[a-z0-9]+)*$`.
+- Juuritason `schema_version` ja `task_class` ovat pakollisia. `schema_version` on semanttisesti versioitu merkkijono (esimerkiksi `1.0.0`); `task_class` on `tracking` tai `maintenance` ja määrää tehtäväpyynnön luokkakohtaiset pakolliset kentät.
+- `tracking_id` on pakollinen vain `tracking`-tehtäväluokassa. Se on pysyvä ja instanssin sisällä yksilöllinen tunniste seurattavalle yhdistelmälle. Se ei muutu, vaikka yhdistelmän nimi, profiilit tai muut asetukset muuttuisivat; tunnistetta ei käytetä uudelleen toiseen yhdistelmään. `tracking_id` ei sisälly `run_id`-tunnisteeseen. `maintenance`-tehtäväluokassa käytetään sen sijaan pysyvää `maintenance_task_id`-tunnistetta.
+- `run_id` on pakollinen ja yksilöi yhden suorituksen. `tracking`-tehtävässä sen muoto säilyy `YYYYMMDD-HHMMSS-{offset}-{topic_id}-{task_type}`. `maintenance`-tehtävässä muoto on `YYYYMMDD-HHMMSS-{offset}-maintenance-{maintenance_task_id}`. `{offset}` on aina mukana muodossa `pHHMM` tai `mHHMM`; `p` tarkoittaa positiivista ja `m` negatiivista UTC-offsetia. Päivä, kellonaika ja offset muodostetaan yleisen `timezone`-asetuksen todellisesta paikallisesta ajanhetkestä. Offset erottaa myös syksyn kellonsiirrossa kahdesti esiintyvät paikalliset kellonajat. Tunniste validoidaan muodostamalla se tehtäväluokan, ajanhetken ja luokkakohtaisten tunnisteiden perusteella ja vertaamalla tulosta annettuun arvoon; tunnistetta ei pilkota epäluotettavasti yhdysmerkkien perusteella. Jos muodostettu tunniste on jo käytössä, sitä ei ylikirjoiteta, vaan ajanhetkeä siirretään seuraavalla yhdellä absoluuttisella sekunnilla ja paikallinen aika sekä offset muodostetaan uudelleen. Seurantatehtävän muotoa, toimitushakemiston nimeämistä ja olemassa olevien tunnisteiden tulkintaa ei muuteta.
+- Yleistä `task_id`-kenttää ei lisätä. `run_id` yksilöi yksittäisen suorituksen. `tracking_id` yksilöi seurattavan yhdistelmän ja `maintenance_task_id` pysyvän ylläpitotehtävän määrityksen. `topic_id` ja `task_type` kuvaavat seurattavan yhdistelmän aihetta ja tehtävätyyppiä.
+- `topic_id`- ja `task_type`-tunnisteiden syntaksisääntö koskee `tracking`-tehtäviä. `maintenance_type_id` käyttää samaa pienistä ASCII-kirjaimista, numeroista ja yksittäisistä yhdysmerkeistä muodostuvaa tunnistesyntaksia (`^[a-z0-9]+(?:-[a-z0-9]+)*# Aiheseuraimen toteutussuunnitelma
 
-- `issued_at` ja `deadline_at` ovat pakollisia yleisen `timezone`-asetuksen mukaisia aikaleimoja, joiden täsmällinen merkkijonomuoto on `YYYY-MM-DDTHH:mm:ss±HH:mm`. Sekunnit ovat pakollisia; desimaaliosia tai aikavyöhykkeettömiä arvoja ei hyväksytä. Offsetin on vastattava asetetun IANA-aikavyöhykkeen sääntöjä kyseisenä hetkenä. Arvojen on vastattava todellista kalenteripäivää ja kellonaikaa. Aikaleimoja ei normalisoida eikä muunnetta automaattisesti toiseen muotoon. `issued_at` on hetki, jolloin GitHub Actions muodostaa tehtäväpyynnön. `deadline_at` on viimeinen hetki, johon mennessä raportintuottajan on toimitettava tulos. Määräaika lasketaan `issued_at`-hetkestä tehtävätyypin määrityksissä asetetun käsittelyajan perusteella, joten eri tehtävätyypeillä voi olla erilaiset käsittelyajat. `deadline_at`-arvon on oltava aidosti myöhempi kuin `issued_at`; yhtä suuri tai aikaisempi arvo hylätään.
-- `history` on pakollinen ja sisältää `repository`-, `path`- ja `revision`-kentät. `path` on oltava täsmälleen merkkijono `rss/{topic_id}/{task_type}.xml`, kun paikkamerkit korvataan saman tehtäväpyynnön `topic_id`- ja `task_type`-arvoilla. Polkua verrataan tähän muodostettuun arvoon sellaisenaan; sitä ei normalisoida eikä korjata automaattisesti. Näin myös väärä aihe tai tehtävätyyppi, absoluuttinen polku, URL-osoite, hakemistohyppy tai muu poikkeava polku hylätään. Polku on repositoriojuureen suhteutettu suhteellinen polku, ei URL eikä haaran nimi. `repository` on pakollinen ja sen arvo on `instance`, koska RSS-historia sijaitsee instanssirepositoriossa. `revision` on pakollinen, täsmälleen 40 merkkiä pitkä Git-commit-SHA, joka sisältää vain heksadesimaalimerkkejä (`0–9`, `a–f`). Se yksilöi täsmälleen sen instanssirepositorion commitin, josta RSS-historia luetaan. Historia luetaan tästä commitista, ei muuttuvasta haaraviittauksesta. `history.revision` on käsitteellisesti erillinen `instance_revision`-kentästä: se voi olla sama commit, mutta voi myös osoittaa aiempaan RSS-historian lähtötilaan.
+**Versio:** 0.3.145  
+**Päiväys:** 30.11.2026  
+**Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
+**Perusta:** [Vaatimusmäärittely 0.12.101](vaatimusmaarittely-uudistus.md)
+
+> Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
+
+## 1. Tavoite
+
+Toteutussuunnitelma määrittelee, miten vaatimusmäärittelyn mukainen Aiheseurain rakennetaan. Se toimii myöhemmin GitHub-tikettien muodostamisen perustana.
+
+Perusratkaisun tulee olla mahdollisimman yksinkertainen. Raportintuotanto erotetaan deterministisestä ohjaus-, vastaanotto- ja julkaisukerroksesta.
+
+Instanssin yleinen aikavyöhyke määritetään muutettavalla järjestelmätason `timezone`-asetuksella, jonka oletusarvo on `Europe/Helsinki` ja jonka arvo on IANA-aikavyöhyketunniste. Se välitetään tehtäväpyynnön `resolved_config.timezone`-kentässä eikä sitä voi ylikirjoittaa tehtävätyypin asetuksilla, profiileilla tai aihekohtaisilla määrityksillä. Kaikki Aiheseuraimen muodostamat ja tallentamat aikaleimat esitetään tämän aikavyöhykkeen paikallisena aikana ISO 8601 -muodossa ja aina oikean numeerisen UTC-offsetin kanssa (`YYYY-MM-DDTHH:mm:ss±HH:mm`). Sama koskee myös RSS-itemin `<pubDate>`-arvoa, joka esitetään RSS:n päivämäärämuodossa järjestelmän aikavyöhykkeen offsetilla. Aikaleimoja voidaan verrata sisäisesti yksiselitteisinä ajanhetkinä UTC-muodossa, mutta tallennettu ja käyttäjälle näytettävä aikaleima säilyttää paikallisen ajan ja offsetin. Kesä- ja talviaika määräytyvät asetetun IANA-aikavyöhykkeen sääntöjen mukaan. Suoritusympäristön tai käyttäjän sijaintia ei käytetä aikavyöhykkeen päättelemiseen.
+
+## 2. Hyväksytyt arkkitehtuuriperiaatteet
+
+### 2.1 Raportintuottaja ja GitHub Actions ovat erillisiä
+
+- Raportintuottaja tekee varsinaisen seuranta- ja raportointityön.
+- Raportintuottaja tuottaa julkaisuvalmiin RSS-itemin sekä ajon käsittelyyn tarvittavat metatiedot.
+- GitHub Actions vastaanottaa toimituksen, validoi sen, tallentaa ajotiedot ja julkaisee hyväksytyn RSS-itemin oikeaan syötteeseen.
+- Raportintuottajan ei tarvitse muodostaa tai palauttaa kokonaista RSS-syötettä eikä muokata julkaistuja syötetiedostoja.
+- Raportintuottaja on vaihdettavissa, kunhan se noudattaa yhteistä, versioitua toimitussopimusta.
+
+### 2.2 GitHub Actions ei tarvitse tekoälyä
+
+GitHub Actionsin ohjaus- ja julkaisukerros on tavallista determinististä ohjelmistologiikkaa. Se ei tarvitse omaa kielimallia, tekoälyagenttia tai muuta tekoälypalvelua.
+
+Actionsin tehtäviä ovat esimerkiksi:
+
+- määritysten lukeminen;
+- erääntyneen aiheen valinta sovittujen sääntöjen mukaan;
+- ajo- ja toimitustunnisteiden käsittely;
+- toimituspaketin ja RSS-itemin validointi;
+- väärän aiheen tai virheellisen tietosopimuksen hylkääminen;
+- kaksoiskäsittelyn estäminen;
+- ajotietojen tallentaminen;
+- RSS-julkaisun tekeminen ja tuloksen varmistaminen;
+- virhetilanteiden käsittely.
+
+Raportintuottajan tutkimus- ja raportointikyvykkyys on tästä erillinen. Ohjaus- ja julkaisukerroksen toiminta ei saa edellyttää tekoälypalvelua.
+
+### 2.2.1 Tehtävän tarjoaminen raportintuottajalle
+
+Ensimmäisessä toteutusvaiheessa käytetään yhtä raportintuottajaa. Raportintuottaja toimii pull-mallilla: se käynnistyy omalla ajastuksellaan, lukee GitHubista tehtävänanto-ohjeen ja hakee sen osoittaman tehtäväpyynnön.
+
+- GitHub Actions valitsee seuraavan aiheen ja muodostaa yhden tehtäväpyynnön raportintuottajan noudettavaksi.
+- Tehtäväpyyntö sisältää vähintään yksilölliset `run_id`- ja `tracking_id`-tunnisteet, aiheen ja tehtävätyypin tunnisteet sekä tehtävän suorittamiseen tarvittavat ohje- ja aikavälitiedot. `run_id` yksilöi yksittäisen ajon; `tracking_id` yksilöi pysyvän seurattavan yhdistelmän.
+- Raportintuottaja ei itse valitse seuraavaa aihetta eikä muuta jonotuksen ohjaustietoja.
+- Tehtäväpyyntö valmistellaan ennakkoon; raportintuottajan ei tarvitse käynnistää GitHub Actions -ajoa eikä odottaa erillistä hyväksyntävastausta tehtävää hakiessaan.
+- `data/tehtava.json` on ainoa varsinainen tehtäväpyyntö ja sisältää kerrallaan yhden aktiivisen tehtävän. Rinnakkaista tehtäväpyynnön tietolähdettä tai vaihtoehtoista tehtäväpakettia ei oteta käyttöön ensimmäisessä versiossa.
+- Tehtäväpyyntö sisältää rakenteiset tehtävätiedot, valmiin `resolved_config`-snapshotin sekä viittaukset tarvittaviin Markdown-ohjeisiin ja kyseisen aiheen RSS-historiaan. Ohjetekstejä tai RSS-historiaa ei kopioida tehtäväpyyntöön.
+- Raportintuottajan käynnistys-/nouto-ohje on eri asia kuin varsinainen tehtäväpyyntö: se kertoo, miten tehtävä haetaan ja käsitellään, kun taas `data/tehtava.json` sisältää yksittäisen ajon tiedot.
+- Tehtäväpyynnön tarkka JSON-rakenne, viittauskenttien nimet ja tilapäivitysten toteutus määritellään myöhemmin toimitussopimuksessa.
+
+Tehtävän jäljitettävyys perustuu kahteen päärevisioon sekä erilliseen RSS-historian lähtörevisioon:
+
+- `software_revision` yksilöi ohjelmistorepon muuttumattoman Git-commitin, jonka ohjelmistokoodia, yhteisiä skeemoja ja ohjelmiston yleisiä ohjeita tehtävän käsittelyssä käytetään.
+- `instance_revision` yksilöi instanssirepon muuttumattoman Git-commitin, jonka aihe-, tehtävä-, profiili-, lähderekisteri- ja instanssikohtaisia ohjemäärityksiä tehtävässä käytetään.
+- `history.revision` yksilöi RSS-historian tarkan lähtöcommitin instanssirepositoriossa. Se voi olla sama kuin `instance_revision`, mutta voi myös osoittaa aiempaan historian lähtötilaan.
+
+Näitä tunnisteita ei yhdistetä yhdeksi kentäksi: ohjelmiston ja instanssin muutokset ovat toisistaan riippumattomia. Tehtäväpyynnön täsmälliset kentät ja niiden validointisäännöt määritellään toimitussopimuksessa. Kaikki tehtävässä luettavat tiedostot yksilöidään repositoriokohtaisesti ja haetaan kyseisen repositorion ilmoitetusta muuttumattomasta revisiosta. Viittauksen polku ei yksin määritä repositoriota. Tehtäväpyynnön tiedostoviittauksissa käytetään loogista `repository`-tunnistetta: `software` tarkoittaa yhteistä ohjelmistorepositoriota ja `instance` kyseistä instanssirepositoriota. Tunniste ratkaistaan käyttöönoton repositoriomäärityksestä; varsinaisia repositorioiden nimiä ei kovakoodata yhteiseen tietosopimukseen.
+
+Aiheseuraimelle määritellään yksi yleinen `timezone`-asetus, jonka oletusarvo on `Europe/Helsinki`. Asetuksen arvo on IANA-aikavyöhyketunniste. Sitä käytetään kaikissa Aiheseuraimen muodostamissa aikaleimoissa, seuranta-aikaväleissä ja käyttäjälle näytettävissä ajoissa. Lähteelle mahdollisesti määritelty oma aikavyöhyke vaikuttaa vain ilman aikavyöhyketietoa olevan lähdeaineiston ajan tulkintaan; se ei muuta Aiheseuraimen yleistä aikavyöhykettä eikä sen muodostamien aikaleimojen esitystapaa. Aikaleimat esitetään ISO 8601 -muodossa paikallisena päivänä ja kellonaikana sekä aina mukana olevalla numeerisella UTC-offsetilla: `YYYY-MM-DDTHH:mm:ss±HH:mm` (esimerkiksi `2026-11-22T18:30:00+02:00`). Offsetin on vastattava asetetun IANA-aikavyöhykkeen sääntöjä kyseisenä hetkenä; `Z`-merkintää tai aikavyöhykkeettömiä arvoja ei käytetä. Sekunnit ovat pakollisia, eikä desimaaliosia hyväksytä. Arvon on vastattava todellista kalenteripäivää, kellonaikaa ja aikavyöhykkeen offsetia; virheellisiä arvoja ei normalisoida. Aikaleimoja verrataan ja järjestetään niiden yksiselitteisten ajanhetkien perusteella. Kesä- ja talviajan muutokset määräytyvät IANA-aikavyöhyketietojen mukaan.
+
+Yleinen `timezone` sisällytetään jokaiseen tehtäväpyynnön `resolved_config`-snapshotiin, jotta raportintuottaja käyttää täsmälleen samaa aikavyöhykettä. `period`-objekti ei tarvitse erillistä aikavyöhykekenttää. Lähteen aikaleima, jossa on jo UTC-offset tai yksiselitteinen aikavyöhyketieto, tulkitaan ensisijaisesti sen mukaisesti. Tapahtuman ajankohtaa tulkittaessa myös tapahtumapaikan luotettavasti tunnettu aikavyöhyke on ensisijainen. Jos aikaleimassa ei ole aikavyöhyketietoa eikä tapahtumapaikka ratkaise tulkintaa, käytetään seuraavaa etusijajärjestystä: (1) kyseisen sisältökanavan dokumentoima aikavyöhyke, (2) lähteen dokumentoima aikavyöhyke, (3) lähderekisteriin nimenomaisesti määritelty valinnainen oletusaikavyöhyke, (4) lähteen julkaisumaan tai toimituksen sijainnin perusteella luotettavasti päätelty aikavyöhyke. Lähteen ja sisältökanavan aikavyöhykemääritykset ovat valinnaisia IANA-tunnisteita, ja kummankin yhteydessä kirjataan tiedon alkuperä: lähteen tai kanavan ilmoittama tieto tai ylläpidon tekemä päätelmä. Kanavan määritys voi tarkentaa tai ohittaa lähteen yleisen oletuksen. Lähteen maata ei käytetä automaattisena oletuksena, jos tarkempi tieto on saatavilla; kansainvälisen julkaisijan tai usealla aikavyöhykkeellä toimivan toimituksen aikavyöhykettä ei päätellä pelkän maan perusteella. Jos aikavyöhykettä ei voida luotettavasti määrittää, lähdeaikaa ei arvata eikä sitä käytetä aikarajaukseen ennen kuin tulkinta voidaan ratkaista. Lähteiden ajat muunnetaan Aiheseuraimen yleiseen aikavyöhykkeeseen raporteissa ja käyttöliittymässä. Alkuperäinen lähdeaikaleima, mahdollinen alkuperäinen offset/aikavyöhyke sekä tulkinnassa käytetyn aikavyöhykkeen alkuperä voidaan säilyttää jäljitettävyyttä varten.
+
+Tehtäväpyynnön `period`-objekti sisältää:
+
+- `from`: pakollinen yleisen `timezone`-asetuksen mukainen aikaleima, josta seuranta alkaa. Arvon on noudatettava edellä määriteltyä ISO 8601 -muotoa ja sisältää oikea UTC-offset.
+- `to`: yleisen `timezone`-asetuksen mukainen aikaleima tai `null`. Jos arvo on aikaleima, sen on noudatettava samaa täsmällistä muotoa ja sen on oltava ajallisesti myöhempi kuin `from`; yhtä suuri tai aikaisempi arvo hylätään. Aikaleima rajaa haun ennalta määrättyyn päätepisteeseen. `null` tarkoittaa, ettei tehtäväpyyntö aseta päätepistettä; raportintuottaja määrittää toteutuneen päättymishetken ja kirjaa sen ajon metadataan.
+
+Erillistä `cutoff_at`- tai `timezone`-kenttää ei ole tehtäväpyynnön `period`-objektissa. Yleinen aikavyöhyke välitetään tehtäväpyynnön `resolved_config.timezone`-asetuksessa. Näin `period` kuvaa vain seurannan aikarajaa. Tehtävän toimitusmääräaika `deadline_at` on tästä erillinen.
+
+GitHub Actions ratkaisee tehtävätyypin oletukset, profiilit ja aihekohtaiset asetukset ennen tehtävän tarjoamista. Tehtäväpyyntö sisältää valmiin `resolved_config`-konfiguraatiosnapshotin. Raportintuottajan ei tarvitse hakea tai yhdistellä määritystiedostoja itse. `software_revision` ja `instance_revision` yksilöivät ohjelmisto- ja instanssirepon käytetyt commitit. Raportintuottaja hakee kaikki tehtävässä tarvittavat tiedostot oikeasta repositoriosta täsmälleen ilmoitetusta commitista eikä muuttuvasta `main`-haarasta.
+
+Tehtäväpyynnön rakenteesta on lisäksi hyväksytty seuraavat periaatteet:
+
+- Juuritason `schema_version` ja `task_class` ovat pakollisia. `schema_version` on semanttisesti versioitu merkkijono (esimerkiksi `1.0.0`); `task_class` on `tracking` tai `maintenance` ja määrää tehtäväpyynnön luokkakohtaiset pakolliset kentät.
+- `tracking_id` on pakollinen vain `tracking`-tehtäväluokassa. Se on pysyvä ja instanssin sisällä yksilöllinen tunniste seurattavalle yhdistelmälle. Se ei muutu, vaikka yhdistelmän nimi, profiilit tai muut asetukset muuttuisivat; tunnistetta ei käytetä uudelleen toiseen yhdistelmään. `tracking_id` ei sisälly `run_id`-tunnisteeseen. `maintenance`-tehtäväluokassa käytetään sen sijaan pysyvää `maintenance_task_id`-tunnistetta.
+- `run_id` on pakollinen ja yksilöi yhden suorituksen. `tracking`-tehtävässä sen muoto säilyy `YYYYMMDD-HHMMSS-{offset}-{topic_id}-{task_type}`. `maintenance`-tehtävässä muoto on `YYYYMMDD-HHMMSS-{offset}-maintenance-{maintenance_task_id}`. `{offset}` on aina mukana muodossa `pHHMM` tai `mHHMM`; `p` tarkoittaa positiivista ja `m` negatiivista UTC-offsetia. Päivä, kellonaika ja offset muodostetaan yleisen `timezone`-asetuksen todellisesta paikallisesta ajanhetkestä. Offset erottaa myös syksyn kellonsiirrossa kahdesti esiintyvät paikalliset kellonajat. Tunniste validoidaan muodostamalla se tehtäväluokan, ajanhetken ja luokkakohtaisten tunnisteiden perusteella ja vertaamalla tulosta annettuun arvoon; tunnistetta ei pilkota epäluotettavasti yhdysmerkkien perusteella. Jos muodostettu tunniste on jo käytössä, sitä ei ylikirjoiteta, vaan ajanhetkeä siirretään seuraavalla yhdellä absoluuttisella sekunnilla ja paikallinen aika sekä offset muodostetaan uudelleen. Seurantatehtävän muotoa, toimitushakemiston nimeämistä ja olemassa olevien tunnisteiden tulkintaa ei muuteta.
+- Yleistä `task_id`-kenttää ei lisätä. `run_id` yksilöi yksittäisen suorituksen. `tracking_id` yksilöi seurattavan yhdistelmän ja `maintenance_task_id` pysyvän ylläpitotehtävän määrityksen. `topic_id` ja `task_type` kuvaavat seurattavan yhdistelmän aihetta ja tehtävätyyppiä.
+). `maintenance_task_id` luodaan UUIDv4-tunnisteena, se säilyy saman ylläpitotehtävän eri suorituksissa eikä sitä käytetä uudelleen. Virheellisiä tunnisteita ei normalisoida automaattisesti.
+
+- `issued_at` ja `deadline_at` ovat pakollisia molemmissa tehtäväluokissa ja noudattavat yleisen `timezone`-asetuksen mukaista täsmällistä muotoa `YYYY-MM-DDTHH:mm:ss±HH:mm`. Sekunnit ovat pakollisia; desimaaliosia tai aikavyöhykkeettömiä arvoja ei hyväksytä. Offsetin on vastattava IANA-aikavyöhykkeen sääntöjä. `issued_at` on tehtäväpyynnön muodostamishetki ja `deadline_at` viimeinen sallittu käsittelyn päättymishetki. Määräaika lasketaan `resolved_config`-määrityksen tehtäväluokkakohtaisesta käsittelyajasta. `deadline_at`-arvon on oltava aidosti myöhempi kuin `issued_at`.
+- `history` on pakollinen vain `tracking`-tehtävässä ja sisältää `repository`-, `path`- ja `revision`-kentät. `path` on täsmälleen `rss/{topic_id}/{task_type}.xml`; `repository` on `instance` ja `revision` täsmälleen 40 heksadesimaalimerkkiä sisältävä Git-commit-SHA. Historia luetaan tästä muuttumattomasta commitista. `history.revision` on käsitteellisesti erillinen `instance_revision`-kentästä. `maintenance`-tehtävässä RSS-historiaviittausta ei vaadita; tarvittavat aineistot ilmoitetaan `inputs`-viittauksissa.
 - Myös `software_revision` ja `instance_revision` ovat kumpikin täsmälleen 40 heksadesimaalimerkkiä sisältäviä Git-commit-SHA-tunnisteita, jotka viittaavat omissa repositorioissaan olemassa oleviin committeihin.
-- `profiles` ja `instructions` säilytetään erillisinä taulukoina. Ensimmäinen kuvaa käytetyt koneelliset määritysprofiilit, toinen pakollisesti luettavat Markdown-ohjeet.
-- `profiles` on pakollinen taulukko. Tyhjä taulukko sallitaan, jos tehtävä ei käytä profiileja. Jokainen alkio on objekti, jossa ovat pakolliset kentät `id`, `repository` ja `path`. `id` yksilöi tunnetun profiilin, `repository` on aina `instance` ja `path` on profiilin määritystiedoston repositoriojuureen suhteutettu polku. Saman profiilin `id` ei saa esiintyä kahdesti. Taulukon järjestys säilytetään, koska myöhemmin lueteltu profiili voi korvata aiemmin luetellun profiilin asetuksia.
-- `instructions` on pakollinen, ei-tyhjä taulukko. Jokaisessa alkiossa ovat pakolliset kentät `id`, `repository` ja repositoriojuureen suhteutettu `path`. `repository` on täsmälleen `software` tai `instance`. Tunnisteen on vastattava tunnettua ohjetta. Ohjeet luetellaan järjestyksessä: yhteinen raportintekijän perusprompti, tehtävätyypin ohje, profiilien ohjeet profiilien järjestyksessä ja aiheen ohje. Sama ohje ei saa esiintyä useita kertoja.
+- `profiles` ja `instructions` säilytetään erillisinä taulukoina. `profiles` koskee seurantatehtävän koneellisia määritysprofiileja; `instructions` sisältää tehtäväluokan pakolliset Markdown-ohjeviittaukset.
+- `profiles` on pakollinen vain `tracking`-tehtävässä. Se on taulukko, joka voi olla tyhjä. Jokainen alkio sisältää `id`-, `repository`- ja `path`-kentät; `repository` on `instance`. Saman profiilin tunniste ei saa esiintyä kahdesti ja järjestys säilytetään. `maintenance`-tehtävässä `profiles`-kenttää ei ole.
+- `instructions` on pakollinen, ei-tyhjä taulukko molemmissa tehtäväluokissa. Jokaisessa alkiossa ovat `id`-, `repository`- ja repositoriojuureen suhteutettu `path`-kenttä; `repository` on `software` tai `instance`. Seurantatehtävän järjestys säilyy: yhteinen raportintekijän perusprompti, tehtävätyypin ohje, profiilien ohjeet ja aihekohtainen ohje. Ylläpitotehtävän ohjeet määräytyvät ylläpitotehtävän tyypin ja määrityksen mukaan. Sama ohje ei saa esiintyä useita kertoja.
 
 ### 2.2.1.1 Ratkaistu määritys (`resolved_config`)
 
-`resolved_config` on aina pakollinen JSON-objekti. Se sisältää aina yleisen `timezone`-asetuksen sekä muut tehtävän suorituksessa tarvittavat, valmiiksi yhdistetyt asetukset. Jos tehtävällä ei ole muita koneellisia lisäasetuksia, objektissa on silti `timezone`. Yleinen `timezone` on järjestelmätason asetus, eikä tehtävätyyppi, profiili tai aihekohtainen määritys saa ylikirjoittaa sitä. Se validoidaan IANA-aikavyöhyketunnisteena ja välitetään raportintuottajalle muuttumattomana. Alkuperäisiä määrityksiä tai profiilien sisältöjä ei kopioida sinne sellaisinaan.
+`resolved_config` on aina pakollinen JSON-objekti. Se sisältää yleisen `timezone`-asetuksen sekä tehtäväluokan muut valmiiksi ratkaistut asetukset. Yleistä aikavyöhykettä ei voi ylikirjoittaa. `tracking`-tehtävässä asetukset yhdistetään tehtävätyypin oletuksista, järjestetyistä profiileista ja aihekohtaisista ylikirjoituksista. `maintenance`-tehtävässä asetukset yhdistetään ylläpitotyypin oletuksista ja ylläpitotehtävän omista ylikirjoituksista. Alkuperäisiä määrityksiä ei kopioida snapshotiin sellaisinaan.
 
-Asetukset yhdistetään tässä järjestyksessä: tehtävätyypin oletukset, profiilit niiden ilmoitetussa järjestyksessä ja lopuksi aihekohtaiset ylikirjoitukset. Sisäkkäiset objektit yhdistetään rekursiivisesti, myöhempi arvo korvaa aiemman saman asetuksen ja taulukot korvataan kokonaan.
+Seurantatehtävän asetukset yhdistetään tehtävätyypin oletuksista, profiileista niiden ilmoitetussa järjestyksessä ja lopuksi aihekohtaisista ylikirjoituksista. Ylläpitotehtävän asetukset yhdistetään ylläpitotyypin oletuksista ja ylläpitotehtävän omista ylikirjoituksista. Molemmissa luokissa sisäkkäiset objektit yhdistetään rekursiivisesti, myöhempi arvo korvaa aiemman saman asetuksen ja taulukot korvataan kokonaan.
 
 - Pakollisten asetusten on löydyttävä ratkaistusta määrityksestä; muuten tehtäväpyyntöä ei muodosteta.
 - Valinnaiset asetukset voidaan jättää pois, mutta raportintuottaja ei keksi niille omia oletusarvoja.
@@ -104,11 +189,11 @@ Asetukset yhdistetään tässä järjestyksessä: tehtävätyypin oletukset, pro
 - Oletusarvot määritellään tehtävätyypin tai profiilien alkuperäisissä määrityksissä.
 - Sisältö käyttää tavallisia JSON-tietotyyppejä. Tietotyypit, pakollisuus ja arvorajat määritellään tehtävätyypin JSON Schemassa.
 - Raportintuottaja ei täydennä puuttuvia asetuksia omilla oletuksillaan.
-- Tehtävätyyppi määrittää käytettävän skeeman. Yhteinen skeema haetaan ohjelmistorepon `software_revision`-commitista; `resolved_config`-objektiin ei lisätä erillistä skeemaversiota.
+- `task_class` määrittää tehtäväpyynnön skeeman vaihtoehdon. Seurantatehtävän määritys tai ylläpitotehtävän tyyppi määrittää luokkakohtaisen asetusskeeman. Yhteinen skeema haetaan ohjelmistorepon `software_revision`-commitista; `resolved_config`-objektiin ei lisätä erillistä skeemaversiota.
 - Ensimmäisessä versiossa järjestelmä ei käsittele salaisia tietoja. Tehtäväpyyntöön ei sisällytetä salasanoja, API-avaimia, käyttöoikeustunnisteita eikä yksityisiä tietoja.
 - `resolved_config`-kentälle ei aseteta erillistä keinotekoista kokorajaa. Siihen ei kuitenkaan kopioida Markdown-ohjeita, lähderekistereitä tai raporttihistoriaa; laajoihin aineistoihin viitataan tarvittaessa tunnisteilla tai poluilla.
 
-Ensimmäisessä vaiheessa ei toteuteta erillistä raportintuottajakohtaista tehtävien varausmekanismia, varauksen vanhenemista eikä rinnakkaisten tehtävien lukitusjärjestelmää. Yksi raportintuottaja ja yksi aktiivinen tehtäväpyyntö riittävät. Tämä ei kuitenkaan poista tarvetta koordinoida GitHub Actions -työnkulkuja: tehtävän muodostaminen, määräajan valvonta, toimituksen vastaanotto ja sen käsittely kuuluvat saman instanssin yhteisen sarjallisuuden hallinnan piiriin.
+Ensimmäisessä vaiheessa ei toteuteta erillistä toimijakohtaista varausmekanismia, varauksen vanhenemista eikä rinnakkaisten tehtävien lukitusjärjestelmää. Yksi aktiivinen tehtävä kerrallaan riittää sekä seuranta- että ylläpitotehtäville. Tehtävän muodostaminen, määräajan valvonta, suoritus, mahdollinen toimituksen vastaanotto ja käsittely kuuluvat saman instanssin yhteisen sarjallisuuden hallinnan piiriin.
 
 Tehtävän käsittelyn jumiutumista vastaan toteutetaan ensimmäiseen versioon rajattu palautumismekanismi:
 
@@ -955,9 +1040,10 @@ RSS-julkaisu, kanonisen ajotietueen päivitys ja tarvittavat uudet tapahtumat ta
 
 `run.json` on vastaanottajan ylläpitämä ajon nykytilan yhteenveto. Sen tietoryhmät ovat:
 
-- ajon tunnisteet: `run_id`, `topic_id` ja `task_type`;
+- ajon ja tehtäväluokan tunnisteet: `run_id` ja `task_class` sekä luokkakohtaiset tunnisteet (`tracking_id`, `topic_id`, `task_type` tai `maintenance_task_id`, `maintenance_type_id`);
+- ylläpitotehtävän `scope` tai seurantatehtävän `period`;
 - ohjelmisto- ja instanssirevisiot;
-- tehtävän ajankohdat ja `period`;
+- tehtävän ajankohdat;
 - vastaanottajan nykyinen käsittely- ja lopputila;
 - hyväksyttyyn toimitukseen ja sen metadataan viittaaminen;
 - viimeisin validointitulos ja mahdolliset virheet;
