@@ -320,15 +320,9 @@ Uuden seurantatyypin lisääminen voi vaatia teknistä toteutusta. Sen tulee oll
 
 ### 4.5 Aikataulut ja aiheen valinta
 
-Jokainen käynnistys valitsee enintään yhden aiheen. Ajonhallinta lukee aktiiviset aihekonfiguraatiot ja ajantasaisen seurantatilan sekä valitsee seuraavan kelpoisen aiheen.
+Seurantatehtävän kelpoisuus määräytyy aktiivisen aihe–profiili–tehtävätyyppi-yhdistelmän määrityksen ja ajantasaisen seurantatilan perusteella. Pois käytöstä olevat yhdistelmät eivät ole valittavissa. Yhdistelmä on kelpoinen, kun sen oma suoritusväli on erääntynyt tai muu ennalta määritelty seurantatehtävän käynnistysehto täyttyy. Kelpoisten seurantatehtävien keskinäisessä valinnassa pisimpään odottanut saa etusijan; tasatilanteessa käytetään vakaata järjestystä.
 
-Valinta noudattaa seuraavia yksinkertaisia sääntöjä:
-
-1. Pois käytöstä olevat aiheet eivät ole valittavissa.
-2. Aihe on valittavissa, kun sen määrityksen mukainen seuranta on erääntynyt tai ajo on käynnistetty erikseen.
-3. Erääntyneistä aiheista valitaan pisimpään odottanut.
-4. Jos odotusaika on sama, käytetään vakaata järjestystä, jotta valinta on ennakoitava.
-5. Jos sopivaa aihetta ei ole, käynnistys päättyy ilman aiheajoa.
+Tämä aihekohtainen valintasääntö määrittää vain tracking-tehtävien kelpoisuuden ja keskinäisen järjestyksen. Se ei ole erillinen jono eikä tarkoita, että käynnistys päättyisi, jos yhtään seurantatehtävää ei ole kelpoisena: yhteisessä jonossa voi tällöin olla valittavana ylläpitotehtävä. Molempien tehtäväluokkien lopullinen valinta tehdään kohdan 5.1 yhteisten reiluussääntöjen mukaisesti.
 
 Aihekohtainen ajotiheys määritellään määrityksessä. Eri seurantatyypeillä voi olla omat aikataulu- ja sisältösääntönsä, mutta ne eivät muuta yhden aiheen ajomallia.
 
