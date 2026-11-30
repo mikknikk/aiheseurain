@@ -578,38 +578,28 @@ Ensimmäisen version ulkopuolelle rajataan kanonisten ajotietueiden ja tapahtuma
 Vastaanottajan ajotietomalli erottaa tuottajan toimittaman tuloksen vastaanottajan ylläpitämästä ajon nykytilasta ja tapahtumahistoriasta. A6:n suunnitteluratkaisu määrittää tietojen vastuunjaon, loogiset tietoryhmät, tilojen erottelun, tunnisteet ja tapahtumahistorian periaatteet. Lopulliset JSON Schema -rakenteet, kenttäkohtaiset rajat ja validointitoteutus määritellään myöhemmässä skeematyössä.
 
 - **Tuottajan toimitusmetatiedot** sisältävät tuottajan ilmoittaman tuloksen, lähde- ja kanavatarkistukset, havainnot sekä muut toimitussopimuksen tulostiedot. Vastaanottaja ei muuta tuottajan ilmoittamaa tulosta omien teknisten käsittelyvirheidensä perusteella.
-- **`run.json`** on vastaanottajan ylläpitämä kanoninen ajotietue ja nykytilan yhteenveto. Se sisältää skeemaversion, `run_id`-tunnisteen, tehtävän ja aiheen tunnisteet, käytettyjen määritysten revisiot ja tiedostoviittaukset, ajon aikaleimat, erilliset tuottajan/vastaanoton/julkaisun tilat, toimitusviittaukset, julkaisun GUID- ja varmennustiedot, ajon kokonaislopputilan sekä viimeisimmän päivitysajan. Koko tuottajan tulosta tai `resolved_config`-sisältöä ei kopioida ajotietueeseen.
-- **`events.jsonl`** on vastaanottajan ylläpitämä JSON Lines -muotoinen append-only-tapahtumahistoria. Jokainen rivi on itsenäinen tapahtuma, jossa on `event_id` (UUIDv4), `run_id`, ajon sisäinen kasvava `sequence`, `event_type`, yleisen `timezone`-asetuksen mukainen paikallinen ISO 8601 -aikaleima UTC-offseteineen `occurred_at`, tapahtuman kirjannut `actor`, tarvittavat `references`-viittaukset ja tapahtumatyypin mukainen rakenteinen `details`.
+- **`run.json`** on vastaanottajan ylläpitämä kanoninen ajotietue ja nykytilan yhteenveto. Se sisältää skeemaversion, `run_id`- ja `task_class`-tunnisteet, tehtäväluokan mukaisen tyypitetyn tehtäväobjektin (tracking: `tracking_id`, `topic_id`, `task_type`; maintenance: `maintenance_task_id`, `maintenance_type_id`, `scope`), käytettyjen määritysten revisiot ja tiedostoviittaukset, ajon aikaleimat, erilliset tuottajan/vastaanoton/tehtävän elinkaaren/hyväksynnän/muutoksen/julkaisun tilat, toimitusviittaukset, tarvittaessa RSS-GUID- ja varmennustiedot, ajon kokonaislopputilan sekä viimeisimmän päivitysajan. Toisen tehtäväluokan kenttiä ei vaadita eikä täytetä tyhjillä arvoilla. Koko tuottajan tulosta tai `resolved_config`-sisältöä ei kopioida ajotietueeseen.
+- **`events.jsonl`** on vastaanottajan ylläpitämä JSON Lines -muotoinen append-only-tapahtumahistoria. Jokainen rivi on itsenäinen tapahtuma, jossa on `event_id` (UUIDv4), `run_id`, ajon sisäinen kasvava `sequence`, `event_type`, yleisen `timezone`-asetuksen mukainen paikallinen ISO 8601 -aikaleima UTC-offseteineen `occurred_at`, tapahtuman kirjannut `actor`, tarvittavat `references`-viittaukset ja tapahtumatyypin mukainen rakenteinen `details`. Tapahtumatyypit määritellään vain toteutussuunnitelman kohdan 2.6.12 kanonisessa luettelossa.
 
 Ajon tilanäkökulmat ovat erillisiä, eikä niitä yhdistetä yhdeksi yleiseksi tilakentäksi:
 
-- **Tuottajan tulos:** `pending`, `completed`, `partial`, `no_report` tai `failed`.
+- **Tuottajan tulos:** tracking-tehtävässä `success`, `partial`, `no_report` tai `failed`; maintenance-tehtävässä `completed`, `partial` tai `failed`. `pending` ei ole tuottajan tulos.
 - **Vastaanoton käsittely:** `awaiting_delivery`, `received`, `validating`, `accepted`, `rejected`, `retry_wait`, `processing` tai `completed`.
-- **Julkaisu:** `not_started`, `not_required`, `pending`, `publishing`, `published` tai `failed`. `not_required` kattaa esimerkiksi hyväksytyn `no_report`-tuloksen, josta ei synny RSS-itemiä.
-- **Ajon kokonaislopputila:** `active`, `succeeded`, `partial`, `no_report`, `failed`, `rejected` tai `timed_out`.
+- **Tehtävän elinkaari:** `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` tai `expired`. `waiting_approval` on käytössä vain, jos tehtävän oma suoritus ei voi päättyä ennen vaadittua hyväksyntää.
+- **Ehdotuksen hyväksyntä:** `not_required`, `pending`, `approved` tai `rejected`; tila on ehdotuskohtainen.
+- **Muutoksen tila:** `not_proposed`, `proposed`, `not_applied`, `applied`, `verified` tai `failed`.
+- **Julkaisu:** `not_started`, `not_required`, `pending`, `publishing`, `published` tai `failed`. Ylläpidossa julkaisu on oletusarvoisesti `not_required`.
+- **Ajon kokonaislopputila:** vastaanottajan vahvistama tulos, jonka sallitut arvot määräytyvät tehtäväluokan mukaan.
 
-Tilojen sallitut siirtymät määritellään skeema- ja käsittelysäännöissä. Yhden tilan perusteella ei päätellä muiden tilojen arvoja. Toimituksen hyväksyminen ei tarkoita julkaisun onnistumista, eikä vastaanottajan tekninen virhe muuta tuottajan ilmoittamaa tulosta. A12:n mukaisesti aktiivinen tehtävä vapautetaan vasta, kun ajon lopputila ja sitä koskevat tapahtumat on kirjattu.
+Tilojen sallitut siirtymät määritellään skeema- ja käsittelysäännöissä. Yhden tilan perusteella ei päätellä muiden tilojen arvoja. Toimituksen hyväksyminen ei tarkoita julkaisun onnistumista, eikä vastaanottajan tekninen virhe muuta tuottajan ilmoittamaa tulosta. Ylläpitotehtävä voi olla `completed`, vaikka ehdotuksen hyväksyntä olisi `pending`; hyväksyntä ei pidä tehtävän aktiivisen suorituksen paikkaa avoinna, ellei hyväksyntä kuulu nimenomaisesti saman tehtävän suoritusvaatimuksiin. A12:n mukaisesti aktiivinen tehtävä vapautetaan vasta, kun tehtävän oma suoritus ja sitä koskevat tapahtumat on kirjattu.
 
-Ensimmäisen version tapahtumatyypit ryhmitellään seuraavasti:
+Tapahtumatyypit ja niiden merkitykset määritellään yksinomaan toteutussuunnitelman kohdan 2.6.12 kanonisessa tapahtumaluettelossa. Luettelo kattaa yhteiset tehtävänhallinnan, ajon, toimituksen, validoinnin, uudelleenyritysten, arkistoinnin ja päättämisen tapahtumat sekä tehtäväluokkakohtaiset julkaisu- ja ylläpitotapahtumat. Tässä kohdassa ei ylläpidetä erillistä tai osittaista tapahtumaluetteloa.
 
-| Ryhmä | Tapahtumatyypit |
-|---|---|
-| Ajon muodostaminen ja tehtävänanto | `run_created`, `task_issued` |
-| Tuottajan määräaika | `producer_deadline_reached` |
-| Toimituksen vastaanotto ja eheys | `delivery_received`, `delivery_digest_verified`, `delivery_duplicate_detected`, `delivery_conflict_detected` |
-| Validointi | `validation_started`, `validation_passed`, `validation_failed` |
-| Hyväksyminen ja hylkääminen | `delivery_accepted`, `delivery_rejected` |
-| Uudelleenyritykset | `retry_scheduled`, `retry_started` |
-| Julkaisu | `publication_started`, `publication_committed`, `publication_verified`, `publication_failed` |
-| Arkistointi ja inboxin siivous | `delivery_archived`, `inbox_cleanup_completed` |
-| Ajon päättäminen | `run_completed`, `run_failed` |
-| Säilytyksen hallinta | `retention_exception_set`, `retention_exception_released`, `managed_artifact_deleted` |
-
-Jokaisella tapahtumatyypillä on oma myöhemmin skeemassa määriteltävä `details`-rakenteensa. Siihen tallennetaan tapahtuman todentamiseen ja käsittelyyn tarvittavat tiedot, kuten validointivirheen luokka, koodi, tiedostopolku ja kuvaus; uudelleenyrityksen vaihe, virheluokka ja seuraava ajankohta; julkaisun commit, GUID ja varmennustulos; arkistoinnin varmennus; sekä hallinnoidun aineiston poiston kohde, syy, säilytyspolitiikan versio, tulos ja mahdollinen virhe. Tuottajan lähdekohtaisia tarkistusyrityksiä ei kopioida tapahtumahistoriaan, vaan ne säilyvät toimitusmetatiedoissa.
+Jokaisella tapahtumatyypillä on oma myöhemmin skeemassa määriteltävä `details`-rakenteensa ja yhteiset kentät `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor`, `references` ja `details`. Siihen tallennetaan tapahtuman todentamiseen ja käsittelyyn tarvittavat tiedot, kuten validointivirheen luokka, koodi, tiedostopolku ja kuvaus; uudelleenyrityksen vaihe, virheluokka ja seuraava ajankohta; julkaisun commit, GUID ja varmennustulos; ylläpidon ehdotus- ja hyväksyntäviittaukset; arkistoinnin varmennus; sekä hallinnoidun aineiston poiston kohde, syy, säilytyspolitiikan versio, tulos ja mahdollinen virhe. Tuottajan lähdekohtaisia tarkistusyrityksiä ei kopioida tapahtumahistoriaan, vaan ne säilyvät tracking-toimitusmetatiedoissa.
 
 Tunnisteet ovat erillisiä:
 
-- `run_id` yksilöi yhden loogisen raportointiajon ja säilyy saman ajon teknisissä uudelleenyrityksissä.
+- `run_id` yksilöi yhden varsinaisen suorituksen. Saman suorituksen tekniset toimitus-, vastaanotto-, validointi- ja julkaisuyritykset käyttävät samaa `run_id`-tunnistetta; jos tutkimus- tai ylläpitotyö käynnistetään uutena varsinaisena suorituksena, sille luodaan uusi `run_id`, vaikka pysyvä `tracking_id` tai `maintenance_task_id` säilyy.
 - `delivery_id` yksilöi yhden toimituspaketin ja säilyy saman toimituksen uudelleenlähetyksissä.
 - `attempt_id` yksilöi vastaanottajan yksittäisen käsittely-yrityksen; jokainen uusi yritys saa uuden tunnisteen.
 - RSS-GUID yksilöi julkaistun RSS-itemin, on erillinen muista tunnisteista ja luodaan vastaanottajassa UUIDv4-muodossa.
