@@ -4,7 +4,7 @@ Tämä dokumentti määrittää repositorion dokumentaation, skriptien ja muun y
 
 ## Muutoshistoria
 
-- **30.11.2026:** päivitettiin ensimmäisen version kehitysvaiheen ja haarasuojauksen rajaus; poistettiin vanhentuneet automaatiokäsikirjaesimerkit ja kuvattiin promptien nykyinen versionhallintamalli.
+- **30.11.2026:** päivitettiin ensimmäisen version kehitysvaiheen ja haarasuojauksen rajaus; poistettiin vanhentuneet automaatiokäsikirjaesimerkit ja kuvattiin promptien nykyinen versionhallintamalli. Korvattiin viittaus poistuneeseen esimerkkiskriptiin yleisellä kommentointiperiaatteella.
 
 ## Dokumentaation luokat ja kirjoitustavat
 
@@ -91,7 +91,7 @@ Kun tarkistussääntöjä muutetaan, päivitä niiden yksikkötestit ja ohjedoku
 
 ## Python-skriptien kommentointi
 
-Jokainen uusi skripti kirjoitetaan alusta lähtien yhtä huolellisesti kommentoiduksi kuin `scripts/validate_feeds.py`.
+Jokainen uusi skripti kirjoitetaan alusta lähtien yhtä huolellisesti kommentoiduksi kuin projektin selkeästi dokumentoidut esimerkkitoteutukset.
 
 - Kirjoita kommentit ja docstring-kuvaukset suomeksi.
 - Aloita tiedosto docstringillä, joka kertoo ymmärrettävästi skriptin tarkoituksen, tärkeimmät tehtävät ja mahdolliset vaikutukset tiedostoihin tai muihin järjestelmiin.
