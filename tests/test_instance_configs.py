@@ -204,5 +204,24 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.assertTrue(any("due_at" in error for error in self.errors()))
 
 
+    def test_broken_internal_markdown_link_is_rejected(self) -> None:
+        self.write("README.md", "[Puuttuva ohje](docs/missing.md)\\n")
+        self.assertTrue(any("rikkinäinen sisäinen linkki" in error for error in self.errors()))
+
+    def test_source_default_requires_priority_and_roles(self) -> None:
+        self.write("data/sources/registry.json", {
+            "schema_version": "1.0.0", "sources": [self.valid_source()]
+        })
+        task_path = self.root / "config/task-types/news-report.json"
+        task_type = json.loads(task_path.read_text(encoding="utf-8"))
+        task_type["default_sources"] = [{
+            "source_id": "official-source", "channels": ["official-site"]
+        }]
+        self.write("config/task-types/news-report.json", task_type)
+        errors = self.errors()
+        self.assertTrue(any("priority-arvon" in error for error in errors))
+        self.assertTrue(any("roles-listassa" in error for error in errors))
+
+
 if __name__ == "__main__":
     unittest.main()
