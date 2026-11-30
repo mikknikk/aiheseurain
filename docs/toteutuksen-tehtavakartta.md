@@ -1,7 +1,7 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
 **Versio:** 0.1.11  
-**Päiväys:** 30.11.2026  
+**Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2, 3 ja 4 toteutettu ja hyväksytty 30.11.2026; vaiheen 5 tiketit muodostettu 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
