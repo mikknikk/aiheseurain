@@ -1,4 +1,4 @@
-# Prompttien versionhallinta
+# Promptien versionhallinta
 
 Tämä hakemisto sisältää Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut tekstit sekä niiden yhteisen rekisterin.
 
@@ -18,7 +18,7 @@ prompts/
       v1.1.0.txt
 ```
 
-Prompttien tyypit ovat:
+Promptien tyypit ovat:
 
 - **`startup` – käynnistysprompti:** tuottaja- tai käyttöympäristökohtainen ohje aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen. Esimerkiksi ChatGPT:n ajastetulle tehtävälle tarkoitettu käynnistysprompti.
 - **`producer` – tuottajaprompti:** yhteinen, tehtävästä toiseen sovellettava toimintakehote. Ensimmäinen tällainen on A14:n mukainen raportintuottajan perusprompti.
