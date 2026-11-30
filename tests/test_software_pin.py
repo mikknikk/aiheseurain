@@ -88,7 +88,7 @@ class SoftwarePinTests(unittest.TestCase):
 
     def test_missing_call_input_is_rejected(self) -> None:
         workflow = VALID_WORKFLOW.replace(
-            f"      software_revision: {SOFTWARE_SHA}\\n", ""
+            f"      software_revision: {SOFTWARE_SHA}\n", ""
         )
         self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
 
