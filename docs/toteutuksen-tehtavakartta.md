@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.5  
+**Versio:** 0.1.6  
 **Päiväys:** 30.11.2026  
 **Tila:** tehtäväkartta; vaiheet 2 ja 3 toteutettu ja hyväksytty 30.11.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -90,7 +90,7 @@ Työ on jaettu seuraaviin GitHub-issueihin:
 **Tuotokset:** instanssissa tarvittavat koneellisesti luettavat määritykset ja rekisterit.
 
 **Riippuvuudet:** vaihe 2. JSON Schema -skeemat ja yleinen skeemavalidointi kuuluvat vaiheeseen 4.  
-**Nykytila:** valmis ja hyväksytty 30.11.2026; issueiden #281–#286 toteutus, testaus ja dokumentaation yhdenmukaistus on tehty. Kokoava issue #280 suljetaan, kun lasten Done-tilat on varmennettu.
+**Nykytila:** valmis ja hyväksytty 30.11.2026; kokoava issue #280 ja kaikki toteutus- ja hyväksymisissuut #281–#286 on suljettu Done-tilassa. Ohjelmistorepon testit, dokumentaation laaduntarkistus ja instanssin käynnistystarkistus onnistuivat.
 
 ### Vaihe 4 – Yhteiset ja instanssikohtaiset skeemat
 
@@ -386,6 +386,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
+- **0.1.6 (30.11.2026):** vahvistettiin vaiheen 3 hyväksyntä ja kaikkien issueiden #280–#286 Done-tila onnistuneiden ohjelmistotestien, dokumentaation laaduntarkistuksen ja instanssin käynnistysvalidoinnin jälkeen.
 - **0.1.5 (30.11.2026):** kirjattiin vaiheen 3 valmistuminen ja hyväksyntä, instanssin tehtävätyyppi-, profiili-, aihe-, ylläpito- ja lähderekisterimääritysten toteutus sekä ohjelmistorepon viittausten eheystarkistin ja testit. Dokumentoitiin myös kolmen yhdistetyn työhaaran poistamisen odottava tila.
 - **0.1.4 (30.11.2026):** täsmennettiin testauskäytäntö: muutoksen testit kuuluvat toteutustikettiin, kun taas laajat järjestelmätason testikokonaisuudet käsitellään erillisinä tiketteinä. Täsmennettiin myös vaiheen 15 rajaus.
 - **0.1.3 (30.11.2026):** päivitettiin vaiheen 2 valmistumistilanne ja lisättiin vaiheen 3 tikettijako sekä riippuvuudet.
