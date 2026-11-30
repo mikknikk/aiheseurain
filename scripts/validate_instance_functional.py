@@ -58,8 +58,13 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
     topics=files(instance_root,"config/topics",errors,"topic_id")
     maint=files(instance_root,"config/maintenance-tasks",errors,"maintenance_task_id")
     regpath=instance_root/"data/sources/registry.json"
-    try: registry=read(regpath) if regpath.exists() else {"sources":[]}
-    except (OSError,ValueError) as e: registry={"sources":[]}; errors.append(f"{regpath} | <juuri> | json | {e}")
+    try:
+        if not regpath.exists():
+            errors.append(f"{regpath} | <juuri> | missing_file | instanssin lähderekisteri puuttuu")
+        registry=read(regpath) if regpath.exists() else {"sources":[]}
+    except (OSError,ValueError) as e:
+        registry={"sources":[]}
+        errors.append(f"{regpath} | <juuri> | json | {e}")
     sources={s.get("id"):s for s in registry.get("sources",[]) if isinstance(s,dict) and isinstance(s.get("id"),str)}
     channels={(sid,c.get("channel_id")) for sid,s in sources.items() for c in s.get("channels",[]) if isinstance(c,dict)}
     def instruction(p,d):
