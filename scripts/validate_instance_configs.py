@@ -16,13 +16,14 @@ import sys
 import uuid
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
-PROTECTED_PATHS = {
-    "/timezone", "/topic_id", "/task_type", "/run_id", "/tracking_id",
-    "/software_revision", "/instance_revision", "/schema_version",
+PROTECTED_KEYS = {
+    "timezone", "topic_id", "task_type", "run_id", "tracking_id",
+    "software_revision", "instance_revision", "schema_version",
 }
 
 
@@ -69,6 +70,56 @@ def check_instruction(root: Path, value: object, location: str, errors: list[str
         return
     if not candidate.is_file():
         errors.append(f"{location}: ohjetiedostoa ei löydy ({value})")
+
+
+
+def check_protected_keys(value: object, location: str, errors: list[str]) -> None:
+    """Estä tunnisteiden, revisioiden ja järjestelmätason asetusten ylikirjoitus."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key in PROTECTED_KEYS:
+                errors.append(f"{location}: suojattua avainta ei saa määrittää tässä tasossa ({key})")
+            check_protected_keys(child, f"{location}/{key}", errors)
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            check_protected_keys(child, f"{location}[{index}]", errors)
+
+
+def validate_source_entries(entries: object, registry: dict[str, dict], location: str,
+                            errors: list[str]) -> set[tuple[str, str]]:
+    """Tarkista lähdevalintojen rekisteri- ja kanavaviittaukset."""
+    pairs: set[tuple[str, str]] = set()
+    if not isinstance(entries, list):
+        errors.append(f"{location}: arvon on oltava taulukko")
+        return pairs
+    for index, entry in enumerate(entries):
+        loc = f"{location}[{index}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{loc}: lähdeviittauksen on oltava objekti")
+            continue
+        source_id = entry.get("source_id")
+        source = registry.get(source_id) if isinstance(source_id, str) else None
+        if source is None:
+            errors.append(f"{loc}: tuntematon source_id {source_id}")
+            continue
+        channels = entry.get("channels")
+        if not isinstance(channels, list) or not channels:
+            errors.append(f"{loc}: kanavat on valittava eksplisiittisesti")
+            continue
+        known = {
+            channel.get("channel_id")
+            for channel in source.get("channels", [])
+            if isinstance(channel, dict)
+        }
+        for channel_id in channels:
+            pair = (source_id, channel_id)
+            if not isinstance(channel_id, str) or channel_id not in known:
+                errors.append(f"{loc}: {source_id}/{channel_id} ei kuulu lähteeseen")
+            elif pair in pairs:
+                errors.append(f"{loc}: sama lähde–kanavapari esiintyy useammin kuin kerran")
+            else:
+                pairs.add(pair)
+    return pairs
 
 
 def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
@@ -128,6 +179,11 @@ def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
 
         if ("timezone" in source) != ("timezone_basis" in source):
             errors.append(f"{loc}: timezone ja timezone_basis on annettava yhdessä")
+        if "timezone" in source and isinstance(source.get("timezone"), str):
+            try:
+                ZoneInfo(source["timezone"])
+            except ZoneInfoNotFoundError:
+                errors.append(f"{loc}.timezone: virheellinen IANA-aikavyöhyketunniste")
 
         channels = source.get("channels")
         if not isinstance(channels, list) or not channels:
@@ -154,6 +210,11 @@ def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
                 errors.append(f"{channel_loc}.url: vaaditaan absoluuttinen HTTP(S)-osoite")
             if ("timezone" in channel) != ("timezone_basis" in channel):
                 errors.append(f"{channel_loc}: timezone ja timezone_basis on annettava yhdessä")
+            if "timezone" in channel and isinstance(channel.get("timezone"), str):
+                try:
+                    ZoneInfo(channel["timezone"])
+                except ZoneInfoNotFoundError:
+                    errors.append(f"{channel_loc}.timezone: virheellinen IANA-aikavyöhyketunniste")
     return by_id
 
 
@@ -196,10 +257,22 @@ def validate_instance_configs(root: Path) -> list[str]:
             for field in ("defaults", "processing", "reporting"):
                 if not isinstance(data.get(field), dict):
                     errors.append(f"{loc}.{field}: arvon on oltava objekti")
+            check_protected_keys(data.get("defaults"), f"{loc}.defaults", errors)
+            defaults_settings = data.get("defaults", {})
+            if isinstance(defaults_settings, dict):
+                discovery = defaults_settings.get("source_discovery")
+                addition = defaults_settings.get("source_registry_addition")
+                if isinstance(discovery, dict) and discovery.get("mode") not in {"disabled", "use_unregistered"}:
+                    errors.append(f"{loc}.defaults.source_discovery.mode: tuntematon arvo")
+                if isinstance(addition, dict) and addition.get("mode") not in {"disabled", "propose", "automatic"}:
+                    errors.append(f"{loc}.defaults.source_registry_addition.mode: tuntematon arvo")
             paths = data.get("overridable_paths")
             if not isinstance(paths, list) or any(not isinstance(item, str) or not item.startswith("/") for item in paths):
                 errors.append(f"{loc}.overridable_paths: käytä JSON Pointer -polkuja")
-            elif any(item in PROTECTED_PATHS or any(item.startswith(p + "/") for p in PROTECTED_PATHS) for item in paths):
+            elif any(
+                any(segment in PROTECTED_KEYS for segment in item.split("/")[1:])
+                for item in paths
+            ):
                 errors.append(f"{loc}.overridable_paths: suojattua asetusta ei saa ylikirjoittaa")
             for field in ("default_sources", "required_sources"):
                 if not isinstance(data.get(field), list):
@@ -208,33 +281,15 @@ def validate_instance_configs(root: Path) -> list[str]:
 
             defaults = data.get("default_sources", [])
             required_sources = data.get("required_sources", [])
-            if isinstance(defaults, list) and isinstance(required_sources, list):
-                default_pairs = set()
-                for source_ref in defaults:
-                    if not isinstance(source_ref, dict):
-                        errors.append(f"{loc}.default_sources: lähdeviittauksen on oltava objekti")
-                        continue
-                    source_id = source_ref.get("source_id")
-                    source = registry.get(source_id) if isinstance(source_id, str) else None
-                    if source is None:
-                        errors.append(f"{loc}.default_sources: tuntematon source_id {source_id}")
-                        continue
-                    channels = source_ref.get("channels")
-                    known_channels = {item.get("channel_id") for item in source.get("channels", []) if isinstance(item, dict)}
-                    if not isinstance(channels, list) or not channels:
-                        errors.append(f"{loc}.default_sources: kanavat on valittava eksplisiittisesti")
-                    else:
-                        for channel_id in channels:
-                            if channel_id not in known_channels:
-                                errors.append(f"{loc}.default_sources: {source_id}/{channel_id} ei kuulu lähteeseen")
-                            default_pairs.add((source_id, channel_id))
+            default_pairs = validate_source_entries(defaults, registry, f"{loc}.default_sources", errors)
+            if isinstance(required_sources, list):
                 for required_ref in required_sources:
                     if not isinstance(required_ref, dict):
                         errors.append(f"{loc}.required_sources: pakollisen parin on oltava objekti")
                         continue
                     pair = (required_ref.get("source_id"), required_ref.get("channel_id"))
                     if pair not in default_pairs:
-                        errors.append(f"{loc}.required_sources: pakollisen lähde-kanavaparin on esiinnyttävä default_sources-listassa")
+                        errors.append(f"{loc}.required_sources: pakollisen lähde–kanavaparin on esiinnyttävä default_sources-listassa")
 
     profiles: dict[str, dict] = {}
     profile_dir = root / "config/profiles"
@@ -260,6 +315,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.task_type: tuntematon tehtävätyyppi")
             if not isinstance(data.get("settings"), dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
+            check_protected_keys(data.get("settings"), f"{loc}.settings", errors)
             check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
 
     topic_ids: set[str] = set()
@@ -323,8 +379,22 @@ def validate_instance_configs(root: Path) -> list[str]:
             selection = data.get("source_selection")
             if not isinstance(selection, dict) or selection.get("mode") not in {"inherit", "extend", "replace"} or not isinstance(selection.get("entries"), list):
                 errors.append(f"{loc}.source_selection: virheellinen mode/entries-rakenne")
-            elif selection["mode"] == "inherit" and selection["entries"]:
-                errors.append(f"{loc}.source_selection: inherit ei salli entries-merkintöjä")
+            else:
+                selected_pairs = validate_source_entries(
+                    selection["entries"], registry, f"{loc}.source_selection.entries", errors
+                )
+                if selection["mode"] == "inherit" and selection["entries"]:
+                    errors.append(f"{loc}.source_selection: inherit ei salli entries-merkintöjä")
+                required_pairs = {
+                    (item.get("source_id"), item.get("channel_id"))
+                    for item in task_types.get(task_type, {}).get("required_sources", [])
+                    if isinstance(item, dict)
+                }
+                if selection["mode"] == "replace" and not required_pairs.issubset(selected_pairs):
+                    # Pakolliset oletusparit voidaan täydentää valmiiseen listaan.
+                    missing = required_pairs - selected_pairs
+                    if not missing.issubset(default_pairs):
+                        errors.append(f"{loc}.source_selection: pakollinen lähde–kanavapari puuttuu")
             check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
             if data.get("enabled") is True and "example" in path.stem:
                 errors.append(f"{loc}: esimerkkiaihetta ei saa aktivoida")
@@ -360,6 +430,19 @@ def validate_instance_configs(root: Path) -> list[str]:
             scope = data.get("scope")
             if not isinstance(scope, dict) or scope.get("kind") not in {"instance", "tracking_ids", "paths"}:
                 errors.append(f"{loc}.scope: laajuuden on oltava eksplisiittinen")
+            elif scope.get("kind") == "tracking_ids":
+                targets = scope.get("targets")
+                if not isinstance(targets, list) or not targets:
+                    errors.append(f"{loc}.scope.targets: tracking_ids-laajuus edellyttää tunnisteluetteloa")
+                elif any(target not in tracking_ids for target in targets):
+                    errors.append(f"{loc}.scope.targets: viittaus tuntemattomaan tracking_id-tunnisteeseen")
+            elif scope.get("kind") == "paths":
+                targets = scope.get("targets")
+                if not isinstance(targets, list) or not targets or any(
+                    not isinstance(target, str) or target.startswith("/") or ".." in Path(target).parts
+                    for target in targets
+                ):
+                    errors.append(f"{loc}.scope.targets: paths-laajuus edellyttää turvallisia suhteellisia polkuja")
             trigger = data.get("trigger")
             if not isinstance(trigger, dict) or trigger.get("mode") not in {"scheduled", "event", "manual"}:
                 errors.append(f"{loc}.trigger: tuntematon käynnistystapa")
@@ -367,8 +450,10 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.trigger: manual edellyttää requester_id-viitettä")
             elif trigger["mode"] == "event" and not trigger.get("event_id"):
                 errors.append(f"{loc}.trigger: event edellyttää event_id-viitettä")
-            elif trigger["mode"] == "scheduled" and not trigger.get("schedule_id"):
-                errors.append(f"{loc}.trigger: scheduled edellyttää schedule_id-viitettä")
+            elif trigger["mode"] == "scheduled" and (
+                not trigger.get("schedule_id") or not trigger.get("due_at")
+            ):
+                errors.append(f"{loc}.trigger: scheduled edellyttää schedule_id- ja due_at-viitteitä")
             settings = data.get("settings")
             if not isinstance(settings, dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
