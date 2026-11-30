@@ -289,7 +289,7 @@ Ylläpitotehtävä voi olla completed, vaikka sen ehdotus olisi hylätty tai sit
 **Vastaanoton validointi.** Molemmille tehtäväluokille tarkistetaan yhteiset tunnisteet, revisiot, viittausten eheys, toimituksen eheys, tietoluokat ja pakolliset deterministiset tarkistukset. Seurantatehtävälle tehdään lisäksi lähde-, havainto-, laadunvarmistus- ja RSS-tarkistukset. Ylläpitotehtävälle tehdään ylläpitotuloksen, ehdotusten, hyväksyntäviitteiden, muutosten, oikeusrajojen ja tehtävätyypin pakollisten tarkistusten validointi. Ylläpitotehtävältä ei vaadita RSS-itemiä tai raportin HTML-sisältöä. Puuttuva, epäonnistunut tai aikakatkaistu pakollinen deterministinen tarkistus estää pysyvän muutoksen; tarkistusta tai sen vaatimuksia ei saa ohittaa tai alentaa.
 
 
-## 7. RSS-julkaiseminen
+## 5. RSS-julkaiseminen
 
 - Jokainen aihe julkaisee omaan RSS-syötteeseensä; aiheita ei sekoiteta samaan syötteeseen.
 - RSS-itemin toimitustiedosto sisältää vain yhden `<item>`-elementin; tuottaja ei muodosta eikä palauta kokonaista RSS-syötettä.
@@ -334,7 +334,7 @@ Raportin saavutettavuuden perustana ovat johdonmukainen otsikkohierarkia, ymmär
 
 Yhteinen perusrakenne ei pakota eri seurantatyyppejä samanlaiseen sisältöön. Uutisseuranta voi ryhmitellä havainnot aiheittain, tapahtumaseuranta tuleviin ja menneisiin tapahtumiin, elokuvaseuranta elokuvittain ja henkilöseuranta henkilöittäin tai tapahtumatyypeittäin. Sisältöosioiden nimet, määrä ja järjestys voivat vaihdella; yhteisiä ovat raportin perusrakenne, seuranta-aikavälin ilmoittaminen, otsikkohierarkia, lähteiden jäljitettävä esittäminen sekä mahdollisten aikavälin ulkopuolisten täydennysten selkeä erottaminen varsinaisesta seurannasta.
 
-## 8. Valvomon tietotarpeet
+## 6. Valvomon tietotarpeet
 
 Valvomon ensimmäisen version näkymät on kuvattu luvussa 3. Valvomon tietomallin tulee tukea näitä näkymiä yhdestä kanonisesta ajohistoriasta.
 
@@ -353,7 +353,7 @@ Valvomon ensimmäisen version näkymät on kuvattu luvussa 3. Valvomon tietomall
 - Tilastoissa erotetaan lähteen avaamisen onnistuminen siitä, löytyikö lähteestä käyttökelpoista tai raportoitavaa sisältöä. Avaamatta jääneitä lähteitä ei lasketa epäonnistuneiksi avausyrityksiksi.
 - Valvomo voi nostaa toistuvasti epäonnistuvia lähteitä tarkistettaviksi ja näyttää tilastojen perusteella ehdotuksen lähteen käytöstä poistamisesta. Lähdettä ei poisteta tai poisteta käytöstä automaattisesti pelkän tilaston perusteella; tilapäiset häiriöt, käyttörajoitukset ja pienet otokset huomioidaan, ja käytöstä poistaminen tehdään lähderekisterin hallittuna muutoksena. Toistuvan epäonnistumisen alustava nostokriteeri on vähintään viisi avausyritystä vähintään kolmessa eri ajossa ja alle 50 prosentin onnistumisaste viimeisten 30 päivän aikana. Viimeisimmät peräkkäiset epäonnistumiset voidaan näyttää erillisenä huomiona. Raja-arvot ovat määrityksiä, eivät kovakoodattuja päätöksiä; nostaminen tarkoittaa vain ylläpitäjän arviointipyyntöä.
 
-## 9. Hallinta-, tallennus- ja julkaisuvastuut
+## 7. Hallinta-, tallennus- ja julkaisuvastuut
 
 Aiheseurain hallitsee yhteisiä ja aihekohtaisia määrityksiä, lähderekistereitä, raporttipohjia, skeemoja, validointia ja RSS-julkaisun sääntöjä. GitHub voi toimia määritysten ja julkaistujen RSS-syötteiden hallintapaikkana.
 
@@ -372,7 +372,7 @@ Vastaanottavan järjestelmän tehtävät ovat:
 
 Vastaanottavan järjestelmän validointi on julkaisun portinvartija. Minkään tuottajan sisältöä ei julkaista vain siksi, että se näyttää valmiilta.
 
-### 7.1 Jaettava ohjelmisto ja instanssikohtainen käyttö
+### 5.1 Jaettava ohjelmisto ja instanssikohtainen käyttö
 
 - Yhteisen ohjelmiston tulee olla julkaistavissa ja jaettavissa erillään yksittäisen käyttöönoton tiedoista.
 - Kaikkien instanssirepositoriossa tarvittavien GitHub Actions -työnkulkujen ja muun suoritettavan tai ylläpidettävän ohjelmistokoodin on oltava saatavilla yhteisestä ohjelmistorepositoriosta. Ohjelmistorepo on jaettavan lähdekoodin ja versioidun jakelun ensisijainen lähde.
@@ -392,7 +392,7 @@ Vastaanottavan järjestelmän validointi on julkaisun portinvartija. Minkään t
 - Julkisen Valvomon tietolähteisiin, rajapintoihin ja näkymiin ei saa päätyä salaisuuksia, käyttöoikeustunnuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä. Julkisuuteen soveltumattomia tietoja ei saa tehdä turvallisiksi pelkästään piilottamalla niitä käyttöliittymässä.
 - Jos myöhempi käyttötarve edellyttää luottamuksellisen tiedon käsittelyä, tietojen erottelu ja tarvittava käyttöoikeusratkaisu suunnitellaan erikseen; se ei kuulu ensimmäisen version toteutukseen.
 
-### 7.2 Ensimmäisen version toimituskanava ja luottamusraja
+### 5.2 Ensimmäisen version toimituskanava ja luottamusraja
 
 Ensimmäisessä versiossa raportintuottajana toimii ChatGPT:n ajastettu tehtävä. Se toimittaa valmiin toimituspaketin GitHubiin nykyisen Codex Connector -yhteyden kautta ilman erillistä raportintuottajan GitHub Appia. Normaalin tehtävätoimituksen sovittu kohde on `raportit-inbox`, mutta ensimmäisessä versiossa tätä haararajaa ei pakoteta GitHubin haarasuojauksella tai erillisellä teknisellä käyttöoikeusrajalla. Kehitysvaiheessa käyttäjän erikseen valtuuttamat ylläpitomuutokset voivat kohdistua kaikkiin haaroihin. Normaalin toimitussopimuksen mukaan raportintuottaja ei muuta julkaistuja RSS-tiedostoja eikä käsittele arkisto- tai julkaisusisältöä; vastaanottaja käsittelee toimituksen, arkistoi sen ja julkaisee hyväksytyn RSS-sisällön. Erillinen GitHub App ja teknisesti rajattu tuotantotuottajan identiteetti kuuluvat mahdolliseen myöhempään versioon, eivät ensimmäisen version vaatimuksiin. Kehitysvaiheen ylläpitomuutokset erotetaan tavallisista tehtävätoimituksista ja varsinaisista ajotapahtumista; ajohistorian append-only-periaate on sovelluksen käsittelysääntö, ei haarasuojauksella taattu ominaisuus. Toimituspaketin polku on `deliveries/{run_id}/{delivery_id}/`, ja paketti sisältää vähintään tulostilan edellyttämät tiedostot, kuten `metadata.json` ja tarvittaessa `item.xml`. Vastaanottohaaran nykyisessä puussa säilytetään vain käsittelemättömät toimitukset. Käsitellyt toimitukset arkistoidaan haaraan `raportit-arkisto`, joka sisältää alkuperäiset toimituspaketit, hyväksytyt ja hylätyt päätökset, kanoniset ajotietueet sekä tapahtumahistorian välituloksineen ja virhetietoineen. Arkistointi ja sen takaisinluvun varmennus tehdään ennen inbox-toimituksen poistamista. Valvomo lukee toimitusten ja käsittelyjen historiatiedot arkistosta. `main`-haaraan viedään tavallisista toimituksista vain hyväksytyt RSS-itemit ja syötetiedostot.
 
@@ -412,7 +412,7 @@ Vastaanottaja tarkistaa vähintään, että toimitus kuuluu olemassa olevaan teh
 
 Erillistä HTTPS-vastaanottopalvelua tai käyttäjäkohtaista tunnistamista ei toteuteta ensimmäisessä versiossa. Codex Connectorin käyttöoikeus perustuu ChatGPT-yhteyteen ja sen GitHubiin myönnettyihin oikeuksiin; se ei yksin tuota toimitukseen luotettavaa tietoa siitä, kuka ihminen käynnisti yksittäisen ajastetun tehtävän. Erillinen lähettäjän tunnistaminen, rajatummat käyttöoikeusrajat ja vaihtoehtoiset toimituskanavat voidaan arvioida myöhemmissä versioissa.
 
-### 7.2.1 Julkinen instanssirepositorio ja vastaanoton käyttöoikeudet
+### 5.2.1 Julkinen instanssirepositorio ja vastaanoton käyttöoikeudet
 
 Ensimmäisen vaiheen instanssirepositorio on julkinen. Sen RSS-syötteet julkaistaan GitHub Pagesin kautta. Julkisuus koskee koko repositoriota ja sen Git-historiaa, myös vastaanottohaaraa: kaikki sinne toimitettava aineisto käsitellään julkisena. Repositorioon, toimituspaketteihin, ajohistoriaan tai työnkulkujen tuottamiin julkisiin tiedostoihin ei saa sisällyttää salasanoja, API-avaimia, käyttöoikeustunnisteita, yksityisiä tietoja tai muuta luottamuksellista sisältöä.
 
@@ -426,7 +426,7 @@ Instanssirepositorion julkisuus ja Pages-julkaisu eivät muuta yhteisen ohjelmis
 
 
 
-### 7.2.2 Kehitysversion haarojen ja tarkistusten käytännöt
+### 5.2.2 Kehitysversion haarojen ja tarkistusten käytännöt
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa, vaikka GitHub-yhteys tai käyttöoikeudet sen mahdollistaisivat. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää vapaaehtoisesti katselmointiin ja ihmisen hyväksyntään, mutta GitHub ei teknisesti pakota PR-hyväksyntää tai pakollisia tarkistuksia haarasäännöillä.
 
@@ -434,7 +434,7 @@ Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laa
 
 Raportintuottajan ja vastaanottajan vastuunjako, arkiston append-only-periaate sekä toimituksen validointi ovat tavoitearkkitehtuurin tietojen käsittelysääntöjä. Ne eivät tarkoita, että ensimmäiseen versioon toteutetaan vakavan tuotantokäytön ympäristö tai haarasuojaus. GitHubin haarasuojausta ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa vain, jos järjestelmän käyttötarkoitus muuttuu ja tällaiselle suojaukselle syntyy erillinen tarve.
 
-### 7.2.3 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
+### 5.2.3 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
 
 RSS-syötteen identiteetti ja nimeäminen säilyvät aiheen ja tehtävätyypin yhdistelmän mukaisina. Jokaisella aihe–tehtävätyyppi-parilla on yksi erillinen RSS-tiedosto muodossa `feeds/{topic_id}/{task_type_id}.xml`; saman aiheen eri tehtävätyypit eivät päädy samaan syötteeseen. `tracking_id` ei muuta syötteen nimeä tai polkua. Jos samalla aiheella ja tehtävätyypillä on useita eri `tracking_id`-tunnisteisia seurattavia yhdistelmiä, niiden hyväksytyt RSS-itemit julkaistaan samaan yhteiseen syötteeseen. Yhdistelmät pysyvät erillisinä määritys-, ajoitus- ja Valvomo-kohteina, mutta RSS-lukija kokoaa niiden julkaisut saman aihe–tehtävätyyppi-syötteen alle. Esimerkiksi intialaisen elokuvan uutiset ja näytösseuranta ovat eri tehtävätyyppejä ja saavat eri syötetiedostot. Syöteluettelo muodostetaan instanssin määrityksistä tai niitä vastaavasta indeksistä, eikä aiheita tai syötteitä kovakoodata yhteiseen käyttöliittymään.
 
@@ -446,7 +446,7 @@ Pages-julkaisut suoritetaan sarjallisesti. Vanhempaan lähdecommit-revisioon per
 
 `raportit-arkisto` sisältää käsiteltyjen toimitusten alkuperäispaketit, hyväksytyt ja hylätyt päätökset, kanoniset ajotietueet sekä append-only-tapahtumahistorian välituloksineen ja virhetietoineen. `main`-haaraan julkaistaan toimituksista vain hyväksytyt RSS-itemit ja syötetiedostot; sinne ei kopioida alkuperäisiä toimituspaketteja, hylättyjä toimituksia tai käsittelyhistoriaa. Valvomo lukee kaikkien vastaanottojen ja käsittelyjen historian `raportit-arkisto`-haarasta. Arkistoinnin varmennus tehdään ennen inbox-toimituksen poistamista. Kaikki instanssirepoon tallennettava aineisto on julkista, joten toimituspaketti ei saa sisältää salaisuuksia tai yksityisiä tietoja.
 
-### 7.3 Myöhempi rajatun tiedon ja käyttöoikeuksien malli (A19)
+### 5.3 Myöhempi rajatun tiedon ja käyttöoikeuksien malli (A19)
 
 Myöhemmässä kehitysvaiheessa Aiheseurain tukee julkisen ja rajatun tiedon erottelua. Julkista tietoa voidaan julkaista julkisessa repositoriossa, RSS-syötteissä ja GitHub Pagesissa. Rajattua tietoa ei saa tallentaa julkiseen repositorioon eikä sisällyttää julkisiin syötteisiin, Pages-artifaktiin tai selaimelle toimitettavaan julkiseen aineistoon. Tietoluokka määritellään aineiston käyttötarkoituksen perusteella; tietojen piilottaminen vain käyttöliittymässä ei riitä. Erityisiä tietoluokkia voidaan lisätä myöhemmin todellisen tarpeen perusteella.
 
@@ -460,7 +460,7 @@ Käyttöoikeuksien ja rajatun aineiston merkittävistä tapahtumista säilytetä
 
 Ratkaisun tulee säilyttää A18:n revisiosidonnainen jäljitettävyys ja ajokohtaiset muuttumattomat määrityssnapshotit sekä A16:n julkisten sisältöjen tietoturvatarkistukset. A19 ei ole ensimmäisen version vaatimus: ensimmäiseen versioon ei toteuteta kirjautumista, käyttäjätilejä, roolien hallintaa, rajatun tiedon käsittelyä, yksityistä instanssia, erillistä salaisuuksienhallintapalvelua tai auditointijärjestelmää. Myöhemmässä toteutuksessa testataan luvattoman käytön estäminen, oikeuksien poistamisen vaikutus, julkisen julkaisuvirran tietovuotojen estäminen ja auditointijäljen eheys.
 
-## 10. Virhetilanteet ja uudelleenyritykset
+## 8. Virhetilanteet ja uudelleenyritykset
 
 Virhetilanteet käsitellään yksinkertaisella ja yksiselitteisellä tavalla:
 
@@ -479,7 +479,7 @@ Ensimmäisessä versiossa ei vaadita monimutkaista uudelleenyritysten orkestroin
 
 Valvomo näyttää virheluokan, lyhyen selitteen, epäonnistuneen vaiheen ja sen, onko uusi yritys mahdollinen tai jo tehty.
 
-### 8.1 Tallennuksen eheys ja palautuminen
+### 6.1 Tallennuksen eheys ja palautuminen
 
 RSS-julkaisut sekä vastaanottajan kanoniset ajotietueet ja ajon tapahtumahistoriat tallennetaan samaan instanssirepositorioon. Ne säilyvät erillisinä tiedostoina ja tietokokonaisuuksina: RSS-syöte sisältää julkaistut raportit, ajotietue ajon nykytilan ja käsittelyn yhteenvedon sekä tapahtumahistoria aikajärjestyksessä säilyvät käsittelytapahtumat. Tuottajan toimitusmetatiedot säilyvät omassa toimituspaketissaan. Yhteinen ohjelmistorepositorio pysyy tästä erillisenä.
 
@@ -495,7 +495,7 @@ Jos ajotietue on jo kirjattu epäonnistuneeksi ja tehtävä vapautettu, myöhemm
 
 Julkaistua RSS-itemiä ei koskaan muokata tai korvata palautumisen yhteydessä. Sisällöllinen korjaus tai täydennys julkaistaan uutena iteminä omalla GUIDilla ja viittauksella alkuperäiseen julkaisuun.
 
-### 8.2 Toimitusten tunnistaminen ja ristiriitojen käsittely
+### 6.2 Toimitusten tunnistaminen ja ristiriitojen käsittely
 
 Ajon, tuottajan toimituksen ja vastaanottajan yksittäisen käsittely-yrityksen tunnisteet ovat erillisiä, koska ne kuvaavat eri asioita ja niiden elinkaaret poikkeavat toisistaan.
 
@@ -517,7 +517,7 @@ Toimitusten käsittelyssä noudatetaan seuraavia sääntöjä:
 Tunnisteiden vastuut pidetään erillään: `run_id` seuraa ajoa, `delivery_id` tuottajan toimitusta ja `attempt_id` vastaanottajan käsittely-yritystä. Tämä malli ei muuta ensimmäisen version sarjallista käsittelyä eikä edellytä rinnakkaisten tuottajien varaus- tai lukitusmekanismia.
 
 
-### 8.2.1 Jonon ja uudelleenyritysten toimintamalli
+### 6.2.1 Jonon ja uudelleenyritysten toimintamalli
 
 Tässä luvussa kuvattu toimintamalli on hyväksytty ja täydentää kohdassa 4.5 kuvattua yhteistä tarkistus- ja valintamallia. Ensimmäisessä versiossa käsitellään yksi aktiivinen tehtävä kerrallaan. Tehtävän muodostaminen, raportintuottajan suoritus, toimituksen vastaanotto/validointi ja julkaisu ovat erillisiä vaiheita, joilla on omat konfiguroitavat aikarajansa.
 
@@ -536,7 +536,7 @@ Tässä luvussa kuvattu toimintamalli on hyväksytty ja täydentää kohdassa 4.
 
 Ensimmäisen version ulkopuolelle rajataan rinnakkaiset tehtävät, tuottajan tutkimustyön automaattinen uudelleenkäynnistys, erillinen lease-/heartbeat-/lukituspalvelu, takautuvien ajojen jono, erillinen DLQ, aihekohtainen pakotettu uudelleenajo ja erillinen laaduntarkistusajo. Uudelleenyritykset eivät laajenna tuottajan oikeuksia: tuottaja kirjoittaa vain `raportit-inbox`-haaraan ja vastaanottaja vastaa arkistosta sekä `main`-julkaisusta. Epäselvän Git-toiminnon jälkeen todellinen tila tarkistetaan ennen uutta kirjoitusta. Uudelleenyritys ei ohita validointeja, haararajoja tai arkiston append-only-eheyttä. Jos välttämätöntä suojausta ei pystytä todentamaan, suojausta tarvitsevaa tuotantotoimintoa ei oteta käyttöön.
 
-### 8.2.2 Toimituspakettien säilytys
+### 6.2.2 Toimituspakettien säilytys
 
 Toimituspakettien säilytys erotetaan väliaikaiseen vastaanottojonoon ja alkuperäisten pakettien arkistoon:
 
@@ -554,7 +554,7 @@ Toimituspakettien säilytys erotetaan väliaikaiseen vastaanottojonoon ja alkupe
 
 Toimituspakettien säilytys ei määritä kanonisten ajotietueiden tai tapahtumahistorioiden täsmällisiä säilytysaikoja. Ne ratkaistaan erillisessä historiatietojen säilytyksen kokonaisuudessa.
 
-### 8.2.3 Historiatietojen säilytys
+### 6.2.3 Historiatietojen säilytys
 
 Historiatietojen säilytys erottaa kanoniset ajotietueet ja tapahtumahistorian, tekniset lokit ja diagnostiikka-aineistot sekä käsittelyn väliaineistot toisistaan.
 
@@ -573,7 +573,7 @@ Historiatietojen säilytys erottaa kanoniset ajotietueet ja tapahtumahistorian, 
 
 Ensimmäisen version ulkopuolelle rajataan kanonisten ajotietueiden ja tapahtumahistorioiden automaattinen vanheneminen, automaattinen anonymisointi ja erillinen monimutkainen säilytyslukitusjärjestelmä. Täsmälliset tietue- ja tapahtumaskeemat, säilytyspolitiikan koneellinen rakenne, tekniset tallennuspalvelut, numeeriset kapasiteettirajat ja siivouksen toteutus ratkaistaan erillisissä suunnittelu- ja toteutustehtävissä.
 
-### 8.2.4 Vastaanottajan ajotietomallit
+### 6.2.4 Vastaanottajan ajotietomallit
 
 Vastaanottajan ajotietomalli erottaa tuottajan toimittaman tuloksen vastaanottajan ylläpitämästä ajon nykytilasta ja tapahtumahistoriasta. A6:n suunnitteluratkaisu määrittää tietojen vastuunjaon, loogiset tietoryhmät, tilojen erottelun, tunnisteet ja tapahtumahistorian periaatteet. Lopulliset JSON Schema -rakenteet, kenttäkohtaiset rajat ja validointitoteutus määritellään myöhemmässä skeematyössä.
 
@@ -614,7 +614,7 @@ Myöhäinen toimitus kirjataan alkuperäiselle `run_id`-ajolle uutena tapahtuman
 
 Ensimmäisessä versiossa ei toteuteta rinnakkaisten raportointiajojen käsittelyä, tapahtumahistorian jälkikäteistä uudelleenkirjoittamista, automaattista ristiriitojen korjaamista, tapahtumahistorian tiivistämistä tai poistamista, erillistä tietokantaa tai ulkoista tapahtumapalvelua eikä yleistä manuaalista tilanmuokkausta. Tuottajan lähdetarkistuksia ei kopioida vastaanottajan tapahtumahistoriaan eikä tuntemattomasta toimituksesta muodosteta automaattisesti uutta ajoa. Lopulliset skeemat, kenttäkohtaiset validointiehdot, tilasiirtymien koneelliset säännöt ja testitapaukset ratkaistaan myöhemmissä skeema- ja toteutustehtävissä.
 
-### 8.2.5 Tuottajan toimitusmetatietojen täydennetty tietomalli
+### 6.2.5 Tuottajan toimitusmetatietojen täydennetty tietomalli
 
 Tuottajan toimitusmetatiedot muodostavat kuuden hyväksytyn tietoryhmän kokonaisuuden. Ne ovat erillään vastaanottajan kanonisesta ajotietueesta ja tapahtumahistoriasta.
 
@@ -629,7 +629,7 @@ Pakollisen kentän puuttuminen, tuntematon kenttä, virheellinen arvo tai ristir
 
 Tuottajan tulos, tuottajan laadunvarmistus ja vastaanottajan käsittelytilat ovat erillisiä. Vastaanottaja tarkistaa toimituksen kattavuuden ja rakenteen, mutta ei muuta tuottajan ilmoittamia tietoja. Tämä täsmennys ei muuta A6:n, A13:n tai A17:n hyväksyttyjä vastuita eikä ratkaise A7:n automaattista lähderekisteröintiä. JSON Schema -kenttärakenteet, tekniset rajat ja testit kuuluvat myöhempään skeema- ja toteutustyöhön.
 
-### 8.3 Julkaisun ja julkisen saatavuuden varmennus
+### 6.3 Julkaisun ja julkisen saatavuuden varmennus
 
 Julkaisun onnistumista ei päätellä pelkästään siitä, että tallennuspyyntö tai GitHub Actions -vaihe ilmoittaa onnistumisesta. Varmennus erottaa repositorioon tallentamisen ja sisällön julkisen saatavuuden:
 
@@ -642,7 +642,7 @@ Julkaisun onnistumista ei päätellä pelkästään siitä, että tallennuspyynt
 
 Repositorioon julkaiseminen ja julkinen saatavuus ovat eri tiloja. Jos atominen Git-commit ja sen sisältö on varmennettu mutta Pages-julkaisu viivästyy tai epäonnistuu, RSS-item on julkaistu repositorioon, mutta sitä ei vielä ilmoiteta julkisesti saatavilla olevaksi. Pages-ongelma kirjataan erikseen ja sen selvittämistä voidaan jatkaa ilman uuden RSS-itemin luomista tai jo tehdyn julkaisun toistamista.
 
-### 8.4 Vastaanotto- ja julkaisuprosessin hyväksymiskriteerit
+### 6.4 Vastaanotto- ja julkaisuprosessin hyväksymiskriteerit
 
 Koko prosessin hyväksymistä varten testataan vähintään seuraavat skenaariot:
 
@@ -667,7 +667,7 @@ Hyväksymiskriteereihin kuuluu lisäksi, että jokainen käsittelyvaihe on jälj
 
 Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, käyttöönottoa tai toteutussuunnitelman hyväksymistä kokonaisuutena.
 
-## 11. Turvallisuus, eheys ja testaus
+## 9. Turvallisuus, eheys ja testaus
 
 - Testit eivät saa kirjoittaa tuotannon RSS-syötteisiin tai muuttaa tuotannon seurantatilaa.
 - Julkisen instanssirepositorion ja GitHub Pages -julkaisuketjun tietoturvatarkistukset kattavat lähdekoodin, määritykset, tehtäväpyynnöt ja ratkaistut määritykset, lähderekisterit ja ehdotukset, ajotiedot ja tapahtumahistorian, raportit, RSS-syötteet, Valvomon aineistot sekä kaikki muut julkiset tiedostot ja metatiedot. Tarkistukset tehdään muutosten yhteydessä ja ennen julkaisua; myös generoidut raportit ja julkaisuartefaktit tarkistetaan.
@@ -700,11 +700,11 @@ Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, käytt
 - Testausraporteissa erotetaan automaattisesti tarkistetut ominaisuudet, tarkistamatta jääneet ominaisuudet ja havaitut puutteet.
 - Uusien skriptien tulee sisältää ymmärrettävät kommentit myös ylläpitäjälle, joka ei ole ohjelmoinnin asiantuntija.
 
-## 12. Kehitystehtävien hallinta GitHub Projectsissa
+## 10. Kehitystehtävien hallinta GitHub Projectsissa
 
 GitHub Issues on kehitystehtävien kanoninen tietolähde ja GitHub Project niiden ensisijainen käyttöliittymä. Erillistä omaa Kanban-sivua, kehitystehtävien JSON-välimuistia tai sen muodostavaa päivitysputkea ei ylläpidetä.
 
-### 10.1 Tehtävien tila ja prioriteetti
+### 8.1 Tehtävien tila ja prioriteetti
 
 - Jokaisella kehitystehtävällä on täsmälleen yksi component:-, priority:- ja status:-label.
 - Issue-labelit ovat tilan, prioriteetin ja komponentin ensisijaiset tiedot. Projectin Status-, Priority- ja Component-kentät ovat niistä johdettuja näkymätietoja.
@@ -712,18 +712,18 @@ GitHub Issues on kehitystehtävien kanoninen tietolähde ja GitHub Project niide
 - Synkronointi on yksisuuntainen: Project-kentän käsin muuttaminen ei muuta issue-labelia.
 - Synkronoinnin virheestä ei saa päätellä, että Projectin kenttä olisi ajan tasalla. Virhe on näkyvä ja korjattavissa uudella synkronointiajolla.
 
-### 10.2 Riippuvuuksien tietomalli
+### 8.2 Riippuvuuksien tietomalli
 
 - GitHub Issuesin natiivit Blocked by- ja Blocking-suhteet ovat ainoa pysyvä riippuvuustietolähde.
 - Jos tiketti A odottaa tiketin B valmistumista, A:n Blocked by -suhteessa on B. GitHub ylläpitää suhteen käänteisen suunnan.
 - Riippuvuuksia hallitaan suoraan GitHub Issuesin tai GitHub Projectsin käyttöliittymästä. Tavallinen tekstimaininta toisesta tiketistä ei luo suhdetta.
 - GitHub Project näyttää natiivin estotiedon korteilla. Erillistä riippuvuusrekisteriä tai pyyntölohkoautomaatiota ei käytetä.
 
-### 10.3 Rajaus
+### 8.3 Rajaus
 
 Aiheseurain ei rakenna GitHub Projectsin päälle omaa rinnakkaista Kanban-käyttöliittymää tai välimuistia. Mahdolliset myöhemmät laajennukset arvioidaan ensin GitHub Projectsin ja Issuesin natiivien ominaisuuksien avulla.
 
-## 13. Myöhempään vaiheeseen siirrettävät ominaisuudet
+## 11. Myöhempään vaiheeseen siirrettävät ominaisuudet
 
 Seuraavat ominaisuudet eivät kuulu ensimmäisen version toteutusvaatimuksiin:
 
@@ -738,7 +738,7 @@ Seuraavat ominaisuudet eivät kuulu ensimmäisen version toteutusvaatimuksiin:
 
 Näitä voidaan arvioida myöhemmin käytännön tarpeen perusteella. Niiden mahdollisuus ei saa monimutkaistaa ensimmäisen version perusratkaisua.
 
-## 14. Toteutuksen ulkopuolelle rajatut asiat
+## 12. Toteutuksen ulkopuolelle rajatut asiat
 
 Tässä vaiheessa ei:
 
@@ -751,7 +751,7 @@ Tässä vaiheessa ei:
 - muokata tai poistaa vanhoja RSS-itemeitä automaattisesti;
 - tehdä Valvomosta RSS-lukijan tai GitHub Projectsin korvaajaa.
 
-## 15. Hyväksymiskriteerit
+## 13. Hyväksymiskriteerit
 
 Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voidaan osoittaa, että:
 
@@ -798,7 +798,7 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 41. Hyväksyntää odottava ylläpitotehtävä ei pidä yhteisen jonon aktiivista paikkaa varattuna; hyväksyntätapahtuma voi käynnistää uuden suorituksen samalla `maintenance_task_id`-tunnisteella ja uudella `run_id`-tunnisteella.
 42. Tehtäväluokkien reilu valinta on deterministinen: määräaika ei ohita vuorottelua tai luokan sisäistä ikäjärjestystä ensimmäisessä versiossa, ja vanhentuneet tehtävät poistuvat valintakelpoisuudesta.
 
-## 16. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
+## 14. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
 
 Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton, jaettavaan ohjelmistoon kuuluva toimintamäärittely. Se on sidottu tehtävän `software_revision`-revisioon ja viitataan tehtäväpyynnön `instructions`-taulukossa ensimmäisenä ohjeena. Perusprompti määrittelee yleiset vastuut, tehtäväpyynnön ja `resolved_config`-määrityksen noudattamisen, tutkimustyön toimintaperiaatteet, lähteiden käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimukset. Se ei määrittele aihekohtaisia tutkimuskohteita tai tehtävätyypin sisältövaatimuksia.
 
@@ -821,7 +821,7 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 
-### 14.1 Promptien versionhallinta ja kopioitavuus
+### 12.1 Promptien versionhallinta ja kopioitavuus
 
 Ohjelmistorepon `prompts/`-hakemisto on Aiheseuraimen omien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta ne voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Promptiedosto sisältää vain käytettävän kehotetekstin, ei Markdown-otsikoita, selityksiä tai versionhallinnan kommentteja.
 
