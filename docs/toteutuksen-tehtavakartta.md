@@ -69,7 +69,7 @@ Mahdolliset tehtäväkokonaisuudet:
 **Tuotokset:** validoitavat instanssin perustiedot ja todennettava ohjelmistorevision kiinnitys.
 
 **Riippuvuudet:** vaihe 1.  
-**Nykytila:** käynnissä; työ hallitaan issueilla #269–#273. Vaihe on hyväksyttävä ennen vaihetta 3.
+**Nykytila:** valmis ja hyväksytty 30.11.2026; issueiden #269–#273 sekä kokoavan ja hyväksymisissueiden #271–#272 tila on Done.
 
 ### Vaihe 3 – Instanssin määritysmalli ja rekisterit
 
