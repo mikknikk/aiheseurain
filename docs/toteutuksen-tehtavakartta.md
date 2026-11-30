@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.0  
+**Versio:** 0.1.1  
 **Päiväys:** 30.11.2026  
-**Tila:** alustava tehtäväkartta hyväksytyn toteutussuunnitelman pohjalta  
+**Tila:** tehtäväkartta; vaiheen 2 toteutus hyväksytty ja dokumentoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -21,17 +21,17 @@ Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisi�
 
 ### 1.2 Nykyinen etenemistilanne
 
-Vaihe 2 on käynnissä. Sen ennakkoon luodut tiketit ovat:
+Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luodut tiketit ovat:
 
-| Issue | Aihe | Riippuvuus / järjestys |
+| Issue | Aihe | Tila |
 |---|---|---|
-| #269 | Instanssin perustietojen tietosopimus ja skeema | Ensimmäinen |
-| #270 | Uudelleenkäytettävä instanssin käynnistystyönkulku | #269 |
-| #273 | Instanssin käynnistystyönkulku ja ohjelmistorevision SHA-tarkistus | #269 ja #270 |
-| #272 | Vaiheen 2 kokoava tehtävä | Seuraa koko vaiheen etenemistä |
-| #271 | Vaiheen 2 valmistumisen hyväksyntä ja dokumentointi | Viimeinen, kun muut vaiheen työt on hyväksytty |
+| #269 | Instanssin perustietojen tietosopimus ja skeema | Done |
+| #270 | Uudelleenkäytettävä instanssin käynnistystyönkulku | Done |
+| #273 | Instanssin käynnistystyönkulku ja ohjelmistorevision SHA-tarkistus | Done |
+| #272 | Vaiheen 2 kokoava tehtävä | Done |
+| #271 | Vaiheen 2 valmistumisen hyväksyntä ja dokumentointi | Done |
 
-Tämä kartta ei muuta näiden issueiden sisältöä, tilaa tai riippuvuuksia. Vaihe 3 alkaa vasta, kun vaiheen 2 toteutus on valmis, tarkistettu ja hyväksytty ja valmistuminen on dokumentoitu.
+Tämä kartta ei muuta näiden issueiden sisältöä tai riippuvuuksia. Vaihe 3 voi alkaa hyväksytyn toteutussuunnitelman mukaisesti. Ohjelmistorepossa on vielä kolme jo yhdistettyä ylimääräistä haaraa, joiden poistamista käytettävissä oleva GitHub-yhteys ei tue; ne eivät sisällä vaiheen 2 yhdistämätöntä toteutusta.
 
 ## 2. Työpaketit vaiheittain
 
