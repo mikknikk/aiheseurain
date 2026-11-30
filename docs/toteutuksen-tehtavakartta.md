@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.7  
+**Versio:** 0.1.8  
 **Päiväys:** 30.11.2026  
 **Tila:** tehtäväkartta; vaiheet 2 ja 3 toteutettu ja hyväksytty 30.11.2026; vaiheen 4 tiketit muodostettu 30.11.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -107,10 +107,11 @@ Vaihe on jaettu seuraaviin GitHub-issueihin:
 | [#291](https://github.com/mikknikk/aiheseurain/issues/291) | Tuottajan toimituksen JSON Schema -skeemat | #288 |
 | [#292](https://github.com/mikknikk/aiheseurain/issues/292) | Vastaanottajan ajotietueiden ja ylläpitotietojen JSON Schema -skeemat | #288 |
 | [#293](https://github.com/mikknikk/aiheseurain/issues/293) | Yhteinen skeemavalidointikirjasto ja CI-tarkistukset | #288–#292 |
+| [#295](https://github.com/mikknikk/aiheseurain/issues/295) | Määritysten ja tietoaineistojen välinen toiminnallinen validointi | #289–#293 |
 
 Skeemat kattavat määritykset, tehtäväpyynnöt, tuottajan toimitukset, vastaanottajan ajotiedot ja ylläpidon tietoaineistot. Yhteiset osaskeemat sijoitetaan `common/`-hakemistoon ja pääskeemat vastuualueisiin `configuration/`, `task/`, `delivery/` ja `receiver/`.
 
-Vaiheessa 2 toteutettua `config/instance.json`-perustietoskeemaa ei toteuteta uudelleen. JSON Schema tarkistaa yksittäisen aineiston rakenteen; usean aineiston väliset viittaukset, revisioiden yhteensopivuus ja määritysten yhdistämisjärjestys ovat erillistä toiminnallista validointia. Markdown-ohjeiden tarkistukset säilyvät erillään JSON Schema -validoinnista.
+Vaiheessa 2 toteutettua `config/instance.json`-perustietoskeemaa ei toteuteta uudelleen. JSON Schema tarkistaa yksittäisen aineiston rakenteen; usean aineiston väliset viittaukset, revisioiden yhteensopivuus ja määritysten yhdistämisjärjestys toteutetaan erillisessä toiminnallisen validoinnin tikettissä #295. Markdown-ohjeiden tarkistukset säilyvät erillään JSON Schema -validoinnista.
 
 **Tuotokset:** versioidut skeemat, yhteiset osaskeemat, yleinen validointikerros, CI-tarkistukset ja niitä todentavat testit.
 
@@ -391,6 +392,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.8 (30.11.2026):** lisättiin erillinen issue #295 määritysten ja tietoaineistojen väliselle toiminnalliselle validoinnille. Täsmennettiin vaiheen 4 seitsemän tiketin kokonaisuus ja riippuvuudet.
 
 - **0.1.7 (30.11.2026):** muodostettiin vaiheen 4 kokoava issue #294 ja toteutustiketit #288–#293. Täsmennettiin skeemojen vastuualueet, JSON Schema -validoinnin ja toiminnallisen validoinnin raja sekä riippuvuudet.
 
