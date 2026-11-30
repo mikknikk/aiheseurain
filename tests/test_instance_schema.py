@@ -74,10 +74,20 @@ class InstanceSchemaTests(unittest.TestCase):
     def test_visibility_has_only_github_values(self) -> None:
         self.assert_invalid("visibility", "listed")
 
-    def test_visibility_mismatch_is_not_silently_normalized(self) -> None:
-        # Näkyvyyden vertaaminen todelliseen GitHub-tilaan tehdään
-        # käynnistystyönkulussa; skeema sallii vain tunnetut arvot.
-        self.assert_invalid("visibility", "private")
+    def test_all_github_visibility_values_are_structurally_valid(self) -> None:
+        # Näkyvyyden todellinen vastaavuus tarkistetaan GitHub API:sta
+        # käynnistysvaiheessa, ei pelkän JSON Scheman avulla.
+        for visibility in ("public", "private", "internal"):
+            with self.subTest(visibility=visibility):
+                self.instance["visibility"] = visibility
+                self.assertEqual(validate_instance(self.instance, SCHEMA), [])
+
+    def test_invalid_example_is_rejected(self) -> None:
+        example = json.loads(
+            (ROOT / "schemas/examples/instance-invalid-unknown-field.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertTrue(validate_instance(example, SCHEMA))
 
 
 if __name__ == "__main__":
