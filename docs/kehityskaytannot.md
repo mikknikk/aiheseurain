@@ -37,7 +37,7 @@ Esimerkiksi tapahtumalokit, tietomallien kuvaukset ja lähderekisterien dokument
 
 ## GitHub Issues -kehitystehtävien labelit
 
-Aiheseuraimen kehitystehtävät tallennetaan GitHub Issues -tehtävinä. GitHub Project **Aiheseurain** näyttää kehitystehtävät. Issue-labelit ovat tehtävien tilan, prioriteetin ja komponentin ensisijainen tietolähde. Status-, Priority- ja Component-kentät synkronoidaan Projectiin automaattisesti. Käytä uusissa tehtävissä ja tehtäviä päivitettäessä seuraavaa kolmen luokan mallia; komponenttien kanoninen joukko on sama viiden vaihtoehdon joukko, jota Projectin asetukset ja synkronointitoteutus käyttävät. Katso [Project-synkronoinnin ohje](github-project-synkronointi.md).
+Aiheseuraimen kaikki kehitystehtävät tallennetaan GitHub Issues -tehtävinä yksinomaan ohjelmistorepositorioon `mikknikk/aiheseurain`, myös silloin, kun tehtävän toteutus kohdistuu instanssirepoon. Instanssirepositoriossa ei ylläpidetä erillistä kehitystikettijonoa. GitHub Project **Aiheseurain** näyttää ohjelmistorepon kehitystehtävät. Issue-labelit ovat tehtävien tilan, prioriteetin ja komponentin ensisijainen tietolähde. Status-, Priority- ja Component-kentät synkronoidaan Projectiin automaattisesti. Käytä uusissa tehtävissä ja tehtäviä päivitettäessä seuraavaa kolmen luokan mallia; komponenttien kanoninen joukko on sama viiden vaihtoehdon joukko, jota Projectin asetukset ja synkronointitoteutus käyttävät. Katso [Project-synkronoinnin ohje](github-project-synkronointi.md).
 
 Jokaisella kehitystehtävällä tulee olla yksi label kustakin luokasta:
 
