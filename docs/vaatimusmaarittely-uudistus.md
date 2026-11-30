@@ -757,10 +757,10 @@ Käynnistin tai vastaanottava järjestelmä kirjaa ajon aloitusajan ja käytetyt
 
 | Tietoryhmä | Tarvittavat tiedot | Tiedon lähde |
 |---|---|---|
-| Tunnisteet | `run_id`, aiheen tunniste ja seurantatyyppi | Käynnistin ja tuottaja |
+| Tunnisteet | `task_class` ja `run_id`; seurannassa lisäksi `tracking_id`, aihe ja seurantatyyppi; ylläpidossa `maintenance_task_id` ja ylläpitotyyppi | Käynnistin ja tuottaja |
 | Määritykset | yhteisen ja aihekohtaisen määrityksen sekä raporttipohjan versiot tai yksilöivät tunnisteet | Vastaanottava järjestelmä |
-| Ajanjakso | seurannan alku ja loppu sekä ajon aloitus- ja lopetusajat | Tuottaja ja vastaanottava järjestelmä |
-| Tuottajan tulos | `success`, `partial`, `no_report` tai `failed` | Tuottaja |
+| Ajanjakso | seurannassa seurannan alku ja loppu; ylläpidossa tehtävän `scope`; molemmissa ajon aloitus- ja lopetusajat | Tuottaja ja vastaanottava järjestelmä |
+| Tuottajan tulos | seurannassa `success`, `partial`, `no_report` tai `failed`; ylläpidossa ylläpitotehtävän tulossopimuksen mukainen tulos | Tuottaja / ylläpitotoimija |
 | Havainnot | olennaisten ja raportoitavien havaintojen määrä, jos seurantatyyppi tarvitsee sitä | Tuottaja |
 | Lähteet | tarkistetut ja tarkistamatta jääneet lähteet sekä syyt | Tuottaja |
 | Lähteiden avausyritykset | lähderekisterin vakaa tunniste, yrityksen tulos, ajankohta ja tunnistettu epäonnistumisen luokka | Tuottaja; vastaanottaja validoi ja tallentaa |
@@ -768,6 +768,8 @@ Käynnistin tai vastaanottava järjestelmä kirjaa ajon aloitusajan ja käytetyt
 | Vastaanotto | vastaanotto- ja validointitila sekä turvallinen virheluokka | Vastaanottava järjestelmä |
 | Raportti | syntyikö RSS-item, sen GUID ja otsikko, jos ne ovat olemassa | Tuottaja ja vastaanottava järjestelmä |
 | Julkaisu | kohdesyöte, julkaisun tila ja julkaisuajankohta | Vastaanottava järjestelmä |
+
+Ylläpitotehtävän tulos voi olla analyysi, havainto, lähde-ehdotus tai muutosehdotus. Se ei tuota RSS-itemiä eikä edellytä raportin HTML-rakennetta, ellei ylläpitotehtävän tyyppikohtainen sopimus nimenomaisesti niin määritä.
 
 Ajotietojen tarkoitus on kuvata, mitä tapahtui ja millä tuloksella. Niihin ei tallenneta tarpeettomasti koko tutkimusketjua, raakaa keskustelutekstiä tai kaikkia lähdesivuista kopioituja sisältöjä. Ajotiedot eivät ole yksityiskohtainen tekninen tapahtumaloki.
 
@@ -830,7 +832,7 @@ Tuottajan `success` ei tarkoita, että tulos olisi validoitu tai julkaistu. Julk
 - `tracking_id`, aiheen tunniste, seurantatyyppi ja seurannan aikaväli tarkistetaan tehtäväpyynnön määritystä vasten.
 - Tuottajan tulostilan on oltava `success`, `partial`, `no_report` tai `failed`.
 - `report_item` puuttuu, kun tulos on `no_report` tai `failed`.
-- `partial`-tilassa syntynyt RSS-item julkaistaan, jos se läpäisee samat rakenteelliset ja turvallisuustarkistukset kuin `success)-item.
+- `partial`-tilassa syntynyt RSS-item julkaistaan, jos se läpäisee samat rakenteelliset ja turvallisuustarkistukset kuin `success`-item.
 - Jos `report_item` on mukana, sen GUID on yksilöllinen ja item täyttää RSS:n sekä kyseisen syötteen raporttipohjan vaatimukset.
 
 **Ylläpitotehtävä (`maintenance`):**
