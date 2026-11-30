@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:task:task-input:1.0.0",
+  "$id": "https://schemas.aiheseurain/task/task-input.schema.json",
   "title": "Tehtäväpyynnön yksittäinen syöteviittaus",
   "type": "object",
   "properties": {

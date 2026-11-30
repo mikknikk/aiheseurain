@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:aiheseurain:schema:receiver:source-statistics:1.0.0",
+  "$id": "https://schemas.aiheseurain/receiver/source-statistics.schema.json",
   "title": "Lähde- ja sisältökanavatilastot",
   "type": "object",
   "additionalProperties": false,
