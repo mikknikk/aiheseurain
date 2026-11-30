@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.143  
+**Versio:** 0.3.144  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.98](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.100](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -92,7 +92,7 @@ Tehtäväpyynnön rakenteesta on lisäksi hyväksytty seuraavat periaatteet:
 - `profiles` on pakollinen taulukko. Tyhjä taulukko sallitaan, jos tehtävä ei käytä profiileja. Jokainen alkio on objekti, jossa ovat pakolliset kentät `id`, `repository` ja `path`. `id` yksilöi tunnetun profiilin, `repository` on aina `instance` ja `path` on profiilin määritystiedoston repositoriojuureen suhteutettu polku. Saman profiilin `id` ei saa esiintyä kahdesti. Taulukon järjestys säilytetään, koska myöhemmin lueteltu profiili voi korvata aiemmin luetellun profiilin asetuksia.
 - `instructions` on pakollinen, ei-tyhjä taulukko. Jokaisessa alkiossa ovat pakolliset kentät `id`, `repository` ja repositoriojuureen suhteutettu `path`. `repository` on täsmälleen `software` tai `instance`. Tunnisteen on vastattava tunnettua ohjetta. Ohjeet luetellaan järjestyksessä: yhteinen raportintekijän perusprompti, tehtävätyypin ohje, profiilien ohjeet profiilien järjestyksessä ja aiheen ohje. Sama ohje ei saa esiintyä useita kertoja.
 
-### Ratkaistu määritys (`resolved_config`)
+### 2.2.1.1 Ratkaistu määritys (`resolved_config`)
 
 `resolved_config` on aina pakollinen JSON-objekti. Se sisältää aina yleisen `timezone`-asetuksen sekä muut tehtävän suorituksessa tarvittavat, valmiiksi yhdistetyt asetukset. Jos tehtävällä ei ole muita koneellisia lisäasetuksia, objektissa on silti `timezone`. Yleinen `timezone` on järjestelmätason asetus, eikä tehtävätyyppi, profiili tai aihekohtainen määritys saa ylikirjoittaa sitä. Se validoidaan IANA-aikavyöhyketunnisteena ja välitetään raportintuottajalle muuttumattomana. Alkuperäisiä määrityksiä tai profiilien sisältöjä ei kopioida sinne sellaisinaan.
 
@@ -123,7 +123,7 @@ Tehtävän käsittelyn jumiutumista vastaan toteutetaan ensimmäiseen versioon r
 - Sarjallisuuden tekninen toteutustapa, kuten GitHub Actionsin työnkulkujen koordinointi ja mahdollinen yhteinen concurrency-/lukitusratkaisu, määritellään teknisessä suunnittelussa. Tässä vaiheessa lukitaan vaatimus ja toimintaperiaate, ei tiettyä GitHub Actions -ominaisuutta tai toteutuskoodia.
 
 
-### 2.2.2 Käsittelyn valmistuminen ja aktiivisen tehtävän vapauttaminen
+### Käsittelyn valmistuminen ja aktiivisen tehtävän vapauttaminen
 
 Ajon elinkaari erottaa kolme tietoa: raportintuottajan ilmoittaman **tuottajan tuloksen**, vastaanottajan suorittaman **käsittelyn** sekä vastaanottajan muodostaman **ajon lopputilan**. Tuottajan tulos tallennetaan vain toimitetun tuloksen perusteella. Vastaanottajan aikakatkaisu tai muu käsittelyhavainto ei ole tuottajan ilmoittama epäonnistuminen.
 
@@ -181,7 +181,7 @@ history sisältää täsmälleen kentät repository, path ja revision. repositor
 
 `inputs`-, `profiles`- ja `instructions`-taulukoiden alkioiden kentät ja järjestys on määritelty edellä. `inputs`-taulukon jokaisessa alkiossa ovat täsmälleen kentät `id`, `kind`, `repository` ja `path`. `id` on yksilöllinen tunniste, `kind` ilmaisee aineiston tyypin (ensimmäisessä versiossa `source_registry`), `repository` on looginen repositoriotunniste ja `path` repositoriojuureen suhteutettu tiedostopolku. Ensimmäisessä versiossa `source_registry`-aineisto luetaan instanssirepositoriosta (`repository: instance`) `instance_revision`-revisiosta. Duplikaatit ja tuntemattomat kentät hylätään. Kaikki viitatut tiedostot luetaan niiden repositorioiden muuttumattomista commit-revisioista: software käyttää software_revision-arvoa ja instance käyttää instance_revision-arvoa. Polku on aina repositoriojuureen suhteutettu tiedostopolku, ei URL tai haaraviittaus.
 
-### 2.2.1.1 Tehtäväpyynnön muodostamisen ja määräajanvalvonnan ajastus
+### Tehtäväpyynnön muodostamisen ja määräajanvalvonnan ajastus
 
 Tehtäväpyynnön muodostaminen ja aktiivisen tehtävän määräajan valvonta hoidetaan yhdellä säännöllisesti käynnistyvällä GitHub Actions -työnkululla.
 
@@ -196,7 +196,7 @@ Järjestelmän tarkistusväli on yksi yhteinen ja kiinteä ajastus tälle työnk
 Työnkulku voidaan käynnistää myös manuaalisesti esimerkiksi ylläpitoa, testausta tai poikkeustilanteen selvittämistä varten. Manuaalinen käynnistys suorittaa täsmälleen saman tarkistus- ja käsittelylogiikan kuin ajastettu käynnistys: se tarkistaa aktiivisen tehtävän, määräajan ja jonon sekä noudattaa tehtävän muodostamisen ehtoja. Manuaalinen käynnistys ei ohita aktiivista tehtävää, määräaikoja, tehtävien sarjallisuutta tai aihekohtaisia suoritusvälejä eikä tarjoa erillistä pakotettua aiheen käynnistämistä. Näin myös manuaalinen käynnistys säilyttää yhden aktiivisen tehtävän mallin.
 
 
-#### 2.2.1.2 Sarjallinen tehtävänkäsittely ensimmäisessä versiossa
+#### Sarjallinen tehtävänkäsittely ensimmäisessä versiossa
 
 Ensimmäisessä versiossa GitHub Actions ylläpitää yhtä aktiivista tehtäväpyyntöä ja yksi raportintuottaja käsittelee tehtävät yksi kerrallaan. Sarjallisuus koskee kaikkia aiheita, ei vain saman aiheen ajoja.
 
@@ -208,7 +208,7 @@ Ensimmäisessä versiossa GitHub Actions ylläpitää yhtä aktiivista tehtävä
 
 Sarjallinen käsittely on ensimmäisen version nimenomainen rajaus, ei oletus siitä, ettei rinnakkaisuutta voisi koskaan lisätä.
 
-### 2.2.1.3 Ajojen käynnistämisen hyväksytty toimintamalli
+### Ajojen käynnistämisen hyväksytty toimintamalli
 
 Yhteinen GitHub Actions -tarkistustyönkulku käynnistyy tavoitellusti 15 minuutin välein. Ajastus on heräte, ei tehtäväjonon tietolähde eikä täsmällinen palvelutasolupaus. Jokainen onnistunut tarkistus lukee tallennetun ajotilan uudelleen, joten yksittäisen ajastustapahtuman viivästyminen tai väliin jääminen ei edellytä tapahtumakohtaisen jonon ylläpitoa. Yhdellä tarkistuskerralla muodostetaan enintään yksi uusi tehtäväpyyntö. Väliin jääneitä tarkistuksia ei toisteta jälkikäteen erillisinä raportointiajoina.
 
@@ -612,20 +612,33 @@ Ensimmäisen version tuottaja on ChatGPT:n ajastettu tehtävä, mutta peruspromp
 
 ### 2.2.4 Versioidut ja kopioitavat promptit
 
-Ohjelmistorepositorio sisältää erillisen `prompts/`-hakemiston raportintuottajille ja muille tarvittaville automaatioille tarkoitettujen promptitekstien kanonisena versionhallintapaikkana. Hakemiston sisältö on osa ohjelmistorevision jäljitettävää kokonaisuutta. Promptit ovat Markdown-tiedostoja, joita voidaan tarkastella GitHubissa ja kopioida esimerkiksi ChatGPT:n ajastettujen tehtävien ohjeiksi.
+Ohjelmistorepon `prompts/`-hakemisto on kaikkien Aiheseuraimen omien, itsenäisesti käytettävien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta niiden sisältö voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Promptitiedostoihin ei lisätä Markdown-muotoilua tai versionhallinnan selitystekstiä.
 
-Promptit erotellaan käyttötarkoituksen mukaan:
-- **Käynnistyspromptit** sisältävät tuottajakohtaiset ohjeet aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen. Esimerkiksi ChatGPT:n ajastetulle tehtävälle tarkoitettu käynnistysprompti on oma artefaktinsa.
-- **Yhteinen raportintuottajan perusprompti** sisältää A14:n mukaiset kaikille aiheille ja tehtävätyypeille yhteiset toimintaperiaatteet. Se ei sisällä käynnistysmekanismin ohjeita.
-- **Tehtävätyyppien, profiilien ja aiheiden ohjeet** säilyvät omissa määritystiedostoissaan. Niitä ei kopioida yhteiseen promptiin eikä ylläpidetä tarpeettomasti rinnakkaisina versioina.
+Promptit erotellaan kahteen tyyppiin:
+- **Käynnistyspromptit** (`startup`) sisältävät tuottaja- tai käyttöympäristökohtaiset ohjeet aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen.
+- **Tuottajan promptit** (`producer`) sisältävät yhteiset, tehtävästä toiseen sovellettavat toimintaperiaatteet. Ensimmäinen tällainen prompti on A14:n yhteinen raportintuottajan perusprompti. Se ei sisällä käynnistysmekanismin ohjeita.
 
-Jokaisella itsenäisesti käytettävällä promptilla on pysyvä tunniste ja oma semanttinen versionumeronsa. Promptin metatiedoissa kuvataan vähintään tunniste, versio, käyttötarkoitus ja yhteensopivuus. Varsinainen promptiteksti on samassa versionhallittavassa tiedostossa tai yksiselitteisesti siihen liittyvässä tiedostossa. PATCH korjaa rajattuja epäselvyyksiä, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti toimintatapaa tai yhteensopivuutta. Git-historia säilyttää aiemmat sisällöt.
+Hakemistorakenne on:
 
-Tehtäväkohtainen raportintuottajan toiminta käyttää edelleen tehtäväpyynnön `software_revision`-arvoon kiinnitettyjä ohjeita ja A14:n mukaista lukemisjärjestystä. Kopioitava käynnistysprompti on erillinen käyttöönottoteksti: sen päivittäminen repositoriossa ei muuta jo ajastettuun tehtävään kopioitua tekstiä. Promptin käyttöönotto tai ajastetun tehtävän muuttaminen tehdään erikseen ja käyttäjän nimenomaisella luvalla.
+```text
+prompts/
+  README.md
+  registry.json
+  startup/<prompt_id>/v<version>.txt
+  producer/<prompt_id>/v<version>.txt
+```
 
-Myöhemmin voidaan muodostaa myös valmiiksi koottuja, tuottajakohtaisia promptikokonaisuuksia yhteisestä peruspromptista ja tehtävän määrittelyistä. Koottu kokonaisuus on aina sidottava täsmällisiin lähdetiedostojen revisioihin ja promptiversioihin; sitä ei ylläpidetä käsin erillisenä totuutena. Ensimmäinen versio ei edellytä tällaista kokoamisautomatiikkaa.
+Jokaisella promptilla on pysyvä `prompt_id`, prompttityyppi, nimi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `registry.json` on prompttien yhteinen metatietorekisteri. Käynnistyspromptien tietueessa ylläpidetään lisäksi kanonista versiota, ChatGPT:ssä käyttöön vahvistettua versiota, käyttöönoton vahvistusajankohtaa ja tilaa. Tuottajan promptit eivät ole ajastettuun tehtävään erikseen kopioitavia käyttöönottoartefakteja: ne luetaan tehtäväpyynnön `software_revision`-arvon osoittamasta muuttumattomasta ohjelmistorevisiosta.
 
-Tämä malli määrittelee prompttien säilytyksen, versionhallinnan ja kopioitavuuden. Se ei tässä vaiheessa luo tai muuta promptitiedostoja, testejä, integraatioita, GitHub Actions -työnkulkuja tai ajastettuja tehtäviä.
+Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena tiedostona; aiempaa tiedostoa ei ylikirjoiteta eikä versionumeroa käytetä uudelleen. Semanttinen versionumerointi toimii seuraavasti: PATCH korjaa rajatun epäselvyyden tai virheen, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti promptin vastuuta, toimintatapaa tai yhteensopivuutta. Git-historia säilyttää aiemmat versiot.
+
+Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa instanssirepositorion määritystiedostoissaan. Niitä ei kopioida yhteiseen promptiin. Tehtäväpyynnön `instructions`-taulukko viittaa yhteiseen tuottajan peruspromptiin ensimmäisenä ohjeena ja muihin ohjeisiin hyväksytyssä lukemisjärjestyksessä. Käytössä oleva sisältö haetaan aina täsmälleen tehtävän `software_revision`- ja `instance_revision`-revisioista; muuttuvaa `main`-haaraa ei käytetä.
+
+Käynnistyspromptin päivittäminen GitHubissa ei muuta ChatGPT:n ajastetun tehtävän asetuksia. Uuden version käyttöönotto edellyttää käyttäjän nimenomaista lupaa, tekstin kopiointia ja koko sisällön täsmäytystä. Ajastusta, aikavyöhykettä, tehtävän muita asetuksia tai kohdekeskustelua ei muuteta samalla ilman erillistä valtuutusta. Käynnistyspromptin ajo estetään, jos sen tunniste, käytössä oleva versio tai rekisterin käyttöönoton tila on ristiriidassa.
+
+Myöhemmässä kehityksessä voidaan muodostaa valmiiksi koottuja, tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista sekä tehtävätyypin, profiilien ja aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähdetiedostoihin, revisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
+
+Tämä malli määrittelee prompttien tiedostomuodon, rakenteen, versionhallinnan ja kopioitavuuden. Se ei luo varsinaisia promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja tai automaatiomuutoksia eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ### 2.3 Toimitustapa: ChatGPT:n ajastettu tehtävä ja Codex Connector
 
@@ -1591,7 +1604,7 @@ Luetteloa ylläpidetään suunnittelun edetessä. Kun myöhemmäksi jätetty asi
 
 ## 6. Avoimet tekniset yksityiskohdat
 
-Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvitaan vielä päätös ennen kuin toteutussuunnitelma voidaan viimeistellä ja toteutustiketit muodostaa. Jokainen A-kokonaisuus ja sen alakohdat kuvaavat päätettävää asiaa, eivät toteutustyötä. Ryhmäotsikoiden tunnisteet ovat R1–R5; yksittäisten avointen tehtävien tunnisteet ovat erikseen A1–A20. Näitä tunnisteavaruuksia ei sekoiteta. Kun ratkaisu hyväksytään, se siirretään tämän luettelon sijasta asianomaiseen aihepiirilukuun; toteutuksen, testien ja käyttöönoton tehtävät kirjataan myöhemmin erikseen GitHub Issuesiin. Luettelo pidetään yhdenmukaisena vaatimusmäärittelyn kanssa.
+Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvitaan vielä päätös ennen kuin toteutussuunnitelma voidaan viimeistellä ja toteutustiketit muodostaa. Jokainen A-kokonaisuus ja sen alakohdat kuvaavat päätettävää asiaa, eivät toteutustyötä. Ryhmäotsikoiden tunnisteet ovat R1–R5; yksittäisten avointen tehtävien tunnisteet ovat erikseen A1–A21. Näitä tunnisteavaruuksia ei sekoiteta. Kun ratkaisu hyväksytään, se siirretään tämän luettelon sijasta asianomaiseen aihepiirilukuun; toteutuksen, testien ja käyttöönoton tehtävät kirjataan myöhemmin erikseen GitHub Issuesiin. Luettelo pidetään yhdenmukaisena vaatimusmäärittelyn kanssa.
 
 ### R1. Tietomallit ja skeemat
 
@@ -1606,9 +1619,24 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
+### A21. Ylläpitotehtävien tietomalli ja suoritusprosessi
 
+A20 määrittelee älykkään ylläpidon toimintaperiaatteet, mutta ylläpitotehtävän toteuttamiseen tarvittava tehtävä- ja ajomalli on vielä ratkaisematta. A21:ssä päätetään vähintään seuraavat kokonaisuudet:
+
+1. **Yhteinen tehtäväpyyntömalli:** miten seuranta- ja ylläpitotehtävät esitetään saman tehtäväjonon tehtävinä. Mallin tulee erottaa seuranta- ja ylläpitotehtävän pakolliset tiedot ilman, että ylläpitotehtävältä vaaditaan aiheetonta `topic_id`-, `task_type`- tai `tracking_id`-tunnistetta. Päätetään, käytetäänkö yhteistä tehtäväkuorta tehtävätyyppikohtaisine osineen vai muuta yhteensopivaa rakennetta.
+2. **Tunnisteet ja ajohistoria:** ylläpitotehtävän pysyvä tunniste (`maintenance_task_id`), yksittäisen suorituksen `run_id`, mahdollinen ylläpitotehtävän laajuus sekä niiden suhde seurannan `tracking_id`-tunnisteeseen ja yhteiseen kanoniseen ajohistoriaan.
+3. **Käynnistystavat ja aikataulutus:** ylläpidon ajastetut, tapahtumaperusteiset ja manuaaliset käynnistystavat, tehtäväkohtaiset suoritusvälit ja niiden konfigurointi. Päätetään myös, mitkä käynnistystavat kuuluvat ensimmäiseen versioon.
+4. **Yhteisen jonon oikeudenmukaisuus:** konkreettinen jonotus- ja vuorotteluperiaate, jolla seuranta- ja ylläpitotehtävät etenevät ilman jatkuvaa syrjäyttämistä. Päätetään vanhentuneiden tai toistuvasti epäonnistuneiden jonotehtävien käsittely sekä uudelleenyritysten vaikutus jonopaikkaan.
+5. **Ensimmäisen version ylläpitokyvykkyydet:** mitkä A20:n määrittelemistä ylläpitotoiminnoista ovat v1:n pakollinen vähimmäislaajuus. Arvioitavia toimintoja ovat lähde-ehdotusten käsittely ja uusien lähteiden etsintä, lähteiden soveltuvuuden ja duplikaattien arviointi, lähdetilastojen poikkeamien tarkastelu sekä perustason eheys- ja dokumentaatiotarkistukset.
+6. **Ylläpidon suorittaja ja oikeudet:** toimiiko Codex ensimmäisen version varsinaisena älykkäänä ylläpitotoimijana, millä käyttö- ja GitHub-oikeuksilla se toimii, miten toimijan identiteetti ja oikeusrajat varmennetaan sekä miten nämä toteutetaan A16:n ja A19:n rajoituksia rikkomatta. A20:n hyväksytyt toimintatasot ja rajaukset säilyvät lähtökohtina.
+7. **Ihmisen hyväksyntä ja GitHub-työnkulku:** kuka luo muutoksia sisältävät Pull Requestit, millä oikeuksilla tarkastaja hyväksyy ja muutokset yhdistetään, miten hyväksyntä sidotaan täsmälleen tarkastettuun commit-SHA:han, miten muuttunut ehdotus mitätöi aiemman hyväksynnän sekä miten hylkäys, korjaus ja epäonnistunut toteutus kirjataan. Hyväksynnän on oltava teknisesti pakotettu portti, ei pelkkä kommentti tai Valvomon näyttämä tila.
+8. **Valvomon ylläpitohistoria ja tietosopimus:** mitä tehtävä-, ajo-, jono-, ehdotus-, hyväksyntä-, muutos-, tarkistus- ja virhetietoja ylläpitonäkymä tarvitsee, mistä kanonisista tietueista tiedot luetaan ja miten tapahtumien järjestys, revisiot ja auditointijälki säilyvät.
+
+A21:n ratkaisu ei saa avata uudelleen A20:n hyväksyttyjä toimintatasoja, pakollisia deterministisiä tarkistuksia, hyväksyntää vaativien muutosten rajoja tai periaatetta yhdestä yhteisestä sarjallisesta tehtäväjonosta. Nykyisten automaatioiden ajastuksia, asetuksia tai kohdekeskusteluja ei muuteta suunnitteluratkaisun perusteella.
 
 ### Versiohistoria
+
+- **0.3.144 (30.11.2026):** yhdistettiin käynnistys- ja tuottajapromptien versionhallintamallit yhteiseen `registry.json`-rekisteriin ja yhtenäiseen `.txt`-versiotiedostojen käytäntöön; täsmennettiin käynnistyspromptien käyttöönoton täsmäytys sekä tuottajapromptien revisiosidonnainen käyttö. Lisättiin A21 avoimeksi suunnittelukokonaisuudeksi ylläpitotehtävien tietomallista ja suoritusprosessista. Korjattiin vaatimusmäärittelyn viittaus, suunnitelman otsikkonumerointia ja kehityskäytäntöjen label-luetteloa. Varsinaisia promptitiedostoja, rekisteritietueita, skeemoja, toteutusta, testejä, työnkulkuja tai automaatioita ei luotu tai muutettu.
 
 - **0.3.143 (30.11.2026):** kirjattiin hyväksytty yhteisten ja tuottajakohtaisten prompttien versionhallintamalli: ohjelmistorepon `prompts/`-hakemisto, erilliset käynnistys- ja peruspromptit, käyttötarkoituskohtaiset tunnisteet ja semanttinen versiointi, kopioitavuus esimerkiksi ChatGPT:n ajastettuihin tehtäviin sekä muuttumattomiin revisioihin sidottu käyttö. Promptien päivitys ei muuta käytössä olevia ajastettuja tehtäviä automaattisesti. Valmiiksi koottavat promptikokonaisuudet jätettiin myöhempään kehitykseen. Varsinaisia promptitiedostoja, testejä, integraatioita, työnkulkuja tai automaatioita ei tässä muutoksessa luotu tai muutettu.
 
