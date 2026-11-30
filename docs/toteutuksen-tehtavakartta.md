@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.9  
+**Versio:** 0.1.10  
 **Päiväys:** 30.11.2026  
 **Tila:** tehtäväkartta; vaiheet 2, 3 ja 4 toteutettu ja hyväksytty 30.11.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -124,8 +124,8 @@ Vaiheen GitHub-issuekokonaisuus:
 
 **Testaus ja varmennus:**
 
-- Ohjelmistorepon CI:n koko testikokonaisuus: 68 testiä, kaikki hyväksytty. Työnkulku [#46515660192](https://github.com/mikknikk/aiheseurain/actions/runs/46515660192) onnistui commitissa `bab252a1374c55cc8bde8c33325d95f457ec8472`.
-- Instanssin käynnistysvalidointi: kaikki perustietojen, vaiheen 3 määritysten, ohjelmistokiinnityksen ja vaiheen 4 toiminnallisen validoinnin vaiheet onnistuivat. Työnkulku [#46515935229](https://github.com/mikknikk/aiheseuranta/actions/runs/46515935229) onnistui instanssirevisiossa `b4264b314acc14aba4dc994afb4e9594bbcaeec1`.
+- Ohjelmistorepon CI:n koko testikokonaisuus: 71 testiä, kaikki hyväksytty. Työnkulku [#46517036187](https://github.com/mikknikk/aiheseurain/actions/runs/46517036187) onnistui commitissa `eb802f3c52459838035d039b9b188e0626c0dca9`. Tämän jälkeen tehty dokumentaatiopäivitys ei muuttanut testattua koodia.
+- Instanssin lopullinen käynnistysvalidointi: kaikki perustietojen, vaiheen 3 määritysten, ohjelmistokiinnityksen ja vaiheen 4 toiminnallisen validoinnin vaiheet onnistuivat. Työnkulku [#46517219162](https://github.com/mikknikk/aiheseuranta/actions/runs/46517219162) onnistui instanssirevisiossa `eda756dfc6b48d4c51f23b15532f9bf8646b1155`, joka käyttää ohjelmistorevisiota `494a656a36d075ce144093f0427275570404e572`. Instanssin `config/software.json` ja käynnistystyönkulun SHA-kiinnitykset vastaavat toisiaan ja ohjelmistorepon nykyistä `main`-revisiota.
 - Muutoksen laajuiset positiiviset, negatiiviset, viittausten ratkaisu-, luokkien erottelu-, polku-, revisio- ja määritysten yhdistämistestit kuuluvat ohjelmistorepon testikokonaisuuteen.
 - Rakenteellinen ja toiminnallinen validointi on erotettu toisistaan. Markdown-ohjeiden laaduntarkistus säilyy omana CI-tarkistuksenaan.
 
@@ -408,6 +408,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.10 (30.11.2026):** täsmennettiin tapahtumatyyppikohtaiset tapahtumaviitteet ja lähdetilastojen konfiguroitavat tarkastelujaksot. Päivitettiin vaiheen 4 testimäärä 71:een ja kirjattiin lopullinen ohjelmisto- ja instanssirevisio sekä onnistunut käynnistysvalidointi.
 
 - **0.1.9 (30.11.2026):** merkittiin vaihe 4 valmiiksi ja hyväksytyksi. Dokumentoitiin yhteiset ja pääskeemat, rakenteellinen sekä toiminnallinen validointi, CI-testien tulokset ja instanssin onnistunut käynnistysvalidointi.
 
