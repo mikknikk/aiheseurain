@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.113  
+**Versio:** 0.12.114  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -226,7 +226,7 @@ Ajon määräajan umpeutuminen kirjataan vastaanottajan tapahtumana ja ajon koko
 
 Tuottajan `success` ei tarkoita, että tulos olisi validoitu tai julkaistu. Julkaisuvirhe ei muuta onnistunutta tutkimustyötä epäonnistuneeksi.
 
-### 6.4 Tietosopimuksen vähimmäistarkistukset
+### 4.3.2 Tietosopimuksen vähimmäistarkistukset
 
 **Kaikille tehtäväluokille:**
 - `schema_version`, `task_class` ja `run_id` ovat pakollisia.
@@ -249,9 +249,9 @@ Tuottajan `success` ei tarkoita, että tulos olisi validoitu tai julkaistu. Julk
 Vastaanottaja ei tulkitse puuttuvaa tulostietuetta onnistumiseksi eikä muuta tuottajan ilmoittamaa tulosta. Ylläpitotehtävän elinkaaritila, hyväksyntäpäätös ja muutoksen toteutuminen validoidaan erillisinä tietoina.
 
 
-### 6.5 Ylläpitotehtävän toimitus- ja tulossopimus sekä yhteinen tilamalli
+### 4.3.3 Ylläpitotehtävän toimitus- ja tulossopimus sekä yhteinen tilamalli
 
-Tämä kohta täydentää kohtia 6.1–6.4 ja on ylläpitotehtävän toimitus- ja tulosrakenteen kanoninen määrittely. Seurantatehtävän kuuden tietoryhmän metatietomalli koskee vain tracking-tehtävää; sitä ei sovelleta ylläpitotehtävän pakollisena tietosisältönä.
+Tämä kohta täydentää edellä kuvattua tehtäväpyyntö- ja määritysmallia sekä tämän alaluvun vähimmäistarkistuksia. Se on ylläpitotehtävän toimitus- ja tulosrakenteen kanoninen määrittely. Seurantatehtävän kuuden tietoryhmän metatietomalli koskee vain tracking-tehtävää; sitä ei sovelleta ylläpitotehtävän pakollisena tietosisältönä.
 
 Molempien tehtäväluokkien toimituksen yhteisiä pakollisia tietoja ovat schema_version, task_class, run_id, delivery_id, software_revision ja instance_revision sekä tuottajan tunniste- ja versiotiedot. Luokkakohtainen tulosobjekti määräytyy task_class-arvon mukaan. Vain valitun tehtäväluokan kentät hyväksytään.
 
@@ -839,7 +839,9 @@ Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisteri
 
 ## 17. Muutokset
 
-- **0.12.113 – 30.11.2026:** täsmennettiin kehitysversion käyttösanastoa korvaamalla tuotantokäyttöönottoon, tuotantoaineistoon ja tuotantojulkaisuihin viittaavat ilmaukset ensimmäisen version toimintaa vastaavilla termeillä. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.156.
+- **0.12.114 – 30.11.2026:** korjattiin tehtäväpyynnön ja toimitussopimuksen alalukujen numerointi osaksi lukua 4.3 sekä poistettiin virheellinen viittaus puuttuviin lukuihin 6.1–6.4. Täsmennettiin ohjelmisto- ja instanssirepositorion vastuunjakoa, määritysten toteutusvaihetta ja A16:n tarkistusten sijoittumista. Toteutussuunnitelman viittaus päivitettiin.
+
+- **0.12.113 – 30.11.2026:** täsmennettiin kehitysversion käyttösanastoa korvaamalla tuotantokäyttöönottoon, tuotantoaineistoon ja tuotantojulkaisuihin viittaavat ilmaukset ensimmäisen version toimintaa vastaavilla termeillä. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.157.
 
 - **0.12.112 – 30.11.2026:** yhdenmukaistettiin ohjelmistoversion kiinnityksen sanasto ja täsmennettiin raportintuottajan ja vastaanottajan roolijaon olevan käsittelysääntö, ei ensimmäisessä versiossa teknisesti haarasuojauksella pakotettu oikeusraja. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.155.
 
