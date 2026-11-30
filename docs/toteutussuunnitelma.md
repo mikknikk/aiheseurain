@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.155  
+**Versio:** 0.3.156  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
-**Perusta:** [Vaatimusmäärittely 0.12.112](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.113](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1060,7 +1060,7 @@ Repositorioon julkaiseminen ei yksin tarkoita julkista saatavuutta. Jos commit o
 
 Kokonaisuuden hyväksymistestit kattavat vähintään normaalin raportin, `no_report`-tuloksen, saman toimituksen uudelleenlähetyksen, ristiriitaisen ja virheellisen toimituksen, tilapäisen teknisen virheen, epäselvän commit-tuloksen, myöhäisen toimituksen, Pages-julkaisun viiveen tai virheen sekä RSS-itemin, GUIDin ja ajotietueen keskinäisen eheyden. Hyväksyminen edellyttää, että käsittelyvaiheet ovat jäljitettävissä, virheistä jää selvitykseen riittävät tiedot, aiemmin hyväksyttyä tai julkaistua sisältöä ei korvata vahingossa ja julkaisu estyy, jos pakollinen validointi ei läpäise.
 
-Hyväksymiskriteerien määrittely ei vielä tarkoita testien toteuttamista, tuotantokäyttöönottoa tai koko toteutussuunnitelman hyväksymistä. Uudelleenyritysten toimintaperiaatteet on päätetty kohdassa 2.6.7; niiden määritysarvot täsmennetään skeematyössä.
+Hyväksymiskriteerien määrittely ei vielä tarkoita testien toteuttamista, käyttöönottoa tai koko toteutussuunnitelman hyväksymistä. Uudelleenyritysten toimintaperiaatteet on päätetty kohdassa 2.6.7; niiden määritysarvot täsmennetään skeematyössä.
 
 #### 2.6.7 Jonon ja uudelleenyritysten toimintamalli
 
@@ -1658,7 +1658,7 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 11. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit.
 12. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
 
-Vaiheistus on suunnitteluehdotus. Se ei anna lupaa käynnistää tuotantoa tai muuttaa nykyisiä automaatioita.
+Vaiheistus on suunnitteluehdotus. Se ei anna lupaa ottaa järjestelmää vakavaan tuotantokäyttöön tai muuttaa nykyisiä automaatioita.
 
 ## 5. Myöhempiin versioihin jätetyt kehitystehtävät
 
@@ -1684,6 +1684,8 @@ Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän
 Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.156 (30.11.2026):** siistittiin vielä kehitysversion käyttöä kuvaavaa sanastoa: korvattiin ensimmäisen version yhteydessä tarpeettomat tuotantokäyttöönotto- ja tuotantoajo-termit täsmällisillä käyttöönotto- ja suoritusilmauksilla.
 
 - **0.3.155 (30.11.2026):** yhdenmukaistettiin myös arkkitehtuuriperiaatteiden toimituskanavan ja julkaisukerroksen kuvaukset ensimmäisen version kehitysmalliin. Poistettiin Codex Connectorin haararajoitusten teknistä varmentamista edellyttävät vanhat kohdat ja erotettiin myöhempien versioiden suojausmalli ensimmäisestä versiosta. Korjattiin tuotantoajoon viittaavaa sanastoa.
 
