@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.110  
+**Versio:** 0.12.111  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -394,7 +394,7 @@ Vastaanottavan järjestelmän validointi on julkaisun portinvartija. Minkään t
 
 Ensimmäisessä versiossa raportintuottajana toimii ChatGPT:n ajastettu tehtävä. Se toimittaa valmiin toimituspaketin GitHubiin nykyisen Codex Connector -yhteyden kautta ilman erillistä raportintuottajan GitHub Appia. Normaalin tehtävätoimituksen sovittu kohde on `raportit-inbox`, mutta ensimmäisessä versiossa tätä haararajaa ei pakoteta GitHubin haarasuojauksella tai erillisellä teknisellä käyttöoikeusrajalla. Kehitysvaiheessa käyttäjän erikseen valtuuttamat ylläpitomuutokset voivat kohdistua kaikkiin haaroihin. Normaalin toimitussopimuksen mukaan raportintuottaja ei muuta julkaistuja RSS-tiedostoja eikä käsittele arkisto- tai julkaisusisältöä; vastaanottaja käsittelee toimituksen, arkistoi sen ja julkaisee hyväksytyn RSS-sisällön. Erillinen GitHub App ja teknisesti rajattu tuotantotuottajan identiteetti kuuluvat mahdolliseen myöhempään versioon, eivät ensimmäisen version vaatimuksiin. Kehitysvaiheen ylläpitomuutokset erotetaan tavallisista tehtävätoimituksista ja varsinaisista ajotapahtumista; ajohistorian append-only-periaate on sovelluksen käsittelysääntö, ei haarasuojauksella taattu ominaisuus. Toimituspaketin polku on `deliveries/{run_id}/{delivery_id}/`, ja paketti sisältää vähintään tulostilan edellyttämät tiedostot, kuten `metadata.json` ja tarvittaessa `item.xml`. Vastaanottohaaran nykyisessä puussa säilytetään vain käsittelemättömät toimitukset. Käsitellyt toimitukset arkistoidaan haaraan `raportit-arkisto`, joka sisältää alkuperäiset toimituspaketit, hyväksytyt ja hylätyt päätökset, kanoniset ajotietueet sekä tapahtumahistorian välituloksineen ja virhetietoineen. Arkistointi ja sen takaisinluvun varmennus tehdään ennen inbox-toimituksen poistamista. Valvomo lukee toimitusten ja käsittelyjen historiatiedot arkistosta. `main`-haaraan viedään tavallisista toimituksista vain hyväksytyt RSS-itemit ja syötetiedostot.
 
-Codex Connector on ChatGPT:n ja GitHubin välinen yhteys, ei instanssirepoon asennettava GitHub App. Käytännön toimitustesti osoitti, että ajastettu ChatGPT-tehtävä pystyi luomaan testitiedoston instanssirepositorion erilliseen haaraan Codex Connectorin kautta. Testi ei kuitenkaan osoita tuotantotuottajan käyttöoikeuksien olevan teknisesti rajattavissa.
+Codex Connector on ChatGPT:n ja GitHubin välinen yhteys, ei instanssirepoon asennettava GitHub App. Käytännön toimitustesti osoitti, että ajastettu ChatGPT-tehtävä pystyi luomaan testitiedoston instanssirepositorion erilliseen haaraan Codex Connectorin kautta. Testi ei kuitenkaan osoita, että Codex Connectorin käyttöoikeudet voitaisiin teknisesti rajata vain yksittäiseen haaraan.
 
 Ensimmäisessä versiossa samaa nykyistä Codex Connector -yhteyttä käytetään raportintuottajan toimituksiin; erillistä GitHub App -identiteettiä tai haarakohtaista teknistä oikeusrajaa ei luoda. Yhteyden käyttöoikeudet voivat mahdollistaa kirjoittamisen useisiin haaroihin, ja tämä otetaan huomioon kehityskäytännöissä: normaali tehtävätoimitus kohdistetaan `raportit-inbox`-haaraan, mutta käyttäjän erikseen valtuuttama kehitystyö voi kohdistua muihin haaroihin. Ensimmäisen version käyttö ei perustu siihen, että Codex Connectorin oikeudet voitaisiin teknisesti rajata vain yhteen haaraan. Mahdollisen myöhemmän version erillinen GitHub App ja teknisesti rajatut kirjoitusoikeudet arvioidaan erikseen.
 
@@ -838,6 +838,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 17. Muutokset
+
+- **0.12.111 – 30.11.2026:** täsmennettiin Codex Connectorin toimitustestin merkitys: se ei osoita haarakohtaisten käyttöoikeuksien teknistä rajaamista. Korjattiin toteutussuunnitelman viittaus versioon 0.3.154.
 
 - **0.12.110 – 30.11.2026:** yhdenmukaistettiin ihmishyväksynnän vaatimukset ensimmäisen version kehityskäytön kanssa: PR on vapaaehtoinen eikä haarasuojausta tai teknisesti pakotettua hyväksyntäporttia käytetä. Selkeytettiin Codex Connectorin toimituskohteen ja tosiasiallisten oikeuksien ero, erotettiin myöhempien versioiden GitHub App- ja ruleset-malli ensimmäisestä versiosta sekä korjattiin vanhentuneet käyttöönoton oikeusrajojen varmennusvaatimukset. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.153.
 
