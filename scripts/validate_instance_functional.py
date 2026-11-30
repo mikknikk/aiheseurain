@@ -127,44 +127,97 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
         try:
             task=read(task_path)
             for key,field in (("software","software_revision"),("instance","instance_revision")):
-                if revisions and revisions.get(key) and task.get(field)!=revisions[key]: errors.append(f"{task_path} | {field} | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
+                if revisions and revisions.get(key) and task.get(field)!=revisions[key]:
+                    errors.append(f"{task_path} | {field} | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
             issued,deadline=stamp(task.get("issued_at")),stamp(task.get("deadline_at"))
-            if issued and deadline and deadline<issued: errors.append(f"{task_path} | deadline_at | time_order | määräaika on ennen tehtävän muodostamista")
+            if issued and deadline and deadline<issued:
+                errors.append(f"{task_path} | deadline_at | time_order | määräaika on ennen tehtävän muodostamista")
+            # Jokainen tehtäväpyynnön tiedostoviittaus ratkaistaan ilmoitetusta repositoriosta.
+            for field in ("inputs","instructions"):
+                for index,reference in enumerate(task.get(field,[])):
+                    if not isinstance(reference,dict): continue
+                    repository=reference.get("repository")
+                    root=software_root if repository=="software" else instance_root if repository=="instance" else None
+                    if root is None:
+                        errors.append(f"{task_path} | {field}[{index}].repository | repository | viittauksen repositorio ei ole software tai instance")
+                        continue
+                    if safe(root,reference.get("path")) is None:
+                        errors.append(f"{task_path} | {field}[{index}].path | missing_file | tiedostoa ei löydy ilmoitetusta repositoriosta ja revisiosta")
+                    revision=reference.get("revision")
+                    if revision and revisions and revision!=revisions.get(repository):
+                        errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | tiedostoviittaus ei osoita tarkistettavaan muuttumattomaan revisioon")
+                    if field=="inputs" and reference.get("kind")=="source_registry" and (repository!="instance" or reference.get("path")!="data/sources/registry.json"):
+                        errors.append(f"{task_path} | inputs[{index}] | revision_mismatch | lähderekisterin on oltava tehtävän instanssirevisiossa")
             if task.get("task_class")=="tracking":
                 entry=topics.get(task.get("topic_id"))
-                if not entry: errors.append(f"{task_path} | topic_id | missing_reference | aihetta ei löydy instanssirevisiosta")
+                if not entry:
+                    errors.append(f"{task_path} | topic_id | missing_reference | aihetta ei löydy instanssirevisiosta")
                 else:
                     topic=entry[1]
-                    if task.get("tracking_id")!=topic.get("tracking_id") or task.get("task_type")!=topic.get("task_type"): errors.append(f"{task_path} | tracking_id/task_type | incompatible_reference | tehtävä ei vastaa aihemääritystä")
-                    if [x.get("id") for x in task.get("profiles",[])]!=topic.get("profiles",[]): errors.append(f"{task_path} | profiles | merge_order | tehtävän profiilit tai niiden järjestys eivät vastaa aihemääritystä")
-                    if task.get("task_type") in types:
+                    if task.get("tracking_id")!=topic.get("tracking_id") or task.get("task_type")!=topic.get("task_type"):
+                        errors.append(f"{task_path} | tracking_id/task_type | incompatible_reference | tehtävä ei vastaa aihemääritystä")
+                    task_profiles=task.get("profiles",[])
+                    if [x.get("id") for x in task_profiles]!=topic.get("profiles",[]):
+                        errors.append(f"{task_path} | profiles | merge_order | tehtävän profiilit tai niiden järjestys eivät vastaa aihemääritystä")
+                    for index,profile_ref in enumerate(task_profiles):
+                        profile_entry=profiles.get(profile_ref.get("id"))
+                        if not profile_entry: continue
+                        expected_path=profile_entry[0].relative_to(instance_root).as_posix()
+                        if profile_ref.get("repository")!="instance" or profile_ref.get("path")!=expected_path:
+                            errors.append(f"{task_path} | profiles[{index}] | repository_mismatch | profiiliviittaus ei osoita instanssin oikeaan tiedostoon")
+                        if revisions and profile_ref.get("revision")!=revisions.get("instance"):
+                            errors.append(f"{task_path} | profiles[{index}].revision | revision_mismatch | profiili ei ole tehtävän instanssirevisiossa")
+                    task_type=types.get(task.get("task_type"))
+                    if task_type:
+                        merged=copy.deepcopy(task_type[1].get("defaults",{}))
+                        for profile_ref in task_profiles:
+                            profile_entry=profiles.get(profile_ref.get("id"))
+                            if profile_entry:
+                                merged=merge(merged,profile_entry[1].get("settings",{}))
+                        merged=merge(merged,topic.get("settings",{}))
+                        if task.get("resolved_config")!=merged:
+                            errors.append(f"{task_path} | resolved_config | merge_mismatch | snapshot ei vastaa oletusten, järjestettyjen profiilien ja aiheen asetusten yhdistämistulosta")
                         from jsonschema import Draft202012Validator,FormatChecker
-                        ref=types[task["task_type"]][1].get("config_schema",{})
+                        ref=task_type[1].get("config_schema",{})
                         sp=safe(software_root,ref.get("path"))
                         if sp:
                             sc=read(sp)
                             for e in Draft202012Validator(sc,format_checker=FormatChecker()).iter_errors(task.get("resolved_config")):
                                 fld=".".join(str(x) for x in e.absolute_path) or "<juuri>"
                                 errors.append(f"{task_path} | resolved_config.{fld} | {e.validator} | tehtävän asetussnapshot ei kelpaa: {e.message}")
-                period=task.get("period",{}); start,end=stamp(period.get("from")),stamp(period.get("to"))
-                if start and end and end<start: errors.append(f"{task_path} | period.to | time_order | seurantajakson loppu on ennen alkua")
+                    period=task.get("period",{}); start,end=stamp(period.get("from")),stamp(period.get("to"))
+                    if start and end and end<start:
+                        errors.append(f"{task_path} | period.to | time_order | seurantajakson loppu on ennen alkua")
             elif task.get("task_class")=="maintenance":
                 entry=maint.get(task.get("maintenance_task_id"))
-                if not entry: errors.append(f"{task_path} | maintenance_task_id | missing_reference | ylläpitotehtävää ei löydy")
-                elif entry[1].get("maintenance_type_id")!=task.get("maintenance_type_id") or entry[1].get("scope")!=task.get("scope"): errors.append(f"{task_path} | scope | incompatible_reference | tehtävä ei vastaa ylläpitomääritystä")
-        except Exception as e: errors.append(f"{task_path} | <juuri> | task | tehtäväpyynnön tarkistus epäonnistui: {e}")
+                if not entry:
+                    errors.append(f"{task_path} | maintenance_task_id | missing_reference | ylläpitotehtävää ei löydy")
+                elif entry[1].get("maintenance_type_id")!=task.get("maintenance_type_id") or entry[1].get("scope")!=task.get("scope") or entry[1].get("trigger")!=task.get("trigger"):
+                    errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomääritystä")
+        except Exception as e:
+            errors.append(f"{task_path} | <juuri> | task | tehtäväpyynnön tarkistus epäonnistui: {e}")
     if delivery_path and task_path:
         try:
             task,delivery=read(task_path),read(delivery_path)
-            for f in ("task_class","run_id","software_revision","instance_revision","tracking_id","topic_id","task_type","maintenance_task_id","maintenance_type_id"):
-                if f in task and task.get(f)!=delivery.get(f): errors.append(f"{delivery_path} | {f} | task_mismatch | toimitus ei vastaa tehtäväpyyntöä")
-        except Exception as e: errors.append(f"{delivery_path} | <juuri> | delivery | toimituksen tarkistus epäonnistui: {e}")
+            fields=["task_class","run_id","software_revision","instance_revision"]
+            fields += ["tracking_id","topic_id","task_type","period"] if task.get("task_class")=="tracking" else ["maintenance_task_id","maintenance_type_id","scope","trigger"]
+            for field in fields:
+                if task.get(field)!=delivery.get(field):
+                    errors.append(f"{delivery_path} | {field} | task_mismatch | toimitus ei vastaa alkuperäistä tehtäväpyyntöä")
+        except Exception as e:
+            errors.append(f"{delivery_path} | <juuri> | delivery | toimituksen tarkistus epäonnistui: {e}")
     if run_path and task_path:
         try:
             task,run=read(task_path),read(run_path)
-            for f in ("task_class","run_id","software_revision","instance_revision"):
-                if task.get(f)!=run.get(f): errors.append(f"{run_path} | {f} | task_mismatch | ajotietue ei vastaa tehtäväpyyntöä")
-        except Exception as e: errors.append(f"{run_path} | <juuri> | run | ajotietueen tarkistus epäonnistui: {e}")
+            for field in ("task_class","run_id","software_revision","instance_revision"):
+                if task.get(field)!=run.get(field):
+                    errors.append(f"{run_path} | {field} | task_mismatch | ajotietue ei vastaa tehtäväpyyntöä")
+            expected_task=({key:task.get(key) for key in ("tracking_id","topic_id","task_type")} if task.get("task_class")=="tracking"
+                           else {key:task.get(key) for key in ("maintenance_task_id","maintenance_type_id","scope")})
+            if run.get("task")!=expected_task:
+                errors.append(f"{run_path} | task | task_mismatch | kanonisen ajotietueen tehtäväobjekti ei vastaa tehtäväpyyntöä")
+        except Exception as e:
+            errors.append(f"{run_path} | <juuri> | run | ajotietueen tarkistus epäonnistui: {e}")
     return errors
 
 def main():
