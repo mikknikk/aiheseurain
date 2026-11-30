@@ -40,7 +40,7 @@ EXAMPLES = {
     "configuration/source-proposal.schema.json":{
         "schema_version":"1.0.0","proposal_id":UUID,"status":"pending",
         "source":{"name":"Example source","publisher":"Example publisher"},
-        "channels":[{"channel_id":"web","url":"https://example.org","kind":"website"}],
+        "channels":[{"url":"https://example.org","kind":"website"}],
         "provenance":{"discovered_at":STAMP,"discovery_method":"manual","run_id":"run-1"},
         "rationale":"Relevant to the topic"},
     "configuration/task-type-config/news-report.schema.json":{"search_terms":[],"content_scope":"news"},
