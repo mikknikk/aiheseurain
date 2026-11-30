@@ -32,7 +32,7 @@ Automaation käynnistyskehotteet tallennetaan `prompts/`-hakemistoon `.txt`-tied
 - Huomioi vaalea ja tumma tila sekä pakotetut värit.
 
 ## RSS ja artikkelien HTML
-- Koko uutis- tai näytösraportti kuuluu itemin `description`-elementtiin CDATA-alueen sisällä semanttisena HTML:nä.
+- Koko uutis- tai näytösraportti kuuluu RSS-itemin `content:encoded`-elementtiin CDATA-alueen sisällä semanttisena HTML:nä. `description` on valinnainen eikä korvaa `content:encoded`-elementtiä.
 - Älä käytä RSS-itemin sisällä item-kohtaista `<link>`-elementtiä. Kanavatason `<link>` ja Atomin kanavatason `atom:link rel="self"` ovat sallittuja.
 - Lisää jokaisen itemin loppuun otsikoitu lähdeluettelo ja kuvaavat lähdelinkit. Näytösrivin linkit eivät korvaa lähdeluetteloa.
 - Näytösraportissa elokuvan nimi on otsikko ja paikkakunnat sen alaotsikoita. Käytä listoja semanttisesti.
@@ -60,15 +60,18 @@ Backlogiin siirrettyä testausta ei lasketa tehdyksi testaukseksi. WCAG 2.2 AAA 
 - Tarkista otsikkohierarkia, kielimääritys, linkkitekstit, alt-tekstit ja taulukoiden otsikot.
 - Automaattiset Lighthouse-/axe-tulokset eivät yksin todista AAA-vaatimusten täyttymistä.
 
-## Tämän muutoksen testauksen tila
-Automaattiset testit tarkistavat RSS/XML:n rakenteen ja viittaukset sekä Valvomon JavaScriptin syntaksin, tuoreustulkinnan, aihekierron, tilatietojen rakenteen ja keskeiset virhetilat. Valvomon kontrasti-, ruudunlukija-, näppäimistö-, mobiili- ja suurennustestausta ei ole vielä suoritettu. WCAG 2.2 AAA -tason toteutumista ei siksi väitetä varmennetuksi.
+## Nykyinen testauksen tila
+
+Ensimmäisen version uusi Valvomo, RSS-lukija ja RSS-julkaisukerros eivät ole vielä toteutettuja. Niiden käyttöliittymä- tai selaintestauksesta ei siksi ole nykyisiä testituloksia. Repositorion aktiiviset automaattiset tarkistukset kattavat tällä hetkellä dokumentaation laaduntarkistuksen ja GitHub Project -synkronoinnin. Ne eivät todista RSS-sisällön, Valvomon tai RSS-lukijan saavutettavuutta.
+
+Vanhan toteutuksen käyttöliittymäkoodi on arkistoitu eikä sen aiempia testituloksia pidä esittää uuden järjestelmän testituloksina. Kun uudet käyttöliittymät ja julkaisukerros toteutetaan, niiden lähdekoodi-, automaatio-, selain- ja manuaaliset saavutettavuustestit kirjataan erikseen. WCAG 2.2 AAA on tavoitetaso, ei nykytilasta annettava vaatimustenmukaisuusväite.
 
 
 ## Manuaalisen saavutettavuustestauksen menettely
 
 17.11.2026 tehdyn lähdekoodikatselmoinnin rajaus, havainnot, korjaukset ja tekemättä jääneet manuaaliset testit on kirjattu [saavutettavuuskatselmoinnin raporttiin](../archive/legacy-implementation-2026-11-20/docs/saavutettavuuskatselmointi-2026-11-17.md). Raportti ei ole WCAG-vaatimustenmukaisuustodistus.
 
-Automaattiset testit eivät korvaa manuaalista arviointia. Testaa vähintään GitHubissa renderöidyt keskeiset Markdown-dokumentit sekä RSS-sisältöä näyttävä käytännössä käytetty lukija. Repositorion oma Valvomo on lisättävä testattaviin kohteisiin. Testaa myös sen lataus- ja virhetilat, automaatiokorttien erillisyys, aihekierron esitystapa ja GitHub Actions -vaiheiden ymmärrettävyys. Älä yleistä yhden selaimen tai ruudunlukijan tulosta kaikkiin käyttöympäristöihin.
+Automaattiset testit eivät korvaa manuaalista arviointia. Testaa GitHubissa renderöidyt keskeiset Markdown-dokumentit sekä RSS-sisältöä näyttävä käytännössä käytetty lukija. Kun uusi Valvomo toteutetaan, lisää se testattaviin kohteisiin ja arvioi myös sen lataus- ja virhetilat, automaatiokorttien erillisyys, aihekierron esitystapa ja GitHub Actions -vaiheiden ymmärrettävyys. Älä yleistä yhden selaimen tai ruudunlukijan tulosta kaikkiin käyttöympäristöihin.
 
 ### Testausympäristön kirjaaminen
 
@@ -81,8 +84,8 @@ Kirjaa jokaisesta testikerrasta testaaja, päivämäärä, käyttöjärjestelmä
 3. **Suurennus ja responsiivisuus:** tarkista vähintään 200 % ja 400 % suurennus sekä 320 CSS-pikselin leveä näkymä. Varmista, ettei tavallinen tekstisisältö vaadi vaakavieritystä eikä tietoa tai toimintoja katoa.
 4. **Kontrastit:** tarkista tekstin, linkkien, fokusmerkkien ja muiden olennaisten käyttöliittymäelementtien kontrasti. AAA-tavoitteena tavallisen tekstin kontrasti on vähintään 7:1 ja suuren tekstin 4,5:1.
 5. **Väritilat:** tarkista vaalea ja tumma tila sekä pakotetut värit, jos testattu käyttöympäristö tukee niitä.
-6. **Valvomo:** tarkista pääsisältöön siirtyminen, päänavigaatio, otsikkohierarkia, automaatiokorttien erottelu, tilamerkintöjen ymmärrettävyys, aihekierron lista, virhe- ja varoitustiedot sekä Actions-vaiheiden avattavat yksityiskohdat. Testaa myös tilanne, jossa JSON tai GitHub API ei vastaa.
-7. **RSS-lukija:** tarkista otsikoiden ja listojen rakenne, lähdelinkkien nimet, linkkien käyttö näppäimistöllä ja ruudunlukijalla sekä se, ettei raportin sisältö riipu pelkästä visuaalisesta asettelusta.
+6. **Valvomo (kun uusi käyttöliittymä on toteutettu):** tarkista pääsisältöön siirtyminen, päänavigaatio, otsikkohierarkia, automaatiokorttien erottelu, tilamerkintöjen ymmärrettävyys, aihekierron lista, virhe- ja varoitustiedot sekä Actions-vaiheiden avattavat yksityiskohdat. Testaa myös tilanne, jossa JSON tai GitHub API ei vastaa.
+7. **RSS-lukija (kun uusi lukija on toteutettu):** tarkista otsikoiden ja listojen rakenne, lähdelinkkien nimet, linkkien käyttö näppäimistöllä ja ruudunlukijalla sekä se, ettei raportin sisältö riipu pelkästä visuaalisesta asettelusta.
 
 Älä merkitse testausta tehdyksi pelkän suunnitelman, automaattisen Lighthouse-/axe-tuloksen tai GitHubin Markdown-esikatselun perusteella. Kirjaa myös epäonnistuneet ja soveltumattomat kohdat. WCAG 2.2 AAA -tason väite edellyttää kaikkien soveltuvien onnistumiskriteerien asianmukaista arviointia; tämä tarkistuslista on apuväline, ei vaatimustenmukaisuustodistus.
 
@@ -118,4 +121,4 @@ Kopioi tämä osio uuteen testausmerkintään ja täytä vain tosiasiassa tehdyt
 
 ## Valvomon ajohistorianäkymä
 
-Ajohistorianäkymän tulee säilyttää automaatiokohtaiset otsikot, luettavat tilatekstit ja vaiheiden järjestys myös ilman värejä. Aiemmat ajot avataan natiivilla `details/summary`-rakenteella, jonka on toimittava näppäimistöllä. Dynaamisesti päivittyvä tulosalue käyttää `aria-live="polite"`-ilmoitusta; se ei saa siirtää fokusta automaattisesti. Mobiilissa kortit pinoutuvat yhteen sarakkeeseen eikä vaihetekstin tarvitse mahtua vaakasuunnassa. Testit tarkistavat rakenteen ja tilojen tulkinnan, mutta eivät korvaa manuaalista näppäimistö-, ruudunlukija-, suurennus- tai kontrastitestausta.
+Kun uusi Valvomon ajohistorianäkymä toteutetaan, sen tulee säilyttää automaatiokohtaiset otsikot, luettavat tilatekstit ja vaiheiden järjestys myös ilman värejä. Aiemmat ajot avataan natiivilla `details/summary`-rakenteella, jonka on toimittava näppäimistöllä. Dynaamisesti päivittyvä tulosalue käyttää `aria-live="polite"`-ilmoitusta; se ei saa siirtää fokusta automaattisesti. Mobiilissa kortit pinoutuvat yhteen sarakkeeseen eikä vaihetekstin tarvitse mahtua vaakasuunnassa. Nämä ovat tulevan toteutuksen vaatimuksia, eivät kuvaus nykyisestä käyttöliittymästä tai suoritetuista testeistä.
