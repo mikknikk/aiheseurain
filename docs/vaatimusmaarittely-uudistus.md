@@ -35,7 +35,7 @@ Tämä on vaatimusmäärittely, ei tekninen toteutussuunnitelma. Se ei lukitse t
 1. **Yksinkertaisuus:** tarve ratkaistaan mahdollisimman vähillä komponenteilla, tietovarastoilla ja prosessivaiheilla.
 2. **Tuottajariippumattomuus:** tutkimuksen ja raportin voi tuottaa ihminen, tekoäly, ohjelmisto tai muu soveltuva toimija. Aiheseurain määrittelee tuloksen vaatimukset, ei tuottajan teknologiaa.
 3. **Yksi yhteinen ajomalli:** kaikki aiheet ja seurantatyypit käyttävät samaa perusprosessia.
-4. **Yksi aihe ajossa:** yksi käynnistys käsittelee enintään yhden aiheen. Useiden aiheiden yhdistämistä samaan ajokertaan tai batch-orkestrointia ei tarvita ensimmäisessä versiossa.
+4. **Yksi tehtävä käynnistyksessä:** yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä. Tehtävä voi olla tracking- tai maintenance-tehtävä. Tracking-tehtävä käsittelee yhtä seurattavaa aihe–profiili–tehtävätyyppi-yhdistelmää; maintenance-tehtävä ei edellytä aihetta. Useiden tehtävien batch-orkestrointia ei tarvita ensimmäisessä versiossa.
 5. **Aihekohtainen erillisyys:** yhden aiheen lähteitä, havaintoja, raportteja tai tilaa ei sekoiteta toiseen aiheeseen.
 6. **Dynaamiset aiheet:** yleinen vaatimusmäärittely ei sisällä kiinteää aihelistaa. Aiheita hallitaan määrityksillä.
 7. **Määrityspohjaisuus:** aiheiden erot, kuten seurantatiheys, sisältö, tapahtumatyypit ja raporttipohja, kuvataan asetuksilla ja seurantatyypillä.
