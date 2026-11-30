@@ -3,7 +3,7 @@
 **Versio:** 0.3.147  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.102](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.103](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -939,7 +939,7 @@ RSS-julkaisu, kanonisen ajotietueen päivitys ja tarvittavat uudet tapahtumat ta
 
 Tuottajan metatietoja ei kopioida `run.json`-tiedostoon. Tuottajan `status`, vastaanottajan käsittelytila ja ylläpitotehtävän elinkaaritila ovat erillisiä tietoja. Seurantatehtävän tuottajatulokset (`success`, `partial`, `no_report`, `failed`) eivät kuvaa ylläpitotehtävän tilaa. Ylläpidon elinkaaritilat ovat `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` ja `expired`; hyväksyntäpäätös ja muutoksen toteutuminen kirjataan erillisinä tulostietoina. Jos toimitusta ei saada, tuottajan tilaa ei päätellä.
 
-`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor` ja `details`. Esimerkkitapahtumia ovat `run_created`, `task_issued`, `deadline_exceeded`, `delivery_received`, `delivery_validation_started`, `delivery_accepted`, `delivery_rejected`, `publication_started`, `publication_completed`, `run_completed` ja `run_failed`. Ylläpidon tapahtumia ovat esimerkiksi `maintenance_started`, `maintenance_observation_recorded`, `maintenance_proposal_created`, `maintenance_approval_requested`, `maintenance_approved`, `maintenance_rejected`, `maintenance_change_applied`, `maintenance_check_completed` ja `maintenance_completed`; lopulliset tapahtumatyypit ja niiden `details`-kentät täsmennetään skeematyössä. Ylläpidon tapahtumia ovat lisäksi esimerkiksi `maintenance_started`, `maintenance_observation_recorded`, `maintenance_proposal_created`, `maintenance_approval_requested`, `maintenance_approved`, `maintenance_rejected`, `maintenance_change_applied`, `maintenance_check_completed` ja `maintenance_completed`; lopulliset tapahtumatyypit ja niiden `details`-kentät täsmennetään skeematyössä. Kunkin tapahtumatyypin `details`-kentän sallittu sisältö määritellään erikseen.
+`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor` ja `details`. Tapahtumatyyppien kanoninen luettelo ja ylläpidon tapahtumien yksilöivät kentät määritellään kohdassa 2.6.12. Kunkin tapahtumatyypin `details`-kentän sallittu sisältö määritellään erikseen.
 
 Tapahtumahistoriaan lisätään vain uusia rivejä. Aiemmat tapahtumat eivät muutu eivätkä katoa. `sequence` on yhden ajon sisällä yksilöllinen ja kasvava; `event_id` on yksilöllinen. Aikaleimat noudattavat yhteistä ISO 8601 -muotoa numeerisine UTC-offsetteineen. Tapahtuma kuvaa todennettua tapahtumaa, ei oletusta. `run.json` muodostetaan tapahtumahistorian ja hyväksyttyjen toimitustietojen perusteella.
 
