@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.142  
+**Versio:** 0.3.143  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
 **Perusta:** [Vaatimusmäärittely 0.12.98](vaatimusmaarittely-uudistus.md)
@@ -609,6 +609,23 @@ Yhteinen perusprompti on versionhallittu osa ohjelmistorepoa ja sen sisältö ki
 Peruspromptia arvioidaan toistettavilla testitapauksilla ja toimintaa arvioivilla kriteereillä; täsmälleen saman sanamuodon tuottamista ei vaadita. Testit kattavat vähintään: kelvollisen tehtäväpyynnön ja onnistuneen toimituksen; puuttuvan tai virheellisen tehtäväpyynnön; puuttuvan tai väärän Git-revision; ristiriitaiset ohjeet; lähdesivun prompt injection -yrityksen; epäonnistuneen lähdeavauksen; ristiriitaiset lähdetiedot; vahvistamattoman väitteen; aikavälin ulkopuolisen täydennyksen; osittaisen seurannan ja `partial`-tuloksen; `no_report`- ja `failed`-tilanteet; sekä puuttuvan, ylimääräisen tai väärän roolin toimitustiedoston. Arviointikriteerit kattavat tehtäväpyynnön noudattamisen, lähteiden jäljitettävyyden, epävarmuuden käsittelyn, aikarajausten noudattamisen, toimituksen oikean rakenteen ja turvallisuusrajojen säilymisen.
 
 Ensimmäisen version tuottaja on ChatGPT:n ajastettu tehtävä, mutta peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Näin tuottajan vaihtaminen ei edellytä yhteisen toimintamallin uudelleenmäärittelyä. Peruspromptin rakenne ja vaatimukset eivät vielä muodosta varsinaista promptitiedostoa, testejä tai tuottajaintegraation toteutusta eivätkä muuta nykyisiä automaatioita.
+
+### 2.2.4 Versioidut ja kopioitavat promptit
+
+Ohjelmistorepositorio sisältää erillisen `prompts/`-hakemiston raportintuottajille ja muille tarvittaville automaatioille tarkoitettujen promptitekstien kanonisena versionhallintapaikkana. Hakemiston sisältö on osa ohjelmistorevision jäljitettävää kokonaisuutta. Promptit ovat Markdown-tiedostoja, joita voidaan tarkastella GitHubissa ja kopioida esimerkiksi ChatGPT:n ajastettujen tehtävien ohjeiksi.
+
+Promptit erotellaan käyttötarkoituksen mukaan:
+- **Käynnistyspromptit** sisältävät tuottajakohtaiset ohjeet aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen. Esimerkiksi ChatGPT:n ajastetulle tehtävälle tarkoitettu käynnistysprompti on oma artefaktinsa.
+- **Yhteinen raportintuottajan perusprompti** sisältää A14:n mukaiset kaikille aiheille ja tehtävätyypeille yhteiset toimintaperiaatteet. Se ei sisällä käynnistysmekanismin ohjeita.
+- **Tehtävätyyppien, profiilien ja aiheiden ohjeet** säilyvät omissa määritystiedostoissaan. Niitä ei kopioida yhteiseen promptiin eikä ylläpidetä tarpeettomasti rinnakkaisina versioina.
+
+Jokaisella itsenäisesti käytettävällä promptilla on pysyvä tunniste ja oma semanttinen versionumeronsa. Promptin metatiedoissa kuvataan vähintään tunniste, versio, käyttötarkoitus ja yhteensopivuus. Varsinainen promptiteksti on samassa versionhallittavassa tiedostossa tai yksiselitteisesti siihen liittyvässä tiedostossa. PATCH korjaa rajattuja epäselvyyksiä, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti toimintatapaa tai yhteensopivuutta. Git-historia säilyttää aiemmat sisällöt.
+
+Tehtäväkohtainen raportintuottajan toiminta käyttää edelleen tehtäväpyynnön `software_revision`-arvoon kiinnitettyjä ohjeita ja A14:n mukaista lukemisjärjestystä. Kopioitava käynnistysprompti on erillinen käyttöönottoteksti: sen päivittäminen repositoriossa ei muuta jo ajastettuun tehtävään kopioitua tekstiä. Promptin käyttöönotto tai ajastetun tehtävän muuttaminen tehdään erikseen ja käyttäjän nimenomaisella luvalla.
+
+Myöhemmin voidaan muodostaa myös valmiiksi koottuja, tuottajakohtaisia promptikokonaisuuksia yhteisestä peruspromptista ja tehtävän määrittelyistä. Koottu kokonaisuus on aina sidottava täsmällisiin lähdetiedostojen revisioihin ja promptiversioihin; sitä ei ylläpidetä käsin erillisenä totuutena. Ensimmäinen versio ei edellytä tällaista kokoamisautomatiikkaa.
+
+Tämä malli määrittelee prompttien säilytyksen, versionhallinnan ja kopioitavuuden. Se ei tässä vaiheessa luo tai muuta promptitiedostoja, testejä, integraatioita, GitHub Actions -työnkulkuja tai ajastettuja tehtäviä.
 
 ### 2.3 Toimitustapa: ChatGPT:n ajastettu tehtävä ja Codex Connector
 
@@ -1592,6 +1609,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 
 
 ### Versiohistoria
+
+- **0.3.143 (30.11.2026):** kirjattiin hyväksytty yhteisten ja tuottajakohtaisten prompttien versionhallintamalli: ohjelmistorepon `prompts/`-hakemisto, erilliset käynnistys- ja peruspromptit, käyttötarkoituskohtaiset tunnisteet ja semanttinen versiointi, kopioitavuus esimerkiksi ChatGPT:n ajastettuihin tehtäviin sekä muuttumattomiin revisioihin sidottu käyttö. Promptien päivitys ei muuta käytössä olevia ajastettuja tehtäviä automaattisesti. Valmiiksi koottavat promptikokonaisuudet jätettiin myöhempään kehitykseen. Varsinaisia promptitiedostoja, testejä, integraatioita, työnkulkuja tai automaatioita ei tässä muutoksessa luotu tai muutettu.
 
 - **0.3.142 (30.11.2026):** kirjattiin hyväksytty A20:n älykkään ylläpidon toimintamalli: aiheista ja tehtävätyypeistä riippumattomat ylläpitotehtävät, itsenäinen uusien lähteiden etsintä ja lähde-ehdotusten käsittely, yhteinen sarjallinen tehtäväjono, kolme toimintatasoa, rajatut itsenäiset muutokset, luottamuksen ja epävarmuuden arviointi, ihmisen hyväksyntää edellyttävät muutokset, auditointijälki, pakolliset deterministiset tarkistukset sekä virheistä palautuminen. A20 poistettiin avoimista suunnittelukysymyksistä. A15:n Valvomoon lisättiin neljäs Ylläpito-näkymä ja ensimmäisen version GitHub-pohjainen hyväksyntämenettely; myöhempi hyväksyntä Valvomossa sidottiin A19:n käyttöoikeusmalliin. Toteutusta, skeemoja, testejä, työnkulkuja, käyttöoikeuksia tai automaatioita ei muutettu.
 
