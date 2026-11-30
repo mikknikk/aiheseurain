@@ -233,11 +233,41 @@ def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
     return by_id
 
 
+
+def validate_markdown_links(root: Path, errors: list[str]) -> None:
+    """Tarkista instanssin Markdown-tiedostojen suhteelliset sisäiset linkit."""
+    link_pattern = re.compile(r"(?<!!)\\[[^\\]]*\\]\\(([^)]+)\\)")
+    for markdown in sorted(root.rglob("*.md")):
+        try:
+            content = markdown.read_text(encoding="utf-8")
+        except OSError as error:
+            errors.append(f"{markdown.relative_to(root)}: Markdown-tiedoston lukeminen epäonnistui: {error}")
+            continue
+        # Koodiaidoissa olevat esimerkit eivät ole dokumentin navigointilinkkejä.
+        content = re.sub(r"^\\s*\x60{3}.*?^\\s*\x60{3}\\s*$", "", content, flags=re.MULTILINE | re.DOTALL)
+        for target in link_pattern.findall(content):
+            target = target.strip().strip("<>")
+            if not target or target.startswith(("#", "http://", "https://", "mailto:", "tel:")):
+                continue
+            local_path = target.split("#", 1)[0].split("?", 1)[0]
+            if not local_path:
+                continue
+            resolved = (markdown.parent / local_path).resolve()
+            try:
+                resolved.relative_to(root.resolve())
+            except ValueError:
+                errors.append(f"{markdown.relative_to(root)}: linkki poistuu instanssireposta ({target})")
+                continue
+            if not resolved.exists():
+                errors.append(f"{markdown.relative_to(root)}: rikkinäinen sisäinen linkki ({target})")
+
+
 def validate_instance_configs(root: Path) -> list[str]:
     """Tarkista instanssin määritysten tunnisteet, viittaukset ja turvalliset esimerkit."""
     errors: list[str] = []
     root = root.resolve()
     registry = validate_registry(root, errors)
+    validate_markdown_links(root, errors)
 
     task_types: dict[str, dict] = {}
     task_type_dir = root / "config/task-types"
@@ -296,6 +326,15 @@ def validate_instance_configs(root: Path) -> list[str]:
 
             defaults = data.get("default_sources", [])
             required_sources = data.get("required_sources", [])
+            if isinstance(defaults, list):
+                allowed_roles = {"primary", "discovery", "verification", "official_confirmation", "context"}
+                for source_ref in defaults:
+                    if isinstance(source_ref, dict):
+                        if type(source_ref.get("priority")) is not int or not 1 <= source_ref["priority"] <= 5:
+                            errors.append(f"{loc}.default_sources: priority-arvon on oltava kokonaisluku 1–5")
+                        roles = source_ref.get("roles")
+                        if not isinstance(roles, list) or not roles or any(role not in allowed_roles for role in roles):
+                            errors.append(f"{loc}.default_sources: roles-listassa on oltava tunnettuja rooleja")
             default_pairs = validate_source_entries(defaults, registry, f"{loc}.default_sources", errors)
             if isinstance(required_sources, list):
                 for required_ref in required_sources:
