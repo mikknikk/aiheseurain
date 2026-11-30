@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.108  
+**Versio:** 0.12.109  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -796,23 +796,7 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 41. Hyväksyntää odottava ylläpitotehtävä ei pidä yhteisen jonon aktiivista paikkaa varattuna; hyväksyntätapahtuma voi käynnistää uuden suorituksen samalla `maintenance_task_id`-tunnisteella ja uudella `run_id`-tunnisteella.
 42. Tehtäväluokkien reilu valinta on deterministinen: määräaika ei ohita vuorottelua tai luokan sisäistä ikäjärjestystä ensimmäisessä versiossa, ja vanhentuneet tehtävät poistuvat valintakelpoisuudesta.
 
-## 16. Avoimet suunnittelukysymykset
-
-Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvitaan vielä päätös ennen kuin toteutussuunnitelma voidaan viimeistellä ja toteutustiketit muodostaa. Ryhmäotsikoiden tunnisteet ovat R1–R5; yksittäisten avointen tehtävien tunnisteet ovat erikseen A1–A21. Näitä tunnisteavaruuksia ei sekoiteta. Ratkaistut kokonaisuudet siirretään pysyviin vaatimuslukuihin; tällä hetkellä tässä luettelossa ei ole avoimia A-tunnisteisia päätöskokonaisuuksia. Jokainen A-kokonaisuus ja sen alakohdat kuvaavat päätettävää asiaa, eivät toteutustyötä. Kun ratkaisu hyväksytään, se siirretään tämän luettelon sijasta asianomaiseen aihepiirilukuun; toteutuksen, testien ja käyttöönoton tehtävät kirjataan myöhemmin erikseen GitHub Issuesiin. Luettelo pidetään yhdenmukaisena toteutussuunnitelman kanssa.
-
-### R1. Tietomallit ja skeemat
-
-
-### R2. Lähderekisteri ja lähdetilastot
-
-### R3. Raportintekijä ja käyttöliittymät
-
-### R4. Historiatiedot, toimitusmalli ja myöhemmät käyttöoikeudet
-
-
-### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
-
-## 17. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
+## 16. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
 
 Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton, jaettavaan ohjelmistoon kuuluva toimintamäärittely. Se on sidottu tehtävän `software_revision`-revisioon ja viitataan tehtäväpyynnön `instructions`-taulukossa ensimmäisenä ohjeena. Perusprompti määrittelee yleiset vastuut, tehtäväpyynnön ja `resolved_config`-määrityksen noudattamisen, tutkimustyön toimintaperiaatteet, lähteiden käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimukset. Se ei määrittele aihekohtaisia tutkimuskohteita tai tehtävätyypin sisältövaatimuksia.
 
@@ -835,7 +819,7 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 
-### 17.1 Promptien versionhallinta ja kopioitavuus
+### 16.1 Promptien versionhallinta ja kopioitavuus
 
 Ohjelmistorepon `prompts/`-hakemisto on Aiheseuraimen omien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta ne voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Promptiedosto sisältää vain käytettävän kehotetekstin, ei Markdown-otsikoita, selityksiä tai versionhallinnan kommentteja.
 
@@ -853,9 +837,9 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
-## 18. Muutokset
+## 17. Muutokset
 
-- **0.12.108 – 30.11.2026:** yhdenmukaistettiin toteutussuunnitelman avoimien suunnittelukysymysten kuvaus: A1–A21 on ratkaistu, eikä tyhjiä R1–R5-ryhmiä ylläpidetä avoimina kohteina. Päivitettiin toteutussuunnitelman version viittaus.
+- **0.12.109 – 30.11.2026:** poistettiin tyhjä avoimien suunnittelukysymysten luku, koska A1–A21 on ratkaistu eikä uusia avoimia arkkitehtuuripäätöksiä ole. Siirrettiin raportintekijän yhteinen perusprompti ja promptien versionhallinta luvuksi 16 sekä muutokset luvuksi 17. Synkronoitiin toteutussuunnitelman version viittaus 0.3.152.
 
 - **0.12.107 – 30.11.2026:** täsmennettiin, että ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan eikä siirry vakavaan tuotantokäyttöön. Rajattiin haarasuojaus ensimmäisen version ulkopuolelle; PR-menettely on vapaaehtoinen katselmoinnin ja ihmishyväksynnän väline. Automaattiset tarkistukset ja julkaisukohtaiset validoinnit säilyvät. Päivitettiin saavutettavuus-, RSS-, prompti- ja kehityskäytäntöjen nykytilakuvaukset.
 
