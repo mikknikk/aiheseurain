@@ -36,9 +36,9 @@ Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai ver
 
 ## Yhteinen rekisteri
 
-`registry.json` on molempien prompttityyppien metatietojen kanoninen rekisteri. Jokaisessa tietueessa ylläpidetään vähintään:
+`registry.json` on molempien promptityyppien metatietojen kanoninen rekisteri. Jokaisessa tietueessa ylläpidetään vähintään:
 
-- `prompt_id`: pysyvä prompttitunniste;
+- `prompt_id`: pysyvä promptitunniste;
 - `prompt_type`: `startup` tai `producer`;
 - `name`: ihmiselle ymmärrettävä nimi;
 - `canonical_version`: uusin GitHubissa oleva versio;
@@ -71,7 +71,7 @@ Käytä muotoa `MAJOR.MINOR.PATCH`:
 2. Luo uusi `.txt`-versiotiedosto muuttamatta aiempaa versiota.
 3. Päivitä `registry.json` kanonisen version ja tilan osalta.
 4. Tarkista promptitekstin sisältö, ohjeviittaukset ja yhteensopivuus.
-5. Käynnistyspromptin ChatGPT-käyttöönottoon pyydä käyttäjältä erillinen lupa. Pelkkä GitHub-dokumentaation tai prompttitiedoston päivityspyyntö ei ole lupa muuttaa ajastettua tehtävää.
+5. Käynnistyspromptin ChatGPT-käyttöönottoon pyydä käyttäjältä erillinen lupa. Pelkkä GitHub-dokumentaation tai promptitiedoston päivityspyyntö ei ole lupa muuttaa ajastettua tehtävää.
 6. Käyttäjän luvalla kopioi uusi käynnistysprompti tehtävän asetuksiin muuttamatta ajastusta, aikavyöhykettä, muita asetuksia tai kohdekeskustelua.
 7. Vertaa tehtävän asetuksiin tallennettua koko tekstiä kanoniseen tiedostoon.
 8. Vasta onnistuneen täsmäytyksen jälkeen päivitä `deployed_version`, `deployment_verified_at` ja tila aktiiviseksi.
