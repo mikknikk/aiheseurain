@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:configuration:topic:1.0.0",
+  "title": "Aihe–tehtävätyyppi-yhdistelmän määritys",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "topic_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "tracking_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "task_type": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../common/primitives.schema.json#/$defs/identifier"
+      }
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "minute",
+            "hour",
+            "day",
+            "week",
+            "month"
+          ]
+        }
+      }
+    },
+    "settings": {
+      "type": "object"
+    },
+    "source_registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path"
+      ],
+      "properties": {
+        "repository": {
+          "const": "instance"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        }
+      }
+    },
+    "source_selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "entries"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "inherit",
+            "include",
+            "exclude",
+            "only"
+          ]
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:aiheseurain:schema:common:sources:1.0.0#/$defs/sourceReference"
+          }
+        }
+      }
+    },
+    "instruction": {
+      "$ref": "../common/primitives.schema.json#/$defs/path"
+    }
+  },
+  "required": [
+    "schema_version",
+    "topic_id",
+    "tracking_id",
+    "task_type",
+    "enabled",
+    "profiles",
+    "interval",
+    "settings",
+    "source_registry",
+    "source_selection",
+    "instruction"
+  ]
+}

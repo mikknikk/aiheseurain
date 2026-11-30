@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:configuration:maintenance-task:1.0.0",
+  "title": "Ylläpitotehtävän määritys",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "maintenance_task_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "maintenance_type_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "targets"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "instance",
+            "topic",
+            "source",
+            "repository"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "manual",
+            "scheduled",
+            "event"
+          ]
+        },
+        "requester_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "schedule": {
+          "type": "string"
+        },
+        "event_type": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activity_level",
+        "allowed_actions"
+      ],
+      "properties": {
+        "activity_level": {
+          "enum": [
+            "advisory",
+            "limited",
+            "autonomous"
+          ]
+        },
+        "allowed_actions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          }
+        }
+      }
+    },
+    "instruction": {
+      "$ref": "../common/primitives.schema.json#/$defs/path"
+    }
+  },
+  "required": [
+    "schema_version",
+    "maintenance_task_id",
+    "maintenance_type_id",
+    "description",
+    "enabled",
+    "scope",
+    "trigger",
+    "settings",
+    "instruction"
+  ]
+}

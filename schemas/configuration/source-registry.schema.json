@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:configuration:source-registry:1.0.0",
+  "title": "Lähderekisteri",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:aiheseurain:schema:common:sources:1.0.0#/$defs/source"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "sources"
+  ]
+}

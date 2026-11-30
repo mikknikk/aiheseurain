@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:configuration:task-type-config:news-report:1.0.0",
+  "title": "news-report",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "search_terms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content_scope": {
+      "type": "string"
+    },
+    "date_scope": {
+      "type": "string"
+    },
+    "source_discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "disabled",
+            "suggest",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "source_registry_addition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "disabled",
+            "propose",
+            "automatic"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+# JSON Schema -hakemisto
+
+Kaikki yhteiset tietosopimukset käyttävät JSON Schema Draft 2020-12 -standardia. Jokaisella itsenäisellä sopimuksella on pysyvä URN-muotoinen `$id`, oma semanttinen versio ja paikalliset suhteelliset `$ref`-viittaukset. URN:n muoto on `urn:aiheseurain:schema:<vastuualue>:<sopimus>:<major>.<minor>.<patch>`; tämän ensimmäisen julkaisun tunnisteet päättyvät versioon `1.0.0`.
+
+## Vastuualueet
+- `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
+- `configuration/`: tehtävätyypit, profiilit, aiheet, lähderekisteri ja ehdotukset.
+- `task/`: tyypitetty tehtäväpyyntö.
+- `delivery/`: tuottajan toimitukset, havainnot ja laaduntarkistukset.
+- `receiver/`: vastaanottajan ajotiedot, tapahtumat ja ylläpitotiedot.
+
+Vaiheessa 2 luotu `schemas/definitions/instance.schema.json` säilyy instanssin perustietojen ainoana skeemana; sitä ei kopioida.
+
+## Käyttö ja versiointi
+Jokainen itsenäinen JSON-tietue validoidaan omaa pääskeemaansa vasten. `resolved_config` validoidaan lisäksi tehtävätyypin ilmoittamaa asetusskeemaa vasten. `events.jsonl` validoidaan rivi kerrallaan. Suhteelliset viittaukset ratkaistaan saman muuttumattoman ohjelmistorevision tiedostoista, ei verkosta tai liikkuvasta haarasta. Rakenteellinen validointi ei korvaa monen tiedoston toiminnallista validointia.
+
+Versiointi on semanttinen: PATCH yhteensopiville korjauksille, MINOR yhteensopiville lisäyksille ja MAJOR yhteensopimattomille muutoksille. Julkaistua MAJOR-versiota ei muuteta hiljaisesti. Tehtäväpyyntö ja toimitusmetatiedot sisältävät oman `schema_version`-kenttänsä.
