@@ -940,7 +940,7 @@ Instanssirepositorion julkisuus ja Pages-julkaisu eivät muuta yhteisen ohjelmis
 
 
 
-### 9.2.3 Julkaisu- ja arkistohaarojen suojausperiaatteet
+### 9.2.2 Julkaisu- ja arkistohaarojen suojausperiaatteet
 
 `main`-haaran poistaminen ja force push estetään. Kehitysvaiheessa suorat kirjoitukset `main`-haaraan sallitaan; pull request ei ole yleinen pakollinen ehto. Kaikki muutokset käynnistävät soveltuvat automaattiset tarkistukset. RSS-julkaisua ei tehdä, elleivät toimituspaketin, tunnisteiden, skeeman, tiedostojen eheyden, syötekohteen, GUIDin ja RSS/XML-rakenteen tarkistukset onnistu. Julkaisun jälkeen varmennetaan julkaistun sisällön kelvollisuus. Dokumentaatiomuutosten tarkistuksiin kuuluvat vähintään dokumenttilinkkien sekä versio- ja README-viittausten johdonmukaisuus.
 
@@ -950,7 +950,7 @@ Kehitysvaiheessa avustaja saa käyttäjän valtuutuksella kirjoittaa kaikkiin ha
 
 Tarkistuksen ohittaminen edellyttää dokumentoitua poikkeusta, josta kirjataan vähintään syy, tekijä, ajankohta, vaikutus ja hyväksyntä. Julkaisun turvallisuutta, toimituksen eheyttä tai arkiston muuttumattomuutta varmistavaa tarkistusta ei saa ohittaa siten, että virheellinen tai varmentamaton sisältö pääsee julkaisuun tai arkistohistoria muuttuu huomaamatta. Jos pakollinen tarkistus ei ole käytettävissä, julkaisu keskeytetään.
 
-### 9.2.2 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
+### 9.2.3 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
 
 RSS-syötteen identiteetti ja nimeäminen säilyvät aiheen ja tehtävätyypin yhdistelmän mukaisina. Jokaisella aihe–tehtävätyyppi-parilla on yksi erillinen RSS-tiedosto muodossa `feeds/{topic_id}/{task_type_id}.xml`; saman aiheen eri tehtävätyypit eivät päädy samaan syötteeseen. `tracking_id` ei muuta syötteen nimeä tai polkua. Jos samalla aiheella ja tehtävätyypillä on useita eri `tracking_id`-tunnisteisia seurattavia yhdistelmiä, niiden hyväksytyt RSS-itemit julkaistaan samaan yhteiseen syötteeseen. Yhdistelmät pysyvät erillisinä määritys-, ajoitus- ja Valvomo-kohteina, mutta RSS-lukija kokoaa niiden julkaisut saman aihe–tehtävätyyppi-syötteen alle. Esimerkiksi intialaisen elokuvan uutiset ja näytösseuranta ovat eri tehtävätyyppejä ja saavat eri syötetiedostot. Syöteluettelo muodostetaan instanssin määrityksistä tai niitä vastaavasta indeksistä, eikä aiheita tai syötteitä kovakoodata yhteiseen käyttöliittymään.
 
