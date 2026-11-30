@@ -50,13 +50,13 @@ Vanhoja dokumentteja ei muotoilla automaattisesti tämän käytäntömuutoksen y
 
 ## GitHub Issues -kehitystehtävien labelit
 
-Aiheseuraimen kehitystehtävät tallennetaan GitHub Issues -tehtävinä. GitHub Project **Aiheseurain** näyttää kehitystehtävät. Issue-labelit ovat tehtävien tilan, prioriteetin ja komponentin ensisijainen tietolähde. Status- ja Priority-kentät synkronoidaan Projectiin automaattisesti; Component-kentän synkronointi otetaan käyttöön vasta, kun GitHub Projectin vaihtoehdot ja niiden ID-määritykset vastaavat alla olevaa neljän komponentin mallia. Katso [Project-synkronoinnin ohje](github-project-synkronointi.md). Käytä uusissa tehtävissä ja tehtäviä päivitettäessä seuraavaa kolmen luokan mallia.
+Aiheseuraimen kehitystehtävät tallennetaan GitHub Issues -tehtävinä. GitHub Project **Aiheseurain** näyttää kehitystehtävät. Issue-labelit ovat tehtävien tilan, prioriteetin ja komponentin ensisijainen tietolähde. Status-, Priority- ja Component-kentät synkronoidaan Projectiin automaattisesti. Käytä uusissa tehtävissä ja tehtäviä päivitettäessä seuraavaa kolmen luokan mallia; komponenttien kanoninen joukko on sama viiden vaihtoehdon joukko, jota Projectin asetukset ja synkronointitoteutus käyttävät. Katso [Project-synkronoinnin ohje](github-project-synkronointi.md).
 
 Jokaisella kehitystehtävällä tulee olla yksi label kustakin luokasta:
 
 | Luokka | Labelit | Merkitys |
 |---|---|---|
-| Komponentti | `component:kehitysjono`, `component:lukija`, `component:valvomo`, `component:aiheseurain` | Mihin Aiheseuraimen komponenttiin tehtävä kuuluu |
+| Komponentti | `component:automaatio`, `component:valvomo`, `component:lukija`, `component:etusivu`, `component:kehitysymparisto` | Mihin Aiheseuraimen komponenttiin tehtävä kuuluu |
 | Prioriteetti | `priority:P0`, `priority:P1`, `priority:P2`, `priority:P3` | Tehtävän prioriteetti |
 | Tila | `status:backlog`, `status:ready-for-development`, `status:in-progress`, `status:done` | Tehtävän etenemisen tila |
 
@@ -67,7 +67,7 @@ Säännöt:
 - Päivitä tilalabelia tehtävän edetessä. Älä käytä vanhoja tilalabeleita kuten `tila:backlog`, `tila:ready`, `tila:in-progress` tai `tila:done`.
 - Älä käytä vanhaa `aihe:`-labelperhettä komponentin merkitsemiseen äläkä irrallisia `P0`–`P3`-labeleita prioriteetin merkitsemiseen.
 - Uusi komponenttilabel lisätään tähän luetteloon ja Project-synkronoinnin käytäntöihin koordinoidusti. Yleinen `component:`-etuliite mahdollistaa komponenttien tunnistamisen.
-- GitHub Projectin Status- ja Priority-kentät johdetaan issue-labeleista niiden kenttä- ja vaihtoehto-ID-tunnisteiden avulla. Component-kentän käyttöönotto on toistaiseksi estetty vanhojen Project-vaihtoehtojen vuoksi; älä oleta sen synkronoituvan ennen ohjeessa kuvattua käyttöönottoa. Näkyvien nimien muuttaminen ei edellytä koodimuutosta; kentän tai vaihtoehdon uudelleenluonti edellyttää ID-määrityksen päivittämistä. Suljetun issuen tilalabeli tulee silti päivittää asianmukaisesti muotoon `status:done`.
+- GitHub Projectin Status-, Priority- ja Component-kentät johdetaan issue-labeleista niiden kenttä- ja vaihtoehto-ID-tunnisteiden avulla. Komponenttien viiden vaihtoehdon joukko on määritelty Projectin asetustiedostossa ja synkronoinnin testikattavuudessa. Näkyvien nimien muuttaminen ei edellytä koodimuutosta; kentän tai vaihtoehdon uudelleenluonti edellyttää ID-määrityksen päivittämistä. Suljetun issuen tilalabeli tulee silti päivittää asianmukaisesti muotoon `status:done`.
 
 Tätä label-mallia noudatetaan kaikessa uudessa kehitystyössä, tehtävien luonnissa ja olemassa olevien tehtävien päivityksissä. Vanhoja labeleita ei pidä käyttää uusissa tehtävissä.
 
