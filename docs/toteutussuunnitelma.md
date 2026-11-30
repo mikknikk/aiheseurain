@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.162  
+**Versio:** 0.3.163  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -1675,9 +1675,9 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 ## 4. Ehdotettu toteutuksen vaiheistus
 
 1. Ohjelmistorepositorion uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana. Perustamisvaiheessa tarkistetaan, että `.github/dependabot.yml` seuraa GitHub Actions -riippuvuuksia ja että `SECURITY.md` sisältää haavoittuvuuksien turvallisen ilmoittamisen ja käsittelyn ohjeet. Tiedostot ovat jo olemassa; niitä ei luoda uudelleen.
-2. Instanssin perustietojen ja ohjelmistokiinnityksen toteutus: `config/instance.json` ja `config/software.json`, ohjelmistorevision kanoninen määritys, SHA:han kiinnitetty käynnistystyönkulku sekä CI-tarkistus, joka vertaa JSON-määrityksen ja työnkulun `uses`-viittauksen commit-SHA-arvoja.
+2. Instanssin perustietojen ja ohjelmistokiinnityksen toteutus: `config/instance.json`- ja `config/software.json`-määritykset, `instance.json`-tiedoston yhteinen skeema ja validointi, ohjelmistorevision kanoninen määritys, SHA:han kiinnitetty käynnistystyönkulku sekä CI-tarkistus, joka vertaa JSON-määrityksen ja työnkulun `uses`-viittauksen commit-SHA-arvoja.
 3. Instanssin määritysmallin ja rekisterien toteutus: aiheet, profiilit, tehtävätyypit, seurattavat yhdistelmät, ylläpitotehtävien määritykset, lähderekisterit ja muut hyväksytyssä arkkitehtuurissa määritellyt instanssikohtaiset tietoaineistot.
-4. Yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Skeemat sijoitetaan ohjelmistorepoon ja instanssin määritystiedot instanssirepoon.
+4. Muiden yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Vaiheessa 2 toteutettua `config/instance.json`-tiedoston perustietoskeemaa ei toteuteta uudelleen tässä vaiheessa. Muut yhteiset skeemat sijoitetaan ohjelmistorepoon ja instanssikohtaiset määritystiedot instanssirepoon.
 5. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
 6. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
 7. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
@@ -1712,11 +1712,13 @@ Luettelo kuvaa ensimmäisen version ulkopuolelle rajattuja tai myöhempään tar
 
 ## 6. Hyväksymismenettely
 
-Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän suunnittelupohjan. Uusi toteutus suunnitellaan ja rakennetaan puhtaalta pöydältä; vanhaa arkistoitua toteutusta ei käytetä lähtökohtana. Käyttäjä tarkistaa ja hyväksyy toteutussuunnitelman kokonaisuutena ennen tikettien luomista.
+Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän suunnittelupohjan. Uusi toteutus suunnitellaan ja rakennetaan puhtaalta pöydältä; vanhaa arkistoitua toteutusta ei käytetä lähtökohtana. Käyttäjä tarkistaa ja hyväksyy toteutussuunnitelman kokonaisuutena ennen varsinaisen toteutustyön käynnistämistä ja muiden toteutustikettien muodostamista. Vaiheen 2 valmisteluun liittyvät tiketit #269–#273 luotiin ennen suunnitelman hyväksyntää poikkeuksena, jotta hyväksyntää edeltävät perustietojen ja käynnistysketjun puutteet voidaan jäljittää ja korjata.
 
-Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
+Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Kaikki Aiheseuraimen kehitystiketit luodaan ja niitä ylläpidetään ohjelmistorepositoriossa `mikknikk/aiheseurain`, myös silloin, kun tehtävän muutokset kohdistuvat instanssirepoon `mikknikk/aiheseuranta`. Instanssirepositoriossa ei ylläpidetä erillistä kehitystikettijonoa. Vaiheen 2 tiketit #269–#273 ovat edellä kuvattu hyväksyntää edeltävä poikkeus. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.163 (30.11.2026):** täsmennettiin vaiheen 2 perustietoskeeman kuuluminen `config/instance.json`-määrityksen yhteyteen ja erotettiin se vaiheen 4 muista skeemoista. Kirjattiin vaiheen 2 tikettien ennakkoluonti rajatuksi poikkeukseksi, määrättiin kaikki kehitystiketit ohjelmistorepon ylläpidettäviksi ja täsmennettiin hyväksyntämenettely.
 
 - **0.3.162 (30.11.2026):** määriteltiin instanssin `config/software.json` ohjelmistorevision kanoniseksi määritykseksi, samaan commit-SHA:han sidottu GitHub Actions -käynnistystyönkulku ja CI:n vastaavuustarkistus. Täsmennettiin `software_revision`- ja `instance_revision`-kenttien vastuut sekä lisättiin instanssin perustaminen ja ohjelmistokiinnityksen validointi toteutusvaiheistukseen.
 
