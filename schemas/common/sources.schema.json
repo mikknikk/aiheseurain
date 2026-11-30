@@ -11,10 +11,10 @@
       ],
       "properties": {
         "source_id": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/identifier"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
         },
         "channel_id": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/identifier"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
         }
       }
     },
@@ -28,7 +28,7 @@
       ],
       "properties": {
         "channel_id": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/identifier"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
         },
         "name": {
           "type": "string",
@@ -36,7 +36,7 @@
           "maxLength": 200
         },
         "url": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/url"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/url"
         },
         "kind": {
           "enum": [
@@ -50,10 +50,10 @@
           ]
         },
         "language": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/language"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/language"
         },
         "region": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/country"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/country"
         },
         "timezone": {
           "type": "string",
@@ -85,7 +85,7 @@
       ],
       "properties": {
         "id": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/identifier"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
         },
         "name": {
           "type": "string",
@@ -114,10 +114,10 @@
           "maxLength": 4000
         },
         "language": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/language"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/language"
         },
         "region": {
-          "$ref": "urn:aiheseurain:schema:common:primitives:1.0.0#/$defs/country"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/country"
         },
         "timezone": {
           "type": "string",
