@@ -9,6 +9,8 @@ Aiheseurain on raporttituottajariippumaton seuranta-, vastaanotto-, validointi- 
 - [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää koko toteutuksen työpaketeiksi ja ohjaa vaihekohtaisten GitHub-tikettien muodostamista.
 - [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
 - [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
+- [JSON Schema -hakemiston ohje](schemas/README.md) kuvaa yhteiset tietosopimukset, skeemojen URI-tunnisteet ja versioinnin.
+- [Instanssin määritysten validointiohje](docs/instance-config.md) kuvaa rakenteellisen ja toiminnallisen validoinnin vastuut sekä käynnistystarkistukset.
 - [Tietoturvailmoitukset](SECURITY.md) kertoo haavoittuvuuksien turvallisesta ilmoittamisesta.
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä haarasuojausta oteta käyttöön. Testit, tietoturvatarkistukset, dokumentaation laaduntarkistus ja julkaisukohtaiset validoinnit säilyvät.
