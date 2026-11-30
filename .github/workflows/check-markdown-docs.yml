@@ -5,14 +5,16 @@ on:
     branches: [main]
     paths:
       - "README.md"
-      - "docs/**/*.md"\n      - "prompts/**/*.md"
+      - "docs/**/*.md"
+      - "prompts/**/*.md"
       - ".github/scripts/check_markdown_docs.mjs"
       - ".github/workflows/check-markdown-docs.yml"
       - "tests/markdown-docs.test.mjs"
   pull_request:
     paths:
       - "README.md"
-      - "docs/**/*.md"\n      - "prompts/**/*.md"
+      - "docs/**/*.md"
+      - "prompts/**/*.md"
       - ".github/scripts/check_markdown_docs.mjs"
       - ".github/workflows/check-markdown-docs.yml"
       - "tests/markdown-docs.test.mjs"
