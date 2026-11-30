@@ -1,6 +1,6 @@
 # Saavutettavuus – WCAG 2.2 AAA tavoitetasona
 
-Tämän repositorion saavutettavuuden tavoitetaso on WCAG 2.2 AAA kaikilta soveltuvilta osin, kuten aiemmassa elokuvaraportti-repositoriossa. AAA-vaatimusten täyttymistä ei saa väittää ilman asianmukaista testausta. Kirjaa rajoitteet ja parannukset.
+Tämän repositorion saavutettavuuden tavoitteena on WCAG 2.2 AAA kaikilta soveltuvilta osin. AAA-vaatimusten täyttymistä ei saa väittää ilman asianmukaista testausta. Kirjaa rajoitteet ja parannukset.
 
 ## Kaikki julkaisut
 - Kirjoita selkeää suomea, avaa lyhenteet ja jäsennä pitkät raportit kuvaavilla otsikoilla ja lyhyillä kappaleilla.

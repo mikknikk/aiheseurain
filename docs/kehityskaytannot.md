@@ -23,10 +23,9 @@ Esimerkiksi README, kehityssuunnitelmat, tehtävälistat ja käyttöä selittäv
 
 Aiheseuraimen ensimmäisen version käynnistys- ja tuottajaohjeet versioidaan `prompts/`-hakemistossa. Promptien tyypit, rekisteri, tiedostorakenne ja käyttöönoton vahvistus kuvataan dokumentissa [promptien versionhallinta](../prompts/README.md). Vanhoja, aiemmasta järjestelmästä periytyviä automaatiokäsikirjoja ei pidetä uuden järjestelmän aktiivisina ohjeina.
 
-- Kirjoita koneellisesti käytettävät promptit kopioitavana raakatekstinä `.txt`-tiedostoihin ilman Markdown-otsikoita tai selityksiä.
-- Pidä yleinen tuottajan toimintamalli erillään käynnistysmekanismista ja aihe-/tehtävätyyppikohtaisista määrityksistä.
-- Älä ylikirjoita julkaistua promptiversiota; luo uusi versiotiedosto ja päivitä rekisteri.
-- GitHubissa tehty promptimuutos ei muuta käytössä olevia ajastettuja tehtäviä. Niiden asetuksia muutetaan vain erillisellä käyttäjän luvalla.
+- Promptien sisältö, versiointi, rekisteröinti ja käyttöönotto noudattavat yksinomaan promptien versionhallintaohjetta.
+- Älä ylläpidä tässä dokumentissa rinnakkaista promptien teknistä ohjeistusta.
+- GitHubissa tehty promptimuutos ei itsessään muuta käytössä olevia ajastettuja tehtäviä; niiden asetuksia muutetaan vain erillisellä käyttäjän luvalla.
 
 ### Seuranta- ja tekniset dokumentit
 
@@ -35,22 +34,6 @@ Esimerkiksi tapahtumalokit, tietomallien kuvaukset ja lähderekisterien dokument
 - Valitse esitysmuoto tiedon rakenteen mukaan. Taulukot sopivat vertailuihin ja kenttäkuvauksiin, mutta tapahtumaloki voi olla selkeämpi aikajärjestyksessä.
 - Älä kopioi Markdowniin tietoa, jonka koneellisesti ylläpidettävä ensisijainen lähde on JSON- tai skeematiedosto.
 - Kerro, mikä on tiedon ensisijainen lähde ja miten sitä ylläpidetään.
-
-### Ajastettujen automaatioiden ja tuottajien promptit
-
-Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut `.txt`-tekstit säilytetään repositorion `prompts/`-hakemistossa. Hakemiston rakenne, yhteinen rekisteri ja käyttöönoton menettely kuvataan dokumentissa [promptien versionhallinta](../prompts/README.md).
-
-- Käynnistyspromptit tallennetaan polkuun `prompts/startup/<prompt_id>/v<version>.txt` ja tuottajapromptit polkuun `prompts/producer/<prompt_id>/v<version>.txt`.
-- Jokaisella promptilla on pysyvä `prompt_id`, tyyppi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `prompt_id` ei ole sama asia kuin ajastetun tehtävän `task_id`.
-- Ylläpidä molempien promptityyppien metatietoja yhteisessä `prompts/registry.json`-tiedostossa. Käynnistyspromptin ChatGPT:ssä käyttöön otettu versio ja täsmäytyksen ajankohta kirjataan erikseen. Tuottajapromptin käyttöversio määräytyy tehtäväpyynnön muuttumattoman `software_revision`-arvon perusteella.
-- `.txt`-tiedosto sisältää vain kopioitavan promptitekstin. Älä lisää siihen Markdown-otsikoita tai selityksiä.
-- Älä koskaan ylikirjoita julkaistua promptiversiota. Luo jokainen uusi versio uutena tiedostona.
-- GitHubissa tehty muutos ei päivitä ChatGPT:n ajastetun tehtävän asetuksia. Niiden muuttaminen edellyttää käyttäjän nimenomaista lupaa; ajastusta, aikavyöhykettä tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
-- Käynnistyspromptin ajon alussa tarkistetaan `prompt_id`, versio ja käyttöönoton tila. Tuottajaprompti haetaan täsmälleen tehtävän ilmoittamasta `software_revision`-revisiosta.
-- Tehtävätyypin, profiilien ja aiheiden ohjeet säilyvät omissa määritystiedostoissaan. Niitä ei kopioida yhteisiin prompteihin.
-- Myöhemmin voidaan muodostaa koottuja tuottajakohtaisia promptikokonaisuuksia, mutta niiden lähdeversiot on yksilöitävä eikä käsin ylläpidettävää rinnakkaista totuutta luoda.
-
-Vanhoja dokumentteja ei muotoilla automaattisesti tämän käytäntömuutoksen yhteydessä. Niitä uudistetaan asteittain, jotta ohjeiden merkitys tai koneellisesti tulkittavat osat eivät muutu vahingossa.
 
 ## GitHub Issues -kehitystehtävien labelit
 
