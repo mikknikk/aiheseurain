@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.2  
+**Versio:** 0.1.3  
 **Päiväys:** 30.11.2026  
-**Tila:** tehtäväkartta; vaiheen 2 toteutus hyväksytty ja dokumentoitu  
+**Tila:** tehtäväkartta; vaihe 2 hyväksytty; vaiheen 3 toteutustiketit luotu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -31,7 +31,7 @@ Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luod
 | #272 | Vaiheen 2 kokoava tehtävä | Done |
 | #271 | Vaiheen 2 valmistumisen hyväksyntä ja dokumentointi | Done |
 
-Tämä kartta ei muuta näiden issueiden sisältöä tai riippuvuuksia. Vaihe 3 voi alkaa hyväksytyn toteutussuunnitelman mukaisesti. Ohjelmistorepossa on vielä kolme jo yhdistettyä ylimääräistä haaraa, joiden poistamista käytettävissä oleva GitHub-yhteys ei tue; ne eivät sisällä vaiheen 2 yhdistämätöntä toteutusta.
+Tämä kartta ei muuta näiden issueiden sisältöä tai riippuvuuksia. Vaihe 2:n tekninen toteutus, CI-varmennus ja hyväksyntä ovat valmiit. Vaihe 3:n tiketit #280–#286 on muodostettu hyväksytyn toteutussuunnitelman perusteella. Repositorioissa on edelleen kaksi yhdistettyä mutta poistamatonta työhaaraa: ohjelmistorepossa `centralize-instance-pin-validation` ja instanssirepossa `remove-instance-local-validation`. Ne eivät sisällä yhdistämätöntä toteutusta, mutta niiden poistaminen on vielä tekemättä GitHub-yhteyden käyttöoikeusrajoituksen vuoksi.
 
 ## 2. Työpaketit vaiheittain
 
@@ -75,19 +75,21 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tavoite:** toteuttaa instanssikohtaiset seuranta- ja ylläpitomääritykset hyväksytyn määritysmallin mukaisesti.
 
-Mahdolliset tehtäväkokonaisuudet:
-- aiheiden ja pysyvien tunnisteiden määritykset;
-- profiilien määritykset ja viittaussuhteet;
-- tehtävätyyppien määritykset;
-- seurattavien aihe–profiili–tehtävätyyppi-yhdistelmien määritykset ja pysyvät `tracking_id`-tunnisteet;
-- ylläpitotehtävien määritykset ja pysyvät tunnisteet;
-- instanssin yhteinen lähderekisteri ja sen tietorakenne;
-- määritysten hakemisto- ja nimeämiskäytännöt;
-- esimerkkimääritykset sekä niiden keskinäisen eheyden tarkistus.
+Työ on jaettu seuraaviin GitHub-issueihin:
+
+| Issue | Aihe | Riippuvuus |
+|---|---|---|
+| [#280](https://github.com/mikknikk/aiheseurain/issues/280) | Vaiheen 3 kokoava seurantatiketti | Vaihe 2 |
+| [#281](https://github.com/mikknikk/aiheseurain/issues/281) | Tehtävätyyppien määritykset | Vaihe 2 |
+| [#282](https://github.com/mikknikk/aiheseurain/issues/282) | Uudelleenkäytettävät profiilit ja ohjeet | #281 |
+| [#283](https://github.com/mikknikk/aiheseurain/issues/283) | Aihekohtaiset määritykset ja tracking_id-tunnisteet | #281–#282 |
+| [#284](https://github.com/mikknikk/aiheseurain/issues/284) | Ylläpitotehtävien määritykset | #281 |
+| [#285](https://github.com/mikknikk/aiheseurain/issues/285) | Yhteinen lähderekisteri ja sisältökanavat | Vaihe 2; voidaan toteuttaa rinnakkain #281:n kanssa |
+| [#286](https://github.com/mikknikk/aiheseurain/issues/286) | Määritysten kokonaisuus ja viittausten eheys | #281–#285 |
 
 **Tuotokset:** instanssissa tarvittavat koneellisesti luettavat määritykset ja rekisterit.
 
-**Riippuvuudet:** vaihe 2.
+**Riippuvuudet:** vaihe 2. JSON Schema -skeemat ja yleinen skeemavalidointi kuuluvat vaiheeseen 4.
 
 ### Vaihe 4 – Yhteiset ja instanssikohtaiset skeemat
 
