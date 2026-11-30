@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.103  
+**Versio:** 0.12.104  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -66,7 +66,7 @@ Instanssin yleinen aikavyöhyke määritetään muutettavalla järjestelmätason
 
 Valvomo on järjestelmän ensisijainen käyttöliittymä. Ensimmäisen version neljä päänäkymää ovat:
 
-1. **Yleiskuva:** järjestelmän tila, mahdollinen käynnissä oleva ajo, seuraavaksi käsiteltävä aihe ja näkyvät poikkeamat.
+1. **Yleiskuva:** järjestelmän tila, mahdollinen käynnissä oleva tehtävä, yhteisen jonon seuraavaksi valittu kelpoinen tehtävä ja näkyvät poikkeamat.
 2. **Aiheet:** aiheiden aktiivisuus, viimeisin onnistunut seuranta ja seuraava erääntymisaika.
 3. **Ajohistoria:** ajon seuranta-aikaväli, tulos, lähteiden tarkistustilanne, raportin ja julkaisun tila sekä mahdolliset virheet.
 4. **Ylläpito:** älykkään ylläpidon tehtävät, uusien lähteiden etsintä, lähde-ehdotukset, ylläpidon havainnot ja ihmisen hyväksyntää odottavat muutokset.
@@ -75,11 +75,11 @@ Valvomon tulee näyttää myös ajot, joista ei syntynyt RSS-itemiä. Ajon tilaa
 
 Lähdekattavuus ja julkaisun tila esitetään ajon tietojen yhteydessä. Niitä varten ei tarvita erillisiä analytiikka- tai mittaristonäkymiä ensimmäisessä versiossa.
 
-Valvomon yleiskuva näyttää tietojen viimeisimmän päivitysajan ja ajantasaisuuden, käynnissä olevan ajon ja sen vaiheen, seuraavaksi ajettavan aiheen ja arvioidun ajankohdan, viimeisimmät onnistuneet ja epäonnistuneet ajot, merkittävät virheet ja poikkeamat sekä tiiviin lähteiden toimivuusyhteenvedon. Lisäksi se näyttää ylläpidon viimeisimmän tehtävän ja tuloksen, seuraavan suunnitellun ylläpitotehtävän, käsittelyä odottavien ehdotusten ja hyväksyntää odottavien muutosten määrät sekä ylläpidon nostamat ongelmat. Käynnissä-tila edellyttää tuoretta ja todennettavaa käynnissäolomerkintää; vanhentunutta tietoa ei esitetä ajantasaisena.
+Valvomon yleiskuva näyttää tietojen viimeisimmän päivitysajan ja ajantasaisuuden, käynnissä olevan tehtävän ja sen vaiheen, yhteisen jonon seuraavaksi valitun tehtävän luokan, tunnisteen ja arvioidun ajankohdan, viimeisimmät onnistuneet ja epäonnistuneet ajot, merkittävät virheet ja poikkeamat sekä tiiviin lähteiden toimivuusyhteenvedon. Seuraava tehtävä voi olla tracking- tai maintenance-tehtävä; sitä ei nimetä seuraavaksi aiheeksi ennen kuin jonon valinta on ratkaissut tehtävän. Lisäksi se näyttää ylläpidon viimeisimmän tehtävän ja tuloksen, seuraavan suunnitellun ylläpitotehtävän, käsittelyä odottavien ehdotusten ja hyväksyntää odottavien muutosten määrät sekä ylläpidon nostamat ongelmat. Käynnissä-tila edellyttää tuoretta ja todennettavaa käynnissäolomerkintää; vanhentunutta tietoa ei esitetä ajantasaisena.
 
 Aihelista sisältää kaikki instanssin aiheet, myös passiiviset. Aiheesta esitetään nimi ja tunniste, aktiivisuus, viimeisin ajo ja sen tulos, viimeisin onnistunut ajo, seuraava suunniteltu ajo sekä siihen liittyvät tehtävätyypit. Listaa voi hakea nimen tai tunnisteen perusteella, suodattaa aktiivisuuden ja tilan mukaan sekä järjestää nimen, viimeisimmän ajon tai seuraavan ajoajan mukaan. Aihekohtaisesta näkymästä pääsee kyseisen aiheen ajohistoriaan valmiiksi suodatettuna. Aiheen alla näytetään myös kaikki siihen liittyvät seurattavat yhdistelmät erillisinä kohteina. Jokaisella yhdistelmällä on pysyvä, instanssin sisällä yksilöllinen `tracking_id`-tunniste. Yhdistelmän tiedoissa näytetään tehtävätyyppi, käytetyt profiilit, aktiivisuus, yhdistelmäkohtainen suoritusväli, viimeisin ajo ja tulos, viimeisin onnistuminen sekä seuraava suunniteltu ajo. Yhdistelmän näkymästä pääsee sen omaan ajohistoriaan ja lähdekattavuuteen.
 
-Ajohistoria näyttää suoritukset aikajärjestyksessä ja sisältää vähintään ajotunnisteen (`run_id`), seurattavan yhdistelmän tunnisteen (`tracking_id`), aiheen, tehtävätyypin, käytetyt profiilit, seuranta-aikavälin, aloitus- ja päättymisajan, raportintuottajan tuloksen, vastaanottajan käsittelytuloksen, raportin ja julkaisun tilan, lähdekattavuuden sekä virheet. Historiaa voi suodattaa `tracking_id`-tunnisteen, aiheen, tehtävätyypin, ajanjakson, ajotunnisteen, vastaanottajan tuloksen, julkaisutilan ja virheiden perusteella. Ajon yksityiskohdissa tapahtumat esitetään aikajärjestyksessä. Tuottajan tulos ja vastaanottajan käsittelytulos pidetään erillisinä, eikä tapahtumahistoriaa korvata viimeisimmän tilannekuvan perusteella.
+Ajohistoria näyttää suoritukset aikajärjestyksessä ja sisältää kaikille ajoille yhteiset tiedot: `run_id`, `task_class`, tehtävän ja ajon tunnisteet, aloitus- ja päättymisajan, tuottajan tuloksen silloin kun se on toimitettu, vastaanottajan käsittelytilan, ajon lopputilan ja virheet. Tracking-ajossa näytetään lisäksi `tracking_id`, aihe, tehtävätyyppi, profiilit, seuranta-aikaväli, lähdekattavuus sekä raportin ja RSS-julkaisun tila. Maintenance-ajossa näytetään `maintenance_task_id`, ylläpitotehtävän tyyppi, scope, trigger, havainnot, ehdotukset, ehdotusten hyväksyntätila, mahdolliset muutokset ja niiden tarkistustulokset; RSS-julkaisun sijasta näytetään `not_required`, ellei tehtävätyypin sopimus nimenomaisesti määrittele julkaisua. Historiaa voi suodattaa yhteisillä ajo- ja aikakentillä sekä tehtäväluokan mukaisilla tunnisteilla ja tiloilla. Ajon yksityiskohdissa tapahtumat esitetään aikajärjestyksessä. Tuottajan tulos ja vastaanottajan käsittelytulos pidetään erillisinä, eikä tapahtumahistoriaa korvata viimeisimmän tilannekuvan perusteella.
 
 Lähdekattavuus ja lähdetilastot sisältyvät Valvomon näkymiin: yleiskuvassa esitetään tiivistelmä ja suodatettavat lähde- ja sisältökanavakohtaiset tilastot, ajokohtaisessa näkymässä kyseisen ajon lähdekattavuus ja tarkistusyritykset. Tilastoissa esitetään tarkistusyritysten määrä, onnistumiset ja epäonnistumiset, onnistumisaste nimittäjineen, viimeisin onnistuminen ja epäonnistuminen, kehityssuunta sekä tarkistamista edellyttävät huomautukset. Laskenta noudattaa luvussa 8 määriteltyjä lähdetilastojen sääntöjä.
 
@@ -214,606 +214,7 @@ Käynnistystavat ovat `scheduled`, `event` ja `manual`. Käynnistystieto sisält
 
 Ylläpito- ja seurantatehtävät käyttävät samaa sarjallista tehtäväjonoa; rinnakkaista ylläpitojonoa ei ole. Jonon valinta huomioi tehtäväluokan, odotusajan ja erääntymisen. Kun molemmissa luokissa on odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen. Saman luokan sisällä vanhin kelvollinen tehtävä saa etusijan. Vanhentunut tehtävä merkitään `expired`-tilaan. Uudelleenyritykset ovat rajattuja ja idempotentteja; ne kirjataan saman suorituksen tapahtumahistoriaan. Uusi erillinen suoritus saa uuden `run_id`-tunnisteen.
 
-Ylläpitosuorituksen elinkaaritilat ovat `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` ja `expired`. Tila kuvaa suorituksen elinkaarta. Hyväksyntä- tai hylkäyspäätös ja muutoksen toteutuminen tallennetaan erillisinä tulos- ja tapahtumatietoina, joten esimerkiksi hylätty ehdotus voi päättää käsittelyn ilman, että ihmisen päätös tulkitaan tekniseksi virheeksi.
-
-Ensimmäisen version ylläpitotehtävät kattavat lähteiden etsimisen ja lähde-ehdotusten valmistelun, lähteiden tilastojen tarkastelun, tietojen ja viittausten eheyden tarkistamisen, dokumentaation ylläpidon sekä toiminnan analysoinnin ja raportoinnin. Lähteen löytäminen ei lisää sitä automaattisesti rekisteriin; rekisteröinti noudattaa A7:n ehdotus- ja hyväksyntämallia. Toimintataso ja sallittujen toimien luettelo ratkaistaan A20:n mukaisesti muuttumattomaan `resolved_config`-snapshotiin.
-
-Ensimmäisen version älykkään ylläpidon toimija on Codex. Suorituksesta kirjataan toimijaluokka, käytetty malli ja versio, käytetyt revisiot sekä tehdyt toimenpiteet ja niiden tulokset. Ensimmäisessä versiossa ei tehdä erillistä Codexin GitHub-identiteetin tunnistamista tai todentamista. Oikeudet ja muutosten hyväksyntä perustuvat GitHubin käytössä oleviin suojaus- ja hyväksyntäsääntöihin. Codex voi lukea rajaukseen kuuluvia tietoja, analysoida ja valmistella muutoksia sekä luoda haaroja ja Pull Requesteja; se ei saa hyväksyä tai yhdistää omaa ehdotustaan, muuttaa haarasuojausta tai laajentaa oikeuksiaan. Jos teknistä oikeusrajaa tai hyväksyntäketjua ei voida pakottaa, pysyvää muutosta ei suoriteta automaattisesti. A19:n myöhempi käyttöoikeusmalli koskee myös Codexia.
-
-Ensimmäisen version ihmishyväksyntä tehdään GitHub Pull Request -menettelyllä. Pysyvä muutos esitetään erillisessä haarassa. Haarasäännöt edellyttävät Pull Requestia, onnistuneita pakollisia tarkistuksia ja vähintään yhtä ehdotuksen tekijästä riippumatonta ihmishyväksyntää. Hyväksyntä sidotaan täsmälliseen commit-SHA:han; hyväksynnän jälkeinen muutos mitätöi aiemman hyväksynnän tai edellyttää uuden commitin hyväksymistä. Codexilla ei ole yhdistämisoikeutta. Hylkäys perusteluineen säilytetään. Yhdistämisen jälkeen varmistetaan muutoksen toteutuminen ja tarkistusten onnistuminen. Epäonnistunutta tai varmentamatonta muutosta ei merkitä toteutetuksi.
-
-Valvomon Ylläpito-näkymä lukee kanonisista ylläpitotehtävä-, ajotietue- ja tapahtumatiedoista sekä GitHubin Pull Request -tiedoista. Se näyttää tehtävän ja suorituksen tunnisteet, tyypin ja laajuuden, käynnistystavan, jonotustilan, aikaleimat, suorittajan, revisiot, havainnot, perustelut, epävarmuudet, ehdotetut ja toteutuneet muutokset, tarkistusten tulokset, Pull Requestin ja commit-SHA:n, hyväksyjän ja hyväksyntäajan sekä virheet ja lopputuloksen. Valvomo erottaa havainnon, ehdotuksen, hyväksynnän ja toteutuneen muutoksen. Ensimmäisen version käyttöliittymä on vain luku -tilassa; hyväksyntä ja hylkäys tehdään GitHubissa.
-
-A21 ei muuta A20:n hyväksyttyjä toimintatasoja, pakollisia deterministisiä tarkistuksia, ihmisen hyväksyntää vaativien muutosten rajoja eikä yhden yhteisen sarjallisen tehtäväjonon periaatetta.
-
-GitHub Actions vastaa deterministisistä teknisistä tarkistuksista, kuten skeema- ja URL-validoinnista, duplikaattien tarkistamisesta, viittausten ja rekisterin eheyden varmistamisesta sekä muutosten tallennuksen todentamisesta. Älykäs ylläpito ei voi ohittaa näitä tarkistuksia millään toimintatasolla. Raportintuottajan tai Codex-ylläpitoajon sisällöllinen arvio ei yksinään korvaa koneellista validointia eikä muuta rekisterin virallista luotettavuusluokitusta ilman erikseen määriteltyä ja jäljitettävää ylläpitopäätöstä.
-
-Markdown-ohjeita ei validoida JSON Scheman avulla. Niiden tarkistuksiin kuuluvat yksilöllinen ohjetunniste, tiedoston olemassaolo oikeassa repositoriossa ja kiinnitetyssä commitissa, repositoriojuureen suhteutettu turvallinen polku, ohjeiden oikea järjestys ja duplikaattien puuttuminen. Ohjeiden sisällön tulee olla ristiriidaton koneellisten määritysten kanssa. Ohjeiden metatietoa ei kahdenneta Markdown-etusivulla, vaan se pidetään JSON-määrityksissä ja tehtäväpyynnön viittauksissa.
-
-#### Skeemakokonaisuuden rakenne ja validointiperiaatteet
-
-
-Tietomallien looginen skeemaluettelo kattaa määritykset (tehtävätyyppi, tehtävätyyppikohtainen asetusskeema, profiili ja aihe–tehtävätyyppi-määritys), syöteaineistot (lähderekisteri ja lähde-ehdotukset), tehtävän siirron (tehtäväpyynnön tehtäväluokkakohtaiset vaihtoehdot ja muuttumaton `resolved_config`), tuottajan toimituksen (toimitusmetatiedot, havainnot ja laaduntarkistusten tulokset), vastaanottajan tiedot (kanoninen ajotietue ja tapahtumahistoria) sekä ylläpidon tiedot (lähdetilastot, säilytyspolitiikka ja muu rakenteinen ylläpitotila). Nämä loogiset ryhmät sijoitetaan yhteiseen `common/`, `configuration/`, `task/`, `delivery/` ja `receiver/`-hakemistorakenteeseen. Jokaisella itsenäisesti tallennettavalla ja validoitavalla tietoaineistolla on oma pääskeemansa; vain yhden aineiston sisällä käytettävä sisäkkäinen rakenne ei tarvitse erillistä pääskeemaa. Yhteisiä osaskeemoja käytetään vain, kun kenttien semantiikka ja rajoitteet ovat samat.
-
-Yhteiset määritelmät voivat kattaa tunnisteet, aikaleimat ja IANA-aikavyöhykkeet, Git-commit-SHA:t, semanttiset versiot, URL-osoitteet ja repositorioviittaukset, kieli- ja maakoodit, lähde- ja sisältökanavaviittaukset sekä yhteiset tilat ja luokittelut. Jokaisessa kentässä määritellään tietotyyppi, pakollisuus, sallitut arvot ja tarvittaessa pituus-, lukumäärä- ja numeeriset rajat sekä riippuvuudet. Pakollisen kentän puuttuminen hylätään; valinnainen kenttä jätetään pois, ja `null` sallitaan vain, kun sillä on määritelty merkitys. Tyhjä taulukko tarkoittaa nollaa alkiota, ei tuntematonta tietoa. Toimintaan vaikuttavat raja-arvot ja aikavälit ovat konfiguroitavia yleisen konfiguroitavuusperiaatteen mukaisesti, ellei niitä ole erikseen hyväksytty kiinteiksi vaatimuksiksi.
-
-Skeema tarkistaa viittauksen rakenteen ja muodon; toiminnallinen validointi varmistaa kohteen olemassaolon oikeassa repositoriossa ja revisiossa sekä tietueiden välisen eheyden. Tarkistettavia ehtoja ovat esimerkiksi profiilin kuuluminen tehtävätyyppiin, lähde- ja kanavaviittausten löytyminen tehtävän käyttämästä lähderekisterirevisiosta, toimituksen `run_id`-tunnisteen vastaavuus aktiiviseen tehtävään sekä tarkistusyritysten viittaukset olemassa oleviin lähteisiin ja kanaviin. JSON Schema vastaa yksittäisen aineiston rakenteesta; ohjelmallinen validointi vastaa viittausten, revisioiden, määritysten yhdistämisen ja aikaleimojen semanttisen johdonmukaisuuden tarkistamisesta. Virheilmoitus yksilöi tiedoston, kenttäpolun ja virhetyypin sekä kuvaa ongelman suomeksi. Riippumattomat virheet kerätään, mutta virheestä riippuvat jatkotarkistukset ohitetaan; automaattisia arvauksia tai korjauksia eikä osittaisia tehtäväpyyntöjä muodosteta.
-
-Jokainen itsenäinen tietosopimus versioidaan erikseen semanttisesti: PATCH on yhteensopiva korjaus, MINOR taaksepäin yhteensopiva lisäys ja MAJOR yhteensopimaton rakenteellinen muutos. Skeemakokonaisuus kiinnitetään muuttumattomaan ohjelmistorevisioon. Tehtäväpyynnöllä ja toimitusmetatiedoilla on omat `schema_version`-kenttänsä; niitä ei lisätä automaattisesti jokaiseen sisäiseen tietueeseen. JSON-tiedostot, `events.jsonl`-tapahtumarivit, RSS/XML ja Markdown-ohjeet tarkistetaan kukin omilla formaattikohtaisilla tarkistuksillaan. Pääskeemojen kelvolliset ja virheelliset esimerkit, yhteisten osaskeemojen ja viittausten latautuminen, suljettujen objektien toiminta sekä rakenteellinen ja toiminnallinen validointi testataan myöhemmässä toteutus- ja CI-vaiheessa.
-Skeemahakemisto jaetaan neljään tietomallien vastuualueeseen yhteisten osaskeemojen lisäksi:
-
-```text
-schemas/
-  common/
-  configuration/
-  task/
-  delivery/
-  receiver/
-```
-
-`common/` sisältää uudelleenkäytettävät osaskeemat. `configuration/` sisältää tehtävätyyppien, asetusten, profiilien, aihekohtaisten määritysten ja lähderekisterin skeemat. `task/` sisältää tehtäväpyynnön ja sen rakenteisten syötteiden skeemat. `delivery/` sisältää tuottajan toimitusmetatietojen, toimituspaketin, raportoitavien havaintojen, lähdetarkistusten ja laaduntarkistusten tulosten skeemat. `receiver/` sisältää vastaanottajan kanonisen ajotietueen ja tapahtumahistorian skeemat. Jokaisella itsenäisesti validoitavalla tietotyypillä on oma pääskeemansa; yhteiset kenttärakenteet toteutetaan paikallisilla `$ref`-viittauksilla.
-
-Objektien sallitut kentät määritellään eksplisiittisesti ja tuntemattomat kentät hylätään myös sisäkkäisissä rakenteissa. Taulukoille määritellään `minItems`- ja `maxItems`-rajat silloin, kun tietomallin tarkoitus asettaa sellaisen rajan. Tunnisteiden yksilöllisyys, viittausten eheys ja muut usean tietueen väliset ehdot tarkistetaan rakenteellisen skeemavalidoinnin jälkeen toiminnallisessa validoinnissa. Skeemojen `description`-kuvausten tulee auttaa ylläpitäjää ymmärtämään kenttien tarkoitus ja rajoitteet. Validointivirheestä raportoidaan tiedosto, virheellisen arvon polku ja virheen syy; korjausehdotus annetaan, kun se voidaan muodostaa luotettavasti. Skeemat määritellään ja viimeistellään tietomalli kerrallaan, ei yhtenä suurena yleisskeemana.
-
-JSON Schema Draft 2020-12 on kaikkien rakenteisten määritysten ja tietosopimusten rakenteellisen validoinnin standardi. Skeemat kuuluvat yhteiseen ohjelmistorepoon; instanssirepoon kuuluvat niiden avulla validoitavat varsinaiset määritykset ja aineistot. Jokaisella itsenäisellä tietotyypillä on oma pääskeemansa. Yhteisiä rakenteita varten käytetään uudelleenkäytettäviä osaskeemoja, esimerkiksi tunnisteille, Git-revisioille, aikaleimoille, tiedostoviittauksille, lähde- ja kanavaviittauksille sekä virhekuvauksille.
-
-Skeemakokonaisuuden alustava hakemistorakenne on:
-
-```text
-schemas/
-  common/
-    ...
-  configuration/
-    ...
-  task/
-    ...
-  delivery/
-    ...
-  receiver/
-    ...
-```
-
-Hakemistojako on hyväksytty; yksittäisten skeematiedostojen nimet ja tarkka sisältö määritellään tietomalli kerrallaan. `configuration/` sisältää tehtävätyypin, asetusten, profiilien, aiheen ja lähderekisterin skeemat; `task/` tehtäväpyynnön ja sen rakenteisten syötteiden skeemat; `delivery/` toimitusmetatietojen, toimituspaketin, havaintojen, lähdetarkistusten ja laaduntarkistusten tulosten skeemat; `receiver/` vastaanottajan ajotietueen ja tapahtumahistorian skeemat. Tiedostonimet ovat englanninkielisiä, pienaakkosin ja yhdysmerkein, ja skeematiedostojen pääte on `.schema.json`. Skeemoilla on vakaat `$id`-tunnisteet, jotka eivät riipu repositorion nimestä tai tiedostopolusta. Ajon aikainen validointi ei hae skeemoja ulkoisista verkkopalveluista, vaan käyttää ohjelmistorevision mukana toimitettua skeemakokonaisuutta.
-
-Skeemojen vastuut jakautuvat seuraavasti:
-
-- **Tehtävätyypin määrityksen skeema** määrittelee tehtävätyypin tunnisteen ja kuvauksen, asetusskeeman viittauksen, oletusasetukset, sallitut ja ylikirjoitettavat asetuskohdat sekä käsittely-, raportointi- ja toimitusvaatimukset.
-- **Tehtävätyyppikohtainen asetusskeema** määrittelee lopullisen `resolved_config`-rakenteen, asetusten tyypit, pakollisuuden, rajat ja ylikirjoitettavuuden. Tehtävätyypin määritys viittaa tähän skeemaan.
-- **Profiilin skeema** validoi profiilin oman rakenteen. Profiilin asetukset validoidaan lisäksi siihen tehtävätyyppiin kuuluvalla asetusskeemalla.
-- **Aihekohtaisen määrityksen skeema** validoi aiheen, tehtävätyypin, järjestetyt profiiliviittaukset, asetukset sekä lähdevalinnan ja muut aihekohtaiset määritystiedot.
-- **Lähderekisterin skeema** validoi lähteiden perustiedot ja sisältökanavat. Ajokohtaiset tarkistushavainnot ja lähteiden käyttöasetukset eivät kuulu tähän rekisteriin.
-- **Tehtäväpyynnön skeema** validoi hyväksytyn tehtäväpyynnön juurirakenteen ja sen sisäiset tietorakenteet.
-- **Toimitusmetatietojen skeema** validoi tuottajan toimittamat tulosmetatiedot ja lähdehavainnot. Se pidetään erillään vastaanottajan ylläpitämän kanonisen ajotietueen skeemasta.
-- **Toimituspaketin skeema(t)** määrittelevät toimituksen tulostilakohtaiset tiedostot ja niiden väliset vaatimukset. **Kanonisen ajotietueen skeema** määrittelee vastaanottajan ajonhallintatiedot ja säilyvän tapahtumahistorian.
-
-Tuntemattomat ylimääräiset kentät hylätään kaikilla skeematasoilla. Tämä toteutetaan Draft 2020-12 -standardin mukaisilla sulkevuusmäärityksillä, kuten `additionalProperties: false` tai yhdistetyissä skeemoissa tarvittaessa `unevaluatedProperties: false`, niin että myös `$ref`- ja `allOf`-rakenteiden käyttäytyminen on yksiselitteinen. Skeemojen tarkassa koostamisessa vältetään ratkaisuja, joissa osaskeemojen käyttö vahingossa sallisi tuntemattomia kenttiä.
-
-Skeemojen versiointi noudattaa semanttista versionumerointia. Yhteensopiva korjaus tai täsmennys kasvattaa PATCH-osaa; uusi taaksepäin yhteensopiva ominaisuus kasvattaa MINOR-osaa; yhteensopimaton rakenteellinen muutos kasvattaa MAJOR-osaa. Julkaistua skeemaversiota ei muuteta hiljaisesti yhteensopimattomaksi. Tehtäväpyynnön ja toimitusmetatietojen omat `schema_version`-kentät säilyvät. Käytetty skeemakokonaisuus yksilöidään lisäksi ohjelmistorevision avulla, joka sitoo skeemat muuttumattomaan ohjelmistocommitiin.
-
-Validointi toteutetaan vaiheittain:
-
-1. JSON-aineiston jäsennys ja syntaksin tarkistus.
-2. Yksittäisen määrityksen tai tietosopimuksen rakenteellinen skeemavalidointi.
-3. Viittausten, tiedostojen, repositorioiden ja kiinnitettyjen commit-revisioiden tarkistus.
-4. Määritysten välisten yhteensopivuuksien, tehtävätyypin ja profiilien soveltuvuuden sekä muiden välttämättömien ristiriitojen tarkistus.
-5. Asetusten yhdistäminen hyväksytyssä järjestyksessä.
-6. Lopullisen `resolved_config`-kokonaisuuden validointi tehtävätyyppikohtaisella asetusskeemalla.
-7. Tehtäväpyynnön muodostaminen vasta kaikkien vaadittujen tarkistusten onnistuttua.
-
-Rakenteellinen JSON Schema -validointi erotetaan toiminnallisista tarkistuksista. Skeema tarkistaa tietorakenteen, tyypit, pakolliset kentät ja rakenteelliset rajat. Erillinen validointilogiikka tarkistaa esimerkiksi viitattujen tiedostojen olemassaolon oikeassa repositoriossa ja commitissa, aikaleiman offsetin vastaavuuden yleiseen IANA-aikavyöhykkeeseen, aikavälin järjestyksen, viittausten keskinäisen yhteensopivuuden sekä määritysten yhdistämissäännöt. Aikaleimojen `format`-tarkistukset otetaan validointikirjastossa eksplisiittisesti käyttöön; pelkkään `format`-avainsanan olemassaoloon ei luoteta, koska sen tarkistaminen ei kaikissa toteutuksissa automaattisesti johda virheellisen arvon hylkäämiseen.
-
-Validointivirheen tulee yksilöidä tiedosto ja kenttäpolku, esimerkiksi `resolved_config.sources[2].channel_id`, sekä virhetyyppi ja selkokielinen kuvaus. Odotettu ja havaittu arvo ilmoitetaan, kun se on mielekästä ja turvallista. Toisistaan riippumattomat virheet kerätään samaan tarkistuskertaan; virheestä riippuvat jatkotarkistukset ohitetaan, jotta käyttäjälle ei esitetä harhaanjohtavia seurausvirheitä. Virheellinen määritys estää tehtäväpyynnön muodostamisen, virhe kirjataan syineen ja sijaintitietoineen, eikä järjestelmä arvaa tai korjaa arvoja automaattisesti tai muodosta osittaista konfiguraatiota.
-
-Markdown-ohjeita ei validoida JSON Scheman avulla. Niille tehdään erilliset tarkistukset, jotka kattavat tiedoston olemassaolon oikeassa repositoriossa ja commitissa, Markdownin jäsennettävyyden, otsikkohierarkian, paikallisten linkkien toimivuuden sekä ohjetunnisteiden ja versiotietojen johdonmukaisuuden.
-
-Validointikirjastoksi valitaan toteutuskielelle yksi vakiintunut JSON Schema Draft 2020-12 -yhteensopiva kirjasto. Oma JSON Schema -tulkki ei kuulu ensimmäiseen versioon. Kirjaston versio ja sen riippuvuudet kiinnitetään. Skeemakokonaisuuden lataus, `$ref`-riippuvuuksien ratkaisu, määritysten yhdistämislogiikka ja lopullisen `resolved_config`-arvon validointi testataan.
-
-Jokaiselle pääskeemalle laaditaan kelvollinen esimerkkiaineisto. Testeissä on myös virheellisiä esimerkkejä, jotka kattavat vähintään puuttuvat pakolliset kentät, väärät tietotyypit, tuntemattomat kentät, virheelliset tunnisteet, revisiot ja aikaleimat, rikkinäiset viittaukset, virheelliset asetukset sekä kielletyt ylikirjoitukset. GitHub Actions tarkistaa skeemat ja niiden testit aina, kun skeemoihin tai niitä koskevaan validointikoodiin tehdään muutoksia.
-
-### 4.4 Seurantatyypit ja raporttipohjat
-
-Kaikki aiheet käyttävät yhteistä suoritusprosessia. Seurantatyyppi määrittelee, millaisia havaintoja etsitään, mitä luokituksia tarvitaan ja mitä erityisiä tarkistuksia tehdään. Raporttipohja määrittelee RSS-raportin rakenteen.
-
-Esimerkiksi tapahtuma- tai näytösseuranta voi käyttää samaa ajomallia kuin uutisseuranta, mutta sen määritys ja raporttipohja voivat käsitellä tapahtumapäiviä, tulevia ja menneitä tapahtumia sekä muutoksia.
-
-Uuden seurantatyypin lisääminen voi vaatia teknistä toteutusta. Sen tulee olla rajattu laajennus yhteiseen järjestelmään, ei kokonaan erillinen automaatioarkkitehtuuri.
-
-### 4.5 Aikataulut ja aiheen valinta
-
-Seurantatehtävän kelpoisuus määräytyy aktiivisen aihe–profiili–tehtävätyyppi-yhdistelmän määrityksen ja ajantasaisen seurantatilan perusteella. Pois käytöstä olevat yhdistelmät eivät ole valittavissa. Yhdistelmä on kelpoinen, kun sen oma suoritusväli on erääntynyt tai muu ennalta määritelty seurantatehtävän käynnistysehto täyttyy. Kelpoisten seurantatehtävien keskinäisessä valinnassa pisimpään odottanut saa etusijan; tasatilanteessa käytetään vakaata järjestystä.
-
-Tämä aihekohtainen valintasääntö määrittää vain tracking-tehtävien kelpoisuuden ja keskinäisen järjestyksen. Se ei ole erillinen jono eikä tarkoita, että käynnistys päättyisi, jos yhtään seurantatehtävää ei ole kelpoisena: yhteisessä jonossa voi tällöin olla valittavana ylläpitotehtävä. Molempien tehtäväluokkien lopullinen valinta tehdään kohdan 5.1 yhteisten reiluussääntöjen mukaisesti.
-
-Aihekohtainen ajotiheys määritellään määrityksessä. Eri seurantatyypeillä voi olla omat aikataulu- ja sisältösääntönsä, mutta ne eivät muuta yhden aiheen ajomallia.
-
-Tehtävien ajastuksessa erotetaan kaksi asiaa: järjestelmän yhteinen tarkistusväli sekä aiheen ja tehtävätyypin yhdistelmäkohtainen suoritusväli. Yksi yhteinen ajastettu työnkulku tarkistaa säännöllisesti tehtäväjonon ja aktiivisen tehtävän määräajan. Yksittäisen aiheen tehtävä käynnistetään vasta, kun sen oma suoritusväli on erääntynyt ja muut käsittelyehdot sallivat sen. Yhteisen tarkistustyönkulun kiinteä tarkistusväli on **15 minuuttia**. Tämä väli koskee tehtäväjonon ja aktiivisen tehtävän määräajan tarkistamista, ei yksittäisen aiheen suoritusväliä. GitHub Actionsin ajastettu työnkulku voi ruuhkatilanteissa käynnistyä myöhässä tai jäädä käynnistymättä; 15 minuuttia on ajastuksen tavoiteltu väli, ei takuu täsmällisestä käynnistys- tai reagointiajasta.
-
-Yhteisen tarkistustyönkulun voi käynnistää myös manuaalisesti esimerkiksi ylläpitoa tai tilanteen selvittämistä varten. Manuaalinen käynnistys käyttää samoja jono-, määräaika-, validointi- ja sarjallisuussääntöjä kuin ajastettu käynnistys. Se ei ohita aktiivista tehtävää, käynnistä rinnakkaista tehtävää eikä pakota tiettyä aihetta ajoon näiden sääntöjen vastaisesti.
-
-Ajon epäonnistuminen ei merkitse aihetta onnistuneesti käsitellyksi eikä anna sille etuoikeutettua uusintavuoroa. Epäonnistunut ajo tallennetaan, ja aihe palaa normaalin erääntyneiden yhdistelmien valinnan piiriin. Seuraava erääntymishetki perustuu suunniteltuihin aikataulurajoihin; epäonnistuminen ei nollaa eikä siirrä aikataulua. Yhden ongelmallisen aiheen käsittely ei saa estää muiden erääntyneiden aiheiden etenemistä.
-
-Käyttäjän erikseen käynnistämä ajo voidaan erottaa ajastetusta ajosta. Käynnistystapa ja tuottaja kirjataan ajotietoihin, kun ne ovat tiedossa. Nykyisten automaatioiden asetuksia ei muuteta tämän määrittelyn perusteella.
-
-### 4.6 Älykäs ylläpito
-
-Älykäs ylläpito on aiheista ja tehtävätyypeistä riippumaton kyvykkyys, joka voi tarkastella ja ylläpitää Aiheseuraimen lähdepohjaa, määrityksiä, tietojen eheyttä, dokumentaatiota ja toimintaa. Ylläpitotehtäviä ovat lähde-ehdotusten arviointi ja duplikaattien tunnistaminen, lähdetilastojen ja poikkeamien tarkastelu, tietojen ja viittausten eheystarkastukset, dokumentaation ristiriitojen ja vanhentuneiden viittausten tunnistaminen sekä toistuvien käyttö- ja suoritusvirheiden analysointi. Tehtävätyypit, tehtävien laajuus, syötteet, käynnistystavat ja niiden asetukset määritellään konfiguraatiossa; ylläpito ei saa tehdä mielivaltaisia muutoksia seurantasisältöön, aikatauluihin tai toimintaperiaatteisiin.
-
-Älykäs ylläpito voi etsiä itsenäisesti uusia lähteitä määritellyille seurantatyypeille. Haku rajataan kyseisen seurantatyypin ja seurattavan yhdistelmän määrityksillä, kuten aiheella, tehtävätyypillä, profiileilla, kielillä, lähdelajeilla ja muilla asetetuilla hakuehdoilla. Ylläpito kirjaa löytämistavan, ajankohdan, alkuperän ja näytön, arvioi lähteen soveltuvuuden, luotettavuuden ja päällekkäisyydet sekä muodostaa lähdekohtaisen ehdotuksen. Lähteen löytäminen tai arvioiminen ei itsessään lisää lähdettä rekisteriin eikä oikeuta käyttämään sitä automaattisesti. Ehdotukset käsitellään A7:n lähde-ehdotusmallin mukaisesti; rekisteriin siirto edellyttää erikseen määriteltyä hyväksyntää tai nimenomaisesti sallittua automaattista käsittelyä sekä onnistuneita validointeja.
-
-Ylläpitoajot ovat tavallisia jonotettuja tehtäviä: ne käyttävät samaa tehtäväjonoa ja yhden aktiivisen tehtävän sarjallista käsittelyä kuin muutkin tehtävät. Erillistä rinnakkaista ylläpitojonoa ei ole. Jonotusjärjestyksen on turvattava sekä seurantatehtävien että ylläpitotehtävien eteneminen ilman, että kumpikaan tehtäväryhmä syrjäyttää toisen jatkuvasti.
-
-Ylläpidolla on kolme toimintatasoa:
-1. **Neuvova:** ylläpito analysoi ja raportoi havaintoja sekä suosittelee toimenpiteitä; se ei tee pysyviä muutoksia.
-2. **Valmisteleva:** ylläpito muodostaa muutosehdotuksen tai valmiin korjausmuutoksen, mutta odottaa ihmisen hyväksyntää.
-3. **Rajattu itsenäinen:** ylläpito saa tehdä vain ennalta nimenomaisesti sallittuja, rajattuja muutostyyppejä ilman tapauskohtaista hyväksyntää, kun kaikki pakolliset deterministiset tarkistukset onnistuvat. Taso ei voi itse laajentaa oikeuksiaan tai siirtyä itsenäisesti korkeammalle toimintatasolle.
-
-Toimintataso ja sallittujen toimien tarkka luettelo ratkaistaan ylläpitotehtävän määrityksessä ja tallennetaan tehtävän muuttumattomaan `resolved_config`-snapshotiin. Oletusarvo on neuvova tai valmisteleva toiminta; itsenäinen toiminta sallitaan vain eksplisiittisesti määritellyille toimille. Esimerkiksi johdetun välimuistin uudelleenrakentaminen voidaan sallia itsenäisesti. Lähderekisterin muutokset edellyttävät nimenomaista sääntöä ja validointia. Seuranta-asetusten, tehtäväohjeiden, yhteisen peruspromptin, aikataulujen, suoritusvälien, käyttöoikeuksien tai tietoturvarajausten muuttaminen, historiatietojen poistaminen sekä ohjelmiston julkaisu eivät kuulu itsenäisesti sallittuihin muutoksiin, vaan edellyttävät ihmisen hyväksyntää tai ovat kokonaan kiellettyjä kyseiseltä toimintatasolta. A8:n lähdetilastojen huomautukset eivät yksin oikeuta automaattiseen luotettavuusluokituksen tai lähderekisterin muuttamiseen. A7:n ehdotuksen tilasiirtymät ja `merged`-tilan edellyttämä varmennettu rekisteripäivitys säilyvät voimassa.
-
-Ylläpito arvioi päätösten luotettavuutta ja epävarmuutta huomioimalla aineiston kattavuuden ja ajantasaisuuden, lähteiden alkuperän ja luotettavuuden, tietojen keskinäisen yhdenmukaisuuden, ristiriidat ja duplikaatit sekä muutoksen vaikutuksen ja palautettavuuden. Arvio voidaan ilmaista tasoina korkea, keskitasoinen tai matala; yleistä kaikille tehtäville yhteistä numeerista kynnystä ei aseteta. Tehtäväkohtaiset numeeriset rajat määritellään konfiguraatiossa yleisen konfiguroitavuusperiaatteen mukaisesti. Puutteelliset tai ristiriitaiset lähtötiedot, tuntemattomat vaikutukset, oikeusrajan ylitys, epäonnistunut pakollinen tarkistus tai erikseen hyväksyntää vaativa toimi pysäyttävät kyseisen muutoksen ja siirtävät asian ihmisen arvioitavaksi.
-
-Muutosehdotus sisältää vähintään muutoksen kohteen, nykyisen ja ehdotetun tilan, perustelut, lähteet ja muun näytön, vaikutukset, riskit ja epävarmuudet, palautettavuuden sekä suoritetut deterministiset tarkistukset. Ehdotuksen tekeminen, ihmisen hyväksyntä ja muutoksen toteutuminen ovat erillisiä tapahtumia. Hyväksyntä koskee täsmälleen tarkastettua ehdotusrevisiota tai commit-SHA:ta; ehdotuksen muuttuminen hyväksynnän jälkeen mitätöi aiemman hyväksynnän muuttuneen sisällön osalta.
-
-Ensimmäisessä versiossa ihmisen hyväksyntä ja hylkäys tehdään GitHubissa, käytännössä ehdotuksen sisältävän Pull Requestin tarkastuksena ja hyväksyntänä. Valvomo näyttää ehdotuksen käsittelytilan ja linkin GitHubiin, mutta ei tarjoa hyväksymis- tai hylkäystoimintoa. Myöhemmässä A19:n mukaisessa tunnistautumista ja käyttöoikeuksia edellyttävässä vaiheessa hyväksyntä voidaan tehdä myös Valvomossa; käyttöoikeus tarkistetaan palvelinpuolella ja päätös sidotaan täsmälleen hyväksyttyyn muutokseen.
-
-Ylläpidon auditointitietoihin kuuluvat tehtävän tunniste ja tyyppi, käynnistystapa, käytetty malli/tekijä ja ohjelmistorevisio, määrityssnapshot, syöteaineistojen revisiot, havainnot ja perustelut, luottamus- ja epävarmuusarvio, ehdotettu ja toteutettu muutos, determinististen tarkistusten tulokset, ihmisen hyväksyntä tai hylkäys tekijöineen ja ajankohtineen sekä lopputulos. Auditointiin ei tallenneta salaisuuksia tai tarpeettomia henkilötietoja.
-
-Deterministiset skeema-, viittaus-, duplikaatti-, versio-, tietoluokka-, käyttöoikeus- ja A16:n tietoturvatarkistukset ovat pakollisia kaikilla toimintatasoilla. Puuttuva, epäonnistunut tai aikakatkaistu pakollinen tarkistus estää pysyvän muutoksen. Ylläpito voi korjata omaa keskeneräistä ehdotustaan ja yrittää tarkistusta uudelleen rajatusti, mutta se ei saa muuttaa tarkistussääntöjä, alentaa vaatimuksia tai ohittaa niitä. Pysyvät muutokset tehdään kokonaisina ja atomisina; osittaisia muutoksia ei jätetä voimaan. Virhetilanteessa muutos estetään, lähtörevisiot säilytetään, uudelleenyritykset ovat idempotentteja ja palautus tehdään vain, jos se on tunnetusti turvallinen ja kirjattu auditointiin.
-
-Ylläpito ei muuta nykyisten automaatioiden ajastuksia, suoritusvälejä, ohjeita tai kohdekeskusteluja eikä luo korvaavia automaatioita havaintojensa perusteella. A20 määrittelee toimintaperiaatteet; toteutus, testit, työnkulut, käyttöoikeudet ja automaatiot suunnitellaan ja hyväksytään erikseen.
-
-## 5. Ajon suoritusprosessi
-
-Yksi käynnistys käsittelee enintään yhden tehtävän. Tehtävä voi olla seuranta- (`tracking`) tai ylläpitotehtävä (`maintenance`); molemmat käyttävät samaa tehtäväpyyntöä, yhteistä sarjallista jonoa ja kanonista ajohistoriaa.
-
-1. **Valinta:** yhteisestä jonosta valitaan seuraava kelvollinen tehtävä. Valinta huomioi seuranta-ajojen erääntymisen sekä ylläpitotehtävien ajastetut, tapahtumaperusteiset ja manuaaliset käynnistysehdot. Tehtäväluokkien vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen.
-2. **Määritysten luku:** luetaan tehtäväluokan mukaiset määritykset, ohjeet ja syöteaineistot niiden ilmoitetuista muuttumattomista revisioista.
-3. **Tehtäväpyynnön muodostaminen:** luodaan tehtäväluokan mukainen tyypitetty tehtäväpyyntö ja yksilöllinen `run_id`. Seurantatehtävä sisältää aiheen, tehtävätyypin, seuranta-aikavälin, RSS-historian ja profiilit. Ylläpitotehtävä sisältää ylläpitotehtävän tunnisteen ja tyypin, laajuuden sekä käynnistystiedon; se ei edellytä aihetta tai RSS-historiaa.
-4. **Suoritus:** seurantatehtävä tuottaa seurantatuloksen ja tarvittaessa RSS-itemin. Ylläpitotehtävä tuottaa tehtävätyypin mukaisen analyysin, havainnot, lähde- tai muutosehdotukset ja/tai ylläpitotoimien tulokset. Ylläpitotehtävä ei oletusarvoisesti tuota RSS-itemiä.
-5. **Toimittaminen ja vastaanotto:** tulos toimitetaan yhteisellä `run_id`-tunnisteella. Vastaanottaja tarkistaa tehtäväluokan ja sen mukaisen tietosopimuksen; se ei vaadi ylläpitotehtävältä seurantakenttiä eikä sovella ylläpitotulokseen RSS-tarkistuksia.
-6. **Validointi ja päätökset:** molempien luokkien pakolliset deterministiset tarkistukset suoritetaan. Ylläpidossa havainnot, ehdotukset, tarkistustulokset, ihmishyväksyntä ja toteutuneet muutokset kirjataan erillisinä tietoina.
-7. **Tallennus ja julkaisu:** ajotietue ja tapahtumat tallennetaan kanoniseen historiaan. Vain hyväksytty ja julkaisukelpoinen seurantatehtävän RSS-item lisätään syötteeseen. Ylläpitotehtävän tulos tallennetaan ylläpidon tietona ilman RSS-julkaisua.
-8. **Varmistus ja vapautus:** käsittelyn tulos ja tapahtumat varmennetaan. Aktiivinen tehtävä vapautetaan vasta, kun käsittely on päätetty ja kirjattu; sen jälkeen jono voi valita seuraavan tehtävän.
-
-Ensimmäisessä versiossa on enintään yksi aktiivinen tehtävä koko instanssissa. Seuranta- ja ylläpitotehtäviä ei suoriteta rinnakkain eikä niillä ole erillisiä jonoja. Uudelleenyritykset ovat rajattuja ja idempotentteja, eikä epäonnistunut tehtävä saa estää muiden kelvollisten tehtävien etenemistä.
-
-Määräajan jälkeen saapuvan tuloksen erityinen jälkikäsittely koskee seurantatehtävää: toimitus voidaan hyväksyä alkuperäiselle ajolle vain, jos myöhempää saman seurattavan yhdistelmän ajoa ei ole käynnistetty ja kaikki normaalit hyväksymisehdot täyttyvät. Myöhäinen toimitus ei avaa vapautettua tehtävää uudelleen eikä muuta myöhempien ajojen tietoja. Määräajan ylitys, myöhäinen vastaanotto, validointi, hyväksyntä/hylkäys ja mahdollinen julkaisu kirjataan erillisinä tapahtumina. Ylläpitotehtävien vanhentuminen ja myöhäiset tulokset käsitellään ylläpitotehtävän oman elinkaaren ja hyväksyntä-/muutostapahtumien perusteella; seurantatehtävän RSS-sääntöjä ei sovelleta niihin.
-
-
-### 5.1 Yhteisen jonon valinta ja tehtäväluokkien suoritus
-
-Tämä kohta täsmentää kohtia 4.5, 4.6 ja 5. Aiempi aihekeskeinen valintakuvaus koskee vain tracking-tehtävien kelpoisuuden ja erääntymisen määrittämistä; se ei muodosta erillistä jonoa eikä ohita tässä kuvattua yhteistä valintaa.
-
-Yhteinen jono ottaa vastaan:
-- seurantatehtävät, joiden aihe–profiili–tehtävätyyppi-yhdistelmän suoritus on erääntynyt;
-- ajastetut ylläpitotehtävät;
-- määriteltyjen tapahtumien käynnistämät ylläpitotehtävät;
-- manuaalisesti pyydetyt ylläpitotehtävät.
-
-Jokainen tarkistuskierros muodostaa enintään yhden uuden tehtäväpyynnön, ja järjestelmässä voi olla enintään yksi aktiivinen tehtävä. Ennen valintaa tarkistetaan tehtävän kelpoisuus, määräaika, vanheneminen, riippuvuudet ja tehtäväluokan määritykset. Vanhentunutta tehtävää ei käynnistetä, vaan se merkitään expired-tilaan ja kirjataan tapahtumahistoriaan.
-
-Kun molemmissa tehtäväluokissa on kelpoisia tehtäviä, valinta vuorottelee tehtäväluokkien välillä. Konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estää yhden luokan jatkuvan syrjäyttämisen. Saman luokan sisällä valitaan pisimpään odottanut kelpoinen tehtävä; määräaikaan perustuva poikkeava priorisointi on sallittu vain ennalta määritellyllä ja jäljitettävällä säännöllä. Jos toisessa luokassa ei ole kelpoisia tehtäviä, toisen luokan tehtäviä voidaan suorittaa. Uudelleenyritykset ovat rajattuja, idempotentteja ja saman tehtävän run_id-tunnisteeseen sidottuja. Ne eivät saa ohittaa jonoa rajattomasti. Uusi erillinen suoritus saa uuden run_id-tunnisteen.
-
-Valintaa ja jonon tilaa koskevat tapahtumat kirjataan kanoniseen tapahtumahistoriaan. Manuaalinen käynnistys ei ohita aktiivista tehtävää, tehtäväluokkien reiluussääntöjä, määräaikoja tai oikeusrajoja.
-
-
-### Käsittelyn valmistuminen ja tehtävän vapauttaminen
-
-Ajon elinkaaressa erotetaan kolme asiaa:
-
-- **Tuottajan tulos** kuvaa raportintuottajan itsensä ilmoittamaa tutkimus- ja raportointitulosta. Se tallennetaan vain, jos tuottaja toimittaa tuloksen.
-- **Vastaanottajan käsittely** kuvaa toimituksen vastaanottoa, validointia, hyväksymistä tai hylkäämistä sekä julkaisua.
-- **Ajon lopputila** kuvaa vastaanottajan muodostamaa kokonaisarviota siitä, päättyikö ajo onnistuneesti vai epäonnistuneesti.
-
-Tuottajan tulos ei yksin ratkaise vastaanottajan käsittelyn onnistumista. Vastaavasti vastaanottajan aikakatkaisu tai muu havainto ei osoita, että raportintuottaja olisi itse ilmoittanut epäonnistumisesta.
-
-Ajo onnistuu vastaanottajan näkökulmasta vain, kun toimitus on yhdistetty oikeaan `run_id`-ajoon, kaikki pakolliset validoinnit läpäistään, raportti hyväksytään käsiteltäväksi ja mahdollinen RSS-julkaisu onnistuu sekä julkaisutulos kirjataan ajohistoriaan. Pelkkä toimituksen vastaanotto tai validoinnin läpäisy ei vielä merkitse onnistumista. Julkaistavissa oleva osittainen tulos voidaan hyväksyä, kun se täyttää julkaisuehdot ja raportin puutteet kuvataan avoimesti.
-
-Ajo päättyy vastaanottajan aktiivisen käsittelyn kannalta, kun jokin seuraavista toteutuu:
-
-1. toimitus on validoitu ja hyväksytty, julkaisu on onnistunut ja lopputila kirjattu;
-2. toimitus hylätään pakollisessa tarkistuksessa eikä sallittuja käsittely- tai uudelleenyritysmahdollisuuksia ole jäljellä;
-3. vastaanotto, tallennus, julkaisu tai muu pakollinen käsittelyvaihe epäonnistuu pysyvästi eikä käsittelyä saada jatkettua konfiguroiduissa rajoissa; tai
-4. tehtävän määräaika umpeutuu ilman hyväksyttävää toimitusta, jolloin vastaanottaja kirjaa aikakatkaisun ja oman epäonnistumishavaintonsa.
-
-Aktiivinen tehtävä vapautetaan vasta, kun vastaanottajan käsittely on päätetty ja ajon lopputila on kirjattu kanoniseen ajohistoriaan. Seuraavaa tehtävää ei käynnistetä ennen tätä. Yksittäinen epäonnistunut käsittely-yritys ei vapauta tehtävää, jos käsittelyä voidaan vielä jatkaa. Kun käsittely on päätetty, jono voi edetä myös epäonnistumisen jälkeen. Epäonnistuminen ei itsessään käynnistä uutta tehtävää.
-
-Uudelleenyritysten määrä, yritysten laskentatapa, vaihekohtaiset määräajat ja viiveet ovat konfiguroitavia toimintaparametreja. Niitä ei kovakoodata. Soveltuva tehtävätyypin määritys määrittää arvot ja sallitut rajat; käytetyt arvot sisältyvät tehtäväpyynnön `resolved_config`-kokoonpanoon. Yhteinen toteutus noudattaa ratkaistuja arvoja eikä keksi niille omia oletuksia. Jos pakollinen arvo puuttuu tai on virheellinen, tehtävää ei muodosteta. Kohdassa 10.2.1 kuvattu hyväksytty toimintamalli erottaa tehtävän muodostamisen, tuottajan toimitusmääräajan, vastaanoton/validoinnin ja julkaisun aikarajat.
-
-Kun käsittely päättyy epäonnistuneena, vastaanottaja kirjaa havaitun syyn ja siihenastiset tapahtumat. Tuottajan tulosta ei päätellä vastaanottajan havainnoista. Ajohistoriasta on voitava erottaa tehtävän käynnistys ja määräaika, toimituksen saapuminen, tuottajan ilmoittama tulos, vastaanottajan käsittelyvaiheet, validointi, julkaisu, ajon lopputila sekä aktiivisen käsittelyn vapautushetki. Tapahtumat säilytetään aikajärjestyksessä; myöhemmät tapahtumat eivät korvaa aiempia.
-
-Aikakatkaisun jälkeen saapuva toimitus käsitellään alkuperäisen `run_id`-tunnisteen perusteella aiemmin määritellyin myöhäisen toimituksen ehdoin. Myöhäinen toimitus voi täydentää samaa ajohistoriatietuetta uusilla tapahtumilla, mutta se ei avaa jo vapautettua tehtävää uudelleen, muuta jo käynnistetyn myöhemmän ajon tietoja eikä siirrä aktiivista tehtävää taaksepäin. Jos myöhempi saman aiheen ja seurantatyypin ajo on jo käynnistetty, myöhäistä toimitusta ei julkaista.
-
-Tämä on looginen prosessi. Tiedonsiirron tarkka tekninen mekanismi ja vastaanottorajapinnan toteutus valitaan erillisessä toteutussuunnittelussa. Tuottajan ei edellytetä käyttävän tiettyä palvelua tai kirjoittavan suoraan repositorioon.
-
-### Tehtäväpyynnön tietosopimus
-
-Yhteinen tehtäväpyyntömalli tuottaa yhden muuttumattoman, rakenteisen JSON-tehtäväpyynnön kutakin suoritusta varten. Tehtäväpyynnön juuritason `task_class` erottaa seuranta- (`tracking`) ja ylläpitotehtävän (`maintenance`). Yhteiset juuritason kentät ovat:
-
-- `schema_version`: tehtäväpyynnön rakenteen semanttinen versio;
-- `run_id`: yksilöllinen suoritustunniste;
-- `task_class`: tehtäväluokka (`tracking` tai `maintenance`);
-- `software_revision` ja `instance_revision`: käytettyjen ohjelmisto- ja instanssirevisioiden commit-tunnisteet;
-- `issued_at` ja `deadline_at`: tehtäväpyynnön muodostamishetki ja määräaika;
-- `inputs`: tehtävän tarvitsemien rakenteisten syöteaineistojen järjestetty viittausluettelo;
-- `instructions`: tehtäväluokan mukainen pakollisesti luettavien ohjeiden järjestetty viittausluettelo;
-- `resolved_config`: tehtävän suoritukseen tarvittavat valmiiksi ratkaistut asetukset.
-
-Tehtäväluokka määrää lisäksi vaadittavat luokkakohtaiset kentät. Seurantatehtävässä säilyvät nykyiset `tracking_id`-, `topic_id`-, `task_type`-, `period`-, `history`- ja `profiles`-tiedot. `tracking_id` viittaa instanssin määrityksissä olevaan seurattavaan yhdistelmään, jonka aihe, tehtävätyyppi ja profiililuettelo vastaavat tehtäväpyyntöä. Seurantatehtävän `period` tulkitaan puoliksi avoimena aikavälinä `[from, to)`. Yhteinen raportintekijän perusprompti kuuluu ohjelmistorepoon ja yksilöidään `software_revision`-revisioon sidotulla ohjeviittauksella; seurantatehtävän ohjejärjestys säilyy peruspromptina, tehtävätyypin ohjeena, järjestettyinä profiiliohjeina ja aihekohtaisena ohjeena.
-
-Ylläpitotehtävässä vaaditaan `maintenance_task_id`, `maintenance_type_id`, `scope` ja `trigger`. Siltä ei vaadita `tracking_id`-, `topic_id`-, `task_type`-, `period`-, `history`- tai `profiles`-kenttiä. Ylläpitotehtävän ohjeviittaukset määritellään ylläpitotehtävän tyypin ja määrityksen perusteella. `scope` rajaa käsiteltävän instanssin tai kohteet; `trigger` kuvaa ajastetun, tapahtumaperusteisen tai manuaalisen käynnistyksen ja sen todennettavan lähteen.
-
-Tehtäväpyynnön skeema mallintaa tehtäväluokat toisensa poissulkevina vaihtoehtoina `task_class`-kentän perusteella. Vain valitun tehtäväluokan kentät hyväksytään; väärän luokan tai määrittelemättömät ylimääräiset kentät hylätään. `run_id` yksilöi yhden suorituksen eikä sisällä `tracking_id`- tai `maintenance_task_id`-tunnistetta. Tehtäväpyynnön tunnisteet, aikaleimat, repositorioviittaukset sekä ohje- ja syöteviittausten järjestys ovat yksiselitteisiä ja validoitavia. `resolved_config` sisältää aina yleisen IANA-aikavyöhykkeen. Tehtäväpyyntö ei sisällä ohjetekstejä, rakenteisia syöteaineistoja tai RSS-historiaa itsessään, vaan viittaukset niiden muuttumattomiin lähteisiin. Tehtäväpyyntöä ei muuteta muodostamisen jälkeen; suorituksen eteneminen ja vastaanottajan tapahtumat kirjataan erilliseen ajohistoriaan.
-
-### Ajojen käynnistämisen ja valinnan vaatimukset
-
-Yhteinen GitHub Actions -tarkistustyönkulku käynnistyy tavoitellusti 15 minuutin välein. Tarkistusväli on yhteinen kaikille seurattaville yhdistelmille; se ei korvaa yhdistelmäkohtaista suoritusväliä. Ajastus toimii herätteenä, ja jokainen onnistunut tarkistus lukee tallennetun tilan uudelleen. Ajastuksen viivästyminen tai yksittäisen käynnistyksen väliin jääminen ei aiheuta useiden takautuvien raportointiajojen muodostamista. Yhdellä tarkistuskerralla muodostetaan enintään yksi uusi tehtäväpyyntö.
-
-Raportintuottajan tehtävän nouto tapahtuu sen omalla ajastuksella, joka on erillinen Aiheseuraimen yhteisestä tarkistusajastuksesta. Aiheseurain muodostaa tehtäväpyynnön noudettavaksi; erillistä ilmoitus- tai käynnistysyhteyttä ei edellytetä.
-
-Manuaalinen käynnistys käynnistää saman tarkistustyönkulun ja käyttää samoja määräaika-, valinta-, validointi- ja sarjallisuussääntöjä kuin ajastettu käynnistys. Se ei ohita suoritusväliä, aktiivista tehtävää eikä yhden tehtävän rajaa, eikä se pakota tiettyä aihetta ajoon.
-
-Jokaisella seurattavalla aihe–profiili–tehtävätyyppi-yhdistelmällä on oma pysyvä `tracking_id`-tunniste ja suoritusvälinsä. Yhdistelmän määritystietue sisältää tunnisteen, aiheen, tehtävätyypin, käytettävät profiilit ilmoitetussa järjestyksessä, yhdistelmäkohtaiset asetukset sekä suoritusvälin. Yhdistelmä on itsenäinen seurannan ja ajastuksen kohde. Samalla aiheella ja tehtävätyypillä voi olla useita eri `tracking_id`-tunnisteisia yhdistelmiä, esimerkiksi eri profiileilla. Tunniste ei muutu yhdistelmän nimen, käytettävien profiilien tai asetusten tavanomaisissa muutoksissa, eikä poistettua tunnistetta käytetä uudelleen. Yleinen instanssin IANA-aikavyöhyke koskee kaikkia yhdistelmiä eikä sitä voi ylikirjoittaa. Suoritusvälin tarkka koneellinen kenttärakenne määritellään skeemasuunnittelussa.
-
-Erääntymiset lasketaan aikataulun suunnitelluista erääntymishetkistä, ei ajon todellisesta käynnistymishetkestä. Aikavälit ovat puoliksi avoimia muodossa `[from, to)`: alkuhetki sisältyy ja päätehetki ei. Aikavyöhykkeen kesä- ja talviaika huomioidaan IANA-sääntöjen mukaan. Epäonnistuneen ajon vaikutus seuraavaan erääntymiseen ja uudelleenyritysten ajoitus määritellään erikseen jonon ja uudelleenyritysten vaatimuksissa.
-
-Kun aktiivista tehtävää ei ole, järjestelmä valitsee enintään yhden käytössä olevan, kelvollisen ja erääntyneen yhdistelmän. Valinta suosii pisimpään erääntyneenä ollutta yhdistelmää. Tasatilanteet ratkaistaan pysyvällä, tallennetulla kiertojärjestyksellä. Virheellinen määritys ohitetaan ja kirjataan; se ei estä muiden kelvollisten yhdistelmien etenemistä. Jos aktiivinen tehtävä on olemassa, uutta tehtävää ei muodosteta.
-
-Ylläpitotehtävien ajastetut, tapahtumaperusteiset ja manuaaliset käynnistykset liittyvät samaan jonoon. Niiden käynnistystapa ja lähdeviite tallennetaan tehtäväpyyntöön. Kun molemmissa tehtäväluokissa on odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen; saman luokan sisällä vanhin kelvollinen tehtävä saa etusijan.
-
-Ajastetut ja manuaaliset käynnistykset käyttävät samaa GitHub Actions -rinnakkaisuudenhallinnan ryhmää. Samanaikaisia tarkistuksia ei suoriteta, eikä käynnissä olevaa tarkistusta peruuteta uuden käynnistyksen vuoksi. Tallennetun aktiivisen tehtävän tila tarkistetaan aina ennen uuden tehtävän muodostamista.
-
-Käynnistystapahtumat ja tarkistustulokset kirjataan erillään varsinaisista raportointiajoista. Niistä tallennetaan vähintään tunniste, käynnistystapa, havaittu ajankohta, tulos, mahdollinen virhe, tieto tehtäväpyynnön muodostamisesta sekä muodostetun tehtävän tunniste ja käytetyt revisiot, kun ne ovat saatavilla. Tyhjän jonon tarkistus ei muodosta raportointiajoa. Tarkistuskatko havaitaan vertaamalla viimeisimmän onnistuneen tarkistuksen ajankohtaa tavoiteltuun 15 minuutin väliin; yksittäisen toteutumatta jääneen ajastustapahtuman tunnistamista ei luvata.
-
-Ensimmäisessä versiossa ei toteuteta rinnakkaisia raportointitehtäviä, aihekohtaisia pakotettuja käynnistyksiä, erillistä varaus- tai lukituspalvelua, takautuvien ajojen erillistä jonoa eikä erillistä laaduntarkistusajoa.
-
-
-## 6. Ajon tulos ja ajotiedot
-
-### 6.1 Ajotietue, toimitusmetatiedot ja tapahtumahistoria
-
-Ajon tiedot jaetaan kolmeen erilliseen, toisiinsa viitattuun tietokokonaisuuteen, joiden omistajuus ja tehtävät pidetään erillään:
-
-1. **Tuottajan toimitusmetatiedot** ovat raportintuottajan vastuulla ja kuvaavat sen toimittamaa tulosta. Ne toimitetaan osana toimituspakettia erillisessä `metadata.json`-tiedostossa. Jos tuottaja ei toimita tulosta, toimitusmetatietoja ei ole eikä vastaanottaja saa päätellä tai esittää niitä tuottajan ilmoittamina.
-2. **Kanoninen ajotietue** on vastaanottavan järjestelmän vastuulla. Se yksilöi ajon ja kokoaa vastaanottajan tarvitseman ajon nykytilan, käsittelytiedot sekä viittaukset hyväksyttyyn toimitukseen ja julkaisuun. Siihen ei kopioida tarpeettomasti kaikkia toimitusmetatietojen kenttiä, vaan tuottajan tiedot säilyvät erillisinä ja niihin viitataan.
-3. **Ajon tapahtumahistoria** on vastaanottavan järjestelmän vastuulla. Se tallentaa ajon käsittelyvaiheet ja havainnot aikajärjestyksessä. Historia on loogisesti vain lisäämiseen perustuva: aiempia tapahtumia ei poisteta eikä ylikirjoiteta, vaan myöhemmät tapahtumat täydentävät kokonaisuutta.
-
-Tietokokonaisuudet liittyvät samaan ajoon `run_id`-tunnisteen avulla ja niissä käytetään toimituksen sekä käsittely-yrityksen tunnisteita silloin, kun ne ovat kyseisessä kokonaisuudessa tarpeen. Tuottajan tulostila (`success`, `partial`, `no_report` tai tuottajan ilmoittama `failed`) ja vastaanottajan ajon lopputila/käsittelytila ovat eri tietoja ja niiden alkuperä säilytetään.
-
-Tapahtumahistoria sisältää esimerkiksi ajon käynnistymisen, määräajan ylittymisen, toimituksen vastaanoton, validoinnin, hyväksynnän tai hylkäyksen, julkaisun sekä uudelleenyritysten ja myöhäisten toimitusten käsittelyn. `run.json` on vastaanottajan ylläpitämä nykytilan yhteenveto. Sen tietoryhmät ovat ajon ja tehtäväluokan tunnisteet (`run_id`, `task_class`) sekä tehtäväluokkakohtaiset viittaukset. Seurantatehtävässä ne ovat `tracking_id`, `topic_id` ja `task_type`; ylläpitotehtävässä `maintenance_task_id`, `maintenance_type_id` ja `scope`. Lisäksi tietue sisältää käytetyt ohjelmisto- ja instanssirevisiot, tehtävän ajankohdat ja tehtäväluokan mukaisen aikavälin tai käynnistystiedon, vastaanottajan nykyisen käsittely- ja lopputilan, hyväksyttyyn toimitukseen ja metadataan viittaamisen silloin kun niitä on, viimeisimmän validointituloksen virheineen, julkaisun tilan ja RSS-itemin viittauksen seurantatehtävissä sekä tietueen luonti- ja viimeisen varmennetun päivitysaikaleiman. Tuottajan metatietoja ei kopioida `run.json`-tiedostoon. Tuottajan `status` ja vastaanottajan ajon tila pysyvät erillisinä; tuottajan `success` ei yksin tarkoita vastaanoton tai julkaisun onnistumista, eikä puuttuvasta toimituksesta päätellä tuottajan tilaa.
-
-`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Tapahtuman yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor` ja `details`. Esimerkkejä tapahtumatyypeistä ovat `run_created`, `task_issued`, `deadline_exceeded`, `delivery_received`, `delivery_validation_started`, `delivery_accepted`, `delivery_rejected`, `publication_started`, `publication_completed`, `run_completed` ja `run_failed`. Kunkin tapahtumatyypin `details`-kentän sallitut tiedot määritellään tapahtumatyypin mukaan.
-
-Tapahtumahistoriaan lisätään vain uusia rivejä; aiempia tapahtumia ei muuteta eikä poisteta. `sequence` on yhden ajon sisällä yksilöllinen ja kasvava, ja `event_id` on yksilöllinen. Aikaleimat noudattavat yhteistä ISO 8601 - ja UTC-offset-mallia. Tapahtuma kuvaa vain todennettua tapahtumaa, ei oletusta. `run.json` muodostetaan tapahtumahistorian ja hyväksyttyjen toimitustietojen perusteella. Kanoniset ajotietueet, tapahtumahistoriat ja käsiteltyjen toimitusten alkuperäispaketit säilytetään `raportit-arkisto`-haarassa. Arkisto kattaa sekä hyväksytyt että hylätyt toimitukset ja kaikki käsittelyn välitulokset sekä virhetiedot. Valvomo käyttää tätä haaraa vastaanottojen, validointien, päätösten ja käsittelyhistorian tietolähteenä; se ei rakenna näitä tietoja vastaanottohaaran nykyisestä työjonosta.
-
-Tunnisteiden merkitykset pidetään erillään: `run_id` yksilöi loogisen ajon, `delivery_id` tuottajan toimituksen, `attempt_id` vastaanottajan käsittely-yrityksen ja `event_id` yksittäisen tapahtuman. Tapahtumat viittaavat aina `run_id`-tunnisteeseen; toimitukseen liittyvä tapahtuma voi lisäksi viitata `delivery_id`-tunnisteeseen ja käsittely-yritykseen liittyvä tapahtuma `attempt_id`-tunnisteeseen. Tunnisteita ei käytetä ristiin eikä muodosteta uudelleen saman kohteen uudelleenyrityksissä. Tapahtumien tarkat tyypit, kenttien yksityiskohtaiset rajat ja tietokokonaisuuksien viittauspolut täsmennetään skeematyössä.
-
-Tuottajan toimitusmetatietojen sisältö jäsennetään seuraaviin tietoryhmiin:
-
-- **Tunnisteet ja versiot:** ajon ja toimituksen tunnisteet, tietosopimuksen versio sekä käytetyn ohjelmiston ja instanssin revisiot.
-- **Tehtävän kuvaus:** aihe, tehtävätyyppi ja seuranta-aikaväli.
-- **Tuottajan tulos:** tuottajan ilmoittama tulostila ja raportin tuottamiseen liittyvät tiedot.
-- **Lähdetarkistukset:** käytetyt lähteet ja sisältökanavat, tarkistusyritykset sekä niiden tulokset.
-
-Lähdetarkistusten tietoryhmä jäsentyy kolmeen osaan: (1) ajossa käytetyt lähteet, (2) niistä eksplisiittisesti valitut ja käytetyt sisältökanavat sekä (3) kanavakohtaiset tarkistusyritykset tuloksineen. Myös rekisterin ulkopuoliset lähteet voidaan kuvata tässä ryhmässä erillisinä toimituskohtaisina lähteinä; niitä ei esitetä rekisteriin kuuluvina. Tarkat kentät, tarkistusyrityksen tulosluokat ja yksityiskohtainen tietosisältö täsmennetään erikseen. Ryhmittely ei muuta lähderekisterin pysyvien perustietojen ja ajohistorian toteutuneiden tarkistustulosten vastuunjakoa.
-
-Tarkistusyrityksestä tallennetaan vähintään tarkistusajankohta, tarkistuksen tulos, tieto siitä löytyikö uutta tai tehtävän kannalta relevanttia sisältöä, saatavilla oleva tekninen tulos (esimerkiksi HTTP-tilakoodi) sekä mahdolliset virhe- ja huomiotiedot. Teknisen tarkistuksen onnistuminen erotetaan sisällöllisestä tuloksesta: onnistunut tarkistus ilman uutta sisältöä ei ole epäonnistuminen. Tietoryhmän tarkka kenttärakenne ja sallitut tulosarvot täsmennetään myöhemmin.
-- **Havainnot ja laadunvarmistus:** raportoitavien havaintojen yhteenveto ja laaduntarkistuksen tulokset.
-- **Tuottajan tiedot:** valinnaiset tiedot käytetystä raportintuottajasta.
-
-Tuottajan tiedot -ryhmän ehdotettu rakenne on:
-
-```json
-{
-  "producer": {
-    "producer_id": "example-producer",
-    "producer_type": "ai",
-    "name": "Esimerkkituottaja",
-    "version": "1.2.0"
-  }
-}
-```
-
-`producer`-ryhmä on valinnainen, ellei tehtävätyyppi sitä erikseen vaadi. Jos ryhmä toimitetaan, `producer_type` on pakollinen ja sen arvo on `human`, `ai`, `software` tai `other`. `producer_id`, `name` ja `version` ovat valinnaisia. Tunniste on pysyvä tuottajan tunniste, nimi ihmiselle luettava kuvaus ja versio käytetyn ohjelmiston tai mallin versiotieto. Ryhmään ei sisällytetä salasanoja, käyttöoikeustunnuksia, henkilötietoja tai muita salaisuuksia.
-
-Ensimmäiseen tietoryhmään kuuluvat seuraavat kentät:
-
-- `schema_version`: toimitusmetatietojen tietosopimuksen versio.
-- `run_id`: ajon tunniste, jonka vastaanottaja on muodostanut tehtäväpyyntöä varten; tuottaja säilyttää sen muuttumattomana toimituksessa.
-- `tracking_id`: tehtäväpyynnössä ilmoitettu seurattavan yhdistelmän tunniste; tuottaja säilyttää sen muuttumattomana toimituksessa.
-- `delivery_id`: tuottajan toimituspaketin tunniste. Tuottaja muodostaa sen ensimmäiselle toimitukselle ja säilyttää saman tunnisteen saman toimituksen uudelleenlähetyksissä.
-- `topic_id`: seurattavan aiheen tunniste.
-- `task_type`: suoritetun tehtävätyypin tunniste.
-- `software_revision`: tehtäväpyynnössä ilmoitettu käytetyn yhteisen ohjelmiston muuttumaton Git-commit.
-- `instance_revision`: tehtäväpyynnössä ilmoitettu käytetyn instanssin muuttumaton Git-commit.
-
-Tuottaja ei muodosta uutta `run_id`-tunnistetta eikä muuta tehtäväpyynnön tunnisteita tai revisioita. Vastaanottajan käsittely-yrityksen `attempt_id` ei kuulu tuottajan toimitusmetatietoihin: sen muodostaa ja kirjaa vastaanottaja omaan ajonhallintaansa.
-
-Toiseen tietoryhmään, **Tehtävän kuvaus**, kuuluu kenttä `period`, joka kuvaa seurannan aikaväliä. Se sisältää tehtäväpyynnön mukaiset `from`- ja `to`-arvot; `to` voi olla `null`, jos seurannan päätepiste ei ole ennalta tiedossa. `topic_id` ja `task_type` kuvaavat tehtävän tunnistetta ja kuuluvat vain ensimmäiseen tietoryhmään, joten niitä ei toisteta metatiedoissa.
-
-Kolmanteen tietoryhmään, **Tuottajan tulos**, kuuluvat seuraavat kentät:
-
-- `status`: tuottajan ilmoittama tulostila. Sallitut arvot ovat `success`, `partial`, `no_report` ja `failed`.
-- `started_at`: hetki, jolloin tuottaja aloitti tehtävän suorittamisen.
-- `completed_at`: hetki, jolloin tuottajan suoritus päättyi.
-
-Aikaleimat ilmoitetaan ISO 8601 -muodossa tehtäväpyynnön `resolved_config.timezone`-asetuksen mukaisessa paikallisessa ajassa ja kyseisen ajanhetken numeerisella UTC-offsetilla. Tuottajan `status` kuvaa vain tuottajan omaa tulosta. Jos toimitusta ei saada, tuottajan tulos jää puuttuvaksi; vastaanottaja kirjaa oman epäonnistumishavaintonsa erilliseen ajotietueeseen eikä päättele siitä tuottajan `status`-arvoa. Vastaanottajan vastaanotto-, validointi- ja julkaisutilat eivät kuulu tähän ryhmään.
-
-Viidenteen tietoryhmään, **Havainnot ja laadunvarmistus**, kuuluu kaksi osaa:
-
-1. **Raportoitavat havainnot:** raportin sisältämien havaintojen yhteenveto. Siihen voi kuulua havaintojen lukumäärä ja tehtävätyypin kannalta tarpeellinen luokittelu tai ryhmittely sekä olennaisten rajausten, epävarmuuksien ja kattavuuspuutteiden kuvaus. Jos raportoitavia havaintoja ei löytynyt, tämä voidaan ilmaista yhteenvetona. Varsinaista raporttitekstiä tai lähdetarkistusten tietoja ei kopioida metatietoihin.
-2. **Laadunvarmistus:** raportintuottajan tekemien laaduntarkistusten tulokset. Tarkistukset voivat koskea esimerkiksi lähdeviitteiden ja väitteiden vastaavuutta, havaintojen jäljitettävyyttä, ristiriitaisten tietojen käsittelyä, epävarmuuden ilmaisemista, duplikaattien hallintaa, seuranta-aikavälin noudattamista sekä raportin rakennetta ja luettavuutta. Metatiedoissa kuvataan tehdyt tarkistukset ja niiden tulokset sekä mahdolliset havaitut puutteet tai tekemättä jääneet pakolliset tarkistukset.
-
-Tehtävätyypin määritys määrittelee, mitä laaduntarkistuksia kyseisessä tehtävässä edellytetään. Tehtävätyypistä riippumattomia pakollisia tarkistuksia ei oleteta. Jokaisesta vaaditusta tarkistuksesta tallennetaan toimitusmetatietoihin oma ajokohtainen tietue. Valinnaisesta tarkistuksesta tallennetaan tietue, jos se suoritetaan. Tarkistuksen nimi ja kuvaus säilyvät tehtävätyypin määrityksessä; toimitustietue viittaa siihen pysyvällä `check_id`-tunnisteella eikä kopioi nimeä tai kuvausta.
-
-Laaduntarkistuksen määrittelytietue sisältää aina kentät `check_id`, `name`, `description`, `required` ja `parameters`. `parameters` on aina objekti; jos tarkistus ei tarvitse asetuksia, sen arvo on tyhjä objekti (`{}`). Parametrien sallittuja JSON-tietotyyppejä ovat merkkijono, numero, kokonaisluku, totuusarvo, taulukko ja objekti. Tarkistuskohtainen skeema määrittelee käytettävät parametrit, niiden tarkat tietotyypit, rajat, sallitut arvot ja mahdollisen pakollisuuden. Tuntemattomat parametrit hylätään.
-
-Parametrien oletusarvot määritellään tarkistuskohtaisessa skeemassa. Määritysten käsittely soveltaa skeemassa määriteltyä oletusarvoa, kun parametria ei ole annettu ja oletusarvo on olemassa; JSON Schema -skeeman kuvaileva `default`-arvo ei yksinään muuta aineistoa automaattisesti. Oletusarvon käyttäminen ei muodosta erillistä ajokohtaista tarkistustulosta. Parametrien tarkat nimet ja rakenteet ovat tarkistuskohtaisia, eivät yleisen tietomallin kiinteä luettelo.
-
-`check_id` on yksilöllinen saman tehtävätyypin tarkistusmäärittelyjen kesken. Sama tunniste voi esiintyä eri tehtävätyypeissä, jos se tarkoittaa samaa käsitteellistä tarkistusta. Tunniste ei riipu nimestä, kuvauksesta, parametreista tai teknisestä toteutuksesta. Pelkkä nimen, kuvauksen tai parametrien yhteensopiva täsmennys ei edellytä tunnisteen vaihtamista; jos tarkistuksen käsitteellinen tarkoitus muuttuu olennaisesti, sille luodaan uusi tunniste. Poistettua tunnistetta ei käytetä uudelleen.
-
-### Laaduntarkistusten tarkistustyypit ja parametrit
-
-Laaduntarkistukset valitaan tehtävätyypin mukaan; kaikille tehtävätyypeille ei ole yhteistä pakollista tarkistusjoukkoa. Ensimmäisessä versiossa käytetään uudelleenkäytettävää tarkistustyyppien kirjastoa. Tehtävätyyppi valitsee tarkistukset ja määrittelee niiden pakollisuuden sekä parametrit. Tarkistuksen `required` tarkoittaa, että ajokohtainen tulostietue on toimitettava, ei sitä, että tuloksen pitäisi olla `passed` tai ettei tarkistuksessa saisi olla havaintoja. Tulosluokat säilyvät: `passed`, `issues_found`, `not_run`, `not_applicable` ja `execution_error`. Yleistä automaattista vakavuusrajaa tai vastaanottajan uutta laatupäätöstä ei lisätä.
-
-Jokaisella tarkistustyypillä on oma parametriskeemansa, joka määrittelee parametrien nimet, tyypit, pakollisuuden, oletusarvot, sallitut arvot, numeeriset rajat ja parametrien väliset riippuvuudet. Parametrit ratkaistaan ennen tehtävän käynnistymistä muuttumattomaan `resolved_config`-snapshotiin; raportintuottaja ei muuta niitä ajon aikana. Puuttuva parametri saa skeeman oletusarvon määritysten ratkaisuvaiheessa, sillä JSON Schema -skeeman `default`-annotaatio ei yksin muuta JSON-aineistoa. Tuntemattomat parametrit ja virheelliset arvot hylätään eikä niitä arvata tai korjata automaattisesti. `parameters` on aina objekti ja asetuksettomassa tarkistuksessa `{}`.
-
-Parametrien riippuvuudet tarkistetaan saman tarkistuksen sisällä. Jos esimerkiksi `allow_out_of_period_supplements` on `false`, täydennyksen merkintää ja päivämäärää koskevat asetukset eivät saa muodostaa ristiriitaista yhdistelmää. Tarkistusten välisiä riippuvuuksia tai suoritusjärjestystä ei ensimmäisessä versiossa määritellä. Vastaanottaja tarkistaa tulostietueiden rakenteen ja pakollisen kattavuuden muuttamatta tuottajan tuloksia. Vastaanottajan deterministiset tekniset tarkistukset, kuten RSS/XML:n ja toimituspaketin validointi, pysyvät erillään raportintuottajan laaduntarkistuksista.
-
-Ensimmäisen version uudelleenkäytettävät tarkistustyypit ja niiden oletusparametrit:
-
-1. **`source_traceability` – lähteiden jäljitettävyys:** `require_source_for_each_finding` (totuusarvo, oletus `true`); `minimum_source_refs_per_finding` (kokonaisluku vähintään 1, oletus `1`).
-2. **`claim_support` – väitteiden lähdetuki:** `minimum_supporting_sources` (kokonaisluku vähintään 1, oletus `1`); `require_direct_support` (totuusarvo, oletus `true`); `require_primary_source_when_available` (totuusarvo, oletus `false`).
-3. **`conflict_handling` – ristiriitaisten tietojen käsittely:** `require_material_conflict_disclosure` ja `require_explanation_for_conflicts` (totuusarvoja, oletus `true`).
-4. **`uncertainty_disclosure` – epävarmuuden ilmaiseminen:** `require_uncertainty_disclosure` ja `require_distinction_between_confirmation_levels` (totuusarvoja, oletus `true`).
-5. **`duplicate_detection` – duplikaattien tunnistus:** `comparison_scope` (enum, oletus `current_report_and_history`); `similarity_threshold` (numero välillä 0–1, oletus `0.90`).
-6. **`period_compliance` – seuranta-aikavälin noudattaminen:** `allow_out_of_period_supplements` (totuusarvo, oletus `true`); `require_supplement_label` ja `require_supplement_date` (totuusarvoja, oletus `true`).
-7. **`coverage_completeness` – kattavuuden täydellisyys:** `required_coverage_items` (yksilöllisten merkkijonojen taulukko, oletus `[]`); `minimum_coverage_ratio` (numero välillä 0–1, oletus `1.0`). Tyhjä luettelo tarkoittaa, ettei ennalta määrättyjä kattavuuskohteita ole.
-8. **`language_readability` – kielen ja luettavuuden tarkistus:** `target_language` (kielikoodi, oletus `fi`); `check_clarity` ja `check_redundancy` (totuusarvoja, oletus `true`).
-
-
-Tarkistuksella ei ole erillistä versionumerokenttää. Käytetty tarkistusmäärittely yksilöityy tehtävätyypin määrityksen kautta, ja sen sisältö voidaan jäljittää tehtäväpyynnön `instance_revision`-revisiosta. `required: true` tarkoittaa, että toimituksessa on oltava kyseisen tarkistuksen ajokohtainen tulostietue. `required: false` tarkoittaa, että tarkistuksen voi jättää suorittamatta ja tällöin tulostietue voidaan jättää pois; jos valinnainen tarkistus suoritetaan, sen tulos kirjataan samalla tulostietuerakenteella. Pakollinen tarkistus voi saada tuloksen `not_applicable`, kun soveltumattomuus perustellaan. Pakollisen tarkistuksen puuttuva tulostietue on toimituksen validointivirhe.
-
-Tarkistusten määrittely, parametrien ratkaiseminen, tarkistusten suorittaminen, tulosten kirjaaminen ja vastaanottajan validointi ovat erillisiä vastuita. Tehtävätyypin määritys ja tarkistuskohtainen skeema määrittelevät vaatimukset; raportintuottaja ratkaisee parametrit, suorittaa soveltuvat tarkistukset ja ilmoittaa ajokohtaiset tulokset; vastaanottaja tarkistaa tietueiden kattavuuden ja rakenteen muuttamatta tuottajan tuloksia. Tarkistusten suoritusjärjestystä tai keskinäisiä riippuvuuksia ei määritellä ensimmäisessä vaiheessa.
-
-Yksittäisen tarkistustietueen kentät ovat:
-
-- `check_id`: tehtävätyypin määrityksessä määritellyn tarkistuksen pysyvä tunniste.
-- `result`: tarkistuksen ajokohtainen tulos.
-- `checked_at`: ajankohta, jolloin tarkistus suoritettiin tai sen suorittamatta jättäminen todettiin.
-- `findings`: tarkistuksessa havaitut yksittäiset ongelmat tai puutteet taulukkona. Onnistuneessa tarkistuksessa taulukko on tyhjä.
-- `notes`: valinnaiset muut olennaiset huomiot.
-- `reason`: perustelu tilanteessa, jossa tarkistusta ei suoritettu, se ei soveltunut tai sen suoritus epäonnistui.
-
-Sallitut `result`-arvot ovat:
-
-- `passed`: tarkistus suoritettiin eikä ongelmia havaittu.
-- `issues_found`: tarkistus suoritettiin ja siinä havaittiin ongelmia tai puutteita.
-- `not_run`: tarkistusta ei suoritettu.
-- `not_applicable`: tarkistus ei soveltunut kyseiseen raporttiin tai ajoon.
-- `execution_error`: tarkistuksen suoritus aloitettiin mutta se ei valmistunut teknisen tai muun suoritusvirheen vuoksi.
-
-`not_run` ja `not_applicable` ilmaisevat eri tilanteita. `execution_error` kuvaa tarkistuksen suoritusongelmaa eikä itsessään raportin laatupuutetta. Tulosarvo `passed` edellyttää tyhjää `findings`-taulukkoa; `issues_found` edellyttää vähintään yhtä havaintoa. `not_run`-, `not_applicable`- ja `execution_error`-tilanteissa `reason` kertoo tilanteen perustelun. `checked_at` kirjataan aina, myös silloin kun todetaan, ettei tarkistusta suoritettu tai ettei se soveltunut.
-
-Jokainen `findings`-taulukon havainto sisältää kentät `description` ja `severity` sekä valinnaisen `location`-kentän. Kuvaus kertoo, mitä havaittiin ja miksi se on ongelma. Vakavuusluokat ovat `critical` (keskeistä luotettavuutta tai käyttökelpoisuutta vaarantava), `major` (merkittävästi sisältöön tai oikeellisuuteen vaikuttava), `minor` (rajallinen ja vähäinen vaikutus) ja `info` (hyödyllinen huomio, joka ei ole varsinainen virhe). Sijainti voi yksilöidä esimerkiksi raportin otsikon, kappaleen tai lähdeviitteen.
-
-Tarkistustietue kuvaa vain ajon lopullisen tuloksen. Jos tarkistusta yritetään useita kertoja, toimitusmetatietoihin tallennetaan lopullinen ajokohtainen tulos eikä kaikkia sisäisiä yrityksiä; olennaiset uusintayritykset voidaan kuvata `notes`-kentässä. Jokaisesta tehtävätyypin määrityksessä vaaditusta tarkistuksesta on toimituksessa oma tietue. Tekemättä jäänyt tarkistus kirjataan arvolla `not_run` perusteluineen ja soveltumaton tarkistus arvolla `not_applicable` perusteluineen. Puuttuvaa tietuetta ei tulkita onnistumiseksi.
-
-Vastuut jakautuvat seuraavasti: tehtävätyypin määritys määrittelee vaaditut tarkistukset ja niiden merkityksen; raportintuottaja suorittaa tarkistukset ja ilmoittaa tulokset; toimitusmetatiedot sisältävät ajokohtaiset tulokset ja havainnot; vastaanottaja tarkistaa, että kaikki vaaditut tarkistustietueet on toimitettu ja että niiden rakenne on kelvollinen. Vastaanottaja voi verrata toimitettuja tietueita tehtävätyypin määrityksen vaadittuihin tarkistuksiin, havaita puuttuvat tietueet ja hylätä rakenteellisesti virheellisen toimituksen, mutta se ei muuta tuottajan ilmoittamia tuloksia eikä päättele puuttuvasta tuloksesta onnistumista. Tuottajan laadunvarmistus ei korvaa vastaanottajan toimituspaketin validointia.
-
-Tuottajan tulostila (`status`) kuuluu kolmanteen tietoryhmään eikä sitä toisteta tässä ryhmässä. Laadunvarmistuksen tulos on siitä erillinen: onnistuneesti tuotetussa raportissa voi olla laaduntarkistuksessa havaittuja puutteita, ja osittainen raportti voi läpäistä kaikki sille soveltuvat tarkistukset.
-
-Tämä ryhmittely määrittelee toimitusmetatietojen kuusi sisällöllistä vastuualueetta. Raportoitavien havaintojen tietomalli, toimituspaketin tiedostoroolit ja tiedostoluettelo, tulostilakohtaiset tiedostovaatimukset sekä vastaanottajan validointivaiheet on täsmennetty seuraavissa alaluvuissa. Vastaanottajan vastaanotto-, validointi-, julkaisu- ja käsittelytilat eivät kuulu tuottajan metatietoihin vaan vastaanottajan ajotietueeseen ja tapahtumahistoriaan.
-
-#### Raportoitavien havaintojen tietomalli
-
-Raportoitavat havainnot ja laaduntarkistusten havainnot ovat erillisiä tietokokonaisuuksia. Raportoitava havainto kuvaa seurannan tulosta; laaduntarkistuksen havainto kuvaa raportintuottajan tekemässä tarkistuksessa havaittua laatupuutetta.
-
-Raportoitavan havainnon tietue sisältää kentät `finding_id`, `title`, `description`, `category`, `source_refs`, `occurred_at` ja `notes`. Yleisesti pakollisia ovat `finding_id`, `title` ja `description`. `finding_id` on yksilöllinen yhden toimituksen sisällä eikä se ole sama kuin laaduntarkistuksen `check_id`. `category` on tehtävätyyppikohtainen; yleistä yhteistä luokitteluluetteloa ei ole. Tehtävätyypin määritys sisältää sallitut kategoriatunnisteet sekä niiden nimet ja kuvaukset. Tunnisteet ovat koneellisesti käsiteltäviä, pienaakkosilla kirjoitettuja ja tarvittaessa yhdysmerkillisiä; havaintotietueeseen tallennetaan vain tunniste. Vastaanottaja tarkistaa, että tunniste kuuluu kyseisen tehtävätyypin sallittuihin kategorioihin. Esimerkkejä mahdollisista uutisseurannan tunnisteista ovat `announcement`, `release`, `event`, `personnel_change`, `controversy` ja `other`; nämä eivät muodosta yleistä pakollista luetteloa. `source_refs` viittaa saman toimituksen lähdetarkistuksissa kuvattuihin lähteisiin ja tarvittaessa sisältökanaviin, ei yksittäiseen tarkistusyritykseen. `occurred_at` ja `notes` ovat valinnaisia. Raportoitavilla havainnoilla ei ole yleistä vakavuusluokkaa.
-
-**Tehtävätyyppikohtainen kategoriarakenne ja elinkaari**
-
-- Kukin tehtävätyyppi määrittelee omat raportoitavien havaintojen kategoriansa. Yhteistä pakollista kategoriavalikoimaa ei ole. Tehtävätyypillä on oltava vähintään yksi aktiivinen kategoria. Kategoriat pidetään tarkoituksenmukaisen karkeina; järjestelmä ei muodosta niitä automaattisesti havaintojen otsikoista tai sisällöstä.
-- Kategorian määritystietue sisältää kentät `category_id`, `name`, `description`, `usage_guidance` ja `status`. `category_id` on tehtävätyypin sisällä yksilöllinen, pysyvä koneellinen tunniste. Sen syntaksina käytetään pieniä ASCII-kirjaimia, numeroita ja tarvittaessa yhdysmerkkejä (sama tunnistesyntaksi kuin muissa tehtävätyypin tunnisteissa). Tunniste ei riipu nimestä tai kuvauksesta. Sama tunniste voi esiintyä eri tehtävätyypeissä eri merkityksessä; tunnisteen yksilöllisyys ja pysyvyys koskevat aina yhtä tehtävätyyppiä.
-- `name` on käyttäjälle näytettävä nimi, `description` tiivis merkityksen kuvaus ja `usage_guidance` tarkentaa sisällyttämis- ja poissulkemisrajoja sekä tarvittaessa erottelua lähellä olevista kategorioista. `status` on `active` tai `retired`.
-- Jokaisella raportoitavalla havainnolla on täsmälleen yksi ensisijainen kategoria. Havainnon `category`-kenttään tallennetaan `category_id`, ei nimeä tai kuvausta. Kategoria valitaan havainnon keskeisen sisällön perusteella `usage_guidance`-ohjeen mukaisesti; havaintoa ei luokitella moneen kategoriaan vain siksi, että sillä on useita sivuaspekteja. Tehtävätyyppi voi halutessaan määritellä `other`-tyyppisen jäännöskategorian, mutta sitä ei vaadita.
-- Kategoria ei ole vakavuusluokka, lähteen luotettavuusluokka eikä laaduntarkistuksen tulos. Raportoitavilla havainnoilla ei ole yleistä vakavuusluokkaa. Laaduntarkistusten omat havainnot ja niiden vakavuusarvot (`critical`, `major`, `minor`, `info`) pysyvät erillään raportoitavien havaintojen kategorioista.
-- Vastaanottaja tarkistaa, että havainnon `category` vastaa kyseisen ajon tehtävätyypin määrityksessä olevaa aktiivista kategoriatunnistetta. Tuntematon tunniste tai uudessa havainnossa käytetty käytöstä poistettu tunniste hylätään; vastaanottaja ei päättele tarkoitettua kategoriaa, keksi näyttönimeä eikä korvaa tai luokittele havaintoa uudelleen.
-- Kategorian nimeä, kuvausta tai käyttöohjetta voidaan muuttaa, jos käsitteellinen merkitys säilyy. Tällainen muutos ei muuta tunnistetta eikä kirjoita historiallisia havaintoja uudelleen. Jos kategorian käsitteellinen merkitys muuttuu olennaisesti, luodaan uusi tunniste. Käytöstä poistettuja tunnisteita ei koskaan käytetä uudelleen saman tehtävätyypin sisällä.
-- Käytöstä poistaminen tehdään asettamalla `status: retired`. Poistettua kategoriaa ei voi valita uusiin tehtävätyypin määrityksiin eikä käyttää uusissa havainnoissa. Historialliset havainnot säilyvät sellaisinaan. Niitä ei siirretä automaattisesti uuteen kategoriaan.
-- Historiallinen havainto tulkitaan sen ajon alkuperäisen tehtävätyyppimäärityksen revision ja muuttumattoman `resolved_config`-snapshotin perusteella. Ajon määrityssnapshot säilyttää käytetyt kategoriat ja niiden kuvaukset; myöhemmät nimeämis-, kuvaus- tai elinkaarimuutokset eivät muuta vanhan ajon tulkintaa. Uusien ajojen määritykset sisältävät vain aktiiviset kategoriat.
-- `category_counts`-yhteenvedon avaimina käytetään kategoriatunnisteita. Kun `findings.json` toimitetaan, vastaanottaja tarkistaa yksittäisten havaintojen määrän ja kategoriakohtaisten lukumäärien vastaavuuden. Vastaanottaja ei muuta tuottajan luokituksia.
-- Uutisseurannan esimerkkitunnisteet `announcement`, `release`, `event`, `personnel_change`, `controversy` ja `other` ovat vain esimerkkejä yhdestä mahdollisesta tehtävätyypistä; ne eivät ole järjestelmän oletusluettelo eivätkä muiden tehtävätyyppien vaatimuksia.
-
-
-Rakenteiset havainnot toimitetaan `findings.json`-tiedostossa vain, jos tehtävätyyppi sitä edellyttää. Tiedoston juurena ovat `schema_version` ja `findings`; `findings` on aina taulukko, myös tyhjänä. Tyhjä taulukko ei itsessään tarkoita `no_report`-tilaa. Metatietojen havaintoyhteenvedossa esitetään yhteenveto, määrä, mahdolliset luokkamäärät, rajaukset, epävarmuudet ja kattavuuspuutteet; yksittäisiä havaintotietueita ei kopioida metatietoihin.
-
-#### Toimituspaketin tiedostoroolit ja tiedostoluettelo
-
-#### Tiedostoroolien tyypit, parametrit ja riippuvuudet
-
-Tehtävätyypin määritys valitsee toimituspaketissa käytettävät tiedostoroolit ja niiden tehtävätyyppikohtaiset asetukset. Roolin pysyvä `file_id` yksilöi roolin kyseisen tehtävätyypin sisällä; erillinen `role_type` kertoo, minkä ohjelmiston tukeman yleisen roolisopimuksen ja parametriskeeman mukaan tiedostoa tulkitaan. Roolimäärityksen kentät ovat `file_id`, `role_type`, `name`, `description`, `media_type`, `status_requirements`, `max_count`, `parameters` ja tarvittaessa `dependencies`.
-
-Ensimmäisen version yhteiset roolityypit ovat:
-- `report_item`: julkaistava RSS-item tiedostossa `item.xml`; tiedosto sisältää yhden RSS-itemin ja koko raportin HTML:n `<content:encoded>`-elementissä.
-- `findings`: rakenteiset raportoitavat havainnot tiedostossa `findings.json`; tiedoston juurirakenne sisältää `schema_version`- ja `findings`-kentät.
-
-`metadata.json` toimitetaan aina, kun tuottaja pystyy muodostamaan toimituksen. Se on toimituksen metatietotiedosto, ei tavallinen sisältötiedostorooli. Ensimmäisessä versiossa ei ole yleistä liite- tai kuvaroolia eikä yleistä mielivaltaisten tiedostojen liittämistä. Muita roolityyppejä voidaan lisätä myöhemmin ohjelmiston versioituun roolisopimukseen.
-
-Roolityypin ohjelmistosopimus määrittää roolin sisällöllisen tarkoituksen, sallitun mediatyypin tai mediatyypit sekä roolikohtaisen parametriskeeman. Tehtävätyyppi valitsee tuetun `role_type`-arvon, antaa sille oman pysyvän `file_id`-tunnisteen ja voi rajata käyttöä sekä asettaa parametrien arvoja sopimuksen sallimissa rajoissa. Tehtävätyyppi ei voi muuttaa roolityypin teknistä merkitystä, skeemaa eikä tiedoston eheyden tarkistussääntöjä. Tuntematon tai kyseisessä ohjelmistorevisiossa tukematon roolityyppi hylätään.
-
-Jokaisen roolin `parameters` on aina objekti; jos lisäasetuksia ei ole, arvo on `{}`. Parametreilla voidaan määrittää roolityypin sallimissa rajoissa esimerkiksi sisältömuoto, kieli, sisältörajoitukset ja muut sisällön tuottamiseen tai tulkintaan vaikuttavat asetukset. Parametreilla ei voi määritellä uudelleen `file_id`- tai `role_type`-arvoa, roolin tarkoitusta, tiedoston polkua tai nimeä, mediatyypin sopimusta, tiedostomäärää, kokoa tai tiivistettä, tulostilakohtaisia vaatimuksia eikä roolien välisiä riippuvuuksia.
-
-Kullekin tuetulle roolityypille kuuluu ohjelmistorevisioon sidottu parametriskeema. Skeema määrittää parametrien nimet, tietotyypit, pakollisuuden, sallitut arvot, numeeriset rajat, mahdolliset keskinäiset ehdot ja oletusarvot. Tuntemattomat parametrit ja virheelliset arvot hylätään ennen tehtävän muodostamista. Puuttuva parametri saa skeeman oletusarvon; jos parametrilla ei ole oletusarvoa eikä se ole pakollinen, se jätetään pois. `null` hyväksytään vain, jos skeema määrittelee sille nimenomaisen merkityksen. Oletusarvot ratkaistaan ennen ajoa tehtävän `resolved_config`-snapshotiin, eikä raportintuottaja voi muuttaa niitä ajon aikana. Käytetty roolisopimus ja parametriskeema määräytyvät A18:n mukaisesti tehtävän kiinnitetystä `software_revision`-revisiosta; historialliset ajot tulkitaan alkuperäisen ohjelmistorevision ja muuttumattoman määrityssnapshotin perusteella.
-
-Roolimääritys sisältää `status_requirements`-kentässä jokaiselle tuottajan tulostilalle arvon `required`, `optional` tai `forbidden`. `required` tarkoittaa vähintään yhtä tiedostoa, `optional` nollaa tai useampaa ja `forbidden` sitä, ettei roolia saa toimittaa kyseisessä tulostilassa. `max_count` määrittää roolin suurimman sallitun tiedostomäärän; oletusarvo on 1. Tehtävätyyppi voi sallia useampia tiedostoja asettamalla suuremman enimmäismäärän, mutta ensimmäisessä versiossa ei määritellä erillistä yli yhden tiedoston vähimmäismäärää. Nollan salliva tila määräytyy aina `status_requirements`-arvosta, eikä `max_count` voi tehdä kiellettyä tai puuttuvaa roolia sallituksi.
-
-Tehtävätyypin määritys voi määritellä roolien välisiä riippuvuuksia. `requires` ilmaisee, että yhden roolin esiintyminen edellyttää toisen roolin esiintymistä; `conflicts_with` ilmaisee, etteivät kaksi roolia saa esiintyä samassa toimituksessa. Viittaukset tehdään saman tehtävätyypin `file_id`-tunnisteisiin. Tuntemattomat viittaukset, itseensä viittaaminen ja ristiriitaiset tai kehämäiset riippuvuusketjut hylätään määrityksen validoinnissa. Roolien tilakohtaiset vaatimukset, määrärajoitukset ja riippuvuudet tarkistetaan yhdessä toimituksen tulostilan perusteella. Roolin parametrit eivät muuta riippuvuuksia.
-
-Jokainen toimitettu sisältötiedosto kuuluu täsmälleen yhteen tehtävätyypin määrittelemään rooliin ja sillä on täsmälleen yksi tiedostoluettelon tietue. Tiedostopolut ovat yksilöllisiä. Puuttuva pakollinen tiedosto, kielletty rooli, enimmäismäärän ylitys, tehtävätyypin määrityksessä kahdesti esiintyvä file_id-tunniste, täyttymätön riippuvuus, ristiriitainen roolipari tai tehtävätyypin ulkopuolinen tiedosto johtaa toimituksen hylkäämiseen. Saman roolin useat tiedostot ovat sallittuja enintään max_count-arvoon asti. Vastaanottaja ei lisää puuttuvia tiedostoja, muuta tiedoston roolia, päättele tarkoitusta tiedostonimestä eikä korjaa ristiriitaista pakettia. Virheet kirjataan olemassa oleviin toimituksen virheluokkiin; uusia yleisiä virheluokkia ei lisätä ilman toteutuksessa osoitettua tarvetta.
-
-Ohjelmisto määrittelee tuetut roolityypit ja niiden parametriskeemat; tehtävätyyppi valitsee roolit ja määrittää niiden tehtäväkohtaiset tunnisteet, parametrit, tilavaatimukset, määrärajoitukset ja riippuvuudet; tehtävän muodostaja ratkaisee parametrit ennen ajoa ja tallentaa snapshotin; raportintuottaja muodostaa tiedostot sopimuksen mukaisesti; vastaanottaja validoi tiedostot, roolit, määrät, tilat ja riippuvuudet. Tämä päätös määrittelee tietomallin ja vastuut, mutta ei luo skeematiedostoja, validointikoodia, testejä, työnkulkuja tai automaatioita.
-
-
-`metadata.json` sisältää kaikkien toimitettujen sisältötiedostojen luettelon. Tietue sisältää kentät `file_id`, `path`, `media_type`, `size_bytes` ja `sha256`. Koko tavuina ja SHA-256-tiiviste ovat pakollisia jokaiselle luetteloidulle sisältötiedostolle. `metadata.json` ei sisälly omaan luetteloonsa. Polut ovat toimituspaketin juureen suhteutettuja, käyttävät `/`-erotinta eivätkä saa olla absoluuttisia tai sisältää `..`-siirtymiä tai symbolisia linkkejä. Tyhjät hakemistot eivät kuulu paketin tietosisältöön. Roolin sallittu tiedostomäärä määritellään tehtävätyypissä; oletusarvo on yksi tiedosto roolia kohti.
-
-Toimituspaketin tiedostot yksilöidään toimituspaketin sisäisillä poluilla ja metatietojen tiedostoluettelon avulla. Jokaisella tiedostolla on yksi tiedostoluettelon tietue ja yksi tehtävätyypin mukainen rooli; samaa polkua ei saa ilmoittaa ristiriitaisilla rooleilla. Tiedostopolut ovat yksilöllisiä, ja vastaanottaja tarkistaa roolin, polun, tiedoston olemassaolon, koon ja SHA-256-tiivisteen vastaavuuden. Paketin ulkopuolelle osoittavia viittauksia ei sallita.
-
-Kun tehtävätyyppi tuottaa julkaistavan raportin, raportti toimitetaan `item.xml`-tiedostossa. Tiedosto sisältää yhden RSS-itemin, ja koko raportin HTML-sisältö on itemin `<content:encoded>`-elementissä. Erillistä HTML-raporttitiedostoa ei toimiteta ensimmäisessä versiossa. `item.xml` vaaditaan vain tehtävätyypin ja tuottajan tulostilan sitä edellyttäessä; muut sisältötiedostot sallitaan vain tehtävätyypin määrittelemien tiedostoroolien perusteella.
-
-Korjaus tai olennainen täydennys julkaistaan uutena RSS-iteminä, jolla on oma vastaanottajan luoma UUIDv4-GUID. Uuden itemin toimitusmetatiedoissa yksilöidään alkuperäisen itemin GUID ja ilmoitetaan uuden itemin suhteen tyyppi (korjaus tai täydennys). Raporttisisällössä suhde alkuperäiseen julkaisuun ilmaistaan lukijalle tarpeellisessa määrin. Alkuperäistä itemiä, raporttia tai toimituspakettia ei muuteta. Metatietojen täsmälliset kenttänimet määritellään skeematyössä.
-
-#### Tulostilakohtaiset toimitusvaatimukset
-
-`metadata.json` toimitetaan, jos tuottaja pystyy muodostamaan toimituksen. Jos tuottaja ei pysty muodostamaan edes metatietoja, vastaanottaja kirjaa toimituksen puuttumisen omaan ajohallintaansa eikä päättele tuottajan tulostilaa. `success`- ja `partial`-tilojen sisältötiedostot määräytyvät tehtävätyypin mukaan; jos tehtävätyyppi tuottaa raportin, `partial` edellyttää raporttitiedostoa. `no_report`-tilassa ei toimiteta raporttia eikä raportoitavia havaintoja, mutta lähdetarkistusten ja laaduntarkistusten tulokset voivat sisältyä metatietoihin. `failed`-tilassa ei toimiteta raporttia eikä raportoitavia havaintoja, mutta virhetiedot ja sallitut diagnostiikkatiedostot ovat mahdollisia. Roolien tilavaatimukset ilmaistaan `status_requirements`-kentässä.
-
-#### Vastaanottajan validointivaiheet ja virheluokat
-
-Vastaanottajan validointi etenee seitsemässä vaiheessa: (1) pakettirakenne, (2) metatiedot, (3) tiedostoluettelo, (4) eheys, (5) sisältö, (6) keskinäiset viittaukset ja (7) vastaanoton tulos. Virheluokat ovat `package_structure`, `metadata_invalid`, `file_missing`, `file_unexpected`, `file_reference_invalid`, `file_integrity_failed`, `content_invalid`, `cross_reference_invalid` ja `required_check_missing`. Luetteloa voidaan laajentaa. Koneellinen virheluokka ja ihmiselle luettava kuvaus tallennetaan erikseen. Yleistä virheiden vakavuusluokitusta tai automaattisia hyväksymisrajoja ei tässä vaiheessa määritellä. Vastaanottaja ei muuta tuottajan aineistoa; validoinnin tulos ja virheet tallennetaan vastaanottajan ajohallintaan. Tuottajan `failed`-tulos ja vastaanottajan validointivirhe ovat eri asioita.
-
-#### Vastaanottoprosessin hyväksytyt toimintaperiaatteet
-
-Vastaanottoprosessi käsittelee vain vastaanottohaaraan `raportit-inbox` toimitettuja paketteja. Yksittäinen toimitus sijaitsee polussa `deliveries/{run_id}/{delivery_id}/` ja käsitellään itsenäisenä kokonaisuutena. `raportit-inbox` on käsittelyjono, jonka nykyisessä puussa säilytetään vain käsittelemättömät toimitukset. Käsittelyn valmistuttua toimitus arkistoidaan alkuperäispaketteineen ja käsittelytietoineen `raportit-arkisto`-haaraan riippumatta hyväksymis- tai hylkäyspäätöksestä. Arkistoon tallennetaan myös käsittelyn välitulokset, validointihavainnot, virheet ja uudelleenyritysten tapahtumat. Arkistointi varmennetaan lukemalla tallennetut tiedot takaisin ennen toimituksen poistamista vastaanottohaarasta; jos arkistointi epäonnistuu tai sitä ei voida varmentaa, toimitus jätetään inboxiin. Valvomo hakee vastaanottojen ja käsittelyjen historiatiedot `raportit-arkisto`-haarasta. `main`-haaraan julkaistaan toimituksista vain hyväksytyt RSS-itemit ja syötetiedostot, ei toimituspaketteja tai käsittelyhistoriaa. Vastaanottaja ei muuta alkuperäisen toimituspaketin sisältöä. Vastaanotto, arkistointi, hyväksyminen ja julkaiseminen ovat erillisiä tapahtumia. Yhden toimituksen virhe ei estä muiden toimitusten käsittelyä.
-
-**Validoinnin järjestys ja keskeyttäminen.** Seitsemän validointivaihetta suoritetaan määritellyssä järjestyksessä. Samassa vaiheessa voidaan kirjata useita riippumattomia virheitä, mutta seuraavaan vaiheeseen ei siirrytä, jos sen turvalliset tai loogiset edellytykset eivät täyty. Turvattomasti käsiteltävä pakettirakenne keskeyttää käsittelyn. Toimitettua aineistoa ei korjata eikä muuteta.
-
-**Tunnisteet, revisiot ja skeemat.** `run_id`-, `delivery_id`- ja tehtävätunnisteiden on vastattava toimituspolkua, metatietoja ja vastaanottajan ajotietoja. Skeemaversion on oltava tuettu; tuntematonta tai puuttuvaa versiota ei arvata. `software_revision`- ja `instance_revision`-arvojen on vastattava ajon käynnistyksessä kiinnitettyjä revisioita, ja tehtävätyypin määritysten on oltava saman ajon käyttämää revisiokokonaisuutta. Ristiriita estää hyväksymisen.
-
-**Tiedostoluettelo ja eheys.** `metadata.json` luettelee kaikki toimitetut sisältötiedostot mutta ei itseään, jotta vältetään itseensä kohdistuva tiiviste- ja kehäsuhde. Vastaanottaja tarkistaa roolit ja polut, pakolliset ja kielletyt tiedostot, puuttuvat ja odottamattomat tiedostot, kaksoisviittaukset, tiedostojen olemassaolon, koon ja SHA-256-tiivisteen. Tiedostomäärän ja -koon rajat tarkistetaan ennen sisällön käsittelyä.
-
-**XML-, RSS- ja HTML-turvallisuus.** XML-parseri ei käsittele DTD:tä tai ulkoisia entiteettejä eikä hae ulkoisia resursseja. `item.xml` validoidaan yhden `<item>`-elementin toimitussopimusta, järjestystä, pakollisuutta, attribuutteja ja item-elementin `content`-nimiavaruutta vasten. HTML tarkistetaan sallitun elementti- ja attribuuttiluettelon sekä linkkien osoitemuotojen perusteella. Kiellettyä sisältöä ei poisteta hiljaisesti eikä sisältöä korjata automaattisesti; toimitus hylätään yksilöidyllä virheellä.
-
-**Keskinäiset viittaukset.** Tiedostoviittausten on osoitettava olemassa oleviin luetteloituihin tiedostoihin. Roolien, polkujen, tunnisteiden ja ajotietojen on oltava johdonmukaisia. GUIDin on oltava yksilöllinen julkaisu- ja historiatiedoissa. Korjaus- tai täydennysitemin alkuperäisen GUID-viittauksen on osoitettava olemassa olevaan julkaisuun ja suhteen tyypin oltava sallittu.
-
-**Virheet ja hyväksymisen raja.** Rakenteelliset, tunniste-, revisio-, skeema-, tiedosto-, eheys- ja sisältövirheet ovat pysyviä ja johtavat hylkäykseen. Tilapäinen suoritusympäristö- tai GitHub-virhe voi johtaa rajattuun uudelleenyritykseen; määrät, viiveet ja virheluokkakohtaiset rajat on määritelty kohdassa 10.2.1. Virheestä tallennetaan koneellinen luokka, ihmiselle luettava kuvaus sekä mahdollisuuksien mukaan tiedosto tai polku. Varoitukset eivät ohita pakollisia tarkistuksia. Hyväksyntä edellyttää kaikkien soveltuvien pakollisten tarkistusten läpäisyä eikä itsessään tarkoita julkaisua. Vastaanottajan virhe ei muuta tuottajan tulostilaa.
-
-Vastaanottaja tunnistaa toimituksen sen hakemistopolun ja toimitusmetatietojen perusteella. Se tarkistaa, että `run_id` ja `delivery_id` ovat johdonmukaisia, että ajo on olemassa ja että ajo kuuluu tunnetulle tehtävälle. Tehtävän ja ajon välisten tunnisteiden sekä aikaleimojen on oltava keskenään johdonmukaisia. Tuntemattomaan ajoon tai tehtävään viittaava toimitus hylätään; vastaanottaja ei luo puuttuvia ajoja tai tehtäviä toimituksen perusteella.
-
-Toimituspaketin vähimmäissisältö on `metadata.json` sekä tehtävätyypin edellyttämät sisältötiedostot. `item.xml` on pakollinen vain silloin, kun tehtävätyyppi ja tuottajan tulostila sitä edellyttävät. Sallitut tiedostoroolit ja niiden tilakohtaiset vaatimukset määräytyvät tehtävätyypin määrityksestä. Odottamattomat tiedostot hylätään. Polkujen on pysyttävä toimituspaketin sisällä; absoluuttisia polkuja, `..`-siirtymiä, symbolisia linkkejä tai muita paketin ulkopuolelle osoittavia viittauksia ei hyväksytä. Ensimmäisen version pakettimalli pidetään suppeana eikä siihen sisälly yleistä liite- tai kuvakäsittelyä.
-
-Toimitusmetatiedot validoidaan niitä vastaavaa skeemaa vasten. Vastaanottaja tarkistaa pakolliset tiedot, tietotyypit, sallitut arvot, skeemaversion sekä tunnisteiden vastaavuuden toimituspolkuun ja alkuperäiseen ajoon. Tuntematonta skeemaversiota ei tulkita arvaamalla. Metatietojen tarkka kenttärakenne määräytyy erillisessä toimitusmetatietojen tietomallissa; tässä hyväksytty prosessi ei korvaa eikä muuta jo päätettyä kuuden tietoryhmän rakennetta.
-
-Sisältötiedostot validoidaan erillään metatiedoista. Yleinen sisältövalidointi kattaa tiedoston luettavuuden ja koodauksen, syntaksin, tehtävätyypin mukaisen rakenteen, pakolliset sisältöelementit sekä tiedostojen väliset viittaukset. RSS-itemin toimitustiedosto sisältää täsmälleen yhden `<item>`-elementin eikä kokonaista RSS-syötettä. Itemissä ei käytetä `<link>`-elementtiä; lähteet linkitetään raportin HTML-sisällössä lähteistettävän tiedon yhteydessä ja/tai raportin lopun lähdeluettelossa. RSS-itemin elementit ovat täsmälleen seuraavat tässä järjestyksessä: pakollinen `<title>`, pakollinen `<guid isPermaLink="false">`, pakollinen järjestelmän aikavyöhykkeen mukainen `<pubDate>`, valinnainen lyhyt `<description>` ja pakollinen `<content:encoded>`. Muita RSS-elementtejä, kuten `<author>`, `<category>`, `<comments>`, `<enclosure>` tai `<source>`, ei käytetä. GUIDin ainoa sallittu attribuutti on `isPermaLink="false"`; muille elementeille ei lisätä attribuutteja. `content`-nimiavaruus määritellään item-elementissä muodossa `xmlns:content="http://purl.org/rss/1.0/modules/content/"`, koska tiedosto ei sisällä RSS-kanavan ympäröivää elementtiä. `<guid>` yksilöi itemin eikä toimi linkkinä raporttisivulle. Koko raportti toimitetaan RSS Content -laajennuksen `<content:encoded>`-elementissä HTML-muodossa. `<description>` on vapaaehtoinen lyhyt tiivistelmä eikä siihen kopioida koko raporttia. Raportin HTML-sisällöllä on yhteinen perusrakenne, mutta varsinainen sisältö ja sen jäsentely voivat vaihdella aiheen ja tehtävätyypin mukaan. `<pubDate>` esitetään RSS:n päivämäärämuodossa järjestelmän yleisen `timezone`-asetuksen mukaisena paikallisena aikana ja oikealla numeerisella UTC-offsetilla; käyttöliittymä näyttää saman aikavyöhykkeen mukaisen ajan. GUIDin muodostus ja säilytys on määritelty erikseen; HTML:n sallittu tekninen sisältö ja validointikäytäntö on määritelty tässä kohdassa; raportin yhteinen rakenne ja otsikkohierarkian käyttö täsmennetään kohdassa 9.3.
-
-XML ja HTML muodostetaan turvallisesti erillisinä rakenteina. XML tuotetaan XML-kirjastolla; XML-tekstisolmujen sisältö escapetaan kirjaston normaalilla tavalla. `<content:encoded>`-elementin HTML-sisältö sarjoitetaan CDATA-osioon. Jos HTML sisältää merkkijonon `]]>`, CDATA-osio jaetaan XML:n mukaisesti turvallisesti niin, että alkuperäinen sisältö säilyy muuttumattomana.
-
-HTML:n sallittuun elementtijoukkoon kuuluvat otsikot `h1`–`h6`; tekstielementit `p`, `br`, `strong`, `em` ja `blockquote`; listaelementit `ul`, `ol` ja `li`; linkkielementti `a`; sekä rakenteelliset elementit `article`, `section`, `figure`, `figcaption` ja `time`. Kuvien `img`-elementtiä ei sallita ensimmäisessä versiossa, vaan kuvien käyttö rajataan jatkokehitykseen. Sallitut attribuutit ovat `a`-elementillä `href` ja `title` sekä `time`-elementillä `datetime`. Muita attribuutteja ei sallita. JavaScript, tapahtumankäsittelijät, lomakkeet, upotetut objektit, tyylitiedostot ja CSS-tyylimäärittelyt ovat kiellettyjä.
-
-HTML validoidaan ennen toimituksen hyväksymistä. Virheellistä tai sallittujen elementtien ja attribuuttien vastaista HTML:ää ei korjata automaattisesti, vaan toimitus hylätään yksilöidyllä virheellä. Validointi tarkistaa lisäksi linkkien osoitemuodot. HTML:n tarkka yhteinen raporttirakenne, otsikkohierarkian käyttö, saavutettavuus ja aihekohtaisen vaihtelun rajat määritellään erikseen kohdassa 9.3.
-
-Eheystarkistuksessa vastaanottaja laskee jokaiselle toimitetulle sisältötiedostolle koon ja SHA-256-tiivisteen ja vertaa niitä metatiedoissa ilmoitettuihin arvoihin. Puuttuva tiedosto, väärä koko tai tiiviste, tai tiedostokohtaisen ja toimituskohtaisen kokorajan ylitys estää hyväksymisen. Tiiviste todentaa sisällön eheyden, ei lähettäjän henkilöllisyyttä. Vastaanottaja ei suorita toimituspaketin sisältämää koodia.
-
-Kaksoistoimitusten käsittely on idempotentti. Saman `delivery_id`-tunnisteen ja saman sisällön uudelleen vastaanottaminen tunnistetaan saman toimituksen uusinnaksi eikä siitä synny uutta julkaisua tai päällekkäisiä sivuvaikutuksia. Saman tunnisteen yhteydessä havaittu eri sisältö on ristiriita ja hylätään. Uusi toimitustunniste voi kuulua samaan ajoon vain toimitussopimuksen sallimissa rajoissa. RSS-itemin GUIDin mahdollinen toistuminen tarkistetaan erikseen julkaisu- ja historiatiedoista. Aiemmin hylätyn toimituksen uusi yritys on erotettava alkuperäisestä käsittely-yrityksestä.
-
-Vastaanoton käsittelyssä erotetaan vähintään vastaanotettu, tarkistuksessa, hyväksytty, julkaisukelpoinen ja julkaistu -tilat sekä hylätty ja tilapäistä uudelleenyritystä odottava tila. Pysyvä rakenteellinen, metatieto-, eheys- tai sisältövirhe johtaa hylkäykseen. Tilapäinen tekninen virhe voi johtaa rajattuun uudelleenyritykseen. Uudelleenyritysten määrä ja viive rajataan; käsittelyn tarkat tekniset parametrit määritellään myöhemmin. Virheestä kirjataan koneellinen virheluokka ja ihmiselle luettava kuvaus. Hylättyä tai keskeneräistä toimitusta ei julkaista.
-
-Vastaanoton kirjanpito tallentaa vähintään ajon ja toimituksen tunnisteet, tehtävän tunnisteen, vastaanottoajan, toimitettujen tiedostojen luettelon ja tiivisteet, käytetyn skeemaversion, validointitulokset, käsittelyn lopputilan sekä mahdolliset virhekoodit ja kuvaukset. Julkaisun yhteydessä tallennetaan myös julkaisuun yhdistävä tunniste ja varmennettu julkaisutila. Kirjanpito säilyttää käsittelyn jäljitettävyyden eikä muuta alkuperäistä toimituspakettia.
-
-Vastaanotto ja julkaisu toteutetaan erillisinä GitHub Actions -työnkulkuvastuina. Vastaanottotyönkulku käynnistyy vastaanottohaaran toimitusmuutoksista, validoi toimituksen ja kirjaa tuloksen. Julkaisutyönkulku voi käsitellä vain hyväksytyn toimituksen, varmistaa hyväksynnän vastaanottajan tallentamista tiedoista ja siirtää sisällön erikseen `main`-haaraan. Julkaisun jälkeen tarkistetaan julkaistun sisällön ja RSS/XML:n kelvollisuus. Vastaanoton onnistuminen ei itsessään käynnistä tai todista julkaisun onnistumista.
-
-Turvallisuusvaatimuksena vastaanottaja käsittelee pakettia epäluotettavana datana, ei ohjeina tai suoritettavana koodina. Tiedostopolut rajataan toimituspaketin sisälle, tiedostokoot ja määrät rajoitetaan ja vastaanottoprosessille annetaan vain välttämättömät oikeudet. `main`-haaran suojaus ja sen kyky estää luvaton tai validoinnin ohittava julkaisu sekä `raportit-arkisto`-haaran tuotantotietojen append-only-eheys on varmennettava ennen tuotantokäyttöä.
-
-Ensimmäiseen versioon eivät kuulu erillinen HTTPS-vastaanottopalvelu, lähettäjän erillinen käyttäjätunnistus, useiden raportintuottajien samanaikainen käsittely, yleinen manuaalinen hyväksymisjärjestelmä, automaattinen toimitusten korjaaminen tai yleinen liitetiedostojen ja kuvien vastaanottomalli. Erillinen tuotantotuottajan GitHub App ei kuulu ensimmäiseen versioon; sen käyttöönotto voidaan arvioida myöhemmin oikeuksien rajaamisen tarpeen perusteella. Vastaanottajan omaa GitHub Appia ei käytetä oletuksena, jos Actionsin rajatut oikeudet riittävät.
-
-
-Toimituspaketti sisältää aina tuottajan toimitusmetatiedot (`metadata.json`) sekä tehtävätyypin määrityksessä edellytetyt sisältötiedostot. Sisältötiedostot voivat olla esimerkiksi julkaistava RSS-item tai rakenteinen havaintoaineisto; niiden tarkat tiedostotyypit ja pakollisuus määräytyvät tehtävätyypin mukaan. Metatiedot kuvaavat toimitusta ja sen sisältöä. Julkaistavan raportin koko HTML-sisältö sisältyy `item.xml`-tiedoston `<content:encoded>`-elementtiin; erillistä HTML-raporttitiedostoa ei toimiteta ensimmäisessä versiossa. Metatietoihin sisältyvät tiedostoviittaukset osoittavat toimituspaketin juureen suhteutettuihin polkuihin. Viittaus ei saa osoittaa toimituspaketin ulkopuolelle, ja viitatun tiedoston on oltava toimituksessa mukana.
-
-Vastaanottaja tarkistaa toimituspaketin eheyden: vaaditut tiedostot ovat mukana, viittaukset ovat kelvollisia, viitatut tiedostot löytyvät ja toimitus ei sisällä tehtävätyypin sääntöjen vastaisia ylimääräisiä tiedostoja. Toimitus hyväksytään vastaanotetuksi vasta, kun sen rakenteelliset ja sisällölliset vaatimukset on validoitu. Vastaanottaja ei korjaa eikä muuta tuottajan alkuperäisiä metatietoja tai sisältötiedostoja. Puutteellinen tai virheellinen toimitus hylätään tai kirjataan virheelliseksi vastaanottajan omiin ajotietoihin; virheen syy ei muuta tuottajan ilmoittamaa tulosta. Tarkat tiedostoluettelot ja metatietojen tiedostoviittauskenttien nimet määritellään myöhemmässä skeemasuunnittelussa.
-
-Raporttia ei tuoteta uudelleen vastaanottavassa järjestelmässä eikä tuottaja palauta koko RSS-syötettä.
-
-### 6.1.1 Vastaanoton ja julkaisun työnkulku
-
-Vastaanoton ja julkaisun käsittely etenee seuraavien tilojen kautta. Tilat kuvaavat vastaanottajan käsittelyä, eivät raportintuottajan ilmoittamaa tulostilaa:
-
-1. **Ajo odottaa toimitusta:** vastaanottaja on luonut ajotietueen ja tehtäväpyyntö on annettu tuottajalle. Ajo odottaa toimitusta. Määräajan umpeutuminen kirjataan erillisenä tapahtumana, eikä se itsessään estä myöhempää toimitusta.
-2. **Vastaanotettu:** toimitus on saapunut vastaanottohaaraan. Vastaanottaja kirjaa toimitustunnisteet, vastaanottoajan ja toimituksen sijainnin.
-3. **Tarkistuksessa:** vastaanottaja suorittaa kohdan 9.5 mukaiset validointivaiheet.
-4. **Hyväksytty:** kaikki pakolliset validointitarkistukset ovat läpäisseet. Hyväksyminen ei vielä tarkoita, että sisältö olisi julkaistu.
-5. **Julkaisukelpoinen:** hyväksytty toimitus sisältää tehtävätyypin ja tuottajan tulostilan edellyttämän julkaistavan RSS-itemin, ja se voidaan siirtää julkaisukäsittelyyn.
-6. **Julkaistu:** RSS-item, kanonisen ajotietueen julkaisutietojen päivitys ja kyseiseen julkaisuun liittyvät uudet tapahtumahistoriatapahtumat on tallennettu samaan atomiseen Git-commitiin ja tallennuksen sisältö on varmennettu.
-
-Poikkeustilat ja julkaisematta päättyvät käsittelyt ovat:
-
-- **Hylätty:** toimituksessa on pysyvä validointivirhe, joka estää hyväksymisen.
-- **Tilapäistä uudelleenyritystä odottava:** tilapäinen tekninen virhe estää käsittelyn jatkamisen. Uudelleenyritysten tarkat määrät ja viiveet määräytyvät kohdassa 10.2.1 hyväksyttyjen periaatteiden mukaisesti tehtävätyyppien määrityksistä ja skeemoista.
-- **Käsitelty ilman julkaisua:** toimitus on hyväksytty ja käsitelty, mutta tehtävätyyppi tai tuottajan tulostila ei edellytä RSS-itemiä, esimerkiksi `no_report`-tuloksessa. Tällöin ajoa ei merkitä julkaistuksi eikä sille synny RSS-itemiä.
-
-Vastuut erotetaan seuraavasti:
-
-- **Vastaanottotyönkulku** vastaanottaa toimituksen, kirjaa sen, validoi sen, tekee hyväksymis- tai hylkäyspäätöksen ja toteaa, onko toimitus julkaisukelpoinen.
-- **Julkaisutyönkulku** käsittelee vain hyväksytyn ja julkaisukelpoiseksi todetun toimituksen. Se tallentaa julkaisun ja varmentaa tallennuksen.
-- Vastaanottava järjestelmä ylläpitää ajon kanonista nykytilaa ja tapahtumahistoriaa. Tapahtumahistoriaan kirjataan toteutuneet vaiheet ja poikkeamat; aiempia tapahtumia ei poisteta tai ylikirjoiteta.
-
-Julkaisu tallennetaan yhtenä atomisena repositoriomuutoksena. Samaan Git-commitiin kuuluvat julkaistava RSS-item, kanonisen ajotietueen päivitys sekä kyseiseen julkaisuun liittyvät tapahtumahistorian lisäykset. Commitin syntyminen ja sen sisältö varmennetaan ennen kuin ajo merkitään julkaistuksi. Jos commitia ei synny, julkaisua ei ole tapahtunut. Jos commitin tulos jää teknisen virheen vuoksi epäselväksi, vastaanottaja tarkistaa repositorion todellisen tilan ennen uutta yritystä.
-
-Määräajan umpeutuminen ei estä myöhäisen toimituksen vastaanottamista. Myöhäinen toimitus liitetään alkuperäiseen `run_id`-ajoon. Määräajan ylitys, myöhäinen vastaanotto, validointi, hyväksyntä tai hylkäys sekä mahdollinen julkaisu kirjataan erillisinä tapahtumina. Myöhempi onnistuminen ei poista aiempaa määräajan ylitystä eikä muuta tapahtumahistorian aikajärjestystä. Julkaisukelpoinen toimitus odottaa julkaisutyönkulkua; jos julkaisu epäonnistuu, tilanne kirjataan ja sitä käsitellään tilapäisenä tai pysyvänä virheenä virheluokituksen mukaisesti.
-
-Tämä työnkulku erottaa toisistaan toimituksen hyväksymisen, julkaisukelpoisuuden ja toteutuneen julkaisun. Näin hyväksyttyä mutta vielä julkaisematta olevaa toimitusta ei esitetä julkaistuna, ja myös julkaisuvaiheen epäonnistuminen jää jäljitettäväksi.
-### 6.2 Ajotietojen vähimmäissisältö
-
-Ajotuloksen tietosopimus versioidaan. Jokaisessa tehtäväluokassa toimitetaan pakollisina yhteiset tiedot: tietosopimuksen versio, `task_class`, `run_id` ja käytetyt ohjelmisto- ja instanssirevisiot. Luokkakohtaiset tiedot ovat erilliset:
-
-- `tracking`: `tracking_id`, aiheen tunniste, seurantatyyppi, seurannan aikaväli ja tuottajan tulostila;
-- `maintenance`: `maintenance_task_id`, ylläpitotehtävän tyyppi, `scope`, käynnistystieto sekä ylläpitosuorituksen tulos ja mahdolliset havainnot, ehdotukset, tarkistukset ja hyväksyntäviitteet.
-
-Ylläpitotehtävältä ei vaadita aihetta, seurantatyyppiä tai seuranta-aikaväliä. Ylläpitotehtävän tulos ei edellytä RSS-itemiä.
-
-Käynnistin tai vastaanottava järjestelmä kirjaa ajon aloitusajan ja käytetyt määritysversiot. Muut tiedot toimitetaan, jos ne ovat saatavilla tai kyseinen seurantatyyppi niitä edellyttää.
-
-| Tietoryhmä | Tarvittavat tiedot | Tiedon lähde |
-|---|---|---|
-| Tunnisteet | `task_class` ja `run_id`; seurannassa lisäksi `tracking_id`, aihe ja seurantatyyppi; ylläpidossa `maintenance_task_id` ja ylläpitotyyppi | Käynnistin ja tuottaja |
-| Määritykset | yhteisen ja aihekohtaisen määrityksen sekä raporttipohjan versiot tai yksilöivät tunnisteet | Vastaanottava järjestelmä |
-| Ajanjakso | seurannassa seurannan alku ja loppu; ylläpidossa tehtävän `scope`; molemmissa ajon aloitus- ja lopetusajat | Tuottaja ja vastaanottava järjestelmä |
-| Tuottajan tulos | seurannassa `success`, `partial`, `no_report` tai `failed`; ylläpidossa ylläpitotehtävän tulossopimuksen mukainen tulos | Tuottaja / ylläpitotoimija |
-| Havainnot | olennaisten ja raportoitavien havaintojen määrä, jos seurantatyyppi tarvitsee sitä | Tuottaja |
-| Lähteet | tarkistetut ja tarkistamatta jääneet lähteet sekä syyt | Tuottaja |
-| Lähteiden avausyritykset | lähderekisterin vakaa tunniste, yrityksen tulos, ajankohta ja tunnistettu epäonnistumisen luokka | Tuottaja; vastaanottaja validoi ja tallentaa |
-| Laadunvarmistus | laadunarvioinnin tulos, virheet ja varoitukset | Tuottaja |
-| Vastaanotto | vastaanotto- ja validointitila sekä turvallinen virheluokka | Vastaanottava järjestelmä |
-| Raportti | syntyikö RSS-item, sen GUID ja otsikko, jos ne ovat olemassa | Tuottaja ja vastaanottava järjestelmä |
-| Julkaisu | kohdesyöte, julkaisun tila ja julkaisuajankohta | Vastaanottava järjestelmä |
-
-Ylläpitotehtävän tulos voi olla analyysi, havainto, lähde-ehdotus tai muutosehdotus. Se ei tuota RSS-itemiä eikä edellytä raportin HTML-rakennetta, ellei ylläpitotehtävän tyyppikohtainen sopimus nimenomaisesti niin määritä.
-
-Ajotietojen tarkoitus on kuvata, mitä tapahtui ja millä tuloksella. Niihin ei tallenneta tarpeettomasti koko tutkimusketjua, raakaa keskustelutekstiä tai kaikkia lähdesivuista kopioituja sisältöjä. Ajotiedot eivät ole yksityiskohtainen tekninen tapahtumaloki.
-
-Lähteiden tarkistamisesta tallennetaan lisäksi lähdekohtaiset käyttötilastot. Jokaisesta tehtävän aikana tosiasiallisesti avatuksi tai avausyrityksen kohteeksi joutuneesta lähteestä kirjataan vähintään lähderekisterin vakaa tunniste, yrityksen ajankohta, avauksen tulos ja epäonnistumisen luokka silloin kun se voidaan todeta. Avausyrityksen onnistuminen erotetaan sisällön laadusta, relevanssista ja siitä, löytyikö lähteestä raportoitavaa tietoa. Avaamatta jäänyttä lähdettä ei lasketa onnistuneeksi eikä epäonnistuneeksi avausyritykseksi.
-
-Valvomon lähdetilastojen tulee voida esittää lähdekohtaisesti tarkistusyritysten, onnistuneiden avausten ja epäonnistuneiden avausten määrät, onnistumisaste nimittäjineen, viimeisin onnistuminen ja epäonnistuminen sekä kehitys valitulla tarkastelujaksolla. Tilastoissa erotellaan mahdollisuuksien mukaan tilapäiset tekniset virheet, pysyvältä vaikuttavat virheet, käyttörajoitukset/estot ja muut tunnistetut syyt. Tuntemattomia syitä ei arvata. Pieniä otoksia tai puuttuvaa tietoa ei esitetä harhaanjohtavina prosentteina.
-
-Lähdetilastot perustuvat raportintekijän ilmoittamiin lähdekohtaisiin havaintoihin, jotka vastaanottaja validoi ja tallentaa osaksi ajon kanonista historiaa. Sama lähde yksilöidään lähderekisterin vakaalla tunnisteella, jotta tilastoja voidaan koota eri ajoista. Lähteen URL:n tai nimen muuttuminen ei saa huomaamatta yhdistää eri lähteitä tai katkaista tunnistetta.
-
-Tilastoinnin yksikkö on sisältökanavan yksittäinen avausyritys. Jokaisella yrityksellä on pysyvä, yksilöllinen `check_attempt_id`, lähde- ja sisältökanavatunnisteet, `run_id`, ajankohta, pyydetty osoite, avauksen tulos (`opened` tai `failed`), epäonnistumisen luokka silloin kun se voidaan tunnistaa sekä sisällön luettavuus (`readable`, `partial`, `unreadable` tai `not_assessed`). Sama yritys lasketaan tilastoihin vain kerran. `not_attempted` kuvaa avaamatta jäänyttä kanavaa eikä ole avausyritys tai epäonnistuminen, joten sitä ei lasketa onnistumisasteen nimittäjään. Avaamisen tekninen onnistuminen, sisällön luettavuus ja sisällön hyödyllisyys tai relevanssi ovat erillisiä tuloksia.
-
-Lähdekohtaiset tunnusluvut muodostetaan laskemalla yhteen lähteen kaikkien sisältökanavien yritykset; kanavakohtaisia prosentteja ei keskiarvoisteta. Avausyritysten onnistumisaste lasketaan kaavalla onnistuneet avaukset / (onnistuneet avaukset + epäonnistuneet avaukset) × 100. Vain `opened` on onnistuminen ja `failed` epäonnistuminen. Puuttuva tai tuntematon tulos ei muutu onnistumiseksi eikä epäonnistumiseksi. Ajokohtainen onnistumisaste lasketaan niiden ajojen osuutena, joissa vähintään yksi sisältökanavan avaus onnistui, kaikista ajoista, joissa vähintään yhtä kanavaa yritettiin avata. Onnistumisasteen yhteydessä näytetään aina osoittaja, nimittäjä ja otoskoko.
-
-Yleiset epäonnistumisen luokat ovat `timeout`, `connection_error`, `dns_error`, `tls_error`, `http_client_error`, `http_server_error`, `rate_limited`, `access_restricted`, `content_error` ja `unknown`. Tarkempi tekninen tulos, kuten HTTP-status, säilytetään mahdollisuuksien mukaan. Luokkaa ei päätellä, jos syy ei ole tiedossa.
-
-Valvomo johtaa tilastot kanoniseen ajohistoriaan tallennetuista alkuperäisistä yrityksistä; tuottajan valmiiksi laskemia prosentteja ei käytetä lähdetietona. Laskenta on deterministinen eikä muuta ajohistoriaa. Uudet kanoniset havainnot sisältyvät seuraavaan laskentaan. Mahdollinen suorituskykyvälimuisti on johdettua ja uudelleen rakennettavaa tietoa, ei auktoritatiivinen lähde.
-
-Tarkastelujaksojen oletusarvot ovat viimeiset 30 päivää, viimeiset 90 päivää ja koko tallennettu historia. Kaikki tilastojen laskentaan ja huomautusten muodostamiseen vaikuttavat numeeriset arvot ovat sovelluksen yleisessä konfiguraatiossa määriteltäviä. Tämä koskee tarkastelujaksojen pituuksia, vähimmäisotoskokoja, vähimmäisajojen määriä ja onnistumisasteen raja-arvoja. Oletusarvot 30 päivää, 90 päivää, viisi avausyritystä, kolme eri ajoa ja 50 prosentin onnistumisaste ovat konfiguraation lähtöarvoja, eivät kovakoodattuja vakioita. Konfiguraation arvot validoidaan.
-
-Kaikki tilastojen aikaleimat, laskentahetket ja tarkastelujaksojen rajat määräytyvät sovelluksen konfiguraatiossa määritellyn yleisen IANA-aikavyöhykkeen (`timezone`) mukaisesti. Tilastoille ei määritellä erillistä aikavyöhykettä. Tarkastelujakson alku- ja loppurajat muodostetaan tämän aikavyöhykkeen sääntöjen mukaan ja kesä-/talviaika huomioiden. Rajaus on alkupäästä mukaan ottava ja loppupäästä poissulkeva (`[start, end)`). Aikaleimoja voidaan verrata sisäisesti yksiselitteisinä ajanhetkinä, mutta Valvomossa ajat ja jaksojen rajat esitetään sovelluksen aikavyöhykkeessä UTC-offsetin kanssa. Näytetään myös käytetty tarkastelujakso ja viimeisin laskenta-ajankohta.
-
-Tilastoja voidaan suodattaa aiheen, tehtävätyypin, lähteen, sisältökanavan ja tarkastelujakson mukaan. Näytettäviä tietoja ovat yritysten määrä, onnistuneet ja epäonnistuneet avaukset, onnistumisaste osoittajineen ja nimittäjineen, viimeisin onnistuminen ja epäonnistuminen, virheluokkien jakauma, ajokohtainen onnistumisaste sekä kehitys tarkastelujaksolla. Prosenttia ei esitetä ilman luotettavaa nimittäjää, ja otoskoko näytetään aina. Puuttuva tai keskeneräinen historia ilmaistaan puuttuvana tietona, ei nollatuloksena.
-
-Toistuvan epäonnistumisen alustava nostokriteeri käyttää sovelluksen konfiguraatiossa määriteltyjä numeerisia raja-arvoja. Oletusarvoisesti huomautus muodostetaan, kun lähteellä on vähintään viisi avausyritystä vähintään kolmessa eri ajossa ja onnistumisaste on alle 50 prosenttia viimeisten 30 päivän aikana. Viimeisimmät peräkkäiset epäonnistumiset voidaan näyttää erillisenä huomiona. Pienet otokset, käyttörajoitukset, tilapäiset virheet ja puutteellinen historia huomioidaan. Huomautus on ylläpitäjän arviointipyyntö, ei automaattinen käyttörajoitus tai rekisterimuutos; lähdettä ei poisteta tai poisteta käytöstä tilastojen perusteella.
-
-Valvomon tulee näyttää lähdetilastojen yhteenveto, suodatettavat lähde- ja kanavakohtaiset tiedot sekä toistuvien epäonnistumisten huomautukset. Tarkka käyttöliittymäasettelu määritellään erikseen Valvomon suunnittelussa. Tilastolaskennan oikeellisuus varmennetaan myöhemmissä testeissä deterministisillä testiaineistoilla. Testien tulee kattaa onnistumis- ja epäonnistumismäärät, `not_attempted`-tilan poissulkeminen, kaksoislaskennan esto, lähde- ja kanavakohtainen koonti, tarkastelujaksojen rajat ja aikavyöhykkeen kesä-/talviaikamuutokset, ajokohtainen onnistumisaste, tuntemattomat virheluokat, puuttuva tai keskeneräinen historia sekä konfiguroitavien nostokriteerien rajatapaukset.
-
-### 6.3 Tuloksen ja käsittelyn tilat
-
-**Tuottajan tulos:**
-
-- `success`: tutkimus- ja raportointityö valmistui;
-- `partial`: työ valmistui osittain, ja rajoitteet on kuvattu;
-- `no_report`: työ valmistui, mutta uutta raportoitavaa ei löytynyt;
-- `failed`: tuottaja ilmoittaa oman suorituksensa epäonnistuneen. Tämä arvo kuvaa vain tuottajan toimittamaa tulosta; vastaanottaja voi kirjata ajon epäonnistuneeksi myös ilman tuottajan tulosta.
-
-`no_report` on onnistunut seuranta ilman RSS-itemiä, ei virhe.
-
-Ylläpitotehtävän tulos ja elinkaaritila ovat erillinen tilanäkökulma, eivätkä ne käytä seurantatehtävän tulosarvoja. Ylläpitosuorituksen elinkaaritilat ovat `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` ja `expired`. Hyväksyntä- tai hylkäyspäätös, ehdotuksen tila ja muutoksen toteutuminen kirjataan erillisinä tietoina. Hylätty ehdotus voi päättää ylläpitotehtävän käsittelyn ilman, että ihmisen päätös tulkitaan tekniseksi suoritusvirheeksi.
+Ylläpitotehtävän elinkaaritilat ovat `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` ja `expired`. `waiting_approval` tarkoittaa vain tilannetta, jossa tehtäväpyynnön määritelty suoritus ei voi päättyä ennen vaadittua hyväksyntää. Jos analyysi ja ehdotuksen valmistelu on valmis ja tulos toimitettu, tehtävä voidaan merkitä `completed`-tilaan, vaikka ehdotuksen erillinen hyväksyntätila olisi yhä `pending`; hyväksyntä ja mahdollinen myöhempi muutoksen toteutus jatkavat tällöin ehdotuksen omaa elinkaarta eivätkä pidä tehtävää tai aktiivisen tehtävän paikkaa avoinna. Hyväksyntä- tai hylkäyspäätös, ehdotuksen tila ja muutoksen toteutuminen kirjataan aina erillisinä tietoina. Hylätty ehdotus ei muuta valmiin tehtävän tulosta tekniseksi suoritusvirheeksi.
 
 `partial` kuvaa osittaista seurantaa. Jos osittaisesta seurannasta syntyy raportti, se julkaistaan RSS-syötteeseen. Raportissa kerrotaan selvästi, mikä jäi tarkistamatta tai puutteelliseksi, miksi näin tapahtui ja miten se vaikuttaa kattavuuteen. Myöhemmät ajot eivät muokkaa julkaistua itemiä: olennainen täydennys tai korjaus julkaistaan uutena, avoimesti alkuperäiseen raporttiin viittaavana iteminä.
 
@@ -879,7 +280,7 @@ Tehtävätyypin määritys täsmentää kenttien rakenteet ja pakollisuuden. Yll
 
 Ylläpitotehtävä voi olla completed, vaikka sen ehdotus olisi hylätty tai sitä ei toteutettaisi. Hylkäys ei ole tekninen suoritusvirhe. Puuttuvaa tulosta tai tarkistusta ei tulkita onnistumiseksi.
 
-**Hyväksynnän täsmällinen kohde.** Jokaisella hyväksyntää edellyttävällä ehdotuksella on proposal_id. Hyväksyntä sidotaan muuttumattomaan muutossisällön tiivisteeseen ja täsmälliseen Git-revisioon tai PR:n head-SHA:han. Hyväksyntätieto sisältää ehdotuksen tunnisteen, hyväksytyn tiivisteen/revision, päätöksen, hyväksyjän ja päätösajan. Ehdotuksen tai PR:n sisällön muuttuminen hyväksynnän jälkeen edellyttää uutta hyväksyntää. Muutoksen toteutus ja sen jälkeinen varmennus kirjataan erikseen. PR-hyväksynnän on oltava teknisesti pakotettu; pelkkä ohje ei riitä. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
+**Hyväksynnän täsmällinen kohde ja rajattu autonomia.** Jokaisella hyväksyntää edellyttävällä ehdotuksella on `proposal_id`. Hyväksyntä sidotaan muuttumattomaan muutossisällön tiivisteeseen ja täsmälliseen Git-revisioon tai PR:n head-SHA:han. Hyväksyntätieto sisältää ehdotuksen tunnisteen, hyväksytyn tiivisteen/revision, päätöksen, hyväksyjän ja päätösajan. Ihmishyväksyntä vaaditaan niille muutostyypeille, jotka A20:n toimintataso- ja oikeusrajasäännöt määrittelevät hyväksyntävelvollisiksi. Ennalta valtuutettu, allowlistattu, rajattu ja turvallisesti palautettava muutos voidaan toteuttaa ilman tapauskohtaista ihmishyväksyntää vain, jos muuttumaton `resolved_config` sallii kyseisen muutostyypin ja kaikki pakolliset deterministiset tarkistukset onnistuvat. Ylläpito ei voi itse laajentaa sallittujen muutosten joukkoa tai nostaa toimintatasoaan. Ehdotuksen tai PR:n sisällön muuttuminen hyväksynnän jälkeen edellyttää uutta hyväksyntää. Muutoksen toteutus ja sen jälkeinen varmennus kirjataan erikseen. PR-hyväksynnän on oltava teknisesti pakotettu niiden muutosten osalta, jotka edellyttävät ihmishyväksyntää; pelkkä ohje ei riitä. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
 
 **Yhteinen tapahtumahistoria.** Yhteiset tapahtumat kattavat tehtävän muodostamisen, jonotuksen, valinnan, käynnistymisen, määräajan, vastaanoton, validoinnin, hyväksymisen/hylkäämisen, uudelleenyrityksen, arkistoinnin ja päättämisen. Ylläpidon kanoniset tapahtumat ovat maintenance_started, maintenance_observation_recorded, maintenance_proposal_created, maintenance_approval_requested, maintenance_approved, maintenance_rejected, maintenance_change_applied, maintenance_check_completed, maintenance_change_verified, maintenance_completed ja maintenance_failed. Tapahtumatyypit määritellään vain tässä yhdessä kanonisessa luettelossa; tapahtumat sisältävät viittauksen proposal_id-tunnisteeseen ja täsmälliseen revisioon silloin, kun se on tarpeen. Historia on append-only.
 
@@ -1257,7 +658,11 @@ Koko prosessin hyväksymistä varten testataan vähintään seuraavat skenaariot
 
 | Skenaario | Hyväksymisehto |
 |---|---|
-| Normaali raportti | Toimitus validoidaan ja julkaistaan täsmälleen kerran. |
+| Normaali raportti | Tracking-toimitus validoidaan ja julkaistaan täsmälleen kerran. |
+| Ylläpitotehtävän analyysi ilman muutostarvetta | Ylläpitotehtävä voi valmistua `no_action`-tulokseen ilman RSS-julkaisua. |
+| Ylläpitotehtävän ehdotus odottaa päätöstä | Tehtävä voi olla `completed`, vaikka ehdotuksen hyväksyntätila on `pending`; hyväksyntä ei muuta tehtävän tulosta jälkikäteen. |
+| Rajattu autonominen muutos | Ennalta sallittu muutos toteutetaan vain allowlistin ja onnistuneiden pakollisten determinististen tarkistusten perusteella ilman tapauskohtaista hyväksyntää. |
+| Hyväksyntää edellyttävä muutos | Muutos estyy ennen täsmälliseen sisältöön ja revisioon sidottua hyväksyntää; hyväksytyn sisällön muuttuminen vaatii uuden hyväksynnän. |
 | Ei raportoitavaa sisältöä | Ajo käsitellään ilman RSS-itemiä eikä sitä merkitä julkaistuksi. |
 | Saman toimituksen uudelleenlähetys | Kaksoistoimitus tunnistetaan eikä uutta julkaisua synny. |
 | Ristiriitainen toimitus | Ristiriita havaitaan ja aiemmin hyväksytty sisältö säilyy muuttumattomana. |
@@ -1268,7 +673,7 @@ Koko prosessin hyväksymistä varten testataan vähintään seuraavat skenaariot
 | Pages-julkaisun viive tai virhe | Repositorioon julkaiseminen ja julkinen saatavuus erotetaan toisistaan. |
 | Julkaisun eheys | RSS-item, GUID, ajotietue ja tapahtumahistoria vastaavat toisiaan. |
 
-Hyväksymiskriteereihin kuuluu lisäksi, että jokainen käsittelyvaihe on jäljitettävissä, virheestä jää riittävät tiedot selvittämistä ja palautumista varten, aiemmin hyväksyttyä tai julkaistua sisältöä ei korvata vahingossa eikä julkaisu voi tapahtua pakollisen validoinnin epäonnistuttua. Eri aiheiden RSS-sisältöjä ei saa sekoittaa.
+Hyväksymiskriteereihin kuuluu lisäksi, että jokainen käsittelyvaihe on jäljitettävissä, virheestä jää riittävät tiedot selvittämistä ja palautumista varten, aiemmin hyväksyttyä tai julkaistua sisältöä ei korvata vahingossa eikä julkaisu tai pysyvä muutos voi tapahtua pakollisen validoinnin epäonnistuttua. Ylläpitotehtävän valmistuminen ei itsessään tarkoita ehdotuksen hyväksyntää tai muutoksen toteutusta. Eri aiheiden RSS-sisältöjä ei saa sekoittaa.
 
 Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, tuotantokäyttöönottoa tai toteutussuunnitelman hyväksymistä kokonaisuutena.
 
@@ -1397,7 +802,7 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 35. Ylläpitotehtävä ei edellytä `topic_id`-, `task_type`-, `tracking_id`-, `period`- tai RSS-historiatietoja.
 36. Ylläpitotehtävän suoritustila, hyväksyntäpäätös ja muutoksen toteutuminen ovat erillisiä, jäljitettäviä tietoja.
 37. Ylläpidon pakolliset deterministiset tarkistukset estävät muutoksen toteutuksen, jos jokin vaadittu tarkistus epäonnistuu, puuttuu tai aikakatkaistaan.
-38. Pysyvä ylläpitomuutos edellyttää ehdotuksen tekijästä riippumatonta ihmishyväksyntää täsmälliseen commit-SHA:han sidottuna; hyväksynnän jälkeinen muutos edellyttää uutta hyväksyntää.
+38. Ihmishyväksyntää edellyttävä pysyvä ylläpitomuutos hyväksytään ehdotuksen tekijästä riippumattomasti ja hyväksyntä sidotaan täsmälliseen muutossisältöön sekä commit-SHA:han tai PR:n head-SHA:han; hyväksynnän jälkeinen muutos edellyttää uutta hyväksyntää. A20:n sääntöjen mukainen ennalta valtuutettu, rajattu ja palautettava muutos voidaan toteuttaa ilman tapauskohtaista hyväksyntää vain, jos se kuuluu tehtävän muuttumattomaan allowlistiin ja kaikki pakolliset deterministiset tarkistukset onnistuvat.
 39. Valvomo näyttää ylläpitotehtävien jonotuksen, historian, havainnot, ehdotukset, hyväksynnät, tarkistukset ja toteutuneet muutokset.
 40. Ensimmäinen versio ei edellytä erillistä Codexin GitHub-identiteetin tarkistusta.
 
@@ -1460,6 +865,7 @@ Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisteri
 
 ## 18. Muutokset
 
+- **0.12.104 – 30.11.2026:** harmonisoitiin A21:n jälkeiset yhteiset tehtävä-, ajo-, tila- ja tapahtumasopimukset. Tehtävän elinkaari erotettiin tuottajan tuloksesta, vastaanoton käsittelystä, ehdotuksen hyväksynnästä ja muutoksen tilasta; `waiting_approval` rajattiin vain tehtäviin, joiden suoritus aidosti odottaa hyväksyntää. Yhtenäistettiin Valvomon yleiskuva ja ajohistoria tehtäväluokkatietoisiksi, viitattiin yhteen kanoniseen tapahtumaluetteloon, täsmennettiin teknisten uusintojen ja uuden suorituksen `run_id`-säännöt sekä säilytettiin A20:n rajattu autonomia hyväksymiskriteereissä. Ei muutettu toteutusta, skeemoja, testejä, työnkulkuja, GitHub-asetuksia tai automaatioita.
 - **0.12.103 – 30.11.2026:** yhtenäistettiin tehtäväluokkien yhteinen suoritus- ja vastaanottomalli: määriteltiin reilu yhteinen valinta ja uudelleenyritysten rajat, ylläpitotehtävän erillinen toimitus- ja tulosobjekti, yhteinen tilojen vastuunjako, kanoniset ylläpitotapahtumat sekä täsmälliseen muutossisältöön ja revisioon sidottu hyväksyntä. Selvennettiin, ettei seurantatehtävän RSS- ja raporttivaatimuksia sovelleta ylläpitotehtävään. Codexin GitHub-identiteetin erillinen tarkistus jätettiin ensimmäisen version ulkopuolelle.
 - **0.12.102 – 30.11.2026:** synkronoitu A21:n ylläpitotehtävämalli koko vaatimusrakenteeseen: yhteinen tyypitetty tehtäväpyyntö, luokkakohtaiset pakolliset kentät, reilu yhteinen jono, erilliset ylläpitotulokset ja elinkaaritilat, vastaanoton luokkakohtaiset tarkistukset sekä hyväksyntä- ja Valvomo-vaatimukset. Erillinen Codexin GitHub-identiteetin tarkistus rajattiin ensimmäisen version ulkopuolelle.
 - **0.12.101 – 30.11.2026:** kirjattiin hyväksytty A21:n ylläpitotehtävien tietomalli ja suoritusprosessi: yhteinen tyypitetty tehtäväpyyntömalli, ylläpitotehtävän ja suorituksen tunnisteet, käynnistystavat, reilu sarjallinen jonotus, elinkaaritilat, ensimmäisen version ylläpitotoimintojen rajaus, Codexin rooli ja oikeusrajat, GitHub Pull Request -hyväksyntä sekä Valvomon ylläpitohistorian tietotarpeet. A21 poistettiin avoimista suunnittelukysymyksistä. Toteutusta, skeemoja, GitHub-asetuksia, testejä, työnkulkuja tai automaatioita ei muutettu.
