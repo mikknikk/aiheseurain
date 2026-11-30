@@ -369,27 +369,20 @@ Ylläpito ei muuta nykyisten automaatioiden ajastuksia, suoritusvälejä, ohjeit
 
 ## 5. Ajon suoritusprosessi
 
-Yksi käynnistys käsittelee enintään yhden aiheen ja noudattaa seuraavaa kulkua:
+Yksi käynnistys käsittelee enintään yhden tehtävän. Tehtävä voi olla seuranta- (`tracking`) tai ylläpitotehtävä (`maintenance`); molemmat käyttävät samaa tehtäväpyyntöä, yhteistä sarjallista jonoa ja kanonista ajohistoriaa.
 
-1. **Valinta:** valitaan aktiivinen ja erääntynyt aihe tai erikseen käynnistetty aihe.
-2. **Määritysten luku:** luetaan yhteiset säännöt, aiheen määritys, seurantatyypin säännöt ja raporttipohja sekä niiden versiot.
-3. **Ajon aloitus:** luodaan yksilöllinen `run_id` ja ajotietue ennen raporttituottajan työn aloittamista.
-4. **Tutkimus ja raportointi:** raporttituottaja käsittelee määritellyt lähteet ja etsii seurantajakson aikana syntyneitä olennaisia uusia havaintoja.
-5. **Laadun arviointi:** lähteiden luotettavuus, havaintojen uutuus ja raportointikelpoisuus arvioidaan seurantatyypin sääntöjen mukaisesti.
-6. **Tuloksen muodostaminen:** tuottaja muodostaa ajotuloksen ja tarvittaessa yhden rakenteisen RSS-itemin. Jos raportoitavaa ei ole, item jätetään pois.
-7. **Toimittaminen:** tuottaja toimittaa tuloksen yhteisellä `run_id`-tunnisteella. Vastaanottava järjestelmä vastaa siitä, että jokaisesta käynnistetystä ajosta syntyy ajotietue. Jos tuottaja ei toimita tulosta määräaikaan mennessä, vastaanottava järjestelmä muodostaa itse `failed`-tilaisen ajotietueen. Tietueeseen kirjataan vain todennettavissa oleva epäonnistumisen syy; puuttuvia tietoja ei päätellä tai arvata.
-8. **Vastaanotto ja validointi:** Aiheseurain tarkistaa tuloksen rakenteen, tunnisteet, määritysversiot, kohdeaiheen ja julkaisuehdot.
-9. **Tallennus ja julkaisu:** ajotiedot tallennetaan. Hyväksytty RSS-item lisätään oikeaan syötteeseen muuttamatta aiempia itemeitä.
-10. **Varmistus:** RSS/XML:n kelvollisuus, GUIDien yksilöllisyys, oikea kohdesyöte ja tallennuksen onnistuminen tarkistetaan.
-11. **Tilapäivitys:** ajon tulos, vastaanoton tila, julkaisun tila, aiheen viimeisin onnistunut seuranta ja seuraava erääntymisaika päivitetään varmennetun lopputuloksen perusteella.
+1. **Valinta:** yhteisestä jonosta valitaan seuraava kelvollinen tehtävä. Valinta huomioi seuranta-ajojen erääntymisen sekä ylläpitotehtävien ajastetut, tapahtumaperusteiset ja manuaaliset käynnistysehdot. Tehtäväluokkien vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen.
+2. **Määritysten luku:** luetaan tehtäväluokan mukaiset määritykset, ohjeet ja syöteaineistot niiden ilmoitetuista muuttumattomista revisioista.
+3. **Tehtäväpyynnön muodostaminen:** luodaan tehtäväluokan mukainen tyypitetty tehtäväpyyntö ja yksilöllinen `run_id`. Seurantatehtävä sisältää aiheen, tehtävätyypin, seuranta-aikavälin, RSS-historian ja profiilit. Ylläpitotehtävä sisältää ylläpitotehtävän tunnisteen ja tyypin, laajuuden sekä käynnistystiedon; se ei edellytä aihetta tai RSS-historiaa.
+4. **Suoritus:** seurantatehtävä tuottaa seurantatuloksen ja tarvittaessa RSS-itemin. Ylläpitotehtävä tuottaa tehtävätyypin mukaisen analyysin, havainnot, lähde- tai muutosehdotukset ja/tai ylläpitotoimien tulokset. Ylläpitotehtävä ei oletusarvoisesti tuota RSS-itemiä.
+5. **Toimittaminen ja vastaanotto:** tulos toimitetaan yhteisellä `run_id`-tunnisteella. Vastaanottaja tarkistaa tehtäväluokan ja sen mukaisen tietosopimuksen; se ei vaadi ylläpitotehtävältä seurantakenttiä eikä sovella ylläpitotulokseen RSS-tarkistuksia.
+6. **Validointi ja päätökset:** molempien luokkien pakolliset deterministiset tarkistukset suoritetaan. Ylläpidossa havainnot, ehdotukset, tarkistustulokset, ihmishyväksyntä ja toteutuneet muutokset kirjataan erillisinä tietoina.
+7. **Tallennus ja julkaisu:** ajotietue ja tapahtumat tallennetaan kanoniseen historiaan. Vain hyväksytty ja julkaisukelpoinen seurantatehtävän RSS-item lisätään syötteeseen. Ylläpitotehtävän tulos tallennetaan ylläpidon tietona ilman RSS-julkaisua.
+8. **Varmistus ja vapautus:** käsittelyn tulos ja tapahtumat varmennetaan. Aktiivinen tehtävä vapautetaan vasta, kun käsittely on päätetty ja kirjattu; sen jälkeen jono voi valita seuraavan tehtävän.
 
-Ajon epäonnistuminen tai tuloksen puuttuminen ei saa hävittää käynnistetyn ajon tietuetta. Ajon onnistuminen, raportin syntyminen ja RSS-julkaisun onnistuminen ovat erillisiä asioita.
+Ensimmäisessä versiossa on enintään yksi aktiivinen tehtävä koko instanssissa. Seuranta- ja ylläpitotehtäviä ei suoriteta rinnakkain eikä niillä ole erillisiä jonoja. Uudelleenyritykset ovat rajattuja ja idempotentteja, eikä epäonnistunut tehtävä saa estää muiden kelvollisten tehtävien etenemistä.
 
-Ensimmäisessä versiossa tehtävät käsitellään sarjallisesti: järjestelmässä on kerrallaan enintään yksi aktiivinen raportointitehtävä, eikä seuraavaa tehtävää käynnistetä ennen kuin edellinen on todettu onnistuneeksi tai kirjattu epäonnistuneeksi. Tämä koskee myös eri aiheita; eri aiheiden rinnakkaista käsittelyä ei toteuteta ensimmäisessä versiossa. Erillistä rinnakkaisten raportointitehtävien varaus-, lukitus- tai kilpailutilanteiden hallintaa ei tarvita. Sen sijaan tehtävän muodostus, määräajan valvonta ja toimituksen vastaanotto/käsittely on koordinoitava yhteisen instanssikohtaisen sarjallisuuden hallinnan kautta, jotta erilliset automaatioajot eivät voi käsitellä useita tehtäviä samanaikaisesti tai ohittaa edellisen tehtävän päättymistä. Sarjallinen käsittely ei poista tarvetta estää saman ajon kaksoistoimituksia ja kaksoisjulkaisuja: `run_id` ja idempotentti vastaanotto säilyvät.
-
-Määräajan umpeutuminen ei yksinään tee tuottajan myöhemmin saapuvasta tuloksesta julkaisukelvotonta. Myöhäinen toimitus voidaan käsitellä alkuperäisen `run_id`-tunnisteensa perusteella ja hyväksyä sekä julkaista alkuperäisen ajon tuloksena, jos toimitus läpäisee kaikki normaalit validoinnit eikä samaa aihetta ja seurantatyyppiä koskevaa myöhempää ajoa ole vielä käynnistetty. Myöhäinen toimitus ei saa muuttaa myöhemmän ajon tehtäväpyyntöä, tulosta, ajotietuetta tai tilaa. Määräajan umpeutuminen ja sen jälkeen saapunut toimitus kirjataan erillisinä vastaanottajan todentamina tapahtumina; aiempaa määräajan umpeutumisen merkintää ei poisteta eikä vastaanottajan kirjaamaa epäonnistumista esitetä tuottajan tuloksena. Jos myöhempi saman aiheen ja seurantatyypin ajo on jo käynnistynyt tai jokin muu hyväksymisehto ei täyty, myöhäistä toimitusta ei julkaista. Vastaanotto, validointi ja mahdollinen jälkikäsittely koordinoidaan edelleen yhteisen instanssikohtaisen sarjallisuuden hallinnan kautta.
-
-
+Määräajan jälkeen saapuvan tuloksen erityinen jälkikäsittely koskee seurantatehtävää: toimitus voidaan hyväksyä alkuperäiselle ajolle vain, jos myöhempää saman seurattavan yhdistelmän ajoa ei ole käynnistetty ja kaikki normaalit hyväksymisehdot täyttyvät. Myöhäinen toimitus ei avaa vapautettua tehtävää uudelleen eikä muuta myöhempien ajojen tietoja. Määräajan ylitys, myöhäinen vastaanotto, validointi, hyväksyntä/hylkäys ja mahdollinen julkaisu kirjataan erillisinä tapahtumina. Ylläpitotehtävien vanhentuminen ja myöhäiset tulokset käsitellään ylläpitotehtävän oman elinkaaren ja hyväksyntä-/muutostapahtumien perusteella; seurantatehtävän RSS-sääntöjä ei sovelleta niihin.
 
 ### Käsittelyn valmistuminen ja tehtävän vapauttaminen
 
