@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.163  
+**Versio:** 0.3.164  
 **Päiväys:** 30.11.2026  
-**Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; hyväksytty kokonaisuus toimii vaiheen 2 toteutuksen perustana  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty. Vaiheen 2 valmisteluun liittyvät tiketit #269–#273 ovat erikseen kuvattu hyväksyntää edeltävä poikkeus.
@@ -1717,6 +1717,8 @@ Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän
 Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Kaikki Aiheseuraimen kehitystiketit luodaan ja niitä ylläpidetään ohjelmistorepositoriossa `mikknikk/aiheseurain`, myös silloin, kun tehtävän muutokset kohdistuvat instanssirepoon `mikknikk/aiheseuranta`. Instanssirepositoriossa ei ylläpidetä erillistä kehitystikettijonoa. Vaiheen 2 tiketit #269–#273 ovat edellä kuvattu hyväksyntää edeltävä poikkeus. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.164 (30.11.2026):** toteutussuunnitelma hyväksyttiin kokonaisuutena. Hyväksytty versio toimii vaiheen 2 toteutuksen perustana; hyväksyntä ei merkitse vaiheen 2 toteutuksen valmistumista.
 
 - **0.3.163 (30.11.2026):** täsmennettiin vaiheen 2 perustietoskeeman kuuluminen `config/instance.json`-määrityksen yhteyteen ja erotettiin se vaiheen 4 muista skeemoista. Kirjattiin vaiheen 2 tikettien ennakkoluonti rajatuksi poikkeukseksi, määrättiin kaikki kehitystiketit ohjelmistorepon ylläpidettäviksi ja täsmennettiin hyväksyntämenettely.
 
