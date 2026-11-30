@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.164  
+**Versio:** 0.3.165  
 **Päiväys:** 30.11.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; hyväksytty kokonaisuus toimii vaiheen 2 toteutuksen perustana  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty. Vaiheen 2 valmisteluun liittyvät tiketit #269–#273 ovat erikseen kuvattu hyväksyntää edeltävä poikkeus.
@@ -1718,6 +1718,7 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 
 ### Versiohistoria
 
+- **0.3.165 (30.11.2026):** kirjattiin vaiheen 2 toteutuksen valmistuminen ja hyväksyntä. Instanssin perustietoskeema, uudelleenkäytettävä käynnistystyönkulku sekä instanssin SHA-kiinnitetty käynnistysketju testattiin; Pages-julkaisun asetus tarkistettiin pois käytöstä. Hyväksyttyjä arkkitehtuuriratkaisuja ei muutettu.
 - **0.3.164 (30.11.2026):** toteutussuunnitelma hyväksyttiin kokonaisuutena. Hyväksytty versio toimii vaiheen 2 toteutuksen perustana; hyväksyntä ei merkitse vaiheen 2 toteutuksen valmistumista.
 
 - **0.3.163 (30.11.2026):** täsmennettiin vaiheen 2 perustietoskeeman kuuluminen `config/instance.json`-määrityksen yhteyteen ja erotettiin se vaiheen 4 muista skeemoista. Kirjattiin vaiheen 2 tikettien ennakkoluonti rajatuksi poikkeukseksi, määrättiin kaikki kehitystiketit ohjelmistorepon ylläpidettäviksi ja täsmennettiin hyväksyntämenettely.
