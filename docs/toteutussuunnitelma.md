@@ -1352,14 +1352,14 @@ Valvomossa on kolme pääosiota: yleiskatsaus, aiheet ja ajohistoria. Lähdekatt
 
 Päänavigaatiossa ovat Yleiskatsaus, Aiheet ja Ajohistoria. Vakaa URL-rakenne on:
 
-\`\`\`text
+```text
 /
  /topics/
  /topics/{topic_id}/
  /runs/
  /runs/{run_id}/
  /#sources
-\`\`\`
+```
 
 Suodatusvalinnat tallennetaan URL-parametreihin, jotta näkymiä voi jakaa linkkeinä ja selaimen edellinen- ja seuraava-toiminnot säilyvät käyttökelpoisina. Navigoinnin tila on ilmaistava ohjelmallisesti.
 
