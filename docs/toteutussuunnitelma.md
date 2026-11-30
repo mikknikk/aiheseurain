@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.140  
+**Versio:** 0.3.141  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
 **Perusta:** [Vaatimusmäärittely 0.12.96](vaatimusmaarittely-uudistus.md)
@@ -1457,6 +1457,28 @@ Uuden instanssin perustamista ja palauttamista varten ylläpidetään vakioitua 
 - Tuotantoajossa raportintuottajan sallittu kirjoituskohde on vain `raportit-inbox`; `raportit-arkisto`- ja `main`-haarojen tuotantosisällön muutoksista vastaa vastaanottaja. Tämä tuotantoroolien raja ei estä käyttäjän erikseen valtuuttamaa kehitysvaiheen ylläpitotyötä: kehitysvaiheessa avustaja saa tehdä tarpeellisia muutoksia kaikkiin haaroihin. Kehitysvaiheen ylläpitomuutokset on erotettava raportintuottajan tuotantotoimituksista ja arkiston varsinaisista ajotapahtumista. Arkiston tuotantotapahtumahistoria säilyy append-only-periaatteella.
 - Koska instanssirepo on julkinen, paketeissa ei saa olla salaisuuksia tai yksityisiä tietoja.
 
+#### Myöhempi rajatun tiedon ja käyttöoikeuksien malli (A19)
+
+A19 määrittelee myöhempää tarvetta varten julkisen ja rajatun tiedon käsittelyn sekä käyttöoikeuksien periaatteet. Se ei muuta ensimmäisen version julkista toimintamallia.
+
+Tietoluokat ovat ensimmäisessä myöhemmässä toteutusmallissa:
+- **Julkinen tieto:** voidaan julkaista julkisessa repositoriossa, RSS-syötteissä ja GitHub Pagesissa.
+- **Rajattu tieto:** ei saa päätyä julkiseen repositorioon, RSS-syötteisiin, Pages-artifaktiin eikä selaimelle toimitettavaan julkiseen aineistoon.
+
+Tietoluokka määritellään aineiston tai tiedoston käyttötarkoituksen perusteella. Julkisuutta ei ratkaista pelkästään käyttöliittymän näyttövalinnoilla. Erityisen arkaluonteisia tietoluokkia voidaan lisätä myöhemmin, jos todellinen käyttötarve sitä edellyttää.
+
+Julkinen ohjelmistorepo ja julkinen instanssirepo säilyvät A18:n mukaisina. Instanssirepoon tallennetaan vain julkiseksi hyväksyttyä aineistoa. Rajattu aineisto sijoitetaan myöhemmin erilliseen yksityiseen repositorioon tai muuhun rajattuun tietovarastoon; sitä ei säilytetä julkisessa repositoriossa piilotettuna tai käyttöliittymästä pois jätettynä. Julkisen käyttöliittymän ja Pages-artifaktin lähteet muodostetaan vain hyväksytystä julkisesta aineistosta. Julkinen ohjelmisto ei saa automaattisesti julkaista rajatun tietovaraston sisältöä.
+
+Myöhempi tunnistautuminen perustuu tunnistettuun käyttäjään. Käyttöoikeusmallissa yhdistetään roolipohjaiset oikeudet ja kohdekohtaiset rajoitukset. Alustavia rooleja ovat ylläpitäjä, aineiston toimittaja, tarkastaja ja lukija; roolit eivät ole ensimmäiseen versioon rakennettavia kiinteitä käyttäjätyyppejä. Käyttöoikeuspäätös huomioi käyttäjän, sallitun toiminnon, kohteena olevan aineiston ja sen tietoluokan. Oikeudet myönnetään vähimpien tarvittavien oikeuksien periaatteella. Suojatun tiedon luku- ja muutostoiminnot tarkistetaan käsittelykerroksessa; käyttöliittymän elementtien piilottaminen ei ole käyttöoikeustarkistus.
+
+Salaisuudet, kuten API-avaimet, salasanat ja käyttöoikeustunnisteet, säilytetään myöhemmässä toteutuksessa suoritusympäristön salaisuuksienhallinnassa erillään julkisesta instanssidatasta. Suoritus saa vain tarvitsemansa tunnistetiedot ja vain tarvittavassa laajuudessa. Salaisuuksia ei tallenneta julkiseen repositorioon, tehtäväpyyntöön, `resolved_config`-snapshotiin, raporttiin, lokeihin, auditointitietoihin, toimituspakettiin tai julkaisuartifactiin. Tunnistetiedot on voitava vaihtaa ja mitätöidä ilman ohjelmistokoodin muuttamista. Salaisuuksienhallinnan teknologia valitaan myöhemmässä toteutussuunnittelussa.
+
+Käyttöoikeuksien ja rajatun aineiston merkittävistä tapahtumista säilytetään auditointijälki. Tapahtumasta kirjataan vähintään tapahtumatyyppi, toimijan ja kohteen tunnisteet, ajankohta, toiminto sekä lopputulos. Auditointi kattaa esimerkiksi kirjautumiset ja epäonnistuneet kirjautumisyritykset, käyttöoikeuksien muutokset, rajatun aineiston lukemisen ja muuttamisen sekä hyväksynnät ja hylkäykset. Auditointitietoihin ei kopioida salaisuuksia tai tarpeettomia henkilötietoja, eikä tavallinen käyttäjä voi muuttaa auditointihistoriaa.
+
+Ratkaisu säilyttää A18:n ohjelmisto- ja instanssirepositorion erottelun, muuttumattomiin commit-SHA-revisioihin perustuvan jäljitettävyyden ja ajokohtaiset muuttumattomat määrityssnapshotit. Rajatun aineiston lisääminen ei saa muuttaa aiempien ajojen lähtötietoja. A16:n julkisten sisältöjen tietoturvatarkistukset säilyvät pakollisina myös myöhemmässä mallissa; ne eivät korvaa rajatun tiedon käyttöoikeustarkistuksia.
+
+A19 ei tuo ensimmäiseen versioon kirjautumista, käyttäjätilejä, roolien hallintaa, rajatun tiedon käsittelyä, yksityistä instanssia, erillistä salaisuuksienhallintapalvelua eikä auditointijärjestelmää. Myöhemmässä toteutuksessa testataan vähintään luvattoman luku- ja kirjoitusoikeuden estäminen, oikeuksien poistamisen vaikutus, julkisen julkaisun tietovuotojen estäminen sekä auditointijäljen eheys. A19:n hyväksyminen määrittelee vain myöhemmän toteutuksen periaatteet; se ei muuta ensimmäisen version toimintoja, oikeuksia tai automaatioita.
+
 ### 2.8 Älykäs ylläpito
 
 Aiheseurain voi käyttää Codex-pohjaisia älykkäitä ylläpitoajoja sellaisiin arviointi- ja ylläpitotehtäviin, joissa kielimallin kyvystä tulkita sisältöä, hankkia lisätietoja ja muodostaa perusteltuja arvioita on hyötyä. Lähde-ehdotuksissa raportintuottaja voi antaa oman alustavan luotettavuusarvionsa; erillinen ylläpitoajo voi arvioida ehdotuksen itsenäisesti, tarkistaa lisätietoja, verrata arvioita ja tehdä sovittujen rajojen mukaisen suosituksen tai ylläpitotoimen.
@@ -1540,14 +1562,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R4. Historiatiedot, toimitusmalli ja myöhemmät käyttöoikeudet
 
 
-**A19.** **Myöhempi käyttöoikeuksien tekninen toteutus**
-   - **A19.1** Tunnistetaan luottamukselliset tietoluokat ja tilanteet, joissa julkinen malli ei riitä.
-   - **A19.2** Määritellään julkisen ja rajatun tiedon erottelu repositorioissa, tiedostoissa ja käyttöliittymissä.
-   - **A19.3** Arvioidaan tunnistautumisen, roolien ja käyttöoikeuksien hallinnan tarpeet.
-   - **A19.4** Määritellään salaisuuksien säilytys suoritusympäristössä erillään julkisesta instanssidatasta.
-   - **A19.5** Määritellään auditointi, oikeuksien muutokset ja väärinkäytösten havaitseminen.
-   - **A19.6** Rajataan myöhemmät ratkaisut niin, etteivät ne monimutkaista ensimmäistä versiota tarpeettomasti.
-   - *Rajaus:* tämä ei ole ensimmäisen version vaatimus.
 
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
@@ -1563,6 +1577,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
    - *Rajaus:* älykäs ylläpito ei muodosta rinnakkaista tehtäväjonoa eikä ohita yhteistä sarjallisuutta tai deterministisiä suojatarkistuksia.
 
 ### Versiohistoria
+
+- **0.3.141 (30.11.2026):** kirjattiin hyväksytty A19:n myöhempi käyttöoikeusmalli: julkisen ja rajatun tiedon luokittelu ja erottelu, myöhemmän tunnistautumisen ja vähimpien oikeuksien periaatteet, salaisuuksien erillinen säilytys, auditointijälki sekä yhteensopivuus A16:n ja A18:n kanssa. A19 poistettiin avoimista suunnittelukysymyksistä. Ensimmäisen version julkista toimintamallia, tunnuksia, käyttöoikeuksia, salaisuuksienhallintaa, auditointia tai automaatioita ei muutettu.
 
 - **0.3.140 (30.11.2026):** kirjattiin hyväksytty A16:n julkisten sisältöjen tietoturvatarkistusten malli: koko julkisen repositorion ja Pages-julkaisuketjun kattavuus, tarkistettavat tietoluokat ja automaattiset tarkistusmenetelmät, löydösten vakavuudet ja julkaisun estäminen, löydöskohtaiset perustellut poikkeukset, pakollinen tarkistusjärjestys sekä testausperiaatteet. A16 poistettiin avoimista suunnittelukysymyksistä. Skannereita, sääntöjä, testejä, työnkulkuja, julkaisuasetuksia tai automaatioita ei toteutettu.
 
