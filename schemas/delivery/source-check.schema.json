@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:delivery:source-check:1.0.0",
+  "title": "Lähteen tarkistus",
+  "type": "object",
+  "properties": {
+    "check_attempt_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "source_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "channel_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "run_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "attempted_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "requested_url": {
+      "$ref": "../common/primitives.schema.json#/$defs/url"
+    },
+    "open_result": {
+      "enum": [
+        "opened",
+        "failed"
+      ]
+    },
+    "failure_reason": {
+      "enum": [
+        "timeout",
+        "connection_error",
+        "dns_error",
+        "tls_error",
+        "http_client_error",
+        "http_server_error",
+        "rate_limited",
+        "access_restricted",
+        "content_error",
+        "unknown"
+      ]
+    },
+    "http_status": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "readability": {
+      "enum": [
+        "readable",
+        "partial",
+        "unreadable",
+        "not_assessed"
+      ]
+    }
+  },
+  "required": [
+    "check_attempt_id",
+    "source_id",
+    "channel_id",
+    "run_id",
+    "attempted_at",
+    "requested_url",
+    "open_result",
+    "readability"
+  ],
+  "additionalProperties": false
+}
