@@ -71,6 +71,10 @@ Säännöt:
 
 Tätä label-mallia noudatetaan kaikessa uudessa kehitystyössä, tehtävien luonnissa ja olemassa olevien tehtävien päivityksissä. Vanhoja labeleita ei pidä käyttää uusissa tehtävissä.
 
+## GitHub-haarasuojauksen käyttöönoton tila
+
+Hyväksytty tavoitemalli edellyttää, että ihmishyväksyntää vaativien ylläpitomuutosten Pull Request -hyväksyntä ja pakolliset tarkistukset pakotetaan GitHubin teknisillä suojaussäännöillä. **30.11.2026 tarkistuksessa repositorion rulesets-rajapinta ei palauttanut aktiivisia sääntöjoukkoja, eikä vanhan branch protection -asetuksen sisältöä voitu varmentaa käytettävissä olleella GitHub-yhteydellä.** Siksi PR-hyväksyntäporttia ei saa pitää teknisesti käyttöön otettuna eikä ihmishyväksyntää vaativia autonomisia muutoksia saa käynnistää sen varaan. Suojaussäännöt ja niiden pakolliset tarkistukset on otettava käyttöön ja varmennettava GitHubin asetuksissa ennen tällaisten muutosten tuotantokäyttöä. Tämä ei muuta kehitysvaiheen suoria kirjoitusoikeuksia eikä Codexin GitHub-identiteetin erillistä tarkistusta lisätä ensimmäisen version vaatimuksiin.
+
 ## Markdown-dokumentaation automaattinen laaduntarkistus
 
 README.md-tiedoston ja docs/-hakemiston Markdown-dokumentit tarkistetaan GitHub Actionsissa. Tarkistus varmistaa yhden H1-pääotsikon, loogisen otsikkohierarkian, versionumeromerkinnän yksikertaisuuden, saman sisältöosion kopioitumisen, README:n versionumeroviittaukset sekä sisäisten linkkien kohteet ja otsikkoankkurit.
