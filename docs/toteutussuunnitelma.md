@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.145  
+**Versio:** 0.3.146  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.101](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.102](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa toteuttaa järjestelmää, muuttaa nykyisiä automaatioita tai niiden ajastuksia eikä ottaa uutta tuotantoprosessia käyttöön. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -146,67 +146,39 @@ Useiden samanaikaisten raportintuottajien tai tehtävien tuki voidaan lisätä m
 
 #### Tehtäväpyynnön juuritason rakenne ja yleiset validointisäännöt
 
-Tehtäväpyyntö on JSON-objekti, jossa ovat täsmälleen seuraavat juuritason kentät:
+Tehtäväpyyntö on yksi yhteinen, tyypitetty JSON-rakenne. Juuritason pakollinen `task_class` valitsee täsmälleen yhden vaihtoehdon: `tracking` tai `maintenance`. Yhteiset kentät ovat `schema_version`, `task_class`, `run_id`, `software_revision`, `instance_revision`, `issued_at`, `deadline_at`, `inputs`, `instructions` ja `resolved_config). Kaikki ovat pakollisia; `inputs) voi olla tyhjä taulukko.
 
-| Kenttä | Tietotyyppi | Pakollinen | Merkitys |
-|---|---|---|---|
-| schema_version | merkkijono | Kyllä | Tehtäväpyynnön rakenteen semanttinen versio muodossa MAJOR.MINOR.PATCH, esimerkiksi 1.0.0. |
-| run_id | merkkijono | Kyllä | Yksilöllinen ajotunniste. |
-| topic_id | merkkijono | Kyllä | Aiheen tunniste. |
-| task_type | merkkijono | Kyllä | Tehtävätyypin tunniste. |
-| software_revision | merkkijono | Kyllä | Ohjelmistorepon commit-SHA. |
-| instance_revision | merkkijono | Kyllä | Instanssirepon commit-SHA. |
-| period | objekti | Kyllä | Seuranta-aikavälin alku ja loppu. |
-| issued_at | merkkijono | Kyllä | Tehtäväpyynnön muodostamishetki. |
-| deadline_at | merkkijono | Kyllä | Toimituksen määräaika. |
-| history | objekti | Kyllä | RSS-historian repositorio, polku ja lähtörevisio. |
-| inputs | taulukko | Kyllä | Rakenteisten syöteaineistojen viittaukset; tyhjä sallitaan, jos tehtävä ei tarvitse erillisiä aineistoja. |
-| profiles | taulukko | Kyllä | Käytettyjen profiilien järjestetty luettelo; tyhjä sallitaan. |
-| instructions | taulukko | Kyllä | Pakollisesti luettavien ohjeiden järjestetty, ei-tyhjä luettelo. |
-| resolved_config | objekti | Kyllä | Valmiiksi ratkaistu tehtäväkohtainen konfiguraatio. |
+**Seurantatehtävän (`tracking`) luokkakohtaiset pakolliset kentät:** `tracking_id`, `topic_id`, `task_type`, `period), `history) ja `profiles). `profiles) on järjestetty taulukko ja voi olla tyhjä.
 
-Jokainen juuritason kenttä on pakollinen eikä tuntemattomia juuritason kenttiä sallita. `inputs` on aina mukana myös tyhjänä taulukkona, jos tehtävä ei tarvitse erillisiä rakenteisia aineistoja. Myös sisäkkäisissä objekteissa hylätään määrittelemättömät ylimääräiset kentät. resolved_config-objektin sallitut asetukset määräytyvät tehtävätyypin skeemasta; sen yleiset säännöt on kuvattu edellä.
+**Ylläpitotehtävän (`maintenance`) luokkakohtaiset pakolliset kentät:** `maintenance_task_id`, `maintenance_type_id`, `scope) ja `trigger). Ylläpitotehtävä ei sisällä `tracking_id)-, `topic_id)-, `task_type)-, `period)-, `history)- tai `profiles)-kenttiä. Sen tarvitsemat aineistot ilmoitetaan `inputs)-viittauksissa.
 
-schema_version on täsmälleen kolmen numeerisen osan semanttinen versio muodossa MAJOR.MINOR.PATCH; etuliitteitä, jälkiliitteitä tai build-metatietoja ei käytetä. Se versioi vain tehtäväpyynnön rakennetta ja tulkintasääntöjä, ei ohjelmistoa.
+Molemmissa vaihtoehdoissa hyväksytään vain yhteiset kentät ja valitun luokan kentät. Väärään luokkaan kuuluvat, tuntemattomat ja ylimääräiset kentät hylätään. Kenttien pakollisuus, tyypit, tunnistesyntaksi, aikaleimat, viittausten rakenne ja luokkakohtaiset ehdot tarkistetaan valitun skeemavaihtoehdon mukaan. `schema_version` versioi tehtäväpyynnön rakennetta ja tulkintasääntöjä, ei ohjelmistoa.
 
-Kaikkien kolmen commit-tunnisteen (software_revision, instance_revision ja history.revision) on oltava täsmälleen 40 merkkiä pitkiä ja koostuttava pienistä heksadesimaalimerkeistä 0–9 ja a–f. Suuraakkoset eivät ole sallittuja. Tunnisteiden on viitattava asianomaisessa repositoriossa olemassa oleviin committeihin.
-
-topic_id- ja task_type-kenttien syntaksi on ^[a-z0-9]+(?:-[a-z0-9]+)*$. run_id muodostetaan näiden kenttien, yleisen aikavyöhykkeen paikallisen ajan ja ajanhetken UTC-offsetin perusteella edellä määritellyllä tavalla. Erillistä task_id-kenttää ei ole.
-
-period sisältää täsmälleen pakolliset from- ja to-kentät. from on aikaleima ja to aikaleima tai null. Aikaleimat noudattavat yleistä ISO 8601 -muotoa YYYY-MM-DDTHH:mm:ss±HH:mm; sekunnit ja oikea numeerinen UTC-offset ovat pakollisia, desimaaliosia ei sallita. Jos to ei ole null, sen on oltava ajallisesti myöhempi kuin from. Seuranta-aikaväli tulkitaan puoliksi avoimena aikavälinä `[from, to)`: alkupiste sisältyy ja loppupiste ei sisälly aikaväliin. Jos `to` on `null`, tunnettu alkupiste sisältyy ja päätepiste on avoin. Objektissa ei ole timezone- eikä cutoff_at-kenttää.
-
-issued_at ja deadline_at noudattavat samaa aikaleimamuotoa ja yleisen resolved_config.timezone-asetuksen offset-sääntöjä. deadline_at on ajallisesti myöhempi kuin issued_at; määräaika lasketaan tehtävätyypin käsittelyaika-asetuksen perusteella.
-
-history sisältää täsmälleen kentät repository, path ja revision. repository on aina instance. path on täsmälleen rss/{topic_id}/{task_type}.xml, kun paikkamerkit korvataan saman tehtäväpyynnön tunnisteilla. revision on RSS-historian lähtöcommit, ja se voi poiketa instance_revision-arvosta.
-
-`inputs`-, `profiles`- ja `instructions`-taulukoiden alkioiden kentät ja järjestys on määritelty edellä. `inputs`-taulukon jokaisessa alkiossa ovat täsmälleen kentät `id`, `kind`, `repository` ja `path`. `id` on yksilöllinen tunniste, `kind` ilmaisee aineiston tyypin (ensimmäisessä versiossa `source_registry`), `repository` on looginen repositoriotunniste ja `path` repositoriojuureen suhteutettu tiedostopolku. Ensimmäisessä versiossa `source_registry`-aineisto luetaan instanssirepositoriosta (`repository: instance`) `instance_revision`-revisiosta. Duplikaatit ja tuntemattomat kentät hylätään. Kaikki viitatut tiedostot luetaan niiden repositorioiden muuttumattomista commit-revisioista: software käyttää software_revision-arvoa ja instance käyttää instance_revision-arvoa. Polku on aina repositoriojuureen suhteutettu tiedostopolku, ei URL tai haaraviittaus.
+`inputs)-taulukon jokaisessa alkiossa ovat täsmälleen kentät `id`, `kind`, `repository` ja `path`. `id` on yksilöllinen tunniste, `kind` ilmaisee aineiston tyypin, `repository` on looginen repositoriotunniste ja `path` repositoriojuureen suhteutettu tiedostopolku. Ensimmäisessä versiossa lähderekisteri luetaan instanssirepositoriosta (`repository: instance`) `instance_revision)-revisiosta. Duplikaatit ja tuntemattomat kentät hylätään. Kaikki viitatut tiedostot luetaan ilmoitetun repositorion muuttumattomasta commit-revisiosta; polku ei ole URL tai haaraviittaus.
 
 ### Tehtäväpyynnön muodostamisen ja määräajanvalvonnan ajastus
 
-Tehtäväpyynnön muodostaminen ja aktiivisen tehtävän määräajan valvonta hoidetaan yhdellä säännöllisesti käynnistyvällä GitHub Actions -työnkululla.
+Yksi yhteinen GitHub Actions -työnkulku muodostaa tehtäväpyynnöt, valvoo määräaikoja ja hallitsee sekä seuranta- että ylläpitotehtävien yhteistä jonoa. Työnkulku käsittelee kerrallaan enintään yhden aktiivisen tehtävän tehtäväluokasta riippumatta.
 
-- Työnkulku tarkistaa, onko käsiteltävä tehtäväpyyntö jo olemassa.
-- Jos tehtäväpyyntöä ei ole ja jonossa on käsiteltävä aihe, työnkulku muodostaa seuraavan tehtäväpyynnön.
-- Jos aktiivinen tehtävä on ylittänyt määräaikansa eikä sen tulosta ole saapunut, työnkulku käsittelee tehtävän epäonnistuneena aiemmin sovittujen palautumissääntöjen mukaisesti ja voi sen jälkeen muodostaa seuraavan tehtävän.
-- Jos tehtävä on yhä voimassa, työnkulku jättää sen ennalleen. Se ei luo rinnakkaista tehtävää eikä muuta tehtävän sisältöä.
-- Raportintuottaja hakee tehtävän omalla aikataulullaan. Sen käynnistyminen ei edellytä erillistä GitHub Actions -ilmoitusta.
+- Työnkulku tarkistaa aktiivisen tehtävän, määräajat ja jonon tallennetusta tilasta.
+- Kun aktiivista tehtävää ei ole, valinta huomioi erääntyneet seurantatehtävät sekä ajastetut, tapahtumaperusteiset ja manuaalisesti pyydetyt ylläpitotehtävät.
+- Kelvolliset tehtävät valitaan yhteisillä reiluussäännöillä: tehtäväluokkien vuorottelu ja konfiguroitava saman luokan peräkkäisten tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen. Luokan sisällä vanhin kelvollinen ja pisimpään odottanut tehtävä saa etusijan.
+- Vanhentunut tehtävä merkitään `expired)-tilaan eikä sitä käynnistetä. Uudelleenyritykset ovat rajattuja, idempotentteja ja saman suorituksen tapahtumahistoriaan kirjattuja; uusi erillinen suoritus saa uuden `run_id)-tunnisteen.
+- Jos aktiivinen tehtävä on yhä voimassa, työnkulku jättää sen ennalleen eikä muodosta rinnakkaista tehtävää.
+- Raportintuottaja tai ylläpitotoimija hakee tehtävän omalla aikataulullaan. Tehtäväpyynnön muodostaminen ei edellytä erillistä ilmoitus- tai käynnistysyhteyttä.
 
-Järjestelmän tarkistusväli on yksi yhteinen ja kiinteä ajastus tälle työnkululle. Se on eri asia kuin yksittäisen aiheen ja tehtävätyypin suoritusväli: jälkimmäinen määritellään kyseisen yhdistelmän määrityksessä, ja työnkulku käynnistää tehtävän vasta sen eräännyttyä sekä muiden käsittelyehtojen täyttyessä. Näin yhteinen työnkulku voi tarkistaa jonon ja määräajat säännöllisesti ilman, että kaikkia aiheita käsitellään jokaisella tarkistuskerralla. Yhteisen työnkulun kiinteä tarkistusväli on **15 minuuttia**. Väli koskee jonon ja aktiivisen tehtävän määräajan tarkistamista; aihekohtainen suoritusväli säilyy erillisenä. GitHub Actionsin ajastus ei takaa täsmällistä käynnistymistä: ruuhkat voivat viivästyttää ajoa tai estää yksittäisen ajastetun käynnistyksen kokonaan. Siksi 15 minuuttia on tavoiteltu tarkistusväli, ei täsmällinen palvelutasolupaus.
-
-Työnkulku voidaan käynnistää myös manuaalisesti esimerkiksi ylläpitoa, testausta tai poikkeustilanteen selvittämistä varten. Manuaalinen käynnistys suorittaa täsmälleen saman tarkistus- ja käsittelylogiikan kuin ajastettu käynnistys: se tarkistaa aktiivisen tehtävän, määräajan ja jonon sekä noudattaa tehtävän muodostamisen ehtoja. Manuaalinen käynnistys ei ohita aktiivista tehtävää, määräaikoja, tehtävien sarjallisuutta tai aihekohtaisia suoritusvälejä eikä tarjoa erillistä pakotettua aiheen käynnistämistä. Näin myös manuaalinen käynnistys säilyttää yhden aktiivisen tehtävän mallin.
-
+Yhteisen työnkulun kiinteä tarkistusväli on **15 minuuttia**. Se on eri asia kuin seuranta- ja ylläpitotehtävien omat suoritus- ja käynnistysehdot. Ajastus on heräte, ei täsmällinen palvelutasolupaus. Manuaalinen työnkulun käynnistys käyttää samoja valinta-, määräaika-, validointi- ja sarjallisuussääntöjä eikä ohita aktiivista tehtävää tai tehtävän käynnistymisehtoja.
 
 #### Sarjallinen tehtävänkäsittely ensimmäisessä versiossa
 
-Ensimmäisessä versiossa GitHub Actions ylläpitää yhtä aktiivista tehtäväpyyntöä ja yksi raportintuottaja käsittelee tehtävät yksi kerrallaan. Sarjallisuus koskee kaikkia aiheita, ei vain saman aiheen ajoja.
+Ensimmäisessä versiossa seuranta- ja ylläpitotehtävät käyttävät samaa yhteistä jonoa, yhtä aktiivisen tehtävän paikkaa ja yhtä sarjallista suoritusmallia. Erillistä ylläpitojonoa, rinnakkaista ylläpitosuorittajaa tai kahta samanaikaista aktiivista tehtävää ei ole.
 
-- Uusi tehtävä muodostetaan vasta, kun edellinen tehtävä on ratkaistu onnistuneesti tai kirjattu epäonnistuneeksi palautumissääntöjen mukaisesti.
-- Käsittelyssä ei ole kahta samanaikaista aktiivista raportointitehtävää. Eri aiheiden rinnakkaista käsittelyä ei tueta ensimmäisessä versiossa.
-- Erillistä tehtävien varaus-, lukitus- tai kilpailutilanteiden hallintaa ei siksi tarvita ensimmäisessä versiossa.
-- run_id-tunniste, toimituksen idempotentti käsittely ja kaksoisjulkaisujen esto säilyvät tarpeellisina myös sarjallisessa mallissa esimerkiksi saman toimituksen uudelleenyritysten vuoksi.
-- Usean tehtävän tai raportintuottajan rinnakkaisuus voidaan suunnitella myöhemmässä vaiheessa, jos sille syntyy todellinen tarve. Silloin arvioidaan erikseen atominen varaus, lukitukset, vanhentuneiden varausten palautus ja rinnakkaisten tilapäivitysten turvallisuus.
-
-Sarjallinen käsittely on ensimmäisen version nimenomainen rajaus, ei oletus siitä, ettei rinnakkaisuutta voisi koskaan lisätä.
+- Uusi tehtävä muodostetaan vasta, kun edellinen tehtävä on ratkaistu tai päätetty epäonnistuneeksi/vanhentuneeksi sovittujen palautumissääntöjen mukaisesti.
+- Jonon valinta huomioi tehtäväluokan, odotusajan ja erääntymisen. Kun molemmissa luokissa on kelvollisia odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät nälkiintymisen.
+- Saman luokan sisällä vanhin kelvollinen tehtävä saa etusijan. Jos toisessa luokassa ei ole kelvollisia tehtäviä, jono voi jatkaa toisen luokan tehtävillä.
+- Vanhentunutta tehtävää ei suoriteta. Uudelleenyritykset eivät muodosta erillistä jonoa eivätkä rinnakkaista suoritusta.
+- `run_id` yksilöi yhden suorituksen; ylläpitotehtävän `maintenance_task_id` tai seurattavan yhdistelmän `tracking_id` yksilöi pysyvän tehtävän/kohteen.
+- Usean tehtävän tai toimijan rinnakkaisuus voidaan suunnitella myöhemmin erillisellä päätöksellä.
 
 ### Ajojen käynnistämisen hyväksytty toimintamalli
 
@@ -967,7 +939,7 @@ RSS-julkaisu, kanonisen ajotietueen päivitys ja tarvittavat uudet tapahtumat ta
 
 Tuottajan metatietoja ei kopioida `run.json`-tiedostoon. Tuottajan `status` ja vastaanottajan ajon tila ovat eri tietoja: tuottajan `success` ei yksin merkitse vastaanoton tai julkaisun onnistumista. Jos toimitusta ei saada, tuottajan tilaa ei päätellä.
 
-`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor` ja `details`. Esimerkkitapahtumia ovat `run_created`, `task_issued`, `deadline_exceeded`, `delivery_received`, `delivery_validation_started`, `delivery_accepted`, `delivery_rejected`, `publication_started`, `publication_completed`, `run_completed` ja `run_failed`. Kunkin tapahtumatyypin `details`-kentän sallittu sisältö määritellään erikseen.
+`events.jsonl` sisältää yhden JSON-tapahtuman kullakin rivillä. Yhteiset kentät ovat `event_id`, `run_id`, `sequence`, `event_type`, `occurred_at`, `actor` ja `details`. Esimerkkitapahtumia ovat `run_created`, `task_issued`, `deadline_exceeded`, `delivery_received`, `delivery_validation_started`, `delivery_accepted`, `delivery_rejected`, `publication_started`, `publication_completed`, `run_completed` ja `run_failed`. Ylläpidon tapahtumia ovat lisäksi esimerkiksi `maintenance_started`, `maintenance_observation_recorded`, `maintenance_proposal_created`, `maintenance_approval_requested`, `maintenance_approved`, `maintenance_rejected`, `maintenance_change_applied`, `maintenance_check_completed` ja `maintenance_completed`; lopulliset tapahtumatyypit ja niiden `details`-kentät täsmennetään skeematyössä. Kunkin tapahtumatyypin `details`-kentän sallittu sisältö määritellään erikseen.
 
 Tapahtumahistoriaan lisätään vain uusia rivejä. Aiemmat tapahtumat eivät muutu eivätkä katoa. `sequence` on yhden ajon sisällä yksilöllinen ja kasvava; `event_id` on yksilöllinen. Aikaleimat noudattavat yhteistä ISO 8601 -muotoa numeerisine UTC-offsetteineen. Tapahtuma kuvaa todennettua tapahtumaa, ei oletusta. `run.json` muodostetaan tapahtumahistorian ja hyväksyttyjen toimitustietojen perusteella.
 
@@ -1559,7 +1531,7 @@ Ylläpitosuorituksen elinkaaritilat ovat `pending` (jonossa), `running` (käynni
 
 Ensimmäisen version ylläpitotehtävien vähimmäislaajuus kattaa lähteiden etsimisen ja lähde-ehdotusten valmistelun, lähteiden tilastojen tarkastelun, tietojen ja viittausten eheyden tarkistamisen, dokumentaation ylläpidon sekä toiminnan analysoinnin ja raportoinnin. Uusien lähteiden löytäminen ei lisää niitä automaattisesti rekisteriin; lähteiden rekisteröinti noudattaa A7:n hyväksyttyä ehdotus- ja hyväksyntämallia. Toimintatasot ja sallittujen muutosten luettelo määräytyvät A20:n mukaisesti ja ovat osa muuttumatonta `resolved_config`-snapshotia.
 
-Ensimmäisen version älykkään ylläpidon toimija on Codex. Jokaisesta suorituksesta kirjataan Codex toimijana, käytetty malli ja versio sekä GitHubissa todennettava tekninen identiteetti ja sen tekemät toimenpiteet. Käyttöoikeudet rajataan vähimpään tarvittavaan: Codex voi lukea tehtävän laajuuteen kuuluvia tietoja, tehdä analyysejä ja ehdotuksia sekä luoda muutoksia sisältäviä haaroja ja Pull Requesteja. Se ei saa hyväksyä tai yhdistää omaa ehdotustaan, muuttaa haarasuojausta tai laajentaa omia oikeuksiaan. Jos käytetyn GitHub-yhteyden oikeuksia ei voida teknisesti rajata tai hyväksyntäketjua pakottaa, kyseistä pysyvää muutosta ei saa suorittaa automaattisesti. A19:n myöhempi käyttöoikeusmalli koskee myös Codexia.
+Ensimmäisen version älykkään ylläpidon toimija on Codex. Suorituksesta kirjataan toimijaluokka, käytetty malli ja versio, ohjelmisto- ja instanssirevisiot sekä tehdyt toimenpiteet ja niiden tulokset. Erillistä Codexin GitHub-identiteetin tunnistamista tai todentamista ei toteuteta ensimmäisessä versiossa. Codex voi lukea tehtävän laajuuteen kuuluvia tietoja, tehdä analyysejä ja ehdotuksia sekä valmistella muutoksia Pull Requesteihin. Pysyvät muutokset käsitellään GitHubin pakollisen, ehdotuksen tekijästä riippumattoman ihmishyväksynnän kautta. Codex ei hyväksy tai yhdistä omaa ehdotustaan eikä muuta haarasuojausta tai omia oikeuksiaan. A19:n myöhempi käyttöoikeusmalli koskee myös Codexia.
 
 Ihmisen hyväksyntä toteutetaan ensimmäisessä versiossa GitHub Pull Request -menettelyllä. Pysyvä muutos tehdään erillisessä haarassa ja esitetään Pull Requestissa. Haarasäännöt edellyttävät Pull Requestia, onnistuneita pakollisia tarkistuksia ja vähintään yhtä ehdotuksen tekijästä riippumatonta ihmishyväksyntää. Hyväksyntä kohdistuu täsmälliseen commit-SHA:han; uusien commitien lisääminen hyväksynnän jälkeen mitätöi aiemman hyväksynnän tai edellyttää uuden commitin hyväksymistä. Codexilla ei ole yhdistämisoikeutta. Hylkäys säilytetään perusteluineen historiassa. Yhdistämisen jälkeen järjestelmä tarkistaa, että hyväksytty muutos todella tallentui ja pakolliset tarkistukset onnistuivat. Epäonnistunutta tai varmentamatonta muutosta ei merkitä toteutetuksi; korjaus ja uudelleenyritys käsitellään uutena jäljitettävänä tapahtumana. A20:n rajatut itsenäiset toimet ovat erillinen ennalta sallittu polku, eivätkä ne saa käyttää Pull Request -hyväksyntää kiertävää reittiä korkeamman riskin muutoksiin.
 
@@ -1599,13 +1571,14 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 1. Uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan ja tietosopimusten mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana.
 2. Tehtävätyyppien, määritysprofiilien ja aihekohtaisten määritysten sekä toimitussopimuksen skeemojen määrittely, mukaan lukien tehtäväpyynnön, toimituksen ja kanonisen ajohistorian erilliset tietosopimukset.
 3. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
-4. Ajonhallinta: yhden aiheen valinta, `run_id`, ajotietue ja koko instanssin kattava sarjallisen käsittelyn suoja, joka sallii vain yhden aktiivisen raportointitehtävän kerrallaan.
-5. Vastaanottohaara ja Git push -toimituspaketin käsittely.
-6. Validointi, kanoninen ajohistoria, lähdekohtaisten avausyritysten tallennus ja idempotentti RSS-julkaisu.
-7. Valvomon kolme perusnäkymää sekä lähdekohtaiset avaus- ja käyttötilastot.
-8. RSS-lukijan yhteensopivuuden varmistaminen.
-9. Hyväksyttyjen GitHub-käytäntöjen ja laajennettujen laatutarkistusten käyttöönotto.
-10. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
+4. Yhteinen tehtäväpyyntömalli ja ajonhallinta: `task_class`-luokat `tracking` ja `maintenance`, luokkakohtaiset skeemat, `run_id`, yksi yhteinen reilu sarjallinen jono sekä enintään yksi aktiivinen tehtävä.
+5. Ylläpitotehtävien suoritus- ja tulossopimus, tapahtumahistoria sekä GitHub Pull Request -hyväksynnän pakotettavat säännöt.
+6. Vastaanottohaara ja Git push -toimituspaketin käsittely.
+7. Seuranta- ja ylläpitotehtävien erilliset validointipolut, kanoninen ajohistoria, lähdekohtaisten avausyritysten tallennus ja idempotentti RSS-julkaisu.
+8. Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
+9. RSS-lukijan yhteensopivuuden varmistaminen.
+10. Hyväksyttyjen GitHub-käytäntöjen ja laajennettujen laatutarkistusten käyttöönotto.
+11. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
 
 Vaiheistus on suunnitteluehdotus. Se ei anna lupaa käynnistää tuotantoa tai muuttaa nykyisiä automaatioita.
 
@@ -1644,6 +1617,8 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
 ### Versiohistoria
+
+- **0.3.146 (30.11.2026):** synkronoitiin A21:n hyväksytty malli koko tehtäväpyynnön, yhteisen jonon, ajohistorian ja vaiheistuksen kanssa. Erotettiin seuranta- ja ylläpitotehtävien luokkakohtaiset tietosisällöt, lisättiin ylläpidon tapahtumat ja tuloksen käsittelymalli sekä laajennettiin vaiheistus kattamaan ylläpitotehtävien suoritus ja Valvomon ylläpitohistoria. Erillinen Codexin GitHub-identiteetin tarkistus rajattiin ensimmäisen version ulkopuolelle. Ei toteutettu skeemoja, koodia, työnkulkuja, GitHub-asetuksia tai automaatiomuutoksia.
 
 - **0.3.145 (30.11.2026):** kirjattiin hyväksytty A21:n ylläpitotehtävien tietomalli ja suoritusprosessi: yhteinen tyypitetty tehtäväpyyntömalli, ylläpitotehtävän ja suorituksen erilliset tunnisteet, käynnistystavat, reilu sarjallinen jonotus, elinkaaritilat, ensimmäisen version ylläpitotoimintojen rajaus, Codexin rooli ja oikeusrajat, GitHub Pull Request -hyväksyntä sekä Valvomon ylläpitohistorian tietotarpeet. A21 poistettiin avoimista suunnittelukysymyksistä. Toteutusta, skeemoja, GitHub-asetuksia, testejä, työnkulkuja tai automaatioita ei muutettu.
 
