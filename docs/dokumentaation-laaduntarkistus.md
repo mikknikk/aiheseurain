@@ -32,8 +32,9 @@ GitHub Actions suorittaa molemmat komennot dokumentaatiomuutosten yhteydessä. V
 
 ## Rajaukset
 
-- Tarkistus kattaa README.md-tiedoston ja docs/-hakemiston Markdown-tiedostot.
-- Arkistoituja dokumentteja, käynnistyskehotteita ja muita Markdown-tiedostoja ei tarkisteta automaattisesti tällä työnkululla.
+- Tarkistus kattaa README.md-tiedoston sekä docs/- ja prompts/-hakemistojen kaikki Markdown-tiedostot, myös alihakemistot.
+- `prompts/`-hakemiston `.txt`-tiedostoihin tallennettuja varsinaisia käynnistys- ja tuottajapromptien sisältöjä ei tulkita Markdown-dokumentaatioksi eikä tarkisteta tällä työnkululla.
+- Arkistoituja dokumentteja ja muita aktiivisen dokumentaatiopolun ulkopuolisia Markdown-tiedostoja ei tarkisteta automaattisesti tällä työnkululla.
 - Muutoshistorian merkintöjen sisällöllistä oikeellisuutta ei voida päätellä luotettavasti pelkästä Markdown-rakenteesta; ylläpitäjä vastaa siitä, että dokumentin oma muutoshistoria päivitetään.
 - Tarkistuksen läpäisy ei korvaa ihmisen tekemää sisällön, linkkitekstien, saavutettavuuden tai dokumenttien keskinäisen johdonmukaisuuden katselmointia.
 
