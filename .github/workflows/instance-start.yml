@@ -19,15 +19,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Tarkista ohjelmistorevision SHA-muoto
-        env:
-          SOFTWARE_REVISION: ${{ inputs.software_revision }}
-        run: |
-          if [[ ! "$SOFTWARE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Virhe: software_revision ei ole 40-merkkinen lowercase commit-SHA."
-            exit 1
-          fi
-
       - name: Hae kutsuva instanssirevisio
         uses: actions/checkout@v4
         with:
@@ -49,7 +40,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Asenna kiinnitetyn ohjelmistorevision validointiriippuvuus
+      - name: Suorita yhteisen SHA-tarkistuksen testit
+        working-directory: software
+        run: python -m unittest discover -s tests -p "test_software_pin.py" -v
+
+      - name: Tarkista instanssin ohjelmistokiinnitys
+        working-directory: software
+        env:
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+        run: >-
+          python scripts/validate_software_pin.py
+          --software-config ../instance/config/software.json
+          --workflow ../instance/.github/workflows/start-instance.yml
+          --expected-revision "$SOFTWARE_REVISION"
+
+      - name: Asenna instanssin perustietojen validointiriippuvuus
         run: python -m pip install -r software/requirements.txt
 
       - name: Validoi instanssin perustiedot
