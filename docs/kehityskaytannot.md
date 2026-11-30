@@ -2,6 +2,10 @@
 
 Tämä dokumentti määrittää repositorion dokumentaation, skriptien ja muun ylläpitokoodin kirjoittamisen vähimmäiskäytännöt.
 
+## Muutoshistoria
+
+- **30.11.2026:** päivitettiin ensimmäisen version kehitysvaiheen ja haarasuojauksen rajaus; poistettiin vanhentuneet automaatiokäsikirjaesimerkit ja kuvattiin promptien nykyinen versionhallintamalli.
+
 ## Dokumentaation luokat ja kirjoitustavat
 
 Dokumentin rakenne valitaan ensisijaisesti sen käyttötarkoituksen mukaan. Kaikkia tiedostoja ei pidä muotoilla samalla tavalla.
@@ -15,14 +19,14 @@ Esimerkiksi README, kehityssuunnitelmat, tehtävälistat ja käyttöä selittäv
 - Käytä taulukkoa vain, kun tieto on aidosti vertailtavaa tai muuten taulukkomuotoista.
 - Lisää pitkään dokumenttiin sisällysluettelo tai muu navigointitapa, jos se helpottaa olennaisesti löytämistä.
 
-### Automaation toimintakäsikirjat
+### Automaatioiden ohjeet ja promptit
 
-Esimerkiksi `docs/paaautomaation-ohje.md`, `docs/intialaisten-elokuvien-naytosseuranta.md` ja `docs/laatutarkistuksen-ohje.md`.
+Aiheseuraimen ensimmäisen version käynnistys- ja tuottajaohjeet versioidaan `prompts/`-hakemistossa. Promptien tyypit, rekisteri, tiedostorakenne ja käyttöönoton vahvistus kuvataan dokumentissa [promptien versionhallinta](../prompts/README.md). Vanhoja, aiemmasta järjestelmästä periytyviä automaatiokäsikirjoja ei pidetä uuden järjestelmän aktiivisina ohjeina.
 
-- Rakenna ohje loogisiin, nimettyihin osiin ja esitä ehdot, järjestykset, rajaukset ja keskeytysehdot yksiselitteisesti.
-- Käytä otsikoita, numeroituja vaiheita ja luetteloita niin, että ohjeen koneellinen ja ihmisen tekemä tulkinta pysyy samana.
-- Älä lisää koristeellista muotoilua tai muotoilua, joka voi muuttaa käskyjen, polkujen, tunnisteiden tai ehtojen merkitystä.
-- Pidä yksi ensisijainen ohje kutakin automaatiota kohden; viittaa siihen muista tiedostoista sen sijaan, että kopioisit ohjeita.
+- Kirjoita koneellisesti käytettävät promptit kopioitavana raakatekstinä `.txt`-tiedostoihin ilman Markdown-otsikoita tai selityksiä.
+- Pidä yleinen tuottajan toimintamalli erillään käynnistysmekanismista ja aihe-/tehtävätyyppikohtaisista määrityksistä.
+- Älä ylikirjoita julkaistua promptiversiota; luo uusi versiotiedosto ja päivitä rekisteri.
+- GitHubissa tehty promptimuutos ei muuta käytössä olevia ajastettuja tehtäviä. Niiden asetuksia muutetaan vain erillisellä käyttäjän luvalla.
 
 ### Seuranta- ja tekniset dokumentit
 
@@ -71,9 +75,11 @@ Säännöt:
 
 Tätä label-mallia noudatetaan kaikessa uudessa kehitystyössä, tehtävien luonnissa ja olemassa olevien tehtävien päivityksissä. Vanhoja labeleita ei pidä käyttää uusissa tehtävissä.
 
-## GitHub-haarasuojauksen käyttöönoton tila
+## GitHub-haarasuojauksen rajaus ensimmäisessä versiossa
 
-Hyväksytty tavoitemalli edellyttää, että ihmishyväksyntää vaativien ylläpitomuutosten Pull Request -hyväksyntä ja pakolliset tarkistukset pakotetaan GitHubin teknisillä suojaussäännöillä. **30.11.2026 tarkistuksessa repositorion rulesets-rajapinta ei palauttanut aktiivisia sääntöjoukkoja, eikä vanhan branch protection -asetuksen sisältöä voitu varmentaa käytettävissä olleella GitHub-yhteydellä.** Siksi PR-hyväksyntäporttia ei saa pitää teknisesti käyttöön otettuna eikä ihmishyväksyntää vaativia autonomisia muutoksia saa käynnistää sen varaan. Suojaussäännöt ja niiden pakolliset tarkistukset on otettava käyttöön ja varmennettava GitHubin asetuksissa ennen tällaisten muutosten tuotantokäyttöä. Tämä ei muuta kehitysvaiheen suoria kirjoitusoikeuksia eikä Codexin GitHub-identiteetin erillistä tarkistusta lisätä ensimmäisen version vaatimuksiin.
+Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan eikä sitä oteta vakavaan tuotantokäyttöön. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää vapaaehtoisesti katselmointiin ja ihmisen hyväksyntään, mutta hyväksyntää tai CI-tarkistuksia ei pakoteta GitHubin haarasäännöillä.
+
+Haarasuojauksen puuttuminen ei poista CI-tarkistuksia, testejä, dokumentaation laaduntarkistuksia tai julkaisukohtaisia validointeja. Tarkistusten todelliset tulokset on käsiteltävä niiden määriteltyjen sääntöjen mukaisesti. Haarasuojaus ja vahvemmat tekniset oikeusrajat voidaan arvioida myöhemmässä versiossa, jos käyttötarkoitus muuttuu vakavaksi tuotantokäytöksi.
 
 ## Markdown-dokumentaation automaattinen laaduntarkistus
 
