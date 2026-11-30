@@ -1,6 +1,6 @@
 # JSON Schema -hakemisto
 
-Kaikki yhteiset tietosopimukset käyttävät JSON Schema Draft 2020-12 -standardia. Jokaisella itsenäisellä sopimuksella on pysyvä URN-muotoinen `$id`, oma semanttinen versio ja paikalliset suhteelliset `$ref`-viittaukset. URN:n muoto on `urn:aiheseurain:schema:<vastuualue>:<sopimus>:<major>.<minor>.<patch>`; tämän ensimmäisen julkaisun tunnisteet päättyvät versioon `1.0.0`.
+Kaikki yhteiset tietosopimukset käyttävät JSON Schema Draft 2020-12 -standardia. Jokaisella itsenäisellä sopimuksella on pysyvä HTTPS-URI-muotoinen `$id`, oma semanttinen versio ja paikalliset suhteelliset `$ref`-viittaukset. URI:n muoto on `https://schemas.aiheseurain/<vastuualue>/<sopimus>.schema.json`. URI on skeeman pysyvä tunniste, ei nouto-osoite; validointi käyttää vain repositorion paikallisia tiedostoja. Tämän ensimmäisen julkaisun skeemat ovat versiossa `1.0.0`.
 
 ## Vastuualueet
 - `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
