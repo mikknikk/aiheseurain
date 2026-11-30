@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.10  
+**Versio:** 0.1.11  
 **Päiväys:** 30.11.2026  
-**Tila:** tehtäväkartta; vaiheet 2, 3 ja 4 toteutettu ja hyväksytty 30.11.2026  
+**Tila:** tehtäväkartta; vaiheet 2, 3 ja 4 toteutettu ja hyväksytty 30.11.2026; vaiheen 5 tiketit muodostettu 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -135,21 +135,31 @@ Vaiheen GitHub-issuekokonaisuus:
 
 ### Vaihe 5 – Tehtäväpyynnön tietosopimus
 
-**Tavoite:** toteuttaa yhteinen tehtäväpyyntömalli ja tehtäväluokkien toisensa poissulkevat rakenteet.
+**Tavoite:** viimeistellä vaiheessa 4 luodun tehtäväpyynnön perusskeeman pohjalta yhteinen tietosopimus tracking- ja maintenance-tehtäville sekä määritellä sen kanoninen käyttö instanssissa. Vaihe 5 ei rakenna vaiheessa 4 jo toteutettuja perusskeemoja uudelleen.
 
-Mahdolliset tehtäväkokonaisuudet:
-- yhteiset juuritason kentät ja niiden validointi;
-- tracking-tehtäväluokan pakolliset kentät ja tunnisteet;
-- maintenance-tehtäväluokan pakolliset kentät ja tunnisteet;
-- `resolved_config`-snapshotin ja aikavälin tietosopimus;
-- ohjelmisto-, instanssi- ja historiaversioiden jäljitettävyys;
-- tehtäväpyynnön ohje- ja historiaviittausten validointi;
-- täsmällisen yhden aktiivisen tehtäväpyynnön periaate;
-- tehtäväluokkien positiiviset ja negatiiviset skeematestit.
+Vaiheen GitHub-issuekokonaisuus:
 
-**Tuotokset:** versioitu tehtäväpyynnön tietosopimus, skeemat ja validointitestit.
+| Issue | Aihe | Riippuvuus |
+|---|---|---|
+| [#300](https://github.com/mikknikk/aiheseurain/issues/300) | Vaiheen 5 kokoava seurantatiketti | Vaiheet 3 ja 4 |
+| [#296](https://github.com/mikknikk/aiheseurain/issues/296) | Tehtäväpyynnön yhteinen tietosopimus ja tehtäväluokat | Vaiheet 3 ja 4 |
+| [#297](https://github.com/mikknikk/aiheseurain/issues/297) | `resolved_config`- ja `period`-snapshotit | #296 |
+| [#298](https://github.com/mikknikk/aiheseurain/issues/298) | Tiedosto-, ohje- ja historiaviittausten revisiot | #296 |
+| [#299](https://github.com/mikknikk/aiheseurain/issues/299) | Instanssin kanoninen yhden aktiivisen tehtäväpyynnön aineisto | #296–#298 |
 
-**Riippuvuudet:** vaiheet 3 ja 4.
+**Toteutuksen rajaus:**
+
+- #296 viimeistelee yhteiset juuritason kentät sekä tracking- ja maintenance-luokkien toisensa poissulkevat kentät.
+- #297 määrittelee valmiin `resolved_config`-snapshotin, asetusten yhdistämisjärjestyksen, järjestelmätason aikavyöhykkeen ja tracking-tehtävän aikavälin.
+- #298 täsmentää ohjelmisto-, instanssi- ja historiaversion sekä tiedosto-, profiili- ja ohjeviittausten repositorio- ja revisiotarkkuuden.
+- #299 määrittelee instanssin `data/tehtava.json`-tiedoston ainoaksi aktiivisen tehtävän lähteeksi, erottaa nouto-ohjeen varsinaisesta tehtäväpyynnöstä ja lisää passiiviset esimerkit.
+- Kaikkien toteutustikettien muutoksen laajuiset positiiviset ja negatiiviset testit kuuluvat kyseisiin tiketteihin.
+
+**Tuotokset:** täydellinen tehtäväpyynnön tietosopimus, täsmennetyt skeemat ja validoinnit, revisioidut aineistoviittaukset sekä dokumentoitu kanoninen tehtäväpyyntöaineisto.
+
+**Rajaus:** vaiheessa ei muodosteta tai valita tehtäviä, toteuteta yhteistä jonoa, varata aktiivista tehtävää, hallita määräaikoja tai uudelleenyrityksiä eikä käynnistetä raportintuottajaa. Nykyisiä aiheita, ylläpitotehtäviä, lähderekisteriä, ajastuksia tai automaatioita ei aktivoida tai muuteta.
+
+**Riippuvuudet:** vaiheet 3 ja 4 on toteutettu ja hyväksytty. Vaihe 6 riippuu vaiheen 5 hyväksytystä tietosopimuksesta.
 
 ### Vaihe 6 – Yhteinen tehtäväjono ja suoritusohjaus
 
@@ -408,6 +418,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.11 (1.12.2026):** muodostettiin vaiheen 5 kokoava issue #300 ja toteutustiketit #296–#299. Rajattiin vaiheen työ viimeistelemään vaiheessa 4 luotu tehtäväpyynnön perusskeema sekä määrittelemään asetussnapshotit, revisioidut viittaukset ja instanssin kanoninen yhden aktiivisen tehtäväpyynnön aineisto.
 
 - **0.1.10 (30.11.2026):** täsmennettiin tapahtumatyyppikohtaiset tapahtumaviitteet ja lähdetilastojen konfiguroitavat tarkastelujaksot. Päivitettiin vaiheen 4 testimäärä 71:een ja kirjattiin lopullinen ohjelmisto- ja instanssirevisio sekä onnistunut käynnistysvalidointi.
 
