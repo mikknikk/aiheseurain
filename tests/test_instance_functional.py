@@ -9,11 +9,11 @@ class FunctionalTests(unittest.TestCase):
   for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","data/sources","docs/profiles","docs/topics"): (self.i/f).mkdir(parents=True,exist_ok=True)
   (self.s/"schemas/configuration/task-type-config").mkdir(parents=True)
   self.put(self.i/"data/sources/registry.json",{"sources":[{"id":"src","channels":[{"channel_id":"web"}]}]})
-  self.put(self.i/"config/task-types/news.json",{"id":"news","config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/news.schema.json"},"defaults":{"scope":"global"},"overridable_paths":["/scope","/terms"],"default_sources":[],"required_sources":[]})
+  self.put(self.i/"config/task-types/news.json",{"id":"news","instruction":"docs/task-types/news.md","config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/news.schema.json"},"defaults":{"scope":"global"},"overridable_paths":["/scope","/terms"],"default_sources":[],"required_sources":[]})
   self.put(self.s/"schemas/configuration/task-type-config/news.schema.json",{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":False,"required":["scope","terms"],"properties":{"scope":{"type":"string"},"terms":{"type":"array","items":{"type":"string"}}}})
   self.put(self.i/"config/profiles/general.json",{"id":"general","task_type":"news","settings":{"scope":"regional"},"instruction":"docs/profiles/general.md"})
   self.put(self.i/"config/topics/topic.json",{"topic_id":"topic","tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","task_type":"news","profiles":["general"],"settings":{"terms":["x"]},"source_registry":{"repository":"instance","path":"data/sources/registry.json"},"source_selection":{"entries":[{"source_id":"src","channel_id":"web"}]},"instruction":"docs/topics/topic.md"})
-  for f in ("docs/profiles/general.md","docs/topics/topic.md"): (self.i/f).write_text("# Example")
+  for f in ("docs/task-types/news.md","docs/profiles/general.md","docs/topics/topic.md"): (self.i/f).write_text("# Example")
   self.revs={"software":"a"*40,"instance":"b"*40}
  def tearDown(self): self.tmp.cleanup()
  def put(self,p,d): p.parent.mkdir(parents=True,exist_ok=True); p.write_text(json.dumps(d),encoding="utf-8")
@@ -22,7 +22,7 @@ class FunctionalTests(unittest.TestCase):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["profiles"]=["missing"]; self.put(p,d)
   self.assertTrue(any("missing_reference" in e for e in validate(self.i,self.s,self.revs)))
  def test_missing_source_and_channel(self):
-  p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["source_selection"]["entries"]=[{"source_id":"absent","channel_id":"bad"}]; self.put(p,d)
+  p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["source_selection"]["entries"]=[{"source_id":"absent"},{"source_id":"src","channel_id":"bad"}]; self.put(p,d)
   errors=validate(self.i,self.s,self.revs); self.assertTrue(any("source_id" in e for e in errors)); self.assertTrue(any("channel_id" in e for e in errors))
  def test_protected_override(self):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["settings"]["secret"]=True; self.put(p,d)
