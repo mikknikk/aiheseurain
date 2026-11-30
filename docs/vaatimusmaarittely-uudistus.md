@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.101  
+**Versio:** 0.12.102  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -15,10 +15,10 @@ Aiheseurain on useita aiheita ja seurantatyyppejä käsittelevä raporttien vast
 
 Aiheseurainin yhteinen ohjelmisto ja yksittäisen käyttöönoton instanssi ovat erillisiä kokonaisuuksia. Yhteisen ohjelmiston tulee olla jaettavissa ja käyttöönotettavissa ilman, että käyttäjäkohtaiset määritykset tai käyttödatan tiedostot kuuluvat ohjelmiston lähdekoodiin. Instanssi käyttää erikseen valittua ohjelmistoversiota. Tässä määrittelyssä asetetaan näille kokonaisuuksille toiminnalliset vaatimukset; repositorioiden tarkka rakenne ja tekninen toteutus ratkaistaan toteutussuunnittelussa.
 
-Järjestelmän ensimmäisen toteutusvaiheen toimintamalli on seuraava:
+Järjestelmän ensimmäisen toteutusvaiheen toimintamalli perustuu kahteen tehtäväluokkaan: seurantatehtäviin (`tracking`) ja ylläpitotehtäviin (`maintenance`). Ne käyttävät samaa tehtäväpyyntö-, jono-, ajohistoria- ja vastaanottorakennetta.
 
-- Aiheseurain lukee aktiiviset aihekohtaiset määritykset ja valitsee seuraavan erääntyneen aiheen.
-- Yksi käynnistys käsittelee enintään yhden aiheen.
+- Aiheseurain valitsee yhteisestä jonosta seuraavan kelvollisen tehtävän tehtäväluokan, odotusajan, erääntymisen ja reiluussääntöjen perusteella.
+- Yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä.
 - Ajonhallinta luo ajolle yksilöllisen `run_id`-tunnisteen ja ajotietueen.
 - Raporttituottaja tutkii aiheen ja toimittaa rakenteisen tuloksen.
 - Aiheseurain vastaanottaa, validoi ja tallentaa tuloksen sekä julkaisee hyväksytyn RSS-itemin.
@@ -218,7 +218,7 @@ Ylläpitosuorituksen elinkaaritilat ovat `pending`, `running`, `waiting_approval
 
 Ensimmäisen version ylläpitotehtävät kattavat lähteiden etsimisen ja lähde-ehdotusten valmistelun, lähteiden tilastojen tarkastelun, tietojen ja viittausten eheyden tarkistamisen, dokumentaation ylläpidon sekä toiminnan analysoinnin ja raportoinnin. Lähteen löytäminen ei lisää sitä automaattisesti rekisteriin; rekisteröinti noudattaa A7:n ehdotus- ja hyväksyntämallia. Toimintataso ja sallittujen toimien luettelo ratkaistaan A20:n mukaisesti muuttumattomaan `resolved_config`-snapshotiin.
 
-Ensimmäisen version älykkään ylläpidon toimija on Codex. Suorituksesta kirjataan Codex, käytetty malli ja versio sekä GitHubissa todennettava tekninen identiteetti ja sen toimenpiteet. Oikeudet rajataan vähimpään tarvittavaan. Codex voi lukea rajaukseen kuuluvia tietoja, analysoida ja valmistella muutoksia sekä luoda haaroja ja Pull Requesteja; se ei saa hyväksyä tai yhdistää omaa ehdotustaan, muuttaa haarasuojausta tai laajentaa oikeuksiaan. Jos teknistä oikeusrajaa tai hyväksyntäketjua ei voida pakottaa, pysyvää muutosta ei suoriteta automaattisesti. A19:n myöhempi käyttöoikeusmalli koskee myös Codexia.
+Ensimmäisen version älykkään ylläpidon toimija on Codex. Suorituksesta kirjataan toimijaluokka, käytetty malli ja versio, käytetyt revisiot sekä tehdyt toimenpiteet ja niiden tulokset. Ensimmäisessä versiossa ei tehdä erillistä Codexin GitHub-identiteetin tunnistamista tai todentamista. Oikeudet ja muutosten hyväksyntä perustuvat GitHubin käytössä oleviin suojaus- ja hyväksyntäsääntöihin. Codex voi lukea rajaukseen kuuluvia tietoja, analysoida ja valmistella muutoksia sekä luoda haaroja ja Pull Requesteja; se ei saa hyväksyä tai yhdistää omaa ehdotustaan, muuttaa haarasuojausta tai laajentaa oikeuksiaan. Jos teknistä oikeusrajaa tai hyväksyntäketjua ei voida pakottaa, pysyvää muutosta ei suoriteta automaattisesti. A19:n myöhempi käyttöoikeusmalli koskee myös Codexia.
 
 Ensimmäisen version ihmishyväksyntä tehdään GitHub Pull Request -menettelyllä. Pysyvä muutos esitetään erillisessä haarassa. Haarasäännöt edellyttävät Pull Requestia, onnistuneita pakollisia tarkistuksia ja vähintään yhtä ehdotuksen tekijästä riippumatonta ihmishyväksyntää. Hyväksyntä sidotaan täsmälliseen commit-SHA:han; hyväksynnän jälkeinen muutos mitätöi aiemman hyväksynnän tai edellyttää uuden commitin hyväksymistä. Codexilla ei ole yhdistämisoikeutta. Hylkäys perusteluineen säilytetään. Yhdistämisen jälkeen varmistetaan muutoksen toteutuminen ja tarkistusten onnistuminen. Epäonnistunutta tai varmentamatonta muutosta ei merkitä toteutetuksi.
 
@@ -452,6 +452,8 @@ Jokaisella seurattavalla aihe–profiili–tehtävätyyppi-yhdistelmällä on om
 Erääntymiset lasketaan aikataulun suunnitelluista erääntymishetkistä, ei ajon todellisesta käynnistymishetkestä. Aikavälit ovat puoliksi avoimia muodossa `[from, to)`: alkuhetki sisältyy ja päätehetki ei. Aikavyöhykkeen kesä- ja talviaika huomioidaan IANA-sääntöjen mukaan. Epäonnistuneen ajon vaikutus seuraavaan erääntymiseen ja uudelleenyritysten ajoitus määritellään erikseen jonon ja uudelleenyritysten vaatimuksissa.
 
 Kun aktiivista tehtävää ei ole, järjestelmä valitsee enintään yhden käytössä olevan, kelvollisen ja erääntyneen yhdistelmän. Valinta suosii pisimpään erääntyneenä ollutta yhdistelmää. Tasatilanteet ratkaistaan pysyvällä, tallennetulla kiertojärjestyksellä. Virheellinen määritys ohitetaan ja kirjataan; se ei estä muiden kelvollisten yhdistelmien etenemistä. Jos aktiivinen tehtävä on olemassa, uutta tehtävää ei muodosteta.
+
+Ylläpitotehtävien ajastetut, tapahtumaperusteiset ja manuaaliset käynnistykset liittyvät samaan jonoon. Niiden käynnistystapa ja lähdeviite tallennetaan tehtäväpyyntöön. Kun molemmissa tehtäväluokissa on odottavia tehtäviä, vuorottelu ja konfiguroitava peräkkäisten saman luokan tehtävien enimmäismäärä estävät toisen luokan jatkuvan syrjäyttämisen; saman luokan sisällä vanhin kelvollinen tehtävä saa etusijan.
 
 Ajastetut ja manuaaliset käynnistykset käyttävät samaa GitHub Actions -rinnakkaisuudenhallinnan ryhmää. Samanaikaisia tarkistuksia ei suoriteta, eikä käynnissä olevaa tarkistusta peruuteta uuden käynnistyksen vuoksi. Tallennetun aktiivisen tehtävän tila tarkistetaan aina ennen uuden tehtävän muodostamista.
 
@@ -744,12 +746,12 @@ Määräajan umpeutuminen ei estä myöhäisen toimituksen vastaanottamista. My�
 Tämä työnkulku erottaa toisistaan toimituksen hyväksymisen, julkaisukelpoisuuden ja toteutuneen julkaisun. Näin hyväksyttyä mutta vielä julkaisematta olevaa toimitusta ei esitetä julkaistuna, ja myös julkaisuvaiheen epäonnistuminen jää jäljitettäväksi.
 ### 6.2 Ajotietojen vähimmäissisältö
 
-Ajotuloksen tietosopimus versioidaan. Jokaisessa toimitetussa tuloksessa ovat pakollisia:
+Ajotuloksen tietosopimus versioidaan. Jokaisessa tehtäväluokassa toimitetaan pakollisina yhteiset tiedot: tietosopimuksen versio, `task_class`, `run_id` ja käytetyt ohjelmisto- ja instanssirevisiot. Luokkakohtaiset tiedot ovat erilliset:
 
-- tietosopimuksen versio ja `run_id`;
-- aiheen tunniste ja seurantatyyppi;
-- seurannan aikaväli;
-- tuottajan tulostila.
+- `tracking`: `tracking_id`, aiheen tunniste, seurantatyyppi, seurannan aikaväli ja tuottajan tulostila;
+- `maintenance`: `maintenance_task_id`, ylläpitotehtävän tyyppi, `scope`, käynnistystieto sekä ylläpitosuorituksen tulos ja mahdolliset havainnot, ehdotukset, tarkistukset ja hyväksyntäviitteet.
+
+Ylläpitotehtävältä ei vaadita aihetta, seurantatyyppiä tai seuranta-aikaväliä. Ylläpitotehtävän tulos ei edellytä RSS-itemiä.
 
 Käynnistin tai vastaanottava järjestelmä kirjaa ajon aloitusajan ja käytetyt määritysversiot. Muut tiedot toimitetaan, jos ne ovat saatavilla tai kyseinen seurantatyyppi niitä edellyttää.
 
@@ -804,6 +806,8 @@ Valvomon tulee näyttää lähdetilastojen yhteenveto, suodatettavat lähde- ja 
 
 `no_report` on onnistunut seuranta ilman RSS-itemiä, ei virhe.
 
+Ylläpitotehtävän tulos ja elinkaaritila ovat erillinen tilanäkökulma, eivätkä ne käytä seurantatehtävän tulosarvoja. Ylläpitosuorituksen elinkaaritilat ovat `pending`, `running`, `waiting_approval`, `completed`, `failed`, `cancelled` ja `expired`. Hyväksyntä- tai hylkäyspäätös, ehdotuksen tila ja muutoksen toteutuminen kirjataan erillisinä tietoina. Hylätty ehdotus voi päättää ylläpitotehtävän käsittelyn ilman, että ihmisen päätös tulkitaan tekniseksi suoritusvirheeksi.
+
 `partial` kuvaa osittaista seurantaa. Jos osittaisesta seurannasta syntyy raportti, se julkaistaan RSS-syötteeseen. Raportissa kerrotaan selvästi, mikä jäi tarkistamatta tai puutteelliseksi, miksi näin tapahtui ja miten se vaikuttaa kattavuuteen. Myöhemmät ajot eivät muokkaa julkaistua itemiä: olennainen täydennys tai korjaus julkaistaan uutena, avoimesti alkuperäiseen raporttiin viittaavana iteminä.
 
 **Vastaanottavan järjestelmän käsittelyä ei kuvata myöhäisen toimituksen tapauksessa yhdellä yliajettavalla lopputilalla.** Vastaanottaja kirjaa ajon käsittelyn erillisinä, aikajärjestyksessä säilyvinä tapahtumina. Tapahtumia ovat vähintään vastaanoton määräajan umpeutuminen tai muu toimituksen puuttumisen havainto, myöhäisen toimituksen vastaanotto, validoinnin aloitus ja tulos, toimituksen hyväksyminen tai hylkääminen sekä mahdollinen RSS-julkaisu tai julkaisun epäonnistuminen. Tapahtumat kirjataan vain, kun vastaanottaja voi todentaa ne. Aiemmat tapahtumat säilyvät muuttumattomina, eikä myöhempi tapahtuma korvaa niitä.
@@ -816,14 +820,25 @@ Tuottajan `success` ei tarkoita, että tulos olisi validoitu tai julkaistu. Julk
 
 ### 6.4 Tietosopimuksen vähimmäistarkistukset
 
-- `schema_version` ja `run_id` ovat pakollisia jokaisessa toimitetussa tuloksessa.
-- Aiheen tunniste, seurantatyyppi ja seurannan aikaväli tarkistetaan käynnistyksessä käytettyä määritystä vasten.
-- Tuottajan tulostilan on oltava yksi määritellyistä arvoista.
+**Kaikille tehtäväluokille:**
+- `schema_version`, `task_class` ja `run_id` ovat pakollisia.
+- Vain valitun tehtäväluokan kentät sallitaan.
+- Ohje- ja syöteviittausten on oltava yksilöllisiä, oikeassa repositoriossa ja ilmoitetussa muuttumattomassa commitissa.
+- Vastaanottava järjestelmä kirjaa vastaanottoajan ja oman käsittelytilansa riippumatta tuottajan ilmoittamasta tuloksesta.
+
+**Seurantatehtävä (`tracking`):**
+- `tracking_id`, aiheen tunniste, seurantatyyppi ja seurannan aikaväli tarkistetaan tehtäväpyynnön määritystä vasten.
+- Tuottajan tulostilan on oltava `success`, `partial`, `no_report` tai `failed`.
 - `report_item` puuttuu, kun tulos on `no_report` tai `failed`.
-- `partial`-tilassa syntynyt RSS-item julkaistaan, jos se läpäisee samat rakenteelliset ja turvallisuustarkistukset kuin `success`-item.
-- Jos `report_item` on mukana, sen GUID on yksilöllinen ja item täyttää RSS:n sekä aiheen raporttipohjan vaatimukset.
-- Tuottajan valinnaisia tunnistetietoja ei vaadita ihmisen tekemältä raportilta.
-- Vastaanottava järjestelmä kirjaa vastaanottoajan ja oman käsittelytilansa riippumatta tuottajan metatiedoista.
+- `partial`-tilassa syntynyt RSS-item julkaistaan, jos se läpäisee samat rakenteelliset ja turvallisuustarkistukset kuin `success)-item.
+- Jos `report_item` on mukana, sen GUID on yksilöllinen ja item täyttää RSS:n sekä kyseisen syötteen raporttipohjan vaatimukset.
+
+**Ylläpitotehtävä (`maintenance`):**
+- `maintenance_task_id`, `maintenance_type_id`, `scope` ja `trigger` ovat pakollisia; seuranta-ajalle tai RSS-historialle ei aseteta vaatimuksia.
+- Ylläpitotulos validoidaan ylläpitotehtävän tulossopimusta vasten. Havainnot, ehdotukset, deterministiset tarkistukset, hyväksyntäviitteet ja toteutuneet muutokset erotetaan toisistaan.
+- Ylläpitotehtävän toimitus ei sisällä RSS-itemiä, ellei tehtävätyypin erillinen sopimus nimenomaisesti määrittele sellaista.
+
+Vastaanottaja ei tulkitse puuttuvaa tulostietuetta onnistumiseksi eikä muuta tuottajan ilmoittamaa tulosta. Ylläpitotehtävän elinkaaritila, hyväksyntäpäätös ja muutoksen toteutuminen validoidaan erillisinä tietoina.
 
 ## 7. RSS-julkaiseminen
 
@@ -1392,6 +1407,7 @@ Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisteri
 
 ## 18. Muutokset
 
+- **0.12.102 – 30.11.2026:** synkronoitu A21:n ylläpitotehtävämalli koko vaatimusrakenteeseen: yhteinen tyypitetty tehtäväpyyntö, luokkakohtaiset pakolliset kentät, reilu yhteinen jono, erilliset ylläpitotulokset ja elinkaaritilat, vastaanoton luokkakohtaiset tarkistukset sekä hyväksyntä- ja Valvomo-vaatimukset. Erillinen Codexin GitHub-identiteetin tarkistus rajattiin ensimmäisen version ulkopuolelle.
 - **0.12.101 – 30.11.2026:** kirjattiin hyväksytty A21:n ylläpitotehtävien tietomalli ja suoritusprosessi: yhteinen tyypitetty tehtäväpyyntömalli, ylläpitotehtävän ja suorituksen tunnisteet, käynnistystavat, reilu sarjallinen jonotus, elinkaaritilat, ensimmäisen version ylläpitotoimintojen rajaus, Codexin rooli ja oikeusrajat, GitHub Pull Request -hyväksyntä sekä Valvomon ylläpitohistorian tietotarpeet. A21 poistettiin avoimista suunnittelukysymyksistä. Toteutusta, skeemoja, GitHub-asetuksia, testejä, työnkulkuja tai automaatioita ei muutettu.
 
 - **0.12.100 – 30.11.2026:** yhdistettiin käynnistys- ja tuottajapromptien versionhallintamallit yhteiseen `registry.json`-rekisteriin ja yhtenäiseen `.txt`-versiotiedostojen käytäntöön; määriteltiin erikseen käynnistyspromptien käyttöönoton täsmäytys ja tuottajapromptien revisiosidonnainen käyttö. Lisättiin A21 avoimeksi suunnittelukokonaisuudeksi ylläpitotehtävien tietomallista ja suoritusprosessista sekä korjattiin A20:n tilaa koskeva vanhentunut viittaus. Korjattiin vaatimusmäärittelyn otsikkonumerointia ja synkronoitiin suunnitelma sekä README. Varsinaisia promptitiedostoja, rekisteritietueita, skeemoja, toteutusta, testejä, työnkulkuja tai automaatioita ei luotu tai muutettu.
