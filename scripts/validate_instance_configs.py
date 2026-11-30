@@ -236,7 +236,7 @@ def validate_registry(root: Path, errors: list[str]) -> dict[str, dict]:
 
 def validate_markdown_links(root: Path, errors: list[str]) -> None:
     """Tarkista instanssin Markdown-tiedostojen suhteelliset sisäiset linkit."""
-    link_pattern = re.compile(r"(?<!!)\\[[^\\]]*\\]\\(([^)]+)\\)")
+    link_pattern = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
     for markdown in sorted(root.rglob("*.md")):
         try:
             content = markdown.read_text(encoding="utf-8")
@@ -244,7 +244,7 @@ def validate_markdown_links(root: Path, errors: list[str]) -> None:
             errors.append(f"{markdown.relative_to(root)}: Markdown-tiedoston lukeminen epäonnistui: {error}")
             continue
         # Koodiaidoissa olevat esimerkit eivät ole dokumentin navigointilinkkejä.
-        content = re.sub(r"^\\s*\x60{3}.*?^\\s*\x60{3}\\s*$", "", content, flags=re.MULTILINE | re.DOTALL)
+        content = re.sub(r"^\s*\x60{3}.*?^\s*\x60{3}\s*$", "", content, flags=re.MULTILINE | re.DOTALL)
         for target in link_pattern.findall(content):
             target = target.strip().strip("<>")
             if not target or target.startswith(("#", "http://", "https://", "mailto:", "tel:")):
