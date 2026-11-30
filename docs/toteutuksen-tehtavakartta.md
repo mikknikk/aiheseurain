@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.6  
+**Versio:** 0.1.7  
 **Päiväys:** 30.11.2026  
-**Tila:** tehtäväkartta; vaiheet 2 ja 3 toteutettu ja hyväksytty 30.11.2026  
+**Tila:** tehtäväkartta; vaiheet 2 ja 3 toteutettu ja hyväksytty 30.11.2026; vaiheen 4 tiketit muodostettu 30.11.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -94,21 +94,27 @@ Työ on jaettu seuraaviin GitHub-issueihin:
 
 ### Vaihe 4 – Yhteiset ja instanssikohtaiset skeemat
 
-**Tavoite:** määritellä muiden tietoaineistojen rakenteet ja niiden rakenteelliset sekä toiminnalliset validoinnit.
+**Tavoite:** toteuttaa JSON Schema Draft 2020-12 -skeemat ja yleinen rakenteellinen skeemavalidointi hyväksytyn A1-mallin mukaisesti.
 
-Mahdolliset tehtäväkokonaisuudet:
-- yhteisten tietosopimusten skeemat ohjelmistorepoon;
-- instanssikohtaisten määritysten skeemat instanssirepoon;
-- skeemojen versiointi ja yhteensopivuussäännöt;
-- yksittäisten määritystiedostojen validointi;
-- määritysten välisten viittausten ja kokonaisuuden validointi;
-- virheellisten, puuttuvien, ylimääräisten ja keskenään ristiriitaisten tietojen testit.
+Vaihe on jaettu seuraaviin GitHub-issueihin:
 
-Vaiheessa ei toteuteta uudelleen vaiheessa 2 tehtyä `config/instance.json`-perustietoskeemaa.
+| Issue | Aihe | Riippuvuus |
+|---|---|---|
+| [#294](https://github.com/mikknikk/aiheseurain/issues/294) | Vaiheen 4 kokoava seurantatiketti | Vaiheet 2 ja 3 |
+| [#288](https://github.com/mikknikk/aiheseurain/issues/288) | Yhteiset JSON Schema -määritelmät ja skeemahakemiston rakenne | Vaiheet 2 ja 3 |
+| [#289](https://github.com/mikknikk/aiheseurain/issues/289) | Instanssin määritysten JSON Schema -pääskeemat | #288 |
+| [#290](https://github.com/mikknikk/aiheseurain/issues/290) | Tehtäväpyynnön JSON Schema -skeemat | #288 |
+| [#291](https://github.com/mikknikk/aiheseurain/issues/291) | Tuottajan toimituksen JSON Schema -skeemat | #288 |
+| [#292](https://github.com/mikknikk/aiheseurain/issues/292) | Vastaanottajan ajotietueiden ja ylläpitotietojen JSON Schema -skeemat | #288 |
+| [#293](https://github.com/mikknikk/aiheseurain/issues/293) | Yhteinen skeemavalidointikirjasto ja CI-tarkistukset | #288–#292 |
 
-**Tuotokset:** versioidut skeemat, validointitoteutus ja sitä todentavat testit.
+Skeemat kattavat määritykset, tehtäväpyynnöt, tuottajan toimitukset, vastaanottajan ajotiedot ja ylläpidon tietoaineistot. Yhteiset osaskeemat sijoitetaan `common/`-hakemistoon ja pääskeemat vastuualueisiin `configuration/`, `task/`, `delivery/` ja `receiver/`.
 
-**Riippuvuudet:** vaiheet 2 ja 3.
+Vaiheessa 2 toteutettua `config/instance.json`-perustietoskeemaa ei toteuteta uudelleen. JSON Schema tarkistaa yksittäisen aineiston rakenteen; usean aineiston väliset viittaukset, revisioiden yhteensopivuus ja määritysten yhdistämisjärjestys ovat erillistä toiminnallista validointia. Markdown-ohjeiden tarkistukset säilyvät erillään JSON Schema -validoinnista.
+
+**Tuotokset:** versioidut skeemat, yhteiset osaskeemat, yleinen validointikerros, CI-tarkistukset ja niitä todentavat testit.
+
+**Riippuvuudet:** vaiheet 2 ja 3. Vaihe 5 voi hyödyntää skeemaperustaa vasta vaiheen 4 hyväksynnän jälkeen.
 
 ### Vaihe 5 – Tehtäväpyynnön tietosopimus
 
@@ -385,6 +391,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.7 (30.11.2026):** muodostettiin vaiheen 4 kokoava issue #294 ja toteutustiketit #288–#293. Täsmennettiin skeemojen vastuualueet, JSON Schema -validoinnin ja toiminnallisen validoinnin raja sekä riippuvuudet.
 
 - **0.1.6 (30.11.2026):** vahvistettiin vaiheen 3 hyväksyntä ja kaikkien issueiden #280–#286 Done-tila onnistuneiden ohjelmistotestien, dokumentaation laaduntarkistuksen ja instanssin käynnistysvalidoinnin jälkeen.
 - **0.1.5 (30.11.2026):** kirjattiin vaiheen 3 valmistuminen ja hyväksyntä, instanssin tehtävätyyppi-, profiili-, aihe-, ylläpito- ja lähderekisterimääritysten toteutus sekä ohjelmistorepon viittausten eheystarkistin ja testit. Dokumentoitiin myös kolmen yhdistetyn työhaaran poistamisen odottava tila.
