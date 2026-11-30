@@ -26,13 +26,14 @@ GitHub Project **Aiheseurain** on kehitystehtävien ensisijainen taulukkonäkym�
 
 | Issue-label | Projectin Component |
 |---|---|
-| `component:automaatio` | Automaatio |
-| `component:etusivu` | Etusivu |
+| `component:kehitysjono` | Kehitysjono |
 | `component:lukija` | Lukija |
 | `component:valvomo` | Valvomo |
-| `component:kehitysymparisto` | Kehitysympäristö |
+| `component:aiheseurain` | Aiheseurain |
 
 Project-kentät ja niiden Single select -vaihtoehdot tunnistetaan asetustiedostoon tallennetuilla ID-tunnisteilla. Näkyviä nimiä ei käytetä kenttien tai vaihtoehtojen etsimiseen, joten nimien muuttaminen ei riko synkronointia. Jos kenttä tai vaihtoehto poistetaan ja luodaan uudelleen, sen ID vaihtuu ja asetustiedosto pitää päivittää.
+
+**Käyttöönoton tila 30.11.2026:** kehityskäytäntöjen kanoninen komponenttilabelien joukko on yllä oleva neljän vaihtoehdon joukko, mutta GitHub Projectin Component-kentän nykyinen asetustiedosto ja vaihtoehto-ID:t ovat vielä vanhasta viiden vaihtoehdon mallista (`automaatio`, `etusivu`, `lukija`, `valvomo`, `kehitysymparisto`). Uusien komponenttilabelien synkronointia ei siksi saa merkitä toimivaksi eikä uusia kehitystikettejä pidä luoda ennen kuin Projectin Component-vaihtoehdot on päivitetty ja niiden uudet ID:t on tallennettu asetustiedostoon. Synkronointi hylkää tuntemattoman komponenttilabelin turvallisesti sen sijaan, että se kirjoittaisi väärän komponentin. Tämä korjaus vaatii GitHub Projectin kentän hallintaoikeuden; sitä ei voi tehdä pelkällä repositorion tiedostomuutoksella.
 
 ## Synkronoinnin toiminta
 
