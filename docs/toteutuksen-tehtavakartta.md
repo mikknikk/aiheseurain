@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.3  
+**Versio:** 0.1.4  
 **Päiväys:** 30.11.2026  
 **Tila:** tehtäväkartta; vaihe 2 hyväksytty; vaiheen 3 toteutustiketit luotu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -16,7 +16,7 @@ Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisi�
 - Kaikki kehitystiketit luodaan ja niitä ylläpidetään ohjelmistorepositoriossa `mikknikk/aiheseurain`, myös silloin, kun toteutus kohdistuu instanssirepoon `mikknikk/aiheseuranta`.
 - Kaikkia myöhempien vaiheiden tikettejä ei luoda etukäteen. Kunkin vaiheen yksityiskohtaiset tiketit muodostetaan ennen kyseisen vaiheen aloittamista, kun edeltävien vaiheiden tulokset ja opit ovat tiedossa.
 - Ennen uuden vaiheen tikettien luontia tarkistetaan tämän kartan työpaketit, toteutussuunnitelman vastaava kohta, riippuvuudet ja jo olemassa olevat tiketit. Päällekkäisiä tikettejä ei luoda.
-- Yksittäiseen issueen kirjataan rajattu toteutettava tulos, repositoriokohde, riippuvuudet, soveltuvat testit ja todennettavat hyväksymiskriteerit. Issue merkitään kehityskäytäntöjen mukaisilla yhdellä komponentti-, prioriteetti- ja tilalabelilla.
+- Yksittäiseen issueen kirjataan rajattu toteutettava tulos, repositoriokohde, riippuvuudet, soveltuvat testit ja todennettavat hyväksymiskriteerit. Toteutustikettiin kuuluvat aina kyseisen muutoksen edellyttämät testit: niitä ei pilkota erillisiksi tiketeiksi. Tikettiä ei suljeta ennen testien suorittamista ja tulosten tarkistamista. Testien epäonnistumiset korjataan ensisijaisesti alkuperäisessä toteutustiketissä; erillinen tiketti tehdään vain, jos korjaus osoittautuu itsenäiseksi työksi. Issue merkitään kehityskäytäntöjen mukaisilla yhdellä komponentti-, prioriteetti- ja tilalabelilla.
 - Työpakettien sisäinen tehtäväjako on alustava. Toteutuksen aikana voidaan jakaa tai yhdistää tikettejä, kunhan hyväksytyn suunnitelman sisältö, riippuvuudet ja hyväksymisrajat säilyvät.
 
 ### 1.2 Nykyinen etenemistilanne
@@ -301,7 +301,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** dokumentoitu näyttö ensimmäisen version hyväksyttyjen toimintojen yhteentoimivuudesta ja palautumisesta.
 
-**Riippuvuudet:** vaiheet 2–14. Yksittäisten vaiheiden testit tehdään jo niiden toteutuksen yhteydessä; tämä vaihe kokoaa järjestelmätason varmennuksen.
+**Riippuvuudet:** vaiheet 2–14. Yksittäisten toteutusten yksikkö-, muutoksen laajuiset integraatio-, negatiiviset ja regressiotestit tehdään niiden omien toteutustikettien yhteydessä. Vaiheen 15 erilliset tiketit kattavat järjestelmätason testikokonaisuudet, kuten päästä päähän -testauksen, laajan palautumis- ja tietoturvavarmennuksen sekä kokonaisuuden integraatiotestauksen. Tässä vaiheessa ei paikata aiemmista toteutustiketeistä puuttuvia perustason testejä.
 
 ### Vaihe 16 – Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu
 
@@ -349,7 +349,7 @@ Vaiheiden väliset rajapinnat tarkistetaan ennen rinnakkaisten töiden aloittami
 Seuraavat asiat eivät ole yksi erillinen loppuvaiheen työpaketti, vaan ne huomioidaan jokaisessa soveltuvassa vaiheessa:
 
 - **Tietosopimukset ja skeemat:** rakenteet, versiot, validointi, viittausten eheys ja virhetilanteet.
-- **Testaus:** yksikkö-, integraatio-, negatiiviset, palautumis- ja regressiotestit muutoksen laajuuden mukaan.
+- **Testaus:** jokaisen toteutustiketin yhteydessä suunnitellaan, toteutetaan ja suoritetaan muutoksen edellyttämät yksikkö-, integraatio-, negatiiviset, palautumis- ja regressiotestit. Testit ja niiden tulokset kuuluvat toteutustiketin hyväksymiskriteereihin. Laajat järjestelmätason testikokonaisuudet käsitellään erillisinä tiketteinä.
 - **Tietoturva:** vähimmät tarvittavat oikeudet, SHA-kiinnitykset, salaisuuksien käsittely ja pakolliset vastaanottotarkistukset.
 - **Jäljitettävyys:** ohjelmisto-, instanssi-, tehtävä- ja ajorevisiot sekä muuttumaton tapahtumahistoria.
 - **Aikavyöhykkeet:** instanssin yleinen IANA-aikavyöhyke, paikallinen ISO 8601 -esitystapa ja oikeat UTC-offsetit.
@@ -385,4 +385,6 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
+- **0.1.4 (30.11.2026):** täsmennettiin testauskäytäntö: muutoksen testit kuuluvat toteutustikettiin, kun taas laajat järjestelmätason testikokonaisuudet käsitellään erillisinä tiketteinä. Täsmennettiin myös vaiheen 15 rajaus.
+- **0.1.3 (30.11.2026):** päivitettiin vaiheen 2 valmistumistilanne ja lisättiin vaiheen 3 tikettijako sekä riippuvuudet.
 - **0.1.0 (30.11.2026):** luotiin koko hyväksytyn toteutussuunnitelman kattava alustava tehtäväkartta. Jäsenneltiin vaiheet 1–16 työpaketeiksi, kirjattiin keskeiset alatehtävät, riippuvuudet, läpileikkaavat vaatimukset ja vaihekohtaisten GitHub-tikettien muodostamisen menettely. Vaiheen 2 olemassa olevat tiketit #269–#273 säilytettiin ennallaan.
