@@ -245,5 +245,13 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.assertTrue(any("event_id" in error for error in self.errors()))
 
 
+    def test_example_maintenance_task_must_remain_disabled(self) -> None:
+        task_path = self.root / "config/maintenance-tasks/example-integrity-review.json"
+        task = json.loads(task_path.read_text(encoding="utf-8"))
+        task["enabled"] = True
+        self.write("config/maintenance-tasks/example-integrity-review.json", task)
+        self.assertTrue(any("ei saa aktivoida" in error for error in self.errors()))
+
+
 if __name__ == "__main__":
     unittest.main()
