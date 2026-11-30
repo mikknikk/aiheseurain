@@ -63,6 +63,6 @@ Ihmiselle tarkoitetut pitkät tehtävä-, profiili- ja aiheohjeet ovat erillisis
 
 Vaiheessa 3 luodaan instanssikohtaiset JSON-määritykset ja niiden väliset viittaukset sekä tarkistetaan pysyvät tunnisteet, ohjetiedostojen olemassaolo ja keskeinen viittausten eheys. Tehtävätyypin asetusskeeman viite on tällöin vakaa suunniteltu polku ohjelmistorepossa.
 
-Vaiheessa 4 lisätään JSON Schema Draft 2020-12 -skeemat ja yleinen skeemavalidointikerros. Vaiheen 3 tarkistin ei väitä korvaavansa myöhempää rakenteellista skeemavalidointia. Se estää kuitenkin tunnettujen tunniste- ja viittausvirheiden päätymisen instanssin käynnistystarkistuksesta läpi.
+Vaiheessa 4 lisätään JSON Schema Draft 2020-12 -skeemat ja yleinen skeemavalidointikerros. Vaiheen 3 tarkistin ei väitä korvaavansa myöhempää rakenteellista skeemavalidointia. Se tarkistaa tunnisteiden yksilöllisyyden, lähde- ja kanavaviittaukset, ohjetiedostojen olemassaolon, Markdownin paikalliset linkit sekä suojattujen asetusten rajat. Se estää tunnettujen tunniste- ja viittausvirheiden päätymisen instanssin käynnistystarkistuksesta läpi.
 
 Esimerkkimääritykset pidetään pois käytöstä, kunnes käyttäjä hyväksyy niiden käyttöönoton. Esimerkkiaihe ei saa aktivoitua, eikä tyhjä lähderekisteri tarkoita, että lähdevalinta olisi hyväksytty.
