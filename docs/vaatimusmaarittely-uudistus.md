@@ -1293,8 +1293,6 @@ Luettelo sisältää vain ne tekniset ja toiminnalliset kysymykset, joista tarvi
 ### R4. Historiatiedot, toimitusmalli ja myöhemmät käyttöoikeudet
 
 
-   - *Rajaus:* tämä ei ole ensimmäisen version vaatimus.
-
 ### R5. Älykäs ylläpito ja automaattiset ylläpitopäätökset
 
 **A20.** **Yleinen älykkään ylläpidon toimintamalli**
