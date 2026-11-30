@@ -2,38 +2,37 @@
 
 Aiheseurain on raporttituottajariippumaton seuranta-, vastaanotto-, validointi- ja julkaisujärjestelmä. Raportin voi tuottaa ihminen, tekoäly tai ohjelmisto.
 
-## Tavoitetila
+## Suunnittelu ja toteutus
 
-Ensimmäinen versio on jatkuvasti kehityskäytössä eikä sitä oteta vakavaan tuotantokäyttöön. Haarasuojausta ei edellytetä; automaattiset testit ja validoinnit säilyvät.
+- [Uudistettu vaatimusmäärittely](docs/vaatimusmaarittely-uudistus.md) kuvaa järjestelmän toiminnalliset ja laadulliset vaatimukset.
+- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.
+- [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
+- [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
 
-- [Uudistetun vaatimusmäärittelyn luonnos (0.12.113)](docs/vaatimusmaarittely-uudistus.md) kuvaa yksinkertaistetun tavoitetilan. Yksi käynnistys käsittelee enintään yhden tehtävän; seuranta- ja ylläpitotehtävät käyttävät samaa sarjallista jonoa. Batch-ajot ja ulkoiset ilmoitukset on rajattu ensimmäisen version ulkopuolelle. Uusi toteutus aloitetaan puhtaalta pöydältä ilman vanhan arkistoidun toteutuksen osien uudelleenkäyttöä. Osittaiset raportit julkaistaan, jos niistä syntyy validoitu item; puutteet kuvataan avoimesti.
-- [Toteutussuunnitelma (0.3.156)](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja toteutuksen vaiheistuksen. A1–A21 on ratkaistu, eikä erillistä avoimien suunnittelukysymysten lukua enää ylläpidetä. Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan; sitä ei oteta vakavaan tuotantokäyttöön eikä haarasuojausta edellytetä. Tarkemmat tietomallit, tehtäväjono, ylläpidon rajattu autonomia, promptien versionhallinta, RSS-sopimus, tietoturva ja käyttöoikeusrajat kuvataan suunnitelmassa.
-- Laaduntarkistusten `parameters` on aina objekti (asetuksettomana `{}`); tarkistuskohtaiset skeemat määrittelevät parametrit ja oletusarvot, ja tuntemattomat parametrit hylätään. Tarkistustunnisteet ovat tehtävätyypin sisällä yksilöllisiä ja pysyviä; käytetty määrittely jäljitetään tehtävätyypin määrityksen revisioon. `required` määrittää ajokohtaisen tulostietueen pakollisuuden, ja vastaanottaja validoi kattavuuden muuttamatta tuottajan tuloksia. Toimituspaketti sisältää `metadata.json`-metatiedot ja tehtävätyypin edellyttämät sisältötiedostot. `item.xml` sisältää yhden RSS-itemin ja koko raportin HTML:n `<content:encoded>`-elementissä; erillistä HTML-raporttitiedostoa ei toimiteta. Tiedostot yksilöidään roolein ja paketin sisäisin poluin, ja vastaanottaja tarkistaa niiden eheyden. Korjaus- ja täydennysraportit julkaistaan uusina UUIDv4-GUIDin saaneina itemeinä, jotka viittaavat alkuperäiseen julkaisuun muuttamatta sitä. Tarkkoja skeematiedostoja tai validointitoteutusta ei ole vielä luotu. A1–A4:n hyväksytyt tietomalliperiaatteet on kirjattu, mutta niitä vastaavat koneelliset skeemat ja validoinnit kuuluvat myöhempään toteutustyöhön. Vastaanottajan ajotietueen ja tapahtumahistorian lopulliset skeemat, tapahtumakohtaiset details-kentät ja koneelliset tilasiirtymäsäännöt jäävät myöhempään skeematyöhön.
-- Kehitystehtäviä hallitaan GitHub Issuesissa ja [Aiheseurain-GitHub Projectissa](https://github.com/users/mikknikk/projects/3). Issue-labelit ovat tilan, prioriteetin ja komponentin ensisijaiset tiedot; Projectin Status-, Priority- ja Component-kentät synkronoidaan niistä automaattisesti.
-- GitHub Issuesin natiivit riippuvuudet ovat riippuvuuksien ainoa tietolähde. Katso [riippuvuuksien hallintaohje](docs/github-riippuvuuksien-hallinta.md).
-- Project-kenttien automaattinen päivitys on kuvattu [Project-synkronoinnin ohjeessa](docs/github-project-synkronointi.md).
-- Valvomo ja RSS-lukija ovat instanssikohtaisia käyttöliittymiä, joiden yhteinen toteutuskoodi kuuluu jaettavaan ohjelmistoon. Molemmat voivat olla ensimmäisessä versiossa julkisia; niiden tietolähteisiin ei sisällytetä salaisuuksia tai yksityisiä tietoja.
-- Aiheiden, profiilien ja tehtävätyyppien seurattavat yhdistelmät määritellään dynaamisesti. Kunkin yhdistelmän suoritusväli tallennetaan samaan määritykseen, jossa yhdistelmä valitaan seurattavaksi; aiheita tai suoritusvälejä ei kovakoodata yleiseen toteutukseen.
-- Raporttituottaja tekee tutkimus- ja raportointityön. Aiheseurain vastaanottaa ja validoi rakenteiset ajotulokset sekä julkaisee hyväksytyt RSS-itemit.
+Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä haarasuojausta oteta käyttöön. Testit, tietoturvatarkistukset, dokumentaation laaduntarkistus ja julkaisukohtaiset validoinnit säilyvät.
 
-Ensimmäisen vaiheen instanssirepositorio on julkinen. RSS-syöte yksilöidään aiheen ja tehtävätyypin yhdistelmällä (`feeds/{topic_id}/{task_type_id}.xml`), ja Pages-sivusto muodostetaan erillisessä rakennusvaiheessa vain hyväksytystä sisällöstä. ChatGPT:n ajastettu tehtävä toimittaa raporttipaketit nykyisen Codex Connector -yhteyden kautta ilman erillistä GitHub Appia `raportit-inbox`-haaraan hakemistoon `deliveries/{run_id}/{delivery_id}/`. Vastaanottohaara `raportit-inbox` sisältää vain käsittelemättömät toimitukset. Käsitellyt toimitukset, sekä hyväksytyt että hylätyt, alkuperäisine paketteineen ja täydellisine käsittelyhistorioineen siirretään `raportit-arkisto`-haaraan; Valvomo lukee vastaanottojen ja käsittelyjen historiatiedot sieltä. Arkistointi varmennetaan ennen toimituksen poistamista vastaanottohaarasta. `main`-haaraan julkaistaan toimituksista vain hyväksytyt RSS-itemit ja syötetiedostot. Ensimmäisessä versiossa nykyinen Codex Connector -yhteys toimii myös raportintuottajan toimitusyhteytenä; erillinen tuotantotuottajan GitHub App on myöhempien versioiden vaihtoehto. GitHub rulesetit rajaavat haarapäivitykset ja arkiston append-only-eheys tarkistetaan erikseen. Tekninen käyttöönotto ja oikeuksien testaus ovat vielä avoinna. Ensimmäisessä versiossa ei käytetä erillistä vastaanotto-GitHub Appia. Koko instanssirepon sisältö ja historia ovat julkisia, joten sinne ei tallenneta salaisuuksia tai yksityisiä tietoja. Käyttäjäkohtaista tunnistamista tai erillistä HTTPS-vastaanottopalvelua ei toteuteta ensimmäisessä versiossa.
+## Repositorioiden vastuunjako
 
-## Nykyinen julkaistu sisältö
+Tämä mikknikk/aiheseurain-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Erillinen instanssirepositorio sisältää tietyn Aiheseurain-instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaistavat RSS-syötteet. Ensimmäisen instanssirepositorion nimeä ei ole vielä päätetty. Repositorioiden välinen koodin jakelu ja käyttöönoton tarkka mekanismi viimeistellään toteutustiketeissä.
 
-Nykyiset [GitHub Pages -sivut](https://mikknikk.github.io/aiheseurain/) säilyvät. Oma Kehitysjono-Kanban-käyttöliittymä ja sen JSON-välimuisti on poistettu käytöstä; kehitystehtäviä tarkastellaan GitHub Projectissa. Projectin Status-, Priority- ja Component-synkronointi toimii erillisenä GitHub Actions -työnkulkuna. RSS-syötteitä tai aihekohtaisia seurantatehtäviä tämä synkronointi ei muuta.
+Valvomon ja RSS-lukijan yhteinen toteutuskoodi kuuluu ohjelmistoon, mutta käyttöliittymät käyttävät instanssikohtaisia tietoja. Ohjelmisto- ja instanssirevisiot kiinnitetään tehtäväpyyntöihin erikseen.
+
+## Nykyinen kehitysympäristö
+
+Nykyiset [GitHub Pages -sivut](https://mikknikk.github.io/aiheseurain/) ovat tämän ohjelmistorepositorion kehityssivusto. Ne eivät ole erillisen instanssin RSS-julkaisupaikka. GitHub Project [Aiheseurain](https://github.com/users/mikknikk/projects/3) näyttää kehitystehtävät; issue-labelit ovat tehtävien tilan, prioriteetin ja komponentin ensisijainen tietolähde.
+
+Kehitystehtävien riippuvuudet hallitaan GitHub Issuesin natiiveilla riippuvuuksilla. Katso [riippuvuuksien hallintaohje](docs/github-riippuvuuksien-hallinta.md) ja [Project-synkronoinnin ohje](docs/github-project-synkronointi.md).
 
 ## Historia ja arkisto
 
 Kehitysjonon aiempi selainkäyttöliittymä, JSON-välimuisti, niiden muodostus- ja riippuvuusautomaatiot, testit sekä tekniset ohjeet on siirretty palautettavina tiedostoina hakemistoon [archive/kehitysjono-2026-11-20](archive/kehitysjono-2026-11-20/).
 
-Aiempi laajempi toteutus ja julkaistu RSS-/raporttihistoria on säilytetty hakemistossa [archive/legacy-implementation-2026-11-20](archive/legacy-implementation-2026-11-20/) vain historiallisena arkistona. Arkistoa ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä, mallina tai lähtökohtana; uutta järjestelmää ei rakenneta sen osien päälle eikä siitä siirretä sisältöä tai toteutusta. Julkaistu RSS-historia säilytetään muuttamattomana.
+Aiempi laajempi toteutus ja julkaistu RSS-/raporttihistoria on säilytetty hakemistossa [archive/legacy-implementation-2026-11-20](archive/legacy-implementation-2026-11-20/) vain historiallisena arkistona. Arkistoa ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä.
 
-Promptien kanoniseksi versionhallintapaikaksi on määritelty ohjelmistorepon [prompts-hakemisto](prompts/): käynnistys- ja tuottajapromptit säilytetään erillisinä, pysyvillä tunnisteilla ja semanttisilla versioilla varustettuina `.txt`-tiedostoina. Niiden yhteinen `registry.json` erottaa ChatGPT:hen kopioitavien käynnistyspromptien käyttöönoton vahvistuksen tuottajapromptien ohjelmistorevisioon sidotusta käytöstä. Hakemiston rakenne ja käytännöt on hyväksytty; varsinaisten promptitekstien ja rekisteritietueiden luominen sekä ajastettuihin tehtäviin käyttöönotto ovat erillisiä myöhempiä toimia. GitHub Actionsin aktiiviset työnkulut on rajattu nykyisiin toimintoihin; arkistoidut työnkulut eivät käynnisty.
+Promptien kanoninen versionhallintapaikka on [prompts/](prompts/). Käynnistys- ja tuottajapromptit pidetään erillisinä, muuttumattomina versioituina tekstitiedostoina. Promptien rekisteri ja käyttöönoton menettely kuvataan hakemiston [README-ohjeessa](prompts/README.md).
 
 ## Kehittämisen periaatteet
 
 - Noudata [saavutettavuusohjeita](docs/saavutettavuus.md); WCAG 2.2 AAA -tasoa ei väitetä ilman testausta.
-- Noudata [kehityskäytäntöjä](docs/kehityskaytannot.md).
-- Noudata [dokumentaation automaattista laaduntarkistusta](docs/dokumentaation-laaduntarkistus.md).
 - Noudata [automaatioiden hallinnan suojausperiaatteita](docs/automaation-hallintaperiaatteet.md): ChatGPT-tehtävien ajastuksia, asetuksia tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 - Älä muuta tai poista julkaistua RSS-historiaa.
