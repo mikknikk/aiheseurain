@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.98  
+**Versio:** 0.12.99  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1351,7 +1351,24 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
+
+### 17.1 Prompttien versionhallinta ja kopioitavuus
+
+Ohjelmistorepositoriossa ylläpidetään `prompts/`-hakemistossa versionhallittuja, kopioitavia promptitekstejä. Promptit voivat olla raportintuottajien tai muiden automaatioiden käyttöön tarkoitettuja. Ne esitetään Markdown-tiedostoina, joita voi tarkastella GitHubissa ja kopioida esimerkiksi ChatGPT:n ajastetun tehtävän ohjeiksi.
+
+Käynnistysprompti ja yhteinen raportintuottajan perusprompti ovat erillisiä artefakteja. Käynnistysprompti ohjaa tuottajaa hakemaan ja tarkistamaan aktiivisen tehtäväpyynnön; yhteinen perusprompti määrittää A14:n mukaiset yleiset toimintaperiaatteet. Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa määrityksissään, eikä niitä ylläpidetä tarpeettomasti kopioina yhteisissä prompteissa.
+
+Jokaisella itsenäisesti käytettävällä promptilla on pysyvä tunniste ja semanttinen versio. Sen metatiedoissa ilmoitetaan vähintään tunniste, versio, käyttötarkoitus ja yhteensopivuus. PATCH-, MINOR- ja MAJOR-muutosten merkitykset noudattavat yhteistä semanttisen versionoinnin mallia. Git-historia säilyttää aiemmat promptisisällöt.
+
+Tehtävän suorituksessa käytettävät ohjelmiston ohjeet haetaan edelleen tehtäväpyynnön ilmoittamasta muuttumattomasta `software_revision`-revisiosta. Kopioitava käynnistysprompti on erillinen käyttöönottoteksti, eikä sen päivittäminen repositoriossa muuta jo ajastettuun tehtävään kopioitua ohjetta. Promptin käyttöönotto tai ajastetun tehtävän muuttaminen edellyttää erillistä hallittua toimenpidettä ja nimenomaista lupaa.
+
+Myöhemmin voidaan muodostaa lähdeohjeista ja määrityksistä valmiiksi koottuja tuottajakohtaisia promptikokonaisuuksia. Jokainen koottu kokonaisuus sidotaan täsmällisiin lähdetiedostojen revisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäisen version vaatimuksiin.
+
+Tämä vaatimus määrittelee säilytyksen, versionhallinnan ja kopioitavuuden. Se ei itsessään edellytä promptitiedostojen, testien, integraatioiden, työnkulkujen tai ajastettujen tehtävien luomista tai muuttamista tässä suunnitteluvaiheessa.
+
 ## 18. Muutokset
+
+- **0.12.99 – 30.11.2026:** hyväksyttiin ohjelmistorepositorion versionhallittujen ja kopioitavien prompttien malli: erilliset käynnistys- ja yhteiset peruspromptit, käyttötarkoituskohtaiset tunnisteet ja semanttinen versionumerointi, GitHubissa tarkasteltava ja esimerkiksi ChatGPT:n ajastettuun tehtävään kopioitava sisältö sekä muuttumattomaan ohjelmistorevisioon sidottu käyttö. Repositoriossa tehty päivitys ei muuta käytössä olevia ajastettuja tehtäviä automaattisesti. Valmiiksi koottavat promptikokonaisuudet jätettiin myöhempään kehitykseen. Varsinaisia promptitiedostoja, testejä, integraatioita, työnkulkuja tai automaatioita ei tässä muutoksessa luotu tai muutettu.
 
 - **0.12.98 – 30.11.2026:** kirjattiin hyväksytty A20:n älykkään ylläpidon toimintamalli, mukaan lukien itsenäinen uusien lähteiden etsintä seurantatyyppien määrittelemissä rajoissa, yhteinen sarjallinen tehtäväjono, kolme toimintatasoa, rajatut itsenäiset muutokset, ihmisen hyväksyntää edellyttävät muutokset, auditointi, pakolliset deterministiset tarkistukset ja virheistä palautuminen. A20 poistettiin avoimista suunnittelukysymyksistä. A15:n Valvomoon lisättiin neljäs Ylläpito-näkymä, ehdotusten käsittelyhistorian esittäminen ja ensimmäisen version GitHub-pohjainen hyväksyntämenettely; myöhempi Valvomo-hyväksyntä sidottiin A19:n käyttöoikeusmalliin. Toteutusta, skeemoja, testejä, työnkulkuja, käyttöoikeuksia tai automaatioita ei muutettu.
 
