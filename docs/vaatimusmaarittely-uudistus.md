@@ -1,13 +1,13 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.106  
+**Versio:** 0.12.107  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`
 
-> Tämä dokumentti kuvaa Aiheseuraimen tavoitetilan vaatimuksia. Se ei kuvaa nykyisen repositorion kaikkia toteutuksia eikä muuta niitä. Nykyiset automaatiot, niiden ajastukset, käynnistyskehotteet, kohdekeskustelut, RSS-julkaisut ja tuotantotilat säilyvät ennallaan, kunnes niihin tehdään erikseen hyväksyttyjä muutoksia. Vaatimusmäärittelyn hyväksyminen, toteutussuunnitelman hyväksyminen ja toteutuksen aloittaminen ovat erillisiä päätöksiä.
+> Tämä dokumentti kuvaa Aiheseuraimen tavoitetilan vaatimuksia. Se ei kuvaa nykyisen repositorion kaikkia toteutuksia eikä muuta niitä. Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Ensimmäiseen versioon ei kuulu erillistä tuotantoon siirtymistä eikä haarasuojausta. Nykyiset automaatiot, niiden ajastukset, käynnistyskehotteet, kohdekeskustelut ja RSS-julkaisut säilyvät ennallaan, kunnes niihin tehdään erikseen hyväksyttyjä muutoksia. Vaatimusmäärittelyn hyväksyminen, toteutussuunnitelman hyväksyminen ja toteutuksen aloittaminen ovat erillisiä päätöksiä.
 
 ## 1. Tarkoitus ja rajaus
 
@@ -424,15 +424,13 @@ Instanssirepositorion julkisuus ja Pages-julkaisu eivät muuta yhteisen ohjelmis
 
 
 
-### 9.2.2 Julkaisu- ja arkistohaarojen suojausperiaatteet
+### 9.2.2 Kehitysversion haarojen ja tarkistusten käytännöt
 
-`main`-haaran poistaminen ja force push estetään. Kehitysvaiheessa suorat kirjoitukset `main`-haaraan sallitaan; pull request ei ole yleinen pakollinen ehto. Kaikki muutokset käynnistävät soveltuvat automaattiset tarkistukset. RSS-julkaisua ei tehdä, elleivät toimituspaketin, tunnisteiden, skeeman, tiedostojen eheyden, syötekohteen, GUIDin ja RSS/XML-rakenteen tarkistukset onnistu. Julkaisun jälkeen varmennetaan julkaistun sisällön kelvollisuus. Dokumentaatiomuutosten tarkistuksiin kuuluvat vähintään dokumenttilinkkien sekä versio- ja README-viittausten johdonmukaisuus.
+Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa, vaikka GitHub-yhteys tai käyttöoikeudet sen mahdollistaisivat. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää vapaaehtoisesti katselmointiin ja ihmisen hyväksyntään, mutta GitHub ei teknisesti pakota PR-hyväksyntää tai pakollisia tarkistuksia haarasäännöillä.
 
-`raportit-arkisto`-haaran poistaminen ja force push estetään. Lisäksi arkiston tuotantotietojen append-only-eheys varmennetaan automaattisesti: uudet käsittelyt saavat lisätä tietoja, mutta aiempia arkistoituja tuotantotapahtumia tai alkuperäisiä toimituspaketteja ei saa muuttaa tai poistaa. Pelkkä force pushin esto ei riitä append-only-vaatimuksen toteuttamiseen. Arkistoinnin takaisinlukutarkistus tehdään ennen inbox-toimituksen poistamista.
+Haarasuojauksen puuttuminen ei poista automaattisia testejä, dokumentaation laaduntarkistuksia, tietoturvatarkistuksia tai julkaisukohtaisia validointeja. Soveltuvat tarkistukset suoritetaan normaalisti, niiden todelliset tulokset kirjataan, eikä epäonnistunutta tai tekemättä jäänyttä pakollista tarkistusta saa merkitä onnistuneeksi. Jos tarkistus on määritelty julkaisun turvallisuuden tai sisällön oikeellisuuden kannalta pakolliseksi, sen epäonnistuminen estää kyseisen julkaisutoimenpiteen myös kehitysvaiheessa.
 
-Kehitysvaiheessa avustaja saa käyttäjän valtuutuksella kirjoittaa kaikkiin haaroihin, myös `raportit-arkisto`-haaraan. Tämä kehitysvaiheen ylläpito-oikeus ei muuta tuotantoajojen raportintuottajan ja vastaanottajan vastuunjakoa eikä oikeuta muuttamaan tuotantohistoriaa jälkikäteen.
-
-Tarkistuksen ohittaminen edellyttää dokumentoitua poikkeusta, josta kirjataan vähintään syy, tekijä, ajankohta, vaikutus ja hyväksyntä. Julkaisun turvallisuutta, toimituksen eheyttä tai arkiston muuttumattomuutta varmistavaa tarkistusta ei saa ohittaa siten, että virheellinen tai varmentamaton sisältö pääsee julkaisuun tai arkistohistoria muuttuu huomaamatta. Jos pakollinen tarkistus ei ole käytettävissä, julkaisu keskeytetään.
+Tuotantotuottajan ja vastaanottajan vastuunjako, arkiston append-only-periaate sekä toimituksen validointi ovat tavoitearkkitehtuurin tietojen käsittelysääntöjä. Ne eivät tarkoita, että ensimmäiseen versioon toteutetaan tuotantoympäristö tai haarasuojaus. GitHubin haarasuojausta ja vahvempia käyttöoikeusrajoja voidaan arvioida myöhemmässä versiossa vain, jos järjestelmän käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi.
 
 ### 9.2.3 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
 
@@ -856,6 +854,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 18. Muutokset
+
+- **0.12.107 – 30.11.2026:** täsmennettiin, että ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan eikä siirry vakavaan tuotantokäyttöön. Rajattiin haarasuojaus ensimmäisen version ulkopuolelle; PR-menettely on vapaaehtoinen katselmoinnin ja ihmishyväksynnän väline. Automaattiset tarkistukset ja julkaisukohtaiset validoinnit säilyvät. Päivitettiin saavutettavuus-, RSS-, prompti- ja kehityskäytäntöjen nykytilakuvaukset.
 
 - **0.12.106 – 30.11.2026:** palautettiin kehitystehtävien komponenttilabeleihin Projectin asetusten ja synkronointitoteutuksen mukainen viiden komponentin joukko (`automaatio`, `valvomo`, `lukija`, `etusivu`, `kehitysymparisto`). Täsmennettiin Status-, Priority- ja Component-kenttien synkronointi. Korjattiin virheellinen neljän komponentin kuvaus; toteutuksen asetuksia, skriptejä tai testejä ei muutettu.
 
