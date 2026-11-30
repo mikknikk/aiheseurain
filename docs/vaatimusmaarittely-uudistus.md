@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.105  
+**Versio:** 0.12.106  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -104,7 +104,7 @@ RSS-lukija ei ole ajotilanteen tai lähdekattavuuden ensisijainen tietolähde.
 
 ### 3.3 Kehitystehtävien hallinta – GitHub Projects
 
-GitHub Issues on kehitystehtävien kanoninen tietolähde ja GitHub Project niiden ensisijainen käyttöliittymä. Issue-labelit ovat tilan, prioriteetin ja komponentin ensisijaiset tiedot, ja Projectin Status- sekä Priority-kentät synkronoidaan niistä. Riippuvuudet tallennetaan GitHub Issuesin natiiveina suhteina.
+GitHub Issues on kehitystehtävien kanoninen tietolähde ja GitHub Project niiden ensisijainen käyttöliittymä. Issue-labelit ovat tilan, prioriteetin ja komponentin ensisijaiset tiedot, ja Projectin Status-, Priority- sekä Component-kentät synkronoidaan niistä. Riippuvuudet tallennetaan GitHub Issuesin natiiveina suhteina.
 
 Aiheseurainissa ei ylläpidetä erillistä omaa Kanban-käyttöliittymää, JSON-välimuistia tai niiden päivitysputkea.
 
@@ -707,8 +707,8 @@ GitHub Issues on kehitystehtävien kanoninen tietolähde ja GitHub Project niide
 ### 12.1 Tehtävien tila ja prioriteetti
 
 - Jokaisella kehitystehtävällä on täsmälleen yksi component:-, priority:- ja status:-label.
-- Issue-labelit ovat tilan, prioriteetin ja komponentin ensisijaiset tiedot. Projectin Status- ja Priority-kentät ovat niistä johdettuja näkymätietoja.
-- GitHub Actions synkronoi Status- ja Priority-kentät, kun issue avataan, avataan uudelleen tai sen status:- tai priority:-labelia muutetaan.
+- Issue-labelit ovat tilan, prioriteetin ja komponentin ensisijaiset tiedot. Projectin Status-, Priority- ja Component-kentät ovat niistä johdettuja näkymätietoja.
+- GitHub Actions synkronoi Status-, Priority- ja Component-kentät, kun issue avataan, avataan uudelleen tai sen status:-, priority:- tai component:-labelia muutetaan.
 - Synkronointi on yksisuuntainen: Project-kentän käsin muuttaminen ei muuta issue-labelia.
 - Synkronoinnin virheestä ei saa päätellä, että Projectin kenttä olisi ajan tasalla. Virhe on näkyvä ja korjattavissa uudella synkronointiajolla.
 
@@ -856,6 +856,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 18. Muutokset
+
+- **0.12.106 – 30.11.2026:** palautettiin kehitystehtävien komponenttilabeleihin Projectin asetusten ja synkronointitoteutuksen mukainen viiden komponentin joukko (`automaatio`, `valvomo`, `lukija`, `etusivu`, `kehitysymparisto`). Täsmennettiin Status-, Priority- ja Component-kenttien synkronointi. Korjattiin virheellinen neljän komponentin kuvaus; toteutuksen asetuksia, skriptejä tai testejä ei muutettu.
 
 - **0.12.105 – 30.11.2026:** korjattiin yhteisen tehtävävalinnan periaate aihevalinnasta tehtävävalinnaksi, erotettiin määräajan umpeutuminen tuottajan `failed`-tuloksesta ajon `timed_out`-lopputilaksi ja täsmennettiin hyväksyntää odottavan ylläpitotehtävän aktiivisen jonopaikan vapautus sekä hyväksynnän jälkeinen uusi suoritus. Määriteltiin ensimmäisen version deterministinen reiluus ilman määräaikaan perustuvia prioriteettiohituksia. Ei muutettu toteutusta, skeemoja, testejä, työnkulkuja, GitHub-asetuksia tai automaatioita.
 
