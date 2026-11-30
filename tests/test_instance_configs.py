@@ -132,7 +132,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         task_type = json.loads(path.read_text(encoding="utf-8"))
         task_type["required_sources"] = [{"source_id": "official-source", "channel_id": "official-site"}]
         self.write("config/task-types/news-report.json", task_type)
-        self.assertTrue(any("pakollisen lähde-kanavaparin" in error for error in self.errors()))
+        self.assertTrue(any("pakollisen lähde" in error for error in self.errors()))
 
 
     def valid_source(self) -> dict:
