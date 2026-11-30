@@ -60,7 +60,7 @@ Mahdolliset tehtäväkokonaisuudet:
 Mahdolliset tehtäväkokonaisuudet:
 - `config/instance.json`-tietosopimus ja yhteinen skeema;
 - instanssin perustietojen validointi;
-- ohjelmistorevision kanoninen `config/software.json)-määritys;
+- ohjelmistorevision kanoninen `config/software.json`-määritys;
 - ohjelmistorepon uudelleenkäytettävä käynnistystyönkulku;
 - instanssin käynnistystyönkulun SHA-kiinnitys;
 - JSON-määrityksen ja Actions-`uses`-viittauksen vastaavuuden CI-tarkistus;
@@ -79,7 +79,7 @@ Mahdolliset tehtäväkokonaisuudet:
 - aiheiden ja pysyvien tunnisteiden määritykset;
 - profiilien määritykset ja viittaussuhteet;
 - tehtävätyyppien määritykset;
-- seurattavien aihe–profiili–tehtävätyyppi-yhdistelmien määritykset ja pysyvät `tracking_id)-tunnisteet;
+- seurattavien aihe–profiili–tehtävätyyppi-yhdistelmien määritykset ja pysyvät `tracking_id`-tunnisteet;
 - ylläpitotehtävien määritykset ja pysyvät tunnisteet;
 - instanssin yhteinen lähderekisteri ja sen tietorakenne;
 - määritysten hakemisto- ja nimeämiskäytännöt;
@@ -101,7 +101,7 @@ Mahdolliset tehtäväkokonaisuudet:
 - määritysten välisten viittausten ja kokonaisuuden validointi;
 - virheellisten, puuttuvien, ylimääräisten ja keskenään ristiriitaisten tietojen testit.
 
-Vaiheessa ei toteuteta uudelleen vaiheessa 2 tehtyä `config/instance.json)-perustietoskeemaa.
+Vaiheessa ei toteuteta uudelleen vaiheessa 2 tehtyä `config/instance.json`-perustietoskeemaa.
 
 **Tuotokset:** versioidut skeemat, validointitoteutus ja sitä todentavat testit.
 
@@ -115,7 +115,7 @@ Mahdolliset tehtäväkokonaisuudet:
 - yhteiset juuritason kentät ja niiden validointi;
 - tracking-tehtäväluokan pakolliset kentät ja tunnisteet;
 - maintenance-tehtäväluokan pakolliset kentät ja tunnisteet;
-- `resolved_config)-snapshotin ja aikavälin tietosopimus;
+- `resolved_config`-snapshotin ja aikavälin tietosopimus;
 - ohjelmisto-, instanssi- ja historiaversioiden jäljitettävyys;
 - tehtäväpyynnön ohje- ja historiaviittausten validointi;
 - täsmällisen yhden aktiivisen tehtäväpyynnön periaate;
@@ -164,8 +164,8 @@ Mahdolliset tehtäväkokonaisuudet:
 **Tavoite:** toteuttaa ajon pysyvä tietue, muuttumaton tapahtumahistoria ja tehtäväluokkakohtaiset tilat.
 
 Mahdolliset tehtäväkokonaisuudet:
-- kanonisen `run.json)-ajotietueen rakenne ja elinkaari;
-- yhteisen `events.jsonl)-tapahtumahistorian rakenne;
+- kanonisen `run.json`-ajotietueen rakenne ja elinkaari;
+- yhteisen `events.jsonl`-tapahtumahistorian rakenne;
 - tracking- ja maintenance-ajojen tilamallit;
 - tapahtumien järjestyksen, jäljitettävyyden ja append-only-periaatteen toteutus;
 - hyväksyntä-, hylkäys-, korjaus- ja myöhäisen toimituksen tapahtumat;
@@ -190,7 +190,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
 
-**Riippuvuudet:** vaiheet 3–5. Promptien versionhallinnassa noudatetaan `prompts/README.md)-ohjetta.
+**Riippuvuudet:** vaiheet 3–5. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta.
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
