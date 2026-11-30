@@ -135,5 +135,74 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.assertTrue(any("pakollisen lähde-kanavaparin" in error for error in self.errors()))
 
 
+    def valid_source(self) -> dict:
+        """Palauta pieni, rakenteellisesti kelvollinen lähde- ja kanavaesimerkki."""
+        return {
+            "id": "official-source",
+            "name": "Esimerkkilähde",
+            "publisher": "Esimerkkijulkaisija",
+            "source_type": "official_source",
+            "description": "Testikäyttöön tarkoitettu lähde.",
+            "homepage_url": "https://example.org/",
+            "languages": ["fi"],
+            "regions": ["FI"],
+            "reliability": "unassessed",
+            "reliability_notes": "Testiesimerkki; ei toimituksellista arviota.",
+            "technical_access": {"access_model": "public"},
+            "channels": [{
+                "channel_id": "official-site",
+                "name": "Virallinen sivusto",
+                "url": "https://example.org/news",
+                "channel_type": "website",
+                "content_scope": "Testisisältö",
+                "technical_access": {"access_model": "public", "content_format": "html"},
+            }],
+        }
+
+    def test_source_channel_reference_is_resolved(self) -> None:
+        registry = {"schema_version": "1.0.0", "sources": [self.valid_source()]}
+        self.write("data/sources/registry.json", registry)
+        task_path = self.root / "config/task-types/news-report.json"
+        task_type = json.loads(task_path.read_text(encoding="utf-8"))
+        task_type["default_sources"] = [{
+            "source_id": "official-source", "priority": 2,
+            "roles": ["official_confirmation"], "channels": ["official-site"],
+        }]
+        task_type["required_sources"] = [{
+            "source_id": "official-source", "channel_id": "official-site",
+        }]
+        self.write("config/task-types/news-report.json", task_type)
+        self.assertEqual(self.errors(), [])
+
+    def test_unknown_channel_reference_is_rejected(self) -> None:
+        registry = {"schema_version": "1.0.0", "sources": [self.valid_source()]}
+        self.write("data/sources/registry.json", registry)
+        topic_path = self.root / "config/topics/example-topic.json"
+        topic = json.loads(topic_path.read_text(encoding="utf-8"))
+        topic["source_selection"] = {
+            "mode": "extend",
+            "entries": [{
+                "source_id": "official-source", "priority": 2,
+                "roles": ["verification"], "channels": ["missing-channel"],
+            }],
+        }
+        self.write("config/topics/example-topic.json", topic)
+        self.assertTrue(any("ei kuulu lähteeseen" in error for error in self.errors()))
+
+    def test_topic_cannot_override_protected_timezone(self) -> None:
+        topic_path = self.root / "config/topics/example-topic.json"
+        topic = json.loads(topic_path.read_text(encoding="utf-8"))
+        topic["settings"] = {"timezone": "Europe/London"}
+        self.write("config/topics/example-topic.json", topic)
+        self.assertTrue(any("suojattua avainta" in error for error in self.errors()))
+
+    def test_scheduled_trigger_requires_due_time(self) -> None:
+        task_path = self.root / "config/maintenance-tasks/example-integrity-review.json"
+        task = json.loads(task_path.read_text(encoding="utf-8"))
+        task["trigger"] = {"mode": "scheduled", "schedule_id": "example-schedule"}
+        self.write("config/maintenance-tasks/example-integrity-review.json", task)
+        self.assertTrue(any("due_at" in error for error in self.errors()))
+
+
 if __name__ == "__main__":
     unittest.main()
