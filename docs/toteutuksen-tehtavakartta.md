@@ -94,7 +94,7 @@ Työ on jaettu seuraaviin GitHub-issueihin:
 
 ### Vaihe 4 – Yhteiset ja instanssikohtaiset skeemat
 
-<badge color="success">Valmis ja hyväksytty 30.11.2026</badge>
+**Tila: valmis ja hyväksytty 30.11.2026.**
 
 **Tavoite:** toteuttaa JSON Schema Draft 2020-12 -skeemat, yleinen rakenteellinen validointikerros sekä erillinen usean aineiston toiminnallinen validointi hyväksytyn A1-mallin mukaisesti.
 
