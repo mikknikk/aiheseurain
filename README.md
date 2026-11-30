@@ -6,6 +6,7 @@ Aiheseurain on raporttituottajariippumaton seuranta-, vastaanotto-, validointi- 
 
 - [Uudistettu vaatimusmäärittely](docs/vaatimusmaarittely-uudistus.md) kuvaa järjestelmän toiminnalliset ja laadulliset vaatimukset.
 - [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.
+- [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää koko toteutuksen työpaketeiksi ja ohjaa vaihekohtaisten GitHub-tikettien muodostamista.
 - [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
 - [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
 - [Tietoturvailmoitukset](SECURITY.md) kertoo haavoittuvuuksien turvallisesta ilmoittamisesta.

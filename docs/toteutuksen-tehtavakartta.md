@@ -1,0 +1,386 @@
+# Aiheseuraimen koko toteutuksen tehtäväkartta
+
+**Versio:** 0.1.0  
+**Päiväys:** 30.11.2026  
+**Tila:** alustava tehtäväkartta hyväksytyn toteutussuunnitelman pohjalta  
+**Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
+
+## 1. Tarkoitus ja asema
+
+Tämä tehtäväkartta jäsentää hyväksytyn toteutussuunnitelman koko ensimmäisen version toteutustyön hallittaviksi työpaketeiksi. Se auttaa hahmottamaan työn laajuuden, vaiheiden väliset riippuvuudet, keskeiset tuotokset ja myöhemmin muodostettavat GitHub Issues -tehtävät.
+
+Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisiä tietosopimuksia eikä yksittäisten GitHub-issueiden hyväksymiskriteerejä. Se ei myöskään muuta hyväksyttyjä arkkitehtuuriratkaisuja tai anna lupaa nykyisten automaatioiden muuttamiseen.
+
+### 1.1 GitHub-tikettien muodostamisen periaate
+
+- Kaikki kehitystiketit luodaan ja niitä ylläpidetään ohjelmistorepositoriossa `mikknikk/aiheseurain`, myös silloin, kun toteutus kohdistuu instanssirepoon `mikknikk/aiheseuranta`.
+- Kaikkia myöhempien vaiheiden tikettejä ei luoda etukäteen. Kunkin vaiheen yksityiskohtaiset tiketit muodostetaan ennen kyseisen vaiheen aloittamista, kun edeltävien vaiheiden tulokset ja opit ovat tiedossa.
+- Ennen uuden vaiheen tikettien luontia tarkistetaan tämän kartan työpaketit, toteutussuunnitelman vastaava kohta, riippuvuudet ja jo olemassa olevat tiketit. Päällekkäisiä tikettejä ei luoda.
+- Yksittäiseen issueen kirjataan rajattu toteutettava tulos, repositoriokohde, riippuvuudet, soveltuvat testit ja todennettavat hyväksymiskriteerit. Issue merkitään kehityskäytäntöjen mukaisilla yhdellä komponentti-, prioriteetti- ja tilalabelilla.
+- Työpakettien sisäinen tehtäväjako on alustava. Toteutuksen aikana voidaan jakaa tai yhdistää tikettejä, kunhan hyväksytyn suunnitelman sisältö, riippuvuudet ja hyväksymisrajat säilyvät.
+
+### 1.2 Nykyinen etenemistilanne
+
+Vaihe 2 on käynnissä. Sen ennakkoon luodut tiketit ovat:
+
+| Issue | Aihe | Riippuvuus / järjestys |
+|---|---|---|
+| #269 | Instanssin perustietojen tietosopimus ja skeema | Ensimmäinen |
+| #270 | Uudelleenkäytettävä instanssin käynnistystyönkulku | #269 |
+| #273 | Instanssin käynnistystyönkulku ja ohjelmistorevision SHA-tarkistus | #269 ja #270 |
+| #272 | Vaiheen 2 kokoava tehtävä | Seuraa koko vaiheen etenemistä |
+| #271 | Vaiheen 2 valmistumisen hyväksyntä ja dokumentointi | Viimeinen, kun muut vaiheen työt on hyväksytty |
+
+Tämä kartta ei muuta näiden issueiden sisältöä, tilaa tai riippuvuuksia. Vaihe 3 alkaa vasta, kun vaiheen 2 toteutus on valmis, tarkistettu ja hyväksytty ja valmistuminen on dokumentoitu.
+
+## 2. Työpaketit vaiheittain
+
+Alla olevat työpaketit vastaavat hyväksytyn toteutussuunnitelman vaiheita 1–16. Kunkin työpaketin alatehtävät ovat tikettien muodostamista ohjaavia kokonaisuuksia, eivät vielä GitHub-issueita.
+
+### Vaihe 1 – Ohjelmistorepositorion perustan varmistaminen
+
+**Tavoite:** varmistaa uuden toteutuksen puhdas lähtökohta ja kehitysympäristön vähimmäisedellytykset.
+
+Mahdolliset tehtäväkokonaisuudet:
+- repositorion rakenteen ja aktiivisen tiedostopuun tarkistus;
+- vanhan toteutuksen erottamisen ja arkistoinnin varmistus;
+- Dependabot-määrityksen ja GitHub Actions -riippuvuuksien seurannan tarkistus;
+- SECURITY.md-ohjeen sisällön ja ilmoituskanavan tarkistus;
+- kehityksen dokumentaatio-, testi- ja validointikäytäntöjen lähtötason varmistus.
+
+**Tuotokset:** selkeä ohjelmistorepo, dokumentoidut kehityskäytännöt ja käytössä olevat perustason tietoturva- ja laatumääritykset.
+
+**Riippuvuudet:** toteutussuunnitelman hyväksyntä.  
+**Nykytila:** perustaa on jo toteutettu ja tarkistettu aiemmissa muutoksissa. Uusia tikettejä luodaan vain, jos tarkistuksessa löytyy konkreettinen puute.
+
+### Vaihe 2 – Instanssin perustiedot ja ohjelmistokiinnitys
+
+**Tavoite:** toteuttaa instanssin tunnistaminen ja yhteisen ohjelmiston täsmälliseen commit-revisioon kiinnittäminen.
+
+Mahdolliset tehtäväkokonaisuudet:
+- `config/instance.json`-tietosopimus ja yhteinen skeema;
+- instanssin perustietojen validointi;
+- ohjelmistorevision kanoninen `config/software.json`-määritys;
+- ohjelmistorepon uudelleenkäytettävä käynnistystyönkulku;
+- instanssin käynnistystyönkulun SHA-kiinnitys;
+- JSON-määrityksen ja Actions-`uses`-viittauksen vastaavuuden CI-tarkistus;
+- instanssin käynnistyksen ja virhetilanteiden testaus.
+
+**Tuotokset:** validoitavat instanssin perustiedot ja todennettava ohjelmistorevision kiinnitys.
+
+**Riippuvuudet:** vaihe 1.  
+**Nykytila:** käynnissä; työ hallitaan issueilla #269–#273. Vaihe on hyväksyttävä ennen vaihetta 3.
+
+### Vaihe 3 – Instanssin määritysmalli ja rekisterit
+
+**Tavoite:** toteuttaa instanssikohtaiset seuranta- ja ylläpitomääritykset hyväksytyn määritysmallin mukaisesti.
+
+Mahdolliset tehtäväkokonaisuudet:
+- aiheiden ja pysyvien tunnisteiden määritykset;
+- profiilien määritykset ja viittaussuhteet;
+- tehtävätyyppien määritykset;
+- seurattavien aihe–profiili–tehtävätyyppi-yhdistelmien määritykset ja pysyvät `tracking_id`-tunnisteet;
+- ylläpitotehtävien määritykset ja pysyvät tunnisteet;
+- instanssin yhteinen lähderekisteri ja sen tietorakenne;
+- määritysten hakemisto- ja nimeämiskäytännöt;
+- esimerkkimääritykset sekä niiden keskinäisen eheyden tarkistus.
+
+**Tuotokset:** instanssissa tarvittavat koneellisesti luettavat määritykset ja rekisterit.
+
+**Riippuvuudet:** vaihe 2.
+
+### Vaihe 4 – Yhteiset ja instanssikohtaiset skeemat
+
+**Tavoite:** määritellä muiden tietoaineistojen rakenteet ja niiden rakenteelliset sekä toiminnalliset validoinnit.
+
+Mahdolliset tehtäväkokonaisuudet:
+- yhteisten tietosopimusten skeemat ohjelmistorepoon;
+- instanssikohtaisten määritysten skeemat instanssirepoon;
+- skeemojen versiointi ja yhteensopivuussäännöt;
+- yksittäisten määritystiedostojen validointi;
+- määritysten välisten viittausten ja kokonaisuuden validointi;
+- virheellisten, puuttuvien, ylimääräisten ja keskenään ristiriitaisten tietojen testit.
+
+Vaiheessa ei toteuteta uudelleen vaiheessa 2 tehtyä `config/instance.json`-perustietoskeemaa.
+
+**Tuotokset:** versioidut skeemat, validointitoteutus ja sitä todentavat testit.
+
+**Riippuvuudet:** vaiheet 2 ja 3.
+
+### Vaihe 5 – Tehtäväpyynnön tietosopimus
+
+**Tavoite:** toteuttaa yhteinen tehtäväpyyntömalli ja tehtäväluokkien toisensa poissulkevat rakenteet.
+
+Mahdolliset tehtäväkokonaisuudet:
+- yhteiset juuritason kentät ja niiden validointi;
+- tracking-tehtäväluokan pakolliset kentät ja tunnisteet;
+- maintenance-tehtäväluokan pakolliset kentät ja tunnisteet;
+- `resolved_config`-snapshotin ja aikavälin tietosopimus;
+- ohjelmisto-, instanssi- ja historiaversioiden jäljitettävyys;
+- tehtäväpyynnön ohje- ja historiaviittausten validointi;
+- täsmällisen yhden aktiivisen tehtäväpyynnön periaate;
+- tehtäväluokkien positiiviset ja negatiiviset skeematestit.
+
+**Tuotokset:** versioitu tehtäväpyynnön tietosopimus, skeemat ja validointitestit.
+
+**Riippuvuudet:** vaiheet 3 ja 4.
+
+### Vaihe 6 – Yhteinen tehtäväjono ja suoritusohjaus
+
+**Tavoite:** toteuttaa tehtävien muodostaminen, valinta, määräajat ja hallitut uudelleenyritykset.
+
+Mahdolliset tehtäväkokonaisuudet:
+- seurantatehtävien erääntymisen ja valinnan logiikka;
+- ylläpitotehtävien ajastetut, tapahtumaperusteiset ja manuaaliset käynnistystavat;
+- yhteinen reilu sarjallinen valinta tehtäväluokkien välillä;
+- yhden aktiivisen tehtävän muodostamisen ja varaamisen hallinta;
+- määräaikojen, vanhenemisen ja aktiivisen tehtävän vapauttamisen käsittely;
+- uudelleenyritysten rajat, viiveet, jitter ja virheluokat;
+- keskeytyksistä palautuminen ja myöhäisten toimitusten käsittely;
+- jonon tilan ja valintapäätösten testit.
+
+**Tuotokset:** deterministinen tehtävien ohjausketju ja sen tilasiirtymät.
+
+**Riippuvuudet:** vaiheet 3–5.
+
+### Vaihe 7 – Toimitus- ja tulossopimukset
+
+**Tavoite:** määritellä ja validoida seuranta- ja ylläpitotehtävien erilliset toimitusmuodot.
+
+Mahdolliset tehtäväkokonaisuudet:
+- tracking-tehtävän toimituspaketin rakenne ja tulossopimus;
+- maintenance-tehtävän toimituspaketin rakenne ja tulossopimus;
+- yhteiset toimituksen tunnisteet ja tehtäväpyyntöön sitominen;
+- tehtäväluokkakohtaiset pakolliset ja kielletyt kentät;
+- toimituspakettien validointi ja virhepalautteet;
+- tehtäväluokkien välisten tietojen sekoittumisen estävät testit.
+
+**Tuotokset:** erilliset toimitussopimukset ja vastaanoton käyttöön soveltuvat validoijat.
+
+**Riippuvuudet:** vaiheet 5 ja 6. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
+
+### Vaihe 8 – Kanoniset ajotiedot ja tapahtumahistoria
+
+**Tavoite:** toteuttaa ajon pysyvä tietue, muuttumaton tapahtumahistoria ja tehtäväluokkakohtaiset tilat.
+
+Mahdolliset tehtäväkokonaisuudet:
+- kanonisen `run.json`-ajotietueen rakenne ja elinkaari;
+- yhteisen `events.jsonl`-tapahtumahistorian rakenne;
+- tracking- ja maintenance-ajojen tilamallit;
+- tapahtumien järjestyksen, jäljitettävyyden ja append-only-periaatteen toteutus;
+- hyväksyntä-, hylkäys-, korjaus- ja myöhäisen toimituksen tapahtumat;
+- ajotietojen validointi ja palautumistestit;
+- arkistoinnin ja tietueiden välisen viittauseheyden tarkistus.
+
+**Tuotokset:** luotettava ajohistoria ja tapahtumaketju.
+
+**Riippuvuudet:** vaiheet 5–7.
+
+### Vaihe 9 – Raportintekijän perusprompti ja ohjeviittaukset
+
+**Tavoite:** versioida yhteinen raportintekijän perusprompti ja tehtäväpyynnön ohjeviittaukset.
+
+Mahdolliset tehtäväkokonaisuudet:
+- yhteisen peruspromptin sisältö ja vastuurajat;
+- tehtäväpyynnön ohjeviittausten rakenne ja noutoperiaate;
+- ohjelmisto- ja instanssirepon ohjeiden erottelu;
+- promptien rekisteröinti ja version eheyden tarkistus;
+- promptin ja tehtäväpyynnön yhteensopivuustestit;
+- esimerkkitehtävän läpikäynti ilman tuotantokäyttöön siirtymistä.
+
+**Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
+
+**Riippuvuudet:** vaiheet 3–5. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta.
+
+### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
+
+**Tavoite:** toteuttaa deterministinen toimituksen vastaanotto, validointi ja hyväksyntä/hylkäys.
+
+Mahdolliset tehtäväkokonaisuudet:
+- toimituksen yhdistäminen aktiiviseen tehtäväpyyntöön;
+- toimituspaketin tiedostojen ja rakenteen validointi;
+- tunnisteiden, revisioiden ja tehtäväluokan vastaavuuden tarkistus;
+- kaksoistoimitusten ja virheellisten toimitusten käsittely;
+- A16:n pakolliset tietoturvatarkistukset vastaanottoketjuun;
+- tarkistusten epäonnistumisen vaikutus hyväksyntään ja julkaisuun;
+- vastaanottotapahtumien ja virhetilanteiden kirjaaminen;
+- hyväksytyn ja hylätyn toimituksen päästä päähän -testit.
+
+**Tuotokset:** toimituksen hallittu vastaanotto ja pakolliset tietoturvaportit.
+
+**Riippuvuudet:** vaiheet 7–9. Pakollisia tietoturvatarkistuksia ei siirretä myöhempään laatutarkistusvaiheeseen.
+
+### Vaihe 11 – Idempotentti RSS-julkaisu
+
+**Tavoite:** julkaista vain hyväksytyt seurantatulokset oikeaan RSS-syötteeseen ja varmistaa julkaisun onnistuminen.
+
+Mahdolliset tehtäväkokonaisuudet:
+- hyväksytyn RSS-itemin muodostus ja oikean syötepolun ratkaisu;
+- RSS/XML-skeeman ja sisältövaatimusten validointi;
+- idempotenssi, GUID-yksilöllisyys ja kaksoisjulkaisun esto;
+- korjauspäivitysten ja historian säilyttämisen säännöt;
+- GitHub Pages -rakennuksen ja julkaisun toteutus;
+- julkaisun jälkeinen tiedoston ja sisällön varmennus;
+- julkaisun epäonnistumisen ja uudelleenyrityksen käsittely;
+- RSS-julkaisun integraatio- ja palautumistestit.
+
+**Tuotokset:** validoitu, idempotentti ja varmennettu RSS-julkaisuketju.
+
+**Riippuvuudet:** vaiheet 8 ja 10.
+
+### Vaihe 12 – Älykäs ylläpito ja ihmisen hyväksyntä
+
+**Tavoite:** toteuttaa ylläpitotehtävien ehdotus-, hyväksyntä-, toteutus- ja varmennusketju.
+
+Mahdolliset tehtäväkokonaisuudet:
+- ylläpitotehtävien käynnistys ja ehdotusten tietomalli;
+- ehdotuksen kohdistaminen täsmälliseen revisioon;
+- ihmisen hyväksyntää vaativien muutosten tunnistaminen ja odotustila;
+- hyväksytyn muutoksen toteutus ja tuloksen varmennus;
+- hylkäyksen, vanhentuneen ehdotuksen ja epäonnistumisen käsittely;
+- ylläpitotehtävien tapahtumahistoria ja Valvomon tarvitsemat tiedot;
+- automaattisten ja hyväksyntää vaativien toimien erottavat testit.
+
+**Tuotokset:** jäljitettävä ylläpidon työnkulku, jossa hyväksyntää vaativat muutokset eivät siirry käyttöön ilman ihmisen päätöstä.
+
+**Riippuvuudet:** vaiheet 6–10. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline; haarasuojausta tai teknisesti pakotettua hyväksyntäporttia ei toteuteta. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
+
+### Vaihe 13 – Etusivu ja Valvomo
+
+**Tavoite:** toteuttaa yhteinen käyttöliittymärunko, instanssiriippumaton Etusivu ja Valvomon näkymät.
+
+Mahdolliset tehtäväkokonaisuudet:
+- käyttöliittymän yhteinen rakenne, navigaatio ja saavutettavat peruskomponentit;
+- instanssiriippumaton Etusivu;
+- Valvomon tehtävä- ja seurantakokonaisuuksien näkymä;
+- ajojen, tilojen ja tapahtumahistorian näkymä;
+- jonon, määräaikojen ja virhetilanteiden näkymä;
+- lähderekisterin sekä lähdekohtaisten avaus- ja käyttötilastojen näkymä;
+- ylläpitotehtävien historian ja hyväksyntätilanteen näkymä;
+- lataus-, tyhjä-, virhe- ja osittaisen tiedon tilat;
+- responsiivisuus-, näppäimistö- ja käyttöliittymätestit.
+
+**Tuotokset:** dokumentoitua tietoa käyttävä Etusivu ja Valvomo.
+
+**Riippuvuudet:** käyttöliittymän tietotarpeiden osalta vaiheet 3, 8, 10 ja 12. Toteutus voidaan jakaa näkymäkohtaisiin tiketteihin, mutta yhteinen runko ja tietosopimukset on sovittava ensin.
+
+### Vaihe 14 – RSS-lukija ja saavutettavuus
+
+**Tavoite:** varmistaa RSS-lukijan yhteensopivuus ja käyttöliittymien saavutettavuus.
+
+Mahdolliset tehtäväkokonaisuudet:
+- julkaistujen syötteiden ja RSS-lukijan yhteensopivuuden testaus;
+- RSS-lukijan syötteiden löytämisen ja sisällön esittämisen toimivuus;
+- pitkien raporttien, lähdelinkkien ja metatietojen esitystapa;
+- käyttöliittymien semanttinen rakenne ja otsikkohierarkia;
+- näppäimistökäyttö, näkyvä fokus, kontrastit ja tekstivastineet;
+- responsiivisuus ja zoomaus;
+- automaattiset saavutettavuustarkistukset sekä soveltuvat manuaaliset testit;
+- testaamatta jäävien manuaalisten tarkistusten kirjaaminen erillisiin backlog-tehtäviin.
+
+**Tuotokset:** toimiva RSS-lukijan yhteensopivuus ja dokumentoidut saavutettavuustarkistukset.
+
+**Riippuvuudet:** RSS:n osalta vaihe 11; käyttöliittymien osalta vaihe 13. WCAG-tasoa ei väitetä saavutetuksi ilman asianmukaista testausta.
+
+### Vaihe 15 – Integraatio-, palautumis- ja kokonaisuustestit
+
+**Tavoite:** todentaa koko ohjelmiston toiminta yhdessä ohjelmisto- ja instanssirepositorion kanssa.
+
+Mahdolliset tehtäväkokonaisuudet:
+- päästä päähän -testit tehtävän valinnasta julkaisuun;
+- tracking- ja maintenance-tehtäväluokkien erilliset sekä yhteiset integraatiotestit;
+- virheellisten, myöhäisten, toistuvien ja keskeytyneiden toimitusten testit;
+- jonon, määräaikojen ja uudelleenyritysten palautumistestit;
+- RSS-historian, ajotietojen ja tapahtumahistorian eheyden testit;
+- ohjelmisto- ja instanssirevision kiinnityksen testaus;
+- GitHub Actions -oikeuksien, riippuvuuksien ja tietoturvaporttien tarkistus;
+- dokumentaation, skeemojen, linkkien ja määritysten kokonaisjohdonmukaisuuden katselmointi;
+- käyttöliittymien selaimessa tehtävä tarkistus soveltuvin osin.
+
+**Tuotokset:** dokumentoitu näyttö ensimmäisen version hyväksyttyjen toimintojen yhteentoimivuudesta ja palautumisesta.
+
+**Riippuvuudet:** vaiheet 2–14. Yksittäisten vaiheiden testit tehdään jo niiden toteutuksen yhteydessä; tämä vaihe kokoaa järjestelmätason varmennuksen.
+
+### Vaihe 16 – Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu
+
+**Tavoite:** arvioida mahdollinen siirtymä nykyisistä automaatioista uuteen järjestelmään erillisenä päätöksenä.
+
+Mahdolliset tehtäväkokonaisuudet:
+- siirtymän tarpeen ja rajauksen arviointi;
+- nykyisten automaatioiden, ajastusten, ohjeiden ja tietojen kartoitus;
+- aihe- ja tehtäväkohtaisten vastaavuuksien suunnittelu;
+- tietojen säilyttämisen ja mahdollisen historian siirron arviointi;
+- siirtymän riskit, palautumissuunnitelma ja hyväksymiskriteerit;
+- käyttäjän erillinen päätös siitä, toteutetaanko siirtymä.
+
+**Tuotokset:** siirtymäsuunnitelma ja erillinen hyväksymispäätös tai perusteltu päätös olla siirtymättä.
+
+**Riippuvuudet:** uuden järjestelmän kokonaisuuden arviointi vaiheen 15 jälkeen. Tämä vaihe ei ole lupa muuttaa nykyisiä automaatioita, ajastuksia, ohjeita tai kohdekeskusteluja.
+
+## 3. Vaiheiden väliset riippuvuudet ja rinnakkaisuus
+
+Pääasiallinen etenemispolku on:
+
+1. Perustan varmistaminen.
+2. Instanssin perustiedot ja ohjelmistokiinnitys.
+3. Instanssin määritykset ja rekisterit.
+4. Skeemat ja validoinnit.
+5. Tehtäväpyynnön tietosopimus.
+6. Jono ja suoritusohjaus.
+7. Toimitus- ja tulossopimukset.
+8. Ajotiedot ja tapahtumahistoria.
+9. Raportintekijän perusprompti ja ohjeviittaukset.
+10. Vastaanotto ja tietoturvaportti.
+11. RSS-julkaisu.
+12. Älykäs ylläpito.
+13. Etusivu ja Valvomo.
+14. RSS-lukija ja saavutettavuus.
+15. Integraatio- ja kokonaisuustestit.
+16. Mahdollisen siirtymän erillinen suunnittelu.
+
+Luettelo kuvaa riippuvuuksien päälinjaa, ei sitä, että kaikki vaiheet olisivat täysin peräkkäisiä. Esimerkiksi promptien valmistelua voidaan tehdä rinnakkain muiden tietosopimuksiin perustuvien töiden kanssa, ja käyttöliittymän runkoa voidaan valmistella ennen kaikkien näkymien taustatietojen valmistumista. Rinnakkaisuus sallitaan vain, kun työn tarvitsemat tietosopimukset ja riippuvuudet ovat riittävän vakaat.
+
+Vaiheiden väliset rajapinnat tarkistetaan ennen rinnakkaisten töiden aloittamista. Jos toteutus paljastaa hyväksyttyyn arkkitehtuuriin vaikuttavan ristiriidan, työ keskeytetään kyseisen päätöksen osalta ja suunnitteluratkaisu käsitellään ennen tikettien tai toteutuksen muuttamista.
+
+## 4. Kaikkia vaiheita koskevat läpileikkaavat vaatimukset
+
+Seuraavat asiat eivät ole yksi erillinen loppuvaiheen työpaketti, vaan ne huomioidaan jokaisessa soveltuvassa vaiheessa:
+
+- **Tietosopimukset ja skeemat:** rakenteet, versiot, validointi, viittausten eheys ja virhetilanteet.
+- **Testaus:** yksikkö-, integraatio-, negatiiviset, palautumis- ja regressiotestit muutoksen laajuuden mukaan.
+- **Tietoturva:** vähimmät tarvittavat oikeudet, SHA-kiinnitykset, salaisuuksien käsittely ja pakolliset vastaanottotarkistukset.
+- **Jäljitettävyys:** ohjelmisto-, instanssi-, tehtävä- ja ajorevisiot sekä muuttumaton tapahtumahistoria.
+- **Aikavyöhykkeet:** instanssin yleinen IANA-aikavyöhyke, paikallinen ISO 8601 -esitystapa ja oikeat UTC-offsetit.
+- **Saavutettavuus:** selkeä suomenkielinen sisältö, semanttinen rakenne, näppäimistökäyttö ja soveltuvat automaattiset sekä manuaaliset tarkistukset.
+- **Dokumentaatio:** toteutuksen ja dokumentaation pitäminen samassa muutoksessa; linkkien, esimerkkien ja ristiviittausten tarkistus.
+- **Ylläpidettävyys:** uudet skriptit kommentoidaan suomeksi kehityskäytäntöjen mukaisesti, ja ylläpitäjälle vaikeat ratkaisut selitetään.
+- **Kehitysympäristön rajaus:** ensimmäinen versio pysyy kehitysvaiheessa; haarasuojausta tai vakavan tuotantokäytön julkaisuprosessia ei lisätä tämän kartan perusteella.
+
+## 5. Milloin työpaketista muodostetaan GitHub-tiketit?
+
+Ennen kunkin vaiheen tikettien luontia tehdään seuraava tarkistus:
+
+1. Varmistetaan, että kaikki edeltävän vaiheen hyväksymiskriteerit täyttyvät.
+2. Luetaan toteutussuunnitelman kyseinen osio ja siihen liittyvät tietosopimus- ja ohjedokumentit.
+3. Tarkistetaan, mitä työpaketin osia on jo toteutettu tai katettu olemassa olevilla issueilla.
+4. Jaetaan jäljellä oleva työ itsenäisesti toteutettaviin ja testattaviin kokonaisuuksiin.
+5. Määritellään issueiden väliset riippuvuudet ja mahdolliset rinnakkaiset työt.
+6. Kirjataan jokaiselle issuelle konkreettinen lopputulos ja todennettavat hyväksymiskriteerit.
+7. Valitaan yksi komponentti-, prioriteetti- ja tilalabel kehityskäytäntöjen mukaisesti.
+8. Luodaan tiketit ohjelmistorepoon ja tarkistetaan, että GitHub Projectin synkronointi välittää niiden labelit oikein.
+
+Vaihetta ei aloiteta ennen kuin sen toteuttamiseen tarvittavat tiketit ja riippuvuudet ovat riittävän täsmällisiä. Koko myöhempien vaiheiden tikettijonoa ei kuitenkaan lukita etukäteen.
+
+## 6. Rajaukset
+
+Tämä tehtäväkartta ei:
+- muuta hyväksytyn toteutussuunnitelman sisältöä tai vaiheiden järjestystä;
+- luo automaattisesti GitHub-issueita myöhemmistä vaiheista;
+- käynnistä vaihetta 3 ennen vaiheen 2 hyväksyntää;
+- oikeuta nykyisten automaatioiden, ajastusten, ohjeiden tai kohdekeskustelujen muuttamiseen;
+- ota käyttöön haarasuojausta, pakollista PR-hyväksyntää tai vakavan tuotantokäytön menettelyjä;
+- muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
+
+## 7. Muutoshistoria
+
+- **0.1.0 (30.11.2026):** luotiin koko hyväksytyn toteutussuunnitelman kattava alustava tehtäväkartta. Jäsenneltiin vaiheet 1–16 työpaketeiksi, kirjattiin keskeiset alatehtävät, riippuvuudet, läpileikkaavat vaatimukset ja vaihekohtaisten GitHub-tikettien muodostamisen menettely. Vaiheen 2 olemassa olevat tiketit #269–#273 säilytettiin ennallaan.
