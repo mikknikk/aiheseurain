@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.151  
+**Versio:** 0.3.152  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; avoimien teknisten yksityiskohtien luettelo sisältää vain vielä päätettävät asiat  
-**Perusta:** [Vaatimusmäärittely 0.12.108](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely 0.12.109](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -1687,15 +1687,17 @@ Tässä osiossa pidetään kirjaa asioista, jotka on tietoisesti rajattu ensimm�
 | Toimitusten kryptografiset allekirjoitukset ja erilliset tarkistussummat | Ensimmäiseen versioon riittävät toimituspaketin tiedostojen, rakenteen, tunnisteiden ja aktiiviseen tehtävään kuulumisen tarkistukset. | Jos uhkamalli tai toimituskanavan luonne osoittaa vahvemman eheyden todentamisen tarpeelliseksi. |
 | Batch-ajot eli usean tehtävän käsittely yhdellä käynnistyksellä | Ensimmäisen version toimintamalli muodostaa yhdellä käynnistyksellä enintään yhden tehtäväpyynnön ja sallii vain yhden aktiivisen tehtävän. | Jos usean tehtävän käsittely yhdellä käynnistyksellä osoittautuu myöhemmin tarpeelliseksi. |
 
-Luetteloa ylläpidetään suunnittelun edetessä. Kun myöhemmäksi jätetty asia otetaan työn alle, se siirretään tästä osiosta asianomaiseen toteutusvaiheeseen ja tarvittaessa avoimiin teknisiin yksityiskohtiin. Näin samaa asiaa ei ylläpidetä kahdessa paikassa ristiriitaisin tilatiedoin.
+Luettelo kuvaa ensimmäisen version ulkopuolelle rajattuja tai myöhempään tarpeeseen siirrettyjä ominaisuuksia. Kun jokin niistä päätetään ottaa työn alle, sen toteutuksen laajuus ja hyväksymiskriteerit määritellään kyseisessä GitHub Issue -tehtävässä.
 
-## 6. Avoimet tekniset yksityiskohdat
+## 6. Hyväksymismenettely
 
-A1–A21 on ratkaistu ja niiden päätökset on siirretty pysyviin aihepiirilukuihin. Tällä hetkellä ei ole avoimia arkkitehtuuripäätöksiä, jotka estäisivät toteutussuunnitelman viimeistelyn tai toteutustikettien muodostamisen. Toteutus-, testaus- ja käyttöönottotyöt kirjataan erikseen GitHub Issuesiin; niitä ei pidetä tämän luettelon avoimina suunnittelukysymyksinä.
+Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän suunnittelupohjan. Uusi toteutus suunnitellaan ja rakennetaan puhtaalta pöydältä; vanhaa arkistoitua toteutusta ei käytetä lähtökohtana. Käyttäjä tarkistaa ja hyväksyy toteutussuunnitelman kokonaisuutena ennen tikettien luomista.
 
-Avoimia teknisiä yksityiskohtia lisätään tähän vain, jos toteutuksen suunnittelussa ilmenee aidosti uusi päätöstä vaativa kysymys.
+Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.152 (30.11.2026):** poistettiin tyhjä avoimien teknisten yksityiskohtien luku, koska A1–A21 on ratkaistu eikä uusia avoimia arkkitehtuuripäätöksiä ole. Siirrettiin versiohistoria dokumentin loppuun hyväksymismenettelyn jälkeen. Täsmennettiin myöhempiin versioihin jätettyjen tehtävien käsittelyä sekä synkronoitiin vaatimusmäärittelyn viittaus versioon 0.12.109.
 
 - **0.3.149 (30.11.2026):** korjattiin yleisen tehtävän valmistumisen RSS-julkaisuehto tehtäväluokkatietoiseksi, erotettiin määräajan umpeutuminen tuottajan `failed`-tuloksesta ja määriteltiin sen ajon lopputilaksi `timed_out`. Täsmennettiin, ettei hyväksyntää odottava ylläpitotehtävä pidä yhteisen jonon aktiivista paikkaa varattuna ja että hyväksyntä voi käynnistää uuden suorituksen samalla ylläpitotehtävän tunnisteella. Tehtäväluokkien reiluus säilyy deterministisenä: määräaika ei ohita vuorottelua tai saman luokan ikäjärjestystä ensimmäisessä versiossa. Ei muutettu automaatioita, skeemoja, testejä, työnkulkuja tai GitHub-asetuksia.
 
@@ -1867,9 +1869,3 @@ Avoimia teknisiä yksityiskohtia lisätään tähän vain, jos toteutuksen suunn
 - **0.3.122 (26.11.2026):** siirrettiin hyväksytyt A9–A12-kokonaisuuksien ratkaisut niiden pysyviin aihepiirilukuihin ja poistettiin A9–A12 aktiivisista avoimista suunnittelukokonaisuuksista. Avoimien teknisten yksityiskohtien luettelo rajattiin kysymyksiin, joista tarvitaan vielä päätös ennen toteutussuunnitelman viimeistelyä ja toteutustikettien muodostamista. Toteutus-, testaus- ja käyttöönottotyöt erotettiin suunnittelupäätöksistä. Päätösten sisältöä, toteutusta, skeemoja, testejä tai automaatioita ei muutettu.
 
 - **0.3.121 (26.11.2026):** hyväksyttiin A12:n jonon ja uudelleenyritysten toimintamalli: vaihekohtaiset aikarajat ja yritysrajat, kasvava viive ja jitter, virheluokat, epäonnistuneen aiheen palautuminen normaaliin erääntymisvalintaan, idempotenssi, keskeytyksistä palautuminen, myöhäiset toimitukset, manuaalisen toiminnan rajat, arkistokaranteeni, Valvomon havaittavuus ja ensimmäisen version rajaukset. A11:n ja A12:n ratkaistut alatehtävät poistettiin avoimien tehtävien luettelosta; jäljelle jäävien tunnisteita ei muutettu. Synkronoitiin vaatimusmäärittely ja README. Toteutusta, skeemoja, testejä tai automaatioita ei muutettu.
-
-## 7. Hyväksymismenettely
-
-Tämä dokumentti täydentyy teknisten yksityiskohtien ratkaisun perusteella. Uusi toteutus suunnitellaan ja rakennetaan puhtaalta pöydältä; vanhaa arkistoitua toteutusta ei käytetä lähtökohtana. Käyttäjä tarkistaa ja hyväksyy toteutussuunnitelman kokonaisuutena ennen tikettien luomista.
-
-Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
