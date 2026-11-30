@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:receiver:run:1.0.0",
+  "title": "Vastaanottajan kanoninen ajotietue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "task_class",
+    "task",
+    "software_revision",
+    "instance_revision",
+    "issued_at",
+    "task_lifecycle",
+    "receiver_status",
+    "validation",
+    "publication",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "task_class": {
+      "enum": [
+        "tracking",
+        "maintenance"
+      ]
+    },
+    "task": {},
+    "software_revision": {
+      "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+    },
+    "instance_revision": {
+      "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+    },
+    "issued_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "started_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "deadline_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "completed_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "task_lifecycle": {
+      "enum": [
+        "pending",
+        "running",
+        "waiting_approval",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "receiver_status": {
+      "enum": [
+        "pending",
+        "received",
+        "validating",
+        "accepted",
+        "rejected",
+        "archived"
+      ]
+    },
+    "producer_result": {
+      "enum": [
+        "success",
+        "partial",
+        "no_report",
+        "failed",
+        "completed"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "success",
+        "partial",
+        "no_report",
+        "failed",
+        "completed",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "accepted_delivery": {
+      "type": "object",
+      "properties": {
+        "delivery_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "required": [
+        "delivery_id",
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "$ref": "../common/primitives.schema.json#/$defs/identifier"
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "not_applicable"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "check_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "../common/primitives.schema.json#/$defs/identifier"
+              },
+              "message": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "publication": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_required",
+            "pending",
+            "published",
+            "failed"
+          ]
+        },
+        "feed_path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "item_guid": {
+          "type": "string"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "created_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task_class": {
+            "const": "tracking"
+          }
+        },
+        "required": [
+          "task_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "tracking_id": {
+                "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+              },
+              "topic_id": {
+                "$ref": "../common/primitives.schema.json#/$defs/identifier"
+              },
+              "task_type": {
+                "$ref": "../common/primitives.schema.json#/$defs/identifier"
+              }
+            },
+            "required": [
+              "tracking_id",
+              "topic_id",
+              "task_type"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task_class": {
+            "const": "maintenance"
+          }
+        },
+        "required": [
+          "task_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "task": {
+            "type": "object",
+            "properties": {
+              "maintenance_task_id": {
+                "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+              },
+              "maintenance_type_id": {
+                "$ref": "../common/primitives.schema.json#/$defs/identifier"
+              },
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "instance",
+                      "topic",
+                      "source",
+                      "repository"
+                    ]
+                  },
+                  "targets": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+                    }
+                  }
+                },
+                "required": [
+                  "kind",
+                  "targets"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "maintenance_task_id",
+              "maintenance_type_id",
+              "scope"
+            ],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:receiver:retention-policy:1.0.0",
+  "title": "Tietojen säilytyspolitiikka",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "updated_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "policies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "artifact_type": {
+            "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "minimum_retention_days": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "archive_before_delete": {
+            "type": "boolean"
+          },
+          "exceptions_allowed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "artifact_type",
+          "retention_days",
+          "archive_before_delete",
+          "exceptions_allowed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "updated_at",
+    "timezone",
+    "policies"
+  ]
+}

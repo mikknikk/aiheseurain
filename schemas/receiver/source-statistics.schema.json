@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:receiver:source-statistics:1.0.0",
+  "title": "Lähde- ja sisältökanavatilastot",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "calculated_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "period": {
+      "enum": [
+        "30d",
+        "90d",
+        "all"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "opened": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "success_rate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "runs_attempted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runs_with_success": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel_id": {
+                  "$ref": "../common/primitives.schema.json#/$defs/identifier"
+                },
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "opened": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "failed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "success_rate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "channel_id",
+                "attempts",
+                "opened",
+                "failed"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "source_id",
+          "attempts",
+          "opened",
+          "failed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "calculated_at",
+    "period",
+    "sources"
+  ]
+}

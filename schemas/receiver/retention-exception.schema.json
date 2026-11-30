@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:receiver:retention-exception:1.0.0",
+  "title": "Säilytyspoikkeus",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "exception_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "artifact_type": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "artifact_path": {
+      "$ref": "../common/primitives.schema.json#/$defs/path"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "created_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "released",
+        "expired"
+      ]
+    },
+    "released_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    }
+  },
+  "required": [
+    "schema_version",
+    "exception_id",
+    "artifact_type",
+    "artifact_path",
+    "reason",
+    "created_at",
+    "created_by",
+    "expires_at",
+    "status"
+  ]
+}

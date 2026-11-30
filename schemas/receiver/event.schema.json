@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:aiheseurain:schema:receiver:event:1.0.0",
+  "title": "Tapahtumahistorian tapahtumarivi",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "run_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event_type": {
+      "enum": [
+        "task_created",
+        "task_queued",
+        "task_selected",
+        "task_expired",
+        "run_created",
+        "task_issued",
+        "run_started",
+        "producer_deadline_reached",
+        "delivery_received",
+        "delivery_digest_verified",
+        "delivery_duplicate_detected",
+        "delivery_conflict_detected",
+        "validation_started",
+        "validation_passed",
+        "validation_failed",
+        "delivery_accepted",
+        "delivery_rejected",
+        "retry_scheduled",
+        "retry_started",
+        "publication_started",
+        "publication_committed",
+        "publication_verified",
+        "publication_failed",
+        "delivery_archived",
+        "inbox_cleanup_completed",
+        "run_completed",
+        "run_failed",
+        "maintenance_started",
+        "maintenance_observation_recorded",
+        "maintenance_proposal_created",
+        "maintenance_approval_requested",
+        "maintenance_approved",
+        "maintenance_rejected",
+        "maintenance_change_applied",
+        "maintenance_check_completed",
+        "maintenance_change_verified",
+        "maintenance_completed",
+        "maintenance_failed",
+        "retention_exception_set",
+        "retention_exception_released",
+        "managed_artifact_deleted"
+      ]
+    },
+    "occurred_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "system",
+            "producer",
+            "maintainer",
+            "user"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "references": {
+      "type": "object",
+      "properties": {
+        "delivery_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "attempt_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "proposal_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        },
+        "source_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "channel_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "details": {
+      "type": "object",
+      "properties": {
+        "proposal_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "delivery_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "attempt_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        },
+        "head_sha": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "status": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "previous_status": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "next_status": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "check_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "check_result": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_applicable"
+          ]
+        },
+        "url": {
+          "$ref": "../common/primitives.schema.json#/$defs/url"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifact": {
+          "type": "string"
+        },
+        "retention_until": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "approval_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "event_id",
+    "run_id",
+    "sequence",
+    "event_type",
+    "occurred_at",
+    "actor",
+    "references",
+    "details"
+  ]
+}
