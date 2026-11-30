@@ -1317,8 +1317,8 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 1. Raportin voi tuottaa ihminen, tekoäly, ohjelmisto tai muu soveltuva toimija; yleinen tietosopimus ei edellytä tiettyä tuottajaa.
 2. Aiheiden lisääminen ja muuttaminen tapahtuu määrityksillä ilman yleisen toimintamallin muuttamista, jos olemassa oleva seurantatyyppi riittää.
 3. Kaikki aiheet käyttävät samaa perusajoprosessia ja seurantatyypit erottuvat määritysten ja raporttipohjien avulla.
-4. Yksi käynnistys käsittelee enintään yhden aiheen.
-5. Seuraava aihe valitaan aktiivisista määrityksistä ja seurantatilasta; aiheiden järjestystä ei ole kovakoodattu.
+4. Yksi käynnistys käsittelee enintään yhden tehtävän; tehtävä voi olla seuranta- tai ylläpitotehtävä.
+5. Seuraava tehtävä valitaan yhteisestä jonosta aktiivisten määritysten, käynnistysehtojen ja reiluussääntöjen perusteella; aiheiden tai tehtäväluokkien järjestystä ei kovakoodata.
 6. Valinta huomioi erääntymisen ja odotusajan niin, ettei jokin kelpoinen aihe jää jatkuvasti muiden ohittamaksi.
 7. Jokaisesta käynnistetystä ajosta jää ajotietue, vaikka tuottaja ei pystyisi toimittamaan tulosta; RSS-item on valinnainen.
 8. Ajotietue ja tuottajan tulos yhdistetään `run_id`-tunnisteella.
@@ -1346,7 +1346,14 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 30. Ohjelmisto toimii instanssin tietojen kanssa dokumentoidun rajapinnan ja tietosopimusten kautta olettamatta niiden sijaitsevan samassa repositoriossa tai hakemistorakenteessa.
 31. Instanssin käyttämä ohjelmistoversio on yksilöitävissä, eikä uuden version julkaisu päivitä sitä automaattisesti.
 32. Ensimmäinen toteutus voi käyttää yhtä instanssia ilman keskitettyä monen instanssin palvelua.
-33. Määräajan jälkeen saapuva tulos voidaan hyväksyä alkuperäiselle ajolle, jos myöhempää saman aiheen ja seurantatyypin ajoa ei ole käynnistetty; se ei saa vaikuttaa myöhempien ajojen tietoihin tai tiloihin.
+33. Määräajan jälkeen saapuva seurantatehtävän tulos voidaan hyväksyä alkuperäiselle ajolle, jos myöhempää saman seurattavan yhdistelmän ajoa ei ole käynnistetty; se ei saa vaikuttaa myöhempien ajojen tietoihin tai tiloihin.
+34. Seuranta- ja ylläpitotehtävät käyttävät samaa sarjallista jonoa; tehtäväluokkien reiluus estää toisen luokan jatkuvan syrjäyttämisen.
+35. Ylläpitotehtävä ei edellytä `topic_id`-, `task_type`-, `tracking_id`-, `period`- tai RSS-historiatietoja.
+36. Ylläpitotehtävän suoritustila, hyväksyntäpäätös ja muutoksen toteutuminen ovat erillisiä, jäljitettäviä tietoja.
+37. Ylläpidon pakolliset deterministiset tarkistukset estävät muutoksen toteutuksen, jos jokin vaadittu tarkistus epäonnistuu, puuttuu tai aikakatkaistaan.
+38. Pysyvä ylläpitomuutos edellyttää ehdotuksen tekijästä riippumatonta ihmishyväksyntää täsmälliseen commit-SHA:han sidottuna; hyväksynnän jälkeinen muutos edellyttää uutta hyväksyntää.
+39. Valvomo näyttää ylläpitotehtävien jonotuksen, historian, havainnot, ehdotukset, hyväksynnät, tarkistukset ja toteutuneet muutokset.
+40. Ensimmäinen versio ei edellytä erillistä Codexin GitHub-identiteetin tarkistusta.
 
 ## 16. Avoimet suunnittelukysymykset
 
