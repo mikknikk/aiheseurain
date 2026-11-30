@@ -1367,7 +1367,7 @@ Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yh
 
 ### 17.1 Promptien versionhallinta ja kopioitavuus
 
-Ohjelmistorepon `prompts/`-hakemisto on Aiheseuraimen omien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta ne voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Prompttiedosto sisältää vain käytettävän kehotetekstin, ei Markdown-otsikoita, selityksiä tai versionhallinnan kommentteja.
+Ohjelmistorepon `prompts/`-hakemisto on Aiheseuraimen omien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta ne voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Promptiedosto sisältää vain käytettävän kehotetekstin, ei Markdown-otsikoita, selityksiä tai versionhallinnan kommentteja.
 
 Promptit jaetaan kahteen tyyppiin: käynnistyspromptit (`startup`) ja tuottajan promptit (`producer`). Käynnistysprompti hakee ja tarkistaa aktiivisen tehtäväpyynnön sekä käynnistää käsittelyn. Tuottajan prompti sisältää yhteiset toimintaperiaatteet; ensimmäinen tällainen prompti on A14:n mukainen yhteinen raportintuottajan perusprompti. Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa määritystiedostoissaan.
 
@@ -1381,7 +1381,7 @@ Käynnistyspromptin päivittäminen GitHubissa ei muuta jo ajastetun tehtävän 
 
 Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista ja tehtävätyypin, profiilien sekä aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähderevisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
 
-Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo prompttitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
+Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 18. Muutokset
 
