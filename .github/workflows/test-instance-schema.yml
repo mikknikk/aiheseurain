@@ -6,6 +6,7 @@ on:
       - "schemas/definitions/instance.schema.json"
       - "schemas/examples/**"
       - "scripts/validate_instance.py"
+      - "scripts/validate_instance_configs.py"
       - "tests/test_*.py"
       - "requirements.txt"
       - ".github/workflows/instance-start.yml"
@@ -39,5 +40,7 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Suorita instanssin sopimustestit
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validoi instanssin määritysten eheyden tarkistus testiaineistolla
+        run: python -m unittest tests.test_instance_configs -v
       - name: Validoi kelvollinen esimerkki
         run: python scripts/validate_instance.py --instance schemas/examples/instance-valid.json
