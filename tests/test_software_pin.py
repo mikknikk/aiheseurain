@@ -1,0 +1,102 @@
+"""Testaa keskitetyn ohjelmistorevision kiinnitystarkistuksen hyväksytyt ja hylätyt tapaukset."""
+
+from __future__ import annotations
+
+import copy
+import unittest
+
+from scripts.validate_software_pin import validate_software_pin
+
+SOFTWARE_SHA = "de00c76c2e7c51a1689b161594aa221a745a7dbf"
+VALID_CONFIG = {
+    "schema_version": "1.0.0",
+    "software_repository": "mikknikk/aiheseurain",
+    "software_revision": SOFTWARE_SHA,
+    "update_policy": "manual",
+}
+VALID_WORKFLOW = f"""
+jobs:
+  start:
+    uses: mikknikk/aiheseurain/.github/workflows/instance-start.yml@{SOFTWARE_SHA}
+    with:
+      software_revision: {SOFTWARE_SHA}
+    permissions:
+      contents: read
+"""
+
+
+class SoftwarePinTests(unittest.TestCase):
+    """Varmista SHA:n, repositorion, työnkulun ja kutsutun revision vastaavuus."""
+
+    def test_valid_configuration_and_workflow(self) -> None:
+        self.assertEqual(
+            validate_software_pin(VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA), []
+        )
+
+    def test_missing_configuration_field_is_rejected(self) -> None:
+        config = copy.deepcopy(VALID_CONFIG)
+        del config["software_revision"]
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_unknown_configuration_field_is_rejected(self) -> None:
+        config = {**VALID_CONFIG, "extra": "not allowed"}
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_invalid_sha_length_is_rejected(self) -> None:
+        config = {**VALID_CONFIG, "software_revision": "abc123"}
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_non_hexadecimal_sha_is_rejected(self) -> None:
+        config = {**VALID_CONFIG, "software_revision": "z" * 40}
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_uppercase_sha_is_rejected(self) -> None:
+        config = {**VALID_CONFIG, "software_revision": "A" * 40}
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_wrong_software_repository_is_rejected(self) -> None:
+        config = {**VALID_CONFIG, "software_repository": "other/software"}
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_wrong_update_policy_is_rejected(self) -> None:
+        config = {**VALID_CONFIG, "update_policy": "automatic"}
+        self.assertTrue(validate_software_pin(config, VALID_WORKFLOW, SOFTWARE_SHA))
+
+    def test_uses_sha_mismatch_is_rejected(self) -> None:
+        workflow = VALID_WORKFLOW.replace(SOFTWARE_SHA, "a" * 40, 1)
+        self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
+
+    def test_wrong_repository_in_uses_is_rejected(self) -> None:
+        workflow = VALID_WORKFLOW.replace(
+            "mikknikk/aiheseurain/", "someone/else/", 1
+        )
+        self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
+
+    def test_wrong_workflow_path_is_rejected(self) -> None:
+        workflow = VALID_WORKFLOW.replace(
+            ".github/workflows/instance-start.yml",
+            ".github/workflows/other.yml",
+        )
+        self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
+
+    def test_call_input_mismatch_is_rejected(self) -> None:
+        workflow = VALID_WORKFLOW.replace(
+            f"software_revision: {SOFTWARE_SHA}",
+            f"software_revision: {'b' * 40}",
+        )
+        self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
+
+    def test_missing_call_input_is_rejected(self) -> None:
+        workflow = VALID_WORKFLOW.replace(
+            f"      software_revision: {SOFTWARE_SHA}\\n", ""
+        )
+        self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
+
+    def test_running_workflow_revision_mismatch_is_rejected(self) -> None:
+        self.assertTrue(
+            validate_software_pin(VALID_CONFIG, VALID_WORKFLOW, "a" * 40)
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
