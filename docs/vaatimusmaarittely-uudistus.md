@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.112  
+**Versio:** 0.12.113  
 **Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
 **Päiväys:** 30.11.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -663,7 +663,7 @@ Koko prosessin hyväksymistä varten testataan vähintään seuraavat skenaariot
 
 Hyväksymiskriteereihin kuuluu lisäksi, että jokainen käsittelyvaihe on jäljitettävissä, virheestä jää riittävät tiedot selvittämistä ja palautumista varten, aiemmin hyväksyttyä tai julkaistua sisältöä ei korvata vahingossa eikä julkaisu tai pysyvä muutos voi tapahtua pakollisen validoinnin epäonnistuttua. Ylläpitotehtävän valmistuminen ei itsessään tarkoita ehdotuksen hyväksyntää tai muutoksen toteutusta. Eri aiheiden RSS-sisältöjä ei saa sekoittaa.
 
-Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, tuotantokäyttöönottoa tai toteutussuunnitelman hyväksymistä kokonaisuutena.
+Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, käyttöönottoa tai toteutussuunnitelman hyväksymistä kokonaisuutena.
 
 ## 11. Turvallisuus, eheys ja testaus
 
@@ -683,7 +683,7 @@ Näiden kriteerien määrittely ei vielä tarkoita testien toteuttamista, tuotan
 - Jokaisen ajon yhteydessä tallennetaan käytettyjen yhteisten ja aihekohtaisten määritysten sekä seurantatyypin ja raporttipohjan versiot tai yksilöivät tunnisteet.
 - Julkiset tiedot, ylläpidon tiedot ja salaisuudet erotetaan toisistaan. Käyttöliittymä ja julkiset tiedostot eivät saa paljastaa yksityisiä ajotietoja tai käyttöoikeustunnuksia.
 - Tietoja kerätään ja säilytetään vain määriteltyyn käyttötarkoitukseen tarvittava määrä.
-- Testiaineisto ja tuotantoaineisto pidetään erillään.
+- Testiaineisto ja normaalissa käytössä käsiteltävä instanssiaineisto pidetään erillään.
 - Julkaistujen RSS-itemien muuttumattomuus testataan.
 - Ajon tunnisteiden ja GUIDien yksilöllisyys testataan.
 - Väärään aiheeseen reitittäminen estetään testeillä.
@@ -741,7 +741,7 @@ Näitä voidaan arvioida myöhemmin käytännön tarpeen perusteella. Niiden mah
 Tässä vaiheessa ei:
 
 - muuteta nykyisten raporttituottajien tai käynnistimien asetuksia, ajastuksia, suoritusvälejä, aikavyöhykkeitä, ohjeita tai kohteita ilman erillistä lupaa;
-- aktivoida seurantamoduuleja tai käynnistetä tuotantojulkaisuja;
+- aktivoida seurantamoduuleja tai käynnistää julkaisuja;
 - toteuteta uutta teknistä arkkitehtuuria ennen vaatimusmäärittelyn ja toteutussuunnitelman hyväksyntää;
 - luoda tarpeettomia rinnakkaisia agentteja, tietokantoja tai julkaisupolkuja;
 - rakentaa ensimmäiseen versioon erillistä HTTPS-vastaanottopalvelua tai käyttäjäkohtaista tunnistautumista; erillinen raportintuottajan GitHub App on mahdollinen myöhempien versioiden malli eikä kuulu ensimmäiseen versioon, ja vastaanottajan omaa GitHub Appia ei käytetä oletuksena, jos Actionsin rajatut oikeudet riittävät;
@@ -777,7 +777,7 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 22. Julkiseen raporttiin, RSS-syötteeseen tai Valvomon julkiseen dataan ei päädy salaisuuksia tai tarpeettomia henkilötietoja.
 23. Valvomo ja RSS-lukija käyttävät yhteistä ohjelmistototeutusta mutta näyttävät vain oman instanssinsa tietoja, määrityksiä ja julkaisuja.
 24. Ensimmäisen version Valvomo ja RSS-lukija voivat olla julkisia ilman kirjautumista; julkisiin tietolähteisiin ei sisällytetä salaisuuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä.
-25. Testaus estää tuotantodatan tahattoman muuttamisen.
+25. Testaus estää julkaistavan tai arkistoidun aineiston tahattoman muuttamisen.
 26. Toteutus ei edellytä tarpeettoman monimutkaista rinnakkaisarkkitehtuuria.
 27. Ulkoiset ilmoitukset ja batch-ajot eivät ole ensimmäisen version toteutusvaatimuksia.
 28. Yhteinen ohjelmisto voidaan julkaista ja ottaa käyttöön erillään yksittäisen instanssin määrityksistä ja käyttödatan tiedostoista.
@@ -838,6 +838,8 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
 ## 17. Muutokset
+
+- **0.12.113 – 30.11.2026:** täsmennettiin kehitysversion käyttösanastoa korvaamalla tuotantokäyttöönottoon, tuotantoaineistoon ja tuotantojulkaisuihin viittaavat ilmaukset ensimmäisen version toimintaa vastaavilla termeillä. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.156.
 
 - **0.12.112 – 30.11.2026:** yhdenmukaistettiin ohjelmistoversion kiinnityksen sanasto ja täsmennettiin raportintuottajan ja vastaanottajan roolijaon olevan käsittelysääntö, ei ensimmäisessä versiossa teknisesti haarasuojauksella pakotettu oikeusraja. Synkronoitiin toteutussuunnitelman viittaus versioon 0.3.155.
 
