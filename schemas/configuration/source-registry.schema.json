@@ -11,7 +11,7 @@
     "sources": {
       "type": "array",
       "items": {
-        "$ref": "urn:aiheseurain:schema:common:sources:1.0.0#/$defs/source"
+        "$ref": "https://schemas.aiheseurain/common/sources.schema.json#/$defs/source"
       }
     }
   },
