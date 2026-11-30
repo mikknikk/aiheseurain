@@ -1,6 +1,6 @@
 # Promptien versionhallinta
 
-Tämä hakemisto sisältää Aiheseuraimen käynnistys- ja tuottajapromptien kanoniset, muuttumattomina versioidut tekstit sekä niiden yhteisen rekisterin.
+Tämä hakemisto on Aiheseuraimen käynnistys- ja tuottajapromptien kanoninen, muuttumattomien versioiden säilytyspaikka. `registry.json` on promptien yhteinen rekisteri. Hakemistorakenne määrittelee tulevien promptitiedostojen sijainnit; promptitekstejä ei pidä olettaa olemassa oleviksi ennen kuin ne on lisätty rekisteriin ja hakemistoon.
 
 ## Hakemistorakenne
 
