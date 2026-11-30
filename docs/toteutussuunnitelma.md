@@ -1,9 +1,9 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.156  
+**Versio:** 0.3.157  
 **Päiväys:** 30.11.2026  
 **Tila:** suunnitteluluonnos – hyväksytyt arkkitehtuuriperiaatteet kirjattu; A1–A21 ratkaistu, eikä erillistä avoimien suunnittelukysymysten luetteloa ylläpidetä  
-**Perusta:** [Vaatimusmäärittely 0.12.113](vaatimusmaarittely-uudistus.md)
+**Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
 
@@ -25,6 +25,13 @@ Instanssin yleinen aikavyöhyke määritetään muutettavalla järjestelmätason
 - Raportintuottajan ei tarvitse muodostaa tai palauttaa kokonaista RSS-syötettä eikä muokata julkaistuja syötetiedostoja.
 - Raportintuottaja on vaihdettavissa, kunhan se noudattaa yhteistä, versioitua toimitussopimusta.
 
+### 2.1.1 Ohjelmisto- ja instanssirepositorion vastuunjako
+
+Nykyinen mikknikk/aiheseurain-repositorio toimii Aiheseuraimen yhteisen ohjelmiston kehitysrepositoriona. Siellä ylläpidetään yhteistä sovelluskoodia, uudelleenkäytettäviä työnkulkuja, yhteisiä skeemoja, yleisiä ohjeita ja käyttöliittymien yhteistä toteutusta. Repositorion nykyiset GitHub Pages -sivut ovat ohjelmistorepositorion kehitys- ja esittelysivusto, eivät ensimmäisen instanssin RSS-julkaisupaikka.
+
+Instanssirepositorio on tästä erillinen. Se sisältää kyseisen instanssin aiheet, seurattavat aihe–profiili–tehtävätyyppi-yhdistelmät, profiilit, tehtävätyypit, lähderekisterit, instanssikohtaiset ohjeet, tehtäväpyynnöt, ajotiedot, toimitusarkiston ja julkaistavat RSS-syötteet. Valvomo ja RSS-lukija käyttävät instanssirepositorion tietoja, mutta niiden yhteinen käyttöliittymäkoodi kuuluu ohjelmistorepoon.
+
+Ensimmäisen instanssirepositorion nimeä ei ole vielä päätetty eikä sitä oleteta tämän suunnitelman perusteella jo luoduksi. Tehtäväpyynnön loogiset software- ja instance-repositoriotunnisteet ratkaistaan käyttöönoton määrityksestä. Ohjelmiston ja instanssin nimet, käyttöönottokohtaiset Pages-asetukset sekä yhteisen koodin jakelun ja päivittämisen täsmällinen tekninen mekanismi viimeistellään toteutustiketeissä. Hyväksytty arkkitehtuuriperiaate on, että instanssi käyttää täsmälliseen ohjelmistorevisioon kiinnitettyä yhteistä koodia; yhteistä koodia ei kopioida käsin instanssirepoon rinnakkaisena ylläpidettävänä versiona.
 ### 2.2 GitHub Actions ei tarvitse tekoälyä
 
 GitHub Actionsin ohjaus- ja julkaisukerros on tavallista determinististä ohjelmistologiikkaa. Se ei tarvitse omaa kielimallia, tekoälyagenttia tai muuta tekoälypalvelua.
@@ -1645,18 +1652,21 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 
 ## 4. Ehdotettu toteutuksen vaiheistus
 
-1. Uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan ja tietosopimusten mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana.
-2. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen määrittely: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
-3. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
-4. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
-5. Kanonisen run.json-ajotietueen, yhteisen events.jsonl-tapahtumahistorian, tehtäväluokkakohtaisten tilojen ja hyväksyntä-/muutostapahtumien toteutus.
-6. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
-7. Vastaanottohaara ja Git push -toimituspaketin käsittely sekä idempotentti RSS-julkaisu.
-8. Ylläpidon ehdotus-, tarvittaessa täsmälliseen revisioon sidottu ihmishyväksyntä-, toteutus- ja varmennusprosessi. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline eikä hyväksyntäporttia tai haarasuojausta pakoteta teknisesti. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
-9. Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
-10. RSS-lukijan yhteensopivuuden varmistaminen sekä hyväksyttyjen GitHub-käytäntöjen ja laajennettujen laatutarkistusten käyttöönotto.
-11. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit.
-12. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
+1. Ohjelmistorepositorion uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana.
+2. Instanssin määritysmallin ja rekisterien toteutus: aiheet, profiilit, tehtävätyypit, seurattavat yhdistelmät, ylläpitotehtävien määritykset, lähderekisterit ja muut hyväksytyssä arkkitehtuurissa määritellyt instanssikohtaiset tietoaineistot.
+3. Yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Skeemat sijoitetaan ohjelmistorepoon ja instanssin määritystiedot instanssirepoon.
+4. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
+5. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
+6. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
+7. Kanonisen run.json-ajotietueen, yhteisen events.jsonl-tapahtumahistorian, tehtäväluokkakohtaisten tilojen ja hyväksyntä-/muutostapahtumien toteutus.
+8. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
+9. Vastaanottoprosessin ja toimituspaketin käsittelyn toteutus. A16:n pakolliset tietoturvatarkistukset liitetään vastaanotto- ja julkaisuketjuun alusta lähtien: tarkistuksia ei siirretä myöhempään laatutarkistusten laajennusvaiheeseen. Pakollisen tarkistuksen epäonnistuminen estää kyseisen toimituksen tai julkaisun.
+10. Idempotentin RSS-julkaisun, hyväksyttyjen sisältöjen Pages-rakennuksen ja julkaisun jälkeisen varmennuksen toteutus.
+11. Ylläpidon ehdotus-, tarvittaessa täsmälliseen revisioon sidottu ihmishyväksyntä-, toteutus- ja varmennusprosessi. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline eikä hyväksyntäporttia tai haarasuojausta pakoteta teknisesti. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
+12. Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
+13. RSS-lukijan yhteensopivuuden varmistaminen ja käyttöliittymien saavutettavuuden tarkistukset.
+14. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit sekä ohjelmisto- ja instanssirepositorion välisen revisiokiinnityksen ja käyttöönoton testaus.
+15. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
 
 Vaiheistus on suunnitteluehdotus. Se ei anna lupaa ottaa järjestelmää vakavaan tuotantokäyttöön tai muuttaa nykyisiä automaatioita.
 
@@ -1668,7 +1678,7 @@ Tässä osiossa pidetään kirjaa asioista, jotka on tietoisesti rajattu ensimm�
 |---|---|---|
 | RSS-historian lukemisen optimointi, kuten indeksointi, hakupalvelu tai tiivistelmä-/välimuistiratkaisu | Ensimmäisessä versiossa raportintuottaja lukee koko kyseisen aiheen ja tehtävätyypin RSS-historian suoraan GitHubista. Erillistä hakukerrosta ei tarvita ennen kuin historian koko tai lukemisen kustannus aiheuttaa todellisen ongelman. | Kun RSS-historian koko, käsittelyaika tai raportintuottajan käytettävissä oleva konteksti tekee koko historian lukemisesta epäkäytännöllistä. Alkuperäinen RSS-historia säilyy tällöinkin vertailun lähteenä. |
 | Useat samanaikaiset raportintuottajat, tehtävien varaukset ja rinnakkaisuuden hallinta | Ensimmäisessä versiossa on yksi raportintuottaja ja tehtävät käsitellään sarjallisesti. | Kun käyttöön tulee toinen raportintuottaja tai rinnakkaisille ajoille syntyy todellinen tarve. |
-| Erilliset GitHub App -identiteetit ja teknisesti rajatut kirjoitusoikeudet | Ensimmäisessä versiossa raportintuottaja käyttää nykyistä Codex Connector -yhteyttä ilman erillistä GitHub Appia. Erillinen tuottaja-App voidaan ottaa myöhemmässä versiossa käyttöön, jos se on tarpeen oikeuksien turvalliseksi rajaamiseksi. Vastaanottajan oikeudet toteutetaan ensisijaisesti GitHub Actionsin rajatulla `GITHUB_TOKEN`-tunnisteella; vastaanottajan oma App on varavaihtoehto, jos tarvittavat oikeudet eivät muuten toteudu. | Tavoitemalli on päätetty; tekninen käyttöönotto ja oikeuksien testaus tehdään erillisessä käyttöönottovaiheessa. |
+| Erilliset GitHub App -identiteetit, rulesetit ja teknisesti rajatut kirjoitusoikeudet | Ne eivät kuulu ensimmäiseen versioon. Nykyinen kehitysmalli käyttää Codex Connector -yhteyttä ja GitHub Actionsin työnkulkukohtaisia oikeuksia. Erilliset identiteetit ja tekniset rajoitukset eivät ole ennalta päätetty myöhempi toteutus, vaan vaihtoehto, jonka tarve arvioidaan uudelleen vain, jos käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi. | Vain jos tulevan version käyttötarkoitus ja uhkamalli sitä edellyttävät. |
 | Käyttäjäkohtainen tunnistaminen ja erillinen HTTPS-vastaanottopalvelu | Ensimmäisessä versiossa luotetaan Codex Connectorin kautta tehtävään GitHub-toimitukseen; erillistä käyttäjätunnistautumista tai HTTPS-vastaanottopalvelua ei rakenneta. | Kun tuottajia tulee useita, toimituskanava laajenee GitHubin ulkopuolelle tai uhkamalli edellyttää lähettäjäkohtaista tunnistamista. |
 | Älykkäämpi epäonnistuneiden tehtävien palautuslogiikka | Ensimmäisessä versiossa käytettävien automaattisten käsittely-yritysten määrät, laskentatavat ja määräajat ovat tehtävätyypin määrityksissä ja tarvittaessa profiileissa määritettäviä konfiguroitavia arvoja; niitä ei kovakoodata. | Kun käytännön ajohistoria osoittaa, että yksinkertainen palautusmalli ei riitä. |
 | Ulkoiset ilmoitukset | Ne eivät ole välttämättömiä ensimmäisen version seuranta-, vastaanotto- ja julkaisuketjulle. | Kun ilmoituksille määritellään konkreettinen käyttäjätarve ja kanava. |
@@ -1684,6 +1694,8 @@ Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän
 Toteutussuunnitelman hyväksyminen, tikettien luominen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.157 (30.11.2026):** täsmennettiin ohjelmisto- ja instanssirepositorion vastuunjakoa, muutettiin myöhempien versioiden GitHub App- ja ruleset-ratkaisut uudelleenarvioitaviksi vaihtoehdoiksi, lisättiin määritysten ja rekisterien oma toteutusvaihe sekä tuotiin A16:n tietoturvatarkistukset vastaanotto- ja julkaisuketjuun alusta lähtien.
 
 - **0.3.156 (30.11.2026):** siistittiin vielä kehitysversion käyttöä kuvaavaa sanastoa: korvattiin ensimmäisen version yhteydessä tarpeettomat tuotantokäyttöönotto- ja tuotantoajo-termit täsmällisillä käyttöönotto- ja suoritusilmauksilla.
 
