@@ -8,13 +8,13 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../.github/scripts/check_markdown_docs.mjs", import.meta.url));
 
-function runFixture(document, readmeVersion = "1.0.0") {
+function runFixture(document, readmeVersion = "1.0.0", promptDocument = "# Promptit\\n\\n## Käyttö\\n\\nOhje.\\n") {
   // Luo erillisen väliaikaisen repositorion, jotta virheelliset testit eivät koske oikeita tiedostoja.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aiheseurain-docs-"));
-  fs.mkdirSync(path.join(root, "docs"));
+  fs.mkdirSync(path.join(root, "docs"));\n  fs.mkdirSync(path.join(root, "prompts"));
   const linkLabel = readmeVersion ? "Ohje (" + readmeVersion + ")" : "Ohje";
   fs.writeFileSync(path.join(root, "README.md"), "# Testirepo\n\n[" + linkLabel + "](docs/guide.md)\n");
-  fs.writeFileSync(path.join(root, "docs/guide.md"), document);
+  fs.writeFileSync(path.join(root, "docs/guide.md"), document);\n  fs.writeFileSync(path.join(root, "prompts/README.md"), promptDocument);
   const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8" });
   fs.rmSync(root, { recursive: true, force: true });
   return result;
@@ -69,4 +69,10 @@ test("hylkää puuttuvan sisäisen linkin kohteen", () => {
   fs.rmSync(root, { recursive: true, force: true });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /sisäisen linkin kohdetta ei löydy/);
+});
+
+test("tarkistaa myös prompts-hakemiston Markdown-dokumentit", () => {
+  const result = runFixture("# Ohje\\n", null, "## Virheellinen promptiohje\\n");
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /prompts[\\/]README\\.md: dokumentissa pitää olla täsmälleen yksi H1/);
 });
