@@ -1,0 +1,139 @@
+"""Testaa instanssikohtaisten määritysten tunniste- ja viittauseheys."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+
+from scripts.validate_instance_configs import validate_instance_configs
+
+
+class InstanceConfigIntegrityTests(unittest.TestCase):
+    """Varmista kelvollinen esimerkkikokonaisuus ja keskeisten virheiden havaitseminen."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        for directory in (
+            "config/task-types", "config/profiles", "config/topics",
+            "config/maintenance-tasks", "data/sources", "docs/task-types",
+            "docs/profiles", "docs/topics", "docs/maintenance",
+        ):
+            (self.root / directory).mkdir(parents=True, exist_ok=True)
+        self.write("data/sources/registry.json", {"schema_version": "1.0.0", "sources": []})
+        self.write("config/task-types/news-report.json", {
+            "schema_version": "1.0.0", "id": "news-report",
+            "description": "Esimerkkitehtävätyyppi.",
+            "config_schema": {"repository": "software", "path": "schemas/definitions/task-type-config/news-report.schema.json"},
+            "defaults": {}, "overridable_paths": ["/search_terms"],
+            "processing": {}, "reporting": {}, "default_sources": [],
+            "required_sources": [], "instruction": "docs/task-types/news-report.md",
+        })
+        self.write("docs/task-types/news-report.md", "# Esimerkkitehtävätyyppi\n")
+        self.write("config/profiles/general-news.json", {
+            "schema_version": "1.0.0", "id": "general-news",
+            "task_type": "news-report", "description": "Esimerkkiprofiili.",
+            "settings": {}, "instruction": "docs/profiles/general-news.md",
+        })
+        self.write("docs/profiles/general-news.md", "# Esimerkkiprofiili\n")
+        self.write("config/topics/example-topic.json", {
+            "schema_version": "1.0.0", "topic_id": "example-topic",
+            "tracking_id": str(uuid.uuid4()), "task_type": "news-report",
+            "enabled": False, "profiles": ["general-news"],
+            "interval": {"value": 7, "unit": "day"}, "settings": {},
+            "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
+            "source_selection": {"mode": "inherit", "entries": []},
+            "instruction": "docs/topics/example-topic.md",
+        })
+        self.write("docs/topics/example-topic.md", "# Esimerkkiaihe\n")
+        self.write("config/maintenance-tasks/example-integrity-review.json", {
+            "schema_version": "1.0.0",
+            "maintenance_task_id": str(uuid.uuid4()),
+            "maintenance_type_id": "integrity-review",
+            "description": "Esimerkinomainen ylläpitotehtävä.",
+            "enabled": False,
+            "scope": {"kind": "instance", "targets": []},
+            "trigger": {"mode": "manual", "requester_id": "example-only"},
+            "settings": {"activity_level": "advisory", "allowed_actions": []},
+            "instruction": "docs/maintenance/integrity-review.md",
+        })
+        self.write("docs/maintenance/integrity-review.md", "# Ylläpidon esimerkki\n")
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def write(self, relative_path: str, data: object) -> None:
+        """Kirjoita testin JSON-aineisto tai Markdown-ohje väliaikaiseen instanssiin."""
+        path = self.root / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(data, str):
+            path.write_text(data, encoding="utf-8")
+        else:
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def errors(self) -> list[str]:
+        """Suorita sama tarkistus kuin instanssin käynnistysvaiheessa."""
+        return validate_instance_configs(self.root)
+
+    def test_complete_example_configuration_is_valid(self) -> None:
+        self.assertEqual(self.errors(), [])
+
+    def test_topic_tracking_id_must_be_uuid4(self) -> None:
+        path = self.root / "config/topics/example-topic.json"
+        topic = json.loads(path.read_text(encoding="utf-8"))
+        topic["tracking_id"] = "not-a-uuid"
+        self.write("config/topics/example-topic.json", topic)
+        self.assertTrue(any("tracking_id" in error for error in self.errors()))
+
+    def test_profile_must_match_topic_task_type(self) -> None:
+        path = self.root / "config/profiles/general-news.json"
+        profile = json.loads(path.read_text(encoding="utf-8"))
+        profile["task_type"] = "event-monitor"
+        self.write("config/profiles/general-news.json", profile)
+        self.assertTrue(any("tehtävätyyppi ei vastaa" in error for error in self.errors()))
+
+    def test_example_topic_must_remain_disabled(self) -> None:
+        path = self.root / "config/topics/example-topic.json"
+        topic = json.loads(path.read_text(encoding="utf-8"))
+        topic["enabled"] = True
+        self.write("config/topics/example-topic.json", topic)
+        self.assertTrue(any("ei saa aktivoida" in error for error in self.errors()))
+
+    def test_protected_overrides_are_rejected(self) -> None:
+        path = self.root / "config/task-types/news-report.json"
+        task_type = json.loads(path.read_text(encoding="utf-8"))
+        task_type["overridable_paths"].append("/timezone")
+        self.write("config/task-types/news-report.json", task_type)
+        self.assertTrue(any("suojattua asetusta" in error for error in self.errors()))
+
+    def test_maintenance_task_requires_a_stable_uuid4(self) -> None:
+        path = self.root / "config/maintenance-tasks/example-integrity-review.json"
+        task = json.loads(path.read_text(encoding="utf-8"))
+        task["maintenance_task_id"] = "not-a-uuid"
+        self.write("config/maintenance-tasks/example-integrity-review.json", task)
+        self.assertTrue(any("maintenance_task_id" in error for error in self.errors()))
+
+    def test_manual_trigger_requires_a_requester_reference(self) -> None:
+        path = self.root / "config/maintenance-tasks/example-integrity-review.json"
+        task = json.loads(path.read_text(encoding="utf-8"))
+        task["trigger"] = {"mode": "manual"}
+        self.write("config/maintenance-tasks/example-integrity-review.json", task)
+        self.assertTrue(any("requester_id" in error for error in self.errors()))
+
+    def test_missing_instruction_is_rejected(self) -> None:
+        (self.root / "docs/topics/example-topic.md").unlink()
+        self.assertTrue(any("ohjetiedostoa ei löydy" in error for error in self.errors()))
+
+    def test_required_source_must_be_in_default_sources(self) -> None:
+        path = self.root / "config/task-types/news-report.json"
+        task_type = json.loads(path.read_text(encoding="utf-8"))
+        task_type["required_sources"] = [{"source_id": "official-source", "channel_id": "official-site"}]
+        self.write("config/task-types/news-report.json", task_type)
+        self.assertTrue(any("pakollisen lähde-kanavaparin" in error for error in self.errors()))
+
+
+if __name__ == "__main__":
+    unittest.main()
