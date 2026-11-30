@@ -74,7 +74,7 @@ def validate_software_pin(
 
     # Etsi vain GitHub Actionsin uses-rivit. Muiden actionien viitteet eivät
     # kuulu ohjelmistorevision vertailuun.
-    uses_values = re.findall(r"(?m)^\\s*uses:\\s*([^\\s]+)\\s*$", workflow_text)
+    uses_values = re.findall(r"(?m)^\s*uses:\s*([^\s]+)\s*$", workflow_text)
     expected_prefix = f"{EXPECTED_REPOSITORY}/"
     software_uses = [
         value for value in uses_values if value.startswith(expected_prefix)
@@ -94,7 +94,7 @@ def validate_software_pin(
             )
 
     input_values = re.findall(
-        r"(?m)^\\s*software_revision:\\s*([^\\s#]+)\\s*$", workflow_text
+        r"(?m)^\s*software_revision:\s*([^\s#]+)\s*$", workflow_text
     )
     if len(input_values) != 1:
         errors.append(
