@@ -23,11 +23,9 @@ Nykyiset [GitHub Pages -sivut](https://mikknikk.github.io/aiheseurain/) ovat tä
 
 Kehitystehtävien riippuvuudet hallitaan GitHub Issuesin natiiveilla riippuvuuksilla. Katso [riippuvuuksien hallintaohje](docs/github-riippuvuuksien-hallinta.md) ja [Project-synkronoinnin ohje](docs/github-project-synkronointi.md).
 
-## Historia ja arkisto
+## Vanhan toteutuksen tila
 
-Kehitysjonon aiempi selainkäyttöliittymä, JSON-välimuisti, niiden muodostus- ja riippuvuusautomaatiot, testit sekä tekniset ohjeet on siirretty palautettavina tiedostoina hakemistoon [archive/kehitysjono-2026-11-20](archive/kehitysjono-2026-11-20/).
-
-Aiempi laajempi toteutus ja julkaistu RSS-/raporttihistoria on säilytetty hakemistossa [archive/legacy-implementation-2026-11-20](archive/legacy-implementation-2026-11-20/) vain historiallisena arkistona. Arkistoa ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä.
+Aiemman toteutuksen ja kehitysjonon tiedostot on poistettu aktiivisesta repositorion puusta. Niiden aiemmat commitit säilyvät Git-historiassa, mutta vanhaa toteutusta ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä.
 
 Promptien kanoninen versionhallintapaikka on [prompts/](prompts/). Käynnistys- ja tuottajapromptit pidetään erillisinä, muuttumattomina versioituina tekstitiedostoina. Promptien rekisteri ja käyttöönoton menettely kuvataan hakemiston [README-ohjeessa](prompts/README.md).
 
