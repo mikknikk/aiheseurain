@@ -1398,7 +1398,7 @@ Ensimmäinen versio ei käsittele salaisuuksia eikä yksityisiä tai luottamukse
 Automaattiset tarkistukset muodostetaan toisiaan täydentävistä menetelmistä:
 - tunnettujen salaisuusmallien tunnistus ja tarkoitukseen soveltuva salaisuuksien skannaustyökalu;
 - julkisten tiedostojen ja hakemistojen sallittujen sijaintien luetteloon perustuva tarkistus;
-- JSON-, XML-, RSS- ja muiden rakenteisten tiedostojen skeema- ja muotov validointi sekä kiellettyjen tai yksityisten kenttien tunnistus;
+- JSON-, XML-, RSS- ja muiden rakenteisten tiedostojen skeema- ja muotovalidointi sekä kiellettyjen tai yksityisten kenttien tunnistus;
 - generoitujen raporttien ja muiden julkaisuartefaktien tarkistus ennen julkaisemista;
 - soveltuvien ohjelmistoriippuvuuksien tunnettujen haavoittuvuuksien tarkistus;
 - Git-historian tarkistus, jotta nykyisestä tiedostosta poistettu salaisuus ei jää huomaamatta aiempiin committeihin.
