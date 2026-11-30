@@ -12,7 +12,7 @@ Tarkistus täydentää ihmisen tekemää katselmointia. Se ei arvioi tekstin asi
 2. **Otsikkohierarkia:** otsikkotasoja ei ohiteta, esimerkiksi H1-otsikosta ei siirrytä suoraan H3-otsikkoon.
 3. **Versionumeromerkintä:** Versio-merkintä esiintyy dokumentissa enintään kerran. Jos dokumentissa ei käytetä versionumeromerkintää, tarkistus ei vaadi sen lisäämistä.
 4. **Toistuva sisältö:** täsmälleen saman otsikon ja saman sisältöosion toistuminen havaitaan kopiointivirheenä.
-5. **README-yhteensopivuus:** README:ssä versionumeron yhteydessä linkitetyn versionhallittavan dokumentin versionumeron on vastattava dokumentin omaa versionumeromerkintää.
+5. **README-yhteensopivuus:** README voi linkittää versionhallittaviin dokumentteihin ilman versionumeroita. Jos README:ssä kuitenkin ilmoitetaan dokumentin versionumero, sen on vastattava linkitetyn dokumentin omaa versionumeromerkintää.
 6. **Sisäiset linkit:** suhteellisten Markdown-linkkien kohdetiedostojen on oltava olemassa. Markdown-kohteiden otsikkoankkurien on vastattava kohdedokumentin otsikkoa.
 7. **Testit:** tarkistusskriptin toimintaa testataan sekä kelvollisilla että tarkoituksella virheellisillä esimerkkidokumenteilla.
 
