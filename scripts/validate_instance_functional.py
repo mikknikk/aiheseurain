@@ -257,8 +257,11 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
         if task_class == "tracking":
             if topic is None:
                 errors.append(f"{task_path} | topic_id | required | tracking-tehtävä edellyttää aiheviittausta")
-            elif task.get("tracking_id") != topic.get("tracking_id") or task_type_id != topic.get("task_type"):
-                errors.append(f"{task_path} | tracking_id/task_type | incompatible_reference | tehtävä ei vastaa aihemääritystä")
+            else:
+                if topic.get("enabled") is not True:
+                    errors.append(f"{task_path} | topic_id | disabled | tracking-tehtävän aihemääritys ei ole käytössä")
+                if task.get("tracking_id") != topic.get("tracking_id") or task_type_id != topic.get("task_type"):
+                    errors.append(f"{task_path} | tracking_id/task_type | incompatible_reference | tehtävä ei vastaa aihemääritystä")
             expected_profile_ids = topic.get("profiles", []) if topic else []
             if profile_ids != expected_profile_ids:
                 errors.append(f"{task_path} | profiles | merge_order | tehtävän profiilit tai niiden järjestys eivät vastaa aihemääritystä")
@@ -340,7 +343,13 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                     if setting_path not in allowed:
                         errors.append(f"{task_path} | resolved_config.{setting_path} | protected_override | production-määrityksen asetus ei ole sallittu ylikirjoitus")
             else:
-                expected_settings = base_settings
+                expected_settings = copy.deepcopy(task_type.get("defaults", {}))
+                for profile in profile_data:
+                    expected_settings = merge(expected_settings, profile.get("settings", {}))
+                for setting_path in leaves(snapshot_settings):
+                    if setting_path not in allowed:
+                        errors.append(f"{task_path} | resolved_config.{setting_path} | protected_override | kertapyynnön asetus ei ole tehtävätyypin sallittu ylikirjoitus")
+                expected_settings = merge(expected_settings, snapshot_settings)
             expected_snapshot = merge(expected_settings, {"timezone": timezone_name, "execution_policy": execution_policy})
             if snapshot != expected_snapshot:
                 errors.append(f"{task_path} | resolved_config | merge_mismatch | production-snapshot ei vastaa tehtävätyypin, profiilien ja tuotantotehtävän asetuksia")
