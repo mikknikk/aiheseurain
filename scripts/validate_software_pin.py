@@ -121,8 +121,8 @@ def validate_software_pin(
             errors.append("Jonotustyönkulun juuren on oltava YAML-objekti.")
         else:
             triggers = queue_document.get("on")
-            if not isinstance(triggers, dict) or "schedule" not in triggers or "workflow_dispatch" not in triggers:
-                errors.append("Jonotustyönkulussa on oltava sekä schedule- että workflow_dispatch-trigger.")
+            if not isinstance(triggers, dict) or "workflow_dispatch" not in triggers:
+                errors.append("Jonotustyönkulussa on oltava workflow_dispatch-trigger; automaattinen käynnistys hoidetaan ulkoisella cron-ajastuksella.")
             concurrency = queue_document.get("concurrency")
             if not isinstance(concurrency, dict):
                 errors.append("Jonotustyönkulusta puuttuu instanssikohtainen concurrency-ryhmä.")
