@@ -19,7 +19,7 @@ Aiheseuraimen määrityksissä erotetaan toisistaan neljä käsitettä:
 
 1. **Aihe (topic):** mistä kokonaisuudesta ollaan kiinnostuneita. Aihe voi olla henkilö, ilmiö, tieteenala, tuotejoukko, paikka, kulttuurinen kokonaisuus tai muu rajattu kohde.
 2. **Tehtävätyyppi (task type):** mitä tiedolle tehdään. Esimerkkejä ovat uutisten kerääminen, tapahtumien tunnistaminen, hintojen mittaaminen, tietokannan kokoaminen, historiallinen tutkimus, vertailu ja analyysi.
-3. **Suoritustapa (execution):** milloin ja millä ehdolla tehtävä suoritetaan. Vähimmäistarpeet ovat kertaluonteinen manuaalinen käynnistys, ajastettu toistuva suoritus ja tapahtumaperusteinen käynnistys. Suoritustapa ei määrää tehtävän sisältöä tai julkaisumuotoa.
+3. **Suoritustapa (execution):** milloin ja millä ehdolla tehtävä suoritetaan. Vähimmäistarpeet ovat kertaluonteinen manuaalinen käynnistys, ajastettu toistuva suoritus ja tapahtumaperusteinen käynnistys. Suoritustapa ei määrää tehtävän sisältöä tai julkaisumuotoa. `production`-tehtävän suoritustapa voi olla manuaalinen kertakäynnistys, ajastettu suoritus tai tapahtumaperusteinen käynnistys.
 4. **Julkaisu (publication):** mikä hyväksytystä tuloksesta julkaistaan ja missä muodossa. Yksi suoritus voi tuottaa nolla, yhden tai useita julkaisuja, ja julkaisut voivat käyttää eri muotoja.
 
 Näitä käsitteitä ei sidota toisiinsa tarpeettomasti. Aihetta ei kovakoodata ohjelmistoon. Tehtävätyyppi määrittelee käsittelyn ja sen tarvitsemat asetukset, ei pakota tiettyä julkaisukanavaa. Suoritustapa ei edellytä raportointijaksoa silloin, kun tehtävä ei käsittele aikaväliä. Julkaisumuoto ei määrää kerätyn aineiston tietomallia.
@@ -34,7 +34,7 @@ Tehtäväluokat ovat `tracking`, `production` ja `maintenance`. Niillä on erill
 - `production` kuvaa sisältöä ja aineistoja tuottavia tehtäviä, myös kertaluonteista tutkimusta.
 - `maintenance` kuvaa järjestelmän, määritysten ja lähderekisterin ylläpitotehtäviä. Sitä ei käytetä yleisen sisällöntuotannon kiertotienä.
 
-Yleiskäyttöinen sisällöntuotanto tarvitsee lisäksi tuen tehtäville, jotka eivät ole ylläpitoa eivätkä välttämättä jatkuvaa seurantaa. Esimerkkejä ovat kertaluonteinen tutkimus, hakemiston kokoaminen, historiikin laatiminen ja tiettyyn kysymykseen vastaava vertailu. Tätä varten lisätään erillinen `production`-tehtäväluokka. Se kattaa kertaluonteiset ja tarvittaessa toistuvat sisällöntuotanto-, tutkimus-, vertailu- ja kokoelmanmuodostustehtävät. Tehtävän varsinainen käsittely määritellään edelleen erillisellä `task_type`-tunnisteella. Ratkaisua ei toteuteta naamioimalla kertatehtävää tracking- tai maintenance-tehtäväksi.
+Esimerkkejä `production`-tehtävistä ovat kertaluonteinen tutkimus, hakemiston kokoaminen, historiikin laatiminen ja tiettyyn kysymykseen vastaava vertailu. Tehtävän varsinainen käsittely määritellään erillisellä `task_type`-tunnisteella. `production`-tehtävää ei naamioida tracking- tai maintenance-tehtäväksi.
 
 Kertaluonteinen tehtävä voi sisältää aiheen, tehtävätyypin, profiileja ja aineistoviittauksia, mutta sen ei tarvitse sisältää `tracking_id`-tunnistetta, toistuvaa suoritusväliä, raportointijaksoa tai aiempaa RSS-historiaa. Jos tehtävä käsittelee rajattua ajanjaksoa, ajanjakso määritellään tehtävän syötteenä; sitä ei päätellä suorituksen ajankohdasta. Toistuva tehtävä voi puolestaan käyttää samaa käsittely- ja tulosmallia, mutta sen käynnistys- ja erääntymissäännöt määritellään erikseen.
 
