@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.8  
+**Versio:** 1.0.9  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
 **Päivitetty:** 1.12.2026
 
@@ -58,14 +58,14 @@ Jokainen artefakti kuvataan manifestissa vähintään seuraavilla kentillä:
 - artifact_id: toimituksen sisällä yksilöllinen tunniste;
 - artifact_type: vapaa, tehtävätyypin sopimuksen mukainen semanttinen tunniste;
 - media_type: MIME-tyyppi;
-- repository, path ja revision: täsmällinen sijainti ja artefaktin sisältävä toimitusrevisio;
+- repository ja path: täsmällinen sijainti toimituspaketin sisällä;
 - sha256: sisällön tarkistussumma;
 - size_bytes: tiedoston koko;
 - valinnaiset title, description, created_at ja derived_from-viittaukset. Johdannaisviittaus osoittaa saman toimituksen toiseen artefaktiin.
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
-Artefaktin revision on oltava sen toimituscommitin SHA, jossa toimitusmetatieto ja artefaktit ovat. Se ei ole sama asia kuin software_revision tai instance_revision, jotka kuvaavat tuottajan käyttämiä lähtörevisioita. Vastaanottaja vertaa toimituksen software_revision- ja instance_revision-arvoja run-tietueen lähtörevisioihin sekä artefaktien revision-arvoja run-tietueen deliveries[].revision-arvoon. Run-tietueen task_request.revision vastaa sen instance_revision-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
+Artefaktin revision on oltava sen toimituscommitin SHA, jossa toimitusmetatieto ja artefaktit ovat. Se ei ole sama asia kuin software_revision tai instance_revision, jotka kuvaavat tuottajan käyttämiä lähtörevisioita. Vastaanottaja vertaa toimituksen software_revision- ja instance_revision-arvoja run-tietueen lähtörevisioihin. Toimituscommitin SHA yksilöi samalla kaikki toimituspaketin artefaktipolut; vastaanottaja tarkistaa tiedostojen SHA-256-summat ja koot. Run-tietueen task_request.revision vastaa sen instance_revision-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
 ### 3.3 Julkaisupyynnöt ja adapterit
 
@@ -183,6 +183,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.9 – 1.12.2026:** poistettiin artefaktimanifestin itseviittaava revision-kenttä; koko toimituspaketin SHA yksilöidään run-tietueen deliveries[].revision-kentässä ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla.
 - **1.0.8 – 1.12.2026:** täsmennettiin lähtörevisioiden ristiinvalidointi run-tietueen snapshotiin ja artefaktirevision vertailu toimituscommitin revisioon.
 - **1.0.7 – 1.12.2026:** erotettiin tuottajan käyttämät lähtörevisiot toimituscommitin artefaktirevisiosta ja määriteltiin vastaanottajan vertailu run-tietueen delivery revision -arvoon.
 - **1.0.6 – 1.12.2026:** kirjattiin v2-run- ja tapahtumaskeemojen #314 valmistuminen sekä run-tietueen toimitus-, artefakti- ja julkaisukytkennät.
