@@ -40,7 +40,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             (self.root / folder).mkdir(parents=True, exist_ok=True)
         self.write("config/instance.json", {
             "timezone": "Europe/Helsinki",
-            "queue_policy": {"fairness": {"max_consecutive_same_class": 2}},
+            "queue_policy": {"fairness": {"max_consecutive_same_class": 2}, "atomic_write": {"max_conflict_retries": 3}},
         })
         self.write("data/sources/registry.json", {"schema_version": "1.0.0", "sources": []})
         self.catalog, self.schema_errors = load_schema_catalog()
