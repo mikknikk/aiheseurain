@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.23  
+**Versio:** 0.1.24  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 ensimmäinen instanssi-integraatio toteutettu; #302–#303 hyväksytty, #304–#306 kesken 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -31,7 +31,7 @@ Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luod
 | #272 | Vaiheen 2 kokoava tehtävä | Done |
 | #271 | Vaiheen 2 valmistumisen hyväksyntä ja dokumentointi | Done |
 
-Tämä kartta ei muuta näiden issueiden sisältöä tai riippuvuuksia. Vaihe 2:n tekninen toteutus, CI-varmennus ja hyväksyntä ovat valmiit. Vaihe 3:n tiketit #280–#286 on muodostettu hyväksytyn toteutussuunnitelman perusteella. Repositorioissa on edelleen kaksi yhdistettyä mutta poistamatonta työhaaraa: ohjelmistorepossa `centralize-instance-pin-validation` ja instanssirepossa `remove-instance-local-validation`. Ne eivät sisällä yhdistämätöntä toteutusta, mutta niiden poistaminen on vielä tekemättä GitHub-yhteyden käyttöoikeusrajoituksen vuoksi.
+Tämä kartta ei muuta näiden issueiden sisältöä tai riippuvuuksia. Vaihe 2:n tekninen toteutus, CI-varmennus ja hyväksyntä ovat valmiit. Vaihe 3:n tiketit #280–#286 on muodostettu hyväksytyn toteutussuunnitelman perusteella. Molempien repositorioiden haarat tarkistettiin 1.12.2026: ohjelmistorepositoriossa ja instanssirepositoriossa on kummassakin vain `main`. Aiemmin yhdistetyt työhaarat on poistettu, eikä ylimääräisiä kehityshaaroja ole jäänyt avoimiksi.
 
 ## 2. Työpaketit vaiheittain
 
