@@ -169,6 +169,35 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assert_schema_valid(check, "receiver/queue-check.schema.json")
         self.assertEqual(check["rejected_candidates"][0]["candidate_id"], "invalid-topic")
 
+    def test_retry_schedule_and_start_are_persisted_in_run_and_event_contracts(self):
+        self.add_tracking_configuration()
+        process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA,
+        )
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        scheduled = schedule_retry(
+            run, task, phase="task", now=NOW, attempt_number=1,
+            attempt_id="attempt-1", next_attempt_id="attempt-2",
+            error_class="transient", idempotent=True,
+            sequence=3, event_id="retry-scheduled-1",
+        )
+        self.assertTrue(scheduled["decision"]["retry"])
+        self.assertEqual(scheduled["run"]["retry_state"]["status"], "scheduled")
+        self.assert_schema_valid(scheduled["run"], "receiver/run.schema.json")
+        self.assert_schema_valid(scheduled["event"], "receiver/event.schema.json")
+
+        started = start_scheduled_retry(
+            scheduled["run"], now=scheduled["decision"]["next_attempt_at"],
+            sequence=4, event_id="retry-started-1",
+        )
+        self.assertEqual(started["status"], "started")
+        self.assertEqual(started["run"]["retry_state"]["status"], "running")
+        self.assert_schema_valid(started["run"], "receiver/run.schema.json")
+        self.assert_schema_valid(started["event"], "receiver/event.schema.json")
+
     def test_pending_task_blocks_second_selection(self):
         self.add_tracking_configuration()
         process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
