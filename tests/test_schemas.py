@@ -24,7 +24,7 @@ EXAMPLES = {
         "defaults":{},"overridable_paths":["/search_terms"],
         "processing":{"purpose":"report","period_required":True},
         "reporting":{"language":"fi","delivery_format":"rss_item","include_full_report":True,"rss_link_element":False},
-        "default_sources":[],"required_sources":[],"instruction":"docs/task-types/news-report.md"},
+        "default_sources":[],"required_sources":[],"instruction":"docs/task-types/news-report.md","execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
     "configuration/profile.schema.json": {
         "schema_version":"1.0.0","id":"general-news","task_type":"news-report","description":"Example profile","settings":{},"instruction":"docs/profiles/general-news.md"},
     "configuration/topic.schema.json": {
