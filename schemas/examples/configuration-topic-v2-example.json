@@ -1,0 +1,15 @@
+{
+  "schema_version": "2.0.0",
+  "topic_id": "example-topic-v2",
+  "tracking_id": "5b2e4a77-1d80-4c1b-a7c2-9f4b11b6e111",
+  "task_type": "research",
+  "enabled": false,
+  "profiles": [],
+  "interval": {"value": 7, "unit": "day"},
+  "settings": {"question": "Example tracking research"},
+  "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
+  "source_selection": {"mode": "inherit", "entries": []},
+  "instruction": "docs/topics/example-topic-v2.md",
+  "initial_due_at": "2026-12-02T09:00:00+02:00",
+  "publication_targets": []
+}
