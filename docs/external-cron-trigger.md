@@ -4,7 +4,7 @@
 
 Tämä on vaihtoehtoinen tapa käynnistää instanssin nykyinen jonotarkistustyönkulku ulkoisen palvelimen cron-ajastuksesta. Ulkoinen palvelin lähettää GitHub API:lle `workflow_dispatch`-pyynnön; varsinainen jonon tarkistus ja Aiheseuraimen käsittely tapahtuvat edelleen GitHub Actionsissa.
 
-Tämä vaihtoehto ei ole oletusarvoinen ajastusratkaisu eikä sitä ole otettu käyttöön instanssissa. Nykyinen GitHub Actions -ajastus säilyy käytössä, kunnes ulkoiseen ajastukseen siirtymisestä päätetään erikseen.
+Tämä on Aiheseuraimen nykyinen ajastusratkaisu. Instanssin `queue-check.yml`-työnkulun GitHub Actions `schedule`-käynnistys on poistettu käytöstä; ulkoinen Linux-palvelin käynnistää työnkulun `workflow_dispatch`-rajapinnan kautta.
 
 ## Tiedostot
 
@@ -95,7 +95,7 @@ Cron suorittaa skriptin root-käyttäjänä, jolloin se voi lukea vain rootille 
 
 - Instanssin `queue-check.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys.
 - GitHub Actions -työnkulun käyttöoikeuksien ja concurrency-asetusten on säilyttävä nykyisen toteutuksen mukaisina.
-- Ulkoinen cron korvaa GitHubin `schedule`-tapahtuman vain erillisellä päätöksellä. Päällekkäisiä ajastuslähteitä ei pidä jättää aktiivisiksi.
+- Instanssin `queue-check.yml`-työnkulussa ei ole GitHub `schedule`-käynnistystä. Ulkoisen cron-ajastimen tulee olla käytössä, jotta jonotarkistus käynnistyy automaattisesti.
 - Ulkoisen palvelimen tehtävä on vain lähettää käynnistyspyyntö. Se ei käsittele tehtäväjonoa eikä kirjoita instanssirepositorioon.
 - GitHubin API:n hyväksymä pyyntö ei yksin takaa, että workflow suorittuu onnistuneesti. Suorituksen tila ja virheet tarkistetaan GitHub Actionsista.
 - GitHubin concurrency-asetus sarjallistaa saman instanssin työnkulkuja, mutta se ei ole ulkoisen ajastimen virheiden valvontaa. Ajastimen ja palvelimen lokitus sekä hälytykset on järjestettävä erikseen.
