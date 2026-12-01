@@ -76,7 +76,7 @@ jobs:
             python ../software/scripts/record_queue_check_failure.py \
               --instance-root . \
               --software-revision "$SOFTWARE_REVISION" \
-              --instance-revision "$expected_head" \
+              --instance-revision "$GITHUB_SHA" \
               --trigger "$TRIGGER_TYPE" \
               --workflow-run-id "$GITHUB_RUN_ID" \
               --error "Instance startup validation failed. See the validate job logs."
@@ -139,6 +139,21 @@ jobs:
             expected_head=$(git rev-parse origin/main)
             git reset --hard "$expected_head"
             git clean -fd
+
+            # Varmennus koski GITHUB_SHA-revisiota. Älä käytä uudempaa
+            # määritys-, ohje-, tapahtuma- tai ajohistoriaa ilman uutta validointia.
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" "$expected_head"; then
+              echo "Virhe: validoitu instanssirevisio ei ole nykyisen HEADin esi-isä."
+              exit 1
+            fi
+            changed_inputs=$(git diff --name-only "$GITHUB_SHA" "$expected_head" -- \
+              config docs data/sources data/maintenance-requests data/tehtava.json runs \
+              .github/workflows/start-instance.yml .github/workflows/queue-check.yml)
+            if [ -n "$changed_inputs" ]; then
+              echo "Virhe: instanssin syöteaineisto muuttui validoinnin jälkeen; seuraava tarkistus validoi uuden revision."
+              printf '%s\\n' "$changed_inputs"
+              exit 1
+            fi
 
             set +e
             scheduler_output=$(python ../software/scripts/instance_scheduler.py \
