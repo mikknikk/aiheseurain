@@ -23,7 +23,6 @@
       "media_type": "application/json",
       "repository": "instance",
       "path": "runs/20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32/artifacts/source-review.json",
-      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
       "size_bytes": 1024,
       "title": "Source review"
