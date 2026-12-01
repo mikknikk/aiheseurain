@@ -325,7 +325,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                     and hours == set(range(24))
                     and days == set(range(1, 32))
                     and months == set(range(1, 13))
-                    and weekdays == set(range(8))
+                    and weekdays == set(range(7))
                 )
             except ValueError:
                 valid_schedule = False
