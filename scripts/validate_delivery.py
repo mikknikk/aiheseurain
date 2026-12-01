@@ -6,10 +6,14 @@ from datetime import datetime
 from typing import Any
 
 
-def validate_delivery_references(delivery: dict[str, Any], delivery_revision: str | None = None) -> list[str]:
+def validate_delivery_references(delivery: dict[str, Any], delivery_revision: str | None = None, expected_software_revision: str | None = None, expected_instance_revision: str | None = None) -> list[str]:
     """Tarkista viittaukset ja aikajärjestys skeemavalidoinnin lisäksi."""
     errors: list[str] = []
     delivery_id = delivery.get("delivery_id")
+    if expected_software_revision and delivery.get("software_revision") != expected_software_revision:
+        errors.append("software_revision | revision_mismatch | toimituksen ohjelmistorevisio ei vastaa run-tietueen revisiota")
+    if expected_instance_revision and delivery.get("instance_revision") != expected_instance_revision:
+        errors.append("instance_revision | revision_mismatch | toimituksen instanssirevisio ei vastaa run-tietueen revisiota")
     if delivery.get("supersedes_delivery_id") == delivery_id and delivery_id is not None:
         errors.append("supersedes_delivery_id | self_reference | toimitus ei voi korvata itseään")
 
