@@ -19,7 +19,7 @@ Tavoitteena ei ole muuttaa kaikkea yhdeksi yleiseksi, heikosti validoiduksi JSON
 1. **Tehtäväluokka, tehtävätyyppi ja suoritustapa ovat eri asioita.**
    - `task_class` määrää tehtävän ohjaus- ja elinkaarisäännöt: `tracking`, `production` tai `maintenance`.
    - `task_type` kertoo, mitä aineistolle tehdään. Se ei määrää tehtäväluokkaa, aikataulua eikä julkaisumuotoa.
-   - Käynnistystapa (`manual`, `scheduled`, `event`) kuvaa, miksi suoritus käynnistyi. Se ei määrää käsittelyä eikä tulosmuotoa.
+   - Käynnistystapa (`manual`, `scheduled`, `event`` kuvaa, miksi suoritus käynnistyi. Se ei määrää käsittelyä eikä tulosmuotoa.
 
 2. **Aihe ei ole tehtävän pakollinen tunniste.**
    - Tracking-tehtävässä `topic_id` ja `tracking_id` ovat pakollisia.
@@ -63,7 +63,7 @@ Tehtävätyyppi säilyy yhteisenä, uudelleenkäytettävänä käsittelyn määr
 - ohjeviittaus;
 - tehtävän ja vastaanoton tekninen suorituspolitiikka.
 
-Tehtävätyyppi ei määritä julkaisukanavaa. Nykyisen tehtävätyyppiskeeman `reporting`-lohko (`delivery_format`, `include_full_report`, `rss_link_element`) poistuu uuden määritysversion tavoitemallista ja sen vastuu siirtyy julkaisukohteille.
+Tehtävätyyppi ei määritä julkaisukanavaa. Nykyisen tehtävätyyppiskeeman `reporting`-lohko (`delivery_format`, `include_full_report`, `rss_link_element`` poistuu uuden määritysversion tavoitemallista ja sen vastuu siirtyy julkaisukohteille.
 
 Nykyinen `processing.period_required` korvataan uudessa määrityksessä yksiselitteisemmällä `period_requirement`-arvolla:
 - `required`: tehtävätyyppi edellyttää käsiteltävää aikaväliä;
@@ -152,7 +152,7 @@ Yhteisten kenttien merkitys pysyy samana tehtäväluokasta riippumatta. `inputs`
 | `maintenance_type_id` | Ei käytössä | Ei käytössä | Pakollinen |
 | `profiles` | Pakollinen luettelo, voi olla tyhjä | Valinnainen luettelo | Ei käytössä |
 | `period` | Pakollinen | Tehtävätyypin `period_requirement`-arvon mukaan | Ei käytössä |
-| `history` (RSS-historia) | V1:ssä pakollinen; V2:ssa vain adapterin tilana/tyypitettynä viittauksena, jos tarpeen | Ei yleinen vaatimus | Ei käytössä |
+| `history` (RSS-historia` | V1:ssä pakollinen; V2:ssa vain adapterin tilana/tyypitettynä viittauksena, jos tarpeen | Ei yleinen vaatimus | Ei käytössä |
 | `scope` | Ei käytössä | Ei käytössä | Pakollinen |
 | `trigger` | Pakollinen, nykyisessä mallissa scheduled | Pakollinen, mikä tahansa kolmesta tilasta | Pakollinen, nykyiset kolme tilaa |
 
@@ -209,8 +209,8 @@ Julkiseen Pages-aineistoon vietävä sisältö muodostetaan erikseen validoiduis
 | `inputs` | Revisioidut aineistoviittaukset | Säilyy yhteisenä; tukee myös tuotantotehtävän käyttäjän toimittamia syötteitä |
 
 Migraatioperiaatteet:
-- Nykyisiä skeematiedostoja ja `1.0.0)-tehtäväpyyntöjä ei muuteta jälkikäteen.
-- Uusi tehtäväpyyntösopimus on `2.0.0) ja sillä on oma skeematiedosto ja `$id).
+- Nykyisiä skeematiedostoja ja `1.0.0`-tehtäväpyyntöjä ei muuteta jälkikäteen.
+- Uusi tehtäväpyyntösopimus on `2.0.0` ja sillä on oma skeematiedosto ja `$id`.
 - Uudet määrityssopimukset saavat omat uudet versiot. Yhteensopimattomia kenttämuutoksia ei tehdä PATCH- tai MINOR-version sisällä.
 - Vanhoja instanssimäärityksiä ei pakoteta muuttamaan yhdellä kertaa. Validointi tunnistaa selvästi, minkä sopimusversion aineistoa käsitellään.
 - Migraatio tehdään tarvittaessa rinnakkaisena lukutukena ja hallittuna uuden määrityksen käyttöönottona. Vanhoja ajoja, toimituksia, RSS-itemeitä tai julkaisuja ei kirjoiteta uudelleen.
@@ -218,7 +218,11 @@ Migraatioperiaatteet:
 
 ## 7. Toteutuksen vaiheistus ja tikettijako
 
-Suunnittelun perusteella työ jaetaan seuraaviin erillisiin kokonaisuuksiin. Jokainen toteutustiketti sisältää oman muutoksen positiiviset ja negatiiviset testit, esimerkit ja dokumentaatiopäivitykset. Tiketit toteutetaan järjestyksessä ja suoraan `main)-haaraan.
+Suunnittelun perusteella työ jaetaan seuraaviin erillisiin kokonaisuuksiin. Jokainen toteutustiketti sisältää oman muutoksen positiiviset ja negatiiviset testit, esimerkit ja dokumentaatiopäivitykset. Tiketit toteutetaan järjestyksessä ja suoraan `main`-haaraan.
+
+- Vaihe 3: [#309 – Production-tehtävän ja julkaisukohteiden määritysmalli](https://github.com/mikknikk/aiheseurain/issues/309).
+- Vaihe 4: [#310 – Tehtäväpyynnön 2.0.0 skeema](https://github.com/mikknikk/aiheseurain/issues/310).
+- Vaihe 5: [#311 – Tehtäväpyynnön 2.0.0 instanssikäyttö ja yhteensopivuus](https://github.com/mikknikk/aiheseurain/issues/311).
 
 1. **Vaihe 3 – Määrityssopimukset**
    - Lisää tuotantotehtävän määritysskeema ja tuotantotehtävien instanssirakenne.
