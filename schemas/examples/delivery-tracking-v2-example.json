@@ -1,0 +1,76 @@
+{
+  "schema_version": "2.0.0",
+  "task_class": "tracking",
+  "run_id": "20261202-090003-p0200-example-topic-v2-research",
+  "delivery_id": "d3e8b3c2-9d20-4e56-9e10-8fbd2b1a7c44",
+  "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "producer": {
+    "id": "chatgpt-research-producer",
+    "version": "2.0.0",
+    "model": "GPT-6",
+    "provider": "OpenAI"
+  },
+  "result": {
+    "started_at": "2026-12-02T09:00:10+02:00",
+    "completed_at": "2026-12-02T09:05:00+02:00",
+    "summary": "Tracking research completed."
+  },
+  "artifacts": [
+    {
+      "artifact_id": "findings-data",
+      "artifact_type": "structured_dataset",
+      "media_type": "application/json",
+      "repository": "instance",
+      "path": "runs/20261202-090003-p0200-example-topic-v2-research/artifacts/findings.json",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "size_bytes": 2048,
+      "title": "Findings dataset"
+    },
+    {
+      "artifact_id": "research-report",
+      "artifact_type": "report",
+      "media_type": "text/html",
+      "repository": "instance",
+      "path": "runs/20261202-090003-p0200-example-topic-v2-research/artifacts/report.html",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "size_bytes": 8192,
+      "title": "Research report"
+    }
+  ],
+  "publication_requests": [
+    {
+      "publication_request_id": "publish-tracking-report",
+      "target_id": "rss-example",
+      "artifact_ids": [
+        "research-report"
+      ]
+    }
+  ],
+  "quality_checks": [
+    {
+      "check_id": "html-valid",
+      "status": "passed"
+    },
+    {
+      "check_id": "sources-present",
+      "status": "passed"
+    }
+  ],
+  "task_ref": {
+    "tracking_id": "5b2e4a77-1d80-4c1b-a7c2-9f4b11b6e111",
+    "topic_id": "example-topic-v2",
+    "task_type": "research"
+  },
+  "class_result": {
+    "result_status": "success",
+    "period": {
+      "from": "2026-11-25T09:00:00+02:00",
+      "to": null
+    },
+    "source_checks": [],
+    "observations": []
+  }
+}
