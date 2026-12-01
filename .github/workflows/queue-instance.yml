@@ -177,7 +177,7 @@ jobs:
                   return 1
                 }
                 local changed_task_inputs
-                changed_task_inputs=$(git diff --name-only "$task_instance_revision" "$revision" -- config docs data/sources)
+                changed_task_inputs=$(git diff --name-only "$task_instance_revision" "$revision" -- config docs data/sources) || return 1
                 if [ -n "$changed_task_inputs" ]; then
                   echo "Tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_task_inputs"
                   return 1
@@ -191,9 +191,12 @@ jobs:
                 else
                   trigger_path=""
                 fi
-                if [ -n "$trigger_path" ] && [ -n "$(git diff --name-only "$task_instance_revision" "$revision" -- "$trigger_path")" ]; then
-                  echo "Tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
-                  return 1
+                if [ -n "$trigger_path" ]; then
+                  changed_trigger_inputs=$(git diff --name-only "$task_instance_revision" "$revision" -- "$trigger_path") || return 1
+                  if [ -n "$changed_trigger_inputs" ]; then
+                    echo "Tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
+                    return 1
+                  fi
                 fi
               fi
 
