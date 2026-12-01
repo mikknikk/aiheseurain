@@ -72,6 +72,12 @@ Tracking-snapshot muodostetaan tehtävätyypin oletuksista, profiileista ilmoite
 
 Tehtävätyypin asetusskeema validoi snapshotin tehtäväkohtaiset asetukset ilman järjestelmän `timezone`-kenttää. Toiminnallinen validointi tarkistaa lisäksi, että snapshot vastaa lähdemääritysten yhdistämistulosta. Raportintuottaja ei hae lähdemäärityksiä eikä täydennä puuttuvia arvoja itse.
 
+## Määräaika- ja uudelleenyrityspolitiikan snapshot
+
+Tehtävätyypin tai ylläpitotehtävän määrityksen `execution_policy` ratkaisee suoritusvaiheittaiset määräajat ja teknisten uudelleenyritysten rajat. Tehtäväpyynnön `deadline_at` muodostetaan tämän politiikan perusteella. Sovellettava politiikka sisällytetään `resolved_config`-snapshotiin, jotta ajoa voidaan myöhemmin tulkita täsmälleen niillä rajoilla, joilla se käynnistettiin. Muuttuneet määritykset eivät muuta jo muodostetun tehtäväpyynnön käytäntöä.
+
+Uudelleenyritys on tekninen jatkoyritys saman `run_id`-ajon sisällä, ja se sallitaan vain politiikassa määritellyille tilapäisille virheille, kun toiminto on idempotentti. Uusi varsinainen tehtävän suoritus saa uuden `run_id`-tunnisteen. Kaikki yritysrajat, määräajat ja viiveet ovat konfiguroitavia; raportintuottajan tutkimustyötä ei käynnistetä automaattisesti uudelleen teknisenä retry-toimena.
+
 ## Esimerkit ja testaus
 
 - [Tracking-esimerkki](../schemas/examples/task-tracking-example.json)
