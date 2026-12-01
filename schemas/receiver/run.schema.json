@@ -290,6 +290,9 @@
           }
         }
       ]
+    },
+    "scheduled_due_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
     }
   },
   "allOf": [
