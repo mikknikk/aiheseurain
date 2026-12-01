@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.0.0",
+  "id": "research",
+  "description": "Yleinen tutkimus- ja sisällöntuotantotehtävä.",
+  "config_schema": {
+    "repository": "software",
+    "path": "schemas/configuration/task-type-config/research.schema.json"
+  },
+  "defaults": {},
+  "overridable_paths": ["/question", "/scope"],
+  "processing": {
+    "purpose": "structured_research_and_synthesis",
+    "period_requirement": "optional"
+  },
+  "default_sources": [],
+  "required_sources": [],
+  "instruction": "docs/task-types/research.md",
+  "execution_policy": {
+    "task": {
+      "deadline_seconds": 86400,
+      "retry": {
+        "max_attempts": 1,
+        "initial_delay_seconds": 60,
+        "multiplier": 2,
+        "max_delay_seconds": 3600,
+        "jitter_percent": 10
+      }
+    },
+    "receiver": {
+      "deadline_seconds": 3600,
+      "retry": {
+        "max_attempts": 1,
+        "initial_delay_seconds": 30,
+        "multiplier": 2,
+        "max_delay_seconds": 1800,
+        "jitter_percent": 10
+      }
+    }
+  }
+}
