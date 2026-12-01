@@ -41,7 +41,7 @@ Kun molemmissa luokissa on kelpoisia ehdokkaita, saman luokan peräkkäisten teh
 - `event`: vaatii täsmäävän `event_type`- ja yksilöivän `event_id`-tapahtuman. Jo kulutettu tapahtumatunniste hylätään duplikaattina.
 - `manual`: vaatii eksplisiittisen `request_id`-pyynnön, oikean `maintenance_task_id`-tunnisteen ja määrityksessä nimetyn `requester_id`-tunnisteen. Pelkkä käytössä oleva maintenance-määritys ei muodosta manuaalista käynnistystä.
 
-Ajastuksen ja ulkoisen tapahtuman vastaanoton täsmällinen lähde sekä niiden idempotentti kuittaus on ratkaistava ennen niiden tuotantokäyttöä. Tällä hetkellä instanssin esimerkkitehtävä on poissa käytöstä, eikä manuaalisia tai tapahtumapyyntöjä ole luotu.
+Manuaalisten pyyntöjen tiedostomuoto ja tapahtumatriggerien kanoninen lähde sekä kulutettujen tunnisteiden jäljitettävyys on nyt hyväksytty. Ajastuksen tulkinta, cron-syntaksin sallittu osajoukko ja sen kytkentä GitHub Actions -käynnistykseen toteutetaan ja testataan erikseen. Tällä hetkellä instanssin esimerkkitehtävä on poissa käytöstä, eikä manuaalisia tai tapahtumapyyntöjä ole luotu.
 
 ## Määräajat ja uudelleenyritykset
 
@@ -53,7 +53,7 @@ Tämä tekninen retry koskee saman ajon toimituksen/vastaanoton/validoinnin/julk
 
 ## Sarjallisuus ja atomisuus
 
-GitHub Actionsin instanssikohtainen `concurrency`-ryhmä estää saman jonotustyönkulun rinnakkaiset ajot ja käyttää `cancel-in-progress: false`-asetusta. Tämä ei yksin suojaa muilta työnkuluilta tehtyjä Git-kirjoituksia. Kanonisen tehtävän muodostamisen on siksi käytettävä Gitin fast-forward/CAS-käyttäytymistä: lue instanssin tarkka HEAD, validoi aktiivinen tehtävä ja historia, muodosta muutokset samaan commit-pakettiin ja työnnä commit vain, jos odotettu HEAD on edelleen sama. Jos push hylätään HEAD-kilpailun vuoksi, lue uusi tila ja laske valinta uudelleen; älä yritä kirjoittaa vanhaa tehtäväpyyntöä uudelleen.
+GitHub Actionsin instanssikohtainen `concurrency`-ryhmä estää saman jonotustyönkulun rinnakkaiset ajot ja käyttää `cancel-in-progress: false`-asetusta. Reiluuden peräkkäislaskuri voidaan johtaa kanonisesta ajohistoriasta; erillistä jonon tilatiedostoa ei lisätä. Tämä concurrency ei yksin suojaa muilta työnkuluilta tehtyjä Git-kirjoituksia. Kanonisen tehtävän muodostamisen on siksi käytettävä Gitin fast-forward/CAS-käyttäytymistä: lue instanssin tarkka HEAD, validoi aktiivinen tehtävä ja historia, muodosta muutokset samaan commit-pakettiin ja työnnä commit vain, jos odotettu HEAD on edelleen sama. Jos push hylätään HEAD-kilpailun vuoksi, lue uusi tila ja laske valinta uudelleen; älä yritä kirjoittaa vanhaa tehtäväpyyntöä uudelleen.
 
 Git-commitin atomisuus suojaa tiedostojen keskinäistä päivitystä, mutta ei korvaa työnkulkujen käyttöoikeuksien rajaamista. Ennen live-integraatiota on varmistettava, että jonotustyönkulku on ainoa aktiivisen tehtävän kirjoittaja ja että myöhemmät vastaanotto-/käsittelytyönkulut noudattavat samaa sarjallisuutta.
 
