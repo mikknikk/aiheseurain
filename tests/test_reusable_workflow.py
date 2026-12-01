@@ -95,7 +95,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("git_cas_push.py", content)
         helper = CAS_HELPER_PATH.read_text(encoding="utf-8")
         self.assertIn("--force-with-lease", helper)
-        self.assertIn("git merge-base --is-ancestor", helper)
+        self.assertIn('"merge-base", "--is-ancestor"', helper)
         self.assertIn("max_conflict_retries", content)
         self.assertIn("data/queue-checks.jsonl", content)
         self.assertIn("record_queue_check_failure.py", content)
