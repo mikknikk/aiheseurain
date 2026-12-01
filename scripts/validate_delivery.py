@@ -45,6 +45,16 @@ def validate_delivery_references(delivery: dict[str, Any]) -> list[str]:
         if expected_revision and artifact.get("revision") != expected_revision:
             errors.append(f"artifacts[{index}].revision | revision_mismatch | artefaktin revisio ei vastaa toimituksen ilmoittamaa repositoriorevisiota")
 
+    for index, artifact in enumerate(artifacts if isinstance(artifacts, list) else []):
+        if not isinstance(artifact, dict):
+            continue
+        artifact_id = artifact.get("artifact_id")
+        for derived_id in artifact.get("derived_from", []):
+            if derived_id == artifact_id:
+                errors.append(f"artifacts[{index}].derived_from | self_reference | artefakti ei voi johtaa itseensä")
+            elif derived_id not in artifact_ids:
+                errors.append(f"artifacts[{index}].derived_from | missing_reference | johdannaisviittaus osoittaa puuttuvaan artefaktiin '{derived_id}'")
+
     request_ids: set[str] = set()
     for index, request in enumerate(delivery.get("publication_requests", []) if isinstance(delivery.get("publication_requests", []), list) else []):
         if not isinstance(request, dict):
