@@ -8,6 +8,9 @@
   "queue_policy": {
     "fairness": {
       "max_consecutive_same_class": 2
+    },
+    "atomic_write": {
+      "max_conflict_retries": 3
     }
   }
 }
