@@ -1,7 +1,7 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.0  
-**Tila:** suunnitteluratkaisu; promptitekstin luonti odottaa erillistä käyttäjän hyväksyntää  
+**Versio:** 1.0.1  
+**Tila:** suunnitteluratkaisu valmis (#315); promptitekstin luonti ja rekisteröinti (#316) odottavat käyttäjän nimenomaista hyväksyntää  
 **Päivitetty:** 1.12.2026
 
 ## 1. Tavoite
@@ -112,4 +112,5 @@ Promptin luonti ja rekisteröinti ovat erillinen toteutustyö. ChatGPT:n ajastet
 
 ## 9. Muutoshistoria
 
+- **1.0.1 – 1.12.2026:** kirjattiin suunnittelutiketin #315 valmistuminen ja erillinen hyväksyntää odottava toteutustiketti #316.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen v2-tuottajapromptin identiteetti, tehtäväluokat, toimituspaketti, inbox-vastuunjako, revisioiden käsittely ja käyttöönoton riippuvuudet.
