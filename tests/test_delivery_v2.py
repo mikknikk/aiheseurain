@@ -35,6 +35,37 @@ class V2DeliveryReferenceTests(unittest.TestCase):
                 self.assertEqual(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, name), [])
                 self.assertEqual(validate_delivery_references(delivery), [])
 
+
+    def test_delivery_schema_rejects_fields_from_another_task_class(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        delivery["tracking_id"] = "5b2e4a77-1d80-4c1b-a7c2-9f4b11b6e111"
+        errors = validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "mixed-task-class")
+        self.assertTrue(errors)
+
+    def test_publication_request_requires_at_least_one_artifact(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        delivery["publication_requests"][0]["artifact_ids"] = []
+        errors = validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "empty-publication")
+        self.assertTrue(errors)
+
+    def test_artifact_media_type_must_be_mime_type(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        delivery["artifacts"][0]["media_type"] = "json"
+        errors = validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "invalid-media-type")
+        self.assertTrue(errors)
+
+    def test_tracking_requires_period_but_production_does_not(self):
+        tracking = self.example("delivery-tracking-v2-example.json")
+        del tracking["class_result"]["period"]
+        self.assertTrue(validate_data(tracking, DELIVERY_SCHEMA, self.catalog, "tracking-without-period"))
+        production = self.example("delivery-production-v2-example.json")
+        self.assertEqual(validate_data(production, DELIVERY_SCHEMA, self.catalog, "production-without-period"), [])
+
+    def test_production_may_have_no_publications(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        delivery["publication_requests"] = []
+        self.assertEqual(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "production-no-publications"), [])
+
     def test_one_artifact_can_be_reused_by_multiple_publications(self):
         delivery = self.example("delivery-production-v2-example.json")
         report_uses = [
