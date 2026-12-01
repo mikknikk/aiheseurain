@@ -111,6 +111,9 @@ V1:ssä ei vaadita:
 
 ## 8. Muutosten hallinta ja yhteensopivuus
 
+Määritysten ja tehtäväpyynnön yksityiskohtainen v1/v2-yhteensopivuus, kenttämatriisi ja vaiheiden 3–5 toteutusjako on määritelty dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md). Suunnittelutiketti [#308](https://github.com/mikknikk/aiheseurain/issues/308) on ratkaistu; toteutustyö etenee riippuvuuksien mukaisesti issueissa [#309](https://github.com/mikknikk/aiheseurain/issues/309)–[#311](https://github.com/mikknikk/aiheseurain/issues/311).
+
+
 Nykyiset JSON-skeemat ja tietosopimukset kuvaavat nykyistä RSS- ja tracking-painotteista toteutusvaihetta. Tätä tavoitetta ei saa tulkita niin, että nykyiset sopimukset olisivat jo laajentuneet. Yleiskäyttöisyyden toteuttaminen edellyttää erikseen suunniteltuja, versioituja muutoksia määritysskeemoihin, tehtäväpyyntöön, toimitusmetatietoihin, tulosaineistoihin, julkaisuihin ja niiden validointiin.
 
 Yhteensopimattomat muutokset tehdään hallitusti. Skeemojen ja tietosopimusten versioita nostetaan niiden semanttisen versionhallinnan mukaisesti. Instanssin määritykset, esimerkit, promptit, validointi, testit ja dokumentaatio päivitetään samassa toteutuskokonaisuudessa. Vanhoja julkaisuja tai ajohistoriaa ei migroida muuttamalla niiden alkuperäistä sisältöä.
@@ -128,6 +131,7 @@ Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmä
 
 ## 9. Muutoshistoria
 
+- **1.0.4 – 1.12.2026:** linkitettiin yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimusten tarkempi suunnitteluratkaisu.
 - **1.0.3 – 1.12.2026:** täsmennettiin production-tehtävän käynnistystavat ja poistettiin toistuva tehtäväluokan kuvaus.
 
 - **1.0.2 – 1.12.2026:** täsmennettiin suoritustavan ja tehtäväluokan erillisyys sekä tuotantotehtävien manuaalinen, ajastettu ja tapahtumaperusteinen käynnistys.
