@@ -7,7 +7,7 @@ import unittest
 import uuid
 from pathlib import Path
 
-from scripts.instance_scheduler import process_instance
+from scripts.instance_scheduler import append_queue_check, process_instance
 from scripts.validate_schemas import load_schema_catalog, make_resolver, validate_data
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +104,19 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertFalse(first_check["gap_detected"])
         self.assertTrue(second_check["gap_detected"])
         self.assertEqual(second_check["last_successful_check_at"], first_check["observed_at"])
+
+    def test_failed_queue_check_is_recorded_separately(self):
+        record = append_queue_check(
+            self.root, observed_at=NOW, trigger_type="manual", status="failed",
+            result="validation_failed", software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, check_interval_minutes=15,
+            workflow_run_id="123456789", error="Invalid instance configuration",
+        )
+        self.assertEqual(record["status"], "failed")
+        self.assertEqual(record["error"], "Invalid instance configuration")
+        lines = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assert_schema_valid(json.loads(lines[0]), "receiver/queue-check.schema.json")
 
     def test_tracking_task_and_run_are_created_as_one_consistent_pair(self):
         self.add_tracking_configuration()
