@@ -1,0 +1,651 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/receiver/run-v2.schema.json",
+  "title": "Kanoninen ajotietue 2.0.0",
+  "oneOf": [
+    {
+      "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/trackingRun"
+    },
+    {
+      "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/productionRun"
+    },
+    {
+      "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/maintenanceRun"
+    }
+  ],
+  "$defs": {
+    "commonRun": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "task_class": {
+          "enum": [
+            "tracking",
+            "production",
+            "maintenance"
+          ]
+        },
+        "run_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "task_request": {
+          "type": "object",
+          "properties": {
+            "schema_version": {
+              "const": "2.0.0"
+            },
+            "repository": {
+              "const": "instance"
+            },
+            "path": {
+              "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+            },
+            "revision": {
+              "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+            }
+          },
+          "required": [
+            "schema_version",
+            "repository",
+            "path",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "software_revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "instance_revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "issued_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "started_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "deadline_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "completed_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "trigger": {
+          "$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/trigger"
+        },
+        "task_lifecycle": {
+          "enum": [
+            "pending",
+            "running",
+            "waiting_approval",
+            "completed",
+            "failed",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "receiver_status": {
+          "enum": [
+            "pending",
+            "received",
+            "validating",
+            "accepted",
+            "rejected",
+            "archived",
+            "timed_out"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "success",
+            "partial",
+            "no_report",
+            "completed",
+            "failed",
+            "cancelled",
+            "expired",
+            "timed_out"
+          ]
+        },
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/deliveryReceipt"
+          }
+        },
+        "accepted_delivery_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "validation": {
+          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/validation"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/artifactReference"
+          }
+        },
+        "approval": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/approvalState"
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/changeState"
+          }
+        },
+        "publications": {
+          "type": "array",
+          "items": {
+            "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/publicationState"
+          }
+        },
+        "retry_state": {
+          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/retryState"
+        },
+        "last_event_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "schema_version",
+        "task_class",
+        "run_id",
+        "task_request",
+        "software_revision",
+        "instance_revision",
+        "issued_at",
+        "deadline_at",
+        "trigger",
+        "task_lifecycle",
+        "receiver_status",
+        "deliveries",
+        "validation",
+        "artifacts",
+        "approval",
+        "changes",
+        "publications",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "deliveryReceipt": {
+      "type": "object",
+      "properties": {
+        "delivery_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "path": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "received_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "status": {
+          "enum": [
+            "received",
+            "accepted",
+            "rejected",
+            "superseded"
+          ]
+        },
+        "validation_status": {
+          "enum": [
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "supersedes_delivery_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        }
+      },
+      "required": [
+        "delivery_id",
+        "path",
+        "revision",
+        "received_at",
+        "status",
+        "validation_status"
+      ],
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check_id": {
+                "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "not_applicable"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "check_id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "type",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "checks",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
+    "artifactReference": {
+      "type": "object",
+      "properties": {
+        "delivery_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "artifact_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        }
+      },
+      "required": [
+        "delivery_id",
+        "artifact_id"
+      ],
+      "additionalProperties": false
+    },
+    "approvalState": {
+      "type": "object",
+      "properties": {
+        "proposal_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "not_required"
+          ]
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "approved_by": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "decided_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "changeState": {
+      "type": "object",
+      "properties": {
+        "proposal_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "repository": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "status": {
+          "enum": [
+            "applied",
+            "verified",
+            "failed"
+          ]
+        },
+        "verified_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "verification_status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        }
+      },
+      "required": [
+        "proposal_id",
+        "repository",
+        "revision",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "publicationState": {
+      "type": "object",
+      "properties": {
+        "publication_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "publication_request_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "target_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "artifact_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+          }
+        },
+        "status": {
+          "enum": [
+            "requested",
+            "pending",
+            "validating",
+            "published",
+            "failed",
+            "not_required"
+          ]
+        },
+        "published_path": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+        },
+        "published_url": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/url"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "published_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "verified_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "verification_status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        }
+      },
+      "required": [
+        "publication_id",
+        "publication_request_id",
+        "target_id",
+        "artifact_ids",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "retryState": {
+      "type": "object",
+      "properties": {
+        "phase": {
+          "enum": [
+            "task",
+            "receiver",
+            "publication"
+          ]
+        },
+        "status": {
+          "enum": [
+            "scheduled",
+            "running",
+            "timed_out"
+          ]
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "next_attempt_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "error_class": {
+          "enum": [
+            "transient"
+          ]
+        },
+        "idempotent": {
+          "const": true
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "phase",
+        "status",
+        "attempt_number",
+        "max_attempts",
+        "attempt_id",
+        "next_attempt_at",
+        "error_class",
+        "idempotent"
+      ],
+      "additionalProperties": false
+    },
+    "trackingRun": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/commonRun"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "task_class": {
+              "const": "tracking"
+            },
+            "task_ref": {
+              "type": "object",
+              "properties": {
+                "tracking_id": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+                },
+                "topic_id": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+                },
+                "task_type": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+                }
+              },
+              "required": [
+                "tracking_id",
+                "topic_id",
+                "task_type"
+              ],
+              "additionalProperties": false
+            },
+            "producer_status": {
+              "enum": [
+                "not_started",
+                "running",
+                "success",
+                "partial",
+                "no_report",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "task_ref",
+            "producer_status"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "productionRun": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/commonRun"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "task_class": {
+              "const": "production"
+            },
+            "task_ref": {
+              "type": "object",
+              "properties": {
+                "production_task_id": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+                },
+                "task_type": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+                },
+                "topic_id": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+                }
+              },
+              "required": [
+                "production_task_id",
+                "task_type"
+              ],
+              "additionalProperties": false
+            },
+            "producer_status": {
+              "enum": [
+                "not_started",
+                "running",
+                "success",
+                "partial",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "task_ref",
+            "producer_status"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "maintenanceRun": {
+      "allOf": [
+        {
+          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/commonRun"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "task_class": {
+              "const": "maintenance"
+            },
+            "task_ref": {
+              "type": "object",
+              "properties": {
+                "maintenance_task_id": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+                },
+                "maintenance_type_id": {
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+                },
+                "scope": {
+                  "$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/scope"
+                }
+              },
+              "required": [
+                "maintenance_task_id",
+                "maintenance_type_id",
+                "scope"
+              ],
+              "additionalProperties": false
+            },
+            "producer_status": {
+              "enum": [
+                "not_started",
+                "running",
+                "completed",
+                "partial",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "task_ref",
+            "producer_status"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
