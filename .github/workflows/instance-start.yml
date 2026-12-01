@@ -100,6 +100,22 @@ jobs:
               exit 1
             fi
             if [ -n "$(git -C ../instance diff --name-only "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- config docs data/sources)" ]; then
+              echo "Virhe: tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut tehtävän muodostamisen jälkeen."
+              exit 1
+            fi
+            TRIGGER_MODE=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))')
+            if [ "$TRIGGER_MODE" = "manual" ]; then
+              TRIGGER_PATH="data/maintenance-requests/$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
+            elif [ "$TRIGGER_MODE" = "event" ]; then
+              SOURCE_RUN=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')
+              TRIGGER_PATH="runs/$SOURCE_RUN/events.jsonl"
+            else
+              TRIGGER_PATH=""
+            fi
+            if [ -n "$TRIGGER_PATH" ] && [ -n "$(git -C ../instance diff --name-only "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "$TRIGGER_PATH")" ]; then
+              echo "Virhe: tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
+              exit 1
+            fi
               echo "Virhe: tehtävän muodostamisen jälkeen sen käyttämä määritys tai ohje on muuttunut."
               exit 1
             fi
