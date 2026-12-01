@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.5  
-**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitusskeema ja viittaustarkistin #313 valmiit, run- ja tapahtumaskeema #314 seuraava  
+**Versio:** 1.0.6  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
 **Päivitetty:** 1.12.2026
 
 ## 1. Tavoite
@@ -115,11 +115,11 @@ Yhteiset tietoryhmät:
 
 1. **Identiteetti:** schema_version, run_id, task_class, task_ref, software_revision ja instance_revision.
 2. **Tehtävän käynnistys:** issued_at, trigger, deadline_at ja alkuperäisen tehtäväpyynnön viite.
-3. **Tuottaja ja toimitukset:** tuottajan ilmoittama tulos, toimitusten tunnisteet, hyväksytty toimitus ja yritys-/uudelleenyritystiedot.
+3. **Tuottaja ja toimitukset:** tuottajan ilmoittama tulos, toimitusten tunnisteet, toimitusten tilat, hyväksytty toimitus ja yritys-/uudelleenyritystiedot. Run-tietueessa toimitukset ovat deliveries-taulukossa ja accepted_delivery_id osoittaa hyväksytyn toimituksen.
 4. **Vastaanotto ja validointi:** vastaanoton tila, tarkistusajot, hyväksyntä/hylkäys ja virheet.
-5. **Artefaktit:** hyväksyttyjen artefaktien viitteet; sisältöä ei kopioida run-tietueeseen.
+5. **Artefaktit:** hyväksytyn toimituksen artefaktiviitteet sisältävät delivery_id- ja artifact_id-parin; sisältöä ei kopioida run-tietueeseen.
 6. **Hyväksyntä ja muutokset:** ehdotukset, päätökset, muutoksen kohderevisiot ja varmennustulokset.
-7. **Julkaisut:** nolla tai useita kohdekohtaisia julkaisutiloja.
+7. **Julkaisut:** nolla tai useita kohdekohtaisia julkaisutiloja. Jokainen julkaisu viittaa toimitukseen, julkaisupyyntöön, kohteeseen ja artefakteihin.
 8. **Kokonaislopputila:** ajon lopputulos sekä luonti- ja päivitysaikaleimat.
 
 ### 4.1 Tilojen erottelu
@@ -144,7 +144,7 @@ Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi ep�
 
 events.jsonl on append-only ja sisältää yhden JSON-tapahtuman kullakin rivillä. V2 säilyttää yhteiset kentät event_id, run_id, sequence, event_type, occurred_at, actor, references ja details.
 
-Tapahtumaryhmät kattavat vähintään:
+V2-tapahtumaskeema määrittelee yhteisen envelope-rakenteen ja ehdolliset viittaukset toimituksiin, artefakteihin, julkaisuihin, hyväksyntöihin, muutoksiin ja uudelleenyrityksiin. Tapahtumaryhmät kattavat vähintään:
 
 - tehtävän luonti, noutovalmius, käynnistys, määräajan ylitys ja päättyminen;
 - toimituksen vastaanotto, validointi, hyväksyntä, hylkäys ja korvaava toimitus;
@@ -183,6 +183,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.6 – 1.12.2026:** kirjattiin v2-run- ja tapahtumaskeemojen #314 valmistuminen sekä run-tietueen toimitus-, artefakti- ja julkaisukytkennät.
 - **1.0.5 – 1.12.2026:** täsmennettiin tuottajatietojen pakolliset ja valinnaiset osat sekä saman toimituksen sisäiset johdannaisviittaukset.
 - **1.0.4 – 1.12.2026:** kirjattiin v2-toimitusskeeman, luokkakohtaisten esimerkkien ja artefakti-/julkaisupyyntöviittausten tarkistimen #313 valmistuminen.
 - **1.0.3 – 1.12.2026:** yhdenmukaistettiin laaduntarkistukset kaikkien tehtäväluokkien yhteiseen quality_checks-kenttään ja poistettiin maintenance-tuloksen päällekkäinen checks-taulukko.
