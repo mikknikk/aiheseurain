@@ -33,7 +33,7 @@ Ehdokas normalisoidaan ohjauskerroksessa seuraaviin kenttiin:
 
 Vanhentuneet ehdokkaat palautetaan erillään valittavasta tehtävästä eikä niitä käynnistetä. Tulevaisuudessa erääntyvät ja kelvottomat ehdokkaat ohitetaan. Virheelliset ehdokkaat raportoidaan erikseen eivätkä ne estä muiden valintaa.
 
-Kun molemmissa luokissa on kelpoisia ehdokkaita, saman luokan peräkkäisten tehtävien enimmäismäärä on konfiguroitava. Kun raja täyttyy, valitaan toinen luokka. Jos toisessa luokassa ei ole kelpoisia ehdokkaita, käytettävissä olevan luokan tehtävät voivat jatkua. Luokan sisällä valitaan vanhin `due_at`; tasatilanne ratkaistaan vakaalla tunnisteella. Tehtävän määräaika ei ohita luokkien reiluussääntöä.
+Kun molemmissa luokissa on kelpoisia ehdokkaita, saman luokan peräkkäisten tehtävien enimmäismäärä on konfiguroitava. Kun raja täyttyy, valitaan toinen luokka. Jos toisessa luokassa ei ole kelpoisia ehdokkaita, käytettävissä olevan luokan tehtävät voivat jatkua. Luokan sisällä valitaan vanhin `due_at`; tasatilanne ratkaistaan vakaalla tunnisteella. Tehtävän määräaika ei ohita luokkien reiluussääntöä. Jos aktiivisen tehtävän määräaika saavutetaan, ajotietueen `task_lifecycle` merkitään `expired`, vastaanottajan `receiver_status` ja ajon `outcome` merkitään `timed_out`, `task_expired`-tapahtuma lisätään ja aktiivinen tehtävä vapautetaan.
 
 ## Maintenance-triggerit
 
@@ -53,7 +53,7 @@ Tämä tekninen retry koskee saman ajon toimituksen/vastaanoton/validoinnin/julk
 
 ## Sarjallisuus ja atomisuus
 
-Instanssirepon `queue-check.yml` käyttää instanssikohtaista `concurrency`-ryhmää ja `cancel-in-progress: false`-asetusta. Reiluuden peräkkäislaskuri johdetaan kanonisesta ajohistoriasta; erillistä jonon tilatiedostoa ei lisätä. Työnkulku lukee instanssin HEADin, ajaa `instance_scheduler.py`-skriptin ja tekee kaikki aktiivisen tehtävän, run-tietueen sekä aloitustapahtumien muutokset yhdessä commitissa. Commit työnnetään `--force-with-lease`-ehdolla odotettua HEADia vasten; koska commitin vanhempi on juuri tämä HEAD, päivitys on fast-forward. Jos HEAD muuttuu, työ noutaa uuden tilan ja laskee valinnan uudelleen. Konfliktien enimmäismäärä on `queue_policy.atomic_write.max_conflict_retries`.
+Instanssirepon `queue-check.yml` käyttää 15 minuutin ajastusta sekä manuaalista käynnistystä, instanssikohtaista `concurrency`-ryhmää ja `cancel-in-progress: false`-asetusta. Reiluuden peräkkäislaskuri johdetaan kanonisesta ajohistoriasta; erillistä jonon tilatiedostoa ei lisätä. Työnkulku lukee instanssin HEADin, ajaa `instance_scheduler.py`-skriptin ja tekee kaikki aktiivisen tehtävän, run-tietueen, aloitustapahtumien ja jonotarkistuksen tietueen muutokset yhdessä commitissa. Commit työnnetään `--force-with-lease`-ehdolla odotettua HEADia vasten; koska commitin vanhempi on juuri tämä HEAD, päivitys on fast-forward. Jos HEAD muuttuu, työ noutaa uuden tilan ja laskee valinnan uudelleen. Konfliktien enimmäismäärä on `queue_policy.atomic_write.max_conflict_retries`.
 
 Git-commitin atomisuus suojaa tiedostojen keskinäistä päivitystä, mutta ei korvaa työnkulkujen käyttöoikeuksien rajaamista. Ennen live-integraatiota on varmistettava, että jonotustyönkulku on ainoa aktiivisen tehtävän kirjoittaja ja että myöhemmät vastaanotto-/käsittelytyönkulut noudattavat samaa sarjallisuutta.
 
@@ -63,6 +63,7 @@ Suorita:
 
 ```bash
 python -m unittest tests.test_task_queue tests.test_instance_scheduler -v
+python scripts/validate_schemas.py --queue-checks-jsonl data/queue-checks.jsonl
 ```
 
 Testit kattavat luokkien peräkkäisrajan, luokan sisäisen ikäjärjestyksen, tulevat ja vanhentuneet ehdokkaat, vakaat tasatilanteet, cron- ja kalenterivälit, kesä-/talviajan, maintenance-triggerit, manuaalipyynnön kertakulutuksen, tehtäväpyynnön ja run-tietueen muodostuksen, aktiivisen tehtävän määräajan, retry-rajojen snapshot-sidonnaisuuden ja deterministisen jitterin.
