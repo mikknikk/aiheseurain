@@ -26,6 +26,10 @@ jobs:
 
 
 VALID_QUEUE_WORKFLOW = f"""
+concurrency:
+  group: aiheseurain-queue-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   queue:
     uses: mikknikk/aiheseurain/.github/workflows/queue-instance.yml@{SOFTWARE_SHA}
@@ -106,6 +110,25 @@ class SoftwarePinTests(unittest.TestCase):
                 VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, VALID_QUEUE_WORKFLOW
             ),
             [],
+        )
+
+    def test_queue_workflow_requires_non_cancelling_concurrency(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace("cancel-in-progress: false", "cancel-in-progress: true")
+        self.assertTrue(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            )
+        )
+
+    def test_queue_workflow_requires_a_concurrency_group(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace(
+            "concurrency:\\n  group: aiheseurain-queue-${{ github.repository }}\\n  cancel-in-progress: false\\n\\n",
+            "",
+        )
+        self.assertTrue(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            )
         )
 
     def test_queue_workflow_sha_mismatch_is_rejected(self) -> None:
