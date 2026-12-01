@@ -81,9 +81,13 @@ class QueueSelectionTests(unittest.TestCase):
         ])
         self.assertEqual(result["selected"]["candidate_id"], "a")
 
-    def test_naive_timestamp_is_rejected(self):
-        with self.assertRaises(ValueError):
-            self.select([candidate("bad", "tracking", "2026-12-01T11:00:00")])
+    def test_naive_timestamp_is_rejected_without_blocking_queue(self):
+        result = self.select([
+            candidate("bad", "tracking", "2026-12-01T11:00:00"),
+            candidate("good", "maintenance", "2026-12-01T10:00:00+02:00"),
+        ])
+        self.assertEqual(result["selected"]["candidate_id"], "good")
+        self.assertEqual(result["rejected"][0]["reason"], "invalid_time")
 
 
 class MaintenanceTriggerTests(unittest.TestCase):
