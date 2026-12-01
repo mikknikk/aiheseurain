@@ -1,0 +1,86 @@
+{
+  "schema_version": "2.0.0",
+  "task_class": "maintenance",
+  "run_id": "20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32",
+  "delivery_id": "f506d5e4-1f42-4a78-b132-a0df4d3c9e66",
+  "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "producer": {
+    "id": "chatgpt-maintenance-producer",
+    "version": "2.0.0",
+    "model": "GPT-6",
+    "provider": "OpenAI"
+  },
+  "result": {
+    "started_at": "2026-12-02T10:00:10+02:00",
+    "completed_at": "2026-12-02T10:20:00+02:00",
+    "summary": "Source registry review completed; one proposal is ready for review."
+  },
+  "artifacts": [
+    {
+      "artifact_id": "source-review",
+      "artifact_type": "maintenance-analysis",
+      "media_type": "application/json",
+      "repository": "instance",
+      "path": "runs/20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32/artifacts/source-review.json",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size_bytes": 1024,
+      "title": "Source review"
+    }
+  ],
+  "publication_requests": [],
+  "quality_checks": [
+    {
+      "check_id": "proposal-complete",
+      "status": "passed"
+    }
+  ],
+  "task_ref": {
+    "maintenance_task_id": "7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32",
+    "maintenance_type_id": "source-registry-review",
+    "scope": {
+      "kind": "instance",
+      "targets": [
+        "aiheseuranta"
+      ]
+    },
+    "trigger": {
+      "mode": "manual",
+      "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012",
+      "requester_id": "user-request",
+      "observed_at": "2026-12-02T10:00:00+02:00"
+    }
+  },
+  "class_result": {
+    "result_status": "completed",
+    "result_kind": [
+      "analysis",
+      "proposal"
+    ],
+    "observations": [],
+    "proposals": [
+      {
+        "proposal_id": "9a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32",
+        "summary": "Add one candidate source.",
+        "rationale": "The source is relevant.",
+        "scope": [
+          "data/sources/registry.json"
+        ],
+        "risks": [
+          "Source availability may change."
+        ],
+        "reversibility": "The registry entry can be reverted.",
+        "change_content": "Add a new source entry."
+      }
+    ],
+    "checks": [
+      {
+        "check_id": "proposal-complete",
+        "status": "passed"
+      }
+    ],
+    "approval": [],
+    "changes": []
+  }
+}
