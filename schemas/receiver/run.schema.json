@@ -384,6 +384,61 @@
     },
     "scheduled_due_at": {
       "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "retry_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "status",
+        "attempt_number",
+        "max_attempts",
+        "attempt_id",
+        "next_attempt_at",
+        "error_class",
+        "idempotent"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "task",
+            "receiver"
+          ]
+        },
+        "status": {
+          "enum": [
+            "scheduled",
+            "running",
+            "timed_out"
+          ]
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "next_attempt_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "error_class": {
+          "enum": [
+            "transient"
+          ]
+        },
+        "idempotent": {
+          "const": true
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
     }
   },
   "allOf": [
