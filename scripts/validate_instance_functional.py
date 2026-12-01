@@ -92,8 +92,6 @@ def has_task_request_shape(path: Path) -> bool:
     return isinstance(value, dict) and "task_class" in value and "run_id" in value
 
 
-
-
 def validate_v2_task_request(task, task_path, instance_root, software_root, revisions,
                               timezone_name, zone, types, profiles, topics, production,
                               maint, errors):
@@ -411,6 +409,7 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
             expected_snapshot = merge(settings, {"timezone": timezone_name, "execution_policy": definition.get("execution_policy")})
             if snapshot != expected_snapshot:
                 errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa ylläpitomäärityksen asetuksia ja järjestelmän aikavyöhykettä")
+
 def validate(instance_root: Path, software_root: Path, revisions=None, task_path=None, delivery_path=None, run_path=None) -> list[str]:
     errors=[]
     types=files(instance_root,"config/task-types",errors,"id")
@@ -743,73 +742,72 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                                     for error in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(task_settings):
                                         field = ".".join(str(part) for part in error.absolute_path) or "<juuri>"
                                         errors.append(f"{task_path} | resolved_config.{field} | {error.validator} | tehtävän asetussnapshot ei kelpaa: {error.message}")
-                        
+                                except Exception as error:
+                                    errors.append(f"{task_path} | resolved_config | schema | tehtävätyypin asetusskeeman tarkistus epäonnistui: {error}")
+    
+                        period = task.get("period", {})
+                        start = local_stamp(period.get("from"), timezone_name) if zone else None
+                        end = local_stamp(period.get("to"), timezone_name) if zone and period.get("to") is not None else None
+                        if start is None:
+                            errors.append(f"{task_path} | period.from | timezone_mismatch | alkuaika ei ole kelvollinen instanssin aikavyöhykkeessä")
+                        if period.get("to") is not None and end is None:
+                            errors.append(f"{task_path} | period.to | timezone_mismatch | loppuaika ei ole kelvollinen instanssin aikavyöhykkeessä")
+                        if start and end and end <= start:
+                            errors.append(f"{task_path} | period.to | time_order | seurantajakson lopun on oltava alkuaikaa myöhempi")
+    
+                        history = task.get("history", {})
+                        expected_history_path = f"feeds/{task.get('topic_id')}/{task.get('task_type')}.xml"
+                        if history.get("repository") != "instance" or history.get("path") != expected_history_path:
+                            errors.append(f"{task_path} | history | history_reference | RSS-historian on viitattava instanssirepositorion aiheen ja tehtävätyypin mukaiseen syötepolkuun")
+                        history_revision = history.get("revision")
+                        if not isinstance(history_revision, str) or len(history_revision) != 40 or any(char not in "0123456789abcdef" for char in history_revision):
+                            errors.append(f"{task_path} | history.revision | revision | RSS-historian lähtörevision on oltava muuttumaton 40-merkkinen commit-SHA")
+    
+                elif task.get("task_class") == "maintenance":
+                    entry = maint.get(task.get("maintenance_task_id"))
+                    if not entry:
+                        errors.append(f"{task_path} | maintenance_task_id | missing_reference | ylläpitotehtävää ei löydy")
+                    else:
+                        definition = entry[1]
+                        expected_trigger = definition.get("trigger", {})
+                        actual_trigger = task.get("trigger", {})
+                        trigger_matches = actual_trigger.get("mode") == expected_trigger.get("mode")
+                        if expected_trigger.get("mode") in {"scheduled", "event"}:
+                            trigger_field = "schedule" if expected_trigger.get("mode") == "scheduled" else "event_type"
+                            trigger_matches = trigger_matches and actual_trigger.get(trigger_field) == expected_trigger.get(trigger_field)
+                        if definition.get("maintenance_type_id") != task.get("maintenance_type_id") or definition.get("scope") != task.get("scope") or not trigger_matches:
+                            errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomäärityksen käynnistystapaa ja kohdetta")
+                        if actual_trigger.get("mode") == "manual":
+                            request_id = actual_trigger.get("request_id")
+                            request_path = instance_root / "data/maintenance-requests" / f"{request_id}.json"
+                            try:
+                                request = read(request_path)
+                                if request.get("request_id") != request_id or request.get("maintenance_task_id") != task.get("maintenance_task_id") or request.get("requester_id") != actual_trigger.get("requester_id"):
+                                    errors.append(f"{task_path} | trigger.request_id | request_mismatch | manuaalipyyntö ei vastaa tehtäväpyynnön käynnistystietoja")
+                            except (OSError, ValueError, AttributeError):
+                                errors.append(f"{task_path} | trigger.request_id | missing_request | manuaalipyyntötiedostoa ei löydy")
+                        if actual_trigger.get("mode") == "event":
+                            if not actual_trigger.get("event_id") or not stamp(actual_trigger.get("observed_at")):
+                                errors.append(f"{task_path} | trigger.event_id | event_reference | tapahtumatriggerin tapahtumatunniste tai havaintoaika puuttuu")
+                        if actual_trigger.get("mode") == "scheduled":
+                            if not stamp(actual_trigger.get("scheduled_at")) or not stamp(actual_trigger.get("observed_at")):
+                                errors.append(f"{task_path} | trigger.scheduled_at | schedule_reference | ajastetun triggerin toteutunut erääntymishetki tai havaintoaika puuttuu")
+                        expected_instruction = definition.get("instruction")
+                        actual_instance_paths = [
+                            reference.get("path") for reference in task.get("instructions", [])
+                            if isinstance(reference, dict) and reference.get("repository") == "instance"
+                        ]
+                        if expected_instruction not in actual_instance_paths:
+                            errors.append(f"{task_path} | instructions | instruction_reference | ylläpitotehtävän oma ohje puuttuu tehtäväpyynnön ohjeviittauksista")
+                        settings = definition.get("settings", {})
+                        if "timezone" in settings:
+                            errors.append(f"{task_path} | resolved_config.timezone | protected_setting | ylläpitomääritys yrittää ylikirjoittaa järjestelmän aikavyöhykkeen")
+                        expected_snapshot = merge(settings, {"timezone": timezone_name, "execution_policy": definition.get("execution_policy")})
+                        if snapshot != expected_snapshot:
+                            errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa ylläpitomäärityksen asetuksia ja järjestelmän aikavyöhykettä")
+    
             else:
                 errors.append(f"{task_path} | schema_version | unsupported_version | tuettu tehtäväpyynnön versio on 1.0.0 tai 2.0.0")
-
-        except Exception as error:
-                                errors.append(f"{task_path} | resolved_config | schema | tehtävätyypin asetusskeeman tarkistus epäonnistui: {error}")
-
-                    period = task.get("period", {})
-                    start = local_stamp(period.get("from"), timezone_name) if zone else None
-                    end = local_stamp(period.get("to"), timezone_name) if zone and period.get("to") is not None else None
-                    if start is None:
-                        errors.append(f"{task_path} | period.from | timezone_mismatch | alkuaika ei ole kelvollinen instanssin aikavyöhykkeessä")
-                    if period.get("to") is not None and end is None:
-                        errors.append(f"{task_path} | period.to | timezone_mismatch | loppuaika ei ole kelvollinen instanssin aikavyöhykkeessä")
-                    if start and end and end <= start:
-                        errors.append(f"{task_path} | period.to | time_order | seurantajakson lopun on oltava alkuaikaa myöhempi")
-
-                    history = task.get("history", {})
-                    expected_history_path = f"feeds/{task.get('topic_id')}/{task.get('task_type')}.xml"
-                    if history.get("repository") != "instance" or history.get("path") != expected_history_path:
-                        errors.append(f"{task_path} | history | history_reference | RSS-historian on viitattava instanssirepositorion aiheen ja tehtävätyypin mukaiseen syötepolkuun")
-                    history_revision = history.get("revision")
-                    if not isinstance(history_revision, str) or len(history_revision) != 40 or any(char not in "0123456789abcdef" for char in history_revision):
-                        errors.append(f"{task_path} | history.revision | revision | RSS-historian lähtörevision on oltava muuttumaton 40-merkkinen commit-SHA")
-
-            elif task.get("task_class") == "maintenance":
-                entry = maint.get(task.get("maintenance_task_id"))
-                if not entry:
-                    errors.append(f"{task_path} | maintenance_task_id | missing_reference | ylläpitotehtävää ei löydy")
-                else:
-                    definition = entry[1]
-                    expected_trigger = definition.get("trigger", {})
-                    actual_trigger = task.get("trigger", {})
-                    trigger_matches = actual_trigger.get("mode") == expected_trigger.get("mode")
-                    if expected_trigger.get("mode") in {"scheduled", "event"}:
-                        trigger_field = "schedule" if expected_trigger.get("mode") == "scheduled" else "event_type"
-                        trigger_matches = trigger_matches and actual_trigger.get(trigger_field) == expected_trigger.get(trigger_field)
-                    if definition.get("maintenance_type_id") != task.get("maintenance_type_id") or definition.get("scope") != task.get("scope") or not trigger_matches:
-                        errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomäärityksen käynnistystapaa ja kohdetta")
-                    if actual_trigger.get("mode") == "manual":
-                        request_id = actual_trigger.get("request_id")
-                        request_path = instance_root / "data/maintenance-requests" / f"{request_id}.json"
-                        try:
-                            request = read(request_path)
-                            if request.get("request_id") != request_id or request.get("maintenance_task_id") != task.get("maintenance_task_id") or request.get("requester_id") != actual_trigger.get("requester_id"):
-                                errors.append(f"{task_path} | trigger.request_id | request_mismatch | manuaalipyyntö ei vastaa tehtäväpyynnön käynnistystietoja")
-                        except (OSError, ValueError, AttributeError):
-                            errors.append(f"{task_path} | trigger.request_id | missing_request | manuaalipyyntötiedostoa ei löydy")
-                    if actual_trigger.get("mode") == "event":
-                        if not actual_trigger.get("event_id") or not stamp(actual_trigger.get("observed_at")):
-                            errors.append(f"{task_path} | trigger.event_id | event_reference | tapahtumatriggerin tapahtumatunniste tai havaintoaika puuttuu")
-                    if actual_trigger.get("mode") == "scheduled":
-                        if not stamp(actual_trigger.get("scheduled_at")) or not stamp(actual_trigger.get("observed_at")):
-                            errors.append(f"{task_path} | trigger.scheduled_at | schedule_reference | ajastetun triggerin toteutunut erääntymishetki tai havaintoaika puuttuu")
-                    expected_instruction = definition.get("instruction")
-                    actual_instance_paths = [
-                        reference.get("path") for reference in task.get("instructions", [])
-                        if isinstance(reference, dict) and reference.get("repository") == "instance"
-                    ]
-                    if expected_instruction not in actual_instance_paths:
-                        errors.append(f"{task_path} | instructions | instruction_reference | ylläpitotehtävän oma ohje puuttuu tehtäväpyynnön ohjeviittauksista")
-                    settings = definition.get("settings", {})
-                    if "timezone" in settings:
-                        errors.append(f"{task_path} | resolved_config.timezone | protected_setting | ylläpitomääritys yrittää ylikirjoittaa järjestelmän aikavyöhykkeen")
-                    expected_snapshot = merge(settings, {"timezone": timezone_name, "execution_policy": definition.get("execution_policy")})
-                    if snapshot != expected_snapshot:
-                        errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa ylläpitomäärityksen asetuksia ja järjestelmän aikavyöhykettä")
 
         except Exception as error:
             errors.append(f"{task_path} | <juuri> | task | tehtäväpyynnön tarkistus epäonnistui: {error}")
