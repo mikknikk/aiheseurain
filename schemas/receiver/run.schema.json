@@ -265,8 +265,33 @@
           "then": {
             "required": [
               "scheduled_at",
-              "schedule"
-            ]
+              "schedule",
+              "observed_at"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "request_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "source_run_id"
+                  ]
+                }
+              ]
+            }
           }
         },
         {
@@ -284,8 +309,28 @@
             "required": [
               "event_id",
               "event_type",
-              "source_run_id"
-            ]
+              "source_run_id",
+              "observed_at"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "request_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduled_at"
+                  ]
+                }
+              ]
+            }
           }
         },
         {
@@ -301,8 +346,38 @@
           },
           "then": {
             "required": [
-              "request_id"
-            ]
+              "request_id",
+              "observed_at"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduled_at"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "source_run_id"
+                  ]
+                }
+              ]
+            }
           }
         }
       ]
