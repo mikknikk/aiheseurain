@@ -11,6 +11,7 @@ from pathlib import Path
 from scripts.v2_receiver import (
     ReceiverError, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts,
+    schedule_receiver_retry, start_receiver_retry,
 )
 
 
@@ -146,6 +147,65 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(paths, ["deliveries/id/delivery.json"])
             cleanup_inbox_after_archive(inbox, paths)
             self.assertFalse(source.exists())
+
+
+    def test_receiver_retry_uses_snapshot_and_same_run_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            task["resolved_config"]["execution_policy"]["receiver"]["retry"]["max_attempts"] = 2
+            task["resolved_config"]["execution_policy"]["receiver"]["retry"]["initial_delay_seconds"] = 30
+            scheduled = schedule_receiver_retry(
+                run, task, now="2026-12-02T09:10:00+02:00", attempt_number=1,
+                attempt_id="first-attempt", next_attempt_id="second-attempt",
+                error_class="transient", idempotent=True,
+            )
+            self.assertTrue(scheduled["decision"]["retry"])
+            self.assertEqual(scheduled["run"]["run_id"], run["run_id"])
+            self.assertEqual(scheduled["run"]["retry_state"]["status"], "scheduled")
+            started = start_receiver_retry(
+                scheduled["run"], now=scheduled["run"]["retry_state"]["next_attempt_at"],
+                prior_events=[scheduled["event"]],
+            )
+            self.assertEqual(started["status"], "started")
+            self.assertEqual(started["run"]["run_id"], run["run_id"])
+            self.assertEqual(started["event"]["event_type"], "retry_started")
+
+    def test_late_delivery_is_not_attached_after_a_newer_run_starts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            run["deadline_at"] = "2026-12-02T09:04:00+02:00"
+            run["task_lifecycle"] = "expired"
+            run["receiver_status"] = "timed_out"
+            run["outcome"] = "timed_out"
+            newer = copy.deepcopy(run)
+            newer["run_id"] = "20261202-100003-newer-run"
+            newer["issued_at"] = "2026-12-02T10:00:03+02:00"
+            rejected = receive_delivery(
+                delivery, task, run, delivery_path="deliveries/x/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                all_runs=[run, newer], received_at="2026-12-02T10:05:00+02:00",
+            )
+            self.assertEqual(rejected["status"], "rejected")
+            self.assertIn("late_delivery_after_newer_run", rejected["validation"]["errors"])
+
+    def test_late_delivery_without_newer_run_preserves_timeout_outcome(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            run["deadline_at"] = "2026-12-02T09:04:00+02:00"
+            run["task_lifecycle"] = "expired"
+            run["receiver_status"] = "timed_out"
+            run["outcome"] = "timed_out"
+            accepted = receive_delivery(
+                delivery, task, run, delivery_path="deliveries/x/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                all_runs=[run], received_at="2026-12-02T10:05:00+02:00",
+            )
+            self.assertEqual(accepted["status"], "accepted")
+            self.assertEqual(accepted["run"]["task_lifecycle"], "expired")
+            self.assertEqual(accepted["run"]["outcome"], "timed_out")
 
     def test_archive_conflict_prevents_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
