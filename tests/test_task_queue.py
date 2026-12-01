@@ -105,6 +105,15 @@ class SchedulingRuleTests(unittest.TestCase):
         )
         self.assertEqual(due, "2026-12-15T09:00:00+02:00")
 
+    def test_calendar_interval_keeps_local_clock_across_dst(self):
+        due = latest_interval_due(
+            "2026-03-22T09:00:00+02:00",
+            {"value": 7, "unit": "day"},
+            now="2026-03-30T10:00:00+03:00",
+            timezone_name="Europe/Helsinki",
+        )
+        self.assertEqual(due, "2026-03-29T09:00:00+03:00")
+
     def test_month_interval_clamps_end_of_month_without_drifting(self):
         anchor = datetime.fromisoformat("2026-01-31T09:00:00+02:00")
         self.assertEqual(
