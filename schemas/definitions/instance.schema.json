@@ -60,7 +60,8 @@
       "additionalProperties": false,
       "required": [
         "fairness",
-        "atomic_write"
+        "atomic_write",
+        "check_interval_minutes"
       ],
       "properties": {
         "fairness": {
@@ -88,6 +89,10 @@
               "minimum": 1
             }
           }
+        },
+        "check_interval_minutes": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }
