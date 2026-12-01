@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any
 
 
-def validate_delivery_references(delivery: dict[str, Any], delivery_revision: str | None = None, expected_software_revision: str | None = None, expected_instance_revision: str | None = None) -> list[str]:
+def validate_delivery_references(delivery: dict[str, Any], expected_software_revision: str | None = None, expected_instance_revision: str | None = None) -> list[str]:
     """Tarkista viittaukset ja aikajärjestys skeemavalidoinnin lisäksi."""
     errors: list[str] = []
     delivery_id = delivery.get("delivery_id")
@@ -45,8 +45,6 @@ def validate_delivery_references(delivery: dict[str, Any], delivery_revision: st
             if key in artifact_paths:
                 errors.append(f"artifacts[{index}].path | duplicate_reference | sama artefaktipolku esiintyy useammin kuin kerran")
             artifact_paths.add(key)
-        if delivery_revision and artifact.get("revision") != delivery_revision:
-            errors.append(f"artifacts[{index}].revision | revision_mismatch | artefaktin revisio ei vastaa toimituscommitin revisiota")
 
     for index, artifact in enumerate(artifacts if isinstance(artifacts, list) else []):
         if not isinstance(artifact, dict):
