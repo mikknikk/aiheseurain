@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 import yaml
@@ -141,6 +143,19 @@ class SoftwarePinUpdateTests(unittest.TestCase):
         self.assertIn("Tallenna kaikki kiinnitykset yhdessä commitissa", step_names)
         push_step = next(step for step in job["steps"] if step["name"] == "Tallenna kaikki kiinnitykset yhdessä commitissa")
         self.assertIn("git push origin HEAD:main", push_step["run"])
+
+    def test_updater_script_can_be_invoked_directly(self) -> None:
+        repository_root = Path(__file__).resolve().parents[1]
+        script = repository_root / "scripts/update_instance_software_pin.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--help"],
+            cwd=repository_root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--new-revision", result.stdout)
 
 if __name__ == "__main__":
     unittest.main()
