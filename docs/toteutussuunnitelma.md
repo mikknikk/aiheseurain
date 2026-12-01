@@ -1770,6 +1770,10 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 
 - **0.3.170 (1.12.2026):** täsmennettiin kertaluonteisen ja tarvittaessa toistuvan sisällöntuotannon omaksi `production`-tehtäväluokaksi, erilleen `tracking`- ja `maintenance`-luokista. Tehtävätyyppi määrittelee käsittelyn ja suoritustapa käynnistämisen; kumpikaan ei määrää julkaisumuotoa.
 
+- **0.3.171 (1.12.2026):** täsmennettiin, että `production`-tehtäväluokan suoritustapa on riippumaton tehtävätyypistä ja voi olla manuaalinen, ajastettu tai tapahtumaperusteinen.
+
+- **0.3.170 (1.12.2026):** täsmennettiin kertaluonteisen ja tarvittaessa toistuvan sisällöntuotannon omaksi `production`-tehtäväluokaksi, erilleen `tracking`- ja `maintenance`-luokista. Tehtävätyyppi määrittelee käsittelyn ja suoritustapa käynnistämisen; kumpikaan ei määrää julkaisumuotoa.
+
 - **0.3.169 (1.12.2026):** hyväksyttiin yleiskäyttöisen tiedonkeruun ja julkaisemisen arkkitehtuuriperiaate. Erotettiin aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu; täsmennettiin kertaluonteisen sisällöntuotannon tarve, yleinen toimitusmalli, RSS-adapterin rajaus, JSON- ja HTML-v1-vähimmäistuki sekä vaikutukset vaiheisiin 4–15. Nykyisiä skeemoja tai automaatioita ei muutettu tässä dokumentointimuutoksessa.
 
 - **0.3.168 (1.12.2026):** täsmennettiin vaiheen 6 tietosopimusten toteutunut kalenteriaikakäyttäytyminen, cron-ajastuksen tulkinta, jonotarkistushistorian tavoiteväli sekä konfiguroitavat CAS-konfliktien uudelleenyritykset. Kirjattiin ensimmäisen instanssi-integraation rajat ja tarkistushistorian vastuut.
