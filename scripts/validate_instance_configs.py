@@ -296,7 +296,8 @@ def validate_execution_policy(value: object, location: str, errors: list[str]) -
 
 
 def validate_instance_configs(root: Path) -> list[str]:
-    """Tarkista instanssin määritysten tunnisteet, viittaukset ja turvalliset esimerkit."""    errors: list[str] = []
+    """Tarkista instanssin määritysten tunnisteet, viittaukset ja turvalliset esimerkit."""
+    errors: list[str] = []
     root = root.resolve()
     registry = validate_registry(root, errors)
     validate_markdown_links(root, errors)
