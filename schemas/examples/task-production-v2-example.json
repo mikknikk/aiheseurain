@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0.0",
+  "task_class": "production",
+  "run_id": "20261202-091500-p0200-one-off-research",
+  "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "issued_at": "2026-12-02T09:15:00+02:00",
+  "deadline_at": "2026-12-02T10:15:00+02:00",
+  "inputs": [],
+  "instructions": [
+    {"id": "task-request-guide", "repository": "software", "path": "docs/task-request.md", "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"id": "research-guide", "repository": "instance", "path": "docs/task-types/research.md", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+    {"id": "production-guide", "repository": "instance", "path": "docs/production-tasks/example-research.md", "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+  ],
+  "resolved_config": {
+    "timezone": "Europe/Helsinki",
+    "question": "Compile a structured research dossier about a chosen subject.",
+    "scope": "A one-off research request without a predefined topic or period.",
+    "execution_policy": {
+      "task": {"deadline_seconds": 86400, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 3600, "jitter_percent": 10}},
+      "receiver": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 1800, "jitter_percent": 10}}
+    }
+  },
+  "trigger": {"mode": "manual", "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012", "requester_id": "user-request", "observed_at": "2026-12-02T09:15:00+02:00"},
+  "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "task_type": "research",
+  "profiles": []
+}
