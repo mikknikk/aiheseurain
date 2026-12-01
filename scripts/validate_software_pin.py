@@ -130,7 +130,8 @@ def validate_software_pin(
                 errors.append("Jonotustyönkulun concurrency-ryhmän on oltava yksilöivä ja cancel-in-progress=false.")
             jobs = queue_document.get("jobs", {})
             queue_job = jobs.get("queue", {}) if isinstance(jobs, dict) else {}
-            if not isinstance(queue_job, dict) or queue_job.get("permissions", {}).get("contents") != "write":
+            queue_permissions = queue_job.get("permissions") if isinstance(queue_job, dict) else None
+            if not isinstance(queue_permissions, dict) or queue_permissions.get("contents") != "write":
                 errors.append("Jonotustyönkulun queue-jobilta puuttuu contents: write -oikeus.")
         if not re.search(r"(?m)^concurrency:\s*$", queue_workflow_text):
             errors.append("Jonotustyönkulusta puuttuu instanssikohtainen concurrency-ryhmä.")
