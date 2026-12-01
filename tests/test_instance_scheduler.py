@@ -199,6 +199,16 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assert_schema_valid(started["run"], "receiver/run.schema.json")
         self.assert_schema_valid(started["event"], "receiver/event.schema.json")
 
+        timed_out = start_scheduled_retry(
+            scheduled["run"], now="2026-12-01T13:00:00+02:00",
+            sequence=4, event_id="retry-expired-1",
+        )
+        self.assertEqual(timed_out["status"], "timed_out")
+        self.assertEqual(timed_out["run"]["task_lifecycle"], "expired")
+        self.assertEqual(timed_out["event"]["event_type"], "task_expired")
+        self.assert_schema_valid(timed_out["run"], "receiver/run.schema.json")
+        self.assert_schema_valid(timed_out["event"], "receiver/event.schema.json")
+
     def test_pending_task_blocks_second_selection(self):
         self.add_tracking_configuration()
         process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
