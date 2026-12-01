@@ -4,7 +4,7 @@
 
 **Nykyinen sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
 
-Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä; v2-pyyntöjen muodostus ja production-suoritusohjaus kuuluvat myöhempään vaiheeseen.
+Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä ja kieltäytyy käsittelemästä kanonista v2-pyyntöä v1-logiikalla. V2-pyyntöjen muodostus ja production-suoritusohjaus kuuluvat myöhempään vaiheeseen.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
