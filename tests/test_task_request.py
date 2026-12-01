@@ -36,7 +36,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         self.revisions = {"software": self.software_sha, "instance": self.instance_sha}
 
         self.write(self.instance / "config/instance.json", {
-            "timezone": "Europe/Helsinki", "queue_policy": {"fairness": {"max_consecutive_same_class": 2}, "atomic_write": {"max_conflict_retries": 3}},
+            "timezone": "Europe/Helsinki", "queue_policy": {"fairness": {"max_consecutive_same_class": 2}, "atomic_write": {"max_conflict_retries": 3}, "check_interval_minutes": 15},
         })
         self.write(self.instance / "data/sources/registry.json", {"sources": []})
         self.write(self.instance / "config/task-types/news-report.json", {
