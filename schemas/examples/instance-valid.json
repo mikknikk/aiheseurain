@@ -11,6 +11,7 @@
     },
     "atomic_write": {
       "max_conflict_retries": 3
-    }
+    },
+    "check_interval_minutes": 15
   }
 }
