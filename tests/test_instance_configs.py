@@ -93,7 +93,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             "timezone": "Europe/Helsinki",
             "queue_policy": {"check_interval_minutes": 15},
         })
-        self.write(".github/workflows/queue-check.yml", 'on:\\n  workflow_dispatch:\\n')
+        self.write(".github/workflows/queue-check.yml", 'on:\n  workflow_dispatch:\n')
         self.assertEqual(self.errors(), [])
 
     def test_queue_cron_accepts_offset_interval(self) -> None:
