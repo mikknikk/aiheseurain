@@ -25,6 +25,14 @@ jobs:
 """
 
 
+VALID_QUEUE_WORKFLOW = f"""
+jobs:
+  queue:
+    uses: mikknikk/aiheseurain/.github/workflows/queue-instance.yml@{SOFTWARE_SHA}
+    with:
+      software_revision: {SOFTWARE_SHA}
+"""
+
 class SoftwarePinTests(unittest.TestCase):
     """Varmista SHA:n, repositorion, työnkulun ja kutsutun revision vastaavuus."""
 
@@ -91,6 +99,33 @@ class SoftwarePinTests(unittest.TestCase):
             f"      software_revision: {SOFTWARE_SHA}\n", ""
         )
         self.assertTrue(validate_software_pin(VALID_CONFIG, workflow, SOFTWARE_SHA))
+
+    def test_valid_queue_workflow_pin_is_accepted(self) -> None:
+        self.assertEqual(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, VALID_QUEUE_WORKFLOW
+            ),
+            [],
+        )
+
+    def test_queue_workflow_sha_mismatch_is_rejected(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace(SOFTWARE_SHA, "c" * 40, 1)
+        self.assertTrue(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            )
+        )
+
+    def test_queue_workflow_call_input_mismatch_is_rejected(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace(
+            f"software_revision: {SOFTWARE_SHA}",
+            f"software_revision: {'d' * 40}",
+        )
+        self.assertTrue(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            )
+        )
 
     def test_running_workflow_revision_mismatch_is_rejected(self) -> None:
         self.assertTrue(
