@@ -88,7 +88,7 @@ EXAMPLES = {
             "execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},
                 "receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
         "trigger":{"mode":"manual","request_id":"4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012","requester_id":"user-request","observed_at":"2026-12-02T09:15:00+02:00"},
-        "production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31","task_type":"research","profiles":[]},
+        "production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31","task_type":"research"},
     "delivery/delivery-metadata.schema.json":{
         "schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","delivery_id":"delivery-1",
         "software_revision":SHA,"instance_revision":SHA,"producer":{"id":"chatgpt","version":"1.0.0"},
@@ -243,7 +243,7 @@ class SchemaContractTests(unittest.TestCase):
     def test_v2_production_allows_no_topic_profiles_or_period(self):
         candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
         self.assertNotIn("topic_id", candidate)
-        self.assertEqual(candidate["profiles"], [])
+        self.assertNotIn("profiles", candidate)
         self.assertNotIn("period", candidate)
         self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "production-v2"), [])
 
