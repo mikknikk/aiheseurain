@@ -32,7 +32,7 @@ class V2DeliveryReferenceTests(unittest.TestCase):
             with self.subTest(name=name):
                 delivery = self.example(name)
                 self.assertEqual(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, name), [])
-                self.assertEqual(validate_delivery_references(delivery, delivery_revision="b" * 40), [])
+                self.assertEqual(validate_delivery_references(delivery, delivery_revision="b" * 40, expected_software_revision="a" * 40, expected_instance_revision="c" * 40), [])
 
     def test_delivery_schema_rejects_fields_from_another_task_class(self):
         delivery = self.example("delivery-production-v2-example.json")
@@ -101,6 +101,17 @@ class V2DeliveryReferenceTests(unittest.TestCase):
         delivery = self.example("delivery-production-v2-example.json")
         errors = validate_delivery_references(delivery, delivery_revision="c" * 40)
         self.assertTrue(any("revision_mismatch" in error for error in errors))
+
+
+    def test_delivery_source_revisions_must_match_run_snapshot(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        errors = validate_delivery_references(
+            delivery,
+            delivery_revision="b" * 40,
+            expected_software_revision="d" * 40,
+            expected_instance_revision="c" * 40,
+        )
+        self.assertTrue(any("software_revision" in error and "revision_mismatch" in error for error in errors))
 
     def test_delivery_timestamps_must_be_ordered(self):
         delivery = self.example("delivery-production-v2-example.json")
