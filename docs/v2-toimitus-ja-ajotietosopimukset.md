@@ -136,7 +136,7 @@ Tuottajan onnistunut tulos voi johtaa vastaanoton hylkäykseen tai julkaisun ep�
 
 ### 4.2 Julkaisutilat
 
-Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, target_id, artifact_ids, status, mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos.
+Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publication_request_id, delivery_id, target_id, artifact_ids ja status sekä mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos. Delivery_id sitoo julkaisun yksiselitteisesti siihen toimitukseen, jonka artefakteja julkaistaan.
 
 Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi epäonnistua muiden onnistumatta; ajo voi jäädä osittain onnistuneeksi. Julkaisun uudelleenyritys on idempotentti ja sidotaan samaan julkaisutunnisteeseen tai eksplisiittiseen uuteen yritykseen.
 
