@@ -82,6 +82,13 @@ class InstanceSchemaTests(unittest.TestCase):
                 self.instance["visibility"] = visibility
                 self.assertEqual(validate_instance(self.instance, SCHEMA), [])
 
+    def test_queue_policy_requires_fairness_and_atomic_write(self) -> None:
+        self.instance["queue_policy"] = {"fairness": {"max_consecutive_same_class": 2}}
+        self.assertTrue(validate_instance(self.instance, SCHEMA))
+        self.instance = copy.deepcopy(VALID_INSTANCE)
+        self.instance["queue_policy"]["atomic_write"]["max_conflict_retries"] = 0
+        self.assertTrue(validate_instance(self.instance, SCHEMA))
+
     def test_invalid_example_is_rejected(self) -> None:
         example = json.loads(
             (ROOT / "schemas/examples/instance-invalid-unknown-field.json")
