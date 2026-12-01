@@ -1,7 +1,7 @@
 # Aiheseuraimen toteutussuunnitelma
 
 **Versio:** 0.3.167  
-**Päiväys:** 30.11.2026  
+**Päiväys:** 1.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
