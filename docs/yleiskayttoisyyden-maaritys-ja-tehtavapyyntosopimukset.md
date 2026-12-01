@@ -19,7 +19,7 @@ Tavoitteena ei ole muuttaa kaikkea yhdeksi yleiseksi, heikosti validoiduksi JSON
 1. **Tehtäväluokka, tehtävätyyppi ja suoritustapa ovat eri asioita.**
    - `task_class` määrää tehtävän ohjaus- ja elinkaarisäännöt: `tracking`, `production` tai `maintenance`.
    - `task_type` kertoo, mitä aineistolle tehdään. Se ei määrää tehtäväluokkaa, aikataulua eikä julkaisumuotoa.
-   - Käynnistystapa (`manual`, `scheduled`, `event`` kuvaa, miksi suoritus käynnistyi. Se ei määrää käsittelyä eikä tulosmuotoa.
+   - Käynnistystapa (`manual`, `scheduled`, `event`) kuvaa, miksi suoritus käynnistyi. Se ei määrää käsittelyä eikä tulosmuotoa.
 
 2. **Aihe ei ole tehtävän pakollinen tunniste.**
    - Tracking-tehtävässä `topic_id` ja `tracking_id` ovat pakollisia.
@@ -63,7 +63,7 @@ Tehtävätyyppi säilyy yhteisenä, uudelleenkäytettävänä käsittelyn määr
 - ohjeviittaus;
 - tehtävän ja vastaanoton tekninen suorituspolitiikka.
 
-Tehtävätyyppi ei määritä julkaisukanavaa. Nykyisen tehtävätyyppiskeeman `reporting`-lohko (`delivery_format`, `include_full_report`, `rss_link_element`` poistuu uuden määritysversion tavoitemallista ja sen vastuu siirtyy julkaisukohteille.
+Tehtävätyyppi ei määritä julkaisukanavaa. Nykyisen tehtävätyyppiskeeman `reporting`-lohko (`delivery_format`, `include_full_report`, `rss_link_element`) poistuu uuden määritysversion tavoitemallista ja sen vastuu siirtyy julkaisukohteille.
 
 Nykyinen `processing.period_required` korvataan uudessa määrityksessä yksiselitteisemmällä `period_requirement`-arvolla:
 - `required`: tehtävätyyppi edellyttää käsiteltävää aikaväliä;
@@ -152,7 +152,7 @@ Yhteisten kenttien merkitys pysyy samana tehtäväluokasta riippumatta. `inputs`
 | `maintenance_type_id` | Ei käytössä | Ei käytössä | Pakollinen |
 | `profiles` | Pakollinen luettelo, voi olla tyhjä | Valinnainen luettelo | Ei käytössä |
 | `period` | Pakollinen | Tehtävätyypin `period_requirement`-arvon mukaan | Ei käytössä |
-| `history` (RSS-historia` | V1:ssä pakollinen; V2:ssa vain adapterin tilana/tyypitettynä viittauksena, jos tarpeen | Ei yleinen vaatimus | Ei käytössä |
+| `history` (RSS-historia) | V1:ssä pakollinen; V2:ssa vain adapterin tilana/tyypitettynä viittauksena, jos tarpeen | Ei yleinen vaatimus | Ei käytössä |
 | `scope` | Ei käytössä | Ei käytössä | Pakollinen |
 | `trigger` | Pakollinen, nykyisessä mallissa scheduled | Pakollinen, mikä tahansa kolmesta tilasta | Pakollinen, nykyiset kolme tilaa |
 
