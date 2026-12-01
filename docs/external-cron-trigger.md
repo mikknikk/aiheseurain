@@ -29,7 +29,7 @@ Tokenia ei saa tallentaa repositorioon, komentorivin komentohistoriaan, crontabi
 
 Kopioi mallipohja palvelimelle esimerkiksi näin:
 
-```bash
+```sh
 sudo install -o root -g root -m 600 /polku/aiheseurain/scripts/queue-check.env.example /etc/aiheseurain.env
 sudo nano /etc/aiheseurain.env
 ```
@@ -53,7 +53,7 @@ sudo chown root:root /etc/aiheseurain.env
 sudo chmod 600 /etc/aiheseurain.env
 ```
 
-Käynnistysskripti tarkistaa, ettei ympäristötiedostolla ole ryhmän tai muiden käyttäjien käyttöoikeuksia. Tiedosto sisältää Bash-muuttujamäärityksiä ja se suoritetaan `source`-komennolla: sen sisältöä saa muokata vain luotettu ylläpitäjä.
+Käynnistysskripti tarkistaa, ettei ympäristötiedostolla ole ryhmän tai muiden käyttäjien käyttöoikeuksia. Tiedosto sisältää POSIX shell -muuttujamäärityksiä ja se luetaan `.`-komennolla: sen sisältöä saa muokata vain luotettu ylläpitäjä.
 
 ## Käynnistysskriptin asentaminen
 
@@ -65,11 +65,11 @@ sudo install -o root -g root -m 700 \
   /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
-Skripti vaatii Linux-ympäristön, Bashin, `curl`-komennon ja `stat`-komennon. Se tarkistaa pakolliset asetukset ja niiden muodon ennen API-kutsua. Onnistunut GitHubin workflow-dispatch palauttaa HTTP-tilan 204; muu vastaus käsitellään virheenä.
+Skripti käyttää POSIX-yhteensopivaa `sh`-shelliä sekä Linuxin `stat`-komentoa ja `curl`-komentoa. Bashia ei tarvita. Se tarkistaa pakolliset asetukset ja niiden muodon ennen API-kutsua. Onnistunut GitHubin workflow-dispatch palauttaa HTTP-tilan 204; muu vastaus käsitellään virheenä.
 
 Testaa käsin:
 
-```bash
+```sh
 sudo /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
@@ -79,7 +79,7 @@ Tarkista tämän jälkeen instanssirepositorion GitHub Actions -näkymästä, et
 
 Lisää ajastus root-käyttäjän crontabiin:
 
-```bash
+```sh
 sudo crontab -e
 ```
 
