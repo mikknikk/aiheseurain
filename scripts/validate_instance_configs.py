@@ -576,6 +576,46 @@ def validate_instance_configs(root: Path) -> list[str]:
                     errors.append(f"{loc}.settings.allowed_actions: allowlist on sallittu vain rajatussa itsenäisessä tilassa")
             check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
 
+    # Manuaaliset pyynnöt ovat pysyviä syötteitä; kulutus kirjataan run.json-tietueeseen.
+    request_dir = root / "data/maintenance-requests"
+    if request_dir.exists():
+        for request_path in sorted(request_dir.glob("*.json")):
+            request = read_json(request_path, errors)
+            loc = str(request_path.relative_to(root))
+            if not isinstance(request, dict):
+                errors.append(f"{loc}: juuren on oltava JSON-objekti")
+                continue
+            required_request_fields = {
+                "schema_version", "request_id", "maintenance_task_id",
+                "requester_id", "requested_at", "reason",
+            }
+            if set(request) != required_request_fields:
+                errors.append(f"{loc}: kenttäjoukko ei vastaa manuaalipyynnön sopimusta")
+            request_id = request.get("request_id")
+            if not is_uuid4(request_id) or request_path.stem != request_id:
+                errors.append(f"{loc}.request_id: tiedostonimen ja UUIDv4-tunnisteen on vastattava toisiaan")
+            if request.get("schema_version") != "1.0.0":
+                errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
+            if request.get("maintenance_task_id") not in maintenance_ids:
+                errors.append(f"{loc}.maintenance_task_id: viittaus tuntemattomaan ylläpitotehtävään")
+            requester_id = request.get("requester_id")
+            if not isinstance(requester_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", requester_id):
+                errors.append(f"{loc}.requester_id: virheellinen pyytäjätunniste")
+            requested_at = request.get("requested_at")
+            try:
+                parsed_request = datetime.fromisoformat(requested_at)
+                if parsed_request.tzinfo is None or parsed_request.utcoffset() is None:
+                    raise ValueError("UTC-offset puuttuu")
+                if timezone_name:
+                    local_request = parsed_request.astimezone(ZoneInfo(timezone_name))
+                    if parsed_request.utcoffset() != local_request.utcoffset():
+                        errors.append(f"{loc}.requested_at: UTC-offset ei vastaa instanssin aikavyöhykettä")
+            except (TypeError, ValueError, ZoneInfoNotFoundError):
+                errors.append(f"{loc}.requested_at: vaaditaan offsetillinen ISO 8601 -aikaleima")
+            reason = request.get("reason")
+            if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
+                errors.append(f"{loc}.reason: perustelun on oltava 1–2000 merkkiä")
+
     return errors
 
 
