@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.43  
+**Versio:** 0.1.44  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaihe 10 (v2-vastaanotto, arkistointi ja tietoturvaportti) on seuraava toteutusvaihe; vaiheen 6 v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
+**Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 ja kokoava issue #317 muodostettu; vaiheen 6 v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -248,23 +248,32 @@ V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen,
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
-**Tila: seuraava toteutusvaihe; vaihekohtaisia toteutustikettejä ei ole vielä muodostettu.** Ennen tikettien luontia tarkistetaan v2-sopimukset (#313–#314), tuottajaprompti (#316), vastaanottajan nykyinen v1-toteutus sekä instanssin `raportit-inbox`- ja `raportit-arkisto`-haaroihin liittyvät käytännöt. Työ kattaa myös vaiheen 6 retry-handoffin ja myöhäisen toimituksen elinkaaren.
+**Tila: tiketit muodostettu; toteutus ei ole vielä alkanut.** Ennen tikettien muodostamista tarkistettiin v2-sopimukset (#313–#314), tuottajaprompti (#316), vastaanottajan nykyinen toteutus sekä inbox-/arkistointikäytännöt. Työ kattaa myös vaiheen 6 retry-handoffin ja myöhäisen toimituksen elinkaaren.
 
-**Tavoite:** toteuttaa deterministinen toimituksen vastaanotto, validointi ja hyväksyntä/hylkäys.
+**Tavoite:** toteuttaa deterministinen toimituksen vastaanotto, validointi, hyväksyntä/hylkäys, arkistointi ja teknisten uudelleenyritysten sekä myöhäisten toimitusten hallinta.
 
-Mahdolliset tehtäväkokonaisuudet:
-- toimituksen yhdistäminen aktiiviseen tehtäväpyyntöön;
-- toimituspaketin tiedostojen ja rakenteen validointi;
-- tunnisteiden, revisioiden ja tehtäväluokan vastaavuuden tarkistus;
-- kaksoistoimitusten ja virheellisten toimitusten käsittely;
-- A16:n pakolliset tietoturvatarkistukset vastaanottoketjuun;
-- tarkistusten epäonnistumisen vaikutus hyväksyntään ja julkaisuun;
-- vastaanottotapahtumien ja virhetilanteiden kirjaaminen;
-- hyväksytyn ja hylätyn toimituksen päästä päähän -testit.
+Vaiheen GitHub-issuekokonaisuus:
 
-**Tuotokset:** toimituksen hallittu vastaanotto ja pakolliset tietoturvaportit.
+| Issue | Aihe | Riippuvuus |
+|---|---|---|
+| [#317](https://github.com/mikknikk/aiheseurain/issues/317) | Vaiheen 10 kokoava seurantatiketti | #313–#316 |
+| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | #313–#314, #316 |
+| [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | #313–#314, #318 |
+| [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | #318–#319 |
+| [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | #305, #318–#320 |
 
-**Riippuvuudet:** vaiheet 7–9. Pakollisia tietoturvatarkistuksia ei siirretä myöhempään laatutarkistusvaiheeseen.
+**Toteutuksen rajaus:**
+- Vastaanottaja yhdistää toimituksen täsmälleen oikeaan run-ajoon ja päivittää kanonisen run-tietueen sekä append-only-tapahtumahistorian.
+- Toimituksen skeema, viittaukset, lähtörevisiot, artefaktien polut, koot ja SHA-256-summat tarkistetaan ennen hyväksyntää.
+- A16:n pakolliset tietoturvatarkistukset estävät hyväksynnän fail-closed-periaatteella; epäilyttävää sisältöä ei korjata automaattisesti.
+- Kaikki käsitellyt toimitukset, hyväksytyt ja hylätyt, arkistoidaan alkuperäispaketteineen. Inboxista poistaminen sallitaan vasta arkiston takaisinluvun varmennuksen jälkeen.
+- Retry koskee vain idempotenttia teknistä käsittelyä, ei raportintuottajan tutkimustyön automaattista uudelleenkäynnistystä. Myöhäinen toimitus käsitellään vain alkuperäiselle ajolle hyväksytyin ehdoin.
+- Julkaisuadapterit ja `main`-haaraan julkaiseminen kuuluvat vaiheeseen 11.
+- Nykyinen v1-jono, ulkoinen cron, ajastukset, promptit ja kohdekeskustelu säilyvät ennallaan. V2-tehtäviä tai tuottajapromptia ei aktivoida.
+
+**Tuotokset:** idempotentti vastaanottoprosessi, toimituspaketin eheys- ja tietoturvaportit, varmennettu arkistointi sekä retry- ja myöhäisen toimituksen käsittely.
+
+**Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus. Pakollisia tietoturvatarkistuksia ei siirretä myöhempään julkaisuvaiheeseen.
 
 ### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
 
@@ -440,6 +449,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
+- **0.1.44 – 2.12.2026:** muodostettiin vaiheen 10 kokoava issue #317 ja toteutustiketit #318–#321. Jaettiin vastaanoton orkestrointi, toimituspaketin eheys- ja tietoturvaportti, arkistointi sekä retry-handoff ja myöhäisten toimitusten elinkaari erillisiksi, riippuviksi töiksi. Täsmennettiin, ettei v1-jonotusta tai nykyisiä automaatioita muuteta eikä v2-tuottajaa aktivoida.
 - **0.1.43 – 2.12.2026:** päivitettiin vaiheet 6–9 toteutuneiden issueiden #301–#316 mukaisiksi. Vaihe 6 merkitty kokonaan hyväksytyksi; vaiheet 7–8 v2-sopimuksineen ja vaihe 9 yleiskäyttöisine tuottajapromptteineen merkitty valmiiksi. Seuraavaksi vaihe 10: v2-vastaanotto, arkistointi, tietoturvaportti, retry-handoff ja myöhäisen toimituksen käsittely. Korjattiin vanhentuneet viittaukset avoimiin issueihin ja hyväksyntää odottavaan promptiin.
 - **0.1.42 – 1.12.2026:** kirjattiin v2-tuottajapromptin suunnittelun #315 valmistuminen ja promptitiedoston luonnin #316 hyväksyntäeste.
 - **0.1.41 – 1.12.2026:** täsmennettiin toimituscommitin tunnisteen ja artefaktien sisällön varmennuksen malli.
