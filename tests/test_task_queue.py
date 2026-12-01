@@ -1,7 +1,13 @@
 """Testaa yhteisen jonon valinta-, trigger-, määräaika- ja retry-säännöt."""
 import unittest
 
+from datetime import datetime
+
 from scripts.task_queue import (
+    add_interval,
+    cron_matches,
+    latest_cron_occurrence,
+    latest_interval_due,
     deadline_state,
     maintenance_trigger_is_eligible,
     retry_decision,
@@ -88,6 +94,44 @@ class QueueSelectionTests(unittest.TestCase):
         ])
         self.assertEqual(result["selected"]["candidate_id"], "good")
         self.assertEqual(result["rejected"][0]["reason"], "invalid_time")
+
+
+class SchedulingRuleTests(unittest.TestCase):
+    def test_interval_due_is_anchored_and_skips_missed_slots(self):
+        due = latest_interval_due(
+            "2026-12-01T09:00:00+02:00",
+            {"value": 7, "unit": "day"},
+            now="2026-12-20T10:00:00+02:00",
+        )
+        self.assertEqual(due, "2026-12-15T09:00:00+02:00")
+
+    def test_month_interval_clamps_end_of_month_without_drifting(self):
+        anchor = datetime.fromisoformat("2026-01-31T09:00:00+02:00")
+        self.assertEqual(
+            add_interval(anchor, {"value": 1, "unit": "month"}).isoformat(),
+            "2026-02-28T09:00:00+02:00",
+        )
+        self.assertEqual(
+            add_interval(anchor, {"value": 2, "unit": "month"}).isoformat(),
+            "2026-03-31T09:00:00+02:00",
+        )
+
+    def test_cron_matches_local_clock_in_iana_zone(self):
+        self.assertTrue(cron_matches("15 9 * * 1-5", datetime.fromisoformat("2026-12-01T09:15:00+02:00")))
+        self.assertFalse(cron_matches("15 9 * * 1-5", datetime.fromisoformat("2026-12-05T09:15:00+02:00")))
+
+    def test_cron_latest_occurrence_returns_local_offset(self):
+        result = latest_cron_occurrence(
+            "0 9 * * *",
+            now="2026-12-01T10:00:00+02:00",
+            timezone_name="Europe/Helsinki",
+            search_days=2,
+        )
+        self.assertEqual(result, "2026-12-01T09:00:00+02:00")
+
+    def test_cron_rejects_invalid_fields(self):
+        with self.assertRaises(ValueError):
+            cron_matches("99 9 * * *", datetime.fromisoformat("2026-12-01T09:00:00+02:00"))
 
 
 class MaintenanceTriggerTests(unittest.TestCase):
