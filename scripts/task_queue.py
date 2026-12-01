@@ -10,7 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import calendar
+import re
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 from typing import Any
 
@@ -58,12 +61,11 @@ def maintenance_trigger_is_eligible(
             return False, "duplicate_event"
         return True, "event_match"
     if mode == "manual":
-        requester = trigger.get("requester_id")
-        if not requester or not manual_request:
+        if not manual_request:
             return False, "manual_request_missing"
         if manual_request.get("maintenance_task_id") != trigger.get("maintenance_task_id"):
             return False, "manual_task_mismatch"
-        if manual_request.get("requester_id") != requester or not manual_request.get("request_id"):
+        if not manual_request.get("requester_id") or not manual_request.get("request_id"):
             return False, "manual_request_invalid"
         return True, "manual_request_match"
     return False, "unknown_trigger"
@@ -148,6 +150,131 @@ def select_candidate(
         "rejected": rejected,
     }
 
+
+
+def _cron_values(field: str, minimum: int, maximum: int, *, sunday_alias: bool = False) -> set[int]:
+    """Jäsennä cron-kentän numerot, listat, välit ja askelvälit."""
+    values: set[int] = set()
+    for part in field.split(","):
+        if not part:
+            raise ValueError("Cron-kentässä on tyhjä listaosa.")
+        base, slash, step_text = part.partition("/")
+        step = int(step_text) if slash else 1
+        if step < 1:
+            raise ValueError("Cron-askeleen on oltava positiivinen.")
+        if base == "*":
+            start, end = minimum, maximum
+        elif "-" in base:
+            left, right = base.split("-", 1)
+            start, end = int(left), int(right)
+        else:
+            start = end = int(base)
+        if start < minimum or end > maximum or start > end:
+            raise ValueError("Cron-kentän arvo on sallitun alueen ulkopuolella.")
+        values.update(range(start, end + 1, step))
+    if sunday_alias and 7 in values:
+        values.add(0)
+        values.discard(7)
+    return values
+
+
+def parse_cron(expression: str) -> tuple[set[int], set[int], set[int], set[int], set[int]]:
+    """Tarkista ja jäsennä viisikenttäinen numeerinen cron-lauseke."""
+    if not isinstance(expression, str):
+        raise ValueError("Cron-lausekkeen on oltava merkkijono.")
+    fields = expression.split()
+    if len(fields) != 5:
+        raise ValueError("Cron-lausekkeessa on oltava viisi kenttää.")
+    return (
+        _cron_values(fields[0], 0, 59),
+        _cron_values(fields[1], 0, 23),
+        _cron_values(fields[2], 1, 31),
+        _cron_values(fields[3], 1, 12),
+        _cron_values(fields[4], 0, 7, sunday_alias=True),
+    )
+
+
+def cron_matches(expression: str, local_time: datetime) -> bool:
+    """Tarkista cron-osuma paikallisessa IANA-aikavyöhykkeessä."""
+    minute, hour, day, month, weekday = parse_cron(expression)
+    if local_time.minute not in minute or local_time.hour not in hour or local_time.month not in month:
+        return False
+    cron_weekday = (local_time.weekday() + 1) % 7
+    day_match = local_time.day in day
+    weekday_match = cron_weekday in weekday
+    fields = expression.split()
+    day_wild = fields[2] == "*"
+    weekday_wild = fields[4] == "*"
+    calendar_match = day_match and weekday_match if day_wild or weekday_wild else day_match or weekday_match
+    return calendar_match
+
+
+def latest_cron_occurrence(
+    expression: str,
+    *,
+    now: str,
+    timezone_name: str,
+    not_before: str | None = None,
+    search_days: int = 366,
+) -> str | None:
+    """Etsi viimeisin cron-erääntyminen; ei muodosta väliin jääneistä ajoista jonoa."""
+    zone = ZoneInfo(timezone_name)
+    current = parse_time(now).astimezone(zone).replace(second=0, microsecond=0)
+    lower = parse_time(not_before).astimezone(zone) if not_before else current - timedelta(days=search_days)
+    cursor = current
+    while cursor >= lower:
+        if cron_matches(expression, cursor):
+            return format_time(cursor)
+        cursor -= timedelta(minutes=1)
+    return None
+
+
+def add_interval(value: datetime, interval: dict[str, Any]) -> datetime:
+    """Lisää kalenteri- tai kellovälin säilyttäen alkuperäisen aikatauluankkurin."""
+    amount = interval.get("value")
+    unit = interval.get("unit")
+    if type(amount) is not int or amount < 1:
+        raise ValueError("Suoritusvälin arvon on oltava positiivinen kokonaisluku.")
+    if unit == "minute":
+        return value + timedelta(minutes=amount)
+    if unit == "hour":
+        return value + timedelta(hours=amount)
+    if unit == "day":
+        return value + timedelta(days=amount)
+    if unit == "week":
+        return value + timedelta(weeks=amount)
+    if unit == "month":
+        month_index = value.year * 12 + value.month - 1 + amount
+        year, month_zero = divmod(month_index, 12)
+        month = month_zero + 1
+        day = min(value.day, calendar.monthrange(year, month)[1])
+        return value.replace(year=year, month=month, day=day)
+    raise ValueError("Tuntematon suoritusvälin yksikkö.")
+
+
+def latest_interval_due(initial_due_at: str, interval: dict[str, Any], *, now: str) -> str | None:
+    """Laske viimeisin suunniteltu erääntymishetki alkuperäisestä ankkurista."""
+    anchor = datetime.fromisoformat(initial_due_at)
+    current = parse_time(now)
+    if anchor.tzinfo is None or anchor.utcoffset() is None:
+        raise ValueError("initial_due_at tarvitsee UTC-offsetin.")
+    if anchor.astimezone(timezone.utc) > current:
+        return None
+    unit, amount = interval.get("unit"), interval.get("value")
+    if type(amount) is not int or amount < 1:
+        raise ValueError("Virheellinen interval-arvo.")
+    if unit in {"minute", "hour", "day", "week"}:
+        seconds = {"minute": 60, "hour": 3600, "day": 86400, "week": 604800}[unit] * amount
+        elapsed = (current - anchor.astimezone(timezone.utc)).total_seconds()
+        steps = int(elapsed // seconds)
+        due = anchor + timedelta(seconds=steps * seconds)
+        return format_time(due)
+    if unit == "month":
+        due = anchor
+        while add_interval(due, interval).astimezone(timezone.utc) <= current:
+            due = add_interval(due, interval)
+        return format_time(due)
+    raise ValueError("Tuntematon suoritusvälin yksikkö.")
 
 def deadline_state(*, now: str, deadline_at: str) -> str:
     """Palauta active tai timed_out tehtävän toimitusmääräajan perusteella."""
