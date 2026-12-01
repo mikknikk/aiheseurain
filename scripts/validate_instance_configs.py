@@ -307,7 +307,7 @@ def validate_instance_configs(root: Path) -> list[str]:
     check_interval = queue_policy.get("check_interval_minutes") if isinstance(queue_policy, dict) else None
     queue_workflow = root / ".github/workflows/queue-check.yml"
     if queue_workflow.exists() and type(check_interval) is int:
-        expected_cron = f'cron: "*/{check_interval} * * * *"'
+        expected_cron = 'cron: "0 * * * *"' if check_interval == 60 else f'cron: "*/{check_interval} * * * *"'
         if expected_cron not in queue_workflow.read_text(encoding="utf-8"):
             errors.append(f"{queue_workflow}: cron schedule ei vastaa config/instance.json queue_policy.check_interval_minutes -arvoa")
 
