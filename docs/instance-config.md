@@ -124,7 +124,7 @@ Molemmat tarkistukset suoritetaan GitHub Actionsissa. Rakenteelliset skeematesti
 
 ## Vaiheen 5 tehtäväpyyntö
 
-Tehtäväpyynnön 1.0.0-sopimus säilyy nykyisen jonon tuottamana muotona. Rinnakkainen 2.0.0-skeema ja instanssin toiminnallinen validointi tukevat tracking-, production- ja maintenance-luokkia. Instanssin käynnistystyönkulku valitsee skeeman `schema_version`-kentän perusteella. Jono ei vielä muodosta v2-pyyntöjä eikä käynnistä production-tehtäviä. Katso [Tehtäväpyynnön tietosopimus](task-request.md). Instanssin aktiivisen tehtäväpyynnön ainoa sallittu sijainti on `data/tehtava.json`; tiedoston puuttuminen tarkoittaa, ettei aktiivista tehtävää ole. Tehtävän nouto-ohje on erillinen tästä JSON-tietueesta.
+Tehtäväpyynnön 1.0.0-sopimus säilyy nykyisen jonon tuottamana muotona. Rinnakkainen 2.0.0-skeema ja instanssin toiminnallinen validointi tukevat tracking-, production- ja maintenance-luokkia. Instanssin käynnistystyönkulku valitsee skeeman `schema_version`-kentän perusteella. Jono ei vielä muodosta v2-pyyntöjä, ja se hylkää v2-pyynnön ennen v1-käsittelyä. Se ei käynnistä production-tehtäviä. Katso [Tehtäväpyynnön tietosopimus](task-request.md). Instanssin aktiivisen tehtäväpyynnön ainoa sallittu sijainti on `data/tehtava.json`; tiedoston puuttuminen tarkoittaa, ettei aktiivista tehtävää ole. Tehtävän nouto-ohje on erillinen tästä JSON-tietueesta.
 
 Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen viittausten eheyden ennen kuin tehtävä voidaan myöhemmässä vaiheessa tarjota raportintuottajalle. Passiiviset tracking- ja maintenance-esimerkit sijaitsevat ohjelmistorepon `schemas/examples/`-hakemistossa, eivät aktiivisen tehtävän lähteessä.
 
