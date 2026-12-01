@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.14  
+**Versio:** 0.1.15  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 tiketit muodostettu 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -200,7 +200,11 @@ Vaiheen GitHub-issuekokonaisuus:
 
 **Riippuvuudet:** vaiheet 3–5 on toteutettu ja hyväksytty. #302 ja #303 voidaan toteuttaa rinnakkain; #304 riippuu molemmista, #305 riippuu #304:stä ja #306 koko toteutusketjusta.
 
-**Nykytila:** tiketit #301–#306 on muodostettu ohjelmistorepositorioon 1.12.2026. Kaikki ovat avoimia, tilassa `status:backlog` ja prioriteetilla P1. Vaiheen toteutusta ei ole aloitettu.
+**Toteutuksen välivaihe 1.12.2026:** ohjelmistorepoon lisättiin `scripts/task_queue.py`, `tests/test_task_queue.py` ja `docs/task-queue.md`. Ne toteuttavat ja testaavat normalisoitujen ehdokkaiden deterministisen valinnan, vanhenemisen, maintenance-triggerien kelpoisuussäännöt, määräajan umpeutumisen sekä konfiguroitavan ja idempotentin teknisen uudelleenyrityksen. CI-ajossa #46604887159 kaikki 111 Python-testiä läpäisivät. Dokumentaation laaduntarkistus #46604750369 onnistui.
+
+**Toteutuksen rajat:** tämä välivaihe ei vielä muodosta ehdokkaita instanssin konfiguraatiosta, laske cron-ajastuksia, lue tapahtuma-/manuaalipyyntöjen lähteitä, rakenna tehtäväpyyntöä, päivitä kanonista aktiivista tehtävää tai suorita atomista Git-commit/CAS-kirjoitusta. Se ei myöskään lisää instanssiin ajastettua työnkulkua. Näitä ei voi turvallisesti ottaa käyttöön ennen kuin konfiguraatiosta puuttuvat käynnistysankkurin, jonon reiluusasetuksen, määräaika-/retry-politiikan sekä manuaalisten ja tapahtumaperusteisten pyyntöjen lähteiden täsmälliset sopimukset on määritelty ja validoitu. Nykyisessä instanssissa ei ole käytössä olevia aiheita tai ylläpitotehtäviä, joten mitään tehtävää ei muodostettu.
+
+**Nykytila:** tiketit #301–#306 ovat edelleen avoimia ja keskeneräisiä. Ensimmäinen yhteisten suorituslogiikan sääntöjen toteutus on tehty; instanssikohtainen ehdokkaiden muodostus, triggerien lähteet, atominen tehtäväpyynnön kirjoitus ja 15 minuutin suoritusohjaus ovat jäljellä. Vaiheen 15 järjestelmätason testejä ei ole aloitettu.
 
 ### Vaihe 7 – Toimitus- ja tulossopimukset
 
@@ -441,6 +445,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.15 (1.12.2026):** lisättiin yhteisen tehtäväjonon ensimmäinen testattu sääntömoottori (`scripts/task_queue.py`), 15 yksikkötestiä sekä `docs/task-queue.md`. CI:n kaikki 111 Python-testiä ja dokumentaation laaduntarkistus onnistuivat. Täsmennettiin, että instanssikohtainen ehdokkaiden muodostus, triggerien syötelähteet, aktiivisen tehtävän atominen kirjoitus ja ajastettu suoritusohjaus ovat edelleen keskeneräisiä; vaiheen 6 tikettejä ei suljettu.
 
 - **0.1.14 (1.12.2026):** muodostettiin vaiheen 6 yhteisen tehtäväjonon ja suoritusohjauksen tiketit #301–#306. Täsmennettiin ehdokkaiden reilu valinta, maintenance-triggerit, atominen sarjallisuus, määräajat, uudelleenyritykset ja käynnistystapahtumien jäljitettävyys. Vaihetta ei aloitettu eikä instanssin aiheita, ylläpitotehtäviä, ajastuksia tai automaatioita aktivoitu.
 
