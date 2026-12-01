@@ -265,6 +265,32 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         task["schema_version"] = "2.0.0"
         return task
 
+
+    def test_v2_production_rejects_v1_task_type(self):
+        task = self.production_task_v2()
+        path = self.instance / "config/task-types/research.json"
+        task_type = json.loads(path.read_text(encoding="utf-8"))
+        task_type["schema_version"] = "1.0.0"
+        self.write(path, task_type)
+        self.assertTrue(any("versiota 2.0.0" in error for error in self.validate_task(task)))
+
+    def test_v2_request_rejects_wrong_instance_revision(self):
+        task = self.production_task_v2()
+        task["instance_revision"] = "c" * 40
+        self.assertTrue(any("instance_revision" in error and "revision_mismatch" in error for error in self.validate_task(task)))
+
+    def test_v2_input_reference_is_revision_pinned(self):
+        task = self.production_task_v2()
+        source = self.instance / "data/examples/research-source.json"
+        self.write(source, {"example": True})
+        task["inputs"] = [{
+            "id": "research-source", "kind": "dataset", "repository": "instance",
+            "path": "data/examples/research-source.json", "revision": self.instance_sha,
+        }]
+        self.assertEqual(self.validate_task(task), [])
+        task["inputs"][0]["revision"] = "c" * 40
+        self.assertTrue(any("inputs[0].revision" in error and "revision_mismatch" in error for error in self.validate_task(task)))
+
     def test_valid_production_one_off_without_topic_profiles_or_period(self):
         task = self.production_task_v2()
         self.assertEqual(self.validate_task(task), [])
