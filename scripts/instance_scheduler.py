@@ -377,9 +377,9 @@ def build_task(
             "software_revision": software_revision, "instance_revision": instance_revision,
             "issued_at": issued_at, "deadline_at": deadline_at,
             "inputs": [
-                {"id": "topic-config", "repository": "instance",
+                {"id": "topic-config", "kind": "topic_config", "repository": "instance",
                  "path": topic["_path"], "revision": instance_revision},
-                {"id": "source-registry", "repository": "instance",
+                {"id": "source-registry", "kind": "source_registry", "repository": "instance",
                  "path": "data/sources/registry.json", "revision": instance_revision},
             ],
             "instructions": [],
