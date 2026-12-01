@@ -110,7 +110,7 @@ def validate_software_pin(
         )
 
     if queue_workflow_text is not None and valid_revision:
-        queue_uses = re.findall(r"(?m)^\\s*uses:\\s*([^\\s]+)\\s*$", queue_workflow_text)
+        queue_uses = re.findall(r"(?m)^\s*uses:\s*([^\s]+)\s*$", queue_workflow_text)
         queue_software_uses = [
             value for value in queue_uses if value.startswith(expected_prefix)
         ]
@@ -121,7 +121,7 @@ def validate_software_pin(
                 "ei vastaa config/software.json-tiedostoa."
             )
         queue_inputs = re.findall(
-            r"(?m)^\\s*software_revision:\\s*([^\\s#]+)\\s*$",
+            r"(?m)^\s*software_revision:\s*([^\s#]+)\s*$",
             queue_workflow_text,
         )
         if queue_inputs != [revision]:
