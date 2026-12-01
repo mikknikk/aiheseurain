@@ -19,7 +19,10 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from scripts.task_queue import parse_cron
+try:
+    from .task_queue import parse_cron
+except ImportError:  # Suora suoritus GitHub Actionsissa.
+    from task_queue import parse_cron
 
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
