@@ -21,8 +21,8 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         self.software = self.root / "software"
         for folder in (
             "config/task-types", "config/topics", "config/profiles",
-            "config/maintenance-tasks", "data/sources", "docs/task-types",
-            "docs/topics", "docs/maintenance",
+            "config/maintenance-tasks", "config/production-tasks", "data/sources", "docs/task-types",
+            "docs/topics", "docs/maintenance", "docs/production-tasks",
         ):
             (self.instance / folder).mkdir(parents=True, exist_ok=True)
         for folder in ("schemas/configuration/task-type-config", "prompts"):
@@ -150,12 +150,15 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         }
 
     def validate_task(self, task):
-        self.write(self.instance / "data/maintenance-requests/11111111-1111-4111-8111-111111111111.json", {
-            "schema_version": "1.0.0", "request_id": "11111111-1111-4111-8111-111111111111",
-            "maintenance_task_id": self.maintenance_id, "requester_id": "maintainer",
-            "requested_at": "2026-12-01T12:00:00+02:00", "reason": "Testipyyntö",
-        })
+        if task["task_class"] == "maintenance":
+            self.write(self.instance / "data/maintenance-requests/11111111-1111-4111-8111-111111111111.json", {
+                "schema_version": "1.0.0", "request_id": "11111111-1111-4111-8111-111111111111",
+                "maintenance_task_id": self.maintenance_id, "requester_id": "maintainer",
+                "requested_at": "2026-12-01T12:00:00+02:00", "reason": "Testipyyntö",
+            })
         self.write(self.instance / "data/tehtava.json", task)
+        if task.get("schema_version") == "2.0.0":
+            return validate(self.instance, self.software, self.revisions)
         run = {
             "schema_version": "1.0.0", "run_id": task["run_id"],
             "task_class": task["task_class"], "software_revision": task["software_revision"],
@@ -186,6 +189,126 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             run["trigger_consumption"] = consumed
         self.write(self.instance / "runs" / task["run_id"] / "run.json", run)
         return validate(self.instance, self.software, self.revisions)
+
+
+    def add_research_type(self):
+        policy = {
+            "task": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 600, "jitter_percent": 10}},
+            "receiver": {"deadline_seconds": 1800, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 300, "jitter_percent": 10}},
+        }
+        self.write(self.instance / "config/task-types/research.json", {
+            "schema_version": "2.0.0", "id": "research", "description": "Yleinen tutkimustehtävä",
+            "config_schema": {"repository": "software", "path": "schemas/configuration/task-type-config/research.schema.json"},
+            "defaults": {}, "overridable_paths": ["/question", "/scope"],
+            "processing": {"purpose": "research", "period_requirement": "optional"},
+            "default_sources": [], "required_sources": [],
+            "instruction": "docs/task-types/research.md", "execution_policy": policy,
+        })
+        self.write(self.software / "schemas/configuration/task-type-config/research.schema.json", {
+            "type": "object", "additionalProperties": False,
+            "properties": {"question": {"type": "string", "minLength": 1}, "scope": {"type": "string"}},
+            "required": ["question"],
+        })
+        self.write(self.instance / "docs/task-types/research.md", "# Tutkimustehtävä")
+        return policy
+
+    def production_task_v2(self):
+        policy = self.add_research_type()
+        production_id = "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31"
+        issued = "2026-12-01T14:00:00+02:00"
+        return {
+            "schema_version": "2.0.0", "task_class": "production",
+            "run_id": f"20261201-140000-p0200-production-{production_id}",
+            "software_revision": self.software_sha, "instance_revision": self.instance_sha,
+            "issued_at": issued, "deadline_at": "2026-12-01T15:00:00+02:00",
+            "inputs": [],
+            "instructions": [
+                {"id": "research-guide", "repository": "instance", "path": "docs/task-types/research.md", "revision": self.instance_sha},
+            ],
+            "resolved_config": {"timezone": "Europe/Helsinki", "question": "Tutki valittua aihetta.", "execution_policy": policy},
+            "trigger": {"mode": "manual", "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012", "requester_id": "user-request", "observed_at": issued},
+            "production_task_id": production_id, "task_type": "research",
+        }
+
+    def tracking_task_v2(self):
+        policy = self.add_research_type()
+        tracking_id = "5b2e4a77-1d80-4c1b-a7c2-9f4b11b6e111"
+        self.write(self.instance / "docs/topics/example-topic-v2.md", "# Aihe v2")
+        self.write(self.instance / "config/topics/example-topic-v2.json", {
+            "schema_version": "2.0.0", "topic_id": "example-topic-v2", "tracking_id": tracking_id,
+            "task_type": "research", "enabled": False, "profiles": [],
+            "interval": {"value": 7, "unit": "day"}, "settings": {"question": "Seuraa tutkimusaihetta"},
+            "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
+            "source_selection": {"mode": "inherit", "entries": []},
+            "instruction": "docs/topics/example-topic-v2.md",
+            "initial_due_at": "2026-12-01T14:00:00+02:00", "publication_targets": [],
+        })
+        issued = "2026-12-01T14:00:03+02:00"
+        return {
+            "schema_version": "2.0.0", "task_class": "tracking",
+            "run_id": "20261201-140003-p0200-example-topic-v2-research",
+            "software_revision": self.software_sha, "instance_revision": self.instance_sha,
+            "issued_at": issued, "deadline_at": "2026-12-01T15:00:00+02:00",
+            "inputs": [],
+            "instructions": [
+                {"id": "research-guide", "repository": "instance", "path": "docs/task-types/research.md", "revision": self.instance_sha},
+                {"id": "topic-guide", "repository": "instance", "path": "docs/topics/example-topic-v2.md", "revision": self.instance_sha},
+            ],
+            "resolved_config": {"timezone": "Europe/Helsinki", "question": "Seuraa tutkimusaihetta", "execution_policy": policy},
+            "trigger": {"mode": "scheduled", "schedule": "example-topic-v2-weekly", "scheduled_at": "2026-12-01T14:00:00+02:00", "observed_at": issued},
+            "tracking_id": tracking_id, "topic_id": "example-topic-v2", "task_type": "research",
+            "period": {"from": "2026-11-24T14:00:00+02:00", "to": None}, "profiles": [],
+        }
+
+    def maintenance_task_v2(self):
+        task = self.maintenance_task()
+        task["schema_version"] = "2.0.0"
+        return task
+
+    def test_valid_production_one_off_without_topic_profiles_or_period(self):
+        task = self.production_task_v2()
+        self.assertEqual(self.validate_task(task), [])
+
+    def test_production_period_requirement_is_enforced(self):
+        task = self.production_task_v2()
+        path = self.instance / "config/task-types/research.json"
+        task_type = json.loads(path.read_text(encoding="utf-8"))
+        task_type["processing"]["period_requirement"] = "required"
+        self.write(path, task_type)
+        self.assertTrue(any("period" in error and "required" in error for error in self.validate_task(task)))
+
+    def test_production_not_used_period_is_rejected(self):
+        task = self.production_task_v2()
+        path = self.instance / "config/task-types/research.json"
+        task_type = json.loads(path.read_text(encoding="utf-8"))
+        task_type["processing"]["period_requirement"] = "not_used"
+        self.write(path, task_type)
+        task["period"] = {"from": "2026-11-24T14:00:00+02:00", "to": None}
+        self.assertTrue(any("not_applicable" in error for error in self.validate_task(task)))
+
+    def test_production_scheduled_without_persistent_definition_is_rejected(self):
+        task = self.production_task_v2()
+        task["trigger"] = {"mode": "scheduled", "schedule": "weekly", "scheduled_at": task["issued_at"], "observed_at": task["issued_at"]}
+        self.assertTrue(any("pysyvää tehtävämääritystä" in error for error in self.validate_task(task)))
+
+    def test_valid_v2_tracking_without_rss_history(self):
+        task = self.tracking_task_v2()
+        self.assertEqual(self.validate_task(task), [])
+        self.assertNotIn("history", task)
+
+    def test_v2_tracking_requires_period(self):
+        task = self.tracking_task_v2()
+        del task["period"]
+        self.assertTrue(any("period" in error and "required" in error for error in self.validate_task(task)))
+
+    def test_v2_tracking_rejects_legacy_history_field(self):
+        task = self.tracking_task_v2()
+        task["history"] = {"repository": "instance", "path": "feeds/example-topic-v2/research.xml", "revision": self.history_sha}
+        self.assertTrue(any("history" in error and "not_applicable" in error for error in self.validate_task(task)))
+
+    def test_valid_v2_maintenance_snapshot(self):
+        task = self.maintenance_task_v2()
+        self.assertEqual(self.validate_task(task), [])
 
     def test_valid_tracking_snapshot_and_open_period(self):
         self.assertEqual(self.validate_task(self.tracking_task()), [])
