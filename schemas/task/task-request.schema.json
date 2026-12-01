@@ -2,6 +2,287 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.aiheseurain/task/task-request.schema.json",
   "title": "Tyypitetty tehtäväpyyntö",
+  "$defs": {
+    "inputReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "kind": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "repository": {
+          "$ref": "../common/primitives.schema.json#/$defs/repository"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "repository",
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "instructionReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "repository": {
+          "$ref": "../common/primitives.schema.json#/$defs/repository"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "required": [
+        "id",
+        "repository",
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "profileReference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "repository": {
+          "$ref": "../common/primitives.schema.json#/$defs/repository"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "required": [
+        "id",
+        "repository",
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "historyReference": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "$ref": "../common/primitives.schema.json#/$defs/repository"
+        },
+        "path": {
+          "$ref": "../common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "required": [
+        "repository",
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "resolvedConfig": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9._+-]*(?:/[A-Za-z0-9._+-]+)*$"
+        }
+      },
+      "required": [
+        "timezone"
+      ],
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "instance",
+            "topic",
+            "source",
+            "repository"
+          ]
+        },
+        "targets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "targets"
+      ],
+      "additionalProperties": false
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "manual",
+            "scheduled",
+            "event"
+          ]
+        },
+        "requester_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "schedule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event_type": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "manual"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "requester_id"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_type"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "scheduled"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "schedule"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "requester_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_type"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "event"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "event_type"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "requester_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
   "oneOf": [
     {
       "type": "object",
@@ -13,7 +294,8 @@
           "const": "tracking"
         },
         "run_id": {
-          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          "type": "string",
+          "pattern": "^\\\\d{8}-\\\\d{6}-[pm]\\\\d{4}-.+$"
         },
         "software_revision": {
           "$ref": "../common/primitives.schema.json#/$defs/gitSha"
@@ -30,58 +312,19 @@
         "inputs": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "kind": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "repository": {
-                "$ref": "../common/primitives.schema.json#/$defs/repository"
-              },
-              "path": {
-                "$ref": "../common/primitives.schema.json#/$defs/path"
-              }
-            },
-            "required": [
-              "id",
-              "kind",
-              "repository",
-              "path"
-            ],
-            "additionalProperties": false
+            "$ref": "#/$defs/inputReference"
           }
         },
         "instructions": {
           "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "repository": {
-                "$ref": "../common/primitives.schema.json#/$defs/repository"
-              },
-              "path": {
-                "$ref": "../common/primitives.schema.json#/$defs/path"
-              },
-              "revision": {
-                "$ref": "../common/primitives.schema.json#/$defs/gitSha"
-              }
-            },
-            "required": [
-              "id",
-              "repository",
-              "path"
-            ],
-            "additionalProperties": false
+            "$ref": "#/$defs/instructionReference"
           }
         },
         "resolved_config": {
-          "type": "object"
+          "$ref": "#/$defs/resolvedConfig"
         },
         "tracking_id": {
           "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
@@ -93,71 +336,16 @@
           "$ref": "../common/primitives.schema.json#/$defs/identifier"
         },
         "period": {
-          "type": "object",
-          "properties": {
-            "from": {
-              "$ref": "../common/primitives.schema.json#/$defs/timestamp"
-            },
-            "to": {
-              "anyOf": [
-                {
-                  "$ref": "../common/primitives.schema.json#/$defs/timestamp"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "required": [
-            "from",
-            "to"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/period"
         },
         "history": {
-          "type": "object",
-          "properties": {
-            "revision": {
-              "$ref": "../common/primitives.schema.json#/$defs/gitSha"
-            },
-            "feed": {
-              "type": "string",
-              "minLength": 1
-            },
-            "path": {
-              "$ref": "../common/primitives.schema.json#/$defs/path"
-            }
-          },
-          "required": [
-            "revision"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/historyReference"
         },
         "profiles": {
           "type": "array",
+          "uniqueItems": true,
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "repository": {
-                "$ref": "../common/primitives.schema.json#/$defs/repository"
-              },
-              "path": {
-                "$ref": "../common/primitives.schema.json#/$defs/path"
-              },
-              "revision": {
-                "$ref": "../common/primitives.schema.json#/$defs/gitSha"
-              }
-            },
-            "required": [
-              "id",
-              "repository",
-              "path"
-            ],
-            "additionalProperties": false
+            "$ref": "#/$defs/profileReference"
           }
         }
       },
@@ -191,7 +379,8 @@
           "const": "maintenance"
         },
         "run_id": {
-          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          "type": "string",
+          "pattern": "^\\\\d{8}-\\\\d{6}-[pm]\\\\d{4}-.+$"
         },
         "software_revision": {
           "$ref": "../common/primitives.schema.json#/$defs/gitSha"
@@ -208,115 +397,32 @@
         "inputs": {
           "type": "array",
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "kind": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "repository": {
-                "$ref": "../common/primitives.schema.json#/$defs/repository"
-              },
-              "path": {
-                "$ref": "../common/primitives.schema.json#/$defs/path"
-              }
-            },
-            "required": [
-              "id",
-              "kind",
-              "repository",
-              "path"
-            ],
-            "additionalProperties": false
+            "$ref": "#/$defs/inputReference"
           }
         },
         "instructions": {
           "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
           "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              },
-              "repository": {
-                "$ref": "../common/primitives.schema.json#/$defs/repository"
-              },
-              "path": {
-                "$ref": "../common/primitives.schema.json#/$defs/path"
-              },
-              "revision": {
-                "$ref": "../common/primitives.schema.json#/$defs/gitSha"
-              }
-            },
-            "required": [
-              "id",
-              "repository",
-              "path"
-            ],
-            "additionalProperties": false
+            "$ref": "#/$defs/instructionReference"
           }
         },
         "resolved_config": {
-          "type": "object"
+          "$ref": "#/$defs/resolvedConfig"
         },
         "maintenance_task_id": {
           "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
         },
         "maintenance_type_id": {
-          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         },
         "scope": {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "enum": [
-                "instance",
-                "topic",
-                "source",
-                "repository"
-              ]
-            },
-            "targets": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": {
-                "$ref": "../common/primitives.schema.json#/$defs/identifier"
-              }
-            }
-          },
-          "required": [
-            "kind",
-            "targets"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/scope"
         },
         "trigger": {
-          "type": "object",
-          "properties": {
-            "mode": {
-              "enum": [
-                "manual",
-                "scheduled",
-                "event"
-              ]
-            },
-            "requester_id": {
-              "$ref": "../common/primitives.schema.json#/$defs/identifier"
-            },
-            "schedule": {
-              "type": "string",
-              "minLength": 1
-            },
-            "event_type": {
-              "$ref": "../common/primitives.schema.json#/$defs/identifier"
-            }
-          },
-          "required": [
-            "mode"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/trigger"
         }
       },
       "required": [

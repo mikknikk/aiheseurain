@@ -5,7 +5,7 @@ Kaikki yhteiset tietosopimukset käyttävät JSON Schema Draft 2020-12 -standard
 ## Vastuualueet
 - `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
 - `configuration/`: tehtävätyypit, profiilit, aiheet, lähderekisteri ja ehdotukset.
-- `task/`: tyypitetty tehtäväpyyntö.
+- `task/`: tyypitetty tehtäväpyyntö, luokkakohtaiset viittaukset ja asetussnapshotin rakenne. Tehtäväpyynnön käyttö on kuvattu [tietosopimusohjeessa](../docs/task-request.md).
 - `delivery/`: tuottajan toimitukset, havainnot ja laaduntarkistukset.
 - `receiver/`: vastaanottajan ajotiedot, tapahtumat ja ylläpitotiedot.
 

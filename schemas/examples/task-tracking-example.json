@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "task_class": "tracking",
+  "run_id": "20261201-120000-p0200-example-topic-news-report",
+  "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "issued_at": "2026-12-01T12:00:00+02:00",
+  "deadline_at": "2026-12-01T13:00:00+02:00",
+  "inputs": [],
+  "instructions": [
+    {
+      "id": "base-prompt",
+      "repository": "software",
+      "path": "prompts/base.txt",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "resolved_config": {
+    "timezone": "Europe/Helsinki",
+    "search_terms": [],
+    "content_scope": "example"
+  },
+  "tracking_id": "77cf6e4d-c78e-40b7-9031-c269aca1e1e0",
+  "topic_id": "example-topic",
+  "task_type": "news-report",
+  "period": {
+    "from": "2026-11-30T12:00:00+02:00",
+    "to": null
+  },
+  "history": {
+    "repository": "instance",
+    "path": "feeds/example-topic/news-report.xml",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "profiles": []
+}
