@@ -245,6 +245,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 100
+        },
+        "source_run_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
         }
       },
       "allOf": [
@@ -280,7 +283,8 @@
           "then": {
             "required": [
               "event_id",
-              "event_type"
+              "event_type",
+              "source_run_id"
             ]
           }
         },
