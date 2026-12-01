@@ -96,7 +96,7 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 ## Käyttöönoton edellytykset ja rajat
 
 - Instanssin `queue-check.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys.
-- Ohjelmistorepon instanssivalidointi edellyttää `workflow_dispatch`-käynnistystä, mutta ei `schedule`-määritystä. Näin ulkoisen cron-ajastuksen käyttämä työnkulku hyväksytään ilman GitHub Actionsin omaa aikataulutettua käynnistystä.
+- Ohjelmistorepon instanssivalidointi edellyttää `workflow_dispatch`-käynnistystä, mutta ei `schedule`-määritystä. Näin ulkoisen cron-ajastuksen käyttämä työnkulku hyväksytään ilman GitHub Actionsin omaa aikataulutettua käynnistystä. Jos `schedule` on käytössä, validointi tarkistaa sen edelleen suhteessa `queue_policy.check_interval_minutes`-arvoon; ilman `schedule`-määritystä tämä tarkistus jätetään pois, koska palvelimen crontabia ei voida lukea GitHub Actionsista.
 - GitHub Actions -työnkulun käyttöoikeuksien ja concurrency-asetusten on säilyttävä nykyisen toteutuksen mukaisina.
 - Instanssin `queue-check.yml`-työnkulussa ei ole GitHub `schedule`-käynnistystä. Ulkoisen cron-ajastimen tulee olla käytössä, jotta jonotarkistus käynnistyy automaattisesti.
 - Ulkoisen palvelimen tehtävä on vain lähettää käynnistyspyyntö. Se ei käsittele tehtäväjonoa eikä kirjoita instanssirepositorioon.
