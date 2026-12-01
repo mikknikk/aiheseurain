@@ -135,7 +135,13 @@ jobs:
         working-directory: software
         run: |
           if [ -f ../instance/data/tehtava.json ]; then
-            python scripts/validate_schemas.py --schema schemas/task/task-request.schema.json ../instance/data/tehtava.json
+            SCHEMA_VERSION=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8")).get("schema_version", ""))')
+            case "$SCHEMA_VERSION" in
+              1.0.0) TASK_SCHEMA="schemas/task/task-request.schema.json" ;;
+              2.0.0) TASK_SCHEMA="schemas/task/task-request-v2.schema.json" ;;
+              *) echo "Virhe: tuntematon tehtäväpyynnön sopimusversio: $SCHEMA_VERSION"; exit 1 ;;
+            esac
+            python scripts/validate_schemas.py --schema "$TASK_SCHEMA" ../instance/data/tehtava.json
           else
             echo "Aktiivista tehtäväpyyntöä ei ole."
           fi
