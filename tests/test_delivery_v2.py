@@ -108,7 +108,6 @@ class V2DeliveryReferenceTests(unittest.TestCase):
         delivery = self.example("delivery-production-v2-example.json")
         errors = validate_delivery_references(
             delivery,
-            delivery_revision="b" * 40,
             expected_software_revision="d" * 40,
             expected_instance_revision="c" * 40,
         )
