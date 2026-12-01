@@ -4,6 +4,10 @@ Kaikki yhteiset tietosopimukset käyttävät JSON Schema Draft 2020-12 -standard
 
 ## Vastuualueet
 
+Yleiskäyttöisyyden määritys- ja tehtäväpyyntömallin suunnitteluratkaisu on dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](../docs/yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md). Nykyiset skeemat ovat edelleen versioita 1.0.0 ja tukevat tracking-/maintenance-mallia. Uuden production-luokan ja julkaisukohteiden skeemat lisätään vasta erillisissä toteutustiketeissä.
+
+
+
 Skeemojen tavoiterakenteessa erotetaan määritysten lisäksi tehtäväpyyntö, toimituksen yhteiset metatiedot, tehtävätyyppikohtaiset tulosaineistot ja julkaisumuotokohtaiset sisällöt. Yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate on kuvattu dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](../docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md). Nykyiset skeemat kuvaavat nykyistä tracking-/maintenance- ja RSS-painotteista sopimusversiota; tämä tavoiterakenne ei tarkoita, että uusia sopimuksia tai skeemoja olisi jo toteutettu.
 - `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
 - `configuration/`: tehtävätyypit, profiilit, aiheet, lähderekisteri ja ehdotukset.
