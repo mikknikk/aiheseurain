@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 import json
 import unittest
-from pathlib import Path
 
 from scripts.validate_delivery import validate_delivery_references
 from scripts.validate_schemas import ROOT, load_schema_catalog, validate_data
@@ -33,8 +32,7 @@ class V2DeliveryReferenceTests(unittest.TestCase):
             with self.subTest(name=name):
                 delivery = self.example(name)
                 self.assertEqual(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, name), [])
-                self.assertEqual(validate_delivery_references(delivery), [])
-
+                self.assertEqual(validate_delivery_references(delivery, delivery_revision="b" * 40), [])
 
     def test_delivery_schema_rejects_fields_from_another_task_class(self):
         delivery = self.example("delivery-production-v2-example.json")
@@ -73,8 +71,7 @@ class V2DeliveryReferenceTests(unittest.TestCase):
             if "research-report" in request["artifact_ids"]
         ]
         self.assertEqual(len(report_uses), 2)
-        self.assertEqual(validate_delivery_references(delivery), [])
-
+        self.assertEqual(validate_delivery_references(delivery, delivery_revision="b" * 40), [])
 
     def test_derived_artifact_must_reference_another_artifact_in_same_delivery(self):
         delivery = self.example("delivery-production-v2-example.json")
