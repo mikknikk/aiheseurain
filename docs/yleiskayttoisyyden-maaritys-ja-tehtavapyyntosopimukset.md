@@ -1,8 +1,8 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.3  
+**Versio:** 1.0.4  
 **Päiväys:** 1.12.2026  
-**Tila:** suunnitteluratkaisu; vaiheen 3 määritysmalli toteutettu ja validoitu, vaiheet 4–5 odottavat  
+**Tila:** vaiheet 3–5 toteutettu ja validoitu; v1-yhteensopivuus säilytetty, v2-jonotus ja suoritus odottavat vaihetta 6  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
 **Suunnittelutiketti:** [#308](https://github.com/mikknikk/aiheseurain/issues/308)
 
@@ -253,24 +253,27 @@ Suunnittelun perusteella työ jaetaan seuraaviin erillisiin kokonaisuuksiin. Jok
 |---|---|---|
 | Vaihe 3: tehtävätyyppien, tracking-määritysten, production-tehtävien ja julkaisukohteiden määritykset | Valmis | [#309](https://github.com/mikknikk/aiheseurain/issues/309) |
 | Vaihe 4: tehtäväpyynnön 2.0.0 ja määritysten skeemojen laajennukset | Valmis | [#310](https://github.com/mikknikk/aiheseurain/issues/310) |
-| Vaihe 5: tehtäväpyynnön v2:n instanssikäyttö ja yhteensopivuus | Seuraava | [#311](https://github.com/mikknikk/aiheseurain/issues/311) |
+| Vaihe 5: tehtäväpyynnön v2:n instanssikäyttö ja yhteensopivuus | Valmis | [#311](https://github.com/mikknikk/aiheseurain/issues/311) |
 
 Vaiheen 3 toteutuksessa lisättiin rinnakkaiset v2-tehtävätyyppi- ja tracking-määritysskeemat, production-tehtävän ja julkaisukohteen skeemat, asetusten ja viittausten toiminnallinen validointi sekä passiiviset esimerkit. Nykyiset v1-määritykset säilyivät muuttumattomina. Instanssirepon ohjelmistokiinnitys päivitettiin vasta, kun ohjelmistorepon testit olivat onnistuneet; myös instanssin käynnistysvalidointi onnistui. Production-esimerkki, v2-aihe-esimerkki ja niiden julkaisukohteet ovat pois käytöstä.
 
 Vaiheen 4 toteutuksessa lisättiin tehtäväpyynnön rinnakkainen 2.0.0-skeema ja tracking-, production- ja maintenance-luokkien esimerkit. Skeema erottaa tehtäväluokat toisistaan, yhdenmukaistaa trigger-rakenteen, tekee trackingin aikavälistä pakollisen, sallii productionin valinnaisen aikavälin ja poistaa yleisen RSS-historiakentän. Productionin aihe- ja profiiliviittaukset ovat valinnaisia. V1-skeema ja sen esimerkit säilyivät muuttumattomina. Skeema- ja yksikkötestit onnistuivat.
 
-## 9. Avoimet täsmennykset ennen toteutusta
+Vaiheen 5 toteutuksessa instanssin toiminnallinen validointi tarkistaa v2:n tracking-, production- ja maintenance-pyynnöt, niiden revisioidut viittaukset, profiilit, syötteet, aikavälit, triggerit ja asetussnapshotit. Käynnistystyönkulku valitsee v1- tai v2-skeeman schema_version-arvon perusteella. Jonotustyönkulku torjuu v2-pyynnön selkeällä ilmoituksella, koska jono muodostaa edelleen vain v1-pyyntöjä; v2-jonotus ja production-suoritus kuuluvat vaiheeseen 6. Instanssin v1-käyttö ja ajastukset säilyivät ennallaan. Ohjelmisto- ja instanssivalidoinnit onnistuivat.
 
-Seuraavat rajatut valinnat on ratkaistava toteutustikettien valmistelussa ennen skeemojen lukitsemista:
-- Julkaisukohteiden tunnisteiden ja asetusten tarkka muoto sekä se, ovatko ne suoraan tehtävämäärityksessä vai erillisissä instanssin julkaisurekistereissä. Suositus: tehtävän yhteydessä oleva lista v1:ssä; erillinen rekisteri vasta jos uudelleenkäyttö sitä edellyttää.
-- Tuotantotehtävän manuaalisen pyynnön säilytyspaikka ja yksilöinti. Suositus: erillinen pyyntöaineisto, ei pysyvän ajastusmäärityksen luonti jokaista kertapyyntöä varten.
-- Triggerin yhteisen kenttärakenteen tarkka normalisointi v2:ssa ja trackingin nykyisen `scheduled_due_at`-kentän siirtymä.
-- RSS-adapterin aiemman tilan tarkka syöteviittausmuoto. Suositus: tyypitetty adapteritilan viittaus, ei erityistä RSS-polkuoletusta yleisessä tehtäväpyynnössä.
+## 9. Myöhemmässä julkaisukerroksessa täsmennettävät asiat
 
-Nämä ovat toteutustiketin sisäisiä täsmennyksiä; ne eivät muuta hyväksyttyjä pääperiaatteita eivätkä estä tämän suunnitteluvaiheen valmistumista.
+Vaiheiden 3–5 sopimukset ja instanssivalidointi ovat valmiit. Seuraavat yksityiskohdat kuuluvat myöhempään julkaisu- ja suorituskerrokseen, eivätkä estä v2-skeeman tai nykyisen v1-instanssin käyttöä:
+
+- Julkaisukohteiden adapterikohtaiset `settings`-kentät, tulosaineistojen kohdepolut, HTML-sisällön sanitointi ja julkaisumanifesti määritellään vaiheessa 7 adapterien tarpeiden perusteella. Nykyinen yhteinen julkaisukohdeskeema sallii RSS- ja HTML-formaatit mutta ei lukitse adapterien sisäisiä asetuksia.
+- Manuaalisen production-pyynnön yksilöi `trigger.request_id`; pyyntökohtainen sisältö ja ratkaistut asetukset ovat tehtäväpyynnön `resolved_config`-snapshotissa. Erillistä pysyvää ajastusmääritystä ei tarvita kertapyynnölle. Mahdollinen laajempi pyyntöjen auditointihistoria voidaan lisätä myöhemmin ajotapahtumiin.
+- RSS-adapterin aiempi tila välitetään tarvittaessa tyypitettynä `inputs`-viittauksena, esimerkiksi `kind: rss_adapter_state`. Adapterikohtainen polku ja säilytysmuoto vahvistetaan julkaisukerroksen toteutuksessa.
+
+V2-tehtäväpyynnön muodostus ja jonotus eivät vielä ole käytössä. Nykyinen jono tuottaa v1-pyyntöjä ja torjuu v2-pyynnön, kunnes vaihe 6 toteutetaan.
 
 ## 10. Muutoshistoria
 
+- **1.0.4 – 1.12.2026:** kirjattiin vaiheen 5 instanssivalidointi, v1/v2-skeeman valinta, jonotuksen v2-suojaraja sekä vaiheiden 3–5 valmistuminen.
 - **1.0.3 – 1.12.2026:** kirjattiin tehtäväpyynnön 2.0.0 skeeman ja kolmen tehtäväluokan esimerkkien toteutus sekä vaiheiden 3–4 valmistuminen.
 - **1.0.2 – 1.12.2026:** täsmennettiin production-tehtäväpyynnön profiiliviittausten valinnaisuus: profiileja ei tarvitse ilmoittaa, kun niitä ei käytetä.
 - **1.0.1 – 1.12.2026:** päivitettiin toteutuksen eteneminen: vaiheen 3 määritysmalli (#309) toteutettu ja validoitu; tehtäväpyynnön 2.0.0 skeema ja instanssikäyttö jatkavat issueissa #310–#311.
