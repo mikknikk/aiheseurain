@@ -9,6 +9,9 @@ from typing import Any
 def validate_run_references(run: dict[str, Any]) -> list[str]:
     """Tarkista run-tietueen toimitus-, artefakti- ja julkaisukytkennät."""
     errors: list[str] = []
+    task_request = run.get("task_request", {})
+    if isinstance(task_request, dict) and task_request.get("revision") != run.get("instance_revision"):
+        errors.append("task_request.revision | revision_mismatch | tehtäväpyynnön revisio ei vastaa run-tietueen instanssirevisiota")
     deliveries = run.get("deliveries", [])
     delivery_by_id: dict[str, dict[str, Any]] = {}
     for index, delivery in enumerate(deliveries if isinstance(deliveries, list) else []):
