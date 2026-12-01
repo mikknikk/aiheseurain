@@ -1,0 +1,578 @@
+"""Muodosta instanssin seuraava tehtäväpyyntö deterministisesti.
+
+Skripti lukee vain yhden instanssirevision aineistoa. Se ei kutsu ulkoisia
+palveluja eikä tee Git-kirjoituksia: GitHub Actions tekee lopuksi yhden
+CAS-suojatun commitin. Virheellinen tai puutteellinen lähdeaineisto pysäyttää
+valinnan, jotta pyyntöjä tai tapahtumia ei kuluteta vahingossa kahdesti.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import sys
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from scripts.task_queue import (
+    latest_cron_occurrence,
+    latest_interval_due,
+    maintenance_trigger_is_eligible,
+    parse_time,
+    select_candidate,
+)
+
+
+IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    """Lue JSON-objekti ja pysäytä käsittely, jos kanoninen tieto on virheellinen."""
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"{path}: JSON-tiedoston lukeminen epäonnistui: {error}") from error
+    if not isinstance(value, dict):
+        raise ValueError(f"{path}: juuren on oltava JSON-objekti.")
+    return value
+
+
+def write_json(path: Path, value: dict[str, Any]) -> None:
+    """Kirjoita JSON luettavaan muotoon ja varmista hakemiston olemassaolo."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Yhdistä sisäkkäiset asetukset hyväksytyssä järjestyksessä."""
+    result = copy.deepcopy(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = merge(result[key], value)
+        else:
+            result[key] = copy.deepcopy(value)
+    return result
+
+
+def local_stamp(value: datetime, zone: ZoneInfo) -> str:
+    """Muodosta tallennettava paikallinen ISO-aikaleima UTC-offsetin kanssa."""
+    return value.astimezone(zone).isoformat(timespec="seconds")
+
+
+def load_history(root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Lue kaikki kanoniset run.json- ja events.jsonl-historiat."""
+    runs: list[dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
+    run_root = root / "runs"
+    if not run_root.exists():
+        return runs, events
+    for run_path in sorted(run_root.glob("*/run.json")):
+        run = read_json(run_path)
+        if run.get("run_id") != run_path.parent.name:
+            raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
+        runs.append(run)
+        event_path = run_path.parent / "events.jsonl"
+        if event_path.exists():
+            for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError as error:
+                    raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
+                if not isinstance(event, dict) or not event.get("event_id") or not event.get("event_type"):
+                    raise ValueError(f"{event_path}:{line_number}: tapahtumalta puuttuu tunniste tai tyyppi.")
+                events.append(event)
+    return runs, events
+
+
+def consumed_trigger_ids(runs: list[dict[str, Any]]) -> tuple[set[str], set[str], dict[str, str]]:
+    """Johda kulutetut request_id- ja event_id-tunnisteet ajohistoriasta."""
+    request_ids: set[str] = set()
+    event_ids: set[str] = set()
+    scheduled: dict[str, str] = {}
+    for run in runs:
+        consumed = run.get("trigger_consumption", {})
+        if not isinstance(consumed, dict):
+            continue
+        if isinstance(consumed.get("request_id"), str):
+            request_ids.add(consumed["request_id"])
+        if isinstance(consumed.get("event_id"), str):
+            event_ids.add(consumed["event_id"])
+        task = run.get("task", {})
+        maintenance_id = task.get("maintenance_task_id") if isinstance(task, dict) else None
+        if consumed.get("mode") == "scheduled" and isinstance(maintenance_id, str):
+            value = consumed.get("scheduled_at")
+            if isinstance(value, str) and (
+                maintenance_id not in scheduled
+                or parse_time(value) > parse_time(scheduled[maintenance_id])
+            ):
+                scheduled[maintenance_id] = value
+    return request_ids, event_ids, scheduled
+
+
+def load_manual_requests(root: Path) -> list[dict[str, Any]]:
+    """Lue eksplisiittiset, pysyvät manuaalipyynnöt poistamatta niitä."""
+    requests: list[dict[str, Any]] = []
+    directory = root / "data/maintenance-requests"
+    if not directory.exists():
+        return requests
+    for path in sorted(directory.glob("*.json")):
+        request = read_json(path)
+        required = {"schema_version", "request_id", "maintenance_task_id", "requester_id", "requested_at", "reason"}
+        if set(request) != required or request.get("schema_version") != "1.0.0":
+            raise ValueError(f"{path}: manuaalipyyntö ei vastaa maintenance-request-sopimusta.")
+        if path.stem != request["request_id"] or not isinstance(request["request_id"], str):
+            raise ValueError(f"{path}: tiedostonimi ei vastaa request_id-tunnistetta.")
+        if not isinstance(request["reason"], str) or not request["reason"].strip():
+            raise ValueError(f"{path}: pyynnön perustelu puuttuu.")
+        parse_time(request["requested_at"])
+        requests.append(request)
+    return requests
+
+
+def load_configurations(root: Path) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
+    """Lue tehtävätyypit, profiilit, aiheet ja ylläpitotehtävät."""
+    def collect(folder: str, key: str) -> dict[str, dict]:
+        result: dict[str, dict] = {}
+        directory = root / folder
+        if directory.exists():
+            for path in sorted(directory.glob("*.json")):
+                value = read_json(path)
+                identifier = value.get(key)
+                if not isinstance(identifier, str) or identifier in result:
+                    raise ValueError(f"{path}: puuttuva tai duplikaatti {key}.")
+                value["_path"] = path.relative_to(root).as_posix()
+                result[identifier] = value
+        return result
+
+    return (
+        collect("config/task-types", "id"),
+        collect("config/profiles", "id"),
+        collect("config/topics", "topic_id"),
+        collect("config/maintenance-tasks", "maintenance_task_id"),
+    )
+
+
+def tracking_candidates(
+    root: Path,
+    topics: dict[str, dict],
+    task_types: dict[str, dict],
+    runs: list[dict[str, Any]],
+    *,
+    now: str,
+    timezone_name: str,
+) -> list[dict[str, Any]]:
+    """Muodosta enintään yksi viimeisin erääntynyt ehdokas kutakin aihetta kohti."""
+    candidates: list[dict[str, Any]] = []
+    for topic_id, topic in topics.items():
+        if topic.get("enabled") is not True:
+            continue
+        task_type_id = topic.get("task_type")
+        if task_type_id not in task_types:
+            raise ValueError(f"{topic_id}: tehtävätyyppiä {task_type_id} ei löydy.")
+        due_at = latest_interval_due(
+            topic["initial_due_at"], topic["interval"], now=now, timezone_name=timezone_name
+        )
+        if due_at is None:
+            continue
+        already_issued = any(
+            run.get("task_class") == "tracking"
+            and isinstance(run.get("task"), dict)
+            and run["task"].get("tracking_id") == topic.get("tracking_id")
+            and run.get("scheduled_due_at") == due_at
+            for run in runs
+        )
+        if already_issued:
+            continue
+        candidates.append({
+            "candidate_id": topic["tracking_id"],
+            "task_class": "tracking",
+            "due_at": due_at,
+            "eligible": True,
+            "payload": {"topic_id": topic_id, "task_type": task_type_id, "scheduled_due_at": due_at},
+        })
+    return candidates
+
+
+def maintenance_candidates(
+    root: Path,
+    maintenance_tasks: dict[str, dict],
+    runs: list[dict[str, Any]],
+    events: list[dict[str, Any]],
+    requests: list[dict[str, Any]],
+    consumed_requests: set[str],
+    consumed_events: set[str],
+    scheduled_slots: dict[str, str],
+    *,
+    now: str,
+    timezone_name: str,
+) -> list[dict[str, Any]]:
+    """Muodosta ajastetut, tapahtuma- ja manuaalitriggerit yhteiseen jonoon."""
+    candidates: list[dict[str, Any]] = []
+    for maintenance_id, definition in maintenance_tasks.items():
+        if definition.get("enabled") is not True:
+            continue
+        trigger = dict(definition.get("trigger", {}))
+        trigger["maintenance_task_id"] = maintenance_id
+        mode = trigger.get("mode")
+        if mode == "scheduled":
+            last_slot = scheduled_slots.get(maintenance_id)
+            not_before = None
+            if last_slot:
+                not_before = local_stamp(parse_time(last_slot) + timedelta(minutes=1), ZoneInfo(timezone_name))
+            scheduled_at = latest_cron_occurrence(
+                trigger.get("schedule", ""),
+                now=now,
+                timezone_name=timezone_name,
+                not_before=not_before,
+                search_days=366 * 5,
+            )
+            if scheduled_at and maintenance_trigger_is_eligible(trigger, scheduled_due=True)[0]:
+                candidates.append({
+                    "candidate_id": f"{maintenance_id}:scheduled:{scheduled_at}",
+                    "task_class": "maintenance",
+                    "due_at": scheduled_at,
+                    "eligible": True,
+                    "payload": {"maintenance_task_id": maintenance_id, "trigger": {
+                        "mode": "scheduled", "schedule": trigger["schedule"],
+                        "scheduled_at": scheduled_at,
+                    }},
+                })
+        elif mode == "event":
+            matching = [
+                event for event in events
+                if event.get("event_type") == trigger.get("event_type")
+                and event.get("event_id") not in consumed_events
+                and isinstance(event.get("occurred_at"), str)
+                and parse_time(event["occurred_at"]) <= parse_time(now)
+            ]
+            matching.sort(key=lambda event: (parse_time(event["occurred_at"]), event["event_id"]))
+            if matching:
+                event = matching[0]
+                eligible, _ = maintenance_trigger_is_eligible(trigger, event=event, consumed_event_ids=consumed_events)
+                if eligible:
+                    candidates.append({
+                        "candidate_id": f"{maintenance_id}:event:{event['event_id']}",
+                        "task_class": "maintenance",
+                        "due_at": event["occurred_at"],
+                        "eligible": True,
+                        "payload": {"maintenance_task_id": maintenance_id, "trigger": {
+                            "mode": "event", "event_type": trigger["event_type"],
+                            "event_id": event["event_id"],
+                        }},
+                    })
+        elif mode == "manual":
+            matching = [
+                request for request in requests
+                if request.get("maintenance_task_id") == maintenance_id
+                and request.get("request_id") not in consumed_requests
+                and parse_time(request["requested_at"]) <= parse_time(now)
+            ]
+            matching.sort(key=lambda request: (parse_time(request["requested_at"]), request["request_id"]))
+            if matching:
+                request = matching[0]
+                eligible, _ = maintenance_trigger_is_eligible(trigger, manual_request=request)
+                if eligible:
+                    candidates.append({
+                        "candidate_id": f"{maintenance_id}:manual:{request['request_id']}",
+                        "task_class": "maintenance",
+                        "due_at": request["requested_at"],
+                        "eligible": True,
+                        "payload": {"maintenance_task_id": maintenance_id, "request": request, "trigger": {
+                            "mode": "manual", "requester_id": request["requester_id"],
+                            "request_id": request["request_id"],
+                        }},
+                    })
+    return candidates
+
+
+def consecutive_class_state(runs: list[dict[str, Any]]) -> tuple[str | None, int]:
+    """Johda viimeisimmän valinnan tehtäväluokka ja peräkkäisten valintojen määrä."""
+    ordered = sorted(
+        (run for run in runs if isinstance(run.get("issued_at"), str)),
+        key=lambda run: (parse_time(run["issued_at"]), run.get("run_id", "")),
+    )
+    if not ordered:
+        return None, 0
+    last_class = ordered[-1].get("task_class")
+    count = 0
+    for run in reversed(ordered):
+        if run.get("task_class") != last_class:
+            break
+        count += 1
+    return last_class, count
+
+
+def make_run_id(now: datetime, task_class: str, identifier: str, existing: set[str], zone: ZoneInfo) -> str:
+    """Muodosta hyväksytty run_id ja vältä saman sekunnin tunnistetörmäys."""
+    local = now.astimezone(zone).replace(microsecond=0)
+    while True:
+        offset_minutes = int(local.utcoffset().total_seconds() // 60)
+        sign = "p" if offset_minutes >= 0 else "m"
+        absolute = abs(offset_minutes)
+        offset = f"{sign}{absolute // 60:02d}{absolute % 60:02d}"
+        prefix = local.strftime("%Y%m%d-%H%M%S") + f"-{offset}"
+        suffix = f"{identifier}" if task_class == "tracking" else f"maintenance-{identifier}"
+        run_id = f"{prefix}-{suffix}"
+        if run_id not in existing:
+            return run_id
+        local += timedelta(seconds=1)
+
+
+def build_task(
+    root: Path,
+    selected: dict[str, Any],
+    task_types: dict[str, dict],
+    profiles: dict[str, dict],
+    topics: dict[str, dict],
+    maintenance_tasks: dict[str, dict],
+    runs: list[dict[str, Any]],
+    *,
+    now: datetime,
+    software_revision: str,
+    instance_revision: str,
+    timezone_name: str,
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """Luo tehtäväpyyntö, kanonisen ajotietueen ja sen aloitustapahtumat."""
+    zone = ZoneInfo(timezone_name)
+    issued_at = local_stamp(now, zone)
+    task_class = selected["task_class"]
+    if task_class == "tracking":
+        payload = selected["payload"]
+        topic_id, task_type_id = payload["topic_id"], payload["task_type"]
+        topic, task_type = topics[topic_id], task_types[task_type_id]
+        tracking_id = topic["tracking_id"]
+        profiles_in_order = [profiles[profile_id] for profile_id in topic.get("profiles", [])]
+        merged: dict[str, Any] = copy.deepcopy(task_type.get("defaults", {}))
+        for profile in profiles_in_order:
+            merged = merge(merged, profile.get("settings", {}))
+        merged = merge(merged, topic.get("settings", {}))
+        resolved = merge(merged, {"timezone": timezone_name, "execution_policy": task_type["execution_policy"]})
+        run_id = make_run_id(now, "tracking", f"{topic_id}-{task_type_id}", {run["run_id"] for run in runs}, zone)
+        deadline = now.astimezone(timezone.utc) + timedelta(seconds=task_type["execution_policy"]["task"]["deadline_seconds"])
+        deadline_at = local_stamp(deadline, zone)
+        previous = [
+            run for run in runs if run.get("task_class") == "tracking"
+            and isinstance(run.get("task"), dict) and run["task"].get("tracking_id") == tracking_id
+        ]
+        previous.sort(key=lambda run: parse_time(run["issued_at"]))
+        period_from = previous[-1]["issued_at"] if previous else topic["initial_due_at"]
+        request = {
+            "schema_version": "1.0.0", "task_class": "tracking", "run_id": run_id,
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at,
+            "inputs": [
+                {"id": "topic-config", "kind": "topic_config", "repository": "instance",
+                 "path": topic["_path"], "revision": instance_revision},
+                {"id": "source-registry", "kind": "source_registry", "repository": "instance",
+                 "path": "data/sources/registry.json", "revision": instance_revision},
+            ],
+            "instructions": [],
+            "resolved_config": resolved,
+            "tracking_id": tracking_id, "topic_id": topic_id, "task_type": task_type_id,
+            "period": {"from": period_from, "to": None},
+            "history": {"repository": "instance", "path": f"feeds/{topic_id}/{task_type_id}.xml", "revision": instance_revision},
+            "profiles": [],
+            "scheduled_due_at": payload["scheduled_due_at"],
+        }
+        request["instructions"].append({
+            "id": f"{task_type_id}-instructions", "repository": "instance",
+            "path": task_type["instruction"], "revision": instance_revision,
+        })
+        for profile in profiles_in_order:
+            profile_id = profile["id"]
+            request["profiles"].append({
+                "id": profile_id, "repository": "instance",
+                "path": profile["_path"], "revision": instance_revision,
+            })
+            request["instructions"].append({
+                "id": f"{profile_id}-instructions", "repository": "instance",
+                "path": profile["instruction"], "revision": instance_revision,
+            })
+        request["instructions"].append({
+            "id": f"{topic_id}-instructions", "repository": "instance",
+            "path": topic["instruction"], "revision": instance_revision,
+        })
+        run_task = {"tracking_id": tracking_id, "topic_id": topic_id, "task_type": task_type_id}
+        run = {
+            "schema_version": "1.0.0", "run_id": run_id, "task_class": "tracking",
+            "task": run_task, "software_revision": software_revision,
+            "instance_revision": instance_revision, "issued_at": issued_at,
+            "scheduled_due_at": payload["scheduled_due_at"],
+            "deadline_at": deadline_at, "task_lifecycle": "pending", "receiver_status": "pending",
+            "validation": {"status": "not_run", "checks": []},
+            "publication": {"status": "not_required"},
+            "created_at": issued_at, "updated_at": issued_at,
+        }
+    else:
+        payload = selected["payload"]
+        maintenance_id = payload["maintenance_task_id"]
+        definition = maintenance_tasks[maintenance_id]
+        execution_policy = definition["execution_policy"]
+        resolved = merge(definition.get("settings", {}), {
+            "timezone": timezone_name, "execution_policy": execution_policy,
+        })
+        run_id = make_run_id(now, "maintenance", maintenance_id, {run["run_id"] for run in runs}, zone)
+        deadline = now.astimezone(timezone.utc) + timedelta(seconds=execution_policy["task"]["deadline_seconds"])
+        deadline_at = local_stamp(deadline, zone)
+        trigger = dict(payload["trigger"])
+        trigger["observed_at"] = issued_at
+        request = {
+            "schema_version": "1.0.0", "task_class": "maintenance", "run_id": run_id,
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at,
+            "inputs": [],
+            "instructions": [{
+                "id": f"{maintenance_id}-instructions", "repository": "instance",
+                "path": definition["instruction"], "revision": instance_revision,
+            }],
+            "resolved_config": resolved,
+            "maintenance_task_id": maintenance_id, "maintenance_type_id": definition["maintenance_type_id"],
+            "scope": definition["scope"], "trigger": trigger,
+        }
+        run_task = {
+            "maintenance_task_id": maintenance_id,
+            "maintenance_type_id": definition["maintenance_type_id"],
+            "scope": definition["scope"],
+        }
+        consumption = {"mode": trigger["mode"], "observed_at": issued_at}
+        if trigger["mode"] == "manual":
+            consumption["request_id"] = trigger["request_id"]
+        elif trigger["mode"] == "event":
+            consumption["event_id"] = trigger["event_id"]
+        else:
+            consumption["scheduled_at"] = trigger["scheduled_at"]
+        run = {
+            "schema_version": "1.0.0", "run_id": run_id, "task_class": "maintenance",
+            "task": run_task, "software_revision": software_revision,
+            "instance_revision": instance_revision, "issued_at": issued_at,
+            "deadline_at": deadline_at, "trigger_consumption": consumption,
+            "task_lifecycle": "pending", "receiver_status": "pending",
+            "validation": {"status": "not_run", "checks": []},
+            "publication": {"status": "not_required"},
+            "created_at": issued_at, "updated_at": issued_at,
+        }
+
+    events = []
+    for sequence, event_type, summary in (
+        (1, "task_created", "Tehtäväpyyntö muodostettiin yhteisestä jonosta."),
+        (2, "task_issued", "Tehtäväpyyntö asetettiin raportintuottajan noudettavaksi."),
+    ):
+        events.append({
+            "event_id": str(uuid.uuid4()), "run_id": run_id, "sequence": sequence,
+            "event_type": event_type, "occurred_at": issued_at,
+            "actor": {"type": "system"}, "references": {}, "details": {"summary": summary},
+        })
+    return request, run, events
+
+
+def process_instance(
+    root: Path,
+    *,
+    now: str,
+    software_revision: str,
+    instance_revision: str,
+) -> dict[str, Any]:
+    """Valitse ja kirjoita enintään yksi tehtäväpyyntö tai vapauta ratkaistu tehtävä."""
+    if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
+        raise ValueError("Ohjelmisto- ja instanssirevision on oltava 40-merkkisiä commit-SHA-tunnisteita.")
+    instance = read_json(root / "config/instance.json")
+    timezone_name = instance["timezone"]
+    zone = ZoneInfo(timezone_name)
+    now_dt = parse_time(now).astimezone(zone)
+    now_stamp = local_stamp(now_dt, zone)
+    task_types, profiles, topics, maintenance_tasks = load_configurations(root)
+    runs, events = load_history(root)
+    requests = load_manual_requests(root)
+    consumed_requests, consumed_events, scheduled_slots = consumed_trigger_ids(runs)
+
+    active_path = root / "data/tehtava.json"
+    released_run_id = None
+    if active_path.exists():
+        active = read_json(active_path)
+        active_run_id = active.get("run_id")
+        run_path = root / "runs" / str(active_run_id) / "run.json"
+        if not run_path.exists():
+            raise ValueError("Aktiivisella tehtäväpyynnöllä ei ole kanonista ajotietuetta; jono pysäytettiin.")
+        active_run = read_json(run_path)
+        lifecycle = active_run.get("task_lifecycle")
+        if lifecycle in {"pending", "running"}:
+            return {"status": "active_task_exists", "run_id": active_run_id, "created": False}
+        if lifecycle not in {"waiting_approval", "completed", "failed", "cancelled", "expired"}:
+            raise ValueError(f"Aktiivisen ajon tuntematon elinkaaritila: {lifecycle}")
+        active_path.unlink()
+        released_run_id = active_run_id
+
+    tracking = tracking_candidates(
+        root, topics, task_types, runs, now=now_stamp, timezone_name=timezone_name
+    )
+    maintenance = maintenance_candidates(
+        root, maintenance_tasks, runs, events, requests,
+        consumed_requests, consumed_events, scheduled_slots,
+        now=now_stamp, timezone_name=timezone_name,
+    )
+    policy = instance.get("queue_policy", {}).get("fairness", {})
+    maximum = policy.get("max_consecutive_same_class")
+    if type(maximum) is not int or maximum < 1:
+        raise ValueError("queue_policy.fairness.max_consecutive_same_class puuttuu tai on virheellinen.")
+    last_class, consecutive = consecutive_class_state(runs)
+    decision = select_candidate(
+        tracking + maintenance, now=now_stamp, last_task_class=last_class,
+        consecutive_count=consecutive, max_consecutive_same_class=maximum,
+    )
+    selected = decision.get("selected")
+    if selected is None:
+        return {
+            "status": "empty_queue", "created": False,
+            "released_run_id": released_run_id, "rejected": decision.get("rejected", []),
+        }
+
+    request, run, new_events = build_task(
+        root, selected, task_types, profiles, topics, maintenance_tasks, runs,
+        now=now_dt, software_revision=software_revision,
+        instance_revision=instance_revision, timezone_name=timezone_name,
+    )
+    write_json(active_path, request)
+    run_dir = root / "runs" / run["run_id"]
+    write_json(run_dir / "run.json", run)
+    (run_dir / "events.jsonl").write_text(
+        "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in new_events),
+        encoding="utf-8",
+    )
+    return {
+        "status": "task_created", "created": True, "run_id": run["run_id"],
+        "task_class": run["task_class"], "candidate_id": selected["candidate_id"],
+        "released_run_id": released_run_id, "rejected": decision.get("rejected", []),
+    }
+
+
+def main() -> int:
+    """Suorita yksi jonotarkistus; varsinainen commit tehdään työnkulussa."""
+    parser = argparse.ArgumentParser(description="Muodosta seuraava Aiheseuraimen tehtäväpyyntö.")
+    parser.add_argument("--instance-root", type=Path, required=True)
+    parser.add_argument("--software-revision", required=True)
+    parser.add_argument("--instance-revision", required=True)
+    parser.add_argument("--now", help="Offsetillinen ISO 8601 -aikaleima testaukseen.")
+    args = parser.parse_args()
+    now = args.now or datetime.now(timezone.utc).isoformat(timespec="seconds")
+    try:
+        result = process_instance(
+            args.instance_root, now=now,
+            software_revision=args.software_revision,
+            instance_revision=args.instance_revision,
+        )
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        print(f"Virhe: jonotarkistus keskeytettiin turvallisesti: {error}", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
