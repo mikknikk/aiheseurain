@@ -140,25 +140,97 @@ jobs:
             git reset --hard "$expected_head"
             git clean -fd
 
-            # Varmennus koski GITHUB_SHA-revisiota. Älä käytä uudempaa
-            # määritys-, ohje-, tapahtuma- tai ajohistoriaa ilman uutta validointia.
-            validation_error=""
-            if ! git merge-base --is-ancestor "$GITHUB_SHA" "$expected_head"; then
-              validation_error="Validoitu instanssirevisio ei ole nykyisen HEADin esi-isä."
-            else
-              changed_inputs=$(git diff --name-only "$GITHUB_SHA" "$expected_head" -- \
-                config docs data/sources data/maintenance-requests data/tehtava.json data/queue-checks.jsonl runs \
-                .github/workflows/start-instance.yml .github/workflows/queue-check.yml)
-              if [ -n "$changed_inputs" ]; then
-                validation_error="Instanssin syöteaineisto muuttui validoinnin jälkeen: $changed_inputs"
-              fi
-            fi
+            # Jokainen CAS-yritys validoi uusimman HEADin ennen uutta valintaa.
+            # Näin myös concurrency-jonossa odottanut ajo voi turvallisesti jatkaa.
+            validate_current_snapshot() {
+              local revision="$1"
+              python ../software/scripts/validate_software_pin.py \
+                --software-config config/software.json \
+                --workflow .github/workflows/start-instance.yml \
+                --queue-workflow .github/workflows/queue-check.yml \
+                --expected-revision "$SOFTWARE_REVISION" || return 1
 
-            if [ -n "$validation_error" ]; then
-              scheduler_status=1
-              scheduler_output="$validation_error"
+              GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py \
+                --instance config/instance.json \
+                --schema ../software/schemas/definitions/instance.schema.json \
+                --expected-repository "$EXPECTED_REPOSITORY" \
+                --check-github || return 1
+
+              python ../software/scripts/validate_instance_configs.py \
+                --instance-root . --allow-candidate-errors || return 1
+
+              shopt -s nullglob
+              for request in data/maintenance-requests/*.json; do
+                if ! python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/receiver/maintenance-request.schema.json "$request"; then
+                  echo "Varoitus: virheellinen manuaalipyyntö ohitetaan jonotuksessa: $request"
+                fi
+              done
+
+              if [ -f data/tehtava.json ]; then
+                local task_instance_revision
+                task_instance_revision=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
+                git merge-base --is-ancestor "$task_instance_revision" "$revision" || {
+                  echo "Tehtäväpyynnön instanssirevisio ei ole nykyisen HEADin esi-isä."
+                  return 1
+                }
+                local changed_task_inputs
+                changed_task_inputs=$(git diff --name-only "$task_instance_revision" "$revision" -- config docs data/sources)
+                if [ -n "$changed_task_inputs" ]; then
+                  echo "Tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_task_inputs"
+                  return 1
+                fi
+                local trigger_mode trigger_path
+                trigger_mode=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))') || return 1
+                if [ "$trigger_mode" = "manual" ]; then
+                  trigger_path="data/maintenance-requests/$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
+                elif [ "$trigger_mode" = "event" ]; then
+                  trigger_path="runs/$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')/events.jsonl"
+                else
+                  trigger_path=""
+                fi
+                if [ -n "$trigger_path" ] && [ -n "$(git diff --name-only "$task_instance_revision" "$revision" -- "$trigger_path")" ]; then
+                  echo "Tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
+                  return 1
+                fi
+              fi
+
+              printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+
+              if [ -f data/tehtava.json ]; then
+                python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/task/task-request.schema.json data/tehtava.json || return 1
+              fi
+
+              for run_file in runs/*/run.json; do
+                python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/receiver/run.schema.json "$run_file" || return 1
+                local event_file
+                event_file="$(dirname "$run_file")/events.jsonl"
+                if [ -f "$event_file" ]; then
+                  python ../software/scripts/validate_schemas.py --events-jsonl "$event_file" || return 1
+                fi
+              done
+
+              if [ -f data/queue-checks.jsonl ]; then
+                python ../software/scripts/validate_schemas.py \
+                  --queue-checks-jsonl data/queue-checks.jsonl || return 1
+              fi
+
+              python ../software/scripts/validate_instance_functional.py \
+                --instance-root . \
+                --software-root ../software \
+                --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
+                --allow-candidate-errors || return 1
+            }
+
+            set +e
+            validation_output=$(validate_current_snapshot "$expected_head" 2>&1)
+            validation_status=$?
+            if [ "$validation_status" -ne 0 ]; then
+              scheduler_status=$validation_status
+              scheduler_output="Uusimman instanssirevision validointi epäonnistui: $validation_output"
             else
-              set +e
               scheduler_output=$(python ../software/scripts/instance_scheduler.py \
                 --instance-root . \
                 --software-revision "$SOFTWARE_REVISION" \
@@ -166,8 +238,8 @@ jobs:
                 --trigger "$TRIGGER_TYPE" \
                 --workflow-run-id "$GITHUB_RUN_ID" 2>&1)
               scheduler_status=$?
-              set -e
             fi
+            set -e
 
             if [ "$scheduler_status" -ne 0 ]; then
               echo "$scheduler_output"
