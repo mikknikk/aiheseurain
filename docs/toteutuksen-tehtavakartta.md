@@ -443,7 +443,8 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.28 – 1.12.2026:** täsmennettiin `production`-tehtäväluokan käynnistysmalli sekä sen manuaalinen, ajastettu ja tapahtumaperusteinen suoritus.\n- **0.1.27 – 1.12.2026:** täsmennettiin sisällöntuotannon erilliseksi `production`-tehtäväluokaksi sekä sen tehtävätyypin ja suoritustavan riippumattomuus.
+- **0.1.28 – 1.12.2026:** täsmennettiin `production`-tehtäväluokan käynnistysmalli sekä sen manuaalinen, ajastettu ja tapahtumaperusteinen suoritus.
+- **0.1.27 – 1.12.2026:** täsmennettiin sisällöntuotannon erilliseksi `production`-tehtäväluokaksi sekä sen tehtävätyypin ja suoritustavan riippumattomuus.
 - **0.1.26 – 1.12.2026:** lisättiin yleiskäyttöisen tiedonkeruun ja julkaisemisen periaatteen edellyttämät laajennukset vaiheisiin 3–15. Erotettiin aiemmin valmiiden vaiheiden 4–5 alkuperäinen toteutus niiden tulevista sopimuslaajennuksista; määriteltiin kertaluonteisen sisällöntuotannon, tyypitettyjen aineistojen, useiden julkaisujen, HTML-julkaisun ja RSS-adapterin vaikutukset. Toteutustikettejä ei luotu tässä dokumentointimuutoksessa.
 
 - **0.1.23 (1.12.2026):** kirjattiin lopullisen ohjelmistopin 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 onnistunut instanssin käynnistysvalidointi. Todettiin, ettei ajastettu queue-check-ajo ole vielä ilmestynyt ajohistoriaan, joten live-tarkistus pidettiin avoinna.
