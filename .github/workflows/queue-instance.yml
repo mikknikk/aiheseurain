@@ -1,0 +1,96 @@
+name: Queue next Aiheseurain task
+
+on:
+  workflow_call:
+    inputs:
+      software_revision:
+        description: "Täsmällinen ohjelmistorevisio, jota instanssi käyttää."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate instance before queue selection
+    uses: ./.github/workflows/instance-start.yml
+    with:
+      software_revision: \${{ inputs.software_revision }}
+    permissions:
+      contents: read
+
+  queue:
+    name: Select and atomically issue at most one task
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Hae instanssirepositorio kirjoitusoikeudella
+        uses: actions/checkout@v5
+        with:
+          repository: \${{ github.repository }}
+          ref: \${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Hae ohjelmiston käyttämät riippuvuudet
+        uses: actions/checkout@v5
+        with:
+          repository: mikknikk/aiheseurain
+          ref: \${{ inputs.software_revision }}
+          path: software
+          persist-credentials: false
+
+      - name: Ota Python käyttöön
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Asenna validoinnin riippuvuudet
+        run: python -m pip install -r software/requirements.txt
+
+      - name: Muodosta seuraava tehtävä ja tee CAS-suojattu commit
+        working-directory: instance
+        env:
+          SOFTWARE_REVISION: \${{ inputs.software_revision }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Kilpailevan kirjoituksen jälkeen valinta lasketaan aina uusimmasta HEADista.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            expected_head=$(git rev-parse origin/main)
+            git reset --hard "$expected_head"
+            git clean -fd
+
+            python ../software/scripts/instance_scheduler.py \
+              --instance-root . \
+              --software-revision "$SOFTWARE_REVISION" \
+              --instance-revision "$expected_head"
+
+            if git diff --quiet; then
+              echo "Jono ei vaatinut tilapäivitystä."
+              exit 0
+            fi
+
+            git add -A -- data/tehtava.json runs
+            if git diff --cached --quiet; then
+              echo "Jonon tarkistus ei tuottanut tallennettavaa muutosta."
+              exit 0
+            fi
+
+            git commit -m "automation: issue next queued task"
+            if git push --force-with-lease="refs/heads/main:$expected_head" origin HEAD:main; then
+              echo "Tehtäväjonon tilapäivitys tallennettiin atomisesti."
+              exit 0
+            fi
+
+            echo "HEAD muuttui rinnakkaisen kirjoituksen vuoksi; valinta lasketaan uudelleen."
+          done
+
+          echo "Virhe: instanssin HEAD muuttui kolmessa peräkkäisessä CAS-yrityksessä."
+          exit 1
