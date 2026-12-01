@@ -14,7 +14,11 @@ import re
 import sys
 from pathlib import Path
 
-from scripts.validate_software_pin import validate_software_pin
+try:
+    # Moduuli toimii sekä testipaketista että suoraan komentoriviltä ajettuna.
+    from scripts.validate_software_pin import validate_software_pin
+except ModuleNotFoundError:
+    from validate_software_pin import validate_software_pin
 
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 SOFTWARE_REPOSITORY = "mikknikk/aiheseurain"
