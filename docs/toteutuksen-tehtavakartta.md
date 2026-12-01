@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.42  
-**Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja instanssi-integraatio hyväksytty; yleiskäyttöisyyden vaiheiden 3–5 sopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu 1.12.2026; v1 säilytetty, v2 validoidaan, mutta jono tuottaa edelleen v1-pyyntöjä ja torjuu v2-käsittelyn vaiheeseen 6 asti  
+**Versio:** 0.1.43  
+**Päiväys:** 2.12.2026  
+**Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaihe 10 (v2-vastaanotto, arkistointi ja tietoturvaportti) on seuraava toteutusvaihe; vaiheen 6 v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -21,7 +21,7 @@ Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisi�
 
 ### 1.2 Nykyinen etenemistilanne
 
-Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luodut tiketit ovat:
+**Päivitys 2.12.2026:** Vaiheiden 7–8 v2-sopimukset ja skeemat (#312–#314) sekä vaiheen 9 yleiskäyttöinen tuottajaprompti (#315–#316) on nyt toteutettu. Aiempi karttaversio kuvasi vaiheet 7–8 osin vielä suunnitteluna ja vaiheen 9 promptitiedoston hyväksyntää odottavana työnä; nämä tiedot ovat vanhentuneet. Seuraava toteutusvaihe on vaihe 10, eli v2-toimitusten vastaanotto, validointi, arkistointi ja tietoturvaportti.\n\nVaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luodut tiketit ovat:
 
 | Issue | Aihe | Tila |
 |---|---|---|
@@ -190,7 +190,7 @@ Vaiheen GitHub-issuekokonaisuus:
 
 ### Vaihe 6 – Yhteinen tehtäväjono ja suoritusohjaus
 
-**Tila:** vaiheen 6 toteutus ja laaja muutostestaus on toteutettu. #302 ja #303 on hyväksytty ja suljettu; #304–#306 ovat avoinna ajastetun live-tarkistuksen hyväksyntää varten. Manuaalinen tyhjän jonon live-tarkistus onnistui 1.12.2026.
+**Tila: valmis ja hyväksytty.** Kokoava issue #301 sekä toteutusissuet #302–#306 on suljettu. Ulkoisen cronin kymmenen peräkkäistä live-ajoa onnistui; tyhjän jonon tarkistus ja instanssin käynnistysvalidointi on todennettu.
 
 Toteutus sisältää yhteiset skeemat, initial_due_at-ajoankkurin, instanssin queue_policy-asetukset, vaihekohtaiset execution_policy-politiikat, cron-/event-/manual-triggerit, tehtäväpyynnön ja run-tietueen muodostuksen, aktiivisen tehtävän määräajan ja vapautuksen, CAS-suojatun GitHub Actions -työnkulun sekä erillisen data/queue-checks.jsonl-tarkistushistorian. Yksittäiset virheelliset aihe-, ylläpitotehtävä- ja manuaalipyyntötiedostot ohitetaan ja kirjataan rejected_candidates-kenttään; yleiset eheysvirheet pysäyttävät jonon.
 
@@ -198,7 +198,7 @@ scripts/task_queue.py ja scripts/instance_scheduler.py toteuttavat yhteisen ehdo
 
 Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja receiver_status/outcome=timed_out-tilaan, minkä jälkeen aktiivinen tehtävä vapautetaan. Käytetty suorituspolitiikka tallennetaan resolved_config-snapshotiin. Retry-päätös, pysyvä retry_state-sopimus, retry_scheduled-/retry_started-tapahtumat ja määräajan ylittävä retry-expiry-tilasiirtymä ovat nyt skeemoitettuja ja testattuja. Vaihe 6 kattaa jonon ja schedulerin retry-tilasiirtymät; vastaanottajan todellinen retry-handoff ja myöhäisen toimituksen elinkaari kuuluvat vaiheeseen 10 (Toimituksen vastaanotto ja tietoturvaportti), eivät vaiheisiin 7–8.
 
-**Jäljellä:** vaiheen 10 vastaanottototeutuksessa tehdään vastaanottajan retry-handoff ja myöhäisen toimituksen elinkaarikäsittely. Vaiheen 6 live-hyväksynnästä manuaalinen tyhjän jonon tarkistus on todennettu: [Actions-ajo #46633139934](https://github.com/mikknikk/aiheseuranta/actions/runs/46633139934) onnistui, `data/queue-checks.jsonl` sisältää `trigger=manual`, `status=success`, `result=empty_queue`, ohjelmistorevision `0a173d5aec2b5b0f2d10925e8d8217d8c449f596` ja `gap_detected=false`. `data/tehtava.json` ja `runs/` puuttuvat, joten tyhjästä jonosta ei syntynyt tehtäväpyyntöä tai raportointiajoa. Ensimmäistä ajastettua (`event=schedule`, `trigger=scheduled`) live-ajoa ei vielä näkynyt GitHub Actions -historiassa 1.12.2026 klo 13.34 Suomen aikaa. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina lukuun ottamatta hyväksyttyjä #302 ja #303; parent #301 pidetään avoinna, kunnes #304–#306 on hyväksytty.
+**Jäljellä:** vain vaiheiden 10 ja myöhempien riippuvuuksien toteutus. Vastaanottajan retry-handoff ja myöhäisen toimituksen elinkaarikäsittely kuuluvat vaiheeseen 10. Vaiheen 6 live-hyväksyntä on todennettu issueiden #301–#306 toteutusmerkinnöissä; ulkoisen cronin kymmenen peräkkäistä ajoa onnistui. Tyhjä jono ei tuottanut tehtäväpyyntöä eikä raportointiajoa, eikä raportintuottajaa aktivoitu.
 
 Viimeisin varmennettu täysi CI-ajo: **149 testiä läpäisi** (#46625993346). Testit kattavat myös yksittäisen virheellisen ehdokkaan ohittamisen, maintenance-triggerien kertakulutuksen, Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen, fast-forward-tarkistuksen, retry_state-tilasiirtymät ja retry-määräajan ylityksen.
 
@@ -207,9 +207,9 @@ Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyv�
 
 **Tavoite:** määritellä ja validoida tracking-, production- ja maintenance-tehtävien yhteinen toimituksen ulkokuori, luokkakohtaiset tulokset sekä yleiset artefakti- ja julkaisupyynnöt.
 
-V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Lähtörevisiot validoidaan run-snapshotia vasten; toimituscommitin SHA tallennetaan run-tietueeseen ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla. V2-sopimukset kattavat kaikki kolme tehtäväluokkaa, artefaktit, useat julkaisut ja append-only-tapahtumahistorian. Vastaanotto ja julkaisu ovat edelleen erillisiä toteutusvaiheita.
+V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Vaiheen 7 sopimustyö on valmis ja hyväksytty; toteutuksen testitulokset on kirjattu issueihin #313–#314. Lähtörevisiot validoidaan run-snapshotia vasten; toimituscommitin SHA tallennetaan run-tietueeseen ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla. V2-sopimukset kattavat kaikki kolme tehtäväluokkaa, artefaktit, useat julkaisut ja append-only-tapahtumahistorian. Vastaanotto ja julkaisu ovat edelleen erillisiä toteutusvaiheita.
 
-Mahdolliset tehtäväkokonaisuudet:
+Toteutettu: yhteinen v2-toimitusskeema, kolme tehtäväluokkakohtaista tulosmallia, yleiset artefaktimanifestit, useat julkaisupyynnöt, toiminnallinen viittaustarkistin sekä positiiviset ja negatiiviset testit.\n\n
 - yhteinen toimituksen ulkokuori ja tehtäväpyyntöön sitominen kaikille tehtäväluokille;
 - tracking-, production- ja maintenance-luokkien tulosobjektit;
 - 0..N tyypitettyä artefaktia ja niiden manifestitiedot;
@@ -218,7 +218,7 @@ Mahdolliset tehtäväkokonaisuudet:
 - toimituspakettien validointi ja virhepalautteet;
 - tehtäväluokkien välisten tietojen sekoittumisen estävät testit.
 
-**Tuotokset:** yleinen v2-toimitussopimus, luokkakohtaiset tulokset, artefakti- ja julkaisupyyntömanifestit sekä vastaanoton käyttöön soveltuvat validoijat.
+**Tila: valmis ja hyväksytty.** Issue #312 (suunnittelu) sekä #313 (toimitusskeema) ja #314 (run-/tapahtumaskeemat) on suljettu.\n\n**Tuotokset:** yleinen v2-toimitussopimus, luokkakohtaiset tulokset, artefakti- ja julkaisupyyntömanifestit sekä vastaanoton käyttöön soveltuvat validoijat.
 
 **Riippuvuudet:** vaiheet 5–6 sekä v2-suunnittelutiketti #312. Seurantatehtävän RSS-vaatimuksia ei sovelleta production- tai maintenance-tehtävään.
 
@@ -226,9 +226,9 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tavoite:** toteuttaa v2-ajon pysyvä tietue, muuttumaton tapahtumahistoria ja kaikkien kolmen tehtäväluokan tilat sekä artefakti- ja julkaisutilat.
 
-V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md). Toimitusskeema #313 on valmis; run- ja tapahtumaskeemat toteutetaan seuraavaksi tiketissä [#314](https://github.com/mikknikk/aiheseurain/issues/314).
+V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md). Toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Run-tarkistin ja tapahtumavirran järjestys-/viittaustarkistukset ovat käytössä.
 
-Mahdolliset tehtäväkokonaisuudet:
+Toteutettu: v2-run- ja event-skeemat, tracking-, production- ja maintenance-esimerkit, tilojen ja viittausten validointi sekä positiiviset ja negatiiviset testit.\n\n
 - kanonisen `run.json`-ajotietueen rakenne ja elinkaari;
 - yhteisen `events.jsonl`-tapahtumahistorian rakenne;
 - tracking-, production- ja maintenance-ajojen tilamallit;
@@ -238,15 +238,15 @@ Mahdolliset tehtäväkokonaisuudet:
 - ajotietojen validointi ja palautumistestit;
 - arkistoinnin ja tietueiden välisen viittauseheyden tarkistus.
 
-**Tuotokset:** luotettava v2-ajohistoria, tapahtumaketju sekä artefakti- ja julkaisutilojen jäljitettävyys.
+**Tila: valmis ja hyväksytty.** Issue #314 on suljettu; CI:n v2-skeema- ja dokumentaatiotarkistukset onnistuivat.\n\n**Tuotokset:** luotettava v2-ajohistoria, tapahtumaketju sekä artefakti- ja julkaisutilojen jäljitettävyys.
 
 **Riippuvuudet:** vaiheet 5–7 ja v2-toimitussopimus.
 
 ### Vaihe 9 – Raportintekijän perusprompti ja ohjeviittaukset
 
-**Tavoite:** versioida yhteinen raportintekijän perusprompti ja tehtäväpyynnön ohjeviittaukset.
+**Tavoite:** versioida yhteinen yleiskäyttöinen tuottajaprompti ja tehtäväpyynnön ohjeviittaukset kaikille kolmelle tehtäväluokalle.
 
-Mahdolliset tehtäväkokonaisuudet:
+Toteutettu: `aiheseurain-general-producer`-prompti versiossa 2.0.0, rekisteritietue `prompts/registry.json`-tiedostoon, promptien versionhallintaohjeen päivitys sekä tehtäväluokkien, revision-pinned syötteiden, v2-toimituspaketin ja laadunvarmistuksen toimintamalli.\n\n
 - yhteisen peruspromptin sisältö ja vastuurajat;
 - tehtäväpyynnön ohjeviittausten rakenne ja noutoperiaate;
 - ohjelmisto- ja instanssirepon ohjeiden erottelu;
@@ -254,13 +254,13 @@ Mahdolliset tehtäväkokonaisuudet:
 - promptin ja tehtäväpyynnön yhteensopivuustestit;
 - esimerkkitehtävän läpikäynti ilman tuotantokäyttöön siirtymistä.
 
-**Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
+**Tila: promptin suunnittelu #315 ja toteutus #316 on valmis ja suljettu. Prompti on tallennettu ja rekisteröity, mutta sitä ei ole aktivoitu. V1-promptia, ajastusta, käynnistyspromptia tai kohdekeskustelua ei muutettu. Promptin testauksen yhteydessä olemassa olevien esimerkkitestien sisältö tarkistettiin, mutta erillistä testiajoa ei vahvistettu.\n\n**Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
 
-**Riippuvuudet:** v1-peruspromptin osalta vaiheet 3–5; v2-prompti lisäksi vaiheet 7–8. V2-promptin suunnittelu #315 on valmis; promptitiedoston luonti ja rekisteröinti #316 odottavat käyttäjän nimenomaista hyväksyntää. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Ajastettuja tehtäviä tai kohdekeskusteluja ei muuteta.
+**Riippuvuudet:** v1-peruspromptin osalta vaiheet 3–5; v2-prompti lisäksi vaiheet 7–8. V2-promptin suunnittelu #315 ja promptitiedoston luonti/rekisteröinti #316 ovat valmiit. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Ajastettuja tehtäviä tai kohdekeskusteluja ei muuteta.
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
-**Tavoite:** toteuttaa deterministinen toimituksen vastaanotto, validointi ja hyväksyntä/hylkäys.
+**Tila: seuraava toteutusvaihe; vaihekohtaisia toteutustikettejä ei ole vielä muodostettu.** Ennen tikettien luontia tarkistetaan v2-sopimukset (#313–#314), tuottajaprompti (#316), vastaanottajan nykyinen v1-toteutus sekä instanssin `raportit-inbox`- ja `raportit-arkisto`-haaroihin liittyvät käytännöt. Työ kattaa myös vaiheen 6 retry-handoffin ja myöhäisen toimituksen elinkaaren.\n\n**Tavoite:** toteuttaa deterministinen toimituksen vastaanotto, validointi ja hyväksyntä/hylkäys.
 
 Mahdolliset tehtäväkokonaisuudet:
 - toimituksen yhdistäminen aktiiviseen tehtäväpyyntöön;
@@ -355,7 +355,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 Mahdolliset tehtäväkokonaisuudet:
 - päästä päähän -testit tehtävän valinnasta julkaisuun;
-- tracking- ja maintenance-tehtäväluokkien erilliset sekä yhteiset integraatiotestit;
+- tracking-, production- ja maintenance-tehtäväluokkien erilliset sekä yhteiset integraatiotestit;
 - virheellisten, myöhäisten, toistuvien ja keskeytyneiden toimitusten testit;
 - jonon, määräaikojen ja uudelleenyritysten palautumistestit;
 - RSS-historian, ajotietojen ja tapahtumahistorian eheyden testit;
@@ -450,7 +450,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.42 – 1.12.2026:** kirjattiin v2-tuottajapromptin suunnittelun #315 valmistuminen ja promptitiedoston luonnin #316 hyväksyntäeste.
+- **0.1.43 – 2.12.2026:** päivitettiin vaiheet 6–9 toteutuneiden issueiden #301–#316 mukaisiksi. Vaihe 6 merkitty kokonaan hyväksytyksi; vaiheet 7–8 v2-sopimuksineen ja vaihe 9 yleiskäyttöisine tuottajapromptteineen merkitty valmiiksi. Seuraavaksi vaihe 10: v2-vastaanotto, arkistointi, tietoturvaportti, retry-handoff ja myöhäisen toimituksen käsittely. Korjattiin vanhentuneet viittaukset avoimiin issueihin ja hyväksyntää odottavaan promptiin.\n- **0.1.42 – 1.12.2026:** kirjattiin v2-tuottajapromptin suunnittelun #315 valmistuminen ja promptitiedoston luonnin #316 hyväksyntäeste.
 - **0.1.41 – 1.12.2026:** täsmennettiin toimituscommitin tunnisteen ja artefaktien sisällön varmennuksen malli.
 - **0.1.40 – 1.12.2026:** täsmennettiin toimituksen lähtörevisioiden ja artefaktien toimitusrevision erottelu ja validointi.
 - **0.1.39 – 1.12.2026:** kirjattiin v2-run- ja tapahtumaskeemojen #314 valmistuminen ja vaiheiden 7–8 skeematyön valmistuminen.
