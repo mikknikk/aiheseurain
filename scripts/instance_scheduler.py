@@ -483,18 +483,87 @@ def build_task(
     return request, run, events
 
 
+
+def append_queue_check(
+    root: Path,
+    *,
+    observed_at: str,
+    trigger_type: str,
+    status: str,
+    result: str,
+    software_revision: str,
+    instance_revision: str,
+    check_interval_minutes: int,
+    task_class: str | None = None,
+    run_id: str | None = None,
+    released_run_id: str | None = None,
+    error: str | None = None,
+) -> dict[str, Any]:
+    """Lisää erillisen tarkistustietueen raportointiajoista riippumattomaan historiaan."""
+    history_path = root / "data/queue-checks.jsonl"
+    previous_success: str | None = None
+    if history_path.exists():
+        for number, line in enumerate(history_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                raise ValueError(f"{history_path}:{number}: tyhjä rivi ei ole sallittu.")
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError as parse_error:
+                raise ValueError(f"{history_path}:{number}: virheellinen JSON.") from parse_error
+            if entry.get("status") == "success":
+                value = entry.get("observed_at")
+                if isinstance(value, str) and (
+                    previous_success is None or parse_time(value) > parse_time(previous_success)
+                ):
+                    previous_success = value
+    gap_detected = bool(
+        previous_success
+        and (parse_time(observed_at) - parse_time(previous_success)).total_seconds()
+        > check_interval_minutes * 60
+    )
+    record: dict[str, Any] = {
+        "schema_version": "1.0.0",
+        "check_id": str(uuid.uuid4()),
+        "trigger": trigger_type,
+        "observed_at": observed_at,
+        "status": status,
+        "result": result,
+        "software_revision": software_revision,
+        "instance_revision": instance_revision,
+        "gap_detected": gap_detected,
+    }
+    if previous_success:
+        record["last_successful_check_at"] = previous_success
+    if task_class:
+        record["task_class"] = task_class
+    if run_id:
+        record["run_id"] = run_id
+    if released_run_id:
+        record["released_run_id"] = released_run_id
+    if error:
+        record["error"] = error[:4000]
+    history_path.parent.mkdir(parents=True, exist_ok=True)
+    with history_path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\\n")
+    return record
+
+
 def process_instance(
     root: Path,
     *,
     now: str,
     software_revision: str,
     instance_revision: str,
+    trigger_type: str = "manual",
 ) -> dict[str, Any]:
     """Valitse ja kirjoita enintään yksi tehtäväpyyntö tai vapauta ratkaistu tehtävä."""
     if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
         raise ValueError("Ohjelmisto- ja instanssirevision on oltava 40-merkkisiä commit-SHA-tunnisteita.")
     instance = read_json(root / "config/instance.json")
     timezone_name = instance["timezone"]
+    check_interval = instance["queue_policy"]["check_interval_minutes"]
+    if trigger_type not in {"scheduled", "manual"}:
+        raise ValueError("Tarkistuksen trigger_type on oltava scheduled tai manual.")
     zone = ZoneInfo(timezone_name)
     now_dt = parse_time(now).astimezone(zone)
     now_stamp = local_stamp(now_dt, zone)
@@ -543,7 +612,14 @@ def process_instance(
                     stream.write(json.dumps(expired_event, ensure_ascii=False, separators=(",", ":")) + "\n")
                 lifecycle = "expired"
             else:
-                return {"status": "active_task_exists", "run_id": active_run_id, "created": False}
+                result = {"status": "active_task_exists", "run_id": active_run_id, "created": False}
+            append_queue_check(
+                root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+                result="active_task_exists", software_revision=software_revision,
+                instance_revision=instance_revision, check_interval_minutes=check_interval,
+                run_id=active_run_id,
+            )
+            return result
         if lifecycle not in {"waiting_approval", "completed", "failed", "cancelled", "expired"}:
             raise ValueError(f"Aktiivisen ajon tuntematon elinkaaritila: {lifecycle}")
         active_path.unlink()
@@ -568,10 +644,17 @@ def process_instance(
     )
     selected = decision.get("selected")
     if selected is None:
-        return {
+        result = {
             "status": "empty_queue", "created": False,
             "released_run_id": released_run_id, "rejected": decision.get("rejected", []),
         }
+        append_queue_check(
+            root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+            result="empty_queue", software_revision=software_revision,
+            instance_revision=instance_revision, check_interval_minutes=check_interval,
+            released_run_id=released_run_id,
+        )
+        return result
 
     request, run, new_events = build_task(
         root, selected, task_types, profiles, topics, maintenance_tasks, runs,
@@ -585,11 +668,19 @@ def process_instance(
         "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in new_events),
         encoding="utf-8",
     )
-    return {
+    result = {
         "status": "task_created", "created": True, "run_id": run["run_id"],
         "task_class": run["task_class"], "candidate_id": selected["candidate_id"],
         "released_run_id": released_run_id, "rejected": decision.get("rejected", []),
     }
+    append_queue_check(
+        root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+        result="task_created", software_revision=software_revision,
+        instance_revision=instance_revision, check_interval_minutes=check_interval,
+        task_class=run["task_class"], run_id=run["run_id"],
+        released_run_id=released_run_id,
+    )
+    return result
 
 
 def main() -> int:
@@ -599,6 +690,7 @@ def main() -> int:
     parser.add_argument("--software-revision", required=True)
     parser.add_argument("--instance-revision", required=True)
     parser.add_argument("--now", help="Offsetillinen ISO 8601 -aikaleima testaukseen.")
+    parser.add_argument("--trigger", choices=("scheduled", "manual"), default="manual")
     args = parser.parse_args()
     now = args.now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -606,6 +698,7 @@ def main() -> int:
             args.instance_root, now=now,
             software_revision=args.software_revision,
             instance_revision=args.instance_revision,
+            trigger_type=args.trigger,
         )
     except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Virhe: jonotarkistus keskeytettiin turvallisesti: {error}", file=sys.stderr)
