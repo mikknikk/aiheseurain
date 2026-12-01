@@ -75,6 +75,16 @@ class V2DeliveryReferenceTests(unittest.TestCase):
         self.assertEqual(len(report_uses), 2)
         self.assertEqual(validate_delivery_references(delivery), [])
 
+
+    def test_derived_artifact_must_reference_another_artifact_in_same_delivery(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        delivery["artifacts"][0]["derived_from"] = ["missing-artifact"]
+        errors = validate_delivery_references(delivery)
+        self.assertTrue(any("derived_from" in error and "missing_reference" in error for error in errors))
+        delivery["artifacts"][0]["derived_from"] = ["research-dataset"]
+        errors = validate_delivery_references(delivery)
+        self.assertTrue(any("derived_from" in error and "self_reference" in error for error in errors))
+
     def test_publication_request_must_reference_existing_artifact(self):
         delivery = self.example("delivery-production-v2-example.json")
         delivery["publication_requests"][0]["artifact_ids"].append("missing-artifact")
