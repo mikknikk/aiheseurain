@@ -511,12 +511,6 @@
                     "additionalProperties": false
                   }
                 },
-                "checks": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "https://schemas.aiheseurain/delivery/quality-check.schema.json"
-                  }
-                },
                 "approval": {
                   "type": "array",
                   "items": {
@@ -597,7 +591,8 @@
                 "result_kind",
                 "observations",
                 "proposals",
-                "checks"
+                "approval",
+                "changes"
               ],
               "additionalProperties": false
             }
