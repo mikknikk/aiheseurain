@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from scripts.instance_scheduler import append_queue_check, process_instance
+from scripts.task_queue import schedule_retry, start_scheduled_retry
 from scripts.validate_schemas import load_schema_catalog, make_resolver, validate_data
 
 ROOT = Path(__file__).resolve().parents[1]
