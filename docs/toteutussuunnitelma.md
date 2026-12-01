@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.182  
+**Versio:** 0.3.183  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026; yleiskäyttöisyyden vaiheiden 3–5 tietosopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu; v1-yhteensopivuus säilyy, v2 validoidaan mutta jonotus ja tuotantotehtävien suoritus odottavat vaihetta 6  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -1460,7 +1460,7 @@ Tapahtumat ovat havaintoja tapahtuneista vaiheista, eivät ennakoivia tiloja. Es
 
 V1:n kuuden tietoryhmän toimitusmalli ja A21:n tehtäväluokkakohtaiset toimitus- ja tapahtumamallit säilyvät historiallisten ja nykyisten tracking-/maintenance-ajojen sopimuksina. Niitä ei laajenneta production-luokan kentillä eikä muuteta yhteensopimattomiksi.
 
-V2:n kanoninen suunnitteluratkaisu on dokumentissa [Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md), ja sen suunnittelutiketti [#312](https://github.com/mikknikk/aiheseurain/issues/312) on valmis. V2 määrittelee kaikille kolmelle tehtäväluokalle yhteisen toimituksen ulkokuoren, luokkakohtaiset tulokset, 0..N artefaktit, 0..N julkaisupyyntöä, kanonisen run-tietueen sekä append-only-tapahtumahistorian. V2-toimitusskeema ja sen viittaustarkistin (#313) sekä kanoninen run- ja tapahtumaskeema esimerkkeineen ja viittaustarkistimineen (#314) on toteutettu ja testattu. V1-skeemat säilyvät rinnalla. Seuraava työ on v2-tuottajan ohjeiden ja vastaanoton suunnittelu; skeemojen olemassaolo ei vielä ota v2-käsittelyä käyttöön.
+V2:n kanoninen suunnitteluratkaisu on dokumentissa [Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md), ja sen suunnittelutiketti [#312](https://github.com/mikknikk/aiheseurain/issues/312) on valmis. V2 määrittelee kaikille kolmelle tehtäväluokalle yhteisen toimituksen ulkokuoren, luokkakohtaiset tulokset, 0..N artefaktit, 0..N julkaisupyyntöä, kanonisen run-tietueen sekä append-only-tapahtumahistorian. V2-toimitusskeema ja sen viittaustarkistin (#313) sekä kanoninen run- ja tapahtumaskeema esimerkkeineen ja viittaustarkistimineen (#314) on toteutettu ja testattu. Lähtörevisiot erotetaan toimituscommitin artefaktirevisiosta: vastaanottaja vertaa toimituksen software_revision- ja instance_revision-arvoja run-snapshotiin sekä artefaktien revision-arvoja toimituksen deliveries[].revision-arvoon. V1-skeemat säilyvät rinnalla. Seuraava työ on v2-tuottajan ohjeiden ja vastaanoton suunnittelu; skeemojen olemassaolo ei vielä ota v2-käsittelyä käyttöön.
 
 Tuottajan toimitus ja vastaanottajan run-tietue pysyvät erillisinä. Tuottaja ilmoittaa tuloksensa ja artefaktit; vastaanottaja validoi, arkistoi, hyväksyy tai hylkää toimituksen ja ylläpitää julkaisu- sekä ajotiloja. Julkaisupyyntö viittaa artefakteihin ja määrityksen julkaisukohteisiin. RSS on yksi adapteri muiden joukossa; yleinen toimitus ei edellytä RSS-itemiä.
 
