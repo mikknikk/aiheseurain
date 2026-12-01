@@ -296,6 +296,17 @@ def validate_execution_policy(value: object, location: str, errors: list[str]) -
 
 
 
+def leaves(value: object, prefix: str = "") -> list[str]:
+    """Palauta asetusten lehtipolut JSON Pointer -muodossa."""
+    if isinstance(value, dict):
+        return [
+            path
+            for key, child in value.items()
+            for path in leaves(child, prefix + "/" + str(key).replace("~", "~0").replace("/", "~1"))
+        ] or ([prefix] if prefix else [])
+    return [prefix]
+
+
 def validate_publication_targets(value: object, location: str, errors: list[str]) -> None:
     """Tarkista julkaisukohteiden yhteiset tunniste- ja adapterikentät."""
     if not isinstance(value, list):
