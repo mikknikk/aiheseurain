@@ -8,7 +8,7 @@ class FunctionalTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); base=Path(self.tmp.name); self.i=base/"instance"; self.s=base/"software"
   for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","data/sources","docs/task-types","docs/profiles","docs/topics"): (self.i/f).mkdir(parents=True,exist_ok=True)
   (self.s/"schemas/configuration/task-type-config").mkdir(parents=True)
-  self.put(self.i/"data/sources/registry.json",{"sources":[{"id":"src","channels":[{"channel_id":"web"}]}]})
+  self.put(self.i/"config/instance.json",{"timezone":"Europe/Helsinki"})\n  self.put(self.i/"data/sources/registry.json",{"sources":[{"id":"src","channels":[{"channel_id":"web"}]}]})
   self.put(self.i/"config/task-types/news.json",{"id":"news","instruction":"docs/task-types/news.md","config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/news.schema.json"},"defaults":{"scope":"global"},"overridable_paths":["/scope","/terms"],"default_sources":[],"required_sources":[]})
   self.put(self.s/"schemas/configuration/task-type-config/news.schema.json",{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":False,"required":["scope","terms"],"properties":{"scope":{"type":"string"},"terms":{"type":"array","items":{"type":"string"}}}})
   self.put(self.i/"config/profiles/general.json",{"id":"general","task_type":"news","settings":{"scope":"regional"},"instruction":"docs/profiles/general.md"})
@@ -28,25 +28,30 @@ class FunctionalTests(unittest.TestCase):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["settings"]["secret"]=True; self.put(p,d)
   self.assertTrue(any("protected_override" in e for e in validate(self.i,self.s,self.revs)))
 
+ def valid_tracking_task(self):
+  return {"schema_version":"1.0.0","task_class":"tracking","run_id":"20261130-120000-p0200-topic-news",
+          "software_revision":"a"*40,"instance_revision":"b"*40,
+          "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
+          "inputs":[],"instructions":[{"id":"task-type-guide","repository":"instance","path":"docs/task-types/news.md","revision":"b"*40}],
+          "resolved_config":{"timezone":"Europe/Helsinki","scope":"regional","terms":["x"]},
+          "tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","topic_id":"topic","task_type":"news",
+          "period":{"from":"2026-11-30T12:00:00+02:00","to":None},
+          "history":{"repository":"instance","path":"feeds/topic/news.xml","revision":"b"*40},
+          "profiles":[{"id":"general","repository":"instance","path":"config/profiles/general.json","revision":"b"*40}]}
+
  def test_task_snapshot_must_match_profile_and_topic_merge(self):
-  task={"schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","software_revision":"a"*40,"instance_revision":"b"*40,
-        "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
-        "inputs":[],"instructions":[],"resolved_config":{"scope":"wrong","terms":["x"]},
-        "tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","topic_id":"topic","task_type":"news",
-        "period":{"from":"2026-11-30T12:00:00+02:00","to":None},"history":{"revision":"b"*40},
-        "profiles":[{"id":"general","repository":"instance","path":"config/profiles/general.json"}]}
-  task_path=self.i/"data/task.json"; self.put(task_path,task)
-  errors=validate(self.i,self.s,self.revs,task_path=task_path)
+  task=self.valid_tracking_task(); task["resolved_config"]["scope"]="wrong"
+  task_path=self.i/"data/tehtava.json"; self.put(task_path,task)
+  errors=validate(self.i,self.s,self.revs)
   self.assertTrue(any("merge_mismatch" in e for e in errors))
+
  def test_task_input_path_must_stay_inside_its_repository(self):
-  task={"task_class":"maintenance","run_id":"run-1","software_revision":"a"*40,"instance_revision":"b"*40,
-        "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
-        "inputs":[{"id":"bad","kind":"source_registry","repository":"instance","path":"../../outside.json"}],
-        "instructions":[],"resolved_config":{},"maintenance_task_id":"debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d",
-        "maintenance_type_id":"integrity-review","scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual"}}
-  task_path=self.i/"data/task.json"; self.put(task_path,task)
-  errors=validate(self.i,self.s,self.revs,task_path=task_path)
+  task=self.valid_tracking_task()
+  task["inputs"]=[{"id":"bad","kind":"source_registry","repository":"instance","path":"../../outside.json","revision":"b"*40}]
+  task_path=self.i/"data/tehtava.json"; self.put(task_path,task)
+  errors=validate(self.i,self.s,self.revs)
   self.assertTrue(any("missing_file" in e for e in errors))
+
  def test_bad_revision_manifest(self): self.assertTrue(validate(self.i,self.s,{"software":"bad","instance":"b"*40}))
  def test_path_escape(self):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["instruction"]="../../escape.md"; self.put(p,d)
