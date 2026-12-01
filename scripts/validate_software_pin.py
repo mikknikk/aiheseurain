@@ -110,7 +110,11 @@ def validate_software_pin(
         )
 
     if queue_workflow_text is not None and valid_revision:
-        queue_uses = re.findall(r"(?m)^\s*uses:\s*([^\s]+)\s*$", queue_workflow_text)
+        queue_uses = [
+            line.strip().split("uses:", 1)[1].strip()
+            for line in queue_workflow_text.splitlines()
+            if line.strip().startswith("uses:")
+        ]
         queue_software_uses = [
             value for value in queue_uses if value.startswith(expected_prefix)
         ]
@@ -120,10 +124,11 @@ def validate_software_pin(
                 "Jonotustyönkulun uses-viittauksen repositorio, polku tai SHA "
                 "ei vastaa config/software.json-tiedostoa."
             )
-        queue_inputs = re.findall(
-            r"(?m)^\s*software_revision:\s*([^\s#]+)\s*$",
-            queue_workflow_text,
-        )
+        queue_inputs = [
+            line.strip().split("software_revision:", 1)[1].strip()
+            for line in queue_workflow_text.splitlines()
+            if line.strip().startswith("software_revision:")
+        ]
         if queue_inputs != [revision]:
             errors.append(
                 "Jonotustyönkulun software_revision-syöte ei vastaa "
