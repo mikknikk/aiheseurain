@@ -128,10 +128,21 @@ Tehtäväpyynnön yhteinen tietosopimus, tracking- ja maintenance-luokkien erot,
 Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen viittausten eheyden ennen kuin tehtävä voidaan myöhemmässä vaiheessa tarjota raportintuottajalle. Passiiviset tracking- ja maintenance-esimerkit sijaitsevat ohjelmistorepon `schemas/examples/`-hakemistossa, eivät aktiivisen tehtävän lähteessä.
 
 
-## Vaiheen 6 hyväksytyt tulevat instanssiasetukset
+## Vaiheen 6 jonon hallinta-asetukset
 
-1.12.2026 hyväksyttiin, että `config/instance.json` laajenee jonon reiluusasetuksella `queue_policy`. Sen alle tulee `fairness.max_consecutive_same_class`, joka on positiivinen kokonaisluku ja määrittää saman tehtäväluokan peräkkäisten valintojen enimmäismäärän silloin, kun sekä tracking- että maintenance-luokassa on kelpoisia ehdokkaita. Asetukselle ei piiloteta ohjelmistokoodiin oletusarvoa: instanssi määrittää arvon eksplisiittisesti.
+`config/instance.json` sisältää nyt `queue_policy`-kokonaisuuden. Sen rakenne on:
 
-Tämä muutos edellyttää ohjelmistorepon yhteisen instanssin yhteisen skeeman, esimerkkien, testien ja tämän ohjeen päivittämistä sekä instanssirepon `config/instance.json`-tiedoston lisäämistä. Muutosta ei ole vielä toteutettu tässä dokumentointipäätöksessä.
+| Polku | Muoto | Merkitys |
+|---|---|---|
+| `queue_policy.fairness.max_consecutive_same_class` | Positiivinen kokonaisluku | Saman tehtäväluokan peräkkäisten valintojen enimmäismäärä, kun tracking- ja maintenance-luokassa on molemmissa kelpoisia ehdokkaita |
+| `queue_policy.atomic_write.max_conflict_retries` | Positiivinen kokonaisluku | Enimmäismäärä, jonka jonotustyönkulku yrittää muodostaa uuden valinnan uudelleen Git HEAD -kilpailutilanteen jälkeen |
 
-Aihekohtainen ensimmäinen erääntymishetki tallennetaan erikseen kunkin `config/topics/{topic_id}.json`-tiedoston `initial_due_at`-kenttään. Tehtävätyypin ja ylläpitotehtävän määräaika- ja uudelleenyrityspolitiikat tallennetaan niiden omiin määrityksiin, eivät instanssin yleiseen jonopolitiikkaan. Näin instanssin yleinen asetuskokonaisuus vastaa vain jonon luokkien välistä reiluutta, kun taas tehtäväkohtaiset määritykset vastaavat tehtävän suorituksen aikarajoista.
+Asetuksille ei ole piilotettuja ohjelmistokoodin oletusarvoja: instanssi määrittää ne eksplisiittisesti. Käytössä olevassa esimerkkikonfiguraatiossa arvot ovat `2` ja `3`; ne ovat konfiguraatioarvoja, eivät yleisiä kovakoodattuja sääntöjä. Yhteinen skeema on `schemas/definitions/instance.schema.json`, ja se hylkää puuttuvat tai virheelliset arvot.
+
+## Vaiheen 6 aihe- ja tehtäväkohtaiset asetukset
+
+Aihekohtainen ensimmäinen erääntymishetki tallennetaan kunkin `config/topics/{topic_id}.json`-tiedoston pakolliseen `initial_due_at`-kenttään. Se on offsetillinen ISO 8601 -aikaleima, jonka UTC-offsetin on vastattava instanssin IANA-aikavyöhykettä. `interval` määrittää seuraavat erääntymiset alkuperäisestä ankkurista.
+
+Tehtävätyypin ja ylläpitotehtävän määritykset sisältävät `execution_policy`-kokonaisuuden. Sen `task`- ja `receiver`-vaiheissa määritellään määräajat ja teknisten uudelleenyritysten rajat. Kaikki yritysmäärät, aikarajat ja viiveet tallennetaan määrityksiin, ja käytetty kokonaisuus kopioidaan tehtäväpyynnön `resolved_config.execution_policy`-snapshotiin.
+
+Instanssin yleinen `queue_policy` vastaa ainoastaan tehtäväluokkien välisestä reiluudesta ja atomisen kirjoituksen konfliktirajasta. Aiheen ajoankkuri ja tehtäväkohtainen suorituspolitiikka kuuluvat niiden omiin määrityksiin. Esimerkkiaihe ja esimerkin ylläpitotehtävä pysyvät poissa käytöstä.
