@@ -63,6 +63,10 @@ EXAMPLES = {
         "software_revision":SHA,"instance_revision":SHA,"issued_at":STAMP,"task_lifecycle":"completed",
         "receiver_status":"accepted","validation":{"status":"passed","checks":[]},"publication":{"status":"not_required"},
         "created_at":STAMP,"updated_at":STAMP},
+    "receiver/maintenance-request.schema.json":{
+        "schema_version":"1.0.0","request_id":"11111111-1111-4111-8111-111111111111",
+        "maintenance_task_id":UUID,"requester_id":"maintainer","requested_at":STAMP,
+        "reason":"Manual review requested"},
     "receiver/event.schema.json":{
         "event_id":"event-1","run_id":"run-1","sequence":1,"event_type":"run_created","occurred_at":STAMP,
         "actor":{"type":"system"},"references":{},"details":{}},
