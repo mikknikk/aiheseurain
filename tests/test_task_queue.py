@@ -163,7 +163,7 @@ class MaintenanceTriggerTests(unittest.TestCase):
             "maintenance_task_id": "task-1",
         }
         self.assertTrue(maintenance_trigger_is_eligible(trigger, manual_request=request)[0])
-        request["requester_id"] = "someone-else"
+        request["maintenance_task_id"] = "another-task"
         self.assertFalse(maintenance_trigger_is_eligible(trigger, manual_request=request)[0])
 
     def test_disabled_or_unknown_trigger_is_not_implicitly_eligible(self):
