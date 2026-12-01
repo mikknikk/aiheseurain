@@ -29,7 +29,7 @@ Samalla tarkistetaan, että `repository` vastaa käynnissä olevan repositorion 
 
 Instanssirepositorio ei ylläpidä omaa kopiota yhteisestä skeemasta. Se kutsuu ohjelmistorepon uudelleenkäytettävää käynnistystyönkulkua täsmälliseen commit-SHA:han kiinnitettynä. Työnkulku hakee skeeman samasta ohjelmistorevisiosta, jossa itse työnkulku sijaitsee, ja validoi sillä instanssin `config/instance.json`-tiedoston.
 
-Ohjelmistorevision kanoninen arvo on instanssin `config/software.json`-tiedoston `software_revision`. Instanssin kutsuvan työnkulun staattisen `uses`-viittauksen SHA-osan on oltava täsmälleen sama arvo. Instanssirepon CI tarkistaa vastaavuuden ennen käynnistystyönkulun käyttöä. Skeemaa ei haeta liikkuvasta `main`-haarasta eikä ulkoisesta URL-osoitteesta.
+Ohjelmistorevision kanoninen arvo on instanssin `config/software.json`-tiedoston `software_revision`. Instanssirepon sekä käynnistystyönkulun että jonotustyönkulun staattisen `uses`-viittauksen ja `software_revision`-syötteen on oltava täsmälleen sama arvo. Instanssirepon käynnistysvalidointi tarkistaa kaikki kolme viittausta ennen kummankaan uudelleenkäytettävän työnkulun käyttöä. Skeemaa ei haeta liikkuvasta `main`-haarasta eikä ulkoisesta URL-osoitteesta.
 
 ## Esimerkit ja testaus
 
@@ -138,7 +138,7 @@ Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen 
 | `queue_policy.atomic_write.max_conflict_retries` | Positiivinen kokonaisluku | Enimmäismäärä, jonka jonotustyönkulku yrittää muodostaa uuden valinnan uudelleen Git HEAD -kilpailutilanteen jälkeen |
 | `queue_policy.check_interval_minutes` | Positiivinen kokonaisluku | Tarkistustyönkulun tavoiteväli, jota vasten tarkistuskatko tunnistetaan |
 
-Asetuksille ei ole piilotettuja ohjelmistokoodin oletusarvoja: instanssi määrittää ne eksplisiittisesti. Käytössä olevassa esimerkkikonfiguraatiossa arvot ovat `2` ja `3`; ne ovat konfiguraatioarvoja, eivät yleisiä kovakoodattuja sääntöjä. Yhteinen skeema on `schemas/definitions/instance.schema.json`, ja se hylkää puuttuvat tai virheelliset arvot. `check_interval_minutes` vastaa instanssirepon `queue-check.yml`-työnkulun ajastusväliä; nykyinen tavoite on 15 minuuttia.
+Asetuksille ei ole piilotettuja ohjelmistokoodin oletusarvoja: instanssi määrittää ne eksplisiittisesti. Käytössä olevassa esimerkkikonfiguraatiossa arvot ovat `2`, `3` ja `15`; ne ovat konfiguraatioarvoja, eivät yleisiä kovakoodattuja sääntöjä. Yhteinen skeema on `schemas/definitions/instance.schema.json`, ja se hylkää puuttuvat tai virheelliset arvot. `check_interval_minutes` vastaa instanssirepon `queue-check.yml`-työnkulun ajastusväliä; nykyinen tavoite on 15 minuuttia.
 
 ## Vaiheen 6 aihe- ja tehtäväkohtaiset asetukset
 
