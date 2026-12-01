@@ -12,7 +12,7 @@ Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimi
 
 ## 2. Promptin identiteetti ja versio
 
-Ehdotettu pysyvä tunniste ja tiedostopolku:
+Pysyvä tunniste ja tiedostopolku:
 
 - prompt_id: `aiheseurain-general-producer`
 - prompt_type: `producer`
@@ -102,13 +102,13 @@ Vastaanottaja validoi ja arkistoi toimituksen. Julkaisukerros käsittelee hyväk
 
 ## 8. Käyttöönoton riippuvuudet
 
-Promptitiedosto voidaan luoda ja rekisteröidä ohjelmistorepoon, mutta sitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää lisäksi:
+Promptitiedosto on luotu ja rekisteröity ohjelmistorepoon, mutta sitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää lisäksi:
 1. v2-vastaanottoa, joka lukee inbox-paketin, tarkistaa revisiot ja arkistoi toimituksen;
 2. julkaisuadaptereita ja niiden varmennusta;
 3. v2-jonotusta ja tuotantotehtävien suoritusohjausta;
 4. päästä päähän -testejä koko ketjulle.
 
-Promptin luonti ja rekisteröinti ovat erillinen toteutustyö. ChatGPT:n ajastettua tehtävää, käynnistyspromptia tai kohdekeskustelua ei muuteta tämän työn yhteydessä.
+Promptin luonti ja rekisteröinti on toteutettu tiketin #316 yhteydessä. ChatGPT:n ajastettua tehtävää, käynnistyspromptia tai kohdekeskustelua ei muuteta tämän työn yhteydessä.
 
 ## 9. Muutoshistoria
 
