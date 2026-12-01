@@ -95,6 +95,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
     types=files(instance_root,"config/task-types",errors,"id")
     profiles=files(instance_root,"config/profiles",errors,"id")
     topics=files(instance_root,"config/topics",errors,"topic_id")
+    production=files(instance_root,"config/production-tasks",errors,"production_task_id")
     maint=files(instance_root,"config/maintenance-tasks",errors,"maintenance_task_id")
     regpath=instance_root/"data/sources/registry.json"
     try:
@@ -156,6 +157,104 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                     fld=".".join(str(x) for x in e.absolute_path) or "<juuri>"
                     errors.append(f"{p} | resolved_config.{fld} | {e.validator} | yhdistetty määritys ei vastaa asetusskeemaa: {e.message}")
             except Exception as e: errors.append(f"{p} | config_schema | schema | asetusskeeman tarkistus epäonnistui: {e}")
+
+    for production_id,(p,d) in production.items():
+        instruction(p,d)
+        tid=d.get("task_type")
+        type_entry=types.get(tid)
+        if not type_entry:
+            errors.append(f"{p} | task_type | missing_reference | tehtävätyyppiä '{tid}' ei löydy")
+            continue
+        task_type=type_entry[1]
+        if task_type.get("schema_version")!="2.0.0":
+            errors.append(f"{p} | task_type | incompatible_reference | production-tehtävä edellyttää tehtävätyypin versiota 2.0.0")
+        profiles_in_order=d.get("profiles",[])
+        for i,pid in enumerate(profiles_in_order if isinstance(profiles_in_order,list) else []):
+            entry=profiles.get(pid)
+            if not entry:
+                errors.append(f"{p} | profiles[{i}] | missing_reference | profiilia '{pid}' ei löydy")
+            elif entry[1].get("task_type")!=tid:
+                errors.append(f"{p} | profiles[{i}] | incompatible_reference | profiili '{pid}' kuuluu eri tehtävätyyppiin")
+        topic_id=d.get("topic_id")
+        if topic_id is not None:
+            topic_entry=topics.get(topic_id)
+            if not topic_entry:
+                errors.append(f"{p} | topic_id | missing_reference | aihetta '{topic_id}' ei löydy")
+            elif topic_entry[1].get("task_type")!=tid:
+                errors.append(f"{p} | topic_id | incompatible_reference | aihe viittaa eri tehtävätyyppiin")
+        if "source_registry" in d:
+            sr=d.get("source_registry",{})
+            if sr.get("repository")!="instance" or sr.get("path")!="data/sources/registry.json":
+                errors.append(f"{p} | source_registry | revision_mismatch | lähderekisterin on oltava saman instanssirevision rekisteri")
+        if "source_selection" in d:
+            refs(p,"source_selection.entries",d.get("source_selection",{}).get("entries",[]))
+            selection=d.get("source_selection",{})
+            if selection.get("mode")=="inherit" and selection.get("entries"):
+                errors.append(f"{p} | source_selection | invalid_selection | inherit ei salli entries-merkintöjä")
+            if "source_registry" not in d:
+                errors.append(f"{p} | source_registry | required | lähdevalinta edellyttää lähderekisteriviittausta")
+        input_ids=set()
+        for i,item in enumerate(d.get("inputs",[]) if isinstance(d.get("inputs"),list) else []):
+            if not isinstance(item,dict): continue
+            item_id=item.get("id")
+            if item_id in input_ids:
+                errors.append(f"{p} | inputs[{i}].id | duplicate_reference | syöteviittauksen tunniste esiintyy kahdesti")
+            input_ids.add(item_id)
+            repository=item.get("repository")
+            root=software_root if repository=="software" else instance_root if repository=="instance" else None
+            if root is None:
+                errors.append(f"{p} | inputs[{i}].repository | repository | syöteviittauksen repositorio ei ole software tai instance")
+            elif safe(root,item.get("path")) is None:
+                errors.append(f"{p} | inputs[{i}].path | missing_file | syötetiedostoa ei löydy ilmoitetusta repositoriosta")
+        targets=d.get("publication_targets",[])
+        seen_targets=set()
+        if not isinstance(targets,list):
+            errors.append(f"{p} | publication_targets | type | julkaisukohteiden on oltava taulukko")
+        else:
+            for i,target in enumerate(targets):
+                if not isinstance(target,dict): continue
+                target_id=target.get("id")
+                if target_id in seen_targets:
+                    errors.append(f"{p} | publication_targets[{i}].id | duplicate_reference | julkaisukohteen tunniste esiintyy kahdesti")
+                seen_targets.add(target_id)
+                if target.get("format") not in {"rss","html"}:
+                    errors.append(f"{p} | publication_targets[{i}].format | enum | tuntematon julkaisumuoto")
+        execution=d.get("execution",{})
+        if not isinstance(execution,dict) or execution.get("mode") not in {"manual","scheduled","event"}:
+            errors.append(f"{p} | execution.mode | enum | tuntematon käynnistystapa")
+        elif execution.get("mode")=="manual" and set(execution)!={"mode"}:
+            errors.append(f"{p} | execution | trigger_fields | manual ei salli schedule- tai event_type-kenttiä")
+        elif execution.get("mode")=="scheduled" and (set(execution)!={"mode","schedule"} or not execution.get("schedule")):
+            errors.append(f"{p} | execution.schedule | required | scheduled edellyttää schedule-kenttää")
+        elif execution.get("mode")=="event" and (set(execution)!={"mode","event_type"} or not execution.get("event_type")):
+            errors.append(f"{p} | execution.event_type | required | event edellyttää event_type-kenttää")
+        allowed=set(task_type.get("overridable_paths",[]))
+        merged=copy.deepcopy(task_type.get("defaults",{}))
+        for pid in profiles_in_order if isinstance(profiles_in_order,list) else []:
+            entry=profiles.get(pid)
+            if not entry: continue
+            settings=entry[1].get("settings",{})
+            for path in leaves(settings):
+                if path not in allowed:
+                    errors.append(f"{entry[0]} | settings{path} | protected_override | production-profiilin ylikirjoitus ei ole sallittu")
+            merged=merge(merged,settings)
+        settings=d.get("settings",{})
+        for path in leaves(settings):
+            if path not in allowed:
+                errors.append(f"{p} | settings{path} | protected_override | production-tehtävän ylikirjoitus ei ole sallittu")
+        merged=merge(merged,settings)
+        config_ref=task_type.get("config_schema",{})
+        schema_path=safe(software_root,config_ref.get("path"))
+        if schema_path:
+            try:
+                from jsonschema import Draft202012Validator, FormatChecker
+                sc=read(schema_path); Draft202012Validator.check_schema(sc)
+                for e in Draft202012Validator(sc,format_checker=FormatChecker()).iter_errors(merged):
+                    fld=".".join(str(x) for x in e.absolute_path) or "<juuri>"
+                    errors.append(f"{p} | settings.{fld} | {e.validator} | tuotantotehtävän asetukset eivät vastaa asetusskeemaa: {e.message}")
+            except Exception as e:
+                errors.append(f"{p} | config_schema | schema | tuotantotehtävän asetusskeeman tarkistus epäonnistui: {e}")
+
     for mid,(p,d) in maint.items():
         instruction(p,d); trig=d.get("trigger",{})
         if trig.get("mode")=="scheduled" and not trig.get("schedule"): errors.append(f"{p} | trigger.schedule | required | ajastetulta tehtävältä puuttuu schedule")
