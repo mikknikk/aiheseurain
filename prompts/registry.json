@@ -1,5 +1,20 @@
 {
   "schema_version": "1.0.0",
   "description": "Aiheseuraimen käynnistys- ja tuottajapromptien yhteinen versiorekisteri.",
-  "prompts": []
+  "prompts": [
+    {
+      "prompt_id": "aiheseurain-general-producer",
+      "prompt_type": "producer",
+      "name": "Yleiskäyttöinen tuottaja",
+      "canonical_version": "2.0.0",
+      "purpose": "Käsittelee v2-tehtäväpyynnöt tracking-, production- ja maintenance-luokissa ja muodostaa v2-toimituspaketin.",
+      "compatibility": {
+        "task_request_schema_version": "2.0.0",
+        "delivery_schema_version": "2.0.0",
+        "run_schema_version": "2.0.0"
+      },
+      "status": "available",
+      "notes": "Versio on tallennettu ohjelmistorepoon, mutta sitä ei ole otettu käyttöön ajastetuissa tai aktiivisissa tehtävissä. Käyttö määräytyy tehtäväpyynnön software_revision- ja instructions-viittausten perusteella."
+    }
+  ]
 }
