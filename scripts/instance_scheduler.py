@@ -18,13 +18,19 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from scripts.task_queue import (
-    latest_cron_occurrence,
+try:
+    from .task_queue import (
+        latest_cron_occurrence,
     latest_interval_due,
     maintenance_trigger_is_eligible,
     parse_time,
-    select_candidate,
-)
+        select_candidate,
+    )
+except ImportError:  # Suora suoritus GitHub Actionsissa.
+    from task_queue import (
+        latest_cron_occurrence, latest_interval_due, maintenance_trigger_is_eligible,
+        parse_time, select_candidate,
+    )
 
 
 IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
