@@ -699,13 +699,29 @@ def main() -> int:
     """Käsittele komentorivivalitsin ja palauta validoinnin tulos."""
     parser = argparse.ArgumentParser(description="Validoi Aiheseurannan vaiheen 3 määritykset.")
     parser.add_argument("--instance-root", type=Path, default=Path("../instance"))
+    parser.add_argument(
+        "--allow-candidate-errors", action="store_true",
+        help="Käsittele aihe-, ylläpitotehtävä- ja manuaalipyynnön tiedostovirheet ohitettavina ehdokasvirheinä.",
+    )
     args = parser.parse_args()
     errors = validate_instance_configs(args.instance_root)
-    if errors:
-        for error in errors:
+    candidate_files = {
+        path.relative_to(args.instance_root).as_posix()
+        for folder in ("config/topics", "config/maintenance-tasks", "data/maintenance-requests")
+        for path in (args.instance_root / folder).glob("*.json")
+    }
+    candidate_errors = [
+        error for error in errors
+        if any(error.startswith(path) for path in candidate_files)
+    ] if args.allow_candidate_errors else []
+    blocking_errors = [error for error in errors if error not in candidate_errors]
+    for error in candidate_errors:
+        print(f"Varoitus: ehdokastiedosto ohitetaan jonotuksessa: {error}", file=sys.stderr)
+    if blocking_errors:
+        for error in blocking_errors:
             print(f"Virhe: {error}", file=sys.stderr)
         return 1
-    print("Instanssin määritysten tunnisteet, viittaukset ja peruseheys ovat kunnossa.")
+    print("Instanssin yleiset määritykset ovat kunnossa.")
     return 0
 
 
