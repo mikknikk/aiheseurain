@@ -50,7 +50,7 @@ Maintenance-tehtävä sisältää yhteisten kenttien lisäksi:
 | `maintenance_task_id` | Kyllä | Ylläpitotehtävän pysyvä UUIDv4 |
 | `maintenance_type_id` | Kyllä | Pienistä ASCII-kirjaimista, numeroista ja yhdysmerkeistä muodostuva tyyppitunniste |
 | `scope` | Kyllä | `instance`, `topic`, `source` tai `repository` sekä kohteet |
-| `trigger` | Kyllä | Käynnistystapa ja sen toteutunut lähde: manual sisältää `request_id`- ja `requester_id`-tiedot, scheduled `schedule`- ja `scheduled_at`-tiedot, event `event_type`- ja `event_id`-tiedot. Kaikissa on `observed_at`. |
+| `trigger` | Kyllä | Käynnistystapa ja sen toteutunut lähde: manual sisältää `request_id`- ja `requester_id`-tiedot, scheduled `schedule`- ja `scheduled_at`-tiedot, event `event_type`-, `event_id`- ja `source_run_id`-tiedot. Kaikissa on `observed_at`. |
 
 Maintenance-tehtävässä ei ole tracking-luokan kenttiä. Sen tarvitsemat aineistot ilmoitetaan `inputs`-viittauksissa. `run_id` muodostetaan muodossa `YYYYMMDD-HHMMSS-{offset}-maintenance-{maintenance_task_id}`.
 
