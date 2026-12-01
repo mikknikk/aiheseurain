@@ -88,21 +88,21 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
     def test_complete_example_configuration_is_valid(self) -> None:
         self.assertEqual(self.errors(), [])
 
-    def test_queue_cron_accepts_offset_interval(self) -> None:
+    def test_external_cron_does_not_require_github_schedule(self) -> None:
         self.write("config/instance.json", {
             "timezone": "Europe/Helsinki",
             "queue_policy": {"check_interval_minutes": 15},
         })
-        self.write(".github/workflows/queue-check.yml", 'on:\n  schedule:\n    - cron: "3,18,33,48 * * * *"\n')
+        self.write(".github/workflows/queue-check.yml", 'on:\n  workflow_dispatch:\n')
         self.assertEqual(self.errors(), [])
 
-    def test_queue_cron_rejects_wrong_interval(self) -> None:
+    def test_external_cron_interval_is_not_compared_with_workflow_schedule(self) -> None:
         self.write("config/instance.json", {
             "timezone": "Europe/Helsinki",
             "queue_policy": {"check_interval_minutes": 15},
         })
-        self.write(".github/workflows/queue-check.yml", 'on:\n  schedule:\n    - cron: "*/20 * * * *"\n')
-        self.assertTrue(any("cron schedule" in error for error in self.errors()))
+        self.write(".github/workflows/queue-check.yml", 'on:\n  workflow_dispatch:\n  schedule:\n    - cron: "*/20 * * * *"\n')
+        self.assertEqual(self.errors(), [])
 
     def test_topic_tracking_id_must_be_uuid4(self) -> None:
         path = self.root / "config/topics/example-topic.json"
