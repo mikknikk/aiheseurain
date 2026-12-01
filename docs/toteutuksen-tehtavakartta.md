@@ -269,7 +269,7 @@ Vaiheen GitHub-issuekokonaisuus:
 **Toteutuksen rajat ja estävät täsmennykset:**
 - Nykyinen moduuli on tiedostojärjestelmäpohjainen käsittelyydin, ei vielä GitHub-haaroihin kirjoittava vastaanottajatyönkulku. Se ei tee Git-committeja, pushia tai CAS-kirjoituksia.
 - V2-sopimukset määrittelevät arkistohaaran käsiteltyjen toimitusten ja niiden run-/events-historian säilytyspaikaksi, mutta eivät määrittele ennen toimitusta syntyvän tehtäväpyynnön ja alustavan run-/events-tilan pysyvää haaraa ja polkua. Vastaanotto ei saa päätellä tai luoda puuttuvaa alkutilaa tuottajan toimituksesta. Tämä ratkaistaan tiketissä #322.
-- Instanssirepositoriossa on tällä hetkellä vain `main*-haara; `raportit-inbox`- ja `raportit-arkisto*-haaroja ei ole luotu. Niitä ei luoda ennen kuin #322 täsmentää operatiivisen tilan haaramallin.
+- Instanssirepositoriossa on tällä hetkellä vain `main`-haara; `raportit-inbox`- ja `raportit-arkisto`-haaroja ei ole luotu. Niitä ei luoda ennen kuin #322 täsmentää operatiivisen tilan haaramallin.
 - A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien kattava tarkistus on pakollinen ennen julkaisua vaiheessa 11. Vaiheen 10 toimituspaketin tarkistus ei korvaa sitä.
 - V2-tuottajapromptia, v2-jonoa tai v2-tehtäviä ei aktivoida. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu pysyvät muuttumattomina.
 
