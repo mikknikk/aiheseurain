@@ -47,7 +47,7 @@ fi
 
 GITHUB_API_URL="${GITHUB_API_URL%/}"
 REQUEST_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/${GITHUB_WORKFLOW}/dispatches"
-REQUEST_BODY="$(printf '{"ref":"%s"}' "$GITHUB_BRANCH")"
+REQUEST_BODY="$(printf '{"ref":"%s","inputs":{"trigger_type":"scheduled"}}' "$GITHUB_BRANCH")"
 
 HTTP_STATUS="$(curl \
     --silent \
