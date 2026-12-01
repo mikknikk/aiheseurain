@@ -25,6 +25,14 @@ class ReusableWorkflowTests(unittest.TestCase):
             Loader=yaml.BaseLoader,
         )
 
+    def test_dependencies_are_installed_before_pin_validation_tests(self) -> None:
+        steps = self.workflow["jobs"]["validate"]["steps"]
+        names = [step.get("name") for step in steps]
+        install_index = names.index("Asenna validoinnin riippuvuudet")
+        test_index = names.index("Suorita yhteisen SHA-tarkistuksen testit")
+        self.assertLess(install_index, test_index)
+        self.assertIn("pip install -r software/requirements.txt", steps[install_index]["run"])
+
     def test_only_workflow_call_is_exposed(self) -> None:
         self.assertEqual(list(self.workflow["on"]), ["workflow_call"])
 
