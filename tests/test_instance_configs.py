@@ -19,8 +19,8 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for directory in (
             "config/task-types", "config/profiles", "config/topics",
-            "config/maintenance-tasks", "data/sources", "docs/task-types",
-            "docs/profiles", "docs/topics", "docs/maintenance",
+            "config/maintenance-tasks", "config/production-tasks", "data/sources", "docs/task-types",
+            "docs/profiles", "docs/topics", "docs/maintenance", "docs/production-tasks",
         ):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         self.write("data/sources/registry.json", {"schema_version": "1.0.0", "sources": []})
@@ -84,6 +84,75 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
     def errors(self) -> list[str]:
         """Suorita sama tarkistus kuin instanssin käynnistysvaiheessa."""
         return validate_instance_configs(self.root)
+
+
+    def add_research_production_example(self) -> None:
+        """Lisää v2-tehtävätyypin ja passiivisen, aiheettoman production-määrityksen."""
+        policy = {
+            "task": {"deadline_seconds": 86400, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 3600, "jitter_percent": 10}},
+            "receiver": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 1800, "jitter_percent": 10}},
+        }
+        self.write("config/task-types/research.json", {
+            "schema_version": "2.0.0", "id": "research", "description": "Yleinen tutkimustehtävä.",
+            "config_schema": {"repository": "software", "path": "schemas/configuration/task-type-config/research.schema.json"},
+            "defaults": {}, "overridable_paths": ["/question", "/scope"],
+            "processing": {"purpose": "research", "period_requirement": "optional"},
+            "default_sources": [], "required_sources": [],
+            "instruction": "docs/task-types/research.md", "execution_policy": policy,
+        })
+        self.write("docs/task-types/research.md", "# Tutkimustehtävä\n")
+        self.write("config/production-tasks/example-research.json", {
+            "schema_version": "1.0.0", "production_task_id": str(uuid.uuid4()),
+            "description": "Passiivinen tutkimusesimerkki.", "enabled": False, "task_type": "research",
+            "profiles": [], "settings": {"question": "Tutkimuskysymys"}, "inputs": [],
+            "publication_targets": [
+                {"id": "research-html", "format": "html", "enabled": False, "settings": {}},
+                {"id": "research-rss", "format": "rss", "enabled": False, "settings": {}},
+            ],
+            "instruction": "docs/production-tasks/example-research.md", "execution": {"mode": "manual"},
+            "execution_policy": policy,
+        })
+        self.write("docs/production-tasks/example-research.md", "# Production-esimerkki\n")
+
+    def test_production_task_can_be_one_off_without_topic_profile_or_period(self) -> None:
+        self.add_research_production_example()
+        self.assertEqual(self.errors(), [])
+
+    def test_production_task_requires_v2_task_type(self) -> None:
+        self.add_research_production_example()
+        task_type = json.loads((self.root / "config/task-types/research.json").read_text(encoding="utf-8"))
+        task_type["schema_version"] = "1.0.0"
+        self.write("config/task-types/research.json", task_type)
+        self.assertTrue(any("production-tehtävä edellyttää" in error for error in self.errors()))
+
+    def test_example_production_task_must_remain_disabled(self) -> None:
+        self.add_research_production_example()
+        task = json.loads((self.root / "config/production-tasks/example-research.json").read_text(encoding="utf-8"))
+        task["enabled"] = True
+        self.write("config/production-tasks/example-research.json", task)
+        self.assertTrue(any("esimerkinomaista production-tehtävää" in error for error in self.errors()))
+
+    def test_duplicate_publication_target_ids_are_rejected(self) -> None:
+        self.add_research_production_example()
+        path = self.root / "config/production-tasks/example-research.json"
+        task = json.loads(path.read_text(encoding="utf-8"))
+        task["publication_targets"].append(dict(task["publication_targets"][0]))
+        self.write("config/production-tasks/example-research.json", task)
+        self.assertTrue(any("julkaisukohteen tunniste esiintyy kahdesti" in error for error in self.errors()))
+
+    def test_v2_topic_requires_matching_v2_task_type(self) -> None:
+        self.add_research_production_example()
+        self.write("config/topics/example-topic-v2.json", {
+            "schema_version": "2.0.0", "topic_id": "example-topic-v2", "tracking_id": str(uuid.uuid4()),
+            "task_type": "research", "enabled": False, "profiles": [],
+            "interval": {"value": 7, "unit": "day"}, "initial_due_at": "2026-12-02T09:00:00+02:00",
+            "settings": {"question": "Tutkimuskysymys"},
+            "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
+            "source_selection": {"mode": "inherit", "entries": []},
+            "instruction": "docs/topics/example-topic-v2.md", "publication_targets": [],
+        })
+        self.write("docs/topics/example-topic-v2.md", "# Aihe v2\n")
+        self.assertEqual(self.errors(), [])
 
     def test_complete_example_configuration_is_valid(self) -> None:
         self.assertEqual(self.errors(), [])
