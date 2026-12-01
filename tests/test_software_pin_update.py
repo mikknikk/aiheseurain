@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+import yaml
 from pathlib import Path
 
 from scripts.update_instance_software_pin import build_updated_contents, update_instance_pins
@@ -125,6 +126,21 @@ class SoftwarePinUpdateTests(unittest.TestCase):
             self.assertEqual(len(first), 3)
             self.assertEqual(second, [])
 
+
+    def test_reusable_workflow_validates_instance_before_single_commit(self) -> None:
+        workflow_path = Path(".github/workflows/update-instance-software-pin.yml")
+        document = yaml.load(workflow_path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertIn("workflow_call", document["on"])
+        job = document["jobs"]["update"]
+        self.assertEqual(job["permissions"]["contents"], "write")
+        step_names = [step["name"] for step in job["steps"]]
+        self.assertIn("Testaa päivitysskripti", step_names)
+        self.assertIn("Validoi instanssin perustiedot", step_names)
+        self.assertIn("Validoi instanssin määritykset ja manuaalipyynnöt", step_names)
+        self.assertIn("Tarkista tehtävän ja ajohistorian tietosopimukset", step_names)
+        self.assertIn("Tallenna kaikki kiinnitykset yhdessä commitissa", step_names)
+        push_step = next(step for step in job["steps"] if step["name"] == "Tallenna kaikki kiinnitykset yhdessä commitissa")
+        self.assertIn("git push origin HEAD:main", push_step["run"])
 
 if __name__ == "__main__":
     unittest.main()
