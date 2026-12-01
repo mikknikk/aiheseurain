@@ -4,5 +4,10 @@
   "name": "Aiheseuranta",
   "repository": "mikknikk/aiheseuranta",
   "timezone": "Europe/Helsinki",
-  "visibility": "public"
+  "visibility": "public",
+  "queue_policy": {
+    "fairness": {
+      "max_consecutive_same_class": 2
+    }
+  }
 }
