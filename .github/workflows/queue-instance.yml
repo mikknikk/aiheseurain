@@ -107,14 +107,10 @@ jobs:
             fi
             echo "$scheduler_output"
 
-            if git diff --quiet; then
-              echo "Jono ei vaatinut tilapäivitystä."
-              exit 0
-            fi
-
-            git add -A -- data/tehtava.json runs data/queue-checks.jsonl
+            # Lisää myös uudet tiedostot (git diff ei näe niitä ennen stage-vaihetta).
+            git add -A -- data runs
             if git diff --cached --quiet; then
-              echo "Jonon tarkistus ei tuottanut tallennettavaa muutosta."
+              echo "Jono ei vaatinut tilapäivitystä."
               exit 0
             fi
 
