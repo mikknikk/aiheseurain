@@ -76,6 +76,8 @@ class ReusableWorkflowTests(unittest.TestCase):
         content = WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("data/tehtava.json", content)
         self.assertIn("schemas/task/task-request.schema.json", content)
+        self.assertIn("schemas/task/task-request-v2.schema.json", content)
+        self.assertIn('case "$SCHEMA_VERSION" in', content)
         self.assertIn("Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista", content)
 
     def test_instance_start_uses_current_node24_compatible_actions(self) -> None:
