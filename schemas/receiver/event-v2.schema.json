@@ -1,0 +1,405 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/receiver/event-v2.schema.json",
+  "title": "V2-tapahtumahistorian tapahtumarivi",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "run_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event_type": {
+      "enum": [
+        "task_created",
+        "task_queued",
+        "task_selected",
+        "task_expired",
+        "run_created",
+        "task_issued",
+        "run_started",
+        "producer_deadline_reached",
+        "delivery_received",
+        "delivery_digest_verified",
+        "delivery_duplicate_detected",
+        "delivery_conflict_detected",
+        "validation_started",
+        "validation_passed",
+        "validation_failed",
+        "delivery_accepted",
+        "delivery_rejected",
+        "delivery_superseded",
+        "delivery_archived",
+        "artifact_registered",
+        "artifact_verified",
+        "artifact_rejected",
+        "publication_requested",
+        "publication_started",
+        "publication_validated",
+        "publication_committed",
+        "publication_verified",
+        "publication_failed",
+        "approval_requested",
+        "approval_granted",
+        "approval_rejected",
+        "change_applied",
+        "change_verified",
+        "change_failed",
+        "change_reverted",
+        "retry_scheduled",
+        "retry_started",
+        "run_completed",
+        "run_failed",
+        "run_cancelled",
+        "run_expired",
+        "retention_exception_set",
+        "retention_exception_released",
+        "managed_artifact_deleted"
+      ]
+    },
+    "occurred_at": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "system",
+            "producer",
+            "maintainer",
+            "user"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "references": {
+      "type": "object",
+      "properties": {
+        "delivery_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "artifact_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "publication_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "publication_request_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "target_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "attempt_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "proposal_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        }
+      },
+      "additionalProperties": false
+    },
+    "details": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "status": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "previous_status": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "next_status": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "check_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "check_result": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_applicable"
+          ]
+        },
+        "url": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/url"
+        },
+        "path": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "phase": {
+          "enum": [
+            "task",
+            "receiver",
+            "publication"
+          ]
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "next_attempt_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "error_class": {
+          "enum": [
+            "transient",
+            "permanent"
+          ]
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "head_sha": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "artifact_type": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+$"
+        },
+        "retention_until": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "approval_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "event_id",
+    "run_id",
+    "sequence",
+    "event_type",
+    "occurred_at",
+    "actor",
+    "references",
+    "details"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "delivery_received",
+              "delivery_digest_verified",
+              "delivery_duplicate_detected",
+              "delivery_conflict_detected",
+              "delivery_accepted",
+              "delivery_rejected",
+              "delivery_superseded",
+              "delivery_archived"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "delivery_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "artifact_registered",
+              "artifact_verified",
+              "artifact_rejected"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "artifact_id",
+              "delivery_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "publication_requested",
+              "publication_started",
+              "publication_validated",
+              "publication_committed",
+              "publication_verified",
+              "publication_failed"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "publication_id",
+              "target_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "approval_requested",
+              "approval_granted",
+              "approval_rejected",
+              "change_applied",
+              "change_verified",
+              "change_failed",
+              "change_reverted"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "proposal_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "retry_scheduled",
+              "retry_started"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "attempt_id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "retention_exception_set",
+              "retention_exception_released"
+            ]
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "details": {
+            "required": [
+              "retention_until",
+              "artifact_type"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "managed_artifact_deleted"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "artifact_id"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
