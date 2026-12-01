@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.39  
+**Versio:** 0.1.40  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja instanssi-integraatio hyväksytty; yleiskäyttöisyyden vaiheiden 3–5 sopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu 1.12.2026; v1 säilytetty, v2 validoidaan, mutta jono tuottaa edelleen v1-pyyntöjä ja torjuu v2-käsittelyn vaiheeseen 6 asti  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -207,7 +207,7 @@ Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyv�
 
 **Tavoite:** määritellä ja validoida tracking-, production- ja maintenance-tehtävien yhteinen toimituksen ulkokuori, luokkakohtaiset tulokset sekä yleiset artefakti- ja julkaisupyynnöt.
 
-V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. V2-sopimukset kattavat kaikki kolme tehtäväluokkaa, artefaktit, useat julkaisut ja append-only-tapahtumahistorian. Vastaanotto ja julkaisu ovat edelleen erillisiä toteutusvaiheita.
+V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Lähtörevisiot ja toimituscommitin artefaktirevisiot validoidaan erillisinä. V2-sopimukset kattavat kaikki kolme tehtäväluokkaa, artefaktit, useat julkaisut ja append-only-tapahtumahistorian. Vastaanotto ja julkaisu ovat edelleen erillisiä toteutusvaiheita.
 
 Mahdolliset tehtäväkokonaisuudet:
 - yhteinen toimituksen ulkokuori ja tehtäväpyyntöön sitominen kaikille tehtäväluokille;
@@ -450,6 +450,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
+- **0.1.40 – 1.12.2026:** täsmennettiin toimituksen lähtörevisioiden ja artefaktien toimitusrevision erottelu ja validointi.
 - **0.1.39 – 1.12.2026:** kirjattiin v2-run- ja tapahtumaskeemojen #314 valmistuminen ja vaiheiden 7–8 skeematyön valmistuminen.
 - **0.1.38 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 testattu valmistuminen.
 - **0.1.37 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 valmistuminen, esimerkit ja artefakti-/julkaisupyyntöviittausten testit.
