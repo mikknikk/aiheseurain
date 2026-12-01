@@ -61,7 +61,7 @@ Jokainen artefakti kuvataan manifestissa vähintään seuraavilla kentillä:
 - repository, path ja revision: täsmällinen sijainti ja revisio;
 - sha256: sisällön tarkistussumma;
 - size_bytes: tiedoston koko;
-- valinnaiset title, description, created_at ja derived_from-viittaukset.
+- valinnaiset title, description, created_at ja derived_from-viittaukset. Johdannaisviittaus osoittaa saman toimituksen toiseen artefaktiin.
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
