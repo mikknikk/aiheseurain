@@ -126,6 +126,23 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(result["status"], "empty_queue")
         self.assertFalse((self.root / "data/tehtava.json").exists())
 
+    def test_expired_active_task_is_closed_and_releases_queue_slot(self):
+        self.add_tracking_configuration()
+        process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        result = process_instance(
+            self.root, now="2026-12-01T13:00:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "empty_queue")
+        self.assertEqual(run["task_lifecycle"], "expired")
+        self.assertEqual(run["outcome"], "expired")
+        self.assertFalse((self.root / "data/tehtava.json").exists())
+        event_lines = (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(json.loads(event_lines[-1])["event_type"], "task_expired")
+
     def test_manual_request_is_consumed_and_preserved(self):
         maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
         request_id = "11111111-1111-4111-8111-111111111111"
