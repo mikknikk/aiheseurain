@@ -19,6 +19,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 try:
+    from .validate_instance_configs import validate_instance_configs
     from .task_queue import (
         deadline_state,
         latest_cron_occurrence,
@@ -28,6 +29,7 @@ try:
         select_candidate,
     )
 except ImportError:  # Suora suoritus GitHub Actionsissa.
+    from validate_instance_configs import validate_instance_configs
     from task_queue import (
         deadline_state,
         latest_cron_occurrence,
@@ -126,13 +128,53 @@ def consumed_trigger_ids(runs: list[dict[str, Any]]) -> tuple[set[str], set[str]
     return request_ids, event_ids, scheduled
 
 
-def load_manual_requests(root: Path) -> list[dict[str, Any]]:
+def candidate_validation_errors(root: Path) -> dict[str, list[str]]:
+    """Erota yksittäiset aihe-, ylläpitotehtävä- ja pyyntövirheet yleisistä estävistä virheistä."""
+    errors = validate_instance_configs(root)
+    candidate_paths = [
+        path for folder in (
+            "config/topics", "config/maintenance-tasks", "data/maintenance-requests"
+        )
+        for path in sorted((root / folder).glob("*.json"))
+    ]
+    invalid: dict[str, list[str]] = {}
+    for path in candidate_paths:
+        relative = path.relative_to(root).as_posix()
+        matching = [error for error in errors if error.startswith(relative)]
+        if matching:
+            invalid[relative] = matching
+    blocking = [
+        error for error in errors
+        if not any(error.startswith(path) for path in invalid)
+    ]
+    if blocking:
+        raise ValueError("Instanssin yleinen validointi epäonnistui: " + " | ".join(blocking))
+    return invalid
+
+
+def invalid_candidate_records(invalid: dict[str, list[str]]) -> list[dict[str, str]]:
+    """Muodosta pysyvästi kirjattavat syyt yksittäisten ehdokastiedostojen ohituksille."""
+    return [
+        {
+            "candidate_id": Path(path).stem,
+            "source_path": path,
+            "reason": "invalid_configuration",
+            "message": "; ".join(messages)[:1000],
+        }
+        for path, messages in sorted(invalid.items())
+    ]
+
+
+def load_manual_requests(root: Path, invalid_paths: set[str] | None = None) -> list[dict[str, Any]]:
     """Lue eksplisiittiset, pysyvät manuaalipyynnöt poistamatta niitä."""
     requests: list[dict[str, Any]] = []
     directory = root / "data/maintenance-requests"
     if not directory.exists():
         return requests
+    invalid_paths = invalid_paths or set()
     for path in sorted(directory.glob("*.json")):
+        if path.relative_to(root).as_posix() in invalid_paths:
+            continue
         request = read_json(path)
         required = {"schema_version", "request_id", "maintenance_task_id", "requester_id", "requested_at", "reason"}
         if set(request) != required or request.get("schema_version") != "1.0.0":
@@ -146,13 +188,16 @@ def load_manual_requests(root: Path) -> list[dict[str, Any]]:
     return requests
 
 
-def load_configurations(root: Path) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
+def load_configurations(root: Path, invalid_paths: set[str] | None = None) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
     """Lue tehtävätyypit, profiilit, aiheet ja ylläpitotehtävät."""
+    invalid_paths = invalid_paths or set()
     def collect(folder: str, key: str) -> dict[str, dict]:
         result: dict[str, dict] = {}
         directory = root / folder
         if directory.exists():
             for path in sorted(directory.glob("*.json")):
+                if path.relative_to(root).as_posix() in invalid_paths:
+                    continue
                 value = read_json(path)
                 identifier = value.get(key)
                 if not isinstance(identifier, str) or identifier in result:
@@ -496,6 +541,7 @@ def append_queue_check(
     software_revision: str,
     instance_revision: str,
     check_interval_minutes: int,
+    rejected_candidates: list[dict[str, str]] | None = None,
     task_class: str | None = None,
     run_id: str | None = None,
     released_run_id: str | None = None,
@@ -537,6 +583,8 @@ def append_queue_check(
     }
     if previous_success:
         record["last_successful_check_at"] = previous_success
+    if rejected_candidates:
+        record["rejected_candidates"] = rejected_candidates
     if task_class:
         record["task_class"] = task_class
     if run_id:
@@ -573,9 +621,12 @@ def process_instance(
     zone = ZoneInfo(timezone_name)
     now_dt = parse_time(now).astimezone(zone)
     now_stamp = local_stamp(now_dt, zone)
-    task_types, profiles, topics, maintenance_tasks = load_configurations(root)
+    invalid = candidate_validation_errors(root)
+    invalid_paths = set(invalid)
+    rejected_candidates = invalid_candidate_records(invalid)
+    task_types, profiles, topics, maintenance_tasks = load_configurations(root, invalid_paths)
     runs, events = load_history(root)
-    requests = load_manual_requests(root)
+    requests = load_manual_requests(root, invalid_paths)
     consumed_requests, consumed_events, scheduled_slots = consumed_trigger_ids(runs)
 
     active_path = root / "data/tehtava.json"
@@ -624,7 +675,7 @@ def process_instance(
                     root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
                     result="active_task_exists", software_revision=software_revision,
                     instance_revision=instance_revision, check_interval_minutes=check_interval,
-                    run_id=active_run_id,
+                    run_id=active_run_id, rejected_candidates=rejected_candidates,
                 )
                 return result
         if lifecycle not in {"waiting_approval", "completed", "failed", "cancelled", "expired"}:
@@ -660,6 +711,7 @@ def process_instance(
             result="empty_queue", software_revision=software_revision,
             instance_revision=instance_revision, check_interval_minutes=check_interval,
             released_run_id=released_run_id, workflow_run_id=workflow_run_id,
+            rejected_candidates=rejected_candidates,
         )
         return result
 
@@ -679,6 +731,7 @@ def process_instance(
         "status": "task_created", "created": True, "run_id": run["run_id"],
         "task_class": run["task_class"], "candidate_id": selected["candidate_id"],
         "released_run_id": released_run_id, "rejected": decision.get("rejected", []),
+        "rejected_candidates": rejected_candidates,
     }
     append_queue_check(
         root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
@@ -686,6 +739,7 @@ def process_instance(
         instance_revision=instance_revision, check_interval_minutes=check_interval,
         task_class=run["task_class"], run_id=run["run_id"],
         released_run_id=released_run_id, workflow_run_id=workflow_run_id,
+        rejected_candidates=rejected_candidates,
     )
     return result
 
