@@ -9,6 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github/workflows/instance-start.yml"
+QUEUE_WORKFLOW_PATH = ROOT / ".github/workflows/queue-instance.yml"
 
 
 class ReusableWorkflowTests(unittest.TestCase):
@@ -67,6 +68,32 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("data/tehtava.json", content)
         self.assertIn("schemas/task/task-request.schema.json", content)
         self.assertIn("Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista", content)
+
+    def test_instance_start_uses_current_node24_compatible_actions(self) -> None:
+        content = WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("actions/checkout@v5", content)
+        self.assertIn("actions/setup-python@v6", content)
+        self.assertNotIn("actions/checkout@v4", content)
+        self.assertNotIn("actions/setup-python@v5", content)
+
+    def test_queue_workflow_requires_explicit_software_and_trigger_inputs(self) -> None:
+        queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        inputs = queue["on"]["workflow_call"]["inputs"]
+        self.assertEqual(inputs["software_revision"]["required"], "true")
+        self.assertEqual(inputs["trigger_type"]["required"], "true")
+        self.assertEqual(queue["jobs"]["validate"]["uses"], "./.github/workflows/instance-start.yml")
+
+    def test_queue_workflow_serializes_and_uses_git_compare_and_swap(self) -> None:
+        queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        job = queue["jobs"]["queue"]
+        self.assertEqual(job["needs"], "validate")
+        self.assertEqual(job["permissions"], {"contents": "write"})
+        content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("cancel-in-progress: false", content)
+        self.assertIn("--force-with-lease", content)
+        self.assertIn("max_conflict_retries", content)
+        self.assertIn("data/queue-checks.jsonl", content)
+        self.assertIn("record_queue_check_failure.py", content)
 
     def test_revision_format_is_checked_before_checkout(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
