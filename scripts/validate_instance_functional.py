@@ -191,7 +191,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
             timezone_name = instance_config.get("timezone")
             try:
                 zone = ZoneInfo(timezone_name)
-            except (TypeError, ZoneInfoNotFoundError):
+            except (TypeError, ValueError, ZoneInfoNotFoundError):
                 zone = None
                 errors.append(f"{instance_root / 'config/instance.json'} | timezone | timezone | instanssin IANA-aikavyöhykettä ei tunnisteta")
             if not isinstance(task, dict):

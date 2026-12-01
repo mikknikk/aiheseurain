@@ -1,0 +1,214 @@
+"""Testaa tehtäväpyynnön snapshotit, aikaleimat ja revisioidut viittaukset."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+
+from scripts.validate_instance_functional import validate
+
+
+class TaskRequestFunctionalTests(unittest.TestCase):
+    """Varmista, että tehtäväpyyntö vastaa instanssin lukittuja määrityksiä."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.instance = self.root / "instance"
+        self.software = self.root / "software"
+        for folder in (
+            "config/task-types", "config/topics", "config/profiles",
+            "config/maintenance-tasks", "data/sources", "docs/task-types",
+            "docs/topics", "docs/maintenance",
+        ):
+            (self.instance / folder).mkdir(parents=True, exist_ok=True)
+        for folder in ("schemas/configuration/task-type-config", "prompts"):
+            (self.software / folder).mkdir(parents=True, exist_ok=True)
+
+        self.software_sha = "a" * 40
+        self.instance_sha = "b" * 40
+        self.history_sha = "c" * 40
+        self.tracking_id = "77cf6e4d-c78e-40b7-9031-c269aca1e1e0"
+        self.maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        self.revisions = {"software": self.software_sha, "instance": self.instance_sha}
+
+        self.write(self.instance / "config/instance.json", {
+            "timezone": "Europe/Helsinki",
+        })
+        self.write(self.instance / "data/sources/registry.json", {"sources": []})
+        self.write(self.instance / "config/task-types/news-report.json", {
+            "id": "news-report",
+            "defaults": {"search_terms": [], "content_scope": "news"},
+            "config_schema": {
+                "repository": "software",
+                "path": "schemas/configuration/task-type-config/news-report.schema.json",
+            },
+            "overridable_paths": [],
+            "instruction": "docs/task-types/news-report.md",
+        })
+        self.write(self.software / "schemas/configuration/task-type-config/news-report.schema.json", {
+            "type": "object",
+            "properties": {
+                "search_terms": {"type": "array", "items": {"type": "string"}},
+                "content_scope": {"type": "string"},
+            },
+            "additionalProperties": False,
+        })
+        self.write(self.instance / "docs/task-types/news-report.md", "# Tehtävätyyppi")
+        self.write(self.instance / "docs/topics/example-topic.md", "# Aihe")
+        self.write(self.instance / "docs/maintenance/integrity-review.md", "# Ylläpito")
+        self.write(self.software / "prompts/base.txt", "Esimerkkiohje")
+
+        self.write(self.instance / "config/topics/example-topic.json", {
+            "topic_id": "example-topic",
+            "tracking_id": self.tracking_id,
+            "task_type": "news-report",
+            "profiles": [],
+            "settings": {},
+            "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
+            "source_selection": {"mode": "inherit", "entries": []},
+            "instruction": "docs/topics/example-topic.md",
+        })
+        self.write(self.instance / "config/maintenance-tasks/integrity-review.json", {
+            "maintenance_task_id": self.maintenance_id,
+            "maintenance_type_id": "integrity-review",
+            "scope": {"kind": "instance", "targets": []},
+            "trigger": {"mode": "manual", "requester_id": "maintainer"},
+            "settings": {"activity_level": "advisory", "allowed_actions": []},
+            "instruction": "docs/maintenance/integrity-review.md",
+        })
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    @staticmethod
+    def write(path: Path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(value, str):
+            path.write_text(value, encoding="utf-8")
+        else:
+            path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def tracking_task(self):
+        return {
+            "schema_version": "1.0.0",
+            "task_class": "tracking",
+            "run_id": "20261201-120000-p0200-example-topic-news-report",
+            "software_revision": self.software_sha,
+            "instance_revision": self.instance_sha,
+            "issued_at": "2026-12-01T12:00:00+02:00",
+            "deadline_at": "2026-12-01T13:00:00+02:00",
+            "inputs": [],
+            "instructions": [
+                {"id": "base-prompt", "repository": "software", "path": "prompts/base.txt", "revision": self.software_sha},
+                {"id": "topic-guide", "repository": "instance", "path": "docs/topics/example-topic.md", "revision": self.instance_sha},
+            ],
+            "resolved_config": {
+                "timezone": "Europe/Helsinki",
+                "search_terms": [],
+                "content_scope": "news",
+            },
+            "tracking_id": self.tracking_id,
+            "topic_id": "example-topic",
+            "task_type": "news-report",
+            "period": {"from": "2026-11-30T12:00:00+02:00", "to": None},
+            "history": {
+                "repository": "instance",
+                "path": "feeds/example-topic/news-report.xml",
+                "revision": self.history_sha,
+            },
+            "profiles": [],
+        }
+
+    def maintenance_task(self):
+        return {
+            "schema_version": "1.0.0",
+            "task_class": "maintenance",
+            "run_id": "20261201-120000-p0200-maintenance-" + self.maintenance_id,
+            "software_revision": self.software_sha,
+            "instance_revision": self.instance_sha,
+            "issued_at": "2026-12-01T12:00:00+02:00",
+            "deadline_at": "2026-12-01T13:00:00+02:00",
+            "inputs": [],
+            "instructions": [
+                {"id": "maintenance-guide", "repository": "instance", "path": "docs/maintenance/integrity-review.md", "revision": self.instance_sha},
+            ],
+            "resolved_config": {
+                "timezone": "Europe/Helsinki",
+                "activity_level": "advisory",
+                "allowed_actions": [],
+            },
+            "maintenance_task_id": self.maintenance_id,
+            "maintenance_type_id": "integrity-review",
+            "scope": {"kind": "instance", "targets": []},
+            "trigger": {"mode": "manual", "requester_id": "maintainer"},
+        }
+
+    def validate_task(self, task):
+        self.write(self.instance / "data/tehtava.json", task)
+        return validate(self.instance, self.software, self.revisions)
+
+    def test_valid_tracking_snapshot_and_open_period(self):
+        self.assertEqual(self.validate_task(self.tracking_task()), [])
+
+    def test_valid_maintenance_snapshot(self):
+        self.assertEqual(self.validate_task(self.maintenance_task()), [])
+
+    def test_timezone_is_protected_in_snapshot(self):
+        task = self.tracking_task()
+        task["resolved_config"]["timezone"] = "Europe/London"
+        self.assertTrue(any("resolved_config.timezone" in error for error in self.validate_task(task)))
+
+    def test_task_type_settings_must_match_snapshot(self):
+        task = self.tracking_task()
+        task["resolved_config"]["content_scope"] = "different"
+        self.assertTrue(any("merge_mismatch" in error for error in self.validate_task(task)))
+
+    def test_timezone_offset_must_match_instance_timezone(self):
+        task = self.tracking_task()
+        task["issued_at"] = "2026-12-01T12:00:00+03:00"
+        self.assertTrue(any("timezone_mismatch" in error for error in self.validate_task(task)))
+
+    def test_deadline_must_be_later_than_issued_at(self):
+        task = self.tracking_task()
+        task["deadline_at"] = task["issued_at"]
+        self.assertTrue(any("deadline_at" in error and "time_order" in error for error in self.validate_task(task)))
+
+    def test_run_id_is_reconstructed_from_task_fields(self):
+        task = self.tracking_task()
+        task["run_id"] = "20261201-120001-p0200-example-topic-news-report"
+        self.assertTrue(any("run_id" in error for error in self.validate_task(task)))
+
+    def test_history_revision_is_independent_but_path_is_fixed(self):
+        task = self.tracking_task()
+        task["history"]["path"] = "feeds/other-topic/news-report.xml"
+        errors = self.validate_task(task)
+        self.assertTrue(any("history_reference" in error for error in errors))
+        task = self.tracking_task()
+        task["history"]["revision"] = "main"
+        self.assertTrue(any("history.revision" in error for error in self.validate_task(task)))
+
+    def test_file_reference_revision_must_match_repository_revision(self):
+        task = self.tracking_task()
+        task["instructions"][0]["revision"] = self.instance_sha
+        self.assertTrue(any("instructions[0].revision" in error for error in self.validate_task(task)))
+
+    def test_missing_canonical_task_means_no_active_task(self):
+        self.assertEqual(validate(self.instance, self.software, self.revisions), [])
+
+    def test_parallel_task_file_is_rejected(self):
+        self.write(self.instance / "data/tehtava-extra.json", self.tracking_task())
+        errors = validate(self.instance, self.software, self.revisions)
+        self.assertTrue(any("multiple_task_sources" in error for error in errors))
+
+    def test_task_file_in_alternate_directory_is_rejected(self):
+        self.write(self.instance / "data/tasks/second.json", self.tracking_task())
+        errors = validate(self.instance, self.software, self.revisions)
+        self.assertTrue(any("multiple_task_sources" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
