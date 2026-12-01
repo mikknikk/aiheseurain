@@ -1,0 +1,303 @@
+"""V2-toimitusten turvallinen vastaanotto ja arkistoinnin apufunktiot.
+
+Moduuli on tiedostojärjestelmäpohjainen ja tarkoitettu kutsuttavaksi
+vastaanottajan sarjallistetusta Git-työnkulusta. Se ei tee Git-kirjoituksia.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import stat
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from scripts.validate_delivery import validate_delivery_references
+from scripts.validate_run import validate_event_stream
+from scripts.validate_schemas import load_schema_catalog, validate_data
+
+ROOT = Path(__file__).resolve().parents[1]
+DELIVERY_SCHEMA = ROOT / "schemas/delivery/delivery-metadata-v2.schema.json"
+TASK_SCHEMA = ROOT / "schemas/task/task-request-v2.schema.json"
+RUN_SCHEMA = ROOT / "schemas/receiver/run-v2.schema.json"
+EVENT_SCHEMA = ROOT / "schemas/receiver/event-v2.schema.json"
+
+# Nämä ovat turvallisuusrajoja, eivät aihe- tai liiketoimintakohtaisia oletuksia.
+DEFAULT_LIMITS = {"max_files": 500, "max_file_bytes": 10_000_000, "max_total_bytes": 50_000_000}
+SECRET_PATTERNS = (
+    (re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "critical", "private_key"),
+    (re.compile(rb"(?i)gh[pousr]_[A-Za-z0-9]{20,}"), "critical", "github_token"),
+    (re.compile(rb"(?i)github_pat_[A-Za-z0-9_]{20,}"), "critical", "github_token"),
+    (re.compile(rb"(?i)AKIA[0-9A-Z]{16}"), "high", "cloud_access_key"),
+    (re.compile(rb"(?i)(?:api[_-]?key|access[_-]?token|password|passwd|secret)\\s*[:=]\\s*['\"]?[^\\s'\";,]{8,}"), "high", "credential_assignment"),
+)
+PRIVATE_FIELD_NAMES = {"email", "phone", "address", "date_of_birth", "national_id", "personal_id", "password", "api_key", "access_token", "secret"}
+
+
+class ReceiverError(ValueError):
+    """Toimitus pysäytetään turvallisesti."""
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+
+
+def safe_path(root: Path, relative: str, *, must_exist: bool = True) -> Path:
+    """Ratkaise vain juuren sisäinen POSIX-polku; hylkää linkit ja erikoistiedostot."""
+    if not isinstance(relative, str) or not relative or "\\" in relative:
+        raise ReceiverError("invalid_path")
+    pure = PurePosixPath(relative)
+    if pure.is_absolute() or any(part in ("", ".", "..") for part in pure.parts):
+        raise ReceiverError("path_traversal")
+    base = root.resolve()
+    candidate = base
+    for part in pure.parts:
+        candidate = candidate / part
+        try:
+            mode = candidate.lstat().st_mode
+        except FileNotFoundError:
+            if must_exist:
+                raise ReceiverError("missing_file")
+            continue
+        if stat.S_ISLNK(mode):
+            raise ReceiverError("symlink_not_allowed")
+    resolved = candidate.resolve(strict=must_exist)
+    if resolved != base and base not in resolved.parents:
+        raise ReceiverError("path_escape")
+    if must_exist and not resolved.is_file():
+        raise ReceiverError("not_regular_file")
+    return resolved
+
+
+def _scan_bytes(data: bytes, path: str) -> list[dict[str, str]]:
+    findings: list[dict[str, str]] = []
+    for pattern, severity, code in SECRET_PATTERNS:
+        if pattern.search(data):
+            findings.append({"severity": severity, "code": code, "path": path})
+    return findings
+
+
+def _scan_structured(value: Any, path: str = "$") -> list[dict[str, str]]:
+    findings: list[dict[str, str]] = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            normalized = str(key).lower()
+            if normalized in PRIVATE_FIELD_NAMES:
+                findings.append({"severity": "high", "code": "private_field", "path": f"{path}.{key}"})
+            findings.extend(_scan_structured(child, f"{path}.{key}"))
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            findings.extend(_scan_structured(child, f"{path}[{index}]"))
+    return findings
+
+
+def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
+                     limits: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], list[str]]:
+    """Tarkista manifestin polut, koot, SHA-256 ja sisältö ilman tiedostojen muuttamista."""
+    limits = {**DEFAULT_LIMITS, **(limits or {})}
+    artifacts = delivery.get("artifacts", [])
+    if len(artifacts) > limits["max_files"]:
+        return [], ["artifact_count_limit"]
+    checks: list[dict[str, Any]] = []
+    errors: list[str] = []
+    total = 0
+    for artifact in artifacts:
+        path_text = artifact.get("path", "")
+        try:
+            path = safe_path(instance_root, path_text)
+            size = path.stat().st_size
+            total += size
+            if size > limits["max_file_bytes"]:
+                errors.append(f"{path_text}:file_size_limit")
+                continue
+            if size != artifact.get("size_bytes"):
+                errors.append(f"{path_text}:size_mismatch")
+                continue
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if digest != artifact.get("sha256"):
+                errors.append(f"{path_text}:sha256_mismatch")
+                continue
+            data = path.read_bytes()
+            findings = _scan_bytes(data, path_text)
+            if findings:
+                errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in findings)
+                continue
+            if artifact.get("media_type") in ("application/json", "application/ld+json"):
+                try:
+                    parsed = json.loads(data.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    errors.append(f"{path_text}:invalid_json")
+                    continue
+                structured = _scan_structured(parsed)
+                if structured:
+                    errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in structured)
+                    continue
+            checks.append({"artifact_id": artifact.get("artifact_id"), "status": "passed"})
+        except (OSError, ReceiverError) as error:
+            errors.append(f"{path_text}:{error}")
+    if total > limits["max_total_bytes"]:
+        errors.append("artifact_total_size_limit")
+    return checks, errors
+
+
+def _event(run_id: str, sequence: int, event_type: str, occurred_at: str,
+           *, delivery_id: str | None = None, details: dict[str, Any] | None = None) -> dict[str, Any]:
+    references = {"delivery_id": delivery_id} if delivery_id else {}
+    return {
+        "event_id": str(uuid.uuid4()), "run_id": run_id, "sequence": sequence,
+        "event_type": event_type, "occurred_at": occurred_at,
+        "actor": {"type": "system"}, "references": references, "details": details or {},
+    }
+
+
+def _task_reference_matches(delivery: dict[str, Any], task: dict[str, Any]) -> bool:
+    return delivery.get("task_class") == task.get("task_class") and delivery.get("task_ref") == task.get("task_ref")
+
+
+def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
+                             run: dict[str, Any], instance_root: Path,
+                             *, limits: dict[str, int] | None = None) -> dict[str, Any]:
+    """Yhdistä skeema-, revisio-, tehtäväluokka-, viittaus- ja artefaktitarkistukset."""
+    catalog, catalog_errors = load_schema_catalog()
+    errors: list[str] = []
+    if catalog_errors:
+        errors.extend(f"schema_catalog:{item}" for item in catalog_errors)
+    errors.extend(validate_data(task, TASK_SCHEMA, catalog, "task_request"))
+    errors.extend(validate_data(run, RUN_SCHEMA, catalog, "run"))
+    errors.extend(validate_data(delivery, DELIVERY_SCHEMA, catalog, "delivery"))
+    if delivery.get("run_id") != run.get("run_id") or delivery.get("run_id") != task.get("run_id"):
+        errors.append("run_id_mismatch")
+    if delivery.get("software_revision") != run.get("software_revision") or delivery.get("software_revision") != task.get("software_revision"):
+        errors.append("software_revision_mismatch")
+    if delivery.get("instance_revision") != run.get("instance_revision") or delivery.get("instance_revision") != task.get("instance_revision"):
+        errors.append("instance_revision_mismatch")
+    if not _task_reference_matches(delivery, task):
+        errors.append("task_class_or_task_ref_mismatch")
+    errors.extend(validate_delivery_references(
+        delivery,
+        expected_software_revision=run.get("software_revision"),
+        expected_instance_revision=run.get("instance_revision"),
+    ))
+    artifact_checks, artifact_errors = verify_artifacts(delivery, instance_root, limits)
+    errors.extend(artifact_errors)
+    findings = _scan_structured(delivery)
+    errors.extend(f"delivery:{item['code']}:{item['severity']}" for item in findings)
+    return {
+        "status": "passed" if not errors else "failed",
+        "checks": [
+            {"check_id": "delivery-schema-and-task", "status": "passed" if not errors else "failed"},
+            {"check_id": "artifact-integrity-and-security", "status": "passed" if not artifact_errors and not findings else "failed"},
+        ],
+        "artifact_checks": artifact_checks,
+        "errors": errors,
+    }
+
+
+def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[str, Any],
+                     *, delivery_path: str, delivery_revision: str, instance_root: Path,
+                     received_at: str | None = None, limits: dict[str, int] | None = None) -> dict[str, Any]:
+    """Tuota uusi run- ja tapahtumaversio. Kutsu tämä vain sarjallistetussa käsittelijässä."""
+    received_at = received_at or utc_now()
+    delivery_id = delivery.get("delivery_id")
+    if not delivery_id:
+        raise ReceiverError("missing_delivery_id")
+    digest = hashlib.sha256(json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    prior = next((item for item in run.get("deliveries", []) if item.get("delivery_id") == delivery_id), None)
+    if prior:
+        prior_digest = prior.get("content_digest")
+        if prior_digest == digest:
+            return {"status": "duplicate", "run": run, "events": [], "validation": run.get("validation", {})}
+        event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
+                       "delivery_conflict_detected", received_at, delivery_id=delivery_id,
+                       details={"reason": "same_delivery_id_different_content"})
+        return {"status": "conflict", "run": run, "events": [event], "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
+
+    validation = validate_delivery_packet(delivery, task, run, instance_root, limits=limits)
+    updated = json.loads(json.dumps(run))
+    events: list[dict[str, Any]] = []
+    sequence = int(updated.get("last_event_sequence", 0))
+    events.append(_event(run["run_id"], sequence + 1, "delivery_received", received_at,
+                         delivery_id=delivery_id, details={"head_sha": delivery_revision, "content_digest": digest}))
+    sequence += 1
+    events.append(_event(run["run_id"], sequence + 1, "validation_started", received_at,
+                         delivery_id=delivery_id))
+    sequence += 1
+    accepted = validation["status"] == "passed"
+    receipt = {
+        "delivery_id": delivery_id, "path": delivery_path, "revision": delivery_revision,
+        "received_at": received_at, "status": "accepted" if accepted else "rejected",
+        "validation_status": "passed" if accepted else "failed",
+    }
+    receipt["content_digest"] = digest
+    updated.setdefault("deliveries", []).append(receipt)
+    updated["validation"] = {
+        "status": validation["status"],
+        "checks": validation["checks"],
+        "errors": [{"type": "delivery_validation", "message": str(error)[:4000]} for error in validation["errors"]],
+    }
+    updated["receiver_status"] = "accepted" if accepted else "rejected"
+    if accepted:
+        updated["accepted_delivery_id"] = delivery_id
+        updated["artifacts"] = [
+            {"delivery_id": delivery_id, "artifact_id": item["artifact_id"]}
+            for item in delivery.get("artifacts", [])
+        ]
+        producer_result = delivery.get("class_result", {}).get("result_status")
+        updated["producer_status"] = producer_result
+        updated["outcome"] = producer_result
+        updated["task_lifecycle"] = "completed"
+        updated["completed_at"] = delivery.get("result", {}).get("completed_at")
+        updated["retry_state"] = None
+    event_type = "validation_passed" if accepted else "validation_failed"
+    events.append(_event(run["run_id"], sequence + 1, event_type, received_at, delivery_id=delivery_id,
+                         details={"count": len(validation["errors"])}))
+    sequence += 1
+    events.append(_event(run["run_id"], sequence + 1, "delivery_accepted" if accepted else "delivery_rejected",
+                         received_at, delivery_id=delivery_id,
+                         details={"summary": "V2 delivery accepted." if accepted else "V2 delivery rejected."}))
+    sequence += 1
+    updated["last_event_sequence"] = sequence
+    updated["updated_at"] = received_at
+    all_events = events
+    stream_errors = validate_event_stream(all_events, run["run_id"], last_event_sequence=sequence - int(run.get("last_event_sequence", 0)))
+    if stream_errors:
+        raise ReceiverError("event_stream_invalid:" + ";".join(stream_errors))
+    run_errors = validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "updated_run")
+    if run_errors:
+        raise ReceiverError("updated_run_invalid:" + ";".join(run_errors))
+    return {"status": "accepted" if accepted else "rejected", "run": updated, "events": events, "validation": validation}
+
+
+def archive_verified(source_root: Path, archive_root: Path, relative_paths: list[str]) -> list[str]:
+    """Kopioi tiedostot arkistoon, lukee takaisin ja tarkistaa SHA-256:n.
+
+    Lähdetiedostoja ei poisteta. Kutsuja saa poistaa inbox-toimituksen vasta,
+    kun tämä funktio palauttaa onnistuneesti.
+    """
+    verified: list[str] = []
+    for relative in relative_paths:
+        source = safe_path(source_root, relative)
+        destination = safe_path(archive_root, relative, must_exist=False)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            if hashlib.sha256(destination.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
+                raise ReceiverError(f"archive_conflict:{relative}")
+        else:
+            shutil.copyfile(source, destination)
+        if hashlib.sha256(destination.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
+            raise ReceiverError(f"archive_verification_failed:{relative}")
+        verified.append(relative)
+    return verified
+
+
+def cleanup_inbox_after_archive(inbox_root: Path, verified_paths: list[str]) -> None:
+    """Poista vain varmennetut inbox-tiedostot; polut tarkistetaan uudelleen."""
+    for relative in verified_paths:
+        path = safe_path(inbox_root, relative)
+        path.unlink()
+    for directory in sorted((path for path in inbox_root.rglob("*") if path.is_dir()), reverse=True):
+        if not any(directory.iterdir()):
+            directory.rmdir()
