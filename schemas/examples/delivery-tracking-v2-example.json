@@ -23,7 +23,6 @@
       "media_type": "application/json",
       "repository": "instance",
       "path": "runs/20261202-090003-p0200-example-topic-v2-research/artifacts/findings.json",
-      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "size_bytes": 2048,
       "title": "Findings dataset"
@@ -34,7 +33,6 @@
       "media_type": "text/html",
       "repository": "instance",
       "path": "runs/20261202-090003-p0200-example-topic-v2-research/artifacts/report.html",
-      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "size_bytes": 8192,
       "title": "Research report"
