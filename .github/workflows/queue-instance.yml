@@ -7,6 +7,10 @@ on:
         description: "Täsmällinen ohjelmistorevisio, jota instanssi käyttää."
         required: true
         type: string
+      trigger_type:
+        description: "Käynnistystarkistuksen lähde: scheduled tai manual."
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -57,6 +61,7 @@ jobs:
         working-directory: instance
         env:
           SOFTWARE_REVISION: ${{ inputs.software_revision }}
+          TRIGGER_TYPE: ${{ inputs.trigger_type }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -73,14 +78,15 @@ jobs:
             python ../software/scripts/instance_scheduler.py \
               --instance-root . \
               --software-revision "$SOFTWARE_REVISION" \
-              --instance-revision "$expected_head"
+              --instance-revision "$expected_head" \
+              --trigger "$TRIGGER_TYPE"
 
             if git diff --quiet; then
               echo "Jono ei vaatinut tilapäivitystä."
               exit 0
             fi
 
-            git add -A -- data/tehtava.json runs
+            git add -A -- data/tehtava.json runs data/queue-checks.jsonl
             if git diff --cached --quiet; then
               echo "Jonon tarkistus ei tuottanut tallennettavaa muutosta."
               exit 0
