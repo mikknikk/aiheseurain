@@ -273,7 +273,7 @@ def maintenance_candidates(
                         "eligible": True,
                         "payload": {"maintenance_task_id": maintenance_id, "trigger": {
                             "mode": "event", "event_type": trigger["event_type"],
-                            "event_id": event["event_id"],
+                            "event_id": event["event_id"], "source_run_id": event["run_id"],
                         }},
                     })
         elif mode == "manual":
@@ -457,6 +457,7 @@ def build_task(
         elif trigger["mode"] == "event":
             consumption["event_id"] = trigger["event_id"]
             consumption["event_type"] = trigger["event_type"]
+            consumption["source_run_id"] = trigger["source_run_id"]
         else:
             consumption["scheduled_at"] = trigger["scheduled_at"]
             consumption["schedule"] = trigger["schedule"]
