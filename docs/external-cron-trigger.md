@@ -86,10 +86,12 @@ sudo crontab -e
 Esimerkiksi nykyistä 15 minuutin rytmiä vastaava rivi:
 
 ```cron
-3,18,33,48 * * * * /usr/local/bin/aiheseurain-kaynnista.sh
+*/15 * * * * /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
 Cron suorittaa skriptin root-käyttäjänä, jolloin se voi lukea vain rootille sallitun ympäristötiedoston. Tokenia ei kirjoiteta crontab-riville.
+
+Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json`-tiedoston `queue_policy.check_interval_minutes`-arvon kanssa. Ohjelmiston validointi ei voi tarkistaa palvelimen crontabia, joten tämä yhteensopivuus on käyttöönoton ylläpitovastuu.
 
 ## Käyttöönoton edellytykset ja rajat
 
