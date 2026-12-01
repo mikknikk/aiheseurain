@@ -93,9 +93,6 @@
         "path": {
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
         },
-        "revision": {
-          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
-        },
         "sha256": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
@@ -129,7 +126,6 @@
         "media_type",
         "repository",
         "path",
-        "revision",
         "sha256",
         "size_bytes"
       ],
