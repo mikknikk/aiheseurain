@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/task/task-request-v2.schema.json",
+  "title": "Yleiskäyttöinen tehtäväpyyntö 2.0.0",
+  "type": "object",
+  "oneOf": [
+    {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/trackingTask"},
+    {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/productionTask"},
+    {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/maintenanceTask"}
+  ],
+  "$defs": {
+    "inputReference": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "kind": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "repository": {"$ref": "../common/primitives.schema.json#/$defs/repository"},
+        "path": {"$ref": "../common/primitives.schema.json#/$defs/path"},
+        "revision": {"$ref": "../common/primitives.schema.json#/$defs/gitSha"}
+      },
+      "required": ["id", "kind", "repository", "path", "revision"],
+      "additionalProperties": false
+    },
+    "instructionReference": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "repository": {"$ref": "../common/primitives.schema.json#/$defs/repository"},
+        "path": {"$ref": "../common/primitives.schema.json#/$defs/path"},
+        "revision": {"$ref": "../common/primitives.schema.json#/$defs/gitSha"}
+      },
+      "required": ["id", "repository", "path", "revision"],
+      "additionalProperties": false
+    },
+    "profileReference": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "repository": {"$ref": "../common/primitives.schema.json#/$defs/repository"},
+        "path": {"$ref": "../common/primitives.schema.json#/$defs/path"},
+        "revision": {"$ref": "../common/primitives.schema.json#/$defs/gitSha"}
+      },
+      "required": ["id", "repository", "path", "revision"],
+      "additionalProperties": false
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "from": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+        "to": {
+          "anyOf": [
+            {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+            {"type": "null"}
+          ]
+        }
+      },
+      "required": ["from", "to"],
+      "additionalProperties": false
+    },
+    "resolvedConfig": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9._+-]*(?:/[A-Za-z0-9._+-]+)*$"
+        },
+        "execution_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["task", "receiver"],
+          "properties": {
+            "task": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["deadline_seconds", "retry"],
+              "properties": {
+                "deadline_seconds": {"type": "integer", "minimum": 1},
+                "retry": {"$ref": "../configuration/task-type-v2.schema.json#/$defs/retryPolicy"}
+              }
+            },
+            "receiver": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["deadline_seconds", "retry"],
+              "properties": {
+                "deadline_seconds": {"type": "integer", "minimum": 1},
+                "retry": {"$ref": "../configuration/task-type-v2.schema.json#/$defs/retryPolicy"}
+              }
+            }
+          }
+        }
+      },
+      "required": ["timezone", "execution_policy"],
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "kind": {"enum": ["instance", "topic", "source", "repository"]},
+        "targets": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "../common/primitives.schema.json#/$defs/identifier"}
+        }
+      },
+      "required": ["kind", "targets"],
+      "additionalProperties": false
+    },
+    "trigger": {
+      "type": "object",
+      "properties": {
+        "mode": {"enum": ["manual", "scheduled", "event"]},
+        "requester_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "request_id": {"$ref": "../common/primitives.schema.json#/$defs/uuidv4"},
+        "schedule": {"type": "string", "minLength": 1, "maxLength": 100},
+        "scheduled_at": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+        "event_type": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "event_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "source_run_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "observed_at": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"}
+      },
+      "required": ["mode", "observed_at"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"mode": {"const": "manual"}}, "required": ["mode"]},
+          "then": {
+            "required": ["request_id", "requester_id"],
+            "not": {"anyOf": [
+              {"required": ["schedule"]}, {"required": ["scheduled_at"]},
+              {"required": ["event_type"]}, {"required": ["event_id"]},
+              {"required": ["source_run_id"]}
+            ]}
+          }
+        },
+        {
+          "if": {"properties": {"mode": {"const": "scheduled"}}, "required": ["mode"]},
+          "then": {
+            "required": ["schedule", "scheduled_at"],
+            "not": {"anyOf": [
+              {"required": ["request_id"]}, {"required": ["requester_id"]},
+              {"required": ["event_type"]}, {"required": ["event_id"]},
+              {"required": ["source_run_id"]}
+            ]}
+          }
+        },
+        {
+          "if": {"properties": {"mode": {"const": "event"}}, "required": ["mode"]},
+          "then": {
+            "required": ["event_type", "event_id", "source_run_id"],
+            "not": {"anyOf": [
+              {"required": ["request_id"]}, {"required": ["requester_id"]},
+              {"required": ["schedule"]}, {"required": ["scheduled_at"]}
+            ]}
+          }
+        }
+      ]
+    },
+    "commonTask": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"const": "2.0.0"},
+        "task_class": {"enum": ["tracking", "production", "maintenance"]},
+        "run_id": {"type": "string", "pattern": "^\\d{8}-\\d{6}-[pm]\\d{4}-.+$"},
+        "software_revision": {"$ref": "../common/primitives.schema.json#/$defs/gitSha"},
+        "instance_revision": {"$ref": "../common/primitives.schema.json#/$defs/gitSha"},
+        "issued_at": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+        "deadline_at": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+        "inputs": {
+          "type": "array",
+          "items": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/inputReference"}
+        },
+        "instructions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/instructionReference"}
+        },
+        "resolved_config": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/resolvedConfig"},
+        "trigger": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/trigger"}
+      },
+      "required": [
+        "schema_version", "task_class", "run_id", "software_revision", "instance_revision",
+        "issued_at", "deadline_at", "inputs", "instructions", "resolved_config", "trigger"
+      ]
+    },
+    "trackingTask": {
+      "allOf": [
+        {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/commonTask"},
+        {
+          "type": "object",
+          "properties": {
+            "task_class": {"const": "tracking"},
+            "tracking_id": {"$ref": "../common/primitives.schema.json#/$defs/uuidv4"},
+            "topic_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+            "task_type": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+            "period": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/period"},
+            "profiles": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/profileReference"}
+            },
+            "trigger": {
+              "allOf": [
+                {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/trigger"},
+                {"properties": {"mode": {"const": "scheduled"}}}
+              ]
+            }
+          },
+          "required": ["tracking_id", "topic_id", "task_type", "period", "profiles"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "productionTask": {
+      "allOf": [
+        {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/commonTask"},
+        {
+          "type": "object",
+          "properties": {
+            "task_class": {"const": "production"},
+            "production_task_id": {"$ref": "../common/primitives.schema.json#/$defs/uuidv4"},
+            "task_type": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+            "topic_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+            "profiles": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/profileReference"}
+            },
+            "period": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/period"}
+          },
+          "required": ["production_task_id", "task_type", "profiles"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "maintenanceTask": {
+      "allOf": [
+        {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/commonTask"},
+        {
+          "type": "object",
+          "properties": {
+            "task_class": {"const": "maintenance"},
+            "maintenance_task_id": {"$ref": "../common/primitives.schema.json#/$defs/uuidv4"},
+            "maintenance_type_id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+            "scope": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/scope"}
+          },
+          "required": ["maintenance_task_id", "maintenance_type_id", "scope"]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
