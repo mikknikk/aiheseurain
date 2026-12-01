@@ -28,7 +28,7 @@ try:
     )
 except ImportError:  # Suora suoritus GitHub Actionsissa.
     from task_queue import (
-        latest_cron_occurrence, latest_interval_due, maintenance_trigger_is_eligible,
+        latest_cron_occurrence, latest_interval_due, deadline_state, maintenance_trigger_is_eligible,
         parse_time, select_candidate,
     )
 
@@ -511,7 +511,36 @@ def process_instance(
         active_run = read_json(run_path)
         lifecycle = active_run.get("task_lifecycle")
         if lifecycle in {"pending", "running"}:
-            return {"status": "active_task_exists", "run_id": active_run_id, "created": False}
+            deadline = active_run.get("deadline_at")
+            if not isinstance(deadline, str):
+                raise ValueError("Aktiiviselta tehtävältä puuttuu määräaika; jono pysäytettiin.")
+            if deadline_state(now=now_stamp, deadline_at=deadline) == "timed_out":
+                # Määräajan saavuttanut ajo merkitään vanhentuneeksi ennen kuin jono vapautetaan.
+                active_run["task_lifecycle"] = "expired"
+                active_run["outcome"] = "expired"
+                active_run["completed_at"] = now_stamp
+                active_run["updated_at"] = now_stamp
+                write_json(run_path, active_run)
+                event_path = run_path.parent / "events.jsonl"
+                previous_events = [
+                    json.loads(line) for line in event_path.read_text(encoding="utf-8").splitlines()
+                    if line.strip()
+                ] if event_path.exists() else []
+                next_sequence = max((event.get("sequence", 0) for event in previous_events), default=0) + 1
+                expired_event = {
+                    "event_id": str(uuid.uuid4()), "run_id": active_run_id,
+                    "sequence": next_sequence, "event_type": "task_expired",
+                    "occurred_at": now_stamp, "actor": {"type": "system"},
+                    "references": {}, "details": {
+                        "reason": "task_deadline_reached",
+                        "summary": "Tehtävän määräaika saavutettiin; aktiivinen tehtävä vapautettiin jonosta.",
+                    },
+                }
+                with event_path.open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps(expired_event, ensure_ascii=False, separators=(",", ":")) + "\n")
+                lifecycle = "expired"
+            else:
+                return {"status": "active_task_exists", "run_id": active_run_id, "created": False}
         if lifecycle not in {"waiting_approval", "completed", "failed", "cancelled", "expired"}:
             raise ValueError(f"Aktiivisen ajon tuntematon elinkaaritila: {lifecycle}")
         active_path.unlink()
