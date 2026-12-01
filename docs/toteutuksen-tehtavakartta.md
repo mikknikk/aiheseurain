@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.19  
+**Versio:** 0.1.20  
 **Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 tietosopimukset ja ensimmäinen instanssi-integraatio toteutettu; hyväksymistestaus kesken 1.12.2026  
+**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 ensimmäinen instanssi-integraatio toteutettu; #302–#303 hyväksytty, #304–#306 kesken 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -171,17 +171,17 @@ Vaiheen GitHub-issuekokonaisuus:
 
 ### Vaihe 6 – Yhteinen tehtäväjono ja suoritusohjaus
 
-**Tila:** ensimmäinen instanssi-integraatio ja laaja muutostestaus toteutettu; hyväksymistarkistus kesken.
+**Tila:** ensimmäinen instanssi-integraatio ja laaja muutostestaus toteutettu. #302 ja #303 on hyväksytty ja suljettu; #304–#306 ovat edelleen avoinna hyväksymistarkistuksia varten.
 
 Toteutus sisältää yhteiset skeemat, initial_due_at-ajoankkurin, instanssin queue_policy-asetukset, vaihekohtaiset execution_policy-politiikat, cron-/event-/manual-triggerit, tehtäväpyynnön ja run-tietueen muodostuksen, aktiivisen tehtävän määräajan ja vapautuksen, CAS-suojatun GitHub Actions -työnkulun sekä erillisen data/queue-checks.jsonl-tarkistushistorian. Yksittäiset virheelliset aihe-, ylläpitotehtävä- ja manuaalipyyntötiedostot ohitetaan ja kirjataan rejected_candidates-kenttään; yleiset eheysvirheet pysäyttävät jonon.
 
-scripts/task_queue.py ja scripts/instance_scheduler.py toteuttavat yhteisen ehdokasvalinnan ja instanssi-integraation. scripts/git_cas_push.py toteuttaa fast-forward/CAS-kirjoituksen ja sen testit simuloivat sekä onnistuneen päivityksen että kilpailevan commitin. Instanssirepon queue-check.yml on määritetty 15 minuutin välein ja manuaalisesti. Työnkulku käyttää instanssikohtaista concurrency-ryhmää; se tarkistaa myös, ettei käsiteltävä määritys-, ohje-, lähde-, pyyntö- tai ajohistoria ole muuttunut validoinnin jälkeen. Epäonnistuneet käynnistys- ja jonotarkistukset voidaan tallentaa erilliseen tarkistushistoriaan ilman osittaisen tehtävätilan julkaisemista.
+scripts/task_queue.py ja scripts/instance_scheduler.py toteuttavat yhteisen ehdokasvalinnan ja instanssi-integraation. scripts/git_cas_push.py toteuttaa fast-forward/CAS-kirjoituksen ja sen testit simuloivat onnistuneen päivityksen, kilpailevan commitin ja ei-fast-forward-historian. Instanssirepon queue-check.yml on määritetty 15 minuutin välein ja manuaalisesti. Työnkulku käyttää instanssikohtaista concurrency-ryhmää; se tarkistaa myös, ettei käsiteltävä määritys-, ohje-, lähde-, pyyntö- tai ajohistoria ole muuttunut validoinnin jälkeen. Epäonnistuneet käynnistys- ja jonotarkistukset voidaan tallentaa erilliseen tarkistushistoriaan ilman osittaisen tehtävätilan julkaisemista.
 
-Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja receiver_status/outcome=timed_out-tilaan, minkä jälkeen aktiivinen tehtävä vapautetaan. Käytetty suorituspolitiikka tallennetaan resolved_config-snapshotiin. Ohjelmistorevision tarkistin varmistaa sekä käynnistys- että jonotustyönkulun pinien vastaavuuden.
+Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja receiver_status/outcome=timed_out-tilaan, minkä jälkeen aktiivinen tehtävä vapautetaan. Käytetty suorituspolitiikka tallennetaan resolved_config-snapshotiin. Ohjelmistorevision tarkistin varmistaa sekä käynnistys- että jonotustyönkulun pinien ja non-cancelling concurrency-ryhmän vastaavuuden.
 
-**Jäljellä:** retry-päätösfunktio ja politiikan snapshot ovat toteutettuja, mutta retry-yritysten pysyvää tilakonetta, retry_scheduled-/retry_started-tapahtumia ja vastaanoton todellista uudelleenajoa ei ole vielä kytketty työnkulkuun. Myöhäisen toimituksen elinkaarikytkentä odottaa vaiheiden 7–8 toimitus- ja vastaanottoketjua. Instanssin lopullinen ohjelmistopin päivitys uusimpaan testattuun revisioon ja sen käynnistysvalidointi sekä ensimmäinen todellinen ajastettu jonotarkistus ovat vielä vahvistamatta. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina, kunnes niiden omat testit ja hyväksymiskriteerit on tarkistettu.
+**Jäljellä:** retry-päätösfunktio ja politiikan snapshot ovat toteutettuja, mutta retry-yritysten pysyvää tilakonetta, retry_scheduled-/retry_started-tapahtumia ja vastaanoton todellista uudelleenajoa ei ole vielä kytketty työnkulkuun. Myöhäisen toimituksen elinkaarikytkentä odottaa vaiheiden 7–8 toimitus- ja vastaanottoketjua. Instanssin käynnistysvalidointi lopullisella pinillä onnistui (#46622764860), mutta varsinaista queue-check.yml-työnkulun manuaalista tai ajastettua ajoa ei ole vielä todennettu. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina lukuun ottamatta hyväksyttyjä #302 ja #303; parent #301 pidetään avoinna, kunnes #304–#306 on hyväksytty.
 
-Viimeisin varmennettu täysi CI-ajo: **141 testiä läpäisi** (#46621913737). Testit kattavat myös yksittäisen virheellisen ehdokkaan ohittamisen, maintenance-triggerien kertakulutuksen, Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen ja fast-forward-tarkistuksen.
+Viimeisin varmennettu täysi CI-ajo: **143 testiä läpäisi** (#46622570247). Testit kattavat myös yksittäisen virheellisen ehdokkaan ohittamisen, maintenance-triggerien kertakulutuksen, Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen ja fast-forward-tarkistuksen.
 
 Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyvät poissa käytöstä. Raportintuottajaa tai sen ajastusta ei muuteta tässä vaiheessa.
 ### Vaihe 7 – Toimitus- ja tulossopimukset
@@ -424,7 +424,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.19 (1.12.2026):** päivitettiin vaiheen 6 tilanne 141 testin CI-tulokseen. Dokumentoitiin yksittäisten virheellisten ehdokkaiden ohittaminen ja pysyvä kirjaus, Git CAS -apuohjelman kilpailutilannetestaus, pinien tarkistus sekä vielä keskeneräinen retry- ja myöhäisen toimituksen integraatio. Kaikki vaiheen tiketit pidettiin avoimina.
+- **0.1.20 (1.12.2026):** päivitettiin vaiheen 6 testimäärä 143:een, dokumentoitiin CAS-kilpailutestit ja jonotustyönkulun concurrency-validointi, merkittiin #302 ja #303 hyväksytyiksi ja suljetuiksi sekä kirjattiin instanssin yhdenmukainen ohjelmistopin ja onnistunut käynnistysvalidointi. Retry-integraatio ja jonotyönkulun live-tarkistus jäivät avoimiksi.
 
 - **0.1.17 (1.12.2026):** päivitettiin vaiheen 6 tehtäväkartta ensimmäisen instanssi-integraation mukaiseksi: ajoankkurit, jonon reiluus- ja CAS-asetukset, suorituspolitiikat, maintenance-triggerit, atominen tehtäväpyyntö ja jonotarkistushistoria. Kirjattiin jäljellä oleva vastaanoton retry-integraatio ja epäonnistuneiden tarkistusten pysyvän historian työ.
 
