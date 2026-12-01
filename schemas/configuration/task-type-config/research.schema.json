@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/configuration/task-type-config/research.schema.json",
+  "title": "Yleisen tutkimustehtävän asetukset",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "question": {"type": "string", "minLength": 1, "maxLength": 12000},
+    "scope": {"type": "string", "maxLength": 12000}
+  },
+  "required": ["question"]
+}
