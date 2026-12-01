@@ -173,6 +173,50 @@ def _task_reference_matches(delivery: dict[str, Any], task: dict[str, Any]) -> b
     return delivery.get("task_ref") == expected
 
 
+def verify_delivery_package(delivery: dict[str, Any], inbox_root: Path,
+                            delivery_path: str, limits: dict[str, int] | None = None) -> list[str]:
+    """Varmista, että inbox-paketti sisältää vain manifestin ja ilmoitetut artefaktit."""
+    limits = {**DEFAULT_LIMITS, **(limits or {})}
+    delivery_id = delivery.get("delivery_id")
+    expected_metadata_path = f"deliveries/{delivery_id}/delivery.json"
+    if delivery_path != expected_metadata_path:
+        return ["delivery_metadata_path_mismatch"]
+    try:
+        metadata_file = safe_path(inbox_root, delivery_path)
+        stored = json.loads(metadata_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError, ReceiverError) as error:
+        return [f"delivery_metadata_unreadable:{error}"]
+    if stored != delivery:
+        return ["delivery_metadata_content_mismatch"]
+    package_root = metadata_file.parent
+    expected = {delivery_path}
+    for artifact in delivery.get("artifacts", []):
+        path = artifact.get("path", "")
+        if not path.startswith(f"deliveries/{delivery_id}/artifacts/"):
+            return [f"{path}:artifact_outside_delivery_package"]
+        expected.add(path)
+    actual: set[str] = set()
+    total = 0
+    for path in package_root.rglob("*"):
+        if path.is_symlink():
+            return [f"{path.relative_to(inbox_root).as_posix()}:symlink_not_allowed"]
+        if path.is_file():
+            relative = path.relative_to(inbox_root).as_posix()
+            actual.add(relative)
+            total += path.stat().st_size
+            if path.stat().st_size > limits["max_file_bytes"]:
+                return [f"{relative}:file_size_limit"]
+        elif not path.is_dir():
+            return [f"{path.relative_to(inbox_root).as_posix()}:unsupported_file_type"]
+    if len(actual) > limits["max_files"] + 1:
+        return ["delivery_package_file_count_limit"]
+    if total > limits["max_total_bytes"]:
+        return ["delivery_package_total_size_limit"]
+    if actual != expected:
+        return ["delivery_package_manifest_mismatch"]
+    return []
+
+
 def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
                              run: dict[str, Any], instance_root: Path,
                              *, limits: dict[str, int] | None = None) -> dict[str, Any]:
@@ -253,7 +297,11 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
                 continue
             if candidate.get("task_ref") == reference and parse_time(candidate.get("issued_at", run["issued_at"])) > parse_time(run["issued_at"]):
                 later_runs.append(candidate)
+    package_errors = verify_delivery_package(delivery, instance_root, delivery_path, limits)
     validation = validate_delivery_packet(delivery, task, run, instance_root, limits=limits)
+    validation["errors"].extend(package_errors)
+    if package_errors:
+        validation["status"] = "failed"
     if late and later_runs:
         validation["status"] = "failed"
         validation["errors"].append("late_delivery_after_newer_run")
