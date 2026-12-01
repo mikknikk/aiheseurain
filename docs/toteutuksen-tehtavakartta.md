@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.16  
+**Versio:** 0.1.17  
 **Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 tiketit muodostettu ja suoritusohjauksen tietosopimukset hyväksytty 1.12.2026  
+**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 tietosopimukset ja ensimmäinen instanssi-integraatio toteutettu; hyväksymistestaus kesken 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -171,50 +171,19 @@ Vaiheen GitHub-issuekokonaisuus:
 
 ### Vaihe 6 – Yhteinen tehtäväjono ja suoritusohjaus
 
-**Tavoite:** toteuttaa tehtävien muodostaminen, valinta, määräajat ja hallitut uudelleenyritykset. Tracking- ja maintenance-tehtävät käyttävät samaa reilua sarjallista valintaa, ja instanssissa on kerrallaan enintään yksi aktiivinen tehtäväpyyntö.
+**Tila:** ensimmäinen instanssi-integraatio toteutettu; hyväksymistestaus kesken.
 
-Vaiheen GitHub-issuekokonaisuus:
+Toteutus sisältää yhteiset skeemat, initial_due_at-ajoankkurin, instanssin queue_policy-asetukset, vaihekohtaiset execution_policy-politiikat, cron-/event-/manual-triggerit, tehtäväpyynnön ja run-tietueen muodostuksen, aktiivisen tehtävän vapautuksen, CAS-suojatun GitHub Actions -työnkulun sekä erillisen data/queue-checks.jsonl-tarkistushistorian.
 
-| Issue | Aihe | Riippuvuus |
-|---|---|---|
-| [#301](https://github.com/mikknikk/aiheseurain/issues/301) | Vaiheen 6 kokoava seurantatiketti | Vaiheet 3–5 |
-| [#302](https://github.com/mikknikk/aiheseurain/issues/302) | Kelpoisten tehtävien muodostus, erääntyminen ja reilu valinta | Vaiheet 3–5 |
-| [#303](https://github.com/mikknikk/aiheseurain/issues/303) | Ylläpitotehtävien ajastetut, tapahtuma- ja manuaaliset käynnistystavat | Vaiheet 3–5; rinnakkain #302:n kanssa |
-| [#304](https://github.com/mikknikk/aiheseurain/issues/304) | Yhteinen sarjallisuus ja aktiivisen tehtävän atominen hallinta | #302–#303 |
-| [#305](https://github.com/mikknikk/aiheseurain/issues/305) | Määräajat, aikakatkaisut ja rajatut uudelleenyritykset | #304 |
-| [#306](https://github.com/mikknikk/aiheseurain/issues/306) | Suoritusohjauksen integraatio ja käynnistystapahtumien jälki | #302–#305 |
+scripts/task_queue.py ja scripts/instance_scheduler.py toteuttavat yhteisen ehdokasvalinnan ja instanssi-integraation. Instanssirepon queue-check.yml käynnistyy 15 minuutin välein ja manuaalisesti. Työnkulku käyttää concurrency-asetusta ja --force-with-lease-pohjaista CAS-kirjoitusta; konfliktissa valinta lasketaan uudelleen uusimmasta HEADista.
 
-**Hyväksytyt tietosopimukset (1.12.2026):**
+Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja receiver_status/outcome=timed_out-tilaan, minkä jälkeen aktiivinen tehtävä vapautetaan. Käytetty suorituspolitiikka tallennetaan resolved_config-snapshotiin.
 
-- Aihe–tehtävätyyppi-yhdistelmän määritykseen lisätään pakollinen offsetillinen `initial_due_at`, joka ankkuroi ensimmäisen suunnitellun ajon. `interval` määrittää seuraavat suunnitellut erääntymiset; aikataulu ei siirry toteutuneen ajon päättymishetken perusteella.
-- `config/instance.json` sisältää `queue_policy.fairness.max_consecutive_same_class`-asetuksen. Se rajoittaa saman tehtäväluokan peräkkäisiä valintoja silloin, kun molemmissa luokissa on kelpoisia ehdokkaita. Luokan sisäinen järjestys on vanhin erääntymishetki ensin ja vakaa tunniste tasatilanteessa.
-- Tehtävätyypin ja ylläpitotehtävän määritykset sisältävät `execution_policy`-kokonaisuuden, jossa määräajat ja tekniset uudelleenyritykset määritellään suoritusvaiheittain. Numeeriset rajat ja viiveet ovat konfiguroitavia. Käytetty politiikka sisältyy `resolved_config`-snapshotiin.
-- Manuaaliset ylläpitopyynnöt tallennetaan yksilöllisinä tiedostoina polkuun `data/maintenance-requests/{request_id}.json`. Kulutus ja `run_id` kirjataan ajohistoriaan. Tapahtumatriggerit lukevat `events.jsonl`-tapahtumahistoriaa, ja kulutetut `event_id`-tunnisteet kirjataan niitä käsittelevien ajojen tietoihin.
-- Tehtävän valinta ja aktiivisen tehtävän kirjoitus suojataan instanssikohtaisella GitHub Actions concurrency -ryhmällä sekä Git fast-forward/CAS -päivityksellä. Kilpailevan HEAD-muutoksen jälkeen tila luetaan uudelleen ja valinta lasketaan alusta; vanhaa tehtäväpyyntöä ei kirjoiteta uudelleen.
+**Jäljellä:** vastaanoton ja käsittelyn todellinen retry-ajastus sekä myöhäisen toimituksen koko elinkaarikytkentä odottavat vaiheiden 7–8 toimitus- ja vastaanottoketjua. Epäonnistuneiden jonotarkistusten pysyvän virhetietueen muodostus ja instanssirevision/pinin kokonaisvarmennus on vielä tarkistettava. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina, kunnes niiden omat testit ja hyväksymiskriteerit on tarkistettu.
 
-Nämä ovat hyväksyttyjä suunnitteluratkaisuja, eivät vielä toteutettuja ominaisuuksia. Skeemat, validointi, instanssi-integraatio ja niiden testit toteutetaan vaiheiden #302–#306 hyväksymiskriteerien mukaisesti.
+Viimeisin varmennettu täysi testiajo ennen viimeisimpiä workflow-run-id-muutoksia: 127 testiä läpäisi (#46616327039). Dokumentaation laaduntarkistus onnistui (#46616579650). Uusi täysi CI-ajo vaaditaan ennen tikettien sulkemista.
 
-**Toteutuksen rajaus:**
-
-- #302 toteuttaa kelpoisten tracking- ja maintenance-ehdokkaiden muodostamisen sekä yhteisen valinnan. Tracking-ehdokas perustuu käytössä olevaan, kelvolliseen ja erääntyneeseen aihe–profiili–tehtävätyyppi-yhdistelmään, jonka ensimmäinen erääntymishetki ankkuroidaan `initial_due_at`-kenttään. Tracking- ja maintenance-luokkien välillä noudatetaan konfiguroitavaa saman luokan peräkkäisten valintojen enimmäismäärää; luokan sisällä valitaan vanhin erääntynyt ehdokas ja tasatilanne ratkaistaan vakaalla tunnisteella. Yhdellä tarkistuksella valitaan enintään yksi ehdokas. Virheellinen määritys ohitetaan ja kirjataan pysäyttämättä muita kelvollisia ehdokkaita.
-- #303 toteuttaa maintenance-tehtävien scheduled-, event- ja manual-käynnistystapojen kelpoisuustarkistukset ja jäljitettävyyden. Tapahtumakäynnistys sidotaan yksilöivään tapahtumaan ja manuaalinen käynnistys eksplisiittiseen pyyntöön. Duplikaattitapahtuma ei saa muodostaa kahta ehdokasta.
-- #304 toteuttaa instanssin yhteisen sarjallisuuden. Tehtävävalinnan, aktiivisen tehtävän tarkistuksen ja `data/tehtava.json`-tiedoston muodostamisen on muodostettava turvallisesti suojattu kokonaisuus. Sama hallintamekanismi koordinoi tehtävänmuodostuksen, määräajanvalvonnan sekä myöhemmän vastaanotto-/käsittelyketjun. Pelkkä GitHub Actions concurrency -ryhmä ei riitä, jos tilan tarkistus ja kirjoitus eivät ole atomisia. Erillistä lukituspalvelua, rinnakkaisia raportointiajoja tai tehtävän etenemisen erillistä tilatiedostoa ei lisätä.
-- #305 toteuttaa määräajan valvonnan ja määrityksissä/resolved_configissa määritellyt rajatut käsittely- ja uudelleenyritykset. Yritysrajat, laskentatapa ja viiveet ovat konfiguroitavia, eivät kovakoodattuja. Timeout kirjataan vastaanottajan lopputilana `timed_out`, ei tuottajan `failed`-tuloksena. Myöhäinen toimitus voidaan käsitellä vain hyväksytyn alkuperäiseen `run_id`-ajoon sidotun mallin rajoissa.
-- #306 yhdistää valinnan, triggerit, sarjallisuuden ja määräaikojen hallinnan suoritusohjaukseksi. Käynnistystarkistusten historia pidetään erillään raportointiajoista. Tyhjä jono ei muodosta raportointiajoa. Tarkistuskatko havaitaan vertaamalla viimeisimmän onnistuneen tarkistuksen ajankohtaa 15 minuutin tavoiteväliin; yksittäistä toteutumatta jäänyttä GitHub-ajastustapahtumaa ei väitetä tunnistettavan.
-- Vaiheessa ei toteuteta raportintuottajan käynnistämistä tai sen ajastuksen muuttamista, toimituksen täyttä vastaanottoa, RSS-julkaisua, älykästä ylläpitotoimintaa eikä Valvomon käyttöliittymää. Ne kuuluvat myöhempiin vaiheisiin.
-- Nykyisiä aiheita, maintenance-määrityksiä, lähderekisteriä, ajastuksia tai automaatioita ei aktivoida tai muuteta.
-
-**Tuotokset:** deterministinen tehtäväehdokkaiden valinta, yhteinen sarjallinen suoritusohjaus, yhden aktiivisen tehtävän hallinta, määräaikojen ja rajattujen uudelleenyritysten käsittely sekä käynnistystapahtumien jäljitettävyys.
-
-**Testaus:** jokaisen toteutustiketin yhteydessä testataan sen muutoksen laajuuteen kuuluvat valinta-, trigger-, rinnakkaisuus-, aikaraja-, virhe- ja palautumistapaukset. Vaiheen 15 järjestelmätason päästä päähän - ja laajat palautumistestit säilyvät erillisinä. Testitulokset kirjataan toteutustiketteihin ennen niiden sulkemista.
-
-**Riippuvuudet:** vaiheet 3–5 on toteutettu ja hyväksytty. #302 ja #303 voidaan toteuttaa rinnakkain; #304 riippuu molemmista, #305 riippuu #304:stä ja #306 koko toteutusketjusta.
-
-**Toteutuksen välivaihe 1.12.2026:** ohjelmistorepoon lisättiin `scripts/task_queue.py`, `tests/test_task_queue.py` ja `docs/task-queue.md`. Ne toteuttavat ja testaavat normalisoitujen ehdokkaiden deterministisen valinnan, vanhenemisen, maintenance-triggerien kelpoisuussäännöt, määräajan umpeutumisen sekä konfiguroitavan ja idempotentin teknisen uudelleenyrityksen. CI-ajossa #46604887159 kaikki 111 Python-testiä läpäisivät. Dokumentaation laaduntarkistus #46604750369 onnistui.
-
-**Toteutuksen rajat:** tämä välivaihe ei vielä muodosta ehdokkaita instanssin konfiguraatiosta, laske cron-ajastuksia, lue tapahtuma-/manuaalipyyntöjen lähteitä, rakenna tehtäväpyyntöä, päivitä kanonista aktiivista tehtävää tai suorita atomista Git-commit/CAS-kirjoitusta. Se ei myöskään lisää instanssiin ajastettua työnkulkua. Näiden tietojen tietosopimukset hyväksyttiin 1.12.2026 ja kirjattiin toteutussuunnitelmaan sekä aihekohtaisiin teknisiin ohjeisiin. Ne eivät ole vielä skeemoissa tai instanssissa toteutettuja: seuraavaksi lisätään kentät ja rakenteet skeemoihin, instanssin määrityksiin, toiminnalliseen validointiin ja muutoksen laajuuden testeihin ennen kuin suoritusohjaus otetaan käyttöön. Nykyisessä instanssissa ei ole käytössä olevia aiheita tai ylläpitotehtäviä, joten mitään tehtävää ei muodostettu.
-
-**Nykytila:** tiketit #301–#306 ovat edelleen avoimia ja keskeneräisiä. Ensimmäinen yhteisten suorituslogiikan sääntöjen toteutus on tehty; instanssikohtainen ehdokkaiden muodostus, triggerien lähteet, atominen tehtäväpyynnön kirjoitus ja 15 minuutin suoritusohjaus ovat jäljellä. Vaiheen 15 järjestelmätason testejä ei ole aloitettu.
+Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyvät poissa käytöstä. Raportintuottajaa tai sen ajastusta ei muuteta tässä vaiheessa.
 
 ### Vaihe 7 – Toimitus- ja tulossopimukset
 
