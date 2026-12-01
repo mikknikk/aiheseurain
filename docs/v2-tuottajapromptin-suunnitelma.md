@@ -1,7 +1,7 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
 **Versio:** 1.0.1  
-**Tila:** suunnitteluratkaisu valmis (#315); promptitekstin luonti ja rekisteröinti (#316) odottavat käyttäjän nimenomaista hyväksyntää  
+**Tila:** suunnitteluratkaisu valmis (#315); prompti ja rekisteritietue toteutettu (#316). Promptia ei ole otettu käyttöön  
 **Päivitetty:** 1.12.2026
 
 ## 1. Tavoite
