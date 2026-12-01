@@ -61,8 +61,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          # Konfliktien enimmäismäärä on instanssin konfiguraatiossa.
+          MAX_CONFLICT_RETRIES=$(python -c 'import json; print(json.load(open("config/instance.json", encoding="utf-8"))["queue_policy"]["atomic_write"]["max_conflict_retries"])')
           # Kilpailevan kirjoituksen jälkeen valinta lasketaan aina uusimmasta HEADista.
-          for attempt in 1 2 3; do
+          for ((attempt=1; attempt<=MAX_CONFLICT_RETRIES; attempt++)); do
             git fetch origin main
             expected_head=$(git rev-parse origin/main)
             git reset --hard "$expected_head"
@@ -93,5 +95,5 @@ jobs:
             echo "HEAD muuttui rinnakkaisen kirjoituksen vuoksi; valinta lasketaan uudelleen."
           done
 
-          echo "Virhe: instanssin HEAD muuttui kolmessa peräkkäisessä CAS-yrityksessä."
+          echo "Virhe: instanssin HEAD muuttui jokaisessa konfiguroidussa CAS-yrityksessä."
           exit 1
