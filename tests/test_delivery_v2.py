@@ -100,10 +100,9 @@ class V2DeliveryReferenceTests(unittest.TestCase):
         self.assertTrue(any("duplicate_reference" in error and "artifact_id" in error for error in errors))
         self.assertTrue(any("duplicate_reference" in error and "path" in error for error in errors))
 
-    def test_artifact_revision_must_match_repository_revision(self):
+    def test_artifact_revision_must_match_delivery_commit_when_supplied(self):
         delivery = self.example("delivery-production-v2-example.json")
-        delivery["artifacts"][0]["revision"] = "c" * 40
-        errors = validate_delivery_references(delivery)
+        errors = validate_delivery_references(delivery, delivery_revision="c" * 40)
         self.assertTrue(any("revision_mismatch" in error for error in errors))
 
     def test_delivery_timestamps_must_be_ordered(self):
