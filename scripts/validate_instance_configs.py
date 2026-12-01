@@ -307,8 +307,29 @@ def validate_instance_configs(root: Path) -> list[str]:
     check_interval = queue_policy.get("check_interval_minutes") if isinstance(queue_policy, dict) else None
     queue_workflow = root / ".github/workflows/queue-check.yml"
     if queue_workflow.exists() and type(check_interval) is int:
-        expected_cron = 'cron: "0 * * * *"' if check_interval == 60 else f'cron: "*/{check_interval} * * * *"'
-        if expected_cron not in queue_workflow.read_text(encoding="utf-8"):
+        workflow_text = queue_workflow.read_text(encoding="utf-8")
+        cron_match = re.search(r'^\s*-\s*cron:\s*["\']?([^"\'\n]+)', workflow_text, re.MULTILINE)
+        valid_schedule = False
+        if cron_match and check_interval > 0 and 60 % check_interval == 0:
+            try:
+                minutes, hours, days, months, weekdays = parse_cron(cron_match.group(1).strip())
+                ordered_minutes = sorted(minutes)
+                gaps = [
+                    ordered_minutes[index + 1] - ordered_minutes[index]
+                    for index in range(len(ordered_minutes) - 1)
+                ]
+                gaps.append(60 - ordered_minutes[-1] + ordered_minutes[0])
+                valid_schedule = (
+                    bool(ordered_minutes)
+                    and all(gap == check_interval for gap in gaps)
+                    and hours == set(range(24))
+                    and days == set(range(1, 32))
+                    and months == set(range(1, 13))
+                    and weekdays == set(range(8))
+                )
+            except ValueError:
+                valid_schedule = False
+        if not valid_schedule:
             errors.append(f"{queue_workflow}: cron schedule ei vastaa config/instance.json queue_policy.check_interval_minutes -arvoa")
 
     task_types: dict[str, dict] = {}
