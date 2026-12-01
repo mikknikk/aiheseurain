@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.41  
+**Versio:** 0.1.42  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja instanssi-integraatio hyväksytty; yleiskäyttöisyyden vaiheiden 3–5 sopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu 1.12.2026; v1 säilytetty, v2 validoidaan, mutta jono tuottaa edelleen v1-pyyntöjä ja torjuu v2-käsittelyn vaiheeseen 6 asti  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -256,7 +256,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
 
-**Riippuvuudet:** v1-peruspromptin osalta vaiheet 3–5; v2-prompti lisäksi vaiheet 7–8. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Promptien sisältöä ei muuteta tässä suunnittelutyössä.
+**Riippuvuudet:** v1-peruspromptin osalta vaiheet 3–5; v2-prompti lisäksi vaiheet 7–8. V2-promptin suunnittelu #315 on valmis; promptitiedoston luonti ja rekisteröinti #316 odottavat käyttäjän nimenomaista hyväksyntää. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Ajastettuja tehtäviä tai kohdekeskusteluja ei muuteta.
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
@@ -450,6 +450,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
+- **0.1.42 – 1.12.2026:** kirjattiin v2-tuottajapromptin suunnittelun #315 valmistuminen ja promptitiedoston luonnin #316 hyväksyntäeste.
 - **0.1.41 – 1.12.2026:** täsmennettiin toimituscommitin tunnisteen ja artefaktien sisällön varmennuksen malli.
 - **0.1.40 – 1.12.2026:** täsmennettiin toimituksen lähtörevisioiden ja artefaktien toimitusrevision erottelu ja validointi.
 - **0.1.39 – 1.12.2026:** kirjattiin v2-run- ja tapahtumaskeemojen #314 valmistuminen ja vaiheiden 7–8 skeematyön valmistuminen.
