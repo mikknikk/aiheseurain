@@ -4,12 +4,11 @@ on:
   pull_request:
     paths:
       - "schemas/**"
-      - "scripts/validate_instance.py"
-      - "scripts/validate_instance_configs.py"
-      - "scripts/validate_schemas.py"
-      - "tests/test_*.py"
+      - "scripts/**"
+      - "tests/**"
       - "requirements.txt"
       - ".github/workflows/instance-start.yml"
+      - ".github/workflows/queue-instance.yml"
       - ".github/workflows/test-instance-schema.yml"
   push:
     branches:
@@ -32,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Hae ohjelmistorepositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Ota Python käyttöön
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Asenna validoinnin riippuvuudet
