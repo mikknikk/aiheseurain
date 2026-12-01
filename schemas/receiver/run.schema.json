@@ -235,6 +235,14 @@
         },
         "request_id": {
           "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "event_type": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "schedule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
         }
       },
       "allOf": [
@@ -251,7 +259,8 @@
           },
           "then": {
             "required": [
-              "scheduled_at"
+              "scheduled_at",
+              "schedule"
             ]
           }
         },
@@ -268,7 +277,8 @@
           },
           "then": {
             "required": [
-              "event_id"
+              "event_id",
+              "event_type"
             ]
           }
         },
