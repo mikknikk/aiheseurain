@@ -299,7 +299,8 @@
           "references": {
             "required": [
               "publication_id",
-              "target_id"
+              "target_id",
+              "delivery_id"
             ]
           }
         }
