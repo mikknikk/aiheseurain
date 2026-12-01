@@ -98,6 +98,7 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                               timezone_name, zone, types, profiles, topics, production,
                               maint, errors):
     """Validoi v2-tehtäväpyynnön instanssiviittaukset ja ratkaistun asetussnapshotin."""
+    from jsonschema import Draft202012Validator, FormatChecker
     def revision_for(repository):
         if revisions and revisions.get(repository):
             return revisions[repository]
