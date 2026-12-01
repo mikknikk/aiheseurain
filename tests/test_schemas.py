@@ -143,6 +143,11 @@ class SchemaContractTests(unittest.TestCase):
         errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "maintenance-task")
         self.assertEqual(errors, [])
 
+    def test_task_request_rejects_multiple_tasks_in_one_file(self):
+        candidate = [copy.deepcopy(EXAMPLES["task/task-request.schema.json"]), copy.deepcopy(EXAMPLES["task/task-request.schema.json"])]
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
     def test_task_request_rejects_missing_required_fields(self):
         candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
         del candidate["history"]

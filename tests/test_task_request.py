@@ -204,6 +204,12 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         errors = validate(self.instance, self.software, self.revisions)
         self.assertTrue(any("multiple_task_sources" in error for error in errors))
 
+    def test_non_canonical_task_path_is_rejected(self):
+        alternative = self.instance / "data/other-task.json"
+        self.write(alternative, self.tracking_task())
+        errors = validate(self.instance, self.software, self.revisions, task_path=alternative)
+        self.assertTrue(any("non_canonical_task" in error for error in errors))
+
     def test_task_file_in_alternate_directory_is_rejected(self):
         self.write(self.instance / "data/tasks/second.json", self.tracking_task())
         errors = validate(self.instance, self.software, self.revisions)
