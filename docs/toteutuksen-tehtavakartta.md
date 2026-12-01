@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.26  
+**Versio:** 0.1.27  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja manuaalinen instanssi-integraatio varmennettu; #302–#303 hyväksytty, #304–#306 avoinna ajastetun live-tarkistuksen hyväksyntää varten 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -443,7 +443,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.26 – 1.12.2026:** lisättiin yleiskäyttöisen tiedonkeruun ja julkaisemisen periaatteen edellyttämät laajennukset vaiheisiin 3–15. Erotettiin aiemmin valmiiden vaiheiden 4–5 alkuperäinen toteutus niiden tulevista sopimuslaajennuksista; määriteltiin kertaluonteisen sisällöntuotannon, tyypitettyjen aineistojen, useiden julkaisujen, HTML-julkaisun ja RSS-adapterin vaikutukset. Toteutustikettejä ei luotu tässä dokumentointimuutoksessa.
+- **0.1.27 – 1.12.2026:** täsmennettiin sisällöntuotannon erilliseksi `production`-tehtäväluokaksi sekä sen tehtävätyypin ja suoritustavan riippumattomuus.\n- **0.1.26 – 1.12.2026:** lisättiin yleiskäyttöisen tiedonkeruun ja julkaisemisen periaatteen edellyttämät laajennukset vaiheisiin 3–15. Erotettiin aiemmin valmiiden vaiheiden 4–5 alkuperäinen toteutus niiden tulevista sopimuslaajennuksista; määriteltiin kertaluonteisen sisällöntuotannon, tyypitettyjen aineistojen, useiden julkaisujen, HTML-julkaisun ja RSS-adapterin vaikutukset. Toteutustikettejä ei luotu tässä dokumentointimuutoksessa.
 
 - **0.1.23 (1.12.2026):** kirjattiin lopullisen ohjelmistopin 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 onnistunut instanssin käynnistysvalidointi. Todettiin, ettei ajastettu queue-check-ajo ole vielä ilmestynyt ajohistoriaan, joten live-tarkistus pidettiin avoinna.
 
