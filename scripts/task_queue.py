@@ -216,19 +216,42 @@ def latest_cron_occurrence(
     now: str,
     timezone_name: str,
     not_before: str | None = None,
-    search_days: int = 366,
+    search_days: int = 146097,
 ) -> str | None:
     """Etsi viimeisin cron-erääntyminen; ei muodosta väliin jääneistä ajoista jonoa."""
     zone = ZoneInfo(timezone_name)
-    current = parse_time(now).astimezone(zone).replace(second=0, microsecond=0)
+    current = parse_time(now).astimezone(zone)
     lower = parse_time(not_before).astimezone(zone) if not_before else current - timedelta(days=search_days)
-    cursor = current
-    while cursor >= lower:
-        if cron_matches(expression, cursor):
-            return format_time(cursor)
-        cursor -= timedelta(minutes=1)
+    minutes, hours, days, months, weekdays = parse_cron(expression)
+    cursor_date = current.date()
+    while cursor_date >= lower.date():
+        cron_weekday = (cursor_date.weekday() + 1) % 7
+        day_match = cursor_date.day in days
+        weekday_match = cron_weekday in weekdays
+        fields = expression.split()
+        day_wild = fields[2] == "*"
+        weekday_wild = fields[4] == "*"
+        calendar_match = day_match and weekday_match if day_wild or weekday_wild else day_match or weekday_match
+        if cursor_date.month in months and calendar_match:
+            # Tarkista saman päivän mahdolliset kellonajat uusimmasta vanhimpaan.
+            for hour in sorted(hours, reverse=True):
+                for minute in sorted(minutes, reverse=True):
+                    candidates = []
+                    for fold in (1, 0):
+                        local_candidate = datetime(
+                            cursor_date.year, cursor_date.month, cursor_date.day,
+                            hour, minute, tzinfo=zone, fold=fold,
+                        )
+                        normalized = local_candidate.astimezone(timezone.utc).astimezone(zone)
+                        # DST-aukon olematonta paikallista kellonaikaa ei ajeta.
+                        if (normalized.hour, normalized.minute) != (hour, minute):
+                            continue
+                        if normalized.astimezone(timezone.utc) <= current.astimezone(timezone.utc) and normalized.astimezone(timezone.utc) >= lower.astimezone(timezone.utc):
+                            candidates.append(normalized)
+                    if candidates:
+                        return format_time(max(candidates, key=lambda value: value.astimezone(timezone.utc)))
+        cursor_date -= timedelta(days=1)
     return None
-
 
 def add_interval(value: datetime, interval: dict[str, Any]) -> datetime:
     """Lisää kalenteri- tai kellovälin säilyttäen alkuperäisen aikatauluankkurin."""
