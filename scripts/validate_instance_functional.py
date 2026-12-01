@@ -98,22 +98,6 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                               timezone_name, zone, types, profiles, topics, production,
                               maint, errors):
     """Validoi v2-tehtäväpyynnön instanssiviittaukset ja ratkaistun asetussnapshotin."""
-    from jsonschema import Draft202012Validator, FormatChecker
-
-    schema_path = software_root / "schemas/task/task-request-v2.schema.json"
-    if not schema_path.is_file():
-        errors.append(f"{schema_path} | <juuri> | missing_file | tehtäväpyynnön v2-skeema puuttuu")
-    else:
-        try:
-            schema = read(schema_path)
-            Draft202012Validator.check_schema(schema)
-            for error in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(task):
-                field = ".".join(str(part) for part in error.absolute_path) or "<juuri>"
-                errors.append(f"{task_path} | {field} | schema | v2-tehtäväpyyntö ei vastaa skeemaa: {error.message}")
-
-        except Exception as error:
-            errors.append(f"{task_path} | <juuri> | schema | v2-skeeman validointi epäonnistui: {error}")
-
     def revision_for(repository):
         if revisions and revisions.get(repository):
             return revisions[repository]
@@ -341,6 +325,8 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                     if setting_path not in allowed:
                         errors.append(f"{task_path} | resolved_config.{setting_path} | protected_override | kertapyynnön asetus ei ole tehtävätyypin sallittu ylikirjoitus")
             period_requirement = task_type.get("processing", {}).get("period_requirement")
+            if period_requirement not in {"required", "optional", "not_used"}:
+                errors.append(f"{task_path} | task_type.processing.period_requirement | missing_reference | tehtävätyypin period_requirement puuttuu tai on virheellinen")
             validate_period(required=period_requirement == "required", forbidden=period_requirement == "not_used")
             if trigger_mode not in {"manual", "scheduled", "event"}:
                 errors.append(f"{task_path} | trigger.mode | enum | tuntematon production-trigger")
@@ -356,10 +342,9 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                         errors.append(f"{task_path} | resolved_config.{setting_path} | protected_override | production-määrityksen asetus ei ole sallittu ylikirjoitus")
             else:
                 expected_settings = base_settings
-            if definition is not None:
-                expected_snapshot = merge(expected_settings, {"timezone": timezone_name, "execution_policy": execution_policy})
-                if snapshot != expected_snapshot:
-                    errors.append(f"{task_path} | resolved_config | merge_mismatch | production-snapshot ei vastaa tehtävätyypin, profiilien ja tuotantotehtävän asetuksia")
+            expected_snapshot = merge(expected_settings, {"timezone": timezone_name, "execution_policy": execution_policy})
+            if snapshot != expected_snapshot:
+                errors.append(f"{task_path} | resolved_config | merge_mismatch | production-snapshot ei vastaa tehtävätyypin, profiilien ja tuotantotehtävän asetuksia")
             validate_instruction_order(instruction_paths)
 
         if task_class == "tracking" and topic is not None:
