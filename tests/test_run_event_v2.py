@@ -43,6 +43,13 @@ class V2RunEventTests(unittest.TestCase):
         self.assertEqual(len(report_publications), 2)
         self.assertEqual(validate_run_references(run), [])
 
+
+    def test_task_request_revision_must_match_run_instance_revision(self):
+        run = self.example("run-production-v2-example.json")
+        run["task_request"]["revision"] = "d" * 40
+        errors = validate_run_references(run)
+        self.assertTrue(any("task_request.revision" in error and "revision_mismatch" in error for error in errors))
+
     def test_run_rejects_missing_accepted_delivery(self):
         run = self.example("run-production-v2-example.json")
         run["accepted_delivery_id"] = "11111111-1111-4111-8111-111111111111"
