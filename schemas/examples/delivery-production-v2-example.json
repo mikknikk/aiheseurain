@@ -1,0 +1,81 @@
+{
+  "schema_version": "2.0.0",
+  "task_class": "production",
+  "run_id": "20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55",
+  "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "producer": {
+    "id": "chatgpt-research-producer",
+    "version": "2.0.0",
+    "model": "GPT-6",
+    "provider": "OpenAI"
+  },
+  "result": {
+    "started_at": "2026-12-02T09:15:10+02:00",
+    "completed_at": "2026-12-02T10:02:00+02:00",
+    "summary": "One-off research produced a dataset and a publication-ready report."
+  },
+  "artifacts": [
+    {
+      "artifact_id": "research-dataset",
+      "artifact_type": "structured_dataset",
+      "media_type": "application/json",
+      "repository": "instance",
+      "path": "runs/20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31/artifacts/research.json",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "size_bytes": 4096,
+      "title": "Research dataset"
+    },
+    {
+      "artifact_id": "research-report",
+      "artifact_type": "report",
+      "media_type": "text/html",
+      "repository": "instance",
+      "path": "runs/20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31/artifacts/report.html",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "size_bytes": 12288,
+      "title": "Research report"
+    }
+  ],
+  "publication_requests": [
+    {
+      "publication_request_id": "publish-html",
+      "target_id": "research-html",
+      "artifact_ids": [
+        "research-report",
+        "research-dataset"
+      ]
+    },
+    {
+      "publication_request_id": "publish-rss",
+      "target_id": "research-rss",
+      "artifact_ids": [
+        "research-report"
+      ]
+    }
+  ],
+  "quality_checks": [
+    {
+      "check_id": "data-schema-valid",
+      "status": "passed"
+    },
+    {
+      "check_id": "html-valid",
+      "status": "passed"
+    }
+  ],
+  "task_ref": {
+    "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+    "task_type": "research"
+  },
+  "class_result": {
+    "result_status": "success",
+    "task_type_result": {
+      "question": "Compile a structured research dossier.",
+      "scope": "One-off request."
+    }
+  }
+}
