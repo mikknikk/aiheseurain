@@ -129,10 +129,55 @@
           "type": "string",
           "minLength": 1,
           "pattern": "^[A-Za-z][A-Za-z0-9._+-]*(?:/[A-Za-z0-9._+-]+)*$"
+        },
+        "execution_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "task",
+            "receiver"
+          ],
+          "properties": {
+            "task": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deadline_seconds",
+                "retry"
+              ],
+              "properties": {
+                "deadline_seconds": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "retry": {
+                  "$ref": "../configuration/task-type.schema.json#/$defs/retryPolicy"
+                }
+              }
+            },
+            "receiver": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deadline_seconds",
+                "retry"
+              ],
+              "properties": {
+                "deadline_seconds": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "retry": {
+                  "$ref": "../configuration/task-type.schema.json#/$defs/retryPolicy"
+                }
+              }
+            }
+          }
         }
       },
       "required": [
-        "timezone"
+        "timezone",
+        "execution_policy"
       ],
       "additionalProperties": true
     },
@@ -180,6 +225,18 @@
         },
         "event_type": {
           "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "request_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "event_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "observed_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "scheduled_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
         }
       },
       "required": [
@@ -200,7 +257,9 @@
           },
           "then": {
             "required": [
-              "requester_id"
+              "requester_id",
+              "request_id",
+              "observed_at"
             ],
             "not": {
               "anyOf": [
@@ -212,6 +271,16 @@
                 {
                   "required": [
                     "event_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduled_at"
                   ]
                 }
               ]
@@ -231,7 +300,9 @@
           },
           "then": {
             "required": [
-              "schedule"
+              "schedule",
+              "scheduled_at",
+              "observed_at"
             ],
             "not": {
               "anyOf": [
@@ -243,6 +314,16 @@
                 {
                   "required": [
                     "event_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "request_id"
                   ]
                 }
               ]
@@ -262,7 +343,9 @@
           },
           "then": {
             "required": [
-              "event_type"
+              "event_type",
+              "event_id",
+              "observed_at"
             ],
             "not": {
               "anyOf": [
@@ -274,6 +357,16 @@
                 {
                   "required": [
                     "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "request_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "scheduled_at"
                   ]
                 }
               ]
@@ -347,6 +440,9 @@
           "items": {
             "$ref": "#/$defs/profileReference"
           }
+        },
+        "scheduled_due_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
         }
       },
       "required": [
@@ -365,7 +461,8 @@
         "task_type",
         "period",
         "history",
-        "profiles"
+        "profiles",
+        "scheduled_due_at"
       ],
       "additionalProperties": false
     },
