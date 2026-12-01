@@ -444,6 +444,76 @@ def archive_verified(source_root: Path, archive_root: Path, relative_paths: list
     return verified
 
 
+def archive_delivery(inbox_root: Path, archive_root: Path, *,
+                    delivery: dict[str, Any], delivery_path: str,
+                    run: dict[str, Any], events: list[dict[str, Any]]) -> list[str]:
+    """Arkistoi paketin, run-tietueen ja koko tapahtumahistorian ja varmista takaisinluvun."""
+    delivery_id = delivery["delivery_id"]
+    run_id = run["run_id"]
+    expected_source = safe_path(inbox_root, delivery_path)
+    source_package = expected_source.parent
+    archive_package_relative = f"deliveries/{run_id}/{delivery_id}"
+    copied: list[str] = []
+    for source in sorted(source_package.rglob("*")):
+        if source.is_symlink():
+            raise ReceiverError("archive_source_symlink")
+        if not source.is_file():
+            continue
+        relative_inside = source.relative_to(source_package).as_posix()
+        source_relative = source.relative_to(inbox_root).as_posix()
+        archive_relative = f"{archive_package_relative}/{relative_inside}"
+        destination = safe_path(archive_root, archive_relative, must_exist=False)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        source_bytes = source.read_bytes()
+        if destination.exists():
+            if destination.read_bytes() != source_bytes:
+                raise ReceiverError(f"archive_conflict:{archive_relative}")
+        else:
+            destination.write_bytes(source_bytes)
+        if destination.read_bytes() != source_bytes:
+            raise ReceiverError(f"archive_verification_failed:{archive_relative}")
+        copied.append(source_relative)
+
+    run_relative = f"runs/{run_id}/run.json"
+    events_relative = f"runs/{run_id}/events.jsonl"
+    run_target = safe_path(archive_root, run_relative, must_exist=False)
+    events_target = safe_path(archive_root, events_relative, must_exist=False)
+    run_target.parent.mkdir(parents=True, exist_ok=True)
+    run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+    event_bytes = "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n"
+                          for event in events).encode("utf-8")
+    for target, payload, relative in (
+        (run_target, run_bytes, run_relative),
+        (events_target, event_bytes, events_relative),
+    ):
+        if target.exists() and target.read_bytes() != payload:
+            # Tapahtumahistoriaa ei koskaan korvata vanhemmalla tai ristiriitaisella sisällöllä.
+            if relative == events_relative and target.read_bytes().startswith(event_bytes):
+                pass
+            else:
+                raise ReceiverError(f"archive_state_conflict:{relative}")
+        else:
+            target.write_bytes(payload)
+        if target.read_bytes() != payload and not (
+            relative == events_relative and target.read_bytes().startswith(payload)
+        ):
+            raise ReceiverError(f"archive_state_verification_failed:{relative}")
+
+    verified: list[str] = []
+    for relative in copied:
+        archived = safe_path(archive_root, f"{archive_package_relative}/{relative.split('/')[-1]}")
+        source = safe_path(inbox_root, relative)
+        if hashlib.sha256(archived.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
+            raise ReceiverError(f"archive_readback_mismatch:{relative}")
+        verified.append(relative)
+    for target, payload, relative in ((run_target, run_bytes, run_relative),
+                                      (events_target, event_bytes, events_relative)):
+        if not target.is_file() or not target.read_bytes().startswith(payload):
+            raise ReceiverError(f"archive_readback_mismatch:{relative}")
+        verified.append(relative)
+    return verified
+
+
 def cleanup_inbox_after_archive(inbox_root: Path, verified_paths: list[str]) -> None:
     """Poista vain varmennetut inbox-tiedostot; polut tarkistetaan uudelleen."""
     for relative in verified_paths:
