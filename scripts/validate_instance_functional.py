@@ -442,9 +442,14 @@ def main():
     candidate_prefixes = (
         "config/topics/", "config/maintenance-tasks/", "data/maintenance-requests/"
     )
+    def is_candidate_error(error):
+        source_path = error.split(" | ", 1)[0].replace("\\\\", "/")
+        return any(
+            source_path.startswith(prefix) or f"/{prefix}" in f"/{source_path}"
+            for prefix in candidate_prefixes
+        )
     candidate_errors = [
-        error for error in errors
-        if error.split(" | ", 1)[0].startswith(candidate_prefixes)
+        error for error in errors if is_candidate_error(error)
     ] if args.allow_candidate_errors else []
     blocking_errors = [error for error in errors if error not in candidate_errors]
     for error in candidate_errors:
