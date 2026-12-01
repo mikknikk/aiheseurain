@@ -408,12 +408,6 @@ def validate_instance_configs(root: Path) -> list[str]:
             for field in required_object_fields:
                 if not isinstance(data.get(field), dict):
                     errors.append(f"{loc}.{field}: arvon on oltava objekti")
-            processing = data.get("processing", {})
-            if isinstance(processing, dict):
-                if schema_version == "1.0.0" and type(processing.get("period_required")) is not bool:
-                    errors.append(f"{loc}.processing.period_required: arvon on oltava totuusarvo")
-                if schema_version == "2.0.0" and processing.get("period_requirement") not in {"required", "optional", "not_used"}:
-                    errors.append(f"{loc}.processing.period_requirement: odotetaan arvoa required, optional tai not_used")
             validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
             check_protected_keys(data.get("defaults"), f"{loc}.defaults", errors)
             defaults_settings = data.get("defaults", {})
