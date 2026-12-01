@@ -302,8 +302,10 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     validation["errors"].extend(package_errors)
     if package_errors:
         validation["status"] = "failed"
+        validation["checks"][1]["status"] = "failed"
     if late and later_runs:
         validation["status"] = "failed"
+        validation["checks"][0]["status"] = "failed"
         validation["errors"].append("late_delivery_after_newer_run")
     updated = json.loads(json.dumps(run))
     events: list[dict[str, Any]] = []
@@ -517,6 +519,8 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
 def cleanup_inbox_after_archive(inbox_root: Path, verified_paths: list[str]) -> None:
     """Poista vain varmennetut inbox-tiedostot; polut tarkistetaan uudelleen."""
     for relative in verified_paths:
+        if not relative.startswith("deliveries/"):
+            raise ReceiverError("inbox_cleanup_outside_delivery_package")
         path = safe_path(inbox_root, relative)
         path.unlink()
     for directory in sorted((path for path in inbox_root.rglob("*") if path.is_dir()), reverse=True):
