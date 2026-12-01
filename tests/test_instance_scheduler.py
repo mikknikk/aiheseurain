@@ -135,6 +135,32 @@ class InstanceSchedulerTests(unittest.TestCase):
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
             self.assert_schema_valid(json.loads(line), "receiver/event.schema.json")
 
+    def test_invalid_topic_candidate_is_skipped_and_recorded_without_blocking_valid_topic(self):
+        self.add_tracking_configuration()
+        valid_path = self.root / "config/topics/example-topic.json"
+        invalid_topic = json.loads(valid_path.read_text(encoding="utf-8"))
+        invalid_topic["topic_id"] = "invalid-topic"
+        invalid_topic["tracking_id"] = "22222222-2222-4222-8222-222222222222"
+        invalid_topic["interval"] = {"value": 0, "unit": "century"}
+        self.write("config/topics/invalid-topic.json", invalid_topic)
+
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["status"], "task_created")
+        self.assertEqual(result["task_class"], "tracking")
+        self.assertEqual(
+            result["rejected_candidates"][0]["source_path"],
+            "config/topics/invalid-topic.json",
+        )
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        self.assertEqual(task["topic_id"], "example-topic")
+        checks = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
+        check = json.loads(checks[-1])
+        self.assert_schema_valid(check, "receiver/queue-check.schema.json")
+        self.assertEqual(check["rejected_candidates"][0]["candidate_id"], "invalid-topic")
+
     def test_pending_task_blocks_second_selection(self):
         self.add_tracking_configuration()
         process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
