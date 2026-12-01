@@ -126,6 +126,65 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(result["status"], "empty_queue")
         self.assertFalse((self.root / "data/tehtava.json").exists())
 
+    def test_scheduled_maintenance_trigger_uses_local_cron_slot_once(self):
+        maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        self.write("config/maintenance-tasks/daily-review.json", {
+            "maintenance_task_id": maintenance_id, "maintenance_type_id": "daily-review",
+            "enabled": True, "description": "Scheduled test",
+            "scope": {"kind": "instance", "targets": []},
+            "trigger": {"mode": "scheduled", "schedule": "0 9 * * *"},
+            "settings": {"activity_level": "advisory", "allowed_actions": []},
+            "execution_policy": POLICY, "instruction": "docs/maintenance/integrity-review.md",
+        })
+        (self.root / "docs/maintenance/integrity-review.md").write_text("# Ylläpito\n", encoding="utf-8")
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["task_class"], "maintenance")
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        self.assertEqual(task["trigger"]["scheduled_at"], "2026-12-01T09:00:00+02:00")
+        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        self.assertEqual(run["trigger_consumption"]["schedule"], "0 9 * * *")
+        self.assert_schema_valid(task, "task/task-request.schema.json")
+        self.assert_schema_valid(run, "receiver/run.schema.json")
+
+    def test_event_trigger_uses_one_matching_unconsumed_event(self):
+        source_run_id = "20261201-080000-p0200-example-topic-news-report"
+        source_run = {
+            "run_id": source_run_id, "task_class": "tracking",
+            "issued_at": "2026-12-01T08:00:00+02:00",
+        }
+        source_dir = self.root / "runs" / source_run_id
+        self.write(f"runs/{source_run_id}/run.json", source_run)
+        source_event = {
+            "event_id": "source-event-1", "run_id": source_run_id, "sequence": 1,
+            "event_type": "run_failed", "occurred_at": "2026-12-01T08:30:00+02:00",
+            "actor": {"type": "system"}, "references": {}, "details": {},
+        }
+        (source_dir / "events.jsonl").write_text(json.dumps(source_event) + "\n", encoding="utf-8")
+        maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        self.write("config/maintenance-tasks/failure-review.json", {
+            "maintenance_task_id": maintenance_id, "maintenance_type_id": "failure-review",
+            "enabled": True, "description": "Event test",
+            "scope": {"kind": "instance", "targets": []},
+            "trigger": {"mode": "event", "event_type": "run_failed"},
+            "settings": {"activity_level": "advisory", "allowed_actions": []},
+            "execution_policy": POLICY, "instruction": "docs/maintenance/integrity-review.md",
+        })
+        (self.root / "docs/maintenance/integrity-review.md").write_text("# Ylläpito\n", encoding="utf-8")
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["task_class"], "maintenance")
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        self.assertEqual(task["trigger"]["event_id"], "source-event-1")
+        self.assertEqual(run["trigger_consumption"]["event_id"], "source-event-1")
+        self.assert_schema_valid(task, "task/task-request.schema.json")
+        self.assert_schema_valid(run, "receiver/run.schema.json")
+
     def test_expired_active_task_is_closed_and_releases_queue_slot(self):
         self.add_tracking_configuration()
         process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
