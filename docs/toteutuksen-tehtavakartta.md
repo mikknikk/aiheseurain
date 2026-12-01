@@ -425,6 +425,8 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
+- **0.1.17 (1.12.2026):** päivitettiin vaiheen 6 tehtäväkartta ensimmäisen instanssi-integraation mukaiseksi: ajoankkurit, jonon reiluus- ja CAS-asetukset, suorituspolitiikat, maintenance-triggerit, atominen tehtäväpyyntö ja jonotarkistushistoria. Kirjattiin jäljellä oleva vastaanoton retry-integraatio ja epäonnistuneiden tarkistusten pysyvän historian työ.
+
 - **0.1.16 (1.12.2026):** kirjattiin vaiheen 6 hyväksytyt tietosopimukset: `initial_due_at`, instanssin reiluusasetukset, tehtävätyyppi- ja ylläpitotehtäväkohtaiset suorituspolitiikat, yksilölliset manuaalipyynnöt, tapahtumatriggerien kulutuksen jäljitettävyys sekä concurrency- ja Git fast-forward/CAS -pohjainen atominen tehtävänvaraus. Täsmennettiin vaiheen 6 ehdokkaiden valinta vastaamaan hyväksyttyä tehtäväluokkien reiluusmallia.\n\n- **0.1.15 (1.12.2026):** lisättiin yhteisen tehtäväjonon ensimmäinen testattu sääntömoottori (`scripts/task_queue.py`), 15 yksikkötestiä sekä `docs/task-queue.md`. CI:n kaikki 111 Python-testiä ja dokumentaation laaduntarkistus onnistuivat. Täsmennettiin, että instanssikohtainen ehdokkaiden muodostus, triggerien syötelähteet, aktiivisen tehtävän atominen kirjoitus ja ajastettu suoritusohjaus ovat edelleen keskeneräisiä; vaiheen 6 tikettejä ei suljettu.
 
 - **0.1.14 (1.12.2026):** muodostettiin vaiheen 6 yhteisen tehtäväjonon ja suoritusohjauksen tiketit #301–#306. Täsmennettiin ehdokkaiden reilu valinta, maintenance-triggerit, atominen sarjallisuus, määräajat, uudelleenyritykset ja käynnistystapahtumien jäljitettävyys. Vaihetta ei aloitettu eikä instanssin aiheita, ylläpitotehtäviä, ajastuksia tai automaatioita aktivoitu.
