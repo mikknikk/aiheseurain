@@ -109,6 +109,14 @@ def validate_software_pin(
             "config/software.json-tiedoston SHA:ta."
         )
 
+    if queue_workflow_text is not None:
+        if not re.search(r"(?m)^concurrency:\\s*$", queue_workflow_text):
+            errors.append("Jonotustyönkulusta puuttuu instanssikohtainen concurrency-ryhmä.")
+        if not re.search(r"(?m)^\\s+group:\\s*\\S+", queue_workflow_text):
+            errors.append("Jonotustyönkulun concurrency-ryhmältä puuttuu yksilöivä group.")
+        if not re.search(r"(?m)^\\s+cancel-in-progress:\\s*false\\s*$", queue_workflow_text):
+            errors.append("Jonotustyönkulun cancel-in-progress-asetuksen on oltava false.")
+
     if queue_workflow_text is not None and valid_revision:
         queue_uses = [
             line.strip().split("uses:", 1)[1].strip()
