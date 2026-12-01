@@ -136,6 +136,13 @@ jobs:
             fi
           done
 
+      - name: Validoi jonotarkistusten erillinen historia
+        working-directory: software
+        run: |
+          if [ -f ../instance/data/queue-checks.jsonl ]; then
+            python scripts/validate_schemas.py --queue-checks-jsonl ../instance/data/queue-checks.jsonl
+          fi
+
       - name: Validoi määritysten ja aineistojen väliset viittaukset
         working-directory: software
         run: >-
