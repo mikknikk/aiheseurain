@@ -128,6 +128,45 @@ class SchemaContractTests(unittest.TestCase):
         errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
         self.assertTrue(errors)
 
+    def test_maintenance_task_request_example_is_valid(self):
+        candidate = {
+            "schema_version":"1.0.0","task_class":"maintenance",
+            "run_id":"20261201-120000-p0200-maintenance-"+UUID,
+            "software_revision":SHA,"instance_revision":SHA,
+            "issued_at":"2026-12-01T12:00:00+02:00","deadline_at":"2026-12-01T13:00:00+02:00",
+            "inputs":[],
+            "instructions":[{"id":"maintenance-guide","repository":"instance","path":"docs/maintenance/integrity-review.md","revision":SHA}],
+            "resolved_config":{"timezone":"Europe/Helsinki","activity_level":"advisory","allowed_actions":[]},
+            "maintenance_task_id":UUID,"maintenance_type_id":"integrity-review",
+            "scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual","requester_id":"maintainer"}
+        }
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "maintenance-task")
+        self.assertEqual(errors, [])
+
+    def test_task_request_rejects_missing_required_fields(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
+        del candidate["history"]
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
+    def test_task_request_rejects_wrong_class_fields(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
+        candidate["maintenance_task_id"] = UUID
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
+    def test_task_request_rejects_branch_names_as_revisions(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
+        candidate["instructions"][0]["revision"] = "main"
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
+    def test_task_request_history_requires_instance_repository(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
+        candidate["history"]["repository"] = "software"
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
     def test_event_details_are_constrained_by_event_type(self):
         candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
         candidate["event_type"] = "delivery_received"
