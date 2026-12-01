@@ -65,7 +65,7 @@ Jokainen artefakti kuvataan manifestissa vähintään seuraavilla kentillä:
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
-Artefaktin revision on oltava sen toimituscommitin SHA, jossa toimitusmetatieto ja artefaktit ovat. Se ei ole sama asia kuin software_revision tai instance_revision, jotka kuvaavat tuottajan käyttämiä lähtörevisioita. Vastaanottaja vertaa artefaktien revisiota run-tietueen deliveries[].revision-arvoon. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
+Artefaktin revision on oltava sen toimituscommitin SHA, jossa toimitusmetatieto ja artefaktit ovat. Se ei ole sama asia kuin software_revision tai instance_revision, jotka kuvaavat tuottajan käyttämiä lähtörevisioita. Vastaanottaja vertaa toimituksen software_revision- ja instance_revision-arvoja run-tietueen lähtörevisioihin sekä artefaktien revision-arvoja run-tietueen deliveries[].revision-arvoon. Run-tietueen task_request.revision vastaa sen instance_revision-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
 ### 3.3 Julkaisupyynnöt ja adapterit
 
