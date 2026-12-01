@@ -63,7 +63,7 @@ class ExternalCronTriggerTests(unittest.TestCase):
             "https://api.github.com/repos/mikknikk/aiheseuranta/actions/workflows/queue-check.yml/dispatches",
             args,
         )
-        self.assertIn("Authorization: Bearer test-token", args)
+        self.assertNotIn("test-token", args)
         self.assertIn('{"ref":"main"}', args)
         self.assertIn("2022-11-28", args)
 
