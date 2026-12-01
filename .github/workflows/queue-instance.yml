@@ -151,7 +151,7 @@ jobs:
               .github/workflows/start-instance.yml .github/workflows/queue-check.yml)
             if [ -n "$changed_inputs" ]; then
               echo "Virhe: instanssin syöteaineisto muuttui validoinnin jälkeen; seuraava tarkistus validoi uuden revision."
-              printf '%s\\n' "$changed_inputs"
+              printf '%s\n' "$changed_inputs"
               exit 1
             fi
 
