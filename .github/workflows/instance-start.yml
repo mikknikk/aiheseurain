@@ -117,9 +117,6 @@ jobs:
               echo "Virhe: tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
               exit 1
             fi
-              echo "Virhe: tehtävän muodostamisen jälkeen sen käyttämä määritys tai ohje on muuttunut."
-              exit 1
-            fi
           else
             INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
           fi
