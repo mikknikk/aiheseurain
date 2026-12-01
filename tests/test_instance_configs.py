@@ -30,7 +30,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             "config_schema": {"repository": "software", "path": "schemas/definitions/task-type-config/news-report.schema.json"},
             "defaults": {}, "overridable_paths": ["/search_terms"],
             "processing": {}, "reporting": {}, "default_sources": [],
-            "required_sources": [], "instruction": "docs/task-types/news-report.md",
+            "required_sources": [], "instruction": "docs/task-types/news-report.md", "execution_policy": {"task": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 600, "jitter_percent": 10}}, "receiver": {"deadline_seconds": 1800, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 300, "jitter_percent": 10}}},
         })
         self.write("docs/task-types/news-report.md", "# Esimerkkitehtävätyyppi\n")
         self.write("config/profiles/general-news.json", {
@@ -50,7 +50,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             "schema_version": "1.0.0", "topic_id": "example-topic",
             "tracking_id": str(uuid.uuid4()), "task_type": "news-report",
             "enabled": False, "profiles": ["general-news", "regional-context"],
-            "interval": {"value": 7, "unit": "day"}, "settings": {},
+            "interval": {"value": 7, "unit": "day"}, "initial_due_at": "2026-12-02T09:00:00+02:00", "settings": {},
             "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
             "source_selection": {"mode": "inherit", "entries": []},
             "instruction": "docs/topics/example-topic.md",
@@ -63,9 +63,9 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             "description": "Esimerkinomainen ylläpitotehtävä.",
             "enabled": False,
             "scope": {"kind": "instance", "targets": []},
-            "trigger": {"mode": "manual", "requester_id": "example-only"},
+            "trigger": {"mode": "manual"},
             "settings": {"activity_level": "advisory", "allowed_actions": []},
-            "instruction": "docs/maintenance/integrity-review.md",
+            "instruction": "docs/maintenance/integrity-review.md", "execution_policy": {"task": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 600, "jitter_percent": 10}}, "receiver": {"deadline_seconds": 1800, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 300, "jitter_percent": 10}}},
         })
         self.write("docs/maintenance/integrity-review.md", "# Ylläpidon esimerkki\n")
 
