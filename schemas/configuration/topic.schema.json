@@ -95,6 +95,10 @@
     },
     "instruction": {
       "$ref": "../common/primitives.schema.json#/$defs/path"
+    },
+    "initial_due_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp",
+      "description": "Ensimmäinen suunniteltu erääntymishetki offsetillisena ISO 8601 -aikaleimana."
     }
   },
   "required": [
@@ -108,6 +112,7 @@
     "settings",
     "source_registry",
     "source_selection",
-    "instruction"
+    "instruction",
+    "initial_due_at"
   ]
 }
