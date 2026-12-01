@@ -132,6 +132,6 @@ Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen 
 
 1.12.2026 hyväksyttiin, että `config/instance.json` laajenee jonon reiluusasetuksella `queue_policy`. Sen alle tulee `fairness.max_consecutive_same_class`, joka on positiivinen kokonaisluku ja määrittää saman tehtäväluokan peräkkäisten valintojen enimmäismäärän silloin, kun sekä tracking- että maintenance-luokassa on kelpoisia ehdokkaita. Asetukselle ei piiloteta ohjelmistokoodiin oletusarvoa: instanssi määrittää arvon eksplisiittisesti.
 
-Tämä muutos edellyttää ohjelmistorepon yhteisen instanssis skeeman, esimerkkien, testien ja tämän ohjeen päivittämistä sekä instanssirepon `config/instance.json`-tiedoston lisäämistä. Muutosta ei ole vielä toteutettu tässä dokumentointipäätöksessä.
+Tämä muutos edellyttää ohjelmistorepon yhteisen instanssin yhteisen skeeman, esimerkkien, testien ja tämän ohjeen päivittämistä sekä instanssirepon `config/instance.json`-tiedoston lisäämistä. Muutosta ei ole vielä toteutettu tässä dokumentointipäätöksessä.
 
 Aihekohtainen ensimmäinen erääntymishetki tallennetaan erikseen kunkin `config/topics/{topic_id}.json`-tiedoston `initial_due_at`-kenttään. Tehtävätyypin ja ylläpitotehtävän määräaika- ja uudelleenyrityspolitiikat tallennetaan niiden omiin määrityksiin, eivät instanssin yleiseen jonopolitiikkaan. Näin instanssin yleinen asetuskokonaisuus vastaa vain jonon luokkien välistä reiluutta, kun taas tehtäväkohtaiset määritykset vastaavat tehtävän suorituksen aikarajoista.
