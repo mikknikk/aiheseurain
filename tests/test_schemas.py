@@ -272,6 +272,14 @@ class SchemaContractTests(unittest.TestCase):
         candidate["history"] = {"repository": "instance", "path": "feeds/example.xml", "revision": SHA}
         self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "history-v2"))
 
+
+    def test_v2_task_class_example_files_are_valid(self):
+        for filename in ("task-tracking-v2-example.json", "task-production-v2-example.json", "task-maintenance-v2-example.json"):
+            with self.subTest(filename=filename):
+                example = json.loads((SCHEMAS / "examples" / filename).read_text(encoding="utf-8"))
+                errors = validate_data(example, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, filename)
+                self.assertEqual(errors, [])
+
     def test_event_details_are_constrained_by_event_type(self):
         candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
         candidate["event_type"] = "delivery_received"
