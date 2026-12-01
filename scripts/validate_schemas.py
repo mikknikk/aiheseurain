@@ -21,6 +21,7 @@ from jsonschema.validators import RefResolver
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_ROOT = ROOT / "schemas"
 EVENT_SCHEMA = SCHEMA_ROOT / "receiver" / "event.schema.json"
+QUEUE_CHECK_SCHEMA = SCHEMA_ROOT / "receiver" / "queue-check.schema.json"
 
 
 def read_json(path: Path) -> Any:
@@ -152,6 +153,33 @@ def validate_jsonl(path: Path, catalog: dict[str, dict[str, Any]]) -> list[str]:
     return errors
 
 
+def validate_queue_checks_jsonl(path: Path, catalog: dict[str, dict[str, Any]]) -> list[str]:
+    """Validoi erillisen jonotarkistushistorian ja estää check_id-tunnisteiden duplikaatit."""
+    errors: list[str] = []
+    seen: set[str] = set()
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError as error:
+        return [f"{path} | <juuri> | io | tiedoston lukeminen epäonnistui: {error}"]
+    for number, line in enumerate(lines, start=1):
+        if not line.strip():
+            errors.append(f"{path}:{number} | <juuri> | jsonl | tyhjä rivi ei ole tarkistustietue")
+            continue
+        try:
+            data = json.loads(line)
+        except json.JSONDecodeError as error:
+            errors.append(f"{path}:{number} | <juuri> | json | virheellinen JSON: {error.msg}")
+            continue
+        errors.extend(validate_data(data, QUEUE_CHECK_SCHEMA, catalog, f"{path}:{number}"))
+        if isinstance(data, dict):
+            check_id = data.get("check_id")
+            if isinstance(check_id, str):
+                if check_id in seen:
+                    errors.append(f"{path}:{number}.check_id | duplicate | tarkistustunniste esiintyy useammin kuin kerran")
+                seen.add(check_id)
+    return errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Validoi Aiheseuraimen JSON-aineistot ja skeemojen viittaukset."
@@ -159,6 +187,7 @@ def main() -> int:
     parser.add_argument("--check-schemas", action="store_true", help="Tarkista kaikki skeemat ja niiden $ref-viittaukset.")
     parser.add_argument("--schema", type=Path, help="Validoitavan JSON-tiedoston pääskeema.")
     parser.add_argument("--events-jsonl", type=Path, help="Validoi tapahtumatiedosto rivi kerrallaan.")
+    parser.add_argument("--queue-checks-jsonl", type=Path, help="Validoi tehtäväjonon tarkistushistorian rivi kerrallaan.")
     parser.add_argument("files", nargs="*", type=Path, help="Validoitavat JSON-tiedostot --schema-valitsimen kanssa.")
     args = parser.parse_args()
 
@@ -167,12 +196,14 @@ def main() -> int:
         errors.extend(check_references(catalog))
     if args.events_jsonl:
         errors.extend(validate_jsonl(args.events_jsonl, catalog))
+    if args.queue_checks_jsonl:
+        errors.extend(validate_queue_checks_jsonl(args.queue_checks_jsonl, catalog))
     if args.files and not args.schema:
         parser.error("--schema on annettava, kun validoidaan JSON-tiedostoja.")
     if args.schema:
         for path in args.files:
             errors.extend(validate_json_file(path, args.schema, catalog))
-    if not (args.check_schemas or args.events_jsonl or args.files):
+    if not (args.check_schemas or args.events_jsonl or args.queue_checks_jsonl or args.files):
         parser.error("Anna --check-schemas, --events-jsonl tai validoitava tiedosto.")
     if errors:
         for error in errors:
