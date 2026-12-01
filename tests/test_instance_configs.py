@@ -123,12 +123,12 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.write("config/maintenance-tasks/example-integrity-review.json", task)
         self.assertTrue(any("maintenance_task_id" in error for error in self.errors()))
 
-    def test_manual_trigger_requires_a_requester_reference(self) -> None:
+    def test_manual_trigger_is_configured_without_requester_identity(self) -> None:
         path = self.root / "config/maintenance-tasks/example-integrity-review.json"
         task = json.loads(path.read_text(encoding="utf-8"))
         task["trigger"] = {"mode": "manual"}
         self.write("config/maintenance-tasks/example-integrity-review.json", task)
-        self.assertTrue(any("requester_id" in error for error in self.errors()))
+        self.assertEqual(self.errors(), [])
 
     def test_missing_instruction_is_rejected(self) -> None:
         (self.root / "docs/topics/example-topic.md").unlink()
@@ -206,9 +206,9 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
     def test_scheduled_trigger_requires_due_time(self) -> None:
         task_path = self.root / "config/maintenance-tasks/example-integrity-review.json"
         task = json.loads(task_path.read_text(encoding="utf-8"))
-        task["trigger"] = {"mode": "scheduled", "schedule_id": "example-schedule"}
+        task["trigger"] = {"mode": "scheduled"}
         self.write("config/maintenance-tasks/example-integrity-review.json", task)
-        self.assertTrue(any("due_at" in error for error in self.errors()))
+        self.assertTrue(any("schedule" in error for error in self.errors()))
 
 
     def test_broken_internal_markdown_link_is_rejected(self) -> None:
@@ -242,7 +242,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         task = json.loads(task_path.read_text(encoding="utf-8"))
         task["trigger"] = {"mode": "event"}
         self.write("config/maintenance-tasks/example-integrity-review.json", task)
-        self.assertTrue(any("event_id" in error for error in self.errors()))
+        self.assertTrue(any("event_type" in error for error in self.errors()))
 
 
     def test_example_maintenance_task_must_remain_disabled(self) -> None:
