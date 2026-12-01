@@ -166,3 +166,4 @@ jobs:
           --instance-root ../instance
           --software-root .
           --revisions "$RUNNER_TEMP/aiheseurain-revisions.json"
+          --allow-candidate-errors
