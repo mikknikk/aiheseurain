@@ -38,7 +38,7 @@ V2-toimituksen yhteiset kentät:
 | run_id | tehtäväpyynnön ajo |
 | delivery_id | toimituksen pysyvä tunniste |
 | supersedes_delivery_id | valinnainen aiempi toimitus, jonka tämä nimenomaisesti korvaa |
-| software_revision, instance_revision | täsmälliset commit-SHA-revisiot |
+| software_revision, instance_revision | tuottajan käyttämien ohjelmisto- ja instanssiasetusten täsmälliset lähtörevisiot |
 | task_ref | tehtäväluokkakohtaiset tunnisteet |
 | producer | tuottajan tunniste ja versio; mallin ja palveluntarjoajan tiedot ovat valinnaisia |
 | result | tuottajan tulos ja aikaleimat |
@@ -58,14 +58,14 @@ Jokainen artefakti kuvataan manifestissa vähintään seuraavilla kentillä:
 - artifact_id: toimituksen sisällä yksilöllinen tunniste;
 - artifact_type: vapaa, tehtävätyypin sopimuksen mukainen semanttinen tunniste;
 - media_type: MIME-tyyppi;
-- repository, path ja revision: täsmällinen sijainti ja revisio;
+- repository, path ja revision: täsmällinen sijainti ja artefaktin sisältävä toimitusrevisio;
 - sha256: sisällön tarkistussumma;
 - size_bytes: tiedoston koko;
 - valinnaiset title, description, created_at ja derived_from-viittaukset. Johdannaisviittaus osoittaa saman toimituksen toiseen artefaktiin.
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
-Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
+Artefaktin revision on oltava sen toimituscommitin SHA, jossa toimitusmetatieto ja artefaktit ovat. Se ei ole sama asia kuin software_revision tai instance_revision, jotka kuvaavat tuottajan käyttämiä lähtörevisioita. Vastaanottaja vertaa artefaktien revisiota run-tietueen deliveries[].revision-arvoon. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
 ### 3.3 Julkaisupyynnöt ja adapterit
 
@@ -136,7 +136,7 @@ Tuottajan onnistunut tulos voi johtaa vastaanoton hylkäykseen tai julkaisun ep�
 
 ### 4.2 Julkaisutilat
 
-Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publication_request_id, delivery_id, target_id, artifact_ids ja status sekä mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos. Delivery_id sitoo julkaisun yksiselitteisesti siihen toimitukseen, jonka artefakteja julkaistaan.
+Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publication_request_id, delivery_id, target_id, artifact_ids ja status sekä mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos. Delivery_id sitoo julkaisun yksiselitteisesti siihen toimitukseen, jonka artefakteja julkaistaan. Toimituksen vastaanottorevisio on samalla artefaktien sisältävä commit-revisio.
 
 Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi epäonnistua muiden onnistumatta; ajo voi jäädä osittain onnistuneeksi. Julkaisun uudelleenyritys on idempotentti ja sidotaan samaan julkaisutunnisteeseen tai eksplisiittiseen uuteen yritykseen.
 
