@@ -8,7 +8,7 @@ Yleiskäyttöisen tavoitemallin tehtäväpyynnön versio on suunniteltu erillise
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
-Rakenteellinen nykyinen pääskeema on [`schemas/task/task-request.schema.json`](../schemas/task/task-request.schema.json`. Se käyttää JSON Schema Draft 2020-12 -standardia ja tietosopimuksen versiota `1.0.0`.
+Rakenteellinen nykyinen pääskeema on [`schemas/task/task-request.schema.json`](../schemas/task/task-request.schema.json). Se käyttää JSON Schema Draft 2020-12 -standardia ja tietosopimuksen versiota `1.0.0`.
 
 ## V1-sopimuksen yhteiset juuritason kentät
 
