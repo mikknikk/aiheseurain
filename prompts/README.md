@@ -16,6 +16,7 @@ prompts/
     <prompt_id>/
       v1.0.0.txt
       v1.1.0.txt
+      v2.0.0.txt
 ```
 
 Promptien tyypit ovat:
@@ -25,7 +26,9 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Ensimmäinen yleiskäyttöinen v2-tuottajaprompti on tallennettu tiedostoon `producer/aiheseurain-general-producer/v2.0.0.txt`. Sen rekisteritietue on `registry.json`-tiedostossa.\n\n## Tekstitiedostojen säännöt
+Ensimmäinen yleiskäyttöinen v2-tuottajaprompti on tallennettu tiedostoon `producer/aiheseurain-general-producer/v2.0.0.txt`. Sen rekisteritietue on `registry.json`-tiedostossa.
+
+## Tekstitiedostojen säännöt
 
 - Jokainen versio tallennetaan omaan UTF-8 `.txt`-tiedostoonsa.
 - Tiedosto sisältää vain sellaisenaan käytettävän promptitekstin. Älä lisää Markdown-otsikoita, selityksiä, metatietoja tai versionhallinnan kommentteja.
@@ -91,5 +94,6 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## Muutoshistoria
 
-- **1.2.0 – 2026-12-02:** lisättiin ensimmäinen yleiskäyttöinen v2-tuottajaprompti ja rekisteröitiin sen tehtäväpyyntö-, toimitus- ja run-yhteensopivuus. Promptin tallentaminen ei ota sitä käyttöön.\n- **1.1.0 – 2026-11-30:** yhdistetty käynnistys- ja tuottajapromptien versionhallinta yhteiseen rekisteriin. Säilytetty vanhan mallin `.txt`-tiedostomuoto, muuttumattomat versiot, semanttinen versionumerointi ja käyttöönoton tekstintäsmäytys. Erotettu käynnistyspromptien ChatGPT-käyttöönotto tuottajapromptien ohjelmistorevisioon sidotusta käytöstä.
+- **1.2.0 – 2026-12-02:** lisättiin ensimmäinen yleiskäyttöinen v2-tuottajaprompti ja rekisteröitiin sen tehtäväpyyntö-, toimitus- ja run-yhteensopivuus. Promptin tallentaminen ei ota sitä käyttöön.
+- **1.1.0 – 2026-11-30:** yhdistetty käynnistys- ja tuottajapromptien versionhallinta yhteiseen rekisteriin. Säilytetty vanhan mallin `.txt`-tiedostomuoto, muuttumattomat versiot, semanttinen versionumerointi ja käyttöönoton tekstintäsmäytys. Erotettu käynnistyspromptien ChatGPT-käyttöönotto tuottajapromptien ohjelmistorevisioon sidotusta käytöstä.
 - **1.0.0 – 2026-11-20:** palautettu ajastettujen käynnistyskehotteiden tehtäväkohtainen versionhallinta ja määritelty tiedostorakenne, rekisteri, semanttinen versionumerointi, käyttöönoton vahvistus sekä ajon alun tarkistus.
