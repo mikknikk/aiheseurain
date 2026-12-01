@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.34  
+**Versio:** 0.1.35  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja instanssi-integraatio hyväksytty; yleiskäyttöisyyden vaiheiden 3–5 sopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu 1.12.2026; v1 säilytetty, v2 validoidaan, mutta jono tuottaa edelleen v1-pyyntöjä ja torjuu v2-käsittelyn vaiheeseen 6 asti  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -207,7 +207,7 @@ Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyv�
 
 **Tavoite:** määritellä ja validoida tracking-, production- ja maintenance-tehtävien yhteinen toimituksen ulkokuori, luokkakohtaiset tulokset sekä yleiset artefakti- ja julkaisupyynnöt.
 
-V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n suunnitteluratkaisu on [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md); suunnittelutiketti [#312](https://github.com/mikknikk/aiheseurain/issues/312) tarkentaa toteutusrajat.
+V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n suunnitteluratkaisu on [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md). Suunnittelu #312 on valmis; toteutusskeema on tiketti [#313](https://github.com/mikknikk/aiheseurain/issues/313).
 
 Mahdolliset tehtäväkokonaisuudet:
 - yhteinen toimituksen ulkokuori ja tehtäväpyyntöön sitominen kaikille tehtäväluokille;
@@ -218,7 +218,7 @@ Mahdolliset tehtäväkokonaisuudet:
 - toimituspakettien validointi ja virhepalautteet;
 - tehtäväluokkien välisten tietojen sekoittumisen estävät testit.
 
-**Tuotokset:** erilliset toimitussopimukset ja vastaanoton käyttöön soveltuvat validoijat.
+**Tuotokset:** yleinen v2-toimitussopimus, luokkakohtaiset tulokset, artefakti- ja julkaisupyyntömanifestit sekä vastaanoton käyttöön soveltuvat validoijat.
 
 **Riippuvuudet:** vaiheet 5–6 sekä v2-suunnittelutiketti #312. Seurantatehtävän RSS-vaatimuksia ei sovelleta production- tai maintenance-tehtävään.
 
@@ -226,7 +226,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tavoite:** toteuttaa v2-ajon pysyvä tietue, muuttumaton tapahtumahistoria ja kaikkien kolmen tehtäväluokan tilat sekä artefakti- ja julkaisutilat.
 
-V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md).
+V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md). Toteutus riippuu tiketin [#313](https://github.com/mikknikk/aiheseurain/issues/313) valmistumisesta ja kuuluu tikettiin [#314](https://github.com/mikknikk/aiheseurain/issues/314).
 
 Mahdolliset tehtäväkokonaisuudet:
 - kanonisen `run.json`-ajotietueen rakenne ja elinkaari;
@@ -238,7 +238,7 @@ Mahdolliset tehtäväkokonaisuudet:
 - ajotietojen validointi ja palautumistestit;
 - arkistoinnin ja tietueiden välisen viittauseheyden tarkistus.
 
-**Tuotokset:** luotettava ajohistoria ja tapahtumaketju.
+**Tuotokset:** luotettava v2-ajohistoria, tapahtumaketju sekä artefakti- ja julkaisutilojen jäljitettävyys.
 
 **Riippuvuudet:** vaiheet 5–7 ja v2-toimitussopimus.
 
@@ -276,23 +276,24 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Riippuvuudet:** vaiheet 7–9. Pakollisia tietoturvatarkistuksia ei siirretä myöhempään laatutarkistusvaiheeseen.
 
-### Vaihe 11 – Yleinen julkaisukerros ja RSS-adapteri
+### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
 
-**Tavoite:** julkaista vain hyväksytyt seurantatulokset oikeaan RSS-syötteeseen ja varmistaa julkaisun onnistuminen.
+**Tavoite:** julkaista vain hyväksytyt artefaktit tehtävän julkaisupyyntöjen ja instanssin julkaisukohteiden mukaisesti. RSS on ensimmäinen adapteri; lisäksi huomioidaan HTML ja myöhemmin lisättävät formaatit.
 
 Mahdolliset tehtäväkokonaisuudet:
-- hyväksytyn RSS-itemin muodostus ja oikean syötepolun ratkaisu;
-- RSS/XML-skeeman ja sisältövaatimusten validointi;
+- yleinen adapterirajapinta ja julkaisupyynnön yhdistäminen artefakteihin ja kohdemääritykseen;
+- HTML- ja RSS-julkaisujen muodostus sekä formaattikohtainen validointi;
+- usean artefaktin ja usean julkaisukohteen käsittely;
 - idempotenssi, GUID-yksilöllisyys ja kaksoisjulkaisun esto;
 - korjauspäivitysten ja historian säilyttämisen säännöt;
 - GitHub Pages -rakennuksen ja julkaisun toteutus;
 - julkaisun jälkeinen tiedoston ja sisällön varmennus;
 - julkaisun epäonnistumisen ja uudelleenyrityksen käsittely;
-- RSS-julkaisun integraatio- ja palautumistestit.
+- julkaisuadapterien integraatio- ja palautumistestit.
 
-**Tuotokset:** validoitu, idempotentti ja varmennettu RSS-julkaisuketju.
+**Tuotokset:** validoitu, idempotentti ja varmennettu yleinen julkaisuketju sekä ensimmäiset formaattiadapterit.
 
-**Riippuvuudet:** vaiheet 8 ja 10.
+**Riippuvuudet:** vaiheet 7, 8 ja 10.
 
 ### Vaihe 12 – Älykäs ylläpito ja ihmisen hyväksyntä
 
@@ -448,6 +449,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.35 – 1.12.2026:** kytkettiin vaiheet 7–8 toteutustiketteihin #313–#314 ja laajennettiin vaihe 11 yleiseksi julkaisuadapterikerrokseksi, jossa RSS on yksi formaatti.
 
 - **0.1.34 – 1.12.2026:** laajennettiin vaiheiden 7–8 tavoite kattamaan production-luokka, yleiset artefaktit ja useat julkaisut; kirjattiin v2-sopimusten riippuvuusketju ja issue #312.
 
