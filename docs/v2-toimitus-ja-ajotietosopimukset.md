@@ -1,0 +1,184 @@
+# Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
+
+**Versio:** 1.0.0  
+**Tila:** suunnitteluratkaisu; skeemojen ja toteutuksen jatkotyöt issueissa #313–#314  
+**Päivitetty:** 1.12.2026
+
+## 1. Tavoite
+
+Tämä dokumentti määrittelee yleiskäyttöisen tiedonkeruu- ja julkaisualustan v2-toimituksen, tulosartefaktit, julkaisupyynnöt, kanonisen ajotietueen ja tapahtumahistorian.
+
+Tehtäväpyynnön v2 (#310–#311) erottaa jo tracking-, production- ja maintenance-tehtäväluokat. Nykyiset toimitus- ja ajotietosopimukset ovat kuitenkin v1-mallia, jossa tracking ja maintenance ovat erikseen kuvattuja mutta production-luokkaa ei voida esittää täydellisesti.
+
+V2:n tarkoitus ei ole tehdä RSS:stä yleisen järjestelmän ydintä. Yksi ajo voi tuottaa rakenteisia aineistoja, dokumentteja, HTML-sivuja, kuvia tai muita tyypitettyjä artefakteja sekä nolla tai useita julkaisuja eri kohteisiin.
+
+## 2. Sitovat suunnitteluperiaatteet
+
+1. **Yksi tehtäväpyyntö, yksi ajo.** Ajon tunniste sitoo tehtäväpyynnön, toimitukset, artefaktit, tapahtumat, hyväksynnät ja julkaisut toisiinsa.
+2. **Toimitus, ajotietue ja tapahtumahistoria ovat eri asioita.** Tuottaja ilmoittaa tuloksensa toimituspaketissa. Vastaanottaja ylläpitää kanonista ajotietuetta ja append-only-tapahtumahistoriaa.
+3. **Artefaktit ovat yleisiä ja tyypitettyjä.** Yleinen sopimus ei rajoita tuloksia RSS-itemeihin tai uutisraportteihin. Artefaktin semanttinen tyyppi ja MIME-tyyppi ovat erillisiä.
+4. **Artefakteja ja julkaisuja voi olla 0..N.** Yksi ajo voi tuottaa useita artefakteja, olla julkaisematta mitään tai pyytää useita erillisiä julkaisuja. Yksi artefakti voi olla usean julkaisun lähde.
+5. **Julkaiseminen on vastaanottajan toiminto.** Tuottaja voi ehdottaa julkaisua viittaamalla artefaktiin ja julkaisukohteeseen. Se ei kirjoita suoraan julkiseen julkaisuhaaraan.
+6. **Tehtäväluokka määrää tulosobjektin rakenteen.** Tracking-, production- ja maintenance-tulokset ovat toisensa poissulkevia. Luokan kenttiä ei sekoiteta.
+7. **Tuottajan tulos ja vastaanottajan tila eivät ole sama asia.** Toimituksen vastaanotto, validointi, hyväksyntä, muutos, julkaisu ja ajon kokonaislopputila tallennetaan erillisinä.
+8. **Historia on muuttumaton.** Korjaus tai uusi toimitus ei muuta aiempaa toimitusta, artefaktia, ajotietuetta tai tapahtumaa.
+9. **V1 säilyy rinnalla.** Historiallisia v1-tietueita ei muunneta eikä ylikirjoiteta. V2 lisätään rinnakkaisina skeemoina ja lukupolku valitsee version schema_version-kentän perusteella.
+10. **Salaisuuksia ei toimiteta.** Toimituksiin tai ajotietueisiin ei tallenneta käyttöoikeustunnuksia, salasanoja tai muita salaisuuksia.
+
+## 3. V2-toimituspaketti
+
+### 3.1 Yhteinen ulkokuori
+
+V2-toimituksen yhteiset kentät:
+
+| Kenttä | Merkitys |
+|---|---|
+| schema_version | 2.0.0 |
+| task_class | tracking, production tai maintenance |
+| run_id | tehtäväpyynnön ajo |
+| delivery_id | toimituksen pysyvä tunniste |
+| supersedes_delivery_id | valinnainen aiempi toimitus, jonka tämä nimenomaisesti korvaa |
+| software_revision, instance_revision | täsmälliset commit-SHA-revisiot |
+| task_ref | tehtäväluokkakohtaiset tunnisteet |
+| producer | valinnaiset tuottajan tyyppi- ja versiotiedot |
+| result | tuottajan tulos ja aikaleimat |
+| artifacts | 0..N artefaktin manifestitietuetta |
+| publication_requests | 0..N julkaisupyyntöä, jotka viittaavat artefakteihin ja määrityksen julkaisukohteisiin |
+| quality_checks | tehtävätyypin edellyttämät yleiset laadunvarmistustarkistukset |
+| class_result | tehtäväluokkakohtainen tulosobjekti |
+
+Toimituksen tunnisteet ja revisiot tarkistetaan alkuperäistä tehtäväpyyntöä vasten. Tuottaja säilyttää saman delivery_id-tunnisteen saman toimituksen uudelleenlähetyksissä. Sisällöllinen korjaus muodostaa uuden toimituksen, jolla on uusi delivery_id ja viittaus korvattavaan toimitukseen; aiempaa toimitusta ei muokata.
+
+### 3.2 Artefaktit
+
+Jokainen artefakti kuvataan manifestissa vähintään seuraavilla kentillä:
+
+- artifact_id: toimituksen sisällä yksilöllinen tunniste;
+- artifact_type: vapaa, tehtävätyypin sopimuksen mukainen semanttinen tunniste;
+- media_type: MIME-tyyppi;
+- repository, path ja revision: täsmällinen sijainti ja revisio;
+- sha256: sisällön tarkistussumma;
+- size_bytes: tiedoston koko;
+- valinnaiset title, description, created_at ja derived_from-viittaukset.
+
+Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
+
+Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
+
+### 3.3 Julkaisupyynnöt ja adapterit
+
+Tuottaja ei julkaise itse. Se voi toimittaa publication_requests-luettelon, jossa kukin pyyntö sisältää:
+
+- publication_request_id;
+- target_id, joka viittaa tehtävän määrityksen julkaisukohteeseen;
+- artifact_ids, yksi tai useampi artefakti, joita julkaisu käyttää.
+
+Julkaisukohteen formaatti ja adapterikohtaiset asetukset luetaan instanssin määrityksestä. Niitä ei kopioida toimitukseen. Yksi julkaisu voi käyttää useita artefakteja; yksi artefakti voi olla usean julkaisupyynnön lähde.
+
+RSS, HTML ja myöhemmin lisättävät formaatit ovat julkaisukerroksen adaptereita. RSS-itemin olemassaoloa ei vaadita yleisessä toimituksessa. Trackingin no_report-tulos ei sisällä RSS-julkaisupyyntöä. Production voi julkaista HTML-sivun, RSS-itemin tai muun sallitun tuloksen; julkaisematon artefakti voidaan silti arkistoida.
+
+Maintenance-tehtävän julkaisupyyntöjen oletusarvo on tyhjä. Mahdollinen julkaisu sallitaan vain, jos maintenance-tehtävän määritys ja vastaanottajan käyttöoikeusrajat sen nimenomaisesti sallivat.
+
+### 3.4 Tehtäväluokkakohtaiset tulokset
+
+**Tracking**
+
+- task_ref: tracking_id, topic_id ja task_type.
+- class_result.period on pakollinen.
+- Nykyisen v1-mallin lähde- ja kanavatarkistukset, havainnot, kategoriayhteenvedot ja laadunvarmistus säilyvät tracking-luokan alla.
+- Tulostilat säilyvät: success, partial, no_report ja failed.
+- RSS-item on vain yksi mahdollinen artefakti ja julkaisu.
+
+**Production**
+
+- task_ref: production_task_id, task_type sekä valinnainen topic_id.
+- Periodi, lähdetarkistukset, havainnot tai RSS-historia eivät ole yleisesti pakollisia.
+- Tulokset kuvataan artefakteina ja tehtävätyypin mahdollisina lisätuloksina.
+- Tulostilat: success, partial ja failed. Tyhjä artefaktiluettelo hyväksytään vain, jos tehtävätyypin tulossopimus sallii sen.
+- Julkaisupyyntöjä voi olla nolla tai useita.
+
+**Maintenance**
+
+- task_ref: maintenance_task_id, maintenance_type_id, scope ja triggerin tunniste.
+- Ei aihe-, tracking-, period- tai RSS-historiavaatimuksia.
+- Nykyisen A21-mallin result_status, result_kind, summary, observations, proposals, checks, approval ja changes säilyvät maintenance-luokan alla.
+- Tulostilat säilyvät: completed, partial ja failed.
+- Maintenance voi tuottaa esimerkiksi analyysin, ehdotuksen tai muutoksen varmennusartefaktin; se ei julkaise niitä oletusarvoisesti.
+
+## 4. Kanoninen v2-ajotietue
+
+V2-run-tietue on vastaanottajan ylläpitämä nykytila yhdelle ajolle. Se ei kopioi toimituksen koko sisältöä, vaan tallentaa tunnisteet, tilat, tarkistustulokset ja viittaukset alkuperäisiin toimituksiin ja artefakteihin.
+
+Yhteiset tietoryhmät:
+
+1. **Identiteetti:** schema_version, run_id, task_class, task_ref, software_revision ja instance_revision.
+2. **Tehtävän käynnistys:** issued_at, trigger, deadline_at ja alkuperäisen tehtäväpyynnön viite.
+3. **Tuottaja ja toimitukset:** tuottajan ilmoittama tulos, toimitusten tunnisteet, hyväksytty toimitus ja yritys-/uudelleenyritystiedot.
+4. **Vastaanotto ja validointi:** vastaanoton tila, tarkistusajot, hyväksyntä/hylkäys ja virheet.
+5. **Artefaktit:** hyväksyttyjen artefaktien viitteet; sisältöä ei kopioida run-tietueeseen.
+6. **Hyväksyntä ja muutokset:** ehdotukset, päätökset, muutoksen kohderevisiot ja varmennustulokset.
+7. **Julkaisut:** nolla tai useita kohdekohtaisia julkaisutiloja.
+8. **Kokonaislopputila:** ajon lopputulos sekä luonti- ja päivitysaikaleimat.
+
+### 4.1 Tilojen erottelu
+
+- task_lifecycle kuvaa tehtävän elinkaarta: pending, running, waiting_approval, completed, failed, cancelled ja expired.
+- producer_status on tuottajan ilmoittama tulos; se ei päättele vastaanoton tai julkaisun onnistumista.
+- receiver_status kuvaa toimituksen vastaanottoa, validointia, hyväksyntää tai hylkäystä.
+- approval kuvaa ehdotuksen ihmishyväksyntää.
+- change kuvaa muutoksen toteutusta ja varmennusta.
+- publications[] kuvaa jokaista julkaisukohdetta erikseen.
+- outcome kuvaa ajon kokonaislopputilaa vastaanottajan näkökulmasta.
+
+Tuottajan onnistunut tulos voi johtaa vastaanoton hylkäykseen tai julkaisun epäonnistumiseen. Nämä eivät muuta alkuperäistä tuottajan tulosta.
+
+### 4.2 Julkaisutilat
+
+Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, target_id, artifact_ids, status, mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos.
+
+Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi epäonnistua muiden onnistumatta; ajo voi jäädä osittain onnistuneeksi. Julkaisun uudelleenyritys on idempotentti ja sidotaan samaan julkaisutunnisteeseen tai eksplisiittiseen uuteen yritykseen.
+
+## 5. Tapahtumahistoria
+
+events.jsonl on append-only ja sisältää yhden JSON-tapahtuman kullakin rivillä. V2 säilyttää yhteiset kentät event_id, run_id, sequence, event_type, occurred_at, actor, references ja details.
+
+Tapahtumaryhmät kattavat vähintään:
+
+- tehtävän luonti, noutovalmius, käynnistys, määräajan ylitys ja päättyminen;
+- toimituksen vastaanotto, validointi, hyväksyntä, hylkäys ja korvaava toimitus;
+- artefaktien rekisteröinti ja tarkistus;
+- julkaisupyynnön vastaanotto, validointi, julkaisu, varmennus ja epäonnistuminen;
+- hyväksyntäpyynnön luonti, hyväksyntä ja hylkäys;
+- muutoksen soveltaminen, palautus ja varmennus;
+- tekninen yritys ja uudelleenyritys.
+
+Tapahtumatyyppien täsmällinen luettelo ja details-kenttien skeemat määritellään toteutusskeemoissa. Tässä dokumentissa päätetään tapahtumaryhmät ja vastuunjako, ei ylläpidetä rinnakkaista yksityiskohtaista tapahtumaluetteloa.
+
+## 6. Säilytys ja yhteensopivuus
+
+- V1-toimitusmetatiedot, run-tietueet ja tapahtumat säilyvät muuttumattomina.
+- V2-skeemat lisätään erillisinä tiedostoina; olemassa olevia v1-skeemoja ei laajenneta production-kentillä.
+- Arkistohaara säilyttää alkuperäiset toimituspaketit ja niiden artefaktit. Run-tietue ja tapahtumahistoria viittaavat niihin.
+- Julkiseen main-haaraan kirjoitetaan vain hyväksytyn julkaisun lopputulos; toimituspaketteja tai käsittelyhistoriaa ei tallenneta sinne.
+- Vanhat ajot luetaan v1-skeemalla, uudet v2-ajot v2-skeemalla. Automaattista historiatietueiden migraatiota ei tehdä.
+- Toimituksen ja artefaktin tarkistussummat sekä commit-revisiot mahdollistavat sisällön jälkikäteisen todentamisen.
+- Korjaukset ja uudelleenjulkaisut lisäävät uusia toimitus-/julkaisutietueita ja tapahtumia; vanhoja tietueita ei muokata.
+
+## 7. Riippuvuudet ja toteutusjärjestys
+
+Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v2-laajennus ja production-tehtävien jonotus eivät ole seuraava toteutusaskel: ne tarvitsevat v2-toimitus- ja run-sopimukset, tuottajan v2-ohjeet sekä vastaanottajan kyvyn käsitellä artefaktit ja julkaisut.
+
+| Järjestys | Työ | Riippuvuus |
+|---|---|---|
+| 1 | V2-toimitusskeema ja luokkakohtaiset tulosobjektit | tämä suunnitteluratkaisu |
+| 2 | V2-run- ja tapahtumaskeemat | v2-toimitusskeema |
+| 3 | Tuottajan v2-prompti ja ohjeviittaukset | v2-tehtäväpyyntö, toimitus ja run |
+| 4 | V2-vastaanotto, artefaktien arkistointi ja tietoturvaportit | v2-toimitus ja run |
+| 5 | Julkaisuadapterit ja julkaisun varmennus | v2-artefaktit, run ja vastaanotto |
+| 6 | V2-jonotus ja production-tehtävien suoritusohjaus | tuottaja, vastaanotto ja julkaisukerros |
+
+Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
+
+## 8. Muutoshistoria
+
+- **1.0.0 – 1.12.2026:** määriteltiin yleinen v2-toimitus, 0..N-artefaktit ja julkaisut, luokkakohtaiset tulokset, kanoninen run-tietue, tapahtumahistoria sekä v1/v2-yhteensopivuus ja toteutusjärjestys.
