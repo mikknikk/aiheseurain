@@ -20,20 +20,24 @@ from zoneinfo import ZoneInfo
 
 try:
     from .task_queue import (
+        deadline_state,
         latest_cron_occurrence,
-    latest_interval_due,
-    maintenance_trigger_is_eligible,
-    parse_time,
+        latest_interval_due,
+        maintenance_trigger_is_eligible,
+        parse_time,
         select_candidate,
     )
 except ImportError:  # Suora suoritus GitHub Actionsissa.
     from task_queue import (
-        latest_cron_occurrence, latest_interval_due, deadline_state, maintenance_trigger_is_eligible,
-        parse_time, select_candidate,
+        deadline_state,
+        latest_cron_occurrence,
+        latest_interval_due,
+        maintenance_trigger_is_eligible,
+        parse_time,
+        select_candidate,
     )
 
 
-IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
