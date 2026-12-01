@@ -6,10 +6,10 @@
     "schema_version": "2.0.0",
     "repository": "instance",
     "path": "data/tehtava.json",
-    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    "revision": "cccccccccccccccccccccccccccccccccccccccc"
   },
   "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "instance_revision": "cccccccccccccccccccccccccccccccccccccccc",
   "issued_at": "2026-12-02T09:00:03+02:00",
   "started_at": "2026-12-02T09:00:10+02:00",
   "deadline_at": "2026-12-02T10:00:03+02:00",
