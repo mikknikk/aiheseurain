@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.27  
+**Versio:** 0.1.28  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja manuaalinen instanssi-integraatio varmennettu; #302–#303 hyväksytty, #304–#306 avoinna ajastetun live-tarkistuksen hyväksyntää varten 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -42,10 +42,10 @@ Aiheseurain määritellään yleiskäyttöiseksi tiedonkeruu-, käsittely- ja ju
 Tämä muutos laajentaa jo toteutettujen vaiheiden 3–5 tietomallia; se ei mitätöi niiden nykyistä toteutusta tai testituloksia. Nykyiset skeemat ja tehtäväpyyntö kuvaavat nykyistä tracking-/maintenance- ja RSS-painotteista sopimusversiota. Niitä ei pidä käyttää yleiskäyttöisen tavoitemallin valmiina toteutuksena.
 
 Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvittavat jatkotyöt:
-- **Vaihe 3:** tehtävätyypin, aiheen ja profiilien määritysten laajennus siten, ettei tehtävätyyppi lukitse julkaisumuotoa ja että kertaluonteinen sisällöntuotanto voidaan määritellä ilman toistuvaa tracking-yhdistelmää.
+- **Vaihe 3:** tehtävätyypin, aiheen ja profiilien määritysten laajennus siten, ettei tehtävätyyppi lukitse julkaisumuotoa ja että `production`-tehtäväluokka voidaan määritellä ilman toistuvaa tracking-yhdistelmää.
 - **Vaihe 4:** yhteisten skeemojen ja instanssikohtaisten määritysskeemojen versioitu laajennus; tehtäväpyynnön, tulosaineistojen ja julkaisujen skeemojen vastuiden erottaminen.
-- **Vaihe 5:** tehtäväpyynnön laajennus kertaluonteiselle sisällöntuotannolle sekä ehdollisille aikaväli- ja historiaviittauksille. Nykyiset tracking- ja maintenance-sopimukset säilytetään yhteensopivina.
-- **Vaihe 6:** jonotus ja käynnistystavat laajennetaan tukemaan kertaluonteisen tehtävän manuaalista käynnistystä; nykyinen sarjallinen yhden aktiivisen tehtävän malli säilyy.
+- **Vaihe 5:** tehtäväpyynnön laajennus `production`-tehtäväluokalle sekä ehdollisille aikaväli- ja historiaviittauksille. Nykyiset tracking- ja maintenance-sopimukset säilytetään yhteensopivina.
+- **Vaihe 6:** jonotus ja käynnistystavat laajennetaan tukemaan `production`-tehtävän manuaalista, ajastettua ja tapahtumaperusteista käynnistystä; nykyinen sarjallinen yhden aktiivisen tehtävän malli säilyy.
 - **Vaiheet 7–10:** yleinen toimitus- ja tulossopimus, tyypitetyt aineistot, useat julkaisut sekä niiden vastaanoton, validoinnin ja tietoturvan hallinta.
 - **Vaihe 11:** RSS säilyy yhtenä adapterina; sen rinnalle toteutetaan itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
 - **Vaihe 13:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
@@ -443,7 +443,8 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.27 – 1.12.2026:** täsmennettiin sisällöntuotannon erilliseksi `production`-tehtäväluokaksi sekä sen tehtävätyypin ja suoritustavan riippumattomuus.\n- **0.1.26 – 1.12.2026:** lisättiin yleiskäyttöisen tiedonkeruun ja julkaisemisen periaatteen edellyttämät laajennukset vaiheisiin 3–15. Erotettiin aiemmin valmiiden vaiheiden 4–5 alkuperäinen toteutus niiden tulevista sopimuslaajennuksista; määriteltiin kertaluonteisen sisällöntuotannon, tyypitettyjen aineistojen, useiden julkaisujen, HTML-julkaisun ja RSS-adapterin vaikutukset. Toteutustikettejä ei luotu tässä dokumentointimuutoksessa.
+- **0.1.28 – 1.12.2026:** täsmennettiin `production`-tehtäväluokan käynnistysmalli sekä sen manuaalinen, ajastettu ja tapahtumaperusteinen suoritus.\n- **0.1.27 – 1.12.2026:** täsmennettiin sisällöntuotannon erilliseksi `production`-tehtäväluokaksi sekä sen tehtävätyypin ja suoritustavan riippumattomuus.
+- **0.1.26 – 1.12.2026:** lisättiin yleiskäyttöisen tiedonkeruun ja julkaisemisen periaatteen edellyttämät laajennukset vaiheisiin 3–15. Erotettiin aiemmin valmiiden vaiheiden 4–5 alkuperäinen toteutus niiden tulevista sopimuslaajennuksista; määriteltiin kertaluonteisen sisällöntuotannon, tyypitettyjen aineistojen, useiden julkaisujen, HTML-julkaisun ja RSS-adapterin vaikutukset. Toteutustikettejä ei luotu tässä dokumentointimuutoksessa.
 
 - **0.1.23 (1.12.2026):** kirjattiin lopullisen ohjelmistopin 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 onnistunut instanssin käynnistysvalidointi. Todettiin, ettei ajastettu queue-check-ajo ole vielä ilmestynyt ajohistoriaan, joten live-tarkistus pidettiin avoinna.
 
