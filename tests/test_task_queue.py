@@ -11,6 +11,7 @@ from scripts.task_queue import (
     deadline_state,
     maintenance_trigger_is_eligible,
     retry_decision,
+    retry_from_task_policy,
     select_candidate,
 )
 
@@ -214,6 +215,29 @@ class DeadlineAndRetryTests(unittest.TestCase):
         args["error_class"] = "transient"
         args["idempotent"] = False
         self.assertFalse(retry_decision(**args)["retry"])
+
+    def test_retry_policy_is_read_from_immutable_task_snapshot(self):
+        task = {
+            "run_id": "run-1",
+            "resolved_config": {"execution_policy": {
+                "task": {"retry": {"max_attempts": 2, "initial_delay_seconds": 60,
+                                   "multiplier": 2, "max_delay_seconds": 300, "jitter_percent": 0}},
+                "receiver": {"retry": {"max_attempts": 1, "initial_delay_seconds": 30,
+                                       "multiplier": 2, "max_delay_seconds": 120, "jitter_percent": 0}},
+            }},
+        }
+        decision = retry_from_task_policy(
+            task, phase="task", now=NOW,
+            deadline_at="2026-12-01T14:00:00+02:00", attempt_number=1,
+            attempt_id="attempt-1", error_class="transient", idempotent=True,
+        )
+        self.assertTrue(decision["retry"])
+        receiver = retry_from_task_policy(
+            task, phase="receiver", now=NOW,
+            deadline_at="2026-12-01T14:00:00+02:00", attempt_number=1,
+            attempt_id="attempt-2", error_class="transient", idempotent=True,
+        )
+        self.assertEqual(receiver["reason"], "attempt_limit")
 
     def test_retry_stops_at_attempt_limit_or_deadline(self):
         args = dict(
