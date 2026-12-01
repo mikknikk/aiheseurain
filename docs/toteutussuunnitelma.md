@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.184  
+**Versio:** 0.3.185  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026; yleiskäyttöisyyden vaiheiden 3–5 tietosopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu; v1-yhteensopivuus säilyy, v2 validoidaan mutta jonotus ja tuotantotehtävien suoritus odottavat vaihetta 6  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -1473,6 +1473,15 @@ V2-skeemat lisätään rinnakkaisina. V1-historiaa ei migroida eikä kirjoiteta 
 6. v2-jonotus ja production-tehtävien suoritusohjaus.
 
 Nykyinen vaihe 6 on valmis v1-mallille. Sen v2-laajennusta ei toteuteta ennen kuin v2-toimitus- ja run-sopimukset, tuottajan v2-ohjeet sekä vastaanotto- ja julkaisuketju pystyvät käsittelemään koko tehtävän elinkaaren. Nykyinen v1-jono ja sen ajastukset säilyvät ennallaan.
+
+
+#### 2.6.14 Yleiskäyttöinen v2-tuottajaprompti
+
+V2-tehtäväpyyntöä ja v2-toimitusta varten määriteltiin yleiskäyttöisen tuottajapromptin vastuut dokumentissa [v2-tuottajapromptin suunnitelma](v2-tuottajapromptin-suunnitelma.md). Suunnittelutiketti [#315](https://github.com/mikknikk/aiheseurain/issues/315) on valmis.
+
+Ehdotettu pysyvä tunniste on `aiheseurain-general-producer`, tiedostopolku `prompts/producer/aiheseurain-general-producer/v2.0.0.txt` ja yhteensopivuus tehtäväpyyntö- ja toimitusmetatietoversioiden 2.0.0 kanssa. Prompti käsittelee tracking-, production- ja maintenance-luokat, muodostaa yleiset artefaktit ja julkaisupyynnöt eikä julkaise itse.
+
+Promptien rekisteri on tällä hetkellä tyhjä eikä kanonisia promptitekstejä ole lisätty. Promptitekstin ja rekisteritietueen luonti on erotettu tikettiin [#316](https://github.com/mikknikk/aiheseurain/issues/316), joka odottaa käyttäjän nimenomaista hyväksyntää. Ajastettua tehtävää, käynnistyspromptia tai kohdekeskustelua ei muuteta.
 
 
 ### 2.7 Jaettava ohjelmisto ja erilliset instanssit
