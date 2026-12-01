@@ -10,22 +10,26 @@ import argparse
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
-def compare_and_swap_push(expected_head: str, remote: str = "origin", branch: str = "main") -> bool:
+def compare_and_swap_push(
+    expected_head: str, remote: str = "origin", branch: str = "main",
+    cwd: Path | None = None,
+) -> bool:
     """Palauta True vain, jos odotettu HEAD oli yhä etähaaran kärjessä."""
     if not SHA.fullmatch(expected_head):
         raise ValueError("expected_head ei ole kelvollinen 40-merkkinen commit-SHA.")
     local_head = subprocess.run(
         ["git", "rev-parse", "--verify", "HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, cwd=cwd,
     ).stdout.strip()
     ancestor = subprocess.run(
         ["git", "merge-base", "--is-ancestor", expected_head, local_head],
-        capture_output=True,
+        capture_output=True, cwd=cwd,
     )
     if ancestor.returncode != 0:
         return False
@@ -38,6 +42,7 @@ def compare_and_swap_push(expected_head: str, remote: str = "origin", branch: st
         ],
         capture_output=True,
         text=True,
+        cwd=cwd,
     )
     if result.returncode != 0:
         if result.stderr:
