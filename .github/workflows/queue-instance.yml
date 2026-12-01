@@ -82,7 +82,7 @@ jobs:
               --error "Instance startup validation failed. See the validate job logs."
             git add -A -- data/queue-checks.jsonl
             git commit -m "automation: record failed instance validation"
-            if git push --force-with-lease="refs/heads/main:$expected_head" origin HEAD:main; then
+            if python ../software/scripts/git_cas_push.py --expected-head "$expected_head" --remote origin --branch main; then
               exit 0
             fi
           done
@@ -179,7 +179,7 @@ jobs:
                 --error "$scheduler_output"
               git add -A -- data/queue-checks.jsonl
               git commit -m "automation: record failed queue check"
-              if git push --force-with-lease="refs/heads/main:$expected_head" origin HEAD:main; then
+              if python ../software/scripts/git_cas_push.py --expected-head "$expected_head" --remote origin --branch main; then
                 exit "$scheduler_status"
               fi
               echo "HEAD muuttui virhetietuetta tallennettaessa; tarkistus käynnistetään uudelleen."
@@ -195,7 +195,7 @@ jobs:
             fi
 
             git commit -m "automation: issue next queued task"
-            if git push --force-with-lease="refs/heads/main:$expected_head" origin HEAD:main; then
+            if python ../software/scripts/git_cas_push.py --expected-head "$expected_head" --remote origin --branch main; then
               echo "Tehtäväjonon tilapäivitys tallennettiin atomisesti."
               exit 0
             fi
