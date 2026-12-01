@@ -6,7 +6,7 @@ from scripts.validate_instance_functional import validate
 class FunctionalTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); base=Path(self.tmp.name); self.i=base/"instance"; self.s=base/"software"
-  for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","data/sources","docs/task-types","docs/profiles","docs/topics"): (self.i/f).mkdir(parents=True,exist_ok=True)
+  for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","config/production-tasks","data/sources","docs/task-types","docs/profiles","docs/topics","docs/production-tasks"): (self.i/f).mkdir(parents=True,exist_ok=True)
   (self.s/"schemas/configuration/task-type-config").mkdir(parents=True)
   self.put(self.i/"config/instance.json",{"timezone":"Europe/Helsinki","queue_policy":{"fairness":{"max_consecutive_same_class":2},"atomic_write":{"max_conflict_retries":3},"check_interval_minutes":15}})
   self.put(self.i/"data/sources/registry.json",{"sources":[{"id":"src","channels":[{"channel_id":"web"}]}]})
@@ -18,6 +18,46 @@ class FunctionalTests(unittest.TestCase):
   self.revs={"software":"a"*40,"instance":"b"*40}
  def tearDown(self): self.tmp.cleanup()
  def put(self,p,d): p.parent.mkdir(parents=True,exist_ok=True); p.write_text(json.dumps(d),encoding="utf-8")
+
+ def add_production_task(self):
+  self.put(self.i/"config/task-types/research.json",{
+   "schema_version":"2.0.0","id":"research","description":"Research task",
+   "config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/research.schema.json"},
+   "defaults":{},"overridable_paths":["/question","/scope"],
+   "processing":{"purpose":"research","period_requirement":"optional"},
+   "default_sources":[],"required_sources":[],"instruction":"docs/task-types/research.md",
+   "execution_policy":{"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}}
+  })
+  self.put(self.s/"schemas/configuration/task-type-config/research.schema.json",{
+   "$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":False,
+   "required":["question"],"properties":{"question":{"type":"string","minLength":1},"scope":{"type":"string"}}
+  })
+  self.put(self.i/"docs/task-types/research.md","# Research")
+  self.put(self.i/"docs/production-tasks/example-research.md","# Production")
+  self.put(self.i/"config/production-tasks/example-research.json",{
+   "schema_version":"1.0.0","production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+   "description":"Example production task","enabled":False,"task_type":"research",
+   "profiles":[],"settings":{"question":"A research question"},"inputs":[],
+   "publication_targets":[{"id":"research-html","format":"html","enabled":False,"settings":{}},{"id":"research-rss","format":"rss","enabled":False,"settings":{}}],
+   "instruction":"docs/production-tasks/example-research.md","execution":{"mode":"manual"},
+   "execution_policy":{"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}}
+  })
+
+ def test_production_task_without_topic_or_period_is_valid(self):
+  self.add_production_task()
+  self.assertEqual(validate(self.i,self.s,self.revs),[])
+
+ def test_production_task_requires_v2_task_type(self):
+  self.add_production_task()
+  p=self.i/"config/task-types/research.json"; d=json.loads(p.read_text()); d["schema_version"]="1.0.0"; self.put(p,d)
+  self.assertTrue(any("versiota 2.0.0" in e for e in validate(self.i,self.s,self.revs)))
+
+ def test_production_task_rejects_missing_input_file(self):
+  self.add_production_task()
+  p=self.i/"config/production-tasks/example-research.json"; d=json.loads(p.read_text())
+  d["inputs"]=[{"id":"source-data","kind":"dataset","repository":"instance","path":"data/missing.json"}]; self.put(p,d)
+  self.assertTrue(any("syötetiedostoa ei löydy" in e for e in validate(self.i,self.s,self.revs)))
+
  def test_valid(self): self.assertEqual(validate(self.i,self.s,self.revs),[])
  def test_missing_profile(self):
   p=self.i/"config/topics/topic.json"; d=json.loads(p.read_text()); d["profiles"]=["missing"]; self.put(p,d)
