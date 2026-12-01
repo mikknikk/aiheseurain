@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "description": "Esimerkki kertaluonteisesta tutkimustehtävästä.",
+  "enabled": false,
+  "task_type": "research",
+  "profiles": [],
+  "settings": {
+    "question": "Kokoa esimerkkikysymykseen perustuva tutkimusaineisto.",
+    "scope": "Passiivinen skeema- ja määritysesimerkki."
+  },
+  "inputs": [],
+  "publication_targets": [
+    {"id": "research-html", "format": "html", "enabled": false, "settings": {}},
+    {"id": "research-rss", "format": "rss", "enabled": false, "settings": {}}
+  ],
+  "instruction": "docs/production-tasks/example-research.md",
+  "execution": {"mode": "manual"},
+  "execution_policy": {
+    "task": {
+      "deadline_seconds": 86400,
+      "retry": {
+        "max_attempts": 1,
+        "initial_delay_seconds": 60,
+        "multiplier": 2,
+        "max_delay_seconds": 3600,
+        "jitter_percent": 10
+      }
+    },
+    "receiver": {
+      "deadline_seconds": 3600,
+      "retry": {
+        "max_attempts": 1,
+        "initial_delay_seconds": 30,
+        "multiplier": 2,
+        "max_delay_seconds": 1800,
+        "jitter_percent": 10
+      }
+    }
+  }
+}
