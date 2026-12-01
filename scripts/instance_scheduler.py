@@ -368,6 +368,7 @@ def build_task(
         deadline_at = local_stamp(deadline, zone)
         previous = [
             run for run in runs if run.get("task_class") == "tracking"
+            and run.get("outcome") in {"success", "partial", "no_report", "completed"}
             and isinstance(run.get("task"), dict) and run["task"].get("tracking_id") == tracking_id
         ]
         previous.sort(key=lambda run: parse_time(run["issued_at"]))
