@@ -125,6 +125,12 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("record_queue_check_failure.py", content)
         self.assertIn("git_cas_push.py", content)
 
+    def test_empty_queue_does_not_require_runs_directory(self) -> None:
+        content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("git add -A -- data", content)
+        self.assertIn("if [ -d runs ]; then", content)
+        self.assertIn("git add -A -- runs", content)
+
     def test_revision_format_is_checked_before_checkout(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
         names = [step.get("name") for step in steps]
