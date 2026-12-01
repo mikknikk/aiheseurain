@@ -863,7 +863,8 @@ Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisteri
 
 ## 15. Muutokset
 
-- **0.12.120 – 1.12.2026:** täsmennettiin, että production-tehtäväluokka on erillinen tehtävätyypistä ja suoritustavasta ja että se tukee kertaluonteista sekä tarvittaessa toistuvaa sisällöntuotantoa.\n- **0.12.119 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon erilliseksi `production`-tehtäväluokaksi.
+- **0.12.120 – 1.12.2026:** täsmennettiin, että production-tehtäväluokka on erillinen tehtävätyypistä ja suoritustavasta ja että se tukee kertaluonteista sekä tarvittaessa toistuvaa sisällöntuotantoa.
+- **0.12.119 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon erilliseksi `production`-tehtäväluokaksi.
 - **0.12.118 – 1.12.2026:** hyväksyttiin Aiheseuraimen yleiskäyttöinen tiedonkeruu- ja julkaisuperiaate. Erotettiin aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu toisistaan; lisättiin kertaluonteisen sisällöntuotannon tarve, rakenteisten aineistojen ja useiden julkaisujen vaatimus sekä JSON-, HTML- ja RSS-muotojen v1-vähimmäisrajaus. Nykyiset RSS- ja tracking-sopimukset säilyvät nykytilan sopimuksina, kunnes niiden versioidut laajennukset toteutetaan.
 
 - **0.12.117 – 30.11.2026:** määriteltiin instanssin `config/software.json` ohjelmistorevision kanoniseksi lähteeksi, käynnistystyönkulun samaan SHA:han kiinnitetty `uses`-viittaus ja CI:n vastaavuustarkistus. Täsmennettiin tehtäväpyynnön `software_revision`- ja `instance_revision`-kenttien erilliset vastuut.
