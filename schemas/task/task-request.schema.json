@@ -295,7 +295,7 @@
         },
         "run_id": {
           "type": "string",
-          "pattern": "^\\\\d{8}-\\\\d{6}-[pm]\\\\d{4}-.+$"
+          "pattern": "^\\d{8}-\\d{6}-[pm]\\d{4}-.+$"
         },
         "software_revision": {
           "$ref": "../common/primitives.schema.json#/$defs/gitSha"
@@ -380,7 +380,7 @@
         },
         "run_id": {
           "type": "string",
-          "pattern": "^\\\\d{8}-\\\\d{6}-[pm]\\\\d{4}-.+$"
+          "pattern": "^\\d{8}-\\d{6}-[pm]\\d{4}-.+$"
         },
         "software_revision": {
           "$ref": "../common/primitives.schema.json#/$defs/gitSha"
