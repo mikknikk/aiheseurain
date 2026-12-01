@@ -9,10 +9,16 @@
   "inputs": [],
   "instructions": [
     {
-      "id": "base-prompt",
+      "id": "task-request-guide",
       "repository": "software",
-      "path": "prompts/base.txt",
+      "path": "docs/task-request.md",
       "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "topic-guide",
+      "repository": "instance",
+      "path": "docs/topics/example-topic.md",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     }
   ],
   "resolved_config": {

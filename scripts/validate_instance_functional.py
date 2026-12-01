@@ -216,6 +216,13 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                 if task.get("run_id") != expected_id:
                     errors.append(f"{task_path} | run_id | identifier_mismatch | run_id ei vastaa aikaleimaa, offsetia ja tehtäväluokan tunnisteita")
 
+            # Tunnisteet ovat yksilöllisiä kunkin viittaustaulukon sisällä.
+            for field in ("inputs", "instructions", "profiles"):
+                references = task.get(field, [])
+                identifiers = [item.get("id") for item in references if isinstance(item, dict)]
+                if len(identifiers) != len(set(identifiers)):
+                    errors.append(f"{task_path} | {field} | duplicate_reference | viittaustaulukossa on sama tunniste useammin kuin kerran")
+
             # Kaikki tiedosto- ja ohjeviittaukset ovat sidottuja repositorion commit-SHA:han.
             for field in ("inputs", "instructions"):
                 for index, reference in enumerate(task.get(field, [])):

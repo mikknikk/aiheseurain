@@ -167,6 +167,25 @@ class SchemaContractTests(unittest.TestCase):
         errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
         self.assertTrue(errors)
 
+    def test_task_request_requires_timezone_in_resolved_config(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
+        del candidate["resolved_config"]["timezone"]
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
+    def test_task_request_period_rejects_timezone_field(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request.schema.json"])
+        candidate["period"]["timezone"] = "Europe/Helsinki"
+        errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "task")
+        self.assertTrue(errors)
+
+    def test_task_class_example_files_are_valid(self):
+        for filename in ("task-tracking-example.json", "task-maintenance-example.json"):
+            with self.subTest(filename=filename):
+                example = json.loads((SCHEMAS / "examples" / filename).read_text(encoding="utf-8"))
+                errors = validate_data(example, SCHEMAS / "task/task-request.schema.json", self.catalog, filename)
+                self.assertEqual(errors, [])
+
     def test_event_details_are_constrained_by_event_type(self):
         candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
         candidate["event_type"] = "delivery_received"
