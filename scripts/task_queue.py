@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import uuid
 import calendar
 import re
 from datetime import datetime, timedelta, timezone
@@ -424,6 +425,117 @@ def retry_decision(
         "reason": "transient_idempotent_error",
     }
 
+
+
+def schedule_retry(
+    run_record: dict[str, Any],
+    task_request: dict[str, Any],
+    *,
+    phase: str,
+    now: str,
+    attempt_number: int,
+    attempt_id: str,
+    next_attempt_id: str,
+    error_class: str,
+    idempotent: bool,
+    sequence: int,
+    event_id: str | None = None,
+) -> dict[str, Any]:
+    """Tallenna retry-päätös samaan run-tietueeseen ja tapahtumajälkeen.
+
+    Tämä rajapinta ei käynnistä vastaanottajaa itse. Se tallentaa seuraavan
+    yrityksen ajoituksen ja palauttaa tapahtuman, jonka kutsuva vastaanotto-
+    tai käsittelytyönkulku liittää samaan atomiseen run-päivitykseen.
+    """
+    if run_record.get("run_id") != task_request.get("run_id"):
+        raise ValueError("Retry-päätöksen run_id ei vastaa tehtäväpyyntöä.")
+    decision = retry_from_task_policy(
+        task_request,
+        phase=phase,
+        now=now,
+        deadline_at=run_record["deadline_at"],
+        attempt_number=attempt_number,
+        attempt_id=attempt_id,
+        error_class=error_class,
+        idempotent=idempotent,
+    )
+    if not decision["retry"]:
+        return {"decision": decision, "run": dict(run_record), "event": None}
+
+    retry_policy = task_request["resolved_config"]["execution_policy"][phase]["retry"]
+    next_number = attempt_number + 1
+    updated = dict(run_record)
+    updated["retry_state"] = {
+        "phase": phase,
+        "status": "scheduled",
+        "attempt_number": next_number,
+        "max_attempts": retry_policy["max_attempts"],
+        "attempt_id": next_attempt_id,
+        "next_attempt_at": decision["next_attempt_at"],
+        "error_class": "transient",
+        "idempotent": True,
+        "reason": decision["reason"],
+    }
+    occurred_at = format_time(parse_time(now))
+    event = {
+        "event_id": event_id or str(uuid.uuid4()),
+        "run_id": run_record["run_id"],
+        "sequence": sequence,
+        "event_type": "retry_scheduled",
+        "occurred_at": occurred_at,
+        "actor": {"type": "system"},
+        "references": {"attempt_id": next_attempt_id},
+        "details": {
+            "summary": "Tekninen uudelleenyritys ajastettiin hyväksytyn retry-politiikan perusteella.",
+            "attempt_id": next_attempt_id,
+            "phase": phase,
+            "attempt_number": next_number,
+            "next_attempt_at": decision["next_attempt_at"],
+            "error_class": "transient",
+        },
+    }
+    return {"decision": decision, "run": updated, "event": event}
+
+
+def start_scheduled_retry(
+    run_record: dict[str, Any],
+    *,
+    now: str,
+    sequence: int,
+    event_id: str | None = None,
+) -> dict[str, Any]:
+    """Merkitse erääntynyt retry käynnistettäväksi ja palauta retry_started-tapahtuma."""
+    state = run_record.get("retry_state")
+    if not isinstance(state, dict) or state.get("status") != "scheduled":
+        raise ValueError("Ajolle ei ole odottavaa retry-yritystä.")
+    if parse_time(now) < parse_time(state["next_attempt_at"]):
+        return {"status": "not_due", "run": dict(run_record), "event": None}
+    if parse_time(now) >= parse_time(run_record["deadline_at"]):
+        updated = dict(run_record)
+        updated["retry_state"] = {**state, "status": "timed_out"}
+        return {"status": "timed_out", "run": updated, "event": None}
+
+    updated = dict(run_record)
+    updated["retry_state"] = {**state, "status": "running"}
+    occurred_at = format_time(parse_time(now))
+    event = {
+        "event_id": event_id or str(uuid.uuid4()),
+        "run_id": run_record["run_id"],
+        "sequence": sequence,
+        "event_type": "retry_started",
+        "occurred_at": occurred_at,
+        "actor": {"type": "system"},
+        "references": {"attempt_id": state["attempt_id"]},
+        "details": {
+            "summary": "Ajastettu tekninen uudelleenyritys käynnistettiin.",
+            "attempt_id": state["attempt_id"],
+            "phase": state["phase"],
+            "attempt_number": state["attempt_number"],
+            "next_attempt_at": state["next_attempt_at"],
+            "error_class": state["error_class"],
+        },
+    }
+    return {"status": "started", "run": updated, "event": event}
 
 def main() -> int:
     """Validoi normalisoidun ehdokastiedoston ja tulosta valintapäätös."""
