@@ -122,7 +122,16 @@ class SoftwarePinTests(unittest.TestCase):
             [],
         )
 
-    def test_queue_workflow_requires_schedule_and_manual_triggers(self) -> None:
+    def test_queue_workflow_dispatch_without_schedule_is_accepted(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace('  schedule:\n    - cron: "*/15 * * * *"\n', "")
+        self.assertEqual(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            ),
+            [],
+        )
+
+    def test_queue_workflow_requires_workflow_dispatch(self) -> None:
         workflow = VALID_QUEUE_WORKFLOW.replace("workflow_dispatch:", "manual_dispatch:")
         self.assertTrue(
             validate_software_pin(
