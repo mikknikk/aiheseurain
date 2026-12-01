@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.2  
+**Versio:** 1.0.3  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitusskeema #313 valmis, run- ja tapahtumaskeema #314 seuraava  
 **Päivitetty:** 1.12.2026
 
@@ -103,7 +103,7 @@ Maintenance-tehtävän julkaisupyyntöjen oletusarvo on tyhjä. Mahdollinen julk
 
 - task_ref: maintenance_task_id, maintenance_type_id, scope ja triggerin tunniste.
 - Ei aihe-, tracking-, period- tai RSS-historiavaatimuksia.
-- Nykyisen A21-mallin result_status, result_kind, summary, observations, proposals, checks, approval ja changes säilyvät maintenance-luokan alla.
+- Nykyisen A21-mallin result_status, result_kind, observations, proposals, approval ja changes säilyvät maintenance-luokan alla. Tarkistukset ovat kaikille tehtäväluokille yhteisessä quality_checks-taulukossa, joten niitä ei kopioida class_result-objektiin.
 - Tulostilat säilyvät: completed, partial ja failed.
 - Maintenance voi tuottaa esimerkiksi analyysin, ehdotuksen tai muutoksen varmennusartefaktin; se ei julkaise niitä oletusarvoisesti.
 
@@ -183,6 +183,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.3 – 1.12.2026:** yhdenmukaistettiin laaduntarkistukset kaikkien tehtäväluokkien yhteiseen quality_checks-kenttään ja poistettiin maintenance-tuloksen päällekkäinen checks-taulukko.
 - **1.0.2 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 valmistuminen ja seuraavaksi riippuvaksi työksi run-/tapahtumaskeema #314.
 - **1.0.1 – 1.12.2026:** täsmennettiin yhteisen result-objektin vähimmäiskentät ja tyhjän artefaktiluettelon merkitys; toteutustiketit #313–#314 luotiin.
 - **1.0.0 – 1.12.2026:** määriteltiin yleinen v2-toimitus, 0..N-artefaktit ja julkaisut, luokkakohtaiset tulokset, kanoninen run-tietue, tapahtumahistoria sekä v1/v2-yhteensopivuus ja toteutusjärjestys.
