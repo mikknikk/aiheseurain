@@ -64,7 +64,7 @@ class ExternalCronTriggerTests(unittest.TestCase):
             args,
         )
         self.assertNotIn("test-token", args)
-        self.assertIn('{"ref":"main"}', args)
+        self.assertIn('{"ref":"main","inputs":{"trigger_type":"scheduled"}}', args)
         self.assertIn("2022-11-28", args)
 
     def test_rejects_environment_file_with_group_or_other_permissions(self):
