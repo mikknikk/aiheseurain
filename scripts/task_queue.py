@@ -312,6 +312,41 @@ def latest_interval_due(
         return None
     raise ValueError("Tuntematon suoritusvälin yksikkö.")
 
+
+def retry_from_task_policy(
+    task_request: dict[str, Any],
+    *,
+    phase: str,
+    now: str,
+    deadline_at: str,
+    attempt_number: int,
+    attempt_id: str,
+    error_class: str,
+    idempotent: bool,
+) -> dict[str, Any]:
+    """Sovella tehtäväpyynnön muuttumatonta vaihekohtaista retry-snapshotia."""
+    resolved = task_request.get("resolved_config", {})
+    execution = resolved.get("execution_policy", {}) if isinstance(resolved, dict) else {}
+    policy = execution.get(phase) if isinstance(execution, dict) else None
+    if not isinstance(policy, dict) or not isinstance(policy.get("retry"), dict):
+        raise ValueError(f"Tehtäväpyynnöstä puuttuu {phase}-vaiheen retry-politiikka.")
+    retry = policy["retry"]
+    return retry_decision(
+        now=now,
+        deadline_at=deadline_at,
+        attempt_number=attempt_number,
+        max_attempts=retry["max_attempts"],
+        initial_delay_seconds=retry["initial_delay_seconds"],
+        multiplier=retry["multiplier"],
+        max_delay_seconds=retry["max_delay_seconds"],
+        jitter_percent=retry["jitter_percent"],
+        error_class=error_class,
+        idempotent=idempotent,
+        run_id=task_request["run_id"],
+        attempt_id=attempt_id,
+    )
+
+
 def deadline_state(*, now: str, deadline_at: str) -> str:
     """Palauta active tai timed_out tehtävän toimitusmääräajan perusteella."""
     return "timed_out" if parse_time(now) >= parse_time(deadline_at) else "active"
