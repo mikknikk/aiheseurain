@@ -237,6 +237,9 @@
         },
         "scheduled_at": {
           "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "source_run_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
         }
       },
       "required": [
@@ -345,7 +348,8 @@
             "required": [
               "event_type",
               "event_id",
-              "observed_at"
+              "observed_at",
+              "source_run_id"
             ],
             "not": {
               "anyOf": [
