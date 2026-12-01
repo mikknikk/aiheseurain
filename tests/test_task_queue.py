@@ -106,6 +106,20 @@ class SchedulingRuleTests(unittest.TestCase):
         )
         self.assertEqual(due, "2026-12-15T09:00:00+02:00")
 
+    def test_cron_skips_nonexistent_local_time_during_spring_forward(self):
+        due = latest_cron_occurrence(
+            "30 2 * * *", now="2026-03-29T04:00:00+03:00",
+            timezone_name="Europe/Helsinki", search_days=2,
+        )
+        self.assertEqual(due, "2026-03-28T02:30:00+02:00")
+
+    def test_cron_chooses_later_fold_for_ambiguous_local_time(self):
+        due = latest_cron_occurrence(
+            "30 3 * * *", now="2026-10-25T04:00:00+02:00",
+            timezone_name="Europe/Helsinki", search_days=2,
+        )
+        self.assertEqual(due, "2026-10-25T03:30:00+02:00")
+
     def test_calendar_interval_keeps_local_clock_across_dst(self):
         due = latest_interval_due(
             "2026-03-22T09:00:00+02:00",
