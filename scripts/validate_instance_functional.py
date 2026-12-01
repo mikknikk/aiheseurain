@@ -433,14 +433,25 @@ def main():
     parser.add_argument("--task",type=Path)
     parser.add_argument("--delivery",type=Path)
     parser.add_argument("--run",type=Path)
+    parser.add_argument("--allow-candidate-errors",action="store_true")
     args=parser.parse_args(); revisions=None
     if args.revisions:
         try: revisions=read(args.revisions)
         except Exception as e: print(f"Virhe: revisiotiedoston lukeminen epäonnistui: {e}",file=sys.stderr); return 1
     errors=validate(args.instance_root,args.software_root,revisions,args.task,args.delivery,args.run)
-    if errors:
-        for e in errors: print(f"Virhe: {e}",file=sys.stderr)
-        print(f"Toiminnallinen validointi epäonnistui: {len(errors)} virhettä.",file=sys.stderr); return 1
-    print("Instanssin määritysten ja aineistojen toiminnallinen validointi onnistui."); return 0
+    candidate_prefixes = (
+        "config/topics/", "config/maintenance-tasks/", "data/maintenance-requests/"
+    )
+    candidate_errors = [
+        error for error in errors
+        if error.split(" | ", 1)[0].startswith(candidate_prefixes)
+    ] if args.allow_candidate_errors else []
+    blocking_errors = [error for error in errors if error not in candidate_errors]
+    for error in candidate_errors:
+        print(f"Varoitus: ehdokastiedosto ohitetaan jonotuksessa: {error}",file=sys.stderr)
+    if blocking_errors:
+        for e in blocking_errors: print(f"Virhe: {e}",file=sys.stderr)
+        print(f"Toiminnallinen validointi epäonnistui: {len(blocking_errors)} estävää virhettä.",file=sys.stderr); return 1
+    print("Instanssin yleinen toiminnallinen validointi onnistui."); return 0
 
 if __name__=="__main__": raise SystemExit(main())
