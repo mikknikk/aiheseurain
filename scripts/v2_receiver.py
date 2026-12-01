@@ -108,6 +108,9 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
     for artifact in artifacts:
         path_text = artifact.get("path", "")
         try:
+            if artifact.get("repository") != "instance":
+                errors.append(f"{path_text}:unsupported_artifact_repository")
+                continue
             path = safe_path(instance_root, path_text)
             size = path.stat().st_size
             total += size
@@ -285,8 +288,13 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         producer_result = delivery.get("class_result", {}).get("result_status")
         updated["producer_status"] = producer_result
         updated["outcome"] = producer_result
+        pending_approvals = (
+            delivery.get("class_result", {}).get("approval", [])
+            if delivery.get("task_class") == "maintenance" else []
+        )
+        needs_approval = any(item.get("decision") == "pending" for item in pending_approvals)
         if not late:
-            updated["task_lifecycle"] = "completed"
+            updated["task_lifecycle"] = "waiting_approval" if needs_approval else "completed"
             updated["outcome"] = producer_result
             updated["completed_at"] = delivery.get("result", {}).get("completed_at")
         else:
