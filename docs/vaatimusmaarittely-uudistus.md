@@ -1,7 +1,7 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
 **Versio:** 0.12.118  
-**Tila:** luonnos – yksinkertaistettu toimintamalli hyväksytty suunnittelun pohjaksi; ei toteutuslupa  
+**Tila:** vaatimusmäärittelyn tavoitetila; yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate hyväksytty 1.12.2026; yksityiskohtaiset tietosopimusmuutokset toteutetaan vaiheistetusti  
 **Päiväys:** 1.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
