@@ -1,14 +1,14 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.1  
+**Versio:** 1.0.2  
 **Tila:** suunnitteluratkaisu valmis (#315); prompti ja rekisteritietue toteutettu (#316). Promptia ei ole otettu käyttöön  
-**Päivitetty:** 1.12.2026
+**Päivitetty:** 2.12.2026
 
 ## 1. Tavoite
 
 Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.0.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
 
-Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Se ei sisällä suoraan käytettävää promptitekstiä.
+Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa `prompts/producer/aiheseurain-general-producer/v2.0.0.txt`.
 
 ## 2. Promptin identiteetti ja versio
 
