@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.3  
-**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitusskeema #313 valmis, run- ja tapahtumaskeema #314 seuraava  
+**Versio:** 1.0.4  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitusskeema ja viittaustarkistin #313 valmiit, run- ja tapahtumaskeema #314 seuraava  
 **Päivitetty:** 1.12.2026
 
 ## 1. Tavoite
@@ -183,6 +183,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.4 – 1.12.2026:** kirjattiin v2-toimitusskeeman, luokkakohtaisten esimerkkien ja artefakti-/julkaisupyyntöviittausten tarkistimen #313 valmistuminen.
 - **1.0.3 – 1.12.2026:** yhdenmukaistettiin laaduntarkistukset kaikkien tehtäväluokkien yhteiseen quality_checks-kenttään ja poistettiin maintenance-tuloksen päällekkäinen checks-taulukko.
 - **1.0.2 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 valmistuminen ja seuraavaksi riippuvaksi työksi run-/tapahtumaskeema #314.
 - **1.0.1 – 1.12.2026:** täsmennettiin yhteisen result-objektin vähimmäiskentät ja tyhjän artefaktiluettelon merkitys; toteutustiketit #313–#314 luotiin.
