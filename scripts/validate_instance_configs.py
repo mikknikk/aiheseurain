@@ -683,8 +683,8 @@ def validate_instance_configs(root: Path) -> list[str]:
                 source_event = event_index.get(event_id)
                 if source_event is None:
                     errors.append(f"{run_path}.trigger_consumption.event_id: kanonista lähdetapahtumaa ei löydy")
-                elif source_event.get("event_type") != consumed.get("event_type"):
-                    errors.append(f"{run_path}.trigger_consumption.event_type: tapahtuman tyyppi ei vastaa lähdetapahtumaa")
+                elif source_event.get("event_type") != consumed.get("event_type") or source_event.get("run_id") != consumed.get("source_run_id"):
+                    errors.append(f"{run_path}.trigger_consumption: tapahtuman tyyppi tai lähdeajo ei vastaa kanonista lähdetapahtumaa")
             elif mode == "scheduled":
                 slot = consumed.get("scheduled_at")
                 key = (maintenance_id, slot)
