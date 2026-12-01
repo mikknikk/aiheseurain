@@ -26,6 +26,14 @@ jobs:
 
 
 VALID_QUEUE_WORKFLOW = f"""
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 concurrency:
   group: aiheseurain-queue-${{ github.repository }}
   cancel-in-progress: false
@@ -33,6 +41,8 @@ concurrency:
 jobs:
   queue:
     uses: mikknikk/aiheseurain/.github/workflows/queue-instance.yml@{SOFTWARE_SHA}
+    permissions:
+      contents: write
     with:
       software_revision: {SOFTWARE_SHA}
 """
@@ -110,6 +120,22 @@ class SoftwarePinTests(unittest.TestCase):
                 VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, VALID_QUEUE_WORKFLOW
             ),
             [],
+        )
+
+    def test_queue_workflow_requires_schedule_and_manual_triggers(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace("workflow_dispatch:", "manual_dispatch:")
+        self.assertTrue(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            )
+        )
+
+    def test_queue_workflow_yaml_must_parse(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW + "invalid: [yaml"
+        self.assertTrue(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+            )
         )
 
     def test_queue_workflow_requires_non_cancelling_concurrency(self) -> None:
