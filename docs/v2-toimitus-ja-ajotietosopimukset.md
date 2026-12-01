@@ -1,8 +1,8 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.10  
+**Versio:** 1.0.11  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
-**Päivitetty:** 1.12.2026
+**Päivitetty:** 2.12.2026
 
 ## 1. Tavoite
 
@@ -62,6 +62,17 @@ Jokainen artefakti kuvataan manifestissa vähintään seuraavilla kentillä:
 - sha256: sisällön tarkistussumma;
 - size_bytes: tiedoston koko;
 - valinnaiset title, description, created_at ja derived_from-viittaukset. Johdannaisviittaus osoittaa saman toimituksen toiseen artefaktiin.
+
+Toimituspaketin kanoninen rakenne on:
+
+```text
+deliveries/{delivery_id}/
+  delivery.json
+  artifacts/
+    {artifact_id}.{ext}
+```
+
+Jokaisen artefaktin `repository` on `instance` ja `path` osoittaa saman toimituspaketin `artifacts/`-hakemistoon. Paketti ei saa sisältää manifestissa ilmoittamattomia tiedostoja, symbolisia linkkejä tai muita tiedostotyyppejä. Vastaanottaja tarkistaa paketin koko sisällön toimituksen vastaanottorevisiosta. Paketin yksilöivä polku ja tiedostoluettelo estävät sen, että samassa commitissa oleva ylimääräinen aineisto jäisi tarkistamatta.
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
@@ -161,6 +172,7 @@ Tapahtumatyyppien täsmällinen luettelo ja details-kenttien skeemat määritell
 - V1-toimitusmetatiedot, run-tietueet ja tapahtumat säilyvät muuttumattomina.
 - V2-skeemat lisätään erillisinä tiedostoina; olemassa olevia v1-skeemoja ei laajenneta production-kentillä.
 - Arkistohaara säilyttää alkuperäiset toimituspaketit ja niiden artefaktit. Run-tietue ja tapahtumahistoria viittaavat niihin.
+- **Avoin toteutusta estävä täsmennys (#322):** ennen ensimmäistä toimitusta syntyvän v2-tehtäväpyynnön sekä alustavan kanonisen run-/events-tilan pysyvää haaraa ja polkua ei ole vielä määritelty. Vastaanotto ei saa muodostaa puuttuvaa alkutilaa toimituksesta. #318–#321:n GitHub-työnkulkuintegraatio viimeistellään vasta, kun #322 määrittää tämän yksiselitteisesti.
 - Julkiseen main-haaraan kirjoitetaan vain hyväksytyn julkaisun lopputulos; toimituspaketteja tai käsittelyhistoriaa ei tallenneta sinne.
 - Vanhat ajot luetaan v1-skeemalla, uudet v2-ajot v2-skeemalla. Automaattista historiatietueiden migraatiota ei tehdä.
 - Toimituksen commit-SHA sekä artefaktien polut, koot ja SHA-256-tarkistussummat mahdollistavat sisällön jälkikäteisen todentamisen.
@@ -183,6 +195,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.11 – 2.12.2026:** yhdenmukaistettiin v2-toimituspaketin konkreettinen polkurakenne tuottajapromptin ja toimitusesimerkkien kanssa: delivery.json sekä manifestissa luetellut artefaktit saman delivery_id-hakemiston alla. Täsmennettiin, että paketin ylimääräiset tiedostot hylätään. Kirjattiin avoin v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikka (#322), joka on ratkaistava ennen vastaanottotyönkulun Git-integraation viimeistelyä.
 - **1.0.10 – 1.12.2026:** täsmennettiin, ettei artefaktimanifesti sisällä oman toimituscommitinsa SHA:ta; toimituscommit yksilöi koko paketin run-tietueessa ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla.
 - **1.0.9 – 1.12.2026:** poistettiin artefaktimanifestin itseviittaava revision-kenttä; koko toimituspaketin SHA yksilöidään run-tietueen deliveries[].revision-kentässä ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla.
 - **1.0.8 – 1.12.2026:** täsmennettiin lähtörevisioiden ristiinvalidointi run-tietueen snapshotiin ja artefaktirevision vertailu toimituscommitin revisioon.
