@@ -29,13 +29,13 @@ EXAMPLES = {
         "schema_version":"1.0.0","id":"general-news","task_type":"news-report","description":"Example profile","settings":{},"instruction":"docs/profiles/general-news.md"},
     "configuration/topic.schema.json": {
         "schema_version":"1.0.0","topic_id":"example-topic","tracking_id":UUID,"task_type":"news-report","enabled":False,
-        "profiles":["general-news"],"interval":{"value":7,"unit":"day"},"settings":{},
+        "profiles":["general-news"],"interval":{"value":7,"unit":"day"},"initial_due_at":STAMP,"settings":{},
         "source_registry":{"repository":"instance","path":"data/sources/registry.json"},
         "source_selection":{"mode":"inherit","entries":[]},"instruction":"docs/topics/example-topic.md"},
     "configuration/maintenance-task.schema.json": {
         "schema_version":"1.0.0","maintenance_task_id":UUID,"maintenance_type_id":"integrity-review","description":"Example maintenance task",
-        "enabled":False,"scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual","requester_id":"example"},
-        "settings":{"activity_level":"advisory","allowed_actions":[]},"instruction":"docs/maintenance/integrity-review.md"},
+        "enabled":False,"scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual"},
+        "settings":{"activity_level":"advisory","allowed_actions":[]},"instruction":"docs/maintenance/integrity-review.md","execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
     "configuration/source-registry.schema.json":{"schema_version":"1.0.0","sources":[]},
     "configuration/source-proposal.schema.json":{
         "schema_version":"1.0.0","proposal_id":UUID,"status":"pending",
@@ -49,9 +49,9 @@ EXAMPLES = {
         "schema_version":"1.0.0","task_class":"tracking","run_id":"20261130-120000-p0200-topic-a-news-report","software_revision":SHA,"instance_revision":SHA,
         "issued_at":STAMP,"deadline_at":"2026-11-30T13:00:00+02:00","inputs":[],
         "instructions":[{"id":"base-prompt","repository":"software","path":"prompts/base.txt","revision":SHA}],
-        "resolved_config":{"timezone":"Europe/Helsinki"},
+        "resolved_config":{"timezone":"Europe/Helsinki","execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
         "tracking_id":UUID,"topic_id":"topic-a","task_type":"news-report","period":{"from":STAMP,"to":None},
-        "history":{"repository":"instance","path":"feeds/topic-a/news-report.xml","revision":SHA},"profiles":[]},
+        "history":{"repository":"instance","path":"feeds/topic-a/news-report.xml","revision":SHA},"profiles":[],"scheduled_due_at":STAMP},
     "delivery/delivery-metadata.schema.json":{
         "schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","delivery_id":"delivery-1",
         "software_revision":SHA,"instance_revision":SHA,"producer":{"id":"chatgpt","version":"1.0.0"},
@@ -136,9 +136,9 @@ class SchemaContractTests(unittest.TestCase):
             "issued_at":"2026-12-01T12:00:00+02:00","deadline_at":"2026-12-01T13:00:00+02:00",
             "inputs":[],
             "instructions":[{"id":"maintenance-guide","repository":"instance","path":"docs/maintenance/integrity-review.md","revision":SHA}],
-            "resolved_config":{"timezone":"Europe/Helsinki","activity_level":"advisory","allowed_actions":[]},
+            "resolved_config":{"timezone":"Europe/Helsinki","activity_level":"advisory","allowed_actions":[],"execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
             "maintenance_task_id":UUID,"maintenance_type_id":"integrity-review",
-            "scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual","requester_id":"maintainer"}
+            "scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual","requester_id":"maintainer","request_id":"11111111-1111-4111-8111-111111111111","observed_at":STAMP}
         }
         errors = validate_data(candidate, SCHEMAS / "task/task-request.schema.json", self.catalog, "maintenance-task")
         self.assertEqual(errors, [])
