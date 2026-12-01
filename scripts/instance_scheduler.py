@@ -544,7 +544,7 @@ def append_queue_check(
         record["error"] = error[:4000]
     history_path.parent.mkdir(parents=True, exist_ok=True)
     with history_path.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\\n")
+        stream.write(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n")
     return record
 
 
