@@ -4,7 +4,7 @@
   "run_id": "20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32",
   "delivery_id": "f506d5e4-1f42-4a78-b132-a0df4d3c9e66",
   "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "instance_revision": "cccccccccccccccccccccccccccccccccccccccc",
   "producer": {
     "id": "chatgpt-maintenance-producer",
     "version": "2.0.0",
