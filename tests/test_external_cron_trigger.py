@@ -20,7 +20,7 @@ class ExternalCronTriggerTests(unittest.TestCase):
         self.args_file = self.root / "curl-args.txt"
         self.curl = self.fake_bin / "curl"
         self.curl.write_text(
-            "#!/usr/bin/env bash\n"
+            "#!/bin/sh\n"
             "printf '%s\\n' \"$@\" > \"$CURL_ARGS_FILE\"\n"
             "printf '204'\n",
             encoding="utf-8",
@@ -48,7 +48,7 @@ class ExternalCronTriggerTests(unittest.TestCase):
 
     def run_script(self):
         return subprocess.run(
-            ["bash", str(SCRIPT)],
+            ["sh", str(SCRIPT)],
             env=self.env,
             text=True,
             capture_output=True,
