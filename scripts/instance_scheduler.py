@@ -613,13 +613,13 @@ def process_instance(
                 lifecycle = "expired"
             else:
                 result = {"status": "active_task_exists", "run_id": active_run_id, "created": False}
-            append_queue_check(
-                root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
-                result="active_task_exists", software_revision=software_revision,
-                instance_revision=instance_revision, check_interval_minutes=check_interval,
-                run_id=active_run_id,
-            )
-            return result
+                append_queue_check(
+                    root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+                    result="active_task_exists", software_revision=software_revision,
+                    instance_revision=instance_revision, check_interval_minutes=check_interval,
+                    run_id=active_run_id,
+                )
+                return result
         if lifecycle not in {"waiting_approval", "completed", "failed", "cancelled", "expired"}:
             raise ValueError(f"Aktiivisen ajon tuntematon elinkaaritila: {lifecycle}")
         active_path.unlink()
