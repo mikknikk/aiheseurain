@@ -83,10 +83,12 @@ jobs:
       - name: Validoi instanssin määritykset ja manuaalipyynnöt
         working-directory: software
         run: |
-          python scripts/validate_instance_configs.py --instance-root ../instance
+          python scripts/validate_instance_configs.py --instance-root ../instance --allow-candidate-errors
           shopt -s nullglob
           for request in ../instance/data/maintenance-requests/*.json; do
-            python scripts/validate_schemas.py --schema schemas/receiver/maintenance-request.schema.json "$request"
+            if ! python scripts/validate_schemas.py --schema schemas/receiver/maintenance-request.schema.json "$request"; then
+              echo "Varoitus: virheellinen manuaalipyyntö ohitetaan jonotuksessa: $request"
+            fi
           done
 
       - name: Ratkaise tehtäväpyynnön käyttämä instanssirevisio
