@@ -73,7 +73,8 @@
       "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "published_at": "2026-12-02T09:06:00+02:00",
       "verified_at": "2026-12-02T09:06:05+02:00",
-      "verification_status": "passed"
+      "verification_status": "passed",
+      "delivery_id": "d3e8b3c2-9d20-4e56-9e10-8fbd2b1a7c44"
     }
   ],
   "created_at": "2026-12-02T09:00:03+02:00",
