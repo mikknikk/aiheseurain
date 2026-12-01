@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/configuration/production-task.schema.json",
+  "title": "Production-tehtävän määritys",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "production_task_id": {"$ref": "../common/primitives.schema.json#/$defs/uuidv4"},
+    "description": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "enabled": {"type": "boolean"},
+    "task_type": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+    "topic_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+    "profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "../common/primitives.schema.json#/$defs/identifier"}
+    },
+    "settings": {"type": "object"},
+    "inputs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/inputReference"}
+    },
+    "source_registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "path"],
+      "properties": {
+        "repository": {"const": "instance"},
+        "path": {"$ref": "../common/primitives.schema.json#/$defs/path"}
+      }
+    },
+    "source_selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "entries"],
+      "properties": {
+        "mode": {"enum": ["inherit", "extend", "replace"]},
+        "entries": {
+          "type": "array",
+          "items": {"$ref": "https://schemas.aiheseurain/common/sources.schema.json#/$defs/sourceReference"}
+        }
+      }
+    },
+    "publication_targets": {
+      "type": "array",
+      "items": {"$ref": "./publication-target.schema.json"}
+    },
+    "instruction": {"$ref": "../common/primitives.schema.json#/$defs/path"},
+    "execution": {"$ref": "#/$defs/execution"},
+    "execution_policy": {"$ref": "#/$defs/executionPolicy"}
+  },
+  "required": [
+    "schema_version", "production_task_id", "description", "enabled",
+    "task_type", "settings", "inputs", "publication_targets",
+    "instruction", "execution", "execution_policy"
+  ],
+  "$defs": {
+    "inputReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "repository", "path"],
+      "properties": {
+        "id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "kind": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
+        "repository": {"$ref": "../common/primitives.schema.json#/$defs/repository"},
+        "path": {"$ref": "../common/primitives.schema.json#/$defs/path"}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["manual", "scheduled", "event"]},
+        "schedule": {"type": "string", "minLength": 1, "maxLength": 100},
+        "event_type": {"$ref": "../common/primitives.schema.json#/$defs/identifier"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"mode": {"const": "manual"}}, "required": ["mode"]},
+          "then": {"not": {"anyOf": [{"required": ["schedule"]}, {"required": ["event_type"]}]}}
+        },
+        {
+          "if": {"properties": {"mode": {"const": "scheduled"}}, "required": ["mode"]},
+          "then": {"required": ["schedule"], "not": {"required": ["event_type"]}}
+        },
+        {
+          "if": {"properties": {"mode": {"const": "event"}}, "required": ["mode"]},
+          "then": {"required": ["event_type"], "not": {"required": ["schedule"]}}
+        }
+      ]
+    },
+    "retryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_attempts", "initial_delay_seconds", "multiplier", "max_delay_seconds", "jitter_percent"],
+      "properties": {
+        "max_attempts": {"type": "integer", "minimum": 1},
+        "initial_delay_seconds": {"type": "integer", "minimum": 1},
+        "multiplier": {"type": "number", "minimum": 1},
+        "max_delay_seconds": {"type": "integer", "minimum": 1},
+        "jitter_percent": {"type": "integer", "minimum": 0, "maximum": 100}
+      }
+    },
+    "executionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task", "receiver"],
+      "properties": {
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["deadline_seconds", "retry"],
+          "properties": {
+            "deadline_seconds": {"type": "integer", "minimum": 1},
+            "retry": {"$ref": "#/$defs/retryPolicy"}
+          }
+        },
+        "receiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["deadline_seconds", "retry"],
+          "properties": {
+            "deadline_seconds": {"type": "integer", "minimum": 1},
+            "retry": {"$ref": "#/$defs/retryPolicy"}
+          }
+        }
+      }
+    }
+  }
+}
