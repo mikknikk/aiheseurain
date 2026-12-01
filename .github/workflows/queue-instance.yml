@@ -142,28 +142,32 @@ jobs:
 
             # Varmennus koski GITHUB_SHA-revisiota. Älä käytä uudempaa
             # määritys-, ohje-, tapahtuma- tai ajohistoriaa ilman uutta validointia.
+            validation_error=""
             if ! git merge-base --is-ancestor "$GITHUB_SHA" "$expected_head"; then
-              echo "Virhe: validoitu instanssirevisio ei ole nykyisen HEADin esi-isä."
-              exit 1
-            fi
-            changed_inputs=$(git diff --name-only "$GITHUB_SHA" "$expected_head" -- \
-              config docs data/sources data/maintenance-requests data/tehtava.json data/queue-checks.jsonl runs \
-              .github/workflows/start-instance.yml .github/workflows/queue-check.yml)
-            if [ -n "$changed_inputs" ]; then
-              echo "Virhe: instanssin syöteaineisto muuttui validoinnin jälkeen; seuraava tarkistus validoi uuden revision."
-              printf '%s\n' "$changed_inputs"
-              exit 1
+              validation_error="Validoitu instanssirevisio ei ole nykyisen HEADin esi-isä."
+            else
+              changed_inputs=$(git diff --name-only "$GITHUB_SHA" "$expected_head" -- \
+                config docs data/sources data/maintenance-requests data/tehtava.json data/queue-checks.jsonl runs \
+                .github/workflows/start-instance.yml .github/workflows/queue-check.yml)
+              if [ -n "$changed_inputs" ]; then
+                validation_error="Instanssin syöteaineisto muuttui validoinnin jälkeen: $changed_inputs"
+              fi
             fi
 
-            set +e
-            scheduler_output=$(python ../software/scripts/instance_scheduler.py \
-              --instance-root . \
-              --software-revision "$SOFTWARE_REVISION" \
-              --instance-revision "$expected_head" \
-              --trigger "$TRIGGER_TYPE" \
-              --workflow-run-id "$GITHUB_RUN_ID" 2>&1)
-            scheduler_status=$?
-            set -e
+            if [ -n "$validation_error" ]; then
+              scheduler_status=1
+              scheduler_output="$validation_error"
+            else
+              set +e
+              scheduler_output=$(python ../software/scripts/instance_scheduler.py \
+                --instance-root . \
+                --software-revision "$SOFTWARE_REVISION" \
+                --instance-revision "$expected_head" \
+                --trigger "$TRIGGER_TYPE" \
+                --workflow-run-id "$GITHUB_RUN_ID" 2>&1)
+              scheduler_status=$?
+              set -e
+            fi
 
             if [ "$scheduler_status" -ne 0 ]; then
               echo "$scheduler_output"
