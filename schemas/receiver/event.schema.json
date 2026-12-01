@@ -184,6 +184,24 @@
         "summary": {
           "type": "string",
           "maxLength": 4000
+        },
+        "phase": {
+          "enum": [
+            "task",
+            "receiver"
+          ]
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "next_attempt_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "error_class": {
+          "enum": [
+            "transient"
+          ]
         }
       },
       "required": [],
