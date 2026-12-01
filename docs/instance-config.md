@@ -75,7 +75,7 @@ Ohjelmistorepon `schemas/`-hakemisto sisältää Draft 2020-12 -skeemat seuraavi
 
 - `common/`: yhteiset perustyypit sekä lähde- ja sisältökanavarakenteet;
 - `configuration/`: v1- ja v2-tehtävätyypit, tehtävätyyppikohtaiset asetusskeemat, profiilit, v1- ja v2-aihemääritykset, production-tehtävät, julkaisukohteet, lähderekisteri ja lähde-ehdotukset;
-- `task/`: tracking- ja maintenance-luokan tehtäväpyynnöt;
+- `task/`: tehtäväpyyntö v1 (tracking/maintenance) ja tehtäväpyyntö v2 (tracking/production/maintenance);
 - `delivery/`: molempien tehtäväluokkien toimitusmetatiedot, havainnot, lähdetarkistukset ja laaduntarkistukset;
 - `receiver/`: kanoninen ajotietue, tapahtumat, lähdetilastot ja säilytystiedot.
 
