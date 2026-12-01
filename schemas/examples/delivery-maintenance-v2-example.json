@@ -74,12 +74,6 @@
         "change_content": "Add a new source entry."
       }
     ],
-    "checks": [
-      {
-        "check_id": "proposal-complete",
-        "status": "passed"
-      }
-    ],
     "approval": [],
     "changes": []
   }
