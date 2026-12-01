@@ -19,6 +19,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from scripts.task_queue import parse_cron
+
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -296,6 +298,8 @@ def validate_instance_configs(root: Path) -> list[str]:
     root = root.resolve()
     registry = validate_registry(root, errors)
     validate_markdown_links(root, errors)
+    instance_config = read_json(root / "config/instance.json", errors) if (root / "config/instance.json").exists() else {}
+    timezone_name = instance_config.get("timezone") if isinstance(instance_config, dict) else None
 
     task_types: dict[str, dict] = {}
     task_type_dir = root / "config/task-types"
@@ -455,7 +459,15 @@ def validate_instance_configs(root: Path) -> list[str]:
                 if parsed_due is None or parsed_due.tzinfo is None or parsed_due.utcoffset() is None:
                     raise ValueError("UTC-offset puuttuu")
             except ValueError:
+                parsed_due = None
                 errors.append(f"{loc}.initial_due_at: vaaditaan offsetillinen ISO 8601 -aikaleima")
+            if parsed_due is not None and timezone_name:
+                try:
+                    local_due = parsed_due.astimezone(ZoneInfo(timezone_name))
+                    if parsed_due.utcoffset() != local_due.utcoffset():
+                        errors.append(f"{loc}.initial_due_at: UTC-offset ei vastaa instanssin IANA-aikavyöhykettä")
+                except (ZoneInfoNotFoundError, ValueError):
+                    errors.append(f"{loc}.initial_due_at: instanssin aikavyöhyke ei ole kelvollinen")
             interval = data.get("interval")
             if not isinstance(interval, dict) or set(interval) != {"value", "unit"}:
                 errors.append(f"{loc}.interval: odotetaan value- ja unit-kentät")
@@ -544,8 +556,10 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.trigger: event edellyttää event_type-arvoa")
             elif trigger["mode"] == "scheduled":
                 expression = trigger.get("schedule")
-                if not isinstance(expression, str) or len(expression.split()) != 5:
-                    errors.append(f"{loc}.trigger.schedule: ajastuksen on oltava viisikenttäinen cron-lauseke")
+                try:
+                    parse_cron(expression)
+                except (TypeError, ValueError):
+                    errors.append(f"{loc}.trigger.schedule: ajastuksen on oltava kelvollinen viisikenttäinen numeerinen cron-lauseke")
             settings = data.get("settings")
             if not isinstance(settings, dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
