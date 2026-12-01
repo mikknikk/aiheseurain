@@ -7,6 +7,7 @@ revisiot ja määritysten yhdistämisjärjestyksen. Se ei korjaa aineistoa.
 from __future__ import annotations
 import argparse, copy, json, sys
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 from typing import Any
 
@@ -45,11 +46,49 @@ def merge(a: dict,b: dict) -> dict:
     return out
 
 def stamp(value: Any):
-    if not isinstance(value,str): return None
+    """Jäsennä aikaleima vain, jos siinä on yksiselitteinen UTC-offset."""
+    if not isinstance(value, str):
+        return None
     try:
-        d=datetime.fromisoformat(value.replace("Z","+00:00"))
-        return d if d.tzinfo else None
-    except ValueError: return None
+        parsed = datetime.fromisoformat(value)
+        return parsed if parsed.tzinfo is not None else None
+    except ValueError:
+        return None
+
+
+def local_stamp(value: Any, timezone_name: str):
+    """Varmista, että aikaleiman offset vastaa instanssin IANA-aikavyöhykettä."""
+    parsed = stamp(value)
+    if parsed is None:
+        return None
+    try:
+        local = parsed.astimezone(ZoneInfo(timezone_name))
+    except (ZoneInfoNotFoundError, ValueError):
+        return None
+    return local if parsed.utcoffset() == local.utcoffset() else None
+
+
+def expected_run_id(task: dict, issued_at: datetime, timezone_name: str) -> str:
+    """Muodosta run_id hyväksytyssä muodossa ilman merkkijonon pilkkomista."""
+    local = issued_at.astimezone(ZoneInfo(timezone_name))
+    offset_minutes = int(local.utcoffset().total_seconds() // 60)
+    sign = "p" if offset_minutes >= 0 else "m"
+    absolute = abs(offset_minutes)
+    offset = f"{sign}{absolute // 60:02d}{absolute % 60:02d}"
+    prefix = local.strftime("%Y%m%d-%H%M%S") + f"-{offset}"
+    if task.get("task_class") == "tracking":
+        return f"{prefix}-{task.get('topic_id')}-{task.get('task_type')}"
+    return f"{prefix}-maintenance-{task.get('maintenance_task_id')}"
+
+
+def has_task_request_shape(path: Path) -> bool:
+    """Tunnista mahdollinen rinnakkainen aktiivinen tehtäväpyyntötiedosto."""
+    try:
+        value = read(path)
+    except (OSError, ValueError):
+        return False
+    return isinstance(value, dict) and "task_class" in value and "run_id" in value
+
 
 def validate(instance_root: Path, software_root: Path, revisions=None, task_path=None, delivery_path=None, run_path=None) -> list[str]:
     errors=[]
@@ -128,81 +167,159 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
             v=revisions.get(key)
             if not isinstance(v,str) or len(v)!=40 or any(c not in "0123456789abcdef" for c in v):
                 errors.append(f"<revisions> | {key} | revision | muuttumaton 40-merkkinen commit-SHA puuttuu tai on virheellinen")
+    # Ensimmäisessä versiossa aktiivinen tehtävä voi sijaita vain yhdessä kanonisessa tiedostossa.
+    canonical_task = instance_root / "data" / "tehtava.json"
+    if task_path is None and canonical_task.is_file():
+        task_path = canonical_task
+    if task_path is not None and task_path.resolve() != canonical_task.resolve():
+        errors.append(f"{task_path} | <juuri> | non_canonical_task | aktiivisen tehtäväpyynnön ainoa sallittu polku on data/tehtava.json")
+    data_root = instance_root / "data"
+    if data_root.exists():
+        candidates = list(data_root.glob("*.json"))
+        for folder in ("tasks", "tehtavat", "active-tasks"):
+            directory = data_root / folder
+            if directory.exists():
+                candidates.extend(directory.rglob("*.json"))
+        for candidate in candidates:
+            if candidate.resolve() != canonical_task.resolve() and has_task_request_shape(candidate):
+                errors.append(f"{candidate} | <juuri> | multiple_task_sources | aktiivinen tehtäväpyyntö löytyi kanonisen data/tehtava.json-tiedoston ulkopuolelta")
+
     if task_path:
         try:
-            task=read(task_path)
-            for key,field in (("software","software_revision"),("instance","instance_revision")):
-                if revisions and revisions.get(key) and task.get(field)!=revisions[key]:
+            task = read(task_path)
+            instance_config = read(instance_root / "config/instance.json")
+            timezone_name = instance_config.get("timezone")
+            try:
+                zone = ZoneInfo(timezone_name)
+            except (TypeError, ZoneInfoNotFoundError):
+                zone = None
+                errors.append(f"{instance_root / 'config/instance.json'} | timezone | timezone | instanssin IANA-aikavyöhykettä ei tunnisteta")
+            if not isinstance(task, dict):
+                raise ValueError("tehtäväpyynnön juuren on oltava JSON-objekti")
+
+            # Ohjelmisto- ja instanssirevisio rajaavat omat repositoriosisältönsä.
+            for key, field in (("software", "software_revision"), ("instance", "instance_revision")):
+                revision = revisions.get(key) if revisions else None
+                if revisions and revision and task.get(field) != revision:
                     errors.append(f"{task_path} | {field} | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
-            issued,deadline=stamp(task.get("issued_at")),stamp(task.get("deadline_at"))
-            if issued and deadline and deadline<issued:
-                errors.append(f"{task_path} | deadline_at | time_order | määräaika on ennen tehtävän muodostamista")
-            # Jokainen tehtäväpyynnön tiedostoviittaus ratkaistaan ilmoitetusta repositoriosta.
-            for field in ("inputs","instructions"):
-                for index,reference in enumerate(task.get(field,[])):
-                    if not isinstance(reference,dict): continue
-                    repository=reference.get("repository")
-                    root=software_root if repository=="software" else instance_root if repository=="instance" else None
+
+            issued = local_stamp(task.get("issued_at"), timezone_name) if zone else None
+            deadline = local_stamp(task.get("deadline_at"), timezone_name) if zone else None
+            if issued is None:
+                errors.append(f"{task_path} | issued_at | timezone_mismatch | muodostamisaika ei ole kelvollinen instanssin aikavyöhykkeessä")
+            if deadline is None:
+                errors.append(f"{task_path} | deadline_at | timezone_mismatch | määräaika ei ole kelvollinen instanssin aikavyöhykkeessä")
+            if issued and deadline and deadline <= issued:
+                errors.append(f"{task_path} | deadline_at | time_order | määräajan on oltava muodostamishetkeä myöhempi")
+            if issued and zone:
+                expected_id = expected_run_id(task, issued, timezone_name)
+                if task.get("run_id") != expected_id:
+                    errors.append(f"{task_path} | run_id | identifier_mismatch | run_id ei vastaa aikaleimaa, offsetia ja tehtäväluokan tunnisteita")
+
+            # Kaikki tiedosto- ja ohjeviittaukset ovat sidottuja repositorion commit-SHA:han.
+            for field in ("inputs", "instructions"):
+                for index, reference in enumerate(task.get(field, [])):
+                    if not isinstance(reference, dict):
+                        continue
+                    repository = reference.get("repository")
+                    root = software_root if repository == "software" else instance_root if repository == "instance" else None
                     if root is None:
                         errors.append(f"{task_path} | {field}[{index}].repository | repository | viittauksen repositorio ei ole software tai instance")
                         continue
-                    if safe(root,reference.get("path")) is None:
+                    if safe(root, reference.get("path")) is None:
                         errors.append(f"{task_path} | {field}[{index}].path | missing_file | tiedostoa ei löydy ilmoitetusta repositoriosta ja revisiosta")
-                    revision=reference.get("revision")
-                    if revision and revisions and revision!=revisions.get(repository):
-                        errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | tiedostoviittaus ei osoita tarkistettavaan muuttumattomaan revisioon")
-                    if field=="inputs" and reference.get("kind")=="source_registry" and (repository!="instance" or reference.get("path")!="data/sources/registry.json"):
+                    expected_revision = revisions.get(repository) if revisions else task.get("software_revision" if repository == "software" else "instance_revision")
+                    if reference.get("revision") != expected_revision:
+                        errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | tiedostoviittauksen revisio ei vastaa repositorion tehtävärevisiota")
+                    if field == "inputs" and reference.get("kind") == "source_registry" and (repository != "instance" or reference.get("path") != "data/sources/registry.json"):
                         errors.append(f"{task_path} | inputs[{index}] | revision_mismatch | lähderekisterin on oltava tehtävän instanssirevisiossa")
-            if task.get("task_class")=="tracking":
-                entry=topics.get(task.get("topic_id"))
+
+            snapshot = task.get("resolved_config", {})
+            if not isinstance(snapshot, dict) or snapshot.get("timezone") != timezone_name:
+                errors.append(f"{task_path} | resolved_config.timezone | protected_setting | snapshotin aikavyöhykkeen on vastattava instanssin suojattua IANA-aikavyöhykettä")
+
+            if task.get("task_class") == "tracking":
+                entry = topics.get(task.get("topic_id"))
                 if not entry:
                     errors.append(f"{task_path} | topic_id | missing_reference | aihetta ei löydy instanssirevisiosta")
                 else:
-                    topic=entry[1]
-                    if task.get("tracking_id")!=topic.get("tracking_id") or task.get("task_type")!=topic.get("task_type"):
+                    topic = entry[1]
+                    if task.get("tracking_id") != topic.get("tracking_id") or task.get("task_type") != topic.get("task_type"):
                         errors.append(f"{task_path} | tracking_id/task_type | incompatible_reference | tehtävä ei vastaa aihemääritystä")
-                    task_profiles=task.get("profiles",[])
-                    if [x.get("id") for x in task_profiles]!=topic.get("profiles",[]):
+                    task_profiles = task.get("profiles", [])
+                    if [x.get("id") for x in task_profiles] != topic.get("profiles", []):
                         errors.append(f"{task_path} | profiles | merge_order | tehtävän profiilit tai niiden järjestys eivät vastaa aihemääritystä")
-                    for index,profile_ref in enumerate(task_profiles):
-                        profile_entry=profiles.get(profile_ref.get("id"))
-                        if not profile_entry: continue
-                        expected_path=profile_entry[0].relative_to(instance_root).as_posix()
-                        if profile_ref.get("repository")!="instance" or profile_ref.get("path")!=expected_path:
+                    for index, profile_ref in enumerate(task_profiles):
+                        profile_entry = profiles.get(profile_ref.get("id"))
+                        if not profile_entry:
+                            continue
+                        expected_path = profile_entry[0].relative_to(instance_root).as_posix()
+                        if profile_ref.get("repository") != "instance" or profile_ref.get("path") != expected_path:
                             errors.append(f"{task_path} | profiles[{index}] | repository_mismatch | profiiliviittaus ei osoita instanssin oikeaan tiedostoon")
-                        if profile_ref.get("revision") and revisions and profile_ref.get("revision")!=revisions.get("instance"):
-                            errors.append(f"{task_path} | profiles[{index}].revision | revision_mismatch | profiili ei ole tehtävän instanssirevisiossa")
-                    task_type=types.get(task.get("task_type"))
+                        if profile_ref.get("revision") != (revisions.get("instance") if revisions else task.get("instance_revision")):
+                            errors.append(f"{task_path} | profiles[{index}].revision | revision_mismatch | profiilin revisio ei vastaa tehtävän instanssirevisiota")
+
+                    task_type = types.get(task.get("task_type"))
                     if task_type:
-                        merged=copy.deepcopy(task_type[1].get("defaults",{}))
+                        merged = copy.deepcopy(task_type[1].get("defaults", {}))
                         for profile_ref in task_profiles:
-                            profile_entry=profiles.get(profile_ref.get("id"))
+                            profile_entry = profiles.get(profile_ref.get("id"))
                             if profile_entry:
-                                merged=merge(merged,profile_entry[1].get("settings",{}))
-                        merged=merge(merged,topic.get("settings",{}))
-                        if task.get("resolved_config")!=merged:
-                            errors.append(f"{task_path} | resolved_config | merge_mismatch | snapshot ei vastaa oletusten, järjestettyjen profiilien ja aiheen asetusten yhdistämistulosta")
-                        from jsonschema import Draft202012Validator,FormatChecker
-                        ref=task_type[1].get("config_schema",{})
-                        sp=safe(software_root,ref.get("path"))
-                        if sp:
-                            sc=read(sp)
-                            for e in Draft202012Validator(sc,format_checker=FormatChecker()).iter_errors(task.get("resolved_config")):
-                                fld=".".join(str(x) for x in e.absolute_path) or "<juuri>"
-                                errors.append(f"{task_path} | resolved_config.{fld} | {e.validator} | tehtävän asetussnapshot ei kelpaa: {e.message}")
-                    period=task.get("period",{}); start,end=stamp(period.get("from")),stamp(period.get("to"))
-                    if start and end and end<start:
-                        errors.append(f"{task_path} | period.to | time_order | seurantajakson loppu on ennen alkua")
-            elif task.get("task_class")=="maintenance":
-                entry=maint.get(task.get("maintenance_task_id"))
+                                merged = merge(merged, profile_entry[1].get("settings", {}))
+                        merged = merge(merged, topic.get("settings", {}))
+                        if "timezone" in merged:
+                            errors.append(f"{task_path} | resolved_config.timezone | protected_setting | lähdemääritys yrittää ylikirjoittaa järjestelmän aikavyöhykkeen")
+                        expected_snapshot = merge(merged, {"timezone": timezone_name})
+                        if snapshot != expected_snapshot:
+                            errors.append(f"{task_path} | resolved_config | merge_mismatch | snapshot ei vastaa tehtävätyypin oletusten, järjestyksessä yhdistettyjen profiilien, aiheen asetusten ja järjestelmän aikavyöhykkeen yhdistämistulosta")
+                        config_ref = task_type[1].get("config_schema", {})
+                        schema_path = safe(software_root, config_ref.get("path"))
+                        if schema_path:
+                            try:
+                                from jsonschema import Draft202012Validator, FormatChecker
+                                schema = read(schema_path)
+                                Draft202012Validator.check_schema(schema)
+                                # timezone validoidaan erikseen IANA-tietokannasta; tehtävätyypin skeema rajaa muut asetukset.
+                                task_settings = {key: value for key, value in snapshot.items() if key != "timezone"}
+                                for error in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(task_settings):
+                                    field = ".".join(str(part) for part in error.absolute_path) or "<juuri>"
+                                    errors.append(f"{task_path} | resolved_config.{field} | {error.validator} | tehtävän asetussnapshot ei kelpaa: {error.message}")
+                            except Exception as error:
+                                errors.append(f"{task_path} | resolved_config | schema | tehtävätyypin asetusskeeman tarkistus epäonnistui: {error}")
+
+                    period = task.get("period", {})
+                    start = local_stamp(period.get("from"), timezone_name) if zone else None
+                    end = local_stamp(period.get("to"), timezone_name) if zone and period.get("to") is not None else None
+                    if start is None:
+                        errors.append(f"{task_path} | period.from | timezone_mismatch | alkuaika ei ole kelvollinen instanssin aikavyöhykkeessä")
+                    if period.get("to") is not None and end is None:
+                        errors.append(f"{task_path} | period.to | timezone_mismatch | loppuaika ei ole kelvollinen instanssin aikavyöhykkeessä")
+                    if start and end and end <= start:
+                        errors.append(f"{task_path} | period.to | time_order | seurantajakson lopun on oltava alkuaikaa myöhempi")
+
+                    history = task.get("history", {})
+                    expected_history_path = f"feeds/{task.get('topic_id')}/{task.get('task_type')}.xml"
+                    if history.get("repository") != "instance" or history.get("path") != expected_history_path:
+                        errors.append(f"{task_path} | history | history_reference | RSS-historian on viitattava instanssirepositorion aiheen ja tehtävätyypin mukaiseen syötepolkuun")
+                    history_revision = history.get("revision")
+                    if not isinstance(history_revision, str) or len(history_revision) != 40 or any(char not in "0123456789abcdef" for char in history_revision):
+                        errors.append(f"{task_path} | history.revision | revision | RSS-historian lähtörevision on oltava muuttumaton 40-merkkinen commit-SHA")
+
+            elif task.get("task_class") == "maintenance":
+                entry = maint.get(task.get("maintenance_task_id"))
                 if not entry:
                     errors.append(f"{task_path} | maintenance_task_id | missing_reference | ylläpitotehtävää ei löydy")
-                elif entry[1].get("maintenance_type_id")!=task.get("maintenance_type_id") or entry[1].get("scope")!=task.get("scope") or entry[1].get("trigger")!=task.get("trigger"):
-                    errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomääritystä")
-                elif task.get("resolved_config")!=entry[1].get("settings"):
-                    errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa instanssimääritystä")
-        except Exception as e:
-            errors.append(f"{task_path} | <juuri> | task | tehtäväpyynnön tarkistus epäonnistui: {e}")
+                else:
+                    definition = entry[1]
+                    if definition.get("maintenance_type_id") != task.get("maintenance_type_id") or definition.get("scope") != task.get("scope") or definition.get("trigger") != task.get("trigger"):
+                        errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomääritystä")
+                    settings = definition.get("settings", {})
+                    if "timezone" in settings:
+                        errors.append(f"{task_path} | resolved_config.timezone | protected_setting | ylläpitomääritys yrittää ylikirjoittaa järjestelmän aikavyöhykkeen")
+                    expected_snapshot = merge(settings, {"timezone": timezone_name})
+                    if snapshot != expected_snapshot:
+                        errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa ylläpitomäärityksen asetuksia ja järjestelmän aikavyöhykettä")
+
     if delivery_path and task_path:
         try:
             task,delivery=read(task_path),read(delivery_path)
