@@ -49,12 +49,12 @@ class GitCasPushTests(unittest.TestCase):
         git(self.repo, "commit", "-m", "queue task")
         local_head = git(self.repo, "rev-parse", "HEAD")
 
-        self.assertTrue(compare_and_swap_push(self.initial_head))
+        self.assertTrue(compare_and_swap_push(self.initial_head, cwd=self.repo))
         self.assertEqual(git(self.remote, "rev-parse", "refs/heads/main"), local_head)
 
     def test_competing_push_is_rejected_without_overwriting_remote_head(self) -> None:
         subprocess.run(
-            ["git", "clone", str(self.remote), str(self.competitor)],
+            ["git", "clone", "--branch", "main", str(self.remote), str(self.competitor)],
             check=True, capture_output=True,
         )
         configure(self.competitor)
