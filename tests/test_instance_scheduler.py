@@ -57,26 +57,34 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def add_tracking_configuration(self):
         self.write("config/task-types/news-report.json", {
-            "id": "news-report", "defaults": {"search_terms": []},
+            "schema_version": "1.0.0", "id": "news-report",
+            "description": "Test task type",
+            "config_schema": {"repository": "software", "path": "schemas/configuration/task-type-config/news-report.schema.json"},
+            "defaults": {"source_discovery": {"mode": "disabled"}, "source_registry_addition": {"mode": "disabled"}},
+            "overridable_paths": ["/search_terms", "/content_scope"],
+            "processing": {"purpose": "test", "period_required": True},
+            "reporting": {"language": "fi", "delivery_format": "rss_item"},
+            "default_sources": [], "required_sources": [],
             "execution_policy": POLICY, "instruction": "docs/task-types/news-report.md",
         })
         self.write("config/profiles/general-news.json", {
-            "id": "general-news", "settings": {},
+            "schema_version": "1.0.0", "id": "general-news",
+            "task_type": "news-report", "description": "Test profile", "settings": {},
             "instruction": "docs/profiles/general-news.md",
         })
-        self.write("config/topics/example-topic.json", {
-            "topic_id": "example-topic", "tracking_id": "9c9b8b2e-8a11-4e31-bbf5-9d8b43ed16b7",
+        self.write("config/topics/test-topic.json", {
+            "topic_id": "test-topic", "tracking_id": "9c9b8b2e-8a11-4e31-bbf5-9d8b43ed16b7",
             "task_type": "news-report", "enabled": True, "profiles": ["general-news"],
             "interval": {"value": 7, "unit": "day"},
             "initial_due_at": "2026-12-01T09:00:00+02:00",
             "settings": {"search_terms": ["example"]},
             "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
             "source_selection": {"mode": "inherit", "entries": []},
-            "instruction": "docs/topics/example-topic.md",
+            "instruction": "docs/topics/test-topic.md",
         })
         for path in (
             "docs/task-types/news-report.md", "docs/profiles/general-news.md",
-            "docs/topics/example-topic.md",
+            "docs/topics/test-topic.md",
         ):
             (self.root / path).write_text("# Test instruction\n", encoding="utf-8")
 
@@ -155,7 +163,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             "config/topics/invalid-topic.json",
         )
         task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
-        self.assertEqual(task["topic_id"], "example-topic")
+        self.assertEqual(task["topic_id"], "test-topic")
         checks = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
         check = json.loads(checks[-1])
         self.assert_schema_valid(check, "receiver/queue-check.schema.json")
