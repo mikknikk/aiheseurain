@@ -10,6 +10,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github/workflows/instance-start.yml"
 QUEUE_WORKFLOW_PATH = ROOT / ".github/workflows/queue-instance.yml"
+CAS_HELPER_PATH = ROOT / "scripts/git_cas_push.py"
 
 
 class ReusableWorkflowTests(unittest.TestCase):
@@ -91,7 +92,10 @@ class ReusableWorkflowTests(unittest.TestCase):
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("git fetch origin main", content)
         self.assertIn("git reset --hard", content)
-        self.assertIn("--force-with-lease", content)
+        self.assertIn("git_cas_push.py", content)
+        helper = CAS_HELPER_PATH.read_text(encoding="utf-8")
+        self.assertIn("--force-with-lease", helper)
+        self.assertIn("git merge-base --is-ancestor", helper)
         self.assertIn("max_conflict_retries", content)
         self.assertIn("data/queue-checks.jsonl", content)
         self.assertIn("record_queue_check_failure.py", content)
