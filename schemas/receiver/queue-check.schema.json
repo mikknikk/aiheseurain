@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/receiver/queue-check.schema.json",
+  "title": "Tehtäväjonon tarkistuskerta",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "check_id",
+    "trigger",
+    "observed_at",
+    "status",
+    "result",
+    "software_revision",
+    "instance_revision",
+    "gap_detected"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "check_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "trigger": {
+      "enum": [
+        "scheduled",
+        "manual"
+      ]
+    },
+    "observed_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "status": {
+      "enum": [
+        "success",
+        "failed"
+      ]
+    },
+    "result": {
+      "enum": [
+        "task_created",
+        "active_task_exists",
+        "empty_queue",
+        "validation_failed"
+      ]
+    },
+    "task_class": {
+      "enum": [
+        "tracking",
+        "maintenance"
+      ]
+    },
+    "run_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "released_run_id": {
+      "$ref": "../common/primitives.schema.json#/$defs/identifier"
+    },
+    "last_successful_check_at": {
+      "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "gap_detected": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "software_revision": {
+      "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+    },
+    "instance_revision": {
+      "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+    }
+  }
+}
