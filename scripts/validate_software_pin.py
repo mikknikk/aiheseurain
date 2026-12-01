@@ -11,6 +11,8 @@ import argparse
 import json
 import re
 import sys
+
+import yaml
 from pathlib import Path
 
 EXPECTED_REPOSITORY = "mikknikk/aiheseurain"
@@ -110,6 +112,26 @@ def validate_software_pin(
         )
 
     if queue_workflow_text is not None:
+        try:
+            queue_document = yaml.load(queue_workflow_text, Loader=yaml.BaseLoader)
+        except yaml.YAMLError as error:
+            errors.append(f"Jonotustyönkulun YAML-rakenne on virheellinen: {error}")
+            queue_document = None
+        if not isinstance(queue_document, dict):
+            errors.append("Jonotustyönkulun juuren on oltava YAML-objekti.")
+        else:
+            triggers = queue_document.get("on")
+            if not isinstance(triggers, dict) or "schedule" not in triggers or "workflow_dispatch" not in triggers:
+                errors.append("Jonotustyönkulussa on oltava sekä schedule- että workflow_dispatch-trigger.")
+            concurrency = queue_document.get("concurrency")
+            if not isinstance(concurrency, dict):
+                errors.append("Jonotustyönkulusta puuttuu instanssikohtainen concurrency-ryhmä.")
+            elif not concurrency.get("group") or concurrency.get("cancel-in-progress") != "false":
+                errors.append("Jonotustyönkulun concurrency-ryhmän on oltava yksilöivä ja cancel-in-progress=false.")
+            jobs = queue_document.get("jobs", {})
+            queue_job = jobs.get("queue", {}) if isinstance(jobs, dict) else {}
+            if not isinstance(queue_job, dict) or queue_job.get("permissions", {}).get("contents") != "write":
+                errors.append("Jonotustyönkulun queue-jobilta puuttuu contents: write -oikeus.")
         if not re.search(r"(?m)^concurrency:\s*$", queue_workflow_text):
             errors.append("Jonotustyönkulusta puuttuu instanssikohtainen concurrency-ryhmä.")
         if not re.search(r"(?m)^\s+group:\s*\S+", queue_workflow_text):
