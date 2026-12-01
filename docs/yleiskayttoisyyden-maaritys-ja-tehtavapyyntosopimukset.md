@@ -1,8 +1,8 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.0  
+**Versio:** 1.0.1  
 **Päiväys:** 1.12.2026  
-**Tila:** suunnitteluratkaisu; toteutus edellyttää erillisiä GitHub-issueita  
+**Tila:** suunnitteluratkaisu; vaiheen 3 määritysmalli toteutettu ja validoitu, vaiheet 4–5 odottavat  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
 **Suunnittelutiketti:** [#308](https://github.com/mikknikk/aiheseurain/issues/308)
 
@@ -247,7 +247,17 @@ Suunnittelun perusteella työ jaetaan seuraaviin erillisiin kokonaisuuksiin. Jok
    - Säilytä yksi aktiivinen tehtävä kerrallaan ja sarjallinen käsittely.
    - Tätä ei toteuteta vaiheiden 3–5 sopimustiketeissä.
 
-## 8. Avoimet täsmennykset ennen toteutusta
+## 8. Toteutuksen eteneminen
+
+| Kokonaisuus | Tila | Toteutus |
+|---|---|---|
+| Vaihe 3: tehtävätyyppien, tracking-määritysten, production-tehtävien ja julkaisukohteiden määritykset | Valmis | [#309](https://github.com/mikknikk/aiheseurain/issues/309) |
+| Vaihe 4: tehtäväpyynnön 2.0.0 ja määritysten skeemojen laajennukset | Seuraava | [#310](https://github.com/mikknikk/aiheseurain/issues/310) |
+| Vaihe 5: tehtäväpyynnön v2:n instanssikäyttö ja yhteensopivuus | Odottaa vaihetta 4 | [#311](https://github.com/mikknikk/aiheseurain/issues/311) |
+
+Vaiheen 3 toteutuksessa lisättiin rinnakkaiset v2-tehtävätyyppi- ja tracking-määritysskeemat, production-tehtävän ja julkaisukohteen skeemat, asetusten ja viittausten toiminnallinen validointi sekä passiiviset esimerkit. Nykyiset v1-määritykset säilyivät muuttumattomina. Instanssirepon ohjelmistokiinnitys päivitettiin vasta, kun ohjelmistorepon testit olivat onnistuneet; myös instanssin käynnistysvalidointi onnistui. Production-esimerkki, v2-aihe-esimerkki ja niiden julkaisukohteet ovat pois käytöstä.
+
+## 9. Avoimet täsmennykset ennen toteutusta
 
 Seuraavat rajatut valinnat on ratkaistava toteutustikettien valmistelussa ennen skeemojen lukitsemista:
 - Julkaisukohteiden tunnisteiden ja asetusten tarkka muoto sekä se, ovatko ne suoraan tehtävämäärityksessä vai erillisissä instanssin julkaisurekistereissä. Suositus: tehtävän yhteydessä oleva lista v1:ssä; erillinen rekisteri vasta jos uudelleenkäyttö sitä edellyttää.
@@ -257,6 +267,7 @@ Seuraavat rajatut valinnat on ratkaistava toteutustikettien valmistelussa ennen 
 
 Nämä ovat toteutustiketin sisäisiä täsmennyksiä; ne eivät muuta hyväksyttyjä pääperiaatteita eivätkä estä tämän suunnitteluvaiheen valmistumista.
 
-## 9. Muutoshistoria
+## 10. Muutoshistoria
 
+- **1.0.1 – 1.12.2026:** päivitettiin toteutuksen eteneminen: vaiheen 3 määritysmalli (#309) toteutettu ja validoitu; tehtäväpyynnön 2.0.0 skeema ja instanssikäyttö jatkavat issueissa #310–#311.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen määritys- ja tehtäväpyyntömallin periaatteet, production-tehtävän määritys, tehtävätyypin ja julkaisukohteen erottaminen, tehtäväpyynnön v2-runko, kenttäkohtainen yhteensopivuus sekä toteutuksen vaiheistus.
