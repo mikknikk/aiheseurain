@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.1  
-**Tila:** suunnitteluratkaisu; skeemojen ja toteutuksen jatkotyöt issueissa #313–#314  
+**Versio:** 1.0.2  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitusskeema #313 valmis, run- ja tapahtumaskeema #314 seuraava  
 **Päivitetty:** 1.12.2026
 
 ## 1. Tavoite
@@ -183,5 +183,6 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.2 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 valmistuminen ja seuraavaksi riippuvaksi työksi run-/tapahtumaskeema #314.
 - **1.0.1 – 1.12.2026:** täsmennettiin yhteisen result-objektin vähimmäiskentät ja tyhjän artefaktiluettelon merkitys; toteutustiketit #313–#314 luotiin.
 - **1.0.0 – 1.12.2026:** määriteltiin yleinen v2-toimitus, 0..N-artefaktit ja julkaisut, luokkakohtaiset tulokset, kanoninen run-tietue, tapahtumahistoria sekä v1/v2-yhteensopivuus ja toteutusjärjestys.
