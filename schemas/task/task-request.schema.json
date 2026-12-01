@@ -83,7 +83,7 @@
       "type": "object",
       "properties": {
         "repository": {
-          "$ref": "../common/primitives.schema.json#/$defs/repository"
+          "const": "instance"
         },
         "path": {
           "$ref": "../common/primitives.schema.json#/$defs/path"

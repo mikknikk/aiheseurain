@@ -327,6 +327,9 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                     if snapshot != expected_snapshot:
                         errors.append(f"{task_path} | resolved_config | merge_mismatch | ylläpitotehtävän asetussnapshot ei vastaa ylläpitomäärityksen asetuksia ja järjestelmän aikavyöhykettä")
 
+        except Exception as error:
+            errors.append(f"{task_path} | <juuri> | task | tehtäväpyynnön tarkistus epäonnistui: {error}")
+
     if delivery_path and task_path:
         try:
             task,delivery=read(task_path),read(delivery_path)
