@@ -275,7 +275,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         task_type = json.loads(path.read_text(encoding="utf-8"))
         task_type["processing"]["period_requirement"] = "required"
         self.write(path, task_type)
-        self.assertTrue(any("period" in error and "required" in error for error in self.validate_task(task)))
+        self.assertTrue(any("period" in error and "edellyttää aikaväliä" in error for error in self.validate_task(task)))
 
     def test_production_not_used_period_is_rejected(self):
         task = self.production_task_v2()
