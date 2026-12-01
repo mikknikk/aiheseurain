@@ -13,7 +13,7 @@ Skeemojen tavoiterakenteessa erotetaan määritysten lisäksi tehtäväpyyntö, 
 - `configuration/`: v1- ja v2-tehtävätyypit, v1- ja v2-aihemääritykset, production-tehtävät, julkaisukohteet, profiilit, lähderekisteri ja ehdotukset.
 - `task/`: tyypitetty tehtäväpyyntö, luokkakohtaiset viittaukset ja asetussnapshotin rakenne. Tehtäväpyynnön käyttö on kuvattu [tietosopimusohjeessa](../docs/task-request.md).
 - `delivery/`: v1-toimitusmetatiedot sekä v2:n yleinen toimitus, artefaktimanifestit, julkaisupyynnöt, havainnot ja laaduntarkistukset. V2:n pääskeema on `delivery-metadata-v2.schema.json`; esimerkit ovat `delivery-tracking-v2-example.json`, `delivery-production-v2-example.json` ja `delivery-maintenance-v2-example.json`.
-- `receiver/`: v1- ja v2-kanoniset ajotiedot ja tapahtumat sekä ylläpitotiedot. V2-pääskeemat ovat `run-v2.schema.json` ja `event-v2.schema.json`.
+- `receiver/`: v1- ja v2-kanoniset ajotiedot ja tapahtumat sekä ylläpitotiedot. V2-pääskeemat ovat `run-v2.schema.json` ja `event-v2.schema.json`; esimerkit ovat `run-tracking-v2-example.json`, `run-production-v2-example.json`, `run-maintenance-v2-example.json` sekä kolme `event-*-v2-example.json`-tiedostoa.
 
 Vaiheessa 2 luotu `schemas/definitions/instance.schema.json` säilyy instanssin perustietojen ainoana skeemana; sitä ei kopioida.
 
