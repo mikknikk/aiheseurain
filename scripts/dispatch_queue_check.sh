@@ -58,7 +58,7 @@ HTTP_STATUS="$(curl \
     --max-time 30 \
     --request POST \
     --header 'Accept: application/vnd.github+json' \
-    --header @<(printf 'Authorization: Bearer %s\\n' "$GITHUB_TOKEN") \\
+    --header @<(printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN") \
     --header 'X-GitHub-Api-Version: 2022-11-28' \
     --header 'Content-Type: application/json' \
     "$REQUEST_URL" \
