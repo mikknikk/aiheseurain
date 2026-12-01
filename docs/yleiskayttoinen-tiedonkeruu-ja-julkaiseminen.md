@@ -128,4 +128,5 @@ Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmä
 
 ## 9. Muutoshistoria
 
-- **1.0.2 – 1.12.2026:** täsmennettiin suoritustavan ja tehtäväluokan erillisyys sekä tuotantotehtävien manuaalinen, ajastettu ja tapahtumaperusteinen käynnistys.\n- **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
+- **1.0.2 – 1.12.2026:** täsmennettiin suoritustavan ja tehtäväluokan erillisyys sekä tuotantotehtävien manuaalinen, ajastettu ja tapahtumaperusteinen käynnistys.
+- **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
