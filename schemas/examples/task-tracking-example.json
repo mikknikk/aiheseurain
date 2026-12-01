@@ -15,6 +15,12 @@
       "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     {
+      "id": "task-type-guide",
+      "repository": "instance",
+      "path": "docs/task-types/news-report.md",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
       "id": "topic-guide",
       "repository": "instance",
       "path": "docs/topics/example-topic.md",
