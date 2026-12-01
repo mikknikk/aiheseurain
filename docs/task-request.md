@@ -4,12 +4,46 @@
 
 **Nykyinen sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
 
-Yleiskäyttöisen tavoitemallin tehtäväpyynnön versio on suunniteltu erillisessä dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md). Tavoitteessa on lisäksi `production`-tehtäväluokka. Tavoitemalli erottaa tehtäväluokan, tehtävätyypin, aiheen ja käynnistystavan sekä tekee aikavälistä, profiileista ja aiheen viittauksesta luokkakohtaisia. Uusi sopimus on tarkoitus ottaa käyttöön MAJOR-versiona `2.0.0`; sitä ei ole vielä toteutettu.
+Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2 on tällä hetkellä skeema- ja esimerkkisopimus: aktiivinen jono ja instanssin kanoninen tehtäväpyyntö käyttävät edelleen v1:tä, kunnes vaiheen 5 käyttöönotto valmistuu issueissa #310–#311.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
 Rakenteellinen nykyinen pääskeema on [`schemas/task/task-request.schema.json`](../schemas/task/task-request.schema.json). Se käyttää JSON Schema Draft 2020-12 -standardia ja tietosopimuksen versiota `1.0.0`.
 
+## V2-sopimus 2.0.0
+
+V2-skeema ja sen luokkakohtaiset esimerkit:
+- [V2-skeema](../schemas/task/task-request-v2.schema.json)
+- [Tracking-esimerkki](../schemas/examples/task-tracking-v2-example.json)
+- [Production-esimerkki](../schemas/examples/task-production-v2-example.json)
+- [Maintenance-esimerkki](../schemas/examples/task-maintenance-v2-example.json)
+
+V2:n yhteiset juuritason kentät ovat `schema_version`, `task_class`, `run_id`, `software_revision`, `instance_revision`, `issued_at`, `deadline_at`, `inputs`, `instructions`, `resolved_config` ja `trigger`. Yhteiset revisioviittaukset sidotaan täsmällisiin commit-SHA-arvoihin. `inputs` on aina mukana ja voi olla tyhjä. `instructions` on ei-tyhjä luettelo. `resolved_config` sisältää aikavyöhykkeen ja suorituspolitiikan snapshotin.
+
+### V2 Tracking
+
+Tracking sisältää lisäksi `tracking_id`, `topic_id`, `task_type`, `period` ja järjestetyn `profiles`-luettelon. `period` on pakollinen. `trigger.mode` on aina `scheduled`; `schedule`, `scheduled_at` ja `observed_at` tallentavat ajastuksen ja sen havaitsemisen. V1:n `scheduled_due_at` siirtyy v2:ssa triggerin `scheduled_at`-kenttään.
+
+V2:ssa ei ole yleistä `history`-kenttää. RSS-adapterin tarvitsema aiempi tila välitetään tarvittaessa `inputs`-luettelon tyypitettynä viittauksena (esimerkiksi `kind: rss_adapter_state`). Näin RSS-historia ei ole muiden julkaisumuotojen eikä production-tehtävien pakollinen riippuvuus.
+
+### V2 Production
+
+Production sisältää `production_task_id`, `task_type` ja `profiles`-luettelon. `topic_id` on valinnainen, ja `profiles` voi olla tyhjä. `period` on valinnainen; tehtävätyypin `period_requirement`-arvon mukainen pakollisuus tarkistetaan toiminnallisessa validoinnissa vaiheessa 5. Production ei käytä `tracking_id`- eikä RSS-`history`-kenttää.
+
+### V2 Maintenance
+
+Maintenance säilyttää `maintenance_task_id`, `maintenance_type_id` ja `scope`-kentät. Se ei sisällä aihetta, tehtävätyyppiä, profiileja eikä aikaväliä.
+
+### Yhteinen trigger
+
+Kaikissa luokissa on yksi yhteinen `trigger`-rakenne:
+- `manual`: `request_id`, `requester_id` ja `observed_at`;
+- `scheduled`: `schedule`, `scheduled_at` ja `observed_at`;
+- `event`: `event_type`, `event_id`, `source_run_id` ja `observed_at`.
+
+Luokkakohtaiset ehdot ovat skeemassa: tracking sallii vain scheduled-triggerin, production kaikki kolme ja maintenance kaikki kolme. Eri käynnistystapojen kenttiä ei saa sekoittaa.
+
+V2-skeeman lisääminen ei vielä muuta aktiivista tehtäväpyyntöä, jonotusta, ajastuksia tai suorittamista. Näiden käyttöönotto kuuluu vaiheeseen 5 ja sen jälkeiseen vaiheeseen 6.
 ## V1-sopimuksen yhteiset juuritason kentät
 
 | Kenttä | Pakollinen | Merkitys |
