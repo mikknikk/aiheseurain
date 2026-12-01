@@ -244,7 +244,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                     expected_revision = revisions.get(repository) if revisions else task.get("software_revision" if repository == "software" else "instance_revision")
                     if reference.get("revision") != expected_revision:
                         errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | tiedostoviittauksen revisio ei vastaa repositorion tehtävärevisiota")
-                    if field == "inputs" and reference.get("id") == "source-registry" and (repository != "instance" or reference.get("path") != "data/sources/registry.json"):
+                    if field == "inputs" and reference.get("kind") == "source_registry" and (repository != "instance" or reference.get("path") != "data/sources/registry.json"):
                         errors.append(f"{task_path} | inputs[{index}] | revision_mismatch | lähderekisterin on oltava tehtävän instanssirevisiossa")
 
             snapshot = task.get("resolved_config", {})
