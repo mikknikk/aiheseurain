@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 
 from scripts.v2_receiver import (
-    ReceiverError, archive_verified, cleanup_inbox_after_archive,
-    receive_delivery, safe_path, verify_artifacts,
+    ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
+    receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
     schedule_receiver_retry, start_receiver_retry,
 )
 
@@ -136,6 +136,48 @@ class V2ReceiverTests(unittest.TestCase):
             checks, errors = verify_artifacts(delivery, root)
             self.assertFalse(checks)
             self.assertTrue(any("github_token" in error for error in errors))
+
+
+    def test_delivery_package_rejects_unmanifested_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            self.assertEqual(
+                verify_delivery_package(delivery, root,
+                    f"deliveries/{delivery['delivery_id']}/delivery.json"), []
+            )
+            extra = root / "deliveries" / delivery["delivery_id"] / "unexpected.txt"
+            extra.write_text("unmanifested", encoding="utf-8")
+            self.assertIn(
+                "delivery_package_manifest_mismatch",
+                verify_delivery_package(delivery, root,
+                    f"deliveries/{delivery['delivery_id']}/delivery.json"),
+            )
+
+    def test_archive_delivery_copies_nested_artifacts_and_state_before_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=inbox,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            full_events = result["events"]
+            paths = archive_delivery(
+                inbox, archive, delivery=delivery,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                run=result["run"], events=full_events,
+            )
+            archived_artifact = archive / "deliveries" / run["run_id"] / delivery["delivery_id"] / "artifacts" / "findings.json"
+            self.assertTrue(archived_artifact.exists())
+            self.assertTrue((archive / "runs" / run["run_id"] / "run.json").exists())
+            self.assertTrue((archive / "runs" / run["run_id"] / "events.jsonl").exists())
+            cleanup_inbox_after_archive(inbox, paths)
+            self.assertFalse((inbox / "deliveries" / delivery["delivery_id"]).exists())
 
     def test_archive_is_read_back_before_inbox_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
