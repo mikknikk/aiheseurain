@@ -8,9 +8,9 @@ class FunctionalTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory(); base=Path(self.tmp.name); self.i=base/"instance"; self.s=base/"software"
   for f in ("config/task-types","config/profiles","config/topics","config/maintenance-tasks","data/sources","docs/task-types","docs/profiles","docs/topics"): (self.i/f).mkdir(parents=True,exist_ok=True)
   (self.s/"schemas/configuration/task-type-config").mkdir(parents=True)
-  self.put(self.i/"config/instance.json",{"timezone":"Europe/Helsinki"})
+  self.put(self.i/"config/instance.json",{"timezone":"Europe/Helsinki","queue_policy":{"fairness":{"max_consecutive_same_class":2}}})
   self.put(self.i/"data/sources/registry.json",{"sources":[{"id":"src","channels":[{"channel_id":"web"}]}]})
-  self.put(self.i/"config/task-types/news.json",{"id":"news","instruction":"docs/task-types/news.md","config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/news.schema.json"},"defaults":{"scope":"global"},"overridable_paths":["/scope","/terms"],"default_sources":[],"required_sources":[]})
+  self.put(self.i/"config/task-types/news.json",{"id":"news","instruction":"docs/task-types/news.md","config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/news.schema.json"},"defaults":{"scope":"global"},"overridable_paths":["/scope","/terms"],"default_sources":[],"required_sources":[],"execution_policy":{"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}}})
   self.put(self.s/"schemas/configuration/task-type-config/news.schema.json",{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":False,"required":["scope","terms"],"properties":{"scope":{"type":"string"},"terms":{"type":"array","items":{"type":"string"}}}})
   self.put(self.i/"config/profiles/general.json",{"id":"general","task_type":"news","settings":{"scope":"regional"},"instruction":"docs/profiles/general.md"})
   self.put(self.i/"config/topics/topic.json",{"topic_id":"topic","tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","task_type":"news","profiles":["general"],"settings":{"terms":["x"]},"source_registry":{"repository":"instance","path":"data/sources/registry.json"},"source_selection":{"entries":[{"source_id":"src","channel_id":"web"}]},"instruction":"docs/topics/topic.md"})
@@ -34,11 +34,11 @@ class FunctionalTests(unittest.TestCase):
           "software_revision":"a"*40,"instance_revision":"b"*40,
           "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
           "inputs":[],"instructions":[{"id":"task-type-guide","repository":"instance","path":"docs/task-types/news.md","revision":"b"*40},{"id":"topic-guide","repository":"instance","path":"docs/topics/topic.md","revision":"b"*40}],
-          "resolved_config":{"timezone":"Europe/Helsinki","scope":"regional","terms":["x"]},
+          "resolved_config":{"timezone":"Europe/Helsinki","scope":"regional","terms":["x"],"execution_policy":{"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}}},
           "tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","topic_id":"topic","task_type":"news",
           "period":{"from":"2026-11-30T12:00:00+02:00","to":None},
           "history":{"repository":"instance","path":"feeds/topic/news.xml","revision":"b"*40},
-          "profiles":[{"id":"general","repository":"instance","path":"config/profiles/general.json","revision":"b"*40}]}
+          "profiles":[{"id":"general","repository":"instance","path":"config/profiles/general.json","revision":"b"*40}],"scheduled_due_at":"2026-11-30T12:00:00+02:00"}
 
  def test_task_snapshot_must_match_profile_and_topic_merge(self):
   task=self.valid_tracking_task(); task["resolved_config"]["scope"]="wrong"
