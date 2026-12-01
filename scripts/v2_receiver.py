@@ -450,10 +450,10 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
     """Arkistoi paketin, run-tietueen ja koko tapahtumahistorian ja varmista takaisinluvun."""
     delivery_id = delivery["delivery_id"]
     run_id = run["run_id"]
-    expected_source = safe_path(inbox_root, delivery_path)
-    source_package = expected_source.parent
+    metadata_file = safe_path(inbox_root, delivery_path)
+    source_package = metadata_file.parent
     archive_package_relative = f"deliveries/{run_id}/{delivery_id}"
-    copied: list[str] = []
+    copied: list[tuple[str, str]] = []
     for source in sorted(source_package.rglob("*")):
         if source.is_symlink():
             raise ReceiverError("archive_source_symlink")
@@ -472,7 +472,7 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
             destination.write_bytes(source_bytes)
         if destination.read_bytes() != source_bytes:
             raise ReceiverError(f"archive_verification_failed:{archive_relative}")
-        copied.append(source_relative)
+        copied.append((source_relative, archive_relative))
 
     run_relative = f"runs/{run_id}/run.json"
     events_relative = f"runs/{run_id}/events.jsonl"
@@ -482,36 +482,36 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
     run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
     event_bytes = "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n"
                           for event in events).encode("utf-8")
-    for target, payload, relative in (
-        (run_target, run_bytes, run_relative),
-        (events_target, event_bytes, events_relative),
-    ):
-        if target.exists() and target.read_bytes() != payload:
-            # Tapahtumahistoriaa ei koskaan korvata vanhemmalla tai ristiriitaisella sisällöllä.
-            if relative == events_relative and target.read_bytes().startswith(event_bytes):
-                pass
-            else:
-                raise ReceiverError(f"archive_state_conflict:{relative}")
-        else:
-            target.write_bytes(payload)
-        if target.read_bytes() != payload and not (
-            relative == events_relative and target.read_bytes().startswith(payload)
-        ):
-            raise ReceiverError(f"archive_state_verification_failed:{relative}")
 
-    verified: list[str] = []
-    for relative in copied:
-        archived = safe_path(archive_root, f"{archive_package_relative}/{relative.split('/')[-1]}")
-        source = safe_path(inbox_root, relative)
+    if run_target.exists():
+        try:
+            old_run = json.loads(run_target.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ReceiverError("archive_run_unreadable") from error
+        old_sequence = int(old_run.get("last_event_sequence", 0))
+        new_sequence = int(run.get("last_event_sequence", 0))
+        if new_sequence < old_sequence:
+            raise ReceiverError("archive_run_stale_update")
+        if new_sequence == old_sequence and run_target.read_bytes() != run_bytes:
+            raise ReceiverError("archive_run_same_sequence_conflict")
+    run_target.write_bytes(run_bytes)
+
+    if events_target.exists():
+        old_events = events_target.read_bytes()
+        if not event_bytes.startswith(old_events):
+            raise ReceiverError("archive_event_history_not_append_only")
+    events_target.write_bytes(event_bytes)
+
+    for source_relative, archive_relative in copied:
+        archived = safe_path(archive_root, archive_relative)
+        source = safe_path(inbox_root, source_relative)
         if hashlib.sha256(archived.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
-            raise ReceiverError(f"archive_readback_mismatch:{relative}")
-        verified.append(relative)
-    for target, payload, relative in ((run_target, run_bytes, run_relative),
-                                      (events_target, event_bytes, events_relative)):
-        if not target.is_file() or not target.read_bytes().startswith(payload):
-            raise ReceiverError(f"archive_readback_mismatch:{relative}")
-        verified.append(relative)
-    return verified
+            raise ReceiverError(f"archive_readback_mismatch:{source_relative}")
+    if not run_target.is_file() or run_target.read_bytes() != run_bytes:
+        raise ReceiverError("archive_run_readback_mismatch")
+    if not events_target.is_file() or events_target.read_bytes() != event_bytes:
+        raise ReceiverError("archive_events_readback_mismatch")
+    return [source_relative for source_relative, _ in copied]
 
 
 def cleanup_inbox_after_archive(inbox_root: Path, verified_paths: list[str]) -> None:
