@@ -19,7 +19,7 @@
     "settings": {"type": "object"},
     "inputs": {
       "type": "array",
-      "items": {"$ref": "#/$defs/inputReference"}
+      "items": {"$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/inputReference"}
     },
     "source_registry": {
       "type": "object",
@@ -47,8 +47,8 @@
       "items": {"$ref": "./publication-target.schema.json"}
     },
     "instruction": {"$ref": "../common/primitives.schema.json#/$defs/path"},
-    "execution": {"$ref": "#/$defs/execution"},
-    "execution_policy": {"$ref": "#/$defs/executionPolicy"}
+    "execution": {"$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/execution"},
+    "execution_policy": {"$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/executionPolicy"}
   },
   "required": [
     "schema_version", "production_task_id", "description", "enabled",
@@ -114,7 +114,7 @@
           "required": ["deadline_seconds", "retry"],
           "properties": {
             "deadline_seconds": {"type": "integer", "minimum": 1},
-            "retry": {"$ref": "#/$defs/retryPolicy"}
+            "retry": {"$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/retryPolicy"}
           }
         },
         "receiver": {
@@ -123,7 +123,7 @@
           "required": ["deadline_seconds", "retry"],
           "properties": {
             "deadline_seconds": {"type": "integer", "minimum": 1},
-            "retry": {"$ref": "#/$defs/retryPolicy"}
+            "retry": {"$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/retryPolicy"}
           }
         }
       }
