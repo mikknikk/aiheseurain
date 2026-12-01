@@ -36,7 +36,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         self.revisions = {"software": self.software_sha, "instance": self.instance_sha}
 
         self.write(self.instance / "config/instance.json", {
-            "timezone": "Europe/Helsinki",
+            "timezone": "Europe/Helsinki", "queue_policy": {"fairness": {"max_consecutive_same_class": 2}},
         })
         self.write(self.instance / "data/sources/registry.json", {"sources": []})
         self.write(self.instance / "config/task-types/news-report.json", {
@@ -47,7 +47,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
                 "path": "schemas/configuration/task-type-config/news-report.schema.json",
             },
             "overridable_paths": [],
-            "instruction": "docs/task-types/news-report.md",
+            "instruction": "docs/task-types/news-report.md", "execution_policy": {"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}},
         })
         self.write(self.software / "schemas/configuration/task-type-config/news-report.schema.json", {
             "type": "object",
@@ -64,7 +64,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
 
         self.write(self.instance / "config/topics/example-topic.json", {
             "topic_id": "example-topic",
-            "tracking_id": self.tracking_id,
+            "tracking_id": self.tracking_id, "initial_due_at": "2026-12-01T12:00:00+02:00",
             "task_type": "news-report",
             "profiles": [],
             "settings": {},
@@ -76,9 +76,9 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "maintenance_task_id": self.maintenance_id,
             "maintenance_type_id": "integrity-review",
             "scope": {"kind": "instance", "targets": []},
-            "trigger": {"mode": "manual", "requester_id": "maintainer"},
+            "trigger": {"mode": "manual"},
             "settings": {"activity_level": "advisory", "allowed_actions": []},
-            "instruction": "docs/maintenance/integrity-review.md",
+            "instruction": "docs/maintenance/integrity-review.md", "execution_policy": {"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}},
         })
 
     def tearDown(self):
@@ -110,7 +110,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "resolved_config": {
                 "timezone": "Europe/Helsinki",
                 "search_terms": [],
-                "content_scope": "news",
+                "content_scope": "news", "execution_policy": {"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}},
             },
             "tracking_id": self.tracking_id,
             "topic_id": "example-topic",
@@ -122,6 +122,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
                 "revision": self.history_sha,
             },
             "profiles": [],
+            "scheduled_due_at": "2026-12-01T12:00:00+02:00",
         }
 
     def maintenance_task(self):
@@ -140,15 +141,20 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "resolved_config": {
                 "timezone": "Europe/Helsinki",
                 "activity_level": "advisory",
-                "allowed_actions": [],
+                "allowed_actions": [], "execution_policy": {"task":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":600,"jitter_percent":10}},"receiver":{"deadline_seconds":1800,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":300,"jitter_percent":10}}},
             },
             "maintenance_task_id": self.maintenance_id,
             "maintenance_type_id": "integrity-review",
             "scope": {"kind": "instance", "targets": []},
-            "trigger": {"mode": "manual", "requester_id": "maintainer"},
+            "trigger": {"mode": "manual", "requester_id": "maintainer", "request_id": "11111111-1111-4111-8111-111111111111", "observed_at": "2026-12-01T12:00:00+02:00"},
         }
 
     def validate_task(self, task):
+        self.write(self.instance / "data/maintenance-requests/11111111-1111-4111-8111-111111111111.json", {
+            "schema_version": "1.0.0", "request_id": "11111111-1111-4111-8111-111111111111",
+            "maintenance_task_id": self.maintenance_id, "requester_id": "maintainer",
+            "requested_at": "2026-12-01T12:00:00+02:00", "reason": "Testipyyntö",
+        })
         self.write(self.instance / "data/tehtava.json", task)
         return validate(self.instance, self.software, self.revisions)
 
