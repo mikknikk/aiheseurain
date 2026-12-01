@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.6  
+**Versio:** 1.0.7  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
 **Päivitetty:** 1.12.2026
 
@@ -183,6 +183,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.7 – 1.12.2026:** erotettiin tuottajan käyttämät lähtörevisiot toimituscommitin artefaktirevisiosta ja määriteltiin vastaanottajan vertailu run-tietueen delivery revision -arvoon.
 - **1.0.6 – 1.12.2026:** kirjattiin v2-run- ja tapahtumaskeemojen #314 valmistuminen sekä run-tietueen toimitus-, artefakti- ja julkaisukytkennät.
 - **1.0.5 – 1.12.2026:** täsmennettiin tuottajatietojen pakolliset ja valinnaiset osat sekä saman toimituksen sisäiset johdannaisviittaukset.
 - **1.0.4 – 1.12.2026:** kirjattiin v2-toimitusskeeman, luokkakohtaisten esimerkkien ja artefakti-/julkaisupyyntöviittausten tarkistimen #313 valmistuminen.
