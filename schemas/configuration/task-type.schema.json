@@ -101,6 +101,50 @@
     },
     "instruction": {
       "$ref": "../common/primitives.schema.json#/$defs/path"
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "receiver"
+      ],
+      "properties": {
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deadline_seconds",
+            "retry"
+          ],
+          "properties": {
+            "deadline_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retry": {
+              "$ref": "#/$defs/retryPolicy"
+            }
+          }
+        },
+        "receiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deadline_seconds",
+            "retry"
+          ],
+          "properties": {
+            "deadline_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retry": {
+              "$ref": "#/$defs/retryPolicy"
+            }
+          }
+        }
+      }
     }
   },
   "required": [
@@ -114,6 +158,43 @@
     "reporting",
     "default_sources",
     "required_sources",
-    "instruction"
-  ]
+    "instruction",
+    "execution_policy"
+  ],
+  "$defs": {
+    "retryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_attempts",
+        "initial_delay_seconds",
+        "multiplier",
+        "max_delay_seconds",
+        "jitter_percent"
+      ],
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "initial_delay_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "multiplier": {
+          "type": "number",
+          "minimum": 1
+        },
+        "max_delay_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "jitter_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  }
 }
