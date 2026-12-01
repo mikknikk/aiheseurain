@@ -1,6 +1,6 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.1  
+**Versio:** 1.0.2  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
@@ -31,7 +31,8 @@ Profiilit säilyvät tehtävätyyppiin sidottuina uudelleenkäytettävinä asetu
 Tehtäväluokat ovat `tracking`, `production` ja `maintenance`. Niillä on erilliset vastuut:
 
 - `tracking` kuvaa nykyistä aihe–profiili–tehtävätyyppi-yhdistelmään perustuvaa toistuvaa seurantaa.
-- `production` kuvaa sisältöä ja aineistoja tuottavia tehtäviä, myös kertaluonteista tutkimusta.\n- `maintenance` kuvaa järjestelmän, määritysten ja lähderekisterin ylläpitotehtäviä. Sitä ei käytetä yleisen sisällöntuotannon kiertotienä.
+- `production` kuvaa sisältöä ja aineistoja tuottavia tehtäviä, myös kertaluonteista tutkimusta.
+- `maintenance` kuvaa järjestelmän, määritysten ja lähderekisterin ylläpitotehtäviä. Sitä ei käytetä yleisen sisällöntuotannon kiertotienä.
 
 Yleiskäyttöinen sisällöntuotanto tarvitsee lisäksi tuen tehtäville, jotka eivät ole ylläpitoa eivätkä välttämättä jatkuvaa seurantaa. Esimerkkejä ovat kertaluonteinen tutkimus, hakemiston kokoaminen, historiikin laatiminen ja tiettyyn kysymykseen vastaava vertailu. Tätä varten lisätään erillinen `production`-tehtäväluokka. Se kattaa kertaluonteiset ja tarvittaessa toistuvat sisällöntuotanto-, tutkimus-, vertailu- ja kokoelmanmuodostustehtävät. Tehtävän varsinainen käsittely määritellään edelleen erillisellä `task_type`-tunnisteella. Ratkaisua ei toteuteta naamioimalla kertatehtävää tracking- tai maintenance-tehtäväksi.
 
@@ -127,4 +128,4 @@ Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmä
 
 ## 9. Muutoshistoria
 
-- **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
+- **1.0.2 – 1.12.2026:** täsmennettiin suoritustavan ja tehtäväluokan erillisyys sekä tuotantotehtävien manuaalinen, ajastettu ja tapahtumaperusteinen käynnistys.\n- **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
