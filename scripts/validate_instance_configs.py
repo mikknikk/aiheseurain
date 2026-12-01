@@ -616,6 +616,75 @@ def validate_instance_configs(root: Path) -> list[str]:
             if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
                 errors.append(f"{loc}.reason: perustelun on oltava 1–2000 merkkiä")
 
+    # Varmista, että manuaali- ja tapahtumatriggerien kulutus on jäljitettävissä.
+    run_directory = root / "runs"
+    event_index: dict[str, dict] = {}
+    if run_directory.exists():
+        for event_path in sorted(run_directory.glob("*/events.jsonl")):
+            for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue  # Skeemavalidointi antaa rivikohtaisen virheen erikseen.
+                event_id = event.get("event_id") if isinstance(event, dict) else None
+                if isinstance(event_id, str):
+                    if event_id in event_index:
+                        errors.append(f"{event_path}:{line_number}.event_id: tapahtumatunniste esiintyy useammin kuin kerran")
+                    else:
+                        event_index[event_id] = event
+    consumed_request_ids: set[str] = set()
+    consumed_event_ids: set[str] = set()
+    consumed_schedule_slots: set[tuple[str, str]] = set()
+    if run_directory.exists():
+        for run_path in sorted(run_directory.glob("*/run.json")):
+            try:
+                run = read_json(run_path, errors)
+            except Exception:
+                continue
+            if run.get("run_id") != run_path.parent.name:
+                errors.append(f"{run_path}.run_id: tunniste ei vastaa ajohakemiston nimeä")
+            if run.get("task_class") != "maintenance":
+                continue
+            task = run.get("task", {})
+            maintenance_id = task.get("maintenance_task_id") if isinstance(task, dict) else None
+            consumed = run.get("trigger_consumption", {})
+            if not isinstance(consumed, dict):
+                continue
+            mode = consumed.get("mode")
+            if mode == "manual":
+                request_id = consumed.get("request_id")
+                if request_id in consumed_request_ids:
+                    errors.append(f"{run_path}.trigger_consumption.request_id: manuaalipyyntö on kulutettu useammin kuin kerran")
+                consumed_request_ids.add(request_id)
+                request_path = request_dir / f"{request_id}.json"
+                if not request_path.is_file():
+                    errors.append(f"{run_path}.trigger_consumption.request_id: kulutettua manuaalipyyntöä ei löydy")
+                else:
+                    try:
+                        request = read_json(request_path, errors)
+                        if request.get("maintenance_task_id") != maintenance_id:
+                            errors.append(f"{run_path}.trigger_consumption.request_id: pyyntö viittaa eri ylläpitotehtävään")
+                    except Exception:
+                        pass
+            elif mode == "event":
+                event_id = consumed.get("event_id")
+                if event_id in consumed_event_ids:
+                    errors.append(f"{run_path}.trigger_consumption.event_id: tapahtuma on kulutettu useammin kuin kerran")
+                consumed_event_ids.add(event_id)
+                source_event = event_index.get(event_id)
+                if source_event is None:
+                    errors.append(f"{run_path}.trigger_consumption.event_id: kanonista lähdetapahtumaa ei löydy")
+                elif source_event.get("event_type") != consumed.get("event_type"):
+                    errors.append(f"{run_path}.trigger_consumption.event_type: tapahtuman tyyppi ei vastaa lähdetapahtumaa")
+            elif mode == "scheduled":
+                slot = consumed.get("scheduled_at")
+                key = (maintenance_id, slot)
+                if key in consumed_schedule_slots:
+                    errors.append(f"{run_path}.trigger_consumption.scheduled_at: sama ajastettu erääntyminen on kulutettu kahdesti")
+                consumed_schedule_slots.add(key)
+
     return errors
 
 
