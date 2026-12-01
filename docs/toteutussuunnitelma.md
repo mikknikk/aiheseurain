@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.168  
+**Versio:** 0.3.169  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -573,6 +573,18 @@ JSON-tiedostot validoidaan omia skeemojaan vasten, `events.jsonl`-tiedoston joka
 
 A1 täsmentää skeemojen toteutusmallin eikä avaa uudelleen A5:n toimitusmetatietojen, A6:n vastaanottajan ajotietueen ja tapahtumahistorian, A7:n lähde-ehdotusten tai A8:n lähdetilastojen jo hyväksyttyjä tietomalliratkaisuja. Näiden mallien rakenteet toteutetaan tässä sovitun skeemaluettelon ja validointijaon mukaisesti.
 
+### 2.2.2.1 Yleiskäyttöinen tehtävä- ja julkaisumalli
+
+Aiheseuraimen yleiskäyttöisyys perustuu neljän käsitteen erottamiseen: aihe, tehtävätyyppi, suoritustapa ja julkaisu. Aihe kertoo, mistä ollaan kiinnostuneita; tehtävätyyppi kertoo, mitä aineistolle tehdään; suoritustapa kertoo, milloin tai millä ehdolla tehtävä käynnistyy; julkaisu kertoo, mitä hyväksytystä tuloksesta esitetään ja missä muodossa.
+
+Nykyiset `tracking`- ja `maintenance`-tehtäväluokat säilyttävät vastuunsa. Yleistä sisällöntuotantoa, kertatutkimusta, vertailua tai kokoelman muodostamista ei mallinneta maintenance-tehtävänä. Ennen toimitussopimusten toteutusta määritellään kertaluonteiselle sisällöntuotannolle oma tehtäväluokka tai muu yhtä selkeästi rajattu malli. Kertatehtävä ei saa tarpeettomasti edellyttää `tracking_id`-tunnistetta, toistuvaa suoritusväliä, raportointijaksoa tai RSS-historiaa.
+
+Tehtävätyypin määritys ei lukitse julkaisumuotoa. Tehtävä voi tuottaa tyypitettyjä aineistoja ja nolla tai useita julkaisuja. Tehtävän suoritus, tuloksen hyväksyntä ja julkaisun onnistuminen kirjataan erillisinä tiloina. Aineistojen yhteiset metatiedot erotetaan tehtävätyyppikohtaisesta sisällöstä, joka validoidaan omalla versioidulla skeemallaan. Yleistä vapaamuotoista JSON-tietovarastoa ei rakenneta.
+
+V1:n vähimmäisjulkaisumallit ovat JSON rakenteiselle aineistolle, itsenäinen HTML-julkaisu ja RSS julkaisusovittimena. RSS säilyy nykyisen uutis- ja tapahtumaseurannan kanavana, mutta ei yleisenä toimitusmuotona. Vähintään yhden RSS:stä riippumattoman HTML-julkaisun toteutus vaaditaan, jotta yleiskäyttöisyys voidaan todentaa käytännössä. Muita formaatteja lisätään todellisen tarpeen perusteella.
+
+Yleiskäyttöisen tiedonkeruun ja julkaisemisen yksityiskohtainen tavoite, rajaus ja yhteensopivuusperiaatteet kuvataan dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md). Nykyiset skeemat ja tehtäväpyyntö ovat edelleen nykyisen toteutusvaiheen sopimuksia, kunnes niiden versioidut laajennukset suunnitellaan ja toteutetaan.
+
 ### 2.2.3 Raportintekijän yhteinen perusprompti
 
 Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton raportintekijän toimintamäärittely. Se kuuluu jaettavaan ohjelmistorepoon ja on sidottu tehtävän `software_revision`-revisioon. Perusprompti ohjaa tehtäväpyynnön ja muuttumattoman `resolved_config`-määrityksen noudattamista, tutkimustyötä, lähteiden kriittistä käsittelyä, epävarmuuden ilmaisemista, raportin muodostamista ja toimituspaketin tuottamista. Se ei määrittele aihekohtaisia tutkimuskohteita, raporttien sisältövaatimuksia tai havaintokategorioita, jotka kuuluvat tehtävätyypeille, profiileille ja aiheille.
@@ -794,9 +806,9 @@ Määräajan umpeuduttua vastaanottaja kirjaa ajon epäonnistuneeksi ja voi muod
 
 Myöhäisen toimituksen jälkikäsittely ei tarkoita yleistä epäonnistuneiden ajojen uudelleenavaamista tai uuden yrityksen käynnistämistä. Se käsittelee vain tuottajan alkuperäiselle ajolle toimittaman valmiin tuloksen. Vastaanottajan käsittelyhistoria esitetään erillisinä, aikajärjestyksessä säilyvinä tapahtumina eikä yhtenä lopullisena tilana: määräajan ylitys, myöhäinen vastaanotto, validointi, hyväksyntä tai hylkäys sekä mahdollinen julkaisu tai julkaisun epäonnistuminen säilyvät erillisinä. Myöhempi tapahtuma ei ylikirjoita aiempaa tapahtumaa. Tapahtumien tarkka tekninen tietomalli täsmennetään myöhemmin.
 
-### 2.4 RSS-itemien julkaiseminen ja korjauspäivitykset
+### 2.4 Julkaisujen muuttumattomuus ja RSS-adapteri
 
-Sekä `success`- että `partial`-tilassa syntynyt validoitu RSS-item julkaistaan. Osittainen raportti antaa käyttäjälle ajantasaista luettavaa, vaikka kaikkia lähteitä tai aineistoja ei olisi saatu tarkistettua. Puutteellisuus ja sen syyt on ilmaistava itse raportissa selvästi.
+Julkaisukelpoiset, validoidut tulokset voidaan julkaista tehtävätyypin ja julkaisumäärityksen mukaisesti. Julkaisun puuttuminen ei yksin merkitse tehtävän epäonnistumista. Osittainen tulos voidaan julkaista, jos sen puutteellisuus ja syyt ilmaistaan itse julkaisussa selvästi. RSS-itemien erityiset säännöt koskevat RSS-adapteria.
 
 Julkaistut RSS-itemit ovat muuttumattomia:
 
@@ -808,7 +820,7 @@ Julkaistut RSS-itemit ovat muuttumattomia:
 - Uusi, aiemmin raportoimaton asia julkaistaan normaalina uutena iteminä. Korjauspäivitystä ei käytetä pelkkään toiston välttämättömään täydennykseen, jos olennaista uutta tietoa ei ole.
 - Jokaisella uudella itemillä on oma yksilöllinen GUID. Alkuperäisen itemin GUID ja sisältö säilyvät ennallaan.
 
-Näin RSS-historia pysyy muuttumattomana eikä lukijan tarvitse luottaa aiemmin luetun itemin jälkikäteiseen muuttumiseen.
+Julkaisujen historia säilyy muuttumattomana. RSS-itemien osalta tämä tarkoittaa, ettei RSS-historiaan jo julkaistua itemiä muokata; muiden julkaisumuotojen korjaukset ja täydennykset tallennetaan vastaavasti uutena jäljitettävänä versiona tai julkaisuna.
 
 ### 2.4.1 Aiemman raporttihistorian lukeminen
 
@@ -837,9 +849,17 @@ Saavutettavuuden perustana ovat johdonmukainen otsikkohierarkia, ymmärrettävä
 
 Yhteinen rakenne ei pakota eri seurantatyyppejä samanlaisiin sisältöosioihin. Uutis-, tapahtuma-, elokuva- ja henkilöseurannat voivat ryhmitellä sisältönsä omien tarpeidensa mukaan. Osioiden nimet, määrä ja järjestys saavat vaihdella; yhteisiä ovat perusrakenne, aikavälin ilmoittaminen, otsikkohierarkia, lähteiden jäljitettävyys ja mahdollisten täydennysten selkeä erottaminen.
 
+### 2.4.3 Yleinen julkaisu ja julkaisumuotokohtaiset adapterit
+
+Julkaisu käsitellään ajon tulokseen sidottuna itsenäisenä kokonaisuutena. Yksi suoritus voi tuottaa useita julkaisuja eri muodoissa tai onnistua ilman julkaisemista. Julkaisulla on yksilöllinen tunniste, muoto, sisältö tai validoitu artefaktiviittaus sekä viittaus alkuperäiseen ajoon ja aineistoon.
+
+Julkaisukerros ei päättele julkaisumuotoa tehtävätyypin nimestä eikä sekoita rakenteista tulosaineistoa julkaisuun. Se validoi julkaisun metatiedot ja sisältömuodon, tarkistaa julkisuusrajat ja ohjaa hyväksytyn sisällön sille kuuluvalle adapterille. RSS on yksi adapteri. HTML-julkaisu muodostetaan validoidusta sisällöstä turvallisella, rajatulla mallilla. JSON-aineisto voi olla jatkokäsittelyn lähde ilman, että se on sellaisenaan julkinen julkaisu.
+
+Julkiselle Pages-sivustolle viedään vain erikseen muodostetut ja validoidut julkaisut sekä käyttöliittymän tarvitsemat julkiset tiedot. Raakoja toimituspaketteja, sisäisiä ajotietoja tai muita sisäisiä tiedostoja ei julkaista sellaisinaan.
+
 ### 2.5 Vastaanotto ja julkaisu käsitellään hallitusti
 
-GitHub Actions vastaa koko vastaanottavan käsittelyn loogisesta ketjusta:
+GitHub Actions vastaa koko vastaanottavan käsittelyn loogisesta ketjusta tehtävän ja julkaisumuodon mukaan:
 
 1. tunnistaa uuden toimituksen;
 2. lukee toimituspaketin;
@@ -1669,6 +1689,14 @@ Vaiheen 6 tietosopimukset on hyväksytty seuraavasti. Niiden ensimmäinen toteut
 
 Näitä tietoja käytetään rakenteellisen ja toiminnallisen validoinnin perustana. Ajastetun ylläpitotriggerin `schedule` on viisikenttäinen numeerinen cron-lauseke, joka tulkitaan instanssin IANA-aikavyöhykkeessä; olemattomia kesäaikasiirtymän kellonaikoja ei ajeta. Jonotustyönkulku tarkistaa jonon `check_interval_minutes`-asetuksen mukaisesti (nykyinen tavoite 15 minuuttia) ja kirjaa tarkistuksen tuloksen, triggerin, ajat, mahdollisen `run_id`-tunnisteen ja revisiot `data/queue-checks.jsonl`-tiedostoon. Tarkistuskatko havaitaan vertaamalla edellistä onnistunutta tarkistusta tavoiteväliin; yksittäisen toteutumatta jääneen GitHub-ajastustapahtuman tunnistamista ei väitetä. Konfiguraatiot ja niiden skeemat kuuluvat ohjelmistorepon yhteiseen toteutukseen ja instanssirepon instanssikohtaiset tiedot pysyvät instanssirepossa. Kaikki käytetyt asetukset sidotaan tehtäväpyynnön `resolved_config`-snapshotiin ja täsmällisiin ohjelmisto- ja instanssirevisioihin. Esimerkkiaihe ja ylläpitotehtävä pysyvät poissa käytöstä; hyväksyntä ei aktivoi aiheita, lähteitä, ajastuksia, pyyntöjä tai automaatioita.
 
+### 2.9 Yleiskäyttöisyyden vaikutus käyttöliittymiin
+
+Nykyinen viiden komponentin rakenne säilyy: `automaatio`, `valvomo`, `lukija`, `etusivu` ja `kehitysymparisto`. Yleiskäyttöisyys ei edellytä uutta ohjelmistokomponenttia.
+
+Valvomo näyttää tehtävät, ajot, tulosaineistot ja julkaisujen tilat julkaisumuodosta riippumatta. Se ei oleta, että kaikki tehtävät ovat toistuvia seurantatehtäviä, että kaikilla on raportointijakso tai että jokaisesta ajosta syntyy RSS-item. Etusivu esittelee eri julkaisutyypit ja tarjoaa niihin soveltuvat avauslinkit. `lukija` säilyy RSS:ään erikoistuneena käyttöliittymänä; siitä ei rakenneta kaikkien formaattien yleislukijaa.
+
+V1:ssä ei rakenneta visuaalista julkaisueditoria eikä kaikkien mahdollisten tiedostomuotojen lukijoita. Käyttöliittymien yhteinen koodi pysyy instanssiriippumattomana, eikä siihen kovakoodata aiheita tai julkaisutyyppejä.
+
 ## 3. Kehitysympäristön hyväksytty tavoitetila
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä sille suunnitella erillistä tuotantoon siirtymistä. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa, vaikka GitHub-yhteys tai käyttöoikeudet sen mahdollistaisivat. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää muutosten katselmointiin ja ihmisen hyväksyntään, mutta se on vapaaehtoinen eikä GitHub teknisesti pakota sitä tai pakollisia tarkistuksia haarasäännöillä.
@@ -1697,18 +1725,18 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 1. Ohjelmistorepositorion uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana. Perustamisvaiheessa tarkistetaan, että `.github/dependabot.yml` seuraa GitHub Actions -riippuvuuksia ja että `SECURITY.md` sisältää haavoittuvuuksien turvallisen ilmoittamisen ja käsittelyn ohjeet. Tiedostot ovat jo olemassa; niitä ei luoda uudelleen.
 2. Instanssin perustietojen ja ohjelmistokiinnityksen toteutus: `config/instance.json`- ja `config/software.json`-määritykset, `instance.json`-tiedoston yhteinen skeema ja validointi, ohjelmistorevision kanoninen määritys, SHA:han kiinnitetty käynnistystyönkulku sekä CI-tarkistus, joka vertaa JSON-määrityksen ja työnkulun `uses`-viittauksen commit-SHA-arvoja.
 3. Instanssin määritysmallin ja rekisterien toteutus: aiheet, profiilit, tehtävätyypit, seurattavat yhdistelmät, ylläpitotehtävien määritykset, lähderekisterit ja muut hyväksytyssä arkkitehtuurissa määritellyt instanssikohtaiset tietoaineistot.
-4. Muiden yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Vaiheessa 2 toteutettua `config/instance.json`-tiedoston perustietoskeemaa ei toteuteta uudelleen tässä vaiheessa. Muut yhteiset skeemat sijoitetaan ohjelmistorepoon ja instanssikohtaiset määritystiedot instanssirepoon.
-5. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus: yhteiset kentät sekä tracking- ja maintenance-kohtaiset kentät ja validointisäännöt.
+4. Muiden yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Jo toteutettujen vaiheiden 4–5 nykyisiä skeemoja laajennetaan yleiskäyttöisyyden edellyttämillä, versioiduilla tietosopimuksilla ennen vaihetta 7; perustietoskeemaa ei toteuteta uudelleen. Yhteiset skeemat sijoitetaan ohjelmistorepoon ja instanssikohtaiset määritystiedot instanssirepoon.
+5. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus ja laajennus: yhteiset kentät sekä tracking-, maintenance- ja kertaluonteisen sisällöntuotannon tehtäväkohtaiset kentät ja validointisäännöt. Aikaväli- ja historiakentät ovat pakollisia vain niitä tarvitseville tehtäville.
 6. Yhteisen jonon, käynnistystapojen, tehtäväluokkien reilun valinnan, määräaikojen, vanhenemisen ja rajattujen uudelleenyritysten toteutus.
-7. Seuranta- ja ylläpitotehtävien erillisten toimitus- ja tulossopimusten määrittely sekä tehtäväluokkakohtainen vastaanoton validointi. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
+7. Yleisen toimitus- ja tulossopimuksen sekä tehtäväluokkakohtaisten ehtojen määrittely: tyypitetyt tulosaineistot, nolla tai useita julkaisuja, julkaisumuotokohtaiset skeemat ja adapterit sekä vastaanoton validointi. RSS-vaatimuksia sovelletaan vain RSS-julkaisuihin.
 8. Kanonisen run.json-ajotietueen, yhteisen events.jsonl-tapahtumahistorian, tehtäväluokkakohtaisten tilojen ja hyväksyntä-/muutostapahtumien toteutus.
 9. Yhteisen raportintekijän peruspromptin ja tehtäväpyynnön ohjeviittausten määrittely ja versionhallinta.
-10. Vastaanottoprosessin ja toimituspaketin käsittelyn toteutus. A16:n pakolliset tietoturvatarkistukset liitetään vastaanotto- ja julkaisuketjuun alusta lähtien: tarkistuksia ei siirretä myöhempään laatutarkistusten laajennusvaiheeseen. Pakollisen tarkistuksen epäonnistuminen estää kyseisen toimituksen tai julkaisun.
-11. Idempotentin RSS-julkaisun, hyväksyttyjen sisältöjen Pages-rakennuksen ja julkaisun jälkeisen varmennuksen toteutus.
+10. Yleisen vastaanottoprosessin ja toimituspaketin käsittelyn toteutus kaikille tuetuille aineisto- ja julkaisutyypeille. A16:n pakolliset tietoturvatarkistukset liitetään vastaanotto- ja julkaisuketjuun alusta lähtien: tarkistuksia ei siirretä myöhempään laatutarkistusten laajennusvaiheeseen. Pakollisen tarkistuksen epäonnistuminen estää kyseisen toimituksen tai julkaisun.
+11. Idempotentin julkaisukerroksen ja julkaisumuotokohtaisten adapterien toteutus: RSS sekä itsenäinen HTML-julkaisu, hyväksyttyjen julkisten sisältöjen Pages-rakennus ja julkaisun jälkeinen varmennus.
 12. Ylläpidon ehdotus-, tarvittaessa täsmälliseen revisioon sidottu ihmishyväksyntä-, toteutus- ja varmennusprosessi. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline eikä hyväksyntäporttia tai haarasuojausta pakoteta teknisesti. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
-13. Yhteisen käyttöliittymärungon ja instanssiriippumattoman Etusivun toteutus sekä Valvomon neljä näkymää, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne, sekä lähdekohtaiset avaus- ja käyttötilastot.
-14. RSS-lukijan yhteensopivuuden varmistaminen ja käyttöliittymien saavutettavuuden tarkistukset.
-15. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit sekä ohjelmisto- ja instanssirepositorion välisen revisiokiinnityksen ja käyttöönoton testaus.
+13. Yhteisen käyttöliittymärungon ja instanssiriippumattoman Etusivun toteutus sekä Valvomon tehtävä-, ajo-, aineisto- ja julkaisumuodosta riippumattomat näkymät, mukaan lukien ylläpitotehtävien historia ja hyväksyntätilanne sekä lähdekohtaiset avaus- ja käyttötilastot.
+14. RSS-lukijan yhteensopivuuden varmistaminen, eri julkaisumuotojen avaaminen Etusivulta ja käyttöliittymien saavutettavuuden tarkistukset.
+15. Integrointi-, palautumis-, tietosopimus- ja kokonaisuustestit, mukaan lukien kertaluonteinen tutkimustehtävä, rakenteinen aineisto, HTML-julkaisu, RSS-adapteri, useita julkaisuja tuottava ajo sekä ohjelmisto- ja instanssirepositorion revisiokiinnitys.
 16. Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu ja hyväksyntä.
 
 Vaiheistus on suunnitteluehdotus. Se ei anna lupaa ottaa järjestelmää vakavaan tuotantokäyttöön tai muuttaa nykyisiä automaatioita.
