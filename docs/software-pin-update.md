@@ -22,7 +22,7 @@ Työnkulku:
 5. validoi päivitetyn instanssikiinnityksen sekä instanssin perustiedot, määritykset, tehtävä- ja ajohistorian skeemat ja toiminnalliset viittaukset;
 6. tallentaa kaikki kolme tiedostoa yhteen Git-commitiin ja tekee tavallisen fast-forward-pushin main-haaraan.
 
-Jos yksikin viittaus on puuttuva tai ristiriitainen, aktiivinen tehtäväpyyntö on olemassa tai instanssin validointi epäonnistuu, päivitys epäonnistuu ennen commitia. Jos instanssirepon main ehtii muuttua päivityksen aikana, tavallinen push hylätään; työnkulku ei ylikirjoita etärevision historiaa eikä tee osittaista päivitystä. Tällöin tarkista uusin main ja käynnistä päivitys uudelleen.
+Jos yksikin viittaus on puuttuva tai ristiriitainen, aktiivinen tehtäväpyyntö on olemassa tai instanssin validointi epäonnistuu, päivitys epäonnistuu ennen commitia. Päivitystyönkulku tekee instanssin validoinnit ennen tallennusta; GitHub Actionsin GITHUB_TOKENilla tehty push ei käynnistä muita työnkulkuja automaattisesti. Jos instanssirepon main ehtii muuttua päivityksen aikana, tavallinen push hylätään; työnkulku ei ylikirjoita etärevision historiaa eikä tee osittaista päivitystä. Tällöin tarkista uusin main ja käynnistä päivitys uudelleen.
 
 Päivitys ei käynnisty automaattisesti ohjelmistorepon jokaisesta commitista. Käyttäjä valitsee uuden revision manuaalisesti.
 
