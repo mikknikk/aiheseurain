@@ -15,12 +15,11 @@ on:
       - main
     paths:
       - "schemas/**"
-      - "scripts/validate_instance.py"
-      - "scripts/validate_instance_configs.py"
-      - "scripts/validate_schemas.py"
-      - "tests/test_*.py"
+      - "scripts/**"
+      - "tests/**"
       - "requirements.txt"
       - ".github/workflows/instance-start.yml"
+      - ".github/workflows/queue-instance.yml"
       - ".github/workflows/test-instance-schema.yml"
 
 permissions:
