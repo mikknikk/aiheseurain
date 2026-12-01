@@ -589,7 +589,8 @@ def process_instance(
             if deadline_state(now=now_stamp, deadline_at=deadline) == "timed_out":
                 # Määräajan saavuttanut ajo merkitään vanhentuneeksi ennen kuin jono vapautetaan.
                 active_run["task_lifecycle"] = "expired"
-                active_run["outcome"] = "expired"
+                active_run["outcome"] = "timed_out"
+                active_run["receiver_status"] = "timed_out"
                 active_run["completed_at"] = now_stamp
                 active_run["updated_at"] = now_stamp
                 write_json(run_path, active_run)
