@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/configuration/publication-target.schema.json",
+  "title": "Julkaisukohteen määritys",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "format": {"enum": ["rss", "html"]},
+    "enabled": {"type": "boolean"},
+    "settings": {"type": "object"}
+  },
+  "required": ["id", "format", "enabled", "settings"]
+}
