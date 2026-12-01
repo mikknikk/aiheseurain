@@ -1,6 +1,6 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.2  
+**Versio:** 1.0.3  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
@@ -127,6 +127,8 @@ Ennen toteutusta tarkistetaan erityisesti:
 Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmäisvaatimukset. Se ei itsessään muuta aktiivisia automaatioita, instanssin ajastuksia, promptien käyttöönottoa, tehtäväpyyntöjä tai nykyisiä skeemoja. Toteutus tehdään ohjelmistorepositorion tehtäväkartassa vaiheistettuna työnä suoraan `main`-haaraan sovitun kehityskäytännön mukaisesti.
 
 ## 9. Muutoshistoria
+
+- **1.0.3 – 1.12.2026:** täsmennettiin production-tehtävän käynnistystavat ja poistettiin toistuva tehtäväluokan kuvaus.
 
 - **1.0.2 – 1.12.2026:** täsmennettiin suoritustavan ja tehtäväluokan erillisyys sekä tuotantotehtävien manuaalinen, ajastettu ja tapahtumaperusteinen käynnistys.
 - **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
