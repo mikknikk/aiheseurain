@@ -32,7 +32,7 @@ class V2DeliveryReferenceTests(unittest.TestCase):
             with self.subTest(name=name):
                 delivery = self.example(name)
                 self.assertEqual(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, name), [])
-                self.assertEqual(validate_delivery_references(delivery, delivery_revision="b" * 40, expected_software_revision="a" * 40, expected_instance_revision="c" * 40), [])
+                self.assertEqual(validate_delivery_references(delivery, expected_software_revision="a" * 40, expected_instance_revision="c" * 40), [])
 
     def test_delivery_schema_rejects_fields_from_another_task_class(self):
         delivery = self.example("delivery-production-v2-example.json")
@@ -71,7 +71,7 @@ class V2DeliveryReferenceTests(unittest.TestCase):
             if "research-report" in request["artifact_ids"]
         ]
         self.assertEqual(len(report_uses), 2)
-        self.assertEqual(validate_delivery_references(delivery, delivery_revision="b" * 40), [])
+        self.assertEqual(validate_delivery_references(delivery, expected_software_revision="a" * 40, expected_instance_revision="c" * 40), [])
 
     def test_derived_artifact_must_reference_another_artifact_in_same_delivery(self):
         delivery = self.example("delivery-production-v2-example.json")
@@ -97,10 +97,11 @@ class V2DeliveryReferenceTests(unittest.TestCase):
         self.assertTrue(any("duplicate_reference" in error and "artifact_id" in error for error in errors))
         self.assertTrue(any("duplicate_reference" in error and "path" in error for error in errors))
 
-    def test_artifact_revision_must_match_delivery_commit_when_supplied(self):
+    def test_artifact_manifest_uses_delivery_commit_as_its_content_snapshot(self):
         delivery = self.example("delivery-production-v2-example.json")
-        errors = validate_delivery_references(delivery, delivery_revision="c" * 40)
-        self.assertTrue(any("revision_mismatch" in error for error in errors))
+        run = self.example("run-production-v2-example.json")
+        self.assertTrue(all("revision" not in artifact for artifact in delivery["artifacts"]))
+        self.assertEqual(run["deliveries"][0]["revision"], "b" * 40)
 
 
     def test_delivery_source_revisions_must_match_run_snapshot(self):
