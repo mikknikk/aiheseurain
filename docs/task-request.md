@@ -4,7 +4,7 @@
 
 **Nykyinen sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
 
-Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2 on tällä hetkellä skeema- ja esimerkkisopimus: aktiivinen jono ja instanssin kanoninen tehtäväpyyntö käyttävät edelleen v1:tä, kunnes vaiheen 5 käyttöönotto valmistuu issueissa #310–#311.
+Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä; v2-pyyntöjen muodostus ja production-suoritusohjaus kuuluvat myöhempään vaiheeseen.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
@@ -43,7 +43,7 @@ Kaikissa luokissa on yksi yhteinen `trigger`-rakenne:
 
 Luokkakohtaiset ehdot ovat skeemassa: tracking sallii vain scheduled-triggerin, production kaikki kolme ja maintenance kaikki kolme. Eri käynnistystapojen kenttiä ei saa sekoittaa.
 
-V2-skeeman lisääminen ei vielä muuta aktiivista tehtäväpyyntöä, jonotusta, ajastuksia tai suorittamista. Näiden käyttöönotto kuuluu vaiheeseen 5 ja sen jälkeiseen vaiheeseen 6.
+V2-skeeman ja validoinnin käyttöönotto ei muuta aktiivista tehtäväpyyntöä, jonotusta, ajastuksia tai suorittamista. Nykyinen jono tuottaa edelleen v1-pyyntöjä; v2-pyyntöjen muodostus ja production-suoritusohjaus kuuluvat myöhempään vaiheeseen 6.
 ## V1-sopimuksen yhteiset juuritason kentät
 
 | Kenttä | Pakollinen | Merkitys |
