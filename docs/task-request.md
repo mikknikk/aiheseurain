@@ -28,7 +28,7 @@ V2:ssa ei ole yleistä `history`-kenttää. RSS-adapterin tarvitsema aiempi tila
 
 ### V2 Production
 
-Production sisältää `production_task_id`, `task_type` ja `profiles`-luettelon. `topic_id` on valinnainen, ja `profiles` voi olla tyhjä. `period` on valinnainen; tehtävätyypin `period_requirement`-arvon mukainen pakollisuus tarkistetaan toiminnallisessa validoinnissa vaiheessa 5. Production ei käytä `tracking_id`- eikä RSS-`history`-kenttää.
+Production sisältää `production_task_id`, `task_type` ja `profiles`-luettelon. `topic_id` ja `profiles` ovat valinnaisia; jos profiileja ei valita, `profiles` voidaan jättää pois. `period` on valinnainen; tehtävätyypin `period_requirement`-arvon mukainen pakollisuus tarkistetaan toiminnallisessa validoinnissa vaiheessa 5. Production ei käytä `tracking_id`- eikä RSS-`history`-kenttää.
 
 ### V2 Maintenance
 
