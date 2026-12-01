@@ -1,13 +1,15 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.171  
+**Versio:** 0.3.172  
 **Päiväys:** 1.12.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026; yleiskäyttöisyyden vaiheiden 3–5 määritys- ja tehtäväpyyntösopimusten suunnittelu aloitettu issuessa #308  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty. Vaiheen 2 valmisteluun liittyvät tiketit #269–#273 ovat erikseen kuvattu hyväksyntää edeltävä poikkeus.
 
 ## 1. Tavoite
+
+Yleiskäyttöisyyden tietosopimusten seuraava suunnittelutyö on issue [#308](https://github.com/mikknikk/aiheseurain/issues/308). Siinä sovitetaan vaiheiden 3–5 nykyiset määritykset, skeemat ja tehtäväpyyntö hyväksyttyyn yleiskäyttöiseen tavoitemalliin. Nykyisiä toteutuksia ei mitätöidä eikä aktiivisia sopimuksia muuteta ennen tämän suunnittelun valmistumista ja erillisiä toteutustikettejä.
 
 Toteutussuunnitelma määrittelee, miten vaatimusmäärittelyn mukainen Aiheseurain rakennetaan. Se toimii myöhemmin GitHub-tikettien muodostamisen perustana.
 
