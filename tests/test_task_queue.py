@@ -139,6 +139,11 @@ class SchedulingRuleTests(unittest.TestCase):
         )
         self.assertEqual(result, "2026-12-01T09:00:00+02:00")
 
+    def test_stepped_cron_day_field_keeps_day_of_week_and_day_of_month_semantics(self):
+        expression = "0 9 */2 1 1"
+        self.assertFalse(cron_matches(expression, datetime.fromisoformat("2027-01-04T09:00:00+02:00")))
+        self.assertTrue(cron_matches(expression, datetime.fromisoformat("2027-01-11T09:00:00+02:00")))
+
     def test_cron_rejects_invalid_fields(self):
         with self.assertRaises(ValueError):
             cron_matches("99 9 * * *", datetime.fromisoformat("2026-12-01T09:00:00+02:00"))
