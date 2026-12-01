@@ -268,6 +268,25 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
 
                     task_type = types.get(task.get("task_type"))
                     if task_type:
+                        # Tehtävän ohjeiden järjestyksen on vastattava määritysmallia.
+                        expected_instruction_paths = [task_type[1].get("instruction")]
+                        for profile_ref in task_profiles:
+                            profile_entry = profiles.get(profile_ref.get("id"))
+                            if profile_entry:
+                                expected_instruction_paths.append(profile_entry[1].get("instruction"))
+                        expected_instruction_paths.append(topic.get("instruction"))
+                        actual_instance_paths = [
+                            reference.get("path") for reference in task.get("instructions", [])
+                            if isinstance(reference, dict) and reference.get("repository") == "instance"
+                        ]
+                        cursor = 0
+                        for expected_path in expected_instruction_paths:
+                            try:
+                                cursor = actual_instance_paths.index(expected_path, cursor) + 1
+                            except ValueError:
+                                errors.append(f"{task_path} | instructions | instruction_order | tehtävätyypin, profiilien ja aiheen ohjeet puuttuvat tai ovat väärässä järjestyksessä")
+                                break
+
                         merged = copy.deepcopy(task_type[1].get("defaults", {}))
                         for profile_ref in task_profiles:
                             profile_entry = profiles.get(profile_ref.get("id"))
@@ -320,6 +339,13 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                     definition = entry[1]
                     if definition.get("maintenance_type_id") != task.get("maintenance_type_id") or definition.get("scope") != task.get("scope") or definition.get("trigger") != task.get("trigger"):
                         errors.append(f"{task_path} | scope/trigger | incompatible_reference | tehtävä ei vastaa ylläpitomääritystä")
+                    expected_instruction = definition.get("instruction")
+                    actual_instance_paths = [
+                        reference.get("path") for reference in task.get("instructions", [])
+                        if isinstance(reference, dict) and reference.get("repository") == "instance"
+                    ]
+                    if expected_instruction not in actual_instance_paths:
+                        errors.append(f"{task_path} | instructions | instruction_reference | ylläpitotehtävän oma ohje puuttuu tehtäväpyynnön ohjeviittauksista")
                     settings = definition.get("settings", {})
                     if "timezone" in settings:
                         errors.append(f"{task_path} | resolved_config.timezone | protected_setting | ylläpitomääritys yrittää ylikirjoittaa järjestelmän aikavyöhykkeen")

@@ -157,6 +157,12 @@ class TaskRequestFunctionalTests(unittest.TestCase):
     def test_valid_maintenance_snapshot(self):
         self.assertEqual(self.validate_task(self.maintenance_task()), [])
 
+    def test_tracking_instructions_must_include_type_before_topic(self):
+        task = self.tracking_task()
+        task["instructions"] = [task["instructions"][0], task["instructions"][2], task["instructions"][1]]
+        errors = self.validate_task(task)
+        self.assertTrue(any("instruction_order" in error for error in errors))
+
     def test_timezone_is_protected_in_snapshot(self):
         task = self.tracking_task()
         task["resolved_config"]["timezone"] = "Europe/London"

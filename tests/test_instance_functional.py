@@ -33,7 +33,7 @@ class FunctionalTests(unittest.TestCase):
   return {"schema_version":"1.0.0","task_class":"tracking","run_id":"20261130-120000-p0200-topic-news",
           "software_revision":"a"*40,"instance_revision":"b"*40,
           "issued_at":"2026-11-30T12:00:00+02:00","deadline_at":"2026-11-30T13:00:00+02:00",
-          "inputs":[],"instructions":[{"id":"task-type-guide","repository":"instance","path":"docs/task-types/news.md","revision":"b"*40}],
+          "inputs":[],"instructions":[{"id":"task-type-guide","repository":"instance","path":"docs/task-types/news.md","revision":"b"*40},{"id":"topic-guide","repository":"instance","path":"docs/topics/topic.md","revision":"b"*40}],
           "resolved_config":{"timezone":"Europe/Helsinki","scope":"regional","terms":["x"]},
           "tracking_id":"77cf6e4d-c78e-40b7-9031-c269aca1e1e0","topic_id":"topic","task_type":"news",
           "period":{"from":"2026-11-30T12:00:00+02:00","to":None},
