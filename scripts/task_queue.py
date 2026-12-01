@@ -270,10 +270,18 @@ def latest_interval_due(initial_due_at: str, interval: dict[str, Any], *, now: s
         due = anchor + timedelta(seconds=steps * seconds)
         return format_time(due)
     if unit == "month":
-        due = anchor
-        while add_interval(due, interval).astimezone(timezone.utc) <= current:
-            due = add_interval(due, interval)
-        return format_time(due)
+        month_delta = (current.year - anchor.year) * 12 + current.month - anchor.month
+        steps = max(0, month_delta // amount)
+        while steps >= 0:
+            month_index = anchor.year * 12 + anchor.month - 1 + steps * amount
+            year, month_zero = divmod(month_index, 12)
+            month = month_zero + 1
+            day = min(anchor.day, calendar.monthrange(year, month)[1])
+            due = anchor.replace(year=year, month=month, day=day)
+            if due.astimezone(timezone.utc) <= current:
+                return format_time(due)
+            steps -= 1
+        return None
     raise ValueError("Tuntematon suoritusvälin yksikkö.")
 
 def deadline_state(*, now: str, deadline_at: str) -> str:
