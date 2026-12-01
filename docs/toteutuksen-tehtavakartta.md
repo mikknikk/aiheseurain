@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.28  
+**Versio:** 0.1.29  
 **Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja manuaalinen instanssi-integraatio varmennettu; #302–#303 hyväksytty, #304–#306 avoinna ajastetun live-tarkistuksen hyväksyntää varten 1.12.2026  
+**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja instanssi-integraatio hyväksytty; yleiskäyttöisyyden vaiheiden 3–5 sopimussuunnittelu aloitettu issuessa #308 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -41,7 +41,7 @@ Aiheseurain määritellään yleiskäyttöiseksi tiedonkeruu-, käsittely- ja ju
 
 Tämä muutos laajentaa jo toteutettujen vaiheiden 3–5 tietomallia; se ei mitätöi niiden nykyistä toteutusta tai testituloksia. Nykyiset skeemat ja tehtäväpyyntö kuvaavat nykyistä tracking-/maintenance- ja RSS-painotteista sopimusversiota. Niitä ei pidä käyttää yleiskäyttöisen tavoitemallin valmiina toteutuksena.
 
-Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvittavat jatkotyöt:
+Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvittavat jatkotyöt. Ensimmäinen suunnittelukokonaisuus on [#308 Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimusten suunnittelu](https://github.com/mikknikk/aiheseurain/issues/308), joka kattaa vaiheiden 3–5 yhteensopivat laajennukset. Sen tulosten perusteella muodostetaan rajatut toteutustiketit; aktiivisia skeemoja tai instanssimäärityksiä ei muuteta ennen suunnittelun valmistumista ja erillisiä toteutustikettejä.
 - **Vaihe 3:** tehtävätyypin, aiheen ja profiilien määritysten laajennus siten, ettei tehtävätyyppi lukitse julkaisumuotoa ja että `production`-tehtäväluokka voidaan määritellä ilman toistuvaa tracking-yhdistelmää.
 - **Vaihe 4:** yhteisten skeemojen ja instanssikohtaisten määritysskeemojen versioitu laajennus; tehtäväpyynnön, tulosaineistojen ja julkaisujen skeemojen vastuiden erottaminen.
 - **Vaihe 5:** tehtäväpyynnön laajennus `production`-tehtäväluokalle sekä ehdollisille aikaväli- ja historiaviittauksille. Nykyiset tracking- ja maintenance-sopimukset säilytetään yhteensopivina.
