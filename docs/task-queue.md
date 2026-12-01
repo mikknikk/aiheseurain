@@ -6,6 +6,19 @@ Seuranta- ja ylläpitotehtävät käyttävät yhtä yhteistä sarjallista jonoa.
 
 Kanoninen aktiivinen tehtävä pysyy instanssin `data/tehtava.json`-tiedostossa. Erillistä tehtävän etenemisen, jonon tai lukituksen tilatiedostoa ei lisätä. Ajohistoria ja tapahtumat säilyvät suunnitelman mukaisissa `runs/{run_id}/run.json`- ja `events.jsonl`-tiedostoissa.
 
+## Hyväksytyt instanssi- ja käynnistystietosopimukset
+
+Seuraavat sopimukset on hyväksytty 1.12.2026, mutta niiden instanssi-integraatio on vielä toteuttamatta:
+
+- Tracking-määrityksen `initial_due_at` on ensimmäinen suunniteltu erääntymishetki. `interval` määrittää seuraavat erääntymiset suunnitellun aikataulun perusteella; toteutuneen ajon kesto ei siirrä seuraavaa erääntymistä.
+- `config/instance.json` sisältää jonon reiluusasetuksen `queue_policy.fairness.max_consecutive_same_class`. Se määrittää saman luokan peräkkäisten valintojen enimmäismäärän, kun molemmissa luokissa on kelpoisia ehdokkaita. Luokan sisällä järjestys on `due_at` nousevasti ja tasatilanteessa vakaa tunniste.
+- Tehtävätyypin ja ylläpitotehtävän määrityksissä on suoritusvaiheittainen `execution_policy`, joka määrittää määräajat ja teknisten, idempotenttien uudelleenyritysten rajat sekä viiveet. Arvot ovat konfiguroitavia. Sovellettava politiikka tallennetaan tehtäväpyynnön `resolved_config`-snapshotiin.
+- Manuaalinen ylläpitopyyntö tallennetaan omaksi yksilölliseksi tiedostokseen `data/maintenance-requests/{request_id}.json`. Pyyntöä ei poisteta kulutuksen jälkeen; sen `request_id` ja käsittelyn `run_id` kirjataan ajohistoriaan kaksoiskäsittelyn estämiseksi.
+- Event-triggerit lukevat kanonista `events.jsonl`-historiaa. Kulutettu `event_id` tallennetaan käsittelevän ajon tietoihin ja deduplikoidaan myöhemmissä valinnoissa.
+- Jonotustyönkulku käyttää instanssikohtaista Actions concurrency -ryhmää (`cancel-in-progress: false`). Varsinainen tilanvaraus tehdään Git fast-forward/CAS -päivityksellä odotettua HEAD-revisiota vasten. Kilpailutilanteessa luetaan uusi tila ja lasketaan valinta uudelleen.
+
+`data/tehtava.json` säilyy ainoana aktiivisen tehtävän lähteenä. Erillistä jonon tai lukituksen tilatiedostoa ei lisätä. Aiheiden, ylläpitotehtävien, lähteiden tai ajastusten aktivointi ei sisälly näihin päätöksiin.
+
 ## Kelpoisuus ja reilu valinta
 
 Ehdokas normalisoidaan ohjauskerroksessa seuraaviin kenttiin:
