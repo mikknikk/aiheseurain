@@ -61,16 +61,89 @@
             "event"
           ]
         },
-        "requester_id": {
-          "$ref": "../common/primitives.schema.json#/$defs/identifier"
-        },
         "schedule": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
         },
         "event_type": {
           "$ref": "../common/primitives.schema.json#/$defs/identifier"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "scheduled"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "schedule"
+            ],
+            "not": {
+              "required": [
+                "event_type"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "event"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "event_type"
+            ],
+            "not": {
+              "required": [
+                "schedule"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "manual"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "schedule"
+                  ]
+                },
+                {
+                  "required": [
+                    "event_type"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "settings": {
       "type": "object",
@@ -98,6 +171,50 @@
     },
     "instruction": {
       "$ref": "../common/primitives.schema.json#/$defs/path"
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "receiver"
+      ],
+      "properties": {
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deadline_seconds",
+            "retry"
+          ],
+          "properties": {
+            "deadline_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retry": {
+              "$ref": "#/$defs/retryPolicy"
+            }
+          }
+        },
+        "receiver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "deadline_seconds",
+            "retry"
+          ],
+          "properties": {
+            "deadline_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "retry": {
+              "$ref": "#/$defs/retryPolicy"
+            }
+          }
+        }
+      }
     }
   },
   "required": [
@@ -109,6 +226,43 @@
     "scope",
     "trigger",
     "settings",
-    "instruction"
-  ]
+    "instruction",
+    "execution_policy"
+  ],
+  "$defs": {
+    "retryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_attempts",
+        "initial_delay_seconds",
+        "multiplier",
+        "max_delay_seconds",
+        "jitter_percent"
+      ],
+      "properties": {
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "initial_delay_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "multiplier": {
+          "type": "number",
+          "minimum": 1
+        },
+        "max_delay_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "jitter_percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  }
 }
