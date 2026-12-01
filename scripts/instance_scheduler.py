@@ -241,7 +241,6 @@ def maintenance_candidates(
                 now=now,
                 timezone_name=timezone_name,
                 not_before=not_before,
-                search_days=366 * 5,
             )
             if scheduled_at and maintenance_trigger_is_eligible(trigger, scheduled_due=True)[0]:
                 candidates.append({
