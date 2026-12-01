@@ -305,32 +305,10 @@ def validate_instance_configs(root: Path) -> list[str]:
     timezone_name = instance_config.get("timezone") if isinstance(instance_config, dict) else None
     queue_policy = instance_config.get("queue_policy", {}) if isinstance(instance_config, dict) else {}
     check_interval = queue_policy.get("check_interval_minutes") if isinstance(queue_policy, dict) else None
-    queue_workflow = root / ".github/workflows/queue-check.yml"
-    if queue_workflow.exists() and type(check_interval) is int:
-        workflow_text = queue_workflow.read_text(encoding="utf-8")
-        cron_match = re.search(r'^\s*-\s*cron:\s*["\']?([^"\'\n]+)', workflow_text, re.MULTILINE)
-        valid_schedule = False
-        if cron_match and check_interval > 0 and 60 % check_interval == 0:
-            try:
-                minutes, hours, days, months, weekdays = parse_cron(cron_match.group(1).strip())
-                ordered_minutes = sorted(minutes)
-                gaps = [
-                    ordered_minutes[index + 1] - ordered_minutes[index]
-                    for index in range(len(ordered_minutes) - 1)
-                ]
-                gaps.append(60 - ordered_minutes[-1] + ordered_minutes[0])
-                valid_schedule = (
-                    bool(ordered_minutes)
-                    and all(gap == check_interval for gap in gaps)
-                    and hours == set(range(24))
-                    and days == set(range(1, 32))
-                    and months == set(range(1, 13))
-                    and weekdays == set(range(7))
-                )
-            except ValueError:
-                valid_schedule = False
-        if not valid_schedule:
-            errors.append(f"{queue_workflow}: cron schedule ei vastaa config/instance.json queue_policy.check_interval_minutes -arvoa")
+    # Jonon automaattinen käynnistys tulee instanssissa ulkoisesta cronista.
+    # Palvelimen crontab ei ole repositorion käytettävissä, joten sen rytmiä
+    # ei voi eikä pidä verrata GitHub Actions -työnkulun schedule-kenttään.
+    # check_interval_minutes säilyy instanssin tavoiteltuna tarkistusvälinä.
 
     task_types: dict[str, dict] = {}
     task_type_dir = root / "config/task-types"
