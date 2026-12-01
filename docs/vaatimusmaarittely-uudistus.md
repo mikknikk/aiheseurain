@@ -16,7 +16,7 @@ Aiheseurain on yleiskäyttöinen, moniaiheinen tiedonkeruu-, käsittely-, vastaa
 
 Aiheseuraimen yhteinen ohjelmisto ja yksittäisen käyttöönoton instanssi ovat erillisiä kokonaisuuksia. Yhteisen ohjelmiston tulee olla jaettavissa ja käyttöönotettavissa ilman, että käyttäjäkohtaiset määritykset tai käyttödatan tiedostot kuuluvat ohjelmiston lähdekoodiin. Instanssi käyttää erikseen valittua ohjelmistoversiota. Tässä määrittelyssä asetetaan näille kokonaisuuksille toiminnalliset vaatimukset; repositorioiden tarkka rakenne ja tekninen toteutus ratkaistaan toteutussuunnittelussa.
 
-Järjestelmän ensimmäisen toteutusvaiheen toimintamalli perustuu kahteen tehtäväluokkaan: seurantatehtäviin (`tracking`) ja ylläpitotehtäviin (`maintenance`). Ne käyttävät samaa tehtäväpyyntö-, jono-, ajohistoria- ja vastaanottorakennetta.
+Nykyisen toteutusvaiheen toimintamalli perustuu kahteen tehtäväluokkaan: seurantatehtäviin (`tracking`) ja ylläpitotehtäviin (`maintenance`). Yleiskäyttöinen tavoitemalli laajentaa tehtävärakennetta kertaluonteiselle sisällöntuotannolle. Kaikki tehtäväluokat käyttävät samaa yleistä tehtäväpyyntö-, jono-, ajohistoria- ja vastaanottoprosessia, mutta vain tehtävän luonne edellyttää sille kuuluvia kenttiä.
 
 - Aiheseurain valitsee yhteisestä jonosta seuraavan kelvollisen tehtävän tehtäväluokan, odotusajan, erääntymisen ja reiluussääntöjen perusteella.
 - Yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä.
@@ -36,14 +36,14 @@ Tämä on vaatimusmäärittely, ei tekninen toteutussuunnitelma. Se ei lukitse t
 1. **Yksinkertaisuus:** tarve ratkaistaan mahdollisimman vähillä komponenteilla, tietovarastoilla ja prosessivaiheilla.
 2. **Tuottajariippumattomuus:** tutkimuksen ja raportin voi tuottaa ihminen, tekoäly, ohjelmisto tai muu soveltuva toimija. Aiheseurain määrittelee tuloksen vaatimukset, ei tuottajan teknologiaa.
 3. **Yksi yhteinen ajomalli:** kaikki aiheet ja seurantatyypit käyttävät samaa perusprosessia.
-4. **Yksi tehtävä käynnistyksessä:** yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä. Tehtävä voi olla tracking- tai maintenance-tehtävä. Tracking-tehtävä käsittelee yhtä seurattavaa aihe–profiili–tehtävätyyppi-yhdistelmää; maintenance-tehtävä ei edellytä aihetta. Useiden tehtävien batch-orkestrointia ei tarvita ensimmäisessä versiossa.
+4. **Yksi tehtävä käynnistyksessä:** yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä. Nykyiset tracking- ja maintenance-tehtävät säilyvät, ja yleiskäyttöinen malli tukee lisäksi kertaluonteista sisällöntuotantoa. Tracking-tehtävä käsittelee yhtä seurattavaa aihe–profiili–tehtävätyyppi-yhdistelmää; maintenance-tehtävä käsittelee ylläpitoa. Kertaluonteinen sisällöntuotanto ei edellytä toistuvaa tracking-yhdistelmää. Useiden tehtävien batch-orkestrointia ei tarvita ensimmäisessä versiossa.
 5. **Aihekohtainen erillisyys:** yhden aiheen lähteitä, havaintoja, raportteja tai tilaa ei sekoiteta toiseen aiheeseen.
 6. **Dynaamiset aiheet:** yleinen vaatimusmäärittely ei sisällä kiinteää aihelistaa. Aiheita hallitaan määrityksillä.
 7. **Määrityspohjaisuus:** aiheiden erot, kuten seurantatiheys, sisältö, tapahtumatyypit ja raporttipohja, kuvataan asetuksilla ja seurantatyypillä.
 8. **Dynaaminen ja reilu tehtävävalinta:** seuraava tehtävä valitaan aktiivisten määritysten, tehtäväluokan, erääntymisen ja odotusajan perusteella, ei kovakoodatusta aihe- tai tehtäväluokkajärjestyksestä.
 9. **Yksi kanoninen ajohistoria:** samaa ajotietoa ei ylläpidetä tarpeettomasti useissa toisistaan riippumattomissa tietovarastoissa.
-10. **Muuttumaton julkaisuhistoria:** julkaistuja RSS-itemeitä ei muokata, poistaa eikä korvata. Myöhempi olennainen täydennys tai korjaus julkaistaan uutena iteminä, joka kertoo avoimesti muutoksen ja viittaa alkuperäiseen.
-11. **Turvallinen epäonnistuminen:** epäselvä tai virheellinen tulos ei johda virheelliseen RSS-julkaisuun eikä onnistumisen esittämiseen.
+10. **Muuttumaton julkaisuhistoria:** julkaistuja sisältöjä ei muuteta huomaamatta. RSS-itemien ja muiden julkaisujen olennainen täydennys tai korjaus tallennetaan uutena jäljitettävänä versiona tai julkaisuna, joka viittaa alkuperäiseen.
+11. **Turvallinen epäonnistuminen:** epäselvä tai virheellinen tulos ei johda virheelliseen julkaisuun eikä onnistumisen esittämiseen.
 12. **Vaiheiden selkeä vastuunjako:** tuottajan tutkimustulos, vastaanoton validointi, tallennus ja julkaisu ovat erillisiä tiloja.
 13. **Ohjelmiston ja instanssin erillisyys:** jaettava yhteinen ohjelmisto ei ole sidottu yhden käyttöönoton määrityksiin tai käyttödatan sijaintiin.
 14. **Hallitut ohjelmistopäivitykset:** instanssi käyttää yksilöityä ohjelmistoversiota, ja version vaihtaminen on ylläpitäjän hallitsema toimenpide.
@@ -136,11 +136,11 @@ Ensimmäisessä versiossa sekä Valvomo että RSS-lukija voivat olla julkisia. V
 - Jokaisella aiheella on oma määritystiedosto.
 - Aihe voidaan ottaa käyttöön, poistaa käytöstä tai muuttaa määrityksellä ilman yleisen toimintamallin muuttamista.
 - Lähteiden pysyvät perustiedot ylläpidetään yhdessä yhteisessä lähderekisterissä. Samaa lähdettä voidaan käyttää useissa aiheissa ja tehtävätyypeissä. Lähteiden valinta ja käyttöasetukset ratkaistaan tehtävätyypin oletuslähteiden sekä aiheen ja tehtävätyypin yhdistelmäkohtaisen määrityksen perusteella; lähderekisteri pidetään rakenteisesti erillään asetuksista.
-- Uusi aihe ei saa vaatia koodimuutosta, jos sen tarpeet voidaan toteuttaa jo olemassa olevalla seurantatyypillä ja raporttipohjalla.
+- Uusi aihe ei saa vaatia koodimuutosta, jos sen tarpeet voidaan toteuttaa olemassa olevilla tehtävätyypeillä, aineistomalleilla ja julkaisumuodoilla.
 
 ### 4.2 Määritysten tasot
 
-Varsinainen tehtäväkohtainen määritysmalli koostuu kolmesta tasosta:
+Varsinainen tehtäväkohtainen asetusten periytymis- ja yhdistämismalli koostuu kolmesta tasosta. Suoritustapa ja julkaisut eivät ole tämän periytymismallin tasoja, vaan ne määritellään erillisinä tehtävän käynnistys- ja julkaisusopimuksina.
 
 1. **Tehtävätyypin määritys** määrittelee tehtäväluokan tunnisteen ja kuvauksen, käytettävän skeeman, oletusasetukset, sallitut asetukset ja niiden ylikirjoitettavuuden sekä tehtävätyypin käsittely- ja raportointivaatimukset.
 2. **Määritysprofiilit** ovat uudelleenkäytettäviä, itsenäisiä asetuskokonaisuuksia. Tehtävään voidaan liittää useita profiileja, joiden järjestys on merkityksellinen.
