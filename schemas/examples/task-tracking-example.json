@@ -30,7 +30,29 @@
   "resolved_config": {
     "timezone": "Europe/Helsinki",
     "search_terms": [],
-    "content_scope": "example"
+    "content_scope": "example",
+    "execution_policy": {
+      "task": {
+        "deadline_seconds": 86400,
+        "retry": {
+          "max_attempts": 1,
+          "initial_delay_seconds": 60,
+          "multiplier": 2,
+          "max_delay_seconds": 3600,
+          "jitter_percent": 10
+        }
+      },
+      "receiver": {
+        "deadline_seconds": 3600,
+        "retry": {
+          "max_attempts": 1,
+          "initial_delay_seconds": 30,
+          "multiplier": 2,
+          "max_delay_seconds": 1800,
+          "jitter_percent": 10
+        }
+      }
+    }
   },
   "tracking_id": "77cf6e4d-c78e-40b7-9031-c269aca1e1e0",
   "topic_id": "example-topic",
@@ -44,5 +66,6 @@
     "path": "feeds/example-topic/news-report.xml",
     "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
-  "profiles": []
+  "profiles": [],
+  "scheduled_due_at": "2026-11-30T12:00:00+02:00"
 }
