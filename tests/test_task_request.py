@@ -156,6 +156,35 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "requested_at": "2026-12-01T12:00:00+02:00", "reason": "Testipyyntö",
         })
         self.write(self.instance / "data/tehtava.json", task)
+        run = {
+            "schema_version": "1.0.0", "run_id": task["run_id"],
+            "task_class": task["task_class"], "software_revision": task["software_revision"],
+            "instance_revision": task["instance_revision"], "issued_at": task["issued_at"],
+            "deadline_at": task["deadline_at"], "task_lifecycle": "pending",
+            "receiver_status": "pending", "validation": {"status": "not_run", "checks": []},
+            "publication": {"status": "not_required"},
+            "created_at": task["issued_at"], "updated_at": task["issued_at"],
+            "task": (
+                {key: task[key] for key in ("tracking_id", "topic_id", "task_type")}
+                if task["task_class"] == "tracking"
+                else {key: task[key] for key in ("maintenance_task_id", "maintenance_type_id", "scope")}
+            ),
+        }
+        if task["task_class"] == "tracking":
+            run["scheduled_due_at"] = task["scheduled_due_at"]
+        else:
+            trigger = task["trigger"]
+            consumed = {"mode": trigger["mode"], "observed_at": trigger["observed_at"]}
+            if trigger["mode"] == "manual":
+                consumed["request_id"] = trigger["request_id"]
+            elif trigger["mode"] == "event":
+                for field in ("event_id", "event_type", "source_run_id"):
+                    consumed[field] = trigger[field]
+            else:
+                consumed["schedule"] = trigger["schedule"]
+                consumed["scheduled_at"] = trigger["scheduled_at"]
+            run["trigger_consumption"] = consumed
+        self.write(self.instance / "runs" / task["run_id"] / "run.json", run)
         return validate(self.instance, self.software, self.revisions)
 
     def test_valid_tracking_snapshot_and_open_period(self):
