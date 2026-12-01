@@ -22,7 +22,7 @@
       "artifact_type": "structured_dataset",
       "media_type": "application/json",
       "repository": "instance",
-      "path": "runs/20261202-090003-p0200-example-topic-v2-research/artifacts/findings.json",
+      "path": "deliveries/d3e8b3c2-9d20-4e56-9e10-8fbd2b1a7c44/artifacts/findings.json",
       "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "size_bytes": 2048,
       "title": "Findings dataset"
@@ -32,7 +32,7 @@
       "artifact_type": "report",
       "media_type": "text/html",
       "repository": "instance",
-      "path": "runs/20261202-090003-p0200-example-topic-v2-research/artifacts/report.html",
+      "path": "deliveries/d3e8b3c2-9d20-4e56-9e10-8fbd2b1a7c44/artifacts/report.html",
       "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "size_bytes": 8192,
       "title": "Research report"
