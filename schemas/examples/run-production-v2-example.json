@@ -76,7 +76,8 @@
       "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "published_at": "2026-12-02T10:01:00+02:00",
       "verified_at": "2026-12-02T10:01:05+02:00",
-      "verification_status": "passed"
+      "verification_status": "passed",
+      "delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55"
     },
     {
       "publication_id": "3d7e8f90-1234-4b56-8c67-8e9f01234567",
@@ -91,7 +92,8 @@
       "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "published_at": "2026-12-02T10:01:10+02:00",
       "verified_at": "2026-12-02T10:01:15+02:00",
-      "verification_status": "passed"
+      "verification_status": "passed",
+      "delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55"
     }
   ],
   "created_at": "2026-12-02T09:15:00+02:00",
