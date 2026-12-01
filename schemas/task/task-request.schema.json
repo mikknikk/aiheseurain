@@ -285,6 +285,11 @@
                   "required": [
                     "scheduled_at"
                   ]
+                },
+                {
+                  "required": [
+                    "source_run_id"
+                  ]
                 }
               ]
             }
@@ -327,6 +332,11 @@
                 {
                   "required": [
                     "request_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "source_run_id"
                   ]
                 }
               ]
