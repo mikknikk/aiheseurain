@@ -21,9 +21,9 @@ Nykyisen toteutusvaiheen toimintamalli perustuu kahteen tehtäväluokkaan: seura
 - Aiheseurain valitsee yhteisestä jonosta seuraavan kelvollisen tehtävän tehtäväluokan, odotusajan, erääntymisen ja reiluussääntöjen perusteella.
 - Yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä.
 - Ajonhallinta luo ajolle yksilöllisen `run_id`-tunnisteen ja ajotietueen.
-- Raporttituottaja tutkii aiheen ja toimittaa rakenteisen tuloksen.
-- Aiheseurain vastaanottaa, validoi ja tallentaa tuloksen sekä julkaisee hyväksytyn RSS-itemin.
-- Jokaisen ajon tulos ja julkaisutilanne jäävät jäljitettäviksi myös silloin, kun uutta RSS-itemiä ei synny tai ajo epäonnistuu.
+- Tehtävän tuottaja kerää tai tutkii pyydetyn aineiston ja toimittaa rakenteisen tuloksen.
+- Aiheseurain vastaanottaa, validoi ja tallentaa tuloksen sekä julkaisee nolla tai useita hyväksyttyjä julkaisuja valituissa muodoissa.
+- Jokaisen ajon tulos ja julkaisutilanne jäävät jäljitettäviksi myös silloin, kun julkaisuja ei synny tai ajo epäonnistuu.
 
 Aiheiden määritykset, lähderekisterit, tehtävätyypit, profiilit, aineistojen skeemat ja julkaisut voidaan hallita GitHubissa. RSS on yksi tuettu julkaisumuoto. Ajotietojen tallennukseen valitaan toteutussuunnittelussa yksinkertaisin turvallinen ratkaisu. Erillistä tietokantaa tai muuta tietovarastoa ei oteta käyttöön ilman perusteltua tarvetta.
 
