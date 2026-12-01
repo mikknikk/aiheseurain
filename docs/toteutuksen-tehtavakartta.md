@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.17  
+**Versio:** 0.1.18  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 tietosopimukset ja ensimmäinen instanssi-integraatio toteutettu; hyväksymistestaus kesken 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -181,7 +181,7 @@ Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja 
 
 **Jäljellä:** vastaanoton ja käsittelyn todellinen retry-ajastus sekä myöhäisen toimituksen koko elinkaarikytkentä odottavat vaiheiden 7–8 toimitus- ja vastaanottoketjua. Epäonnistuneiden jonotarkistusten pysyvän virhetietueen muodostus ja instanssirevision/pinin kokonaisvarmennus on vielä tarkistettava. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina, kunnes niiden omat testit ja hyväksymiskriteerit on tarkistettu.
 
-Viimeisin varmennettu täysi testiajo ennen viimeisimpiä workflow-run-id-muutoksia: 127 testiä läpäisi (#46616327039). Dokumentaation laaduntarkistus onnistui (#46616579650). Uusi täysi CI-ajo vaaditaan ennen tikettien sulkemista.
+Viimeisin varmennettu täysi testiajo: 128 testiä läpäisi (#46618760345). Dokumentaation laaduntarkistus on tarkistettu erikseen. Testit kattavat myös jonotarkistushistorian, epäonnistuneen tarkistuksen kirjaamisen, event-lähdeajon sekä reusable queue -työnkulun rakenteen.
 
 Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyvät poissa käytöstä. Raportintuottajaa tai sen ajastusta ei muuteta tässä vaiheessa.
 
@@ -424,6 +424,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.18 (1.12.2026):** päivitettiin vaiheen 6 issue-kuvaukset vastaamaan toteutettua scheduler-integraatiota, 128 testin CI-tulosta ja täsmennettyjä jäljellä olevia hyväksymistarkistuksia. Kaikki vaiheen tiketit pidettiin avoimina.
 
 - **0.1.17 (1.12.2026):** päivitettiin vaiheen 6 tehtäväkartta ensimmäisen instanssi-integraation mukaiseksi: ajoankkurit, jonon reiluus- ja CAS-asetukset, suorituspolitiikat, maintenance-triggerit, atominen tehtäväpyyntö ja jonotarkistushistoria. Kirjattiin jäljellä oleva vastaanoton retry-integraatio ja epäonnistuneiden tarkistusten pysyvän historian työ.
 
