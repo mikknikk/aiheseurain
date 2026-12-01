@@ -187,6 +187,8 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
     if task_path:
         try:
             task = read(task_path)
+            if run_path is None and isinstance(task, dict):
+                run_path = instance_root / "runs" / str(task.get("run_id")) / "run.json"
             instance_config = read(instance_root / "config/instance.json")
             timezone_name = instance_config.get("timezone")
             try:
@@ -396,13 +398,29 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
     if run_path and task_path:
         try:
             task,run=read(task_path),read(run_path)
-            for field in ("task_class","run_id","software_revision","instance_revision"):
+            for field in ("task_class","run_id","software_revision","instance_revision","issued_at","deadline_at"):
                 if task.get(field)!=run.get(field):
                     errors.append(f"{run_path} | {field} | task_mismatch | ajotietue ei vastaa tehtäväpyyntöä")
             expected_task=({key:task.get(key) for key in ("tracking_id","topic_id","task_type")} if task.get("task_class")=="tracking"
                            else {key:task.get(key) for key in ("maintenance_task_id","maintenance_type_id","scope")})
             if run.get("task")!=expected_task:
                 errors.append(f"{run_path} | task | task_mismatch | kanonisen ajotietueen tehtäväobjekti ei vastaa tehtäväpyyntöä")
+            if task.get("task_class") == "tracking":
+                if run.get("scheduled_due_at") != task.get("scheduled_due_at"):
+                    errors.append(f"{run_path} | scheduled_due_at | task_mismatch | ajon erääntymishetki ei vastaa tehtäväpyyntöä")
+            else:
+                trigger = task.get("trigger", {})
+                expected_consumption = {"mode": trigger.get("mode"), "observed_at": trigger.get("observed_at")}
+                if trigger.get("mode") == "manual":
+                    expected_consumption["request_id"] = trigger.get("request_id")
+                elif trigger.get("mode") == "event":
+                    for field in ("event_id", "event_type", "source_run_id"):
+                        expected_consumption[field] = trigger.get(field)
+                elif trigger.get("mode") == "scheduled":
+                    expected_consumption["schedule"] = trigger.get("schedule")
+                    expected_consumption["scheduled_at"] = trigger.get("scheduled_at")
+                if run.get("trigger_consumption") != expected_consumption:
+                    errors.append(f"{run_path} | trigger_consumption | task_mismatch | ajon kulutustietue ei vastaa tehtäväpyynnön triggeriä")
         except Exception as e:
             errors.append(f"{run_path} | <juuri> | run | ajotietueen tarkistus epäonnistui: {e}")
     return errors
