@@ -295,6 +295,33 @@ def validate_execution_policy(value: object, location: str, errors: list[str]) -
             errors.append(f"{loc}.retry.jitter_percent: arvon on oltava kokonaisluku 0–100")
 
 
+
+def validate_publication_targets(value: object, location: str, errors: list[str]) -> None:
+    """Tarkista julkaisukohteiden yhteiset tunniste- ja adapterikentät."""
+    if not isinstance(value, list):
+        errors.append(f"{location}: arvon on oltava taulukko")
+        return
+    seen: set[str] = set()
+    for index, target in enumerate(value):
+        loc = f"{location}[{index}]"
+        if not isinstance(target, dict):
+            errors.append(f"{loc}: julkaisukohteen on oltava objekti")
+            continue
+        target_id = target.get("id")
+        if not isinstance(target_id, str) or not SLUG.fullmatch(target_id):
+            errors.append(f"{loc}.id: virheellinen julkaisukohteen slug-tunniste")
+        elif target_id in seen:
+            errors.append(f"{loc}.id: julkaisukohteen tunniste esiintyy kahdesti")
+        else:
+            seen.add(target_id)
+        if target.get("format") not in {"rss", "html"}:
+            errors.append(f"{loc}.format: tuntematon julkaisumuoto")
+        if not isinstance(target.get("enabled"), bool):
+            errors.append(f"{loc}.enabled: arvon on oltava totuusarvo")
+        if not isinstance(target.get("settings"), dict):
+            errors.append(f"{loc}.settings: arvon on oltava objekti")
+
+
 def validate_instance_configs(root: Path) -> list[str]:
     """Tarkista instanssin määritysten tunnisteet, viittaukset ja turvalliset esimerkit."""
     errors: list[str] = []
@@ -347,13 +374,24 @@ def validate_instance_configs(root: Path) -> list[str]:
             if not isinstance(data, dict):
                 errors.append(f"{loc}: juuren on oltava JSON-objekti")
                 continue
-            required = {
-                "schema_version", "id", "description", "config_schema", "defaults",
-                "overridable_paths", "processing", "reporting", "default_sources",
-                "required_sources", "instruction", "execution_policy",
-            }
+            schema_version = data.get("schema_version")
+            if schema_version == "1.0.0":
+                required = {
+                    "schema_version", "id", "description", "config_schema", "defaults",
+                    "overridable_paths", "processing", "reporting", "default_sources",
+                    "required_sources", "instruction", "execution_policy",
+                }
+            elif schema_version == "2.0.0":
+                required = {
+                    "schema_version", "id", "description", "config_schema", "defaults",
+                    "overridable_paths", "processing", "default_sources",
+                    "required_sources", "instruction", "execution_policy",
+                }
+            else:
+                required = set()
+                errors.append(f"{loc}.schema_version: tuettu tehtävätyypin versio on 1.0.0 tai 2.0.0")
             if set(data) != required:
-                errors.append(f"{loc}: kenttäjoukko ei vastaa tehtävätyypin sopimusta")
+                errors.append(f"{loc}: kenttäjoukko ei vastaa tehtävätyypin sopimusta {schema_version}")
             task_id = data.get("id")
             if not isinstance(task_id, str) or not SLUG.fullmatch(task_id):
                 errors.append(f"{loc}.id: virheellinen slug-tunniste")
@@ -361,16 +399,21 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.id: duplikaattitunniste {task_id}")
             else:
                 task_types[task_id] = data
-            if data.get("schema_version") != "1.0.0":
-                errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if not isinstance(data.get("description"), str) or not data["description"].strip():
                 errors.append(f"{loc}.description: ei saa olla tyhjä")
             ref = data.get("config_schema")
             if not isinstance(ref, dict) or ref.get("repository") != "software" or not str(ref.get("path", "")).startswith("schemas/"):
                 errors.append(f"{loc}.config_schema: viitteen on osoitettava ohjelmistorepon schemas/-polkuun")
-            for field in ("defaults", "processing", "reporting"):
+            required_object_fields = ("defaults", "processing", "reporting") if schema_version == "1.0.0" else ("defaults", "processing")
+            for field in required_object_fields:
                 if not isinstance(data.get(field), dict):
                     errors.append(f"{loc}.{field}: arvon on oltava objekti")
+            processing = data.get("processing", {})
+            if isinstance(processing, dict):
+                if schema_version == "1.0.0" and type(processing.get("period_required")) is not bool:
+                    errors.append(f"{loc}.processing.period_required: arvon on oltava totuusarvo")
+                if schema_version == "2.0.0" and processing.get("period_requirement") not in {"required", "optional", "not_used"}:
+                    errors.append(f"{loc}.processing.period_requirement: odotetaan arvoa required, optional tai not_used")
             validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
             check_protected_keys(data.get("defaults"), f"{loc}.defaults", errors)
             defaults_settings = data.get("defaults", {})
@@ -452,13 +495,18 @@ def validate_instance_configs(root: Path) -> list[str]:
             if not isinstance(data, dict):
                 errors.append(f"{loc}: juuren on oltava JSON-objekti")
                 continue
+            topic_version = data.get("schema_version")
             required = {
                 "schema_version", "topic_id", "tracking_id", "task_type", "enabled",
                 "profiles", "interval", "initial_due_at", "settings", "source_registry",
                 "source_selection", "instruction",
             }
+            if topic_version == "2.0.0":
+                required.add("publication_targets")
+            elif topic_version != "1.0.0":
+                errors.append(f"{loc}.schema_version: tuettu tracking-määrityksen versio on 1.0.0 tai 2.0.0")
             if set(data) != required:
-                errors.append(f"{loc}: kenttäjoukko ei vastaa aihekohtaisen määrityksen sopimusta")
+                errors.append(f"{loc}: kenttäjoukko ei vastaa aihekohtaisen määrityksen sopimusta {topic_version}")
             topic_id = data.get("topic_id")
             tracking_id = data.get("tracking_id")
             if not isinstance(topic_id, str) or not SLUG.fullmatch(topic_id) or topic_id in topic_ids:
@@ -469,11 +517,11 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.tracking_id: tunnisteen on oltava yksilöllinen UUIDv4")
             else:
                 tracking_ids.add(tracking_id)
-            if data.get("schema_version") != "1.0.0":
-                errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             task_type = data.get("task_type")
             if task_type not in task_types:
                 errors.append(f"{loc}.task_type: tuntematon tehtävätyyppi")
+            elif task_types[task_type].get("schema_version") != ("2.0.0" if topic_version == "2.0.0" else "1.0.0"):
+                errors.append(f"{loc}.task_type: tehtävätyypin ja tracking-määrityksen sopimusversiot eivät vastaa toisiaan")
             profile_list = data.get("profiles")
             if not isinstance(profile_list, list):
                 errors.append(f"{loc}.profiles: arvon on oltava järjestetty taulukko")
@@ -536,8 +584,144 @@ def validate_instance_configs(root: Path) -> list[str]:
                     if not missing.issubset(default_pairs):
                         errors.append(f"{loc}.source_selection: pakollinen lähde–kanavapari puuttuu")
             check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
+            if topic_version == "2.0.0":
+                validate_publication_targets(data.get("publication_targets"), f"{loc}.publication_targets", errors)
             if data.get("enabled") is True and "example" in path.stem:
                 errors.append(f"{loc}: esimerkkiaihetta ei saa aktivoida")
+
+
+    production_ids: set[str] = set()
+    production_dir = root / "config/production-tasks"
+    if production_dir.exists():
+        for path in sorted(production_dir.glob("*.json")):
+            data = read_json(path, errors)
+            loc = str(path.relative_to(root))
+            if not isinstance(data, dict):
+                errors.append(f"{loc}: juuren on oltava JSON-objekti")
+                continue
+            required = {
+                "schema_version", "production_task_id", "description", "enabled",
+                "task_type", "settings", "inputs", "publication_targets",
+                "instruction", "execution", "execution_policy",
+            }
+            optional = {"topic_id", "profiles", "source_registry", "source_selection"}
+            if not required.issubset(data) or set(data) - required - optional:
+                errors.append(f"{loc}: kenttäjoukko ei vastaa production-tehtävän sopimusta")
+            production_id = data.get("production_task_id")
+            if not is_uuid4(production_id) or production_id in production_ids:
+                errors.append(f"{loc}.production_task_id: tunnisteen on oltava yksilöllinen UUIDv4")
+            else:
+                production_ids.add(production_id)
+            if data.get("schema_version") != "1.0.0":
+                errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
+            if not isinstance(data.get("description"), str) or not data["description"].strip():
+                errors.append(f"{loc}.description: ei saa olla tyhjä")
+            if not isinstance(data.get("enabled"), bool):
+                errors.append(f"{loc}.enabled: arvon on oltava totuusarvo")
+            if data.get("enabled") is True and "example" in path.stem:
+                errors.append(f"{loc}: esimerkinomaista production-tehtävää ei saa aktivoida")
+            task_type_id = data.get("task_type")
+            task_type = task_types.get(task_type_id) if isinstance(task_type_id, str) else None
+            if task_type is None:
+                errors.append(f"{loc}.task_type: tuntematon tehtävätyyppi")
+            elif task_type.get("schema_version") != "2.0.0":
+                errors.append(f"{loc}.task_type: production-tehtävä edellyttää tehtävätyypin sopimusversiota 2.0.0")
+            topic_id = data.get("topic_id")
+            if topic_id is not None and topic_id not in topic_ids:
+                errors.append(f"{loc}.topic_id: viitattua aihetta ei löydy")
+            profile_list = data.get("profiles", [])
+            if not isinstance(profile_list, list):
+                errors.append(f"{loc}.profiles: arvon on oltava järjestetty taulukko")
+            else:
+                seen_profiles: set[str] = set()
+                for profile_id in profile_list:
+                    profile = profiles.get(profile_id) if isinstance(profile_id, str) else None
+                    if profile is None:
+                        errors.append(f"{loc}.profiles: tuntematon profiili {profile_id}")
+                    elif profile.get("task_type") != task_type_id:
+                        errors.append(f"{loc}.profiles: profiilin {profile_id} tehtävätyyppi ei vastaa tuotantotehtävää")
+                    if profile_id in seen_profiles:
+                        errors.append(f"{loc}.profiles: profiili {profile_id} esiintyy kahdesti")
+                    seen_profiles.add(profile_id)
+            if not isinstance(data.get("settings"), dict):
+                errors.append(f"{loc}.settings: arvon on oltava objekti")
+            check_protected_keys(data.get("settings"), f"{loc}.settings", errors)
+            inputs = data.get("inputs")
+            if not isinstance(inputs, list):
+                errors.append(f"{loc}.inputs: arvon on oltava taulukko")
+            else:
+                input_ids: set[str] = set()
+                for index, item in enumerate(inputs):
+                    item_loc = f"{loc}.inputs[{index}]"
+                    if not isinstance(item, dict):
+                        errors.append(f"{item_loc}: syöteviittauksen on oltava objekti")
+                        continue
+                    if set(item) != {"id", "kind", "repository", "path"}:
+                        errors.append(f"{item_loc}: syöteviittauksen kentät eivät vastaa sopimusta")
+                    item_id = item.get("id")
+                    if not isinstance(item_id, str) or not SLUG.fullmatch(item_id) or item_id in input_ids:
+                        errors.append(f"{item_loc}.id: virheellinen tai duplikaatti")
+                    else:
+                        input_ids.add(item_id)
+                    if item.get("repository") not in {"instance", "software"}:
+                        errors.append(f"{item_loc}.repository: arvon on oltava instance tai software")
+                    elif item.get("repository") == "instance" and not (root / str(item.get("path", ""))).resolve().is_file():
+                        errors.append(f"{item_loc}.path: instanssin syötetiedostoa ei löydy")
+                    if not isinstance(item.get("kind"), str) or not SLUG.fullmatch(item["kind"]):
+                        errors.append(f"{item_loc}.kind: virheellinen aineistotyyppi")
+            source_registry = data.get("source_registry")
+            if source_registry is not None and source_registry != {"repository": "instance", "path": "data/sources/registry.json"}:
+                errors.append(f"{loc}.source_registry: viittauksen on osoitettava instanssin yhteiseen lähderekisteriin")
+            selection = data.get("source_selection")
+            if selection is not None:
+                if not isinstance(selection, dict) or selection.get("mode") not in {"inherit", "extend", "replace"} or not isinstance(selection.get("entries"), list):
+                    errors.append(f"{loc}.source_selection: virheellinen mode/entries-rakenne")
+                else:
+                    validate_source_entries(selection["entries"], registry, f"{loc}.source_selection.entries", errors)
+                    if selection["mode"] == "inherit" and selection["entries"]:
+                        errors.append(f"{loc}.source_selection: inherit ei salli entries-merkintöjä")
+                    if source_registry is None:
+                        errors.append(f"{loc}.source_registry: lähdevalinta edellyttää lähderekisteriviittausta")
+            validate_publication_targets(data.get("publication_targets"), f"{loc}.publication_targets", errors)
+            execution = data.get("execution")
+            if not isinstance(execution, dict) or execution.get("mode") not in {"manual", "scheduled", "event"}:
+                errors.append(f"{loc}.execution: käynnistystavan on oltava manual, scheduled tai event")
+            elif execution.get("mode") == "manual" and set(execution) != {"mode"}:
+                errors.append(f"{loc}.execution: manual ei salli schedule- tai event_type-kenttiä")
+            elif execution.get("mode") == "scheduled" and (set(execution) != {"mode", "schedule"} or not isinstance(execution.get("schedule"), str) or not execution["schedule"].strip()):
+                errors.append(f"{loc}.execution: scheduled edellyttää vain ei-tyhjää schedule-kenttää")
+            elif execution.get("mode") == "event" and (set(execution) != {"mode", "event_type"} or not isinstance(execution.get("event_type"), str) or not SLUG.fullmatch(execution["event_type"])):
+                errors.append(f"{loc}.execution: event edellyttää vain kelvollista event_type-kenttää")
+            if task_type is not None:
+                check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
+                allowed = set(task_type.get("overridable_paths", []))
+                merged = dict(task_type.get("defaults", {}))
+                for profile_id in profile_list if isinstance(profile_list, list) else []:
+                    profile = profiles.get(profile_id)
+                    if profile:
+                        for setting_path in leaves(profile[1].get("settings", {})):
+                            if setting_path not in allowed:
+                                errors.append(f"{profile[0]}: production-profiilin ylikirjoitus ei ole sallittu ({setting_path})")
+                        merged = merge(merged, profile[1].get("settings", {}))
+                settings = data.get("settings", {})
+                for setting_path in leaves(settings):
+                    if setting_path not in allowed:
+                        errors.append(f"{loc}.settings: production-tehtävän ylikirjoitus ei ole sallittu ({setting_path})")
+                merged = merge(merged, settings)
+                config_ref = task_type.get("config_schema", {})
+                config_path = config_ref.get("path") if isinstance(config_ref, dict) else None
+                schema_file = (root.parent / str(config_path)).resolve() if config_ref.get("repository") == "software" else None
+                if schema_file is not None and schema_file.is_file():
+                    try:
+                        from jsonschema import Draft202012Validator, FormatChecker
+                        schema = json.loads(schema_file.read_text(encoding="utf-8"))
+                        Draft202012Validator.check_schema(schema)
+                        for error in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(merged):
+                            field = ".".join(str(part) for part in error.absolute_path) or "<juuri>"
+                            errors.append(f"{loc} | settings.{field} | {error.validator} | tuotantotehtävän asetukset eivät kelpaa: {error.message}")
+                    except Exception as error:
+                        errors.append(f"{loc}.task_type.config_schema: asetusskeeman tarkistus epäonnistui: {error}")
+            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
 
     maintenance_ids: set[str] = set()
     maintenance_dir = root / "config/maintenance-tasks"
