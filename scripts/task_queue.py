@@ -204,8 +204,8 @@ def cron_matches(expression: str, local_time: datetime) -> bool:
     day_match = local_time.day in day
     weekday_match = cron_weekday in weekday
     fields = expression.split()
-    day_wild = fields[2] == "*"
-    weekday_wild = fields[4] == "*"
+    day_wild = fields[2].startswith("*")
+    weekday_wild = fields[4].startswith("*")
     calendar_match = day_match and weekday_match if day_wild or weekday_wild else day_match or weekday_match
     return calendar_match
 
