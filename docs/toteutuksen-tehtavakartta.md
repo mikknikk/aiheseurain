@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.33  
+**Versio:** 0.1.34  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja instanssi-integraatio hyväksytty; yleiskäyttöisyyden vaiheiden 3–5 sopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu 1.12.2026; v1 säilytetty, v2 validoidaan, mutta jono tuottaa edelleen v1-pyyntöjä ja torjuu v2-käsittelyn vaiheeseen 6 asti  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -203,30 +203,36 @@ Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja 
 Viimeisin varmennettu täysi CI-ajo: **149 testiä läpäisi** (#46625993346). Testit kattavat myös yksittäisen virheellisen ehdokkaan ohittamisen, maintenance-triggerien kertakulutuksen, Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen, fast-forward-tarkistuksen, retry_state-tilasiirtymät ja retry-määräajan ylityksen.
 
 Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyvät poissa käytöstä. Raportintuottajaa tai sen ajastusta ei muuteta tässä vaiheessa.
-### Vaihe 7 – Toimitus- ja tulossopimukset
+### Vaihe 7 – Yleiset v2-toimitus- ja tulossopimukset
 
-**Tavoite:** määritellä ja validoida seuranta- ja ylläpitotehtävien erilliset toimitusmuodot.
+**Tavoite:** määritellä ja validoida tracking-, production- ja maintenance-tehtävien yhteinen toimituksen ulkokuori, luokkakohtaiset tulokset sekä yleiset artefakti- ja julkaisupyynnöt.
+
+V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n suunnitteluratkaisu on [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md); suunnittelutiketti [#312](https://github.com/mikknikk/aiheseurain/issues/312) tarkentaa toteutusrajat.
 
 Mahdolliset tehtäväkokonaisuudet:
-- tracking-tehtävän toimituspaketin rakenne ja tulossopimus;
-- maintenance-tehtävän toimituspaketin rakenne ja tulossopimus;
-- yhteiset toimituksen tunnisteet ja tehtäväpyyntöön sitominen;
+- yhteinen toimituksen ulkokuori ja tehtäväpyyntöön sitominen kaikille tehtäväluokille;
+- tracking-, production- ja maintenance-luokkien tulosobjektit;
+- 0..N tyypitettyä artefaktia ja niiden manifestitiedot;
+- 0..N julkaisupyyntöä, jotka viittaavat artefakteihin ja julkaisukohteisiin;
 - tehtäväluokkakohtaiset pakolliset ja kielletyt kentät;
 - toimituspakettien validointi ja virhepalautteet;
 - tehtäväluokkien välisten tietojen sekoittumisen estävät testit.
 
 **Tuotokset:** erilliset toimitussopimukset ja vastaanoton käyttöön soveltuvat validoijat.
 
-**Riippuvuudet:** vaiheet 5 ja 6. Seurantatehtävän RSS-vaatimuksia ei sovelleta ylläpitotehtävään.
+**Riippuvuudet:** vaiheet 5–6 sekä v2-suunnittelutiketti #312. Seurantatehtävän RSS-vaatimuksia ei sovelleta production- tai maintenance-tehtävään.
 
-### Vaihe 8 – Kanoniset ajotiedot ja tapahtumahistoria
+### Vaihe 8 – Yleiskäyttöiset kanoniset ajotiedot ja tapahtumahistoria
 
-**Tavoite:** toteuttaa ajon pysyvä tietue, muuttumaton tapahtumahistoria ja tehtäväluokkakohtaiset tilat.
+**Tavoite:** toteuttaa v2-ajon pysyvä tietue, muuttumaton tapahtumahistoria ja kaikkien kolmen tehtäväluokan tilat sekä artefakti- ja julkaisutilat.
+
+V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md).
 
 Mahdolliset tehtäväkokonaisuudet:
 - kanonisen `run.json`-ajotietueen rakenne ja elinkaari;
 - yhteisen `events.jsonl`-tapahtumahistorian rakenne;
-- tracking- ja maintenance-ajojen tilamallit;
+- tracking-, production- ja maintenance-ajojen tilamallit;
+- artefaktien, toimitusten ja 0..N julkaisujen viittaukset;
 - tapahtumien järjestyksen, jäljitettävyyden ja append-only-periaatteen toteutus;
 - hyväksyntä-, hylkäys-, korjaus- ja myöhäisen toimituksen tapahtumat;
 - ajotietojen validointi ja palautumistestit;
@@ -234,7 +240,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** luotettava ajohistoria ja tapahtumaketju.
 
-**Riippuvuudet:** vaiheet 5–7.
+**Riippuvuudet:** vaiheet 5–7 ja v2-toimitussopimus.
 
 ### Vaihe 9 – Raportintekijän perusprompti ja ohjeviittaukset
 
@@ -250,7 +256,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
 
-**Riippuvuudet:** vaiheet 3–5. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta.
+**Riippuvuudet:** v1-peruspromptin osalta vaiheet 3–5; v2-prompti lisäksi vaiheet 7–8. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Promptien sisältöä ei muuteta tässä suunnittelutyössä.
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
@@ -442,6 +448,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.34 – 1.12.2026:** laajennettiin vaiheiden 7–8 tavoite kattamaan production-luokka, yleiset artefaktit ja useat julkaisut; kirjattiin v2-sopimusten riippuvuusketju ja issue #312.
 
 - **0.1.33 – 1.12.2026:** viimeisteltiin yleiskäyttöisyyden vaiheet 3–5 (#309–#311): v2-tehtäväpyynnön toiminnallinen validointi, version perusteella valittava käynnistysvalidointi ja v2-jonotuksen turvallinen esto ennen vaiheen 6 toteutusta.
 
