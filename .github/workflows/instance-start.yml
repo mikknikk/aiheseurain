@@ -62,6 +62,7 @@ jobs:
           python scripts/validate_software_pin.py
           --software-config ../instance/config/software.json
           --workflow ../instance/.github/workflows/start-instance.yml
+          --queue-workflow ../instance/.github/workflows/queue-check.yml
           --expected-revision "$SOFTWARE_REVISION"
 
       - name: Asenna validoinnin riippuvuudet
