@@ -1,6 +1,6 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.1  
+**Versio:** 1.0.2  
 **Päiväys:** 1.12.2026  
 **Tila:** suunnitteluratkaisu; vaiheen 3 määritysmalli toteutettu ja validoitu, vaiheet 4–5 odottavat  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
@@ -269,5 +269,6 @@ Nämä ovat toteutustiketin sisäisiä täsmennyksiä; ne eivät muuta hyväksyt
 
 ## 10. Muutoshistoria
 
+- **1.0.2 – 1.12.2026:** täsmennettiin production-tehtäväpyynnön profiiliviittausten valinnaisuus: profiileja ei tarvitse ilmoittaa, kun niitä ei käytetä.
 - **1.0.1 – 1.12.2026:** päivitettiin toteutuksen eteneminen: vaiheen 3 määritysmalli (#309) toteutettu ja validoitu; tehtäväpyynnön 2.0.0 skeema ja instanssikäyttö jatkavat issueissa #310–#311.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen määritys- ja tehtäväpyyntömallin periaatteet, production-tehtävän määritys, tehtävätyypin ja julkaisukohteen erottaminen, tehtäväpyynnön v2-runko, kenttäkohtainen yhteensopivuus sekä toteutuksen vaiheistus.
