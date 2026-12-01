@@ -1,0 +1,100 @@
+{
+  "schema_version": "2.0.0",
+  "task_class": "production",
+  "run_id": "20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "task_request": {
+    "schema_version": "2.0.0",
+    "repository": "instance",
+    "path": "data/tehtava.json",
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "issued_at": "2026-12-02T09:15:00+02:00",
+  "started_at": "2026-12-02T09:15:10+02:00",
+  "deadline_at": "2026-12-02T11:00:00+02:00",
+  "completed_at": "2026-12-02T10:02:00+02:00",
+  "trigger": {
+    "mode": "manual",
+    "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012",
+    "requester_id": "user-request",
+    "observed_at": "2026-12-02T09:15:00+02:00"
+  },
+  "task_lifecycle": "completed",
+  "receiver_status": "archived",
+  "producer_status": "success",
+  "outcome": "success",
+  "task_ref": {
+    "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+    "task_type": "research"
+  },
+  "deliveries": [
+    {
+      "delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55",
+      "path": "deliveries/e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55/delivery.json",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "received_at": "2026-12-02T10:02:02+02:00",
+      "status": "accepted",
+      "validation_status": "passed"
+    }
+  ],
+  "accepted_delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55",
+  "validation": {
+    "status": "passed",
+    "checks": [
+      {
+        "check_id": "delivery-schema",
+        "status": "passed"
+      }
+    ],
+    "errors": []
+  },
+  "artifacts": [
+    {
+      "delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55",
+      "artifact_id": "research-dataset"
+    },
+    {
+      "delivery_id": "e4f9c4d3-0e31-4f67-a021-9fce3c2b8d55",
+      "artifact_id": "research-report"
+    }
+  ],
+  "approval": [],
+  "changes": [],
+  "publications": [
+    {
+      "publication_id": "2c6d7e8f-9012-4a34-9b56-7d8e9f012345",
+      "publication_request_id": "publish-html",
+      "target_id": "research-html",
+      "artifact_ids": [
+        "research-report",
+        "research-dataset"
+      ],
+      "status": "published",
+      "published_path": "publications/research/index.html",
+      "published_url": "https://example.com/research/",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "published_at": "2026-12-02T10:01:00+02:00",
+      "verified_at": "2026-12-02T10:01:05+02:00",
+      "verification_status": "passed"
+    },
+    {
+      "publication_id": "3d7e8f90-1234-4b56-8c67-8e9f01234567",
+      "publication_request_id": "publish-rss",
+      "target_id": "research-rss",
+      "artifact_ids": [
+        "research-report"
+      ],
+      "status": "published",
+      "published_path": "feeds/research.xml",
+      "published_url": "https://example.com/feeds/research.xml",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "published_at": "2026-12-02T10:01:10+02:00",
+      "verified_at": "2026-12-02T10:01:15+02:00",
+      "verification_status": "passed"
+    }
+  ],
+  "created_at": "2026-12-02T09:15:00+02:00",
+  "updated_at": "2026-12-02T10:02:00+02:00",
+  "last_event_sequence": 21
+}
