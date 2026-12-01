@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.13  
+**Versio:** 0.1.14  
 **Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu, tarkistettu ja hyväksytty 1.12.2026  
+**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 tiketit muodostettu 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -171,21 +171,36 @@ Vaiheen GitHub-issuekokonaisuus:
 
 ### Vaihe 6 – Yhteinen tehtäväjono ja suoritusohjaus
 
-**Tavoite:** toteuttaa tehtävien muodostaminen, valinta, määräajat ja hallitut uudelleenyritykset.
+**Tavoite:** toteuttaa tehtävien muodostaminen, valinta, määräajat ja hallitut uudelleenyritykset. Tracking- ja maintenance-tehtävät käyttävät samaa reilua sarjallista valintaa, ja instanssissa on kerrallaan enintään yksi aktiivinen tehtäväpyyntö.
 
-Mahdolliset tehtäväkokonaisuudet:
-- seurantatehtävien erääntymisen ja valinnan logiikka;
-- ylläpitotehtävien ajastetut, tapahtumaperusteiset ja manuaaliset käynnistystavat;
-- yhteinen reilu sarjallinen valinta tehtäväluokkien välillä;
-- yhden aktiivisen tehtävän muodostamisen ja varaamisen hallinta;
-- määräaikojen, vanhenemisen ja aktiivisen tehtävän vapauttamisen käsittely;
-- uudelleenyritysten rajat, viiveet, jitter ja virheluokat;
-- keskeytyksistä palautuminen ja myöhäisten toimitusten käsittely;
-- jonon tilan ja valintapäätösten testit.
+Vaiheen GitHub-issuekokonaisuus:
 
-**Tuotokset:** deterministinen tehtävien ohjausketju ja sen tilasiirtymät.
+| Issue | Aihe | Riippuvuus |
+|---|---|---|
+| [#301](https://github.com/mikknikk/aiheseurain/issues/301) | Vaiheen 6 kokoava seurantatiketti | Vaiheet 3–5 |
+| [#302](https://github.com/mikknikk/aiheseurain/issues/302) | Kelpoisten tehtävien muodostus, erääntyminen ja reilu valinta | Vaiheet 3–5 |
+| [#303](https://github.com/mikknikk/aiheseurain/issues/303) | Ylläpitotehtävien ajastetut, tapahtuma- ja manuaaliset käynnistystavat | Vaiheet 3–5; rinnakkain #302:n kanssa |
+| [#304](https://github.com/mikknikk/aiheseurain/issues/304) | Yhteinen sarjallisuus ja aktiivisen tehtävän atominen hallinta | #302–#303 |
+| [#305](https://github.com/mikknikk/aiheseurain/issues/305) | Määräajat, aikakatkaisut ja rajatut uudelleenyritykset | #304 |
+| [#306](https://github.com/mikknikk/aiheseurain/issues/306) | Suoritusohjauksen integraatio ja käynnistystapahtumien jälki | #302–#305 |
 
-**Riippuvuudet:** vaiheet 3–5.
+**Toteutuksen rajaus:**
+
+- #302 toteuttaa kelpoisten tracking- ja maintenance-ehdokkaiden muodostamisen sekä yhteisen valinnan. Tracking-ehdokas perustuu käytössä olevaan, kelvolliseen ja erääntyneeseen aihe–profiili–tehtävätyyppi-yhdistelmään. Valitaan pisimpään erääntyneenä ollut ehdokas; tasatilanteessa käytetään tallennettua kiertävää järjestystä. Yhdellä tarkistuksella valitaan enintään yksi ehdokas. Virheellinen määritys ohitetaan ja kirjataan pysäyttämättä muita kelvollisia ehdokkaita.
+- #303 toteuttaa maintenance-tehtävien scheduled-, event- ja manual-käynnistystapojen kelpoisuustarkistukset ja jäljitettävyyden. Tapahtumakäynnistys sidotaan yksilöivään tapahtumaan ja manuaalinen käynnistys eksplisiittiseen pyyntöön. Duplikaattitapahtuma ei saa muodostaa kahta ehdokasta.
+- #304 toteuttaa instanssin yhteisen sarjallisuuden. Tehtävävalinnan, aktiivisen tehtävän tarkistuksen ja `data/tehtava.json`-tiedoston muodostamisen on muodostettava turvallisesti suojattu kokonaisuus. Sama hallintamekanismi koordinoi tehtävänmuodostuksen, määräajanvalvonnan sekä myöhemmän vastaanotto-/käsittelyketjun. Pelkkä GitHub Actions concurrency -ryhmä ei riitä, jos tilan tarkistus ja kirjoitus eivät ole atomisia. Erillistä lukituspalvelua, rinnakkaisia raportointiajoja tai tehtävän etenemisen erillistä tilatiedostoa ei lisätä.
+- #305 toteuttaa määräajan valvonnan ja määrityksissä/resolved_configissa määritellyt rajatut käsittely- ja uudelleenyritykset. Yritysrajat, laskentatapa ja viiveet ovat konfiguroitavia, eivät kovakoodattuja. Timeout kirjataan vastaanottajan lopputilana `timed_out`, ei tuottajan `failed`-tuloksena. Myöhäinen toimitus voidaan käsitellä vain hyväksytyn alkuperäiseen `run_id`-ajoon sidotun mallin rajoissa.
+- #306 yhdistää valinnan, triggerit, sarjallisuuden ja määräaikojen hallinnan suoritusohjaukseksi. Käynnistystarkistusten historia pidetään erillään raportointiajoista. Tyhjä jono ei muodosta raportointiajoa. Tarkistuskatko havaitaan vertaamalla viimeisimmän onnistuneen tarkistuksen ajankohtaa 15 minuutin tavoiteväliin; yksittäistä toteutumatta jäänyttä GitHub-ajastustapahtumaa ei väitetä tunnistettavan.
+- Vaiheessa ei toteuteta raportintuottajan käynnistämistä tai sen ajastuksen muuttamista, toimituksen täyttä vastaanottoa, RSS-julkaisua, älykästä ylläpitotoimintaa eikä Valvomon käyttöliittymää. Ne kuuluvat myöhempiin vaiheisiin.
+- Nykyisiä aiheita, maintenance-määrityksiä, lähderekisteriä, ajastuksia tai automaatioita ei aktivoida tai muuteta.
+
+**Tuotokset:** deterministinen tehtäväehdokkaiden valinta, yhteinen sarjallinen suoritusohjaus, yhden aktiivisen tehtävän hallinta, määräaikojen ja rajattujen uudelleenyritysten käsittely sekä käynnistystapahtumien jäljitettävyys.
+
+**Testaus:** jokaisen toteutustiketin yhteydessä testataan sen muutoksen laajuuteen kuuluvat valinta-, trigger-, rinnakkaisuus-, aikaraja-, virhe- ja palautumistapaukset. Vaiheen 15 järjestelmätason päästä päähän - ja laajat palautumistestit säilyvät erillisinä. Testitulokset kirjataan toteutustiketteihin ennen niiden sulkemista.
+
+**Riippuvuudet:** vaiheet 3–5 on toteutettu ja hyväksytty. #302 ja #303 voidaan toteuttaa rinnakkain; #304 riippuu molemmista, #305 riippuu #304:stä ja #306 koko toteutusketjusta.
+
+**Nykytila:** tiketit #301–#306 on muodostettu ohjelmistorepositorioon 1.12.2026. Kaikki ovat avoimia, tilassa `status:backlog` ja prioriteetilla P1. Vaiheen toteutusta ei ole aloitettu.
 
 ### Vaihe 7 – Toimitus- ja tulossopimukset
 
@@ -426,6 +441,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.14 (1.12.2026):** muodostettiin vaiheen 6 yhteisen tehtäväjonon ja suoritusohjauksen tiketit #301–#306. Täsmennettiin ehdokkaiden reilu valinta, maintenance-triggerit, atominen sarjallisuus, määräajat, uudelleenyritykset ja käynnistystapahtumien jäljitettävyys. Vaihetta ei aloitettu eikä instanssin aiheita, ylläpitotehtäviä, ajastuksia tai automaatioita aktivoitu.
 
 - **0.1.13 (1.12.2026):** viimeisteltiin vaiheen 5 dokumentaatio ja testaus. Ohjelmistorepon 95 testiä läpäisi CI:n. Täsmennettiin myös nykyisen maintenance-asetusmallin rajaus: erillistä ylläpitotyyppien oletusrekisteriä ei ole, joten snapshot käyttää ylläpitotehtävän omia asetuksia.
 
