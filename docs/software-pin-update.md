@@ -19,10 +19,10 @@ Työnkulku:
 2. lukee nykyisen kanonisen SHA:n ja tarkistaa, että kaikki kolme nykyistä viittausta vastaavat sitä;
 3. muodostaa ja validoi kaikki kolme uutta tiedostosisältöä ennen niiden kirjoittamista;
 4. suorittaa päivitysskriptin testit;
-5. validoi päivitetyn instanssikiinnityksen yhteisellä ohjelmiston validointiskriptillä;
+5. validoi päivitetyn instanssikiinnityksen sekä instanssin perustiedot, määritykset, tehtävä- ja ajohistorian skeemat ja toiminnalliset viittaukset;
 6. tallentaa kaikki kolme tiedostoa yhteen Git-commitiin ja tekee tavallisen fast-forward-pushin main-haaraan.
 
-Jos yksikin viittaus on puuttuva tai ristiriitainen, päivitys epäonnistuu ennen commitia. Jos instanssirepon main ehtii muuttua päivityksen aikana, tavallinen push hylätään; työnkulku ei ylikirjoita etärevision historiaa eikä tee osittaista päivitystä. Tällöin tarkista uusin main ja käynnistä päivitys uudelleen.
+Jos yksikin viittaus on puuttuva tai ristiriitainen, aktiivinen tehtäväpyyntö on olemassa tai instanssin validointi epäonnistuu, päivitys epäonnistuu ennen commitia. Jos instanssirepon main ehtii muuttua päivityksen aikana, tavallinen push hylätään; työnkulku ei ylikirjoita etärevision historiaa eikä tee osittaista päivitystä. Tällöin tarkista uusin main ja käynnistä päivitys uudelleen.
 
 Päivitys ei käynnisty automaattisesti ohjelmistorepon jokaisesta commitista. Käyttäjä valitsee uuden revision manuaalisesti.
 

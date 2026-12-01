@@ -87,6 +87,62 @@ jobs:
             --queue-workflow ../instance/.github/workflows/queue-check.yml \
             --expected-revision "$SOFTWARE_REVISION"
 
+      - name: Validoi instanssin perustiedot
+        working-directory: updater
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/validate_instance.py \
+            --instance ../instance/config/instance.json \
+            --schema schemas/definitions/instance.schema.json \
+            --expected-repository "$EXPECTED_REPOSITORY" \
+            --check-github
+
+      - name: Validoi instanssin määritykset ja manuaalipyynnöt
+        working-directory: updater
+        run: |
+          python scripts/validate_instance_configs.py --instance-root ../instance --allow-candidate-errors
+          shopt -s nullglob
+          for request in ../instance/data/maintenance-requests/*.json; do
+            if ! python scripts/validate_schemas.py --schema schemas/receiver/maintenance-request.schema.json "$request"; then
+              echo "Varoitus: virheellinen manuaalipyyntö ohitetaan jonotuksessa: $request"
+            fi
+          done
+
+      - name: Tarkista tehtävän ja ajohistorian tietosopimukset
+        working-directory: updater
+        run: |
+          # Ohjelmistopinniä ei vaihdeta kesken aktiivisen tehtävän.
+          if [ -f ../instance/data/tehtava.json ]; then
+            echo "Virhe: aktiivinen tehtäväpyyntö on olemassa. Päivitä ohjelmistopinni vasta tehtävän päätyttyä."
+            exit 1
+          fi
+
+          shopt -s nullglob
+          for run_file in ../instance/runs/*/run.json; do
+            python scripts/validate_schemas.py --schema schemas/receiver/run.schema.json "$run_file"
+            event_file="$(dirname "$run_file")/events.jsonl"
+            if [ -f "$event_file" ]; then
+              python scripts/validate_schemas.py --events-jsonl "$event_file"
+            fi
+          done
+
+          if [ -f ../instance/data/queue-checks.jsonl ]; then
+            python scripts/validate_schemas.py --queue-checks-jsonl ../instance/data/queue-checks.jsonl
+          fi
+
+          INSTANCE_REVISION=$(git -C ../instance rev-parse HEAD)
+          printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+
+          python scripts/validate_instance_functional.py \
+            --instance-root ../instance \
+            --software-root . \
+            --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
+            --allow-candidate-errors
+        env:
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+
       - name: Tallenna kaikki kiinnitykset yhdessä commitissa
         working-directory: instance
         run: |
