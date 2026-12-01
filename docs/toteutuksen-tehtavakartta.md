@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.11  
+**Versio:** 0.1.12  
 **Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2, 3 ja 4 toteutettu ja hyväksytty 30.11.2026; vaiheen 5 tiketit muodostettu 1.12.2026  
+**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu, tarkistettu ja hyväksytty 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -158,6 +158,14 @@ Vaiheen GitHub-issuekokonaisuus:
 **Tuotokset:** täydellinen tehtäväpyynnön tietosopimus, täsmennetyt skeemat ja validoinnit, revisioidut aineistoviittaukset sekä dokumentoitu kanoninen tehtäväpyyntöaineisto.
 
 **Rajaus:** vaiheessa ei muodosteta tai valita tehtäviä, toteuteta yhteistä jonoa, varata aktiivista tehtävää, hallita määräaikoja tai uudelleenyrityksiä eikä käynnistetä raportintuottajaa. Nykyisiä aiheita, ylläpitotehtäviä, lähderekisteriä, ajastuksia tai automaatioita ei aktivoida tai muuteta.
+
+**Testaus ja varmennus:**
+
+- Ohjelmistorepon CI:n koko testikokonaisuus: 94 testiä, kaikki hyväksytty. [Työnkulku 46564518048](https://github.com/mikknikk/aiheseurain/actions/runs/46564518048) onnistui commitissa `4fd876ce721ccfb49639ae8effbe0487351ec46c`.
+- Dokumentaation laaduntarkistus [46564337378](https://github.com/mikknikk/aiheseurain/actions/runs/46564337378) onnistui.
+- Instanssin käynnistysvalidointi suoritetaan vielä lopullisen ohjelmistorevision kiinnityksen jälkeen.
+
+**Nykytila:** vaiheen 5 toteutuskoodi, skeemat, testit ja dokumentaatio on toteutettu. Instanssissa ei ole aktiivista tehtäväpyyntöä. Aiheita, ylläpitotehtäviä, lähderekisteriä, ajastuksia tai raportintuottajan ajoa ei aktivoitu.
 
 **Riippuvuudet:** vaiheet 3 ja 4 on toteutettu ja hyväksytty. Vaihe 6 riippuu vaiheen 5 hyväksytystä tietosopimuksesta.
 
@@ -419,7 +427,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.11 (1.12.2026):** muodostettiin vaiheen 5 kokoava issue #300 ja toteutustiketit #296–#299. Rajattiin vaiheen työ viimeistelemään vaiheessa 4 luotu tehtäväpyynnön perusskeema sekä määrittelemään asetussnapshotit, revisioidut viittaukset ja instanssin kanoninen yhden aktiivisen tehtäväpyynnön aineisto.
+- **0.1.12 (1.12.2026):** toteutettiin ja hyväksyttiin vaihe 5. Viimeisteltiin tracking- ja maintenance-tehtäväpyyntöjen toisensa poissulkevat skeemat, pakolliset revisioidut viittaukset, aikavyöhykkeen sisältävä `resolved_config`-snapshot, period-validointi ja run_id-tarkistus. Määriteltiin instanssin `data/tehtava.json` ainoaksi aktiivisen tehtäväpyynnön lähteeksi, lisättiin erillinen nouto-ohje ja passiiviset esimerkit. Ohjelmistorepon 94 testiä ja dokumentaation laaduntarkistus onnistuivat.
 
 - **0.1.10 (30.11.2026):** täsmennettiin tapahtumatyyppikohtaiset tapahtumaviitteet ja lähdetilastojen konfiguroitavat tarkastelujaksot. Päivitettiin vaiheen 4 testimäärä 71:een ja kirjattiin lopullinen ohjelmisto- ja instanssirevisio sekä onnistunut käynnistysvalidointi.
 
