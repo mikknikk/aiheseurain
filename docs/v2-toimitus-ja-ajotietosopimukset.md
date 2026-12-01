@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.0  
+**Versio:** 1.0.1  
 **Tila:** suunnitteluratkaisu; skeemojen ja toteutuksen jatkotyöt issueissa #313–#314  
 **Päivitetty:** 1.12.2026
 
@@ -46,6 +46,8 @@ V2-toimituksen yhteiset kentät:
 | publication_requests | 0..N julkaisupyyntöä, jotka viittaavat artefakteihin ja määrityksen julkaisukohteisiin |
 | quality_checks | tehtävätyypin edellyttämät yleiset laadunvarmistustarkistukset |
 | class_result | tehtäväluokkakohtainen tulosobjekti |
+
+Yhteinen result-objekti sisältää vähintään luokkakohtaisen status-arvon, started_at- ja completed_at-aikaleimat sekä lyhyen summary-yhteenvedon. Mahdolliset virhe-, rajoite- ja epävarmuustiedot kuvataan tehtäväluokan tulosobjektissa. Tyhjä artifacts-luettelo ei itsessään tarkoita onnistumista; tehtävätyypin tulossopimus määrittää, mitä artefakteja onnistunut tulos edellyttää.
 
 Toimituksen tunnisteet ja revisiot tarkistetaan alkuperäistä tehtäväpyyntöä vasten. Tuottaja säilyttää saman delivery_id-tunnisteen saman toimituksen uudelleenlähetyksissä. Sisällöllinen korjaus muodostaa uuden toimituksen, jolla on uusi delivery_id ja viittaus korvattavaan toimitukseen; aiempaa toimitusta ei muokata.
 
@@ -181,4 +183,5 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.1 – 1.12.2026:** täsmennettiin yhteisen result-objektin vähimmäiskentät ja tyhjän artefaktiluettelon merkitys; toteutustiketit #313–#314 luotiin.
 - **1.0.0 – 1.12.2026:** määriteltiin yleinen v2-toimitus, 0..N-artefaktit ja julkaisut, luokkakohtaiset tulokset, kanoninen run-tietue, tapahtumahistoria sekä v1/v2-yhteensopivuus ja toteutusjärjestys.
