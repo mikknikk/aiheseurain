@@ -497,6 +497,7 @@ def append_queue_check(
     task_class: str | None = None,
     run_id: str | None = None,
     released_run_id: str | None = None,
+    workflow_run_id: str | None = None,
     error: str | None = None,
 ) -> dict[str, Any]:
     """Lisää erillisen tarkistustietueen raportointiajoista riippumattomaan historiaan."""
@@ -540,6 +541,8 @@ def append_queue_check(
         record["run_id"] = run_id
     if released_run_id:
         record["released_run_id"] = released_run_id
+    if workflow_run_id:
+        record["workflow_run_id"] = workflow_run_id
     if error:
         record["error"] = error[:4000]
     history_path.parent.mkdir(parents=True, exist_ok=True)
@@ -555,6 +558,7 @@ def process_instance(
     software_revision: str,
     instance_revision: str,
     trigger_type: str = "manual",
+    workflow_run_id: str | None = None,
 ) -> dict[str, Any]:
     """Valitse ja kirjoita enintään yksi tehtäväpyyntö tai vapauta ratkaistu tehtävä."""
     if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
@@ -653,7 +657,7 @@ def process_instance(
             root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
             result="empty_queue", software_revision=software_revision,
             instance_revision=instance_revision, check_interval_minutes=check_interval,
-            released_run_id=released_run_id,
+            released_run_id=released_run_id, workflow_run_id=workflow_run_id,
         )
         return result
 
@@ -679,7 +683,7 @@ def process_instance(
         result="task_created", software_revision=software_revision,
         instance_revision=instance_revision, check_interval_minutes=check_interval,
         task_class=run["task_class"], run_id=run["run_id"],
-        released_run_id=released_run_id,
+        released_run_id=released_run_id, workflow_run_id=workflow_run_id,
     )
     return result
 
@@ -692,6 +696,7 @@ def main() -> int:
     parser.add_argument("--instance-revision", required=True)
     parser.add_argument("--now", help="Offsetillinen ISO 8601 -aikaleima testaukseen.")
     parser.add_argument("--trigger", choices=("scheduled", "manual"), default="manual")
+    parser.add_argument("--workflow-run-id")
     args = parser.parse_args()
     now = args.now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -700,6 +705,7 @@ def main() -> int:
             software_revision=args.software_revision,
             instance_revision=args.instance_revision,
             trigger_type=args.trigger,
+            workflow_run_id=args.workflow_run_id,
         )
     except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Virhe: jonotarkistus keskeytettiin turvallisesti: {error}", file=sys.stderr)
