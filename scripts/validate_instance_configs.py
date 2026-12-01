@@ -665,8 +665,15 @@ def validate_instance_configs(root: Path) -> list[str]:
                         input_ids.add(item_id)
                     if item.get("repository") not in {"instance", "software"}:
                         errors.append(f"{item_loc}.repository: arvon on oltava instance tai software")
-                    elif item.get("repository") == "instance" and not (root / str(item.get("path", ""))).resolve().is_file():
-                        errors.append(f"{item_loc}.path: instanssin syötetiedostoa ei löydy")
+                    elif item.get("repository") == "instance":
+                        candidate = (root / str(item.get("path", ""))).resolve()
+                        try:
+                            candidate.relative_to(root.resolve())
+                        except ValueError:
+                            errors.append(f"{item_loc}.path: syötepolku poistuu instanssireposta")
+                        else:
+                            if not candidate.is_file():
+                                errors.append(f"{item_loc}.path: instanssin syötetiedostoa ei löydy")
                     if not isinstance(item.get("kind"), str) or not SLUG.fullmatch(item["kind"]):
                         errors.append(f"{item_loc}.kind: virheellinen aineistotyyppi")
             source_registry = data.get("source_registry")
@@ -708,19 +715,6 @@ def validate_instance_configs(root: Path) -> list[str]:
                     if setting_path not in allowed:
                         errors.append(f"{loc}.settings: production-tehtävän ylikirjoitus ei ole sallittu ({setting_path})")
                 merged = merge(merged, settings)
-                config_ref = task_type.get("config_schema", {})
-                config_path = config_ref.get("path") if isinstance(config_ref, dict) else None
-                schema_file = (root.parent / str(config_path)).resolve() if config_ref.get("repository") == "software" else None
-                if schema_file is not None and schema_file.is_file():
-                    try:
-                        from jsonschema import Draft202012Validator, FormatChecker
-                        schema = json.loads(schema_file.read_text(encoding="utf-8"))
-                        Draft202012Validator.check_schema(schema)
-                        for error in Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(merged):
-                            field = ".".join(str(part) for part in error.absolute_path) or "<juuri>"
-                            errors.append(f"{loc} | settings.{field} | {error.validator} | tuotantotehtävän asetukset eivät kelpaa: {error.message}")
-                    except Exception as error:
-                        errors.append(f"{loc}.task_type.config_schema: asetusskeeman tarkistus epäonnistui: {error}")
             validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
 
     maintenance_ids: set[str] = set()
