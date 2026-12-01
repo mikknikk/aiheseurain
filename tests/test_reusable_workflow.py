@@ -62,6 +62,12 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("--check-github", content)
         self.assertIn("GITHUB_TOKEN", content)
 
+    def test_canonical_task_is_validated_before_functional_checks(self) -> None:
+        content = WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("data/tehtava.json", content)
+        self.assertIn("schemas/task/task-request.schema.json", content)
+        self.assertIn("Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista", content)
+
     def test_revision_format_is_checked_before_checkout(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
         names = [step.get("name") for step in steps]

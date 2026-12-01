@@ -117,8 +117,8 @@ Tehtäväpyynnön rakenteesta on lisäksi hyväksytty seuraavat periaatteet:
 - `history` on pakollinen vain `tracking`-tehtävässä ja sisältää `repository`-, `path`- ja `revision`-kentät. `path` on täsmälleen `feeds/{topic_id}/{task_type_id}.xml`; `repository` on `instance` ja `revision` täsmälleen 40 heksadesimaalimerkkiä sisältävä Git-commit-SHA. Historia luetaan tästä muuttumattomasta commitista. `history.revision` on käsitteellisesti erillinen `instance_revision`-kentästä. `maintenance`-tehtävässä RSS-historiaviittausta ei vaadita; tarvittavat aineistot ilmoitetaan `inputs`-viittauksissa.
 - Myös `software_revision` ja `instance_revision` ovat kumpikin täsmälleen 40 heksadesimaalimerkkiä sisältäviä Git-commit-SHA-tunnisteita, jotka viittaavat omissa repositorioissaan olemassa oleviin committeihin.
 - `profiles` ja `instructions` säilytetään erillisinä taulukoina. `profiles` koskee seurantatehtävän koneellisia määritysprofiileja; `instructions` sisältää tehtäväluokan pakolliset Markdown-ohjeviittaukset.
-- `profiles` on pakollinen vain `tracking`-tehtävässä. Se on taulukko, joka voi olla tyhjä. Jokainen alkio sisältää `id`-, `repository`- ja `path`-kentät; `repository` on `instance`. Saman profiilin tunniste ei saa esiintyä kahdesti ja järjestys säilytetään. `maintenance`-tehtävässä `profiles`-kenttää ei ole.
-- `instructions` on pakollinen, ei-tyhjä taulukko molemmissa tehtäväluokissa. Jokaisessa alkiossa ovat `id`-, `repository`- ja repositoriojuureen suhteutettu `path`-kenttä; `repository` on `software` tai `instance`. Seurantatehtävän järjestys säilyy: yhteinen raportintekijän perusprompti, tehtävätyypin ohje, profiilien ohjeet ja aihekohtainen ohje. Ylläpitotehtävän ohjeet määräytyvät ylläpitotehtävän tyypin ja määrityksen mukaan. Sama ohje ei saa esiintyä useita kertoja.
+- `profiles` on pakollinen vain `tracking`-tehtävässä. Se on taulukko, joka voi olla tyhjä. Jokainen alkio sisältää `id`-, `repository`-, `path`- ja `revision`-kentät; `repository` on `instance` ja `revision` vastaa `instance_revision`-arvoa. Saman profiilin tunniste ei saa esiintyä kahdesti ja järjestys säilytetään. `maintenance`-tehtävässä `profiles`-kenttää ei ole.
+- `instructions` on pakollinen, ei-tyhjä taulukko molemmissa tehtäväluokissa. Jokaisessa alkiossa ovat `id`-, `repository`-, repositoriojuureen suhteutettu `path`- ja `revision`-kentät; `repository` on `software` tai `instance` ja `revision` vastaa valitun repositorion tehtävärevisiota. Seurantatehtävän järjestys säilyy: yhteinen raportintekijän perusprompti, tehtävätyypin ohje, profiilien ohjeet ja aihekohtainen ohje. Ylläpitotehtävän ohjeet määräytyvät ylläpitotehtävän tyypin ja määrityksen mukaan. Sama ohje ei saa esiintyä useita kertoja.
 
 ### 2.2.1.1 Ratkaistu määritys (`resolved_config`)
 
@@ -183,7 +183,7 @@ Tehtäväpyyntö on yksi yhteinen, tyypitetty JSON-rakenne. Juuritason pakolline
 
 Molemmissa vaihtoehdoissa hyväksytään vain yhteiset kentät ja valitun luokan kentät. Väärään luokkaan kuuluvat, tuntemattomat ja ylimääräiset kentät hylätään. Kenttien pakollisuus, tyypit, tunnistesyntaksi, aikaleimat, viittausten rakenne ja luokkakohtaiset ehdot tarkistetaan valitun skeemavaihtoehdon mukaan. `schema_version` versioi tehtäväpyynnön rakennetta ja tulkintasääntöjä, ei ohjelmistoa.
 
-`inputs`-taulukon jokaisessa alkiossa ovat täsmälleen kentät `id`, `kind`, `repository` ja `path`. `id` on yksilöllinen tunniste, `kind` ilmaisee aineiston tyypin, `repository` on looginen repositoriotunniste ja `path` repositoriojuureen suhteutettu tiedostopolku. Ensimmäisessä versiossa lähderekisteri luetaan instanssirepositoriosta (`repository: instance`) `instance_revision`-revisiosta. Duplikaatit ja tuntemattomat kentät hylätään. Kaikki viitatut tiedostot luetaan ilmoitetun repositorion muuttumattomasta commit-revisiosta; polku ei ole URL tai haaraviittaus.
+`inputs`-taulukon jokaisessa alkiossa ovat täsmälleen kentät `id`, `kind`, `repository`, `path` ja `revision`. `id` on yksilöllinen tunniste, `kind` ilmaisee aineiston tyypin, `repository` on looginen repositoriotunniste, `path` repositoriojuureen suhteutettu tiedostopolku ja `revision` kyseisen repositorion 40-merkkinen commit-SHA. Ensimmäisessä versiossa lähderekisteri luetaan instanssirepositoriosta (`repository: instance`) `instance_revision`-revisiosta. Duplikaatit ja tuntemattomat kentät hylätään. Kaikki viitatut tiedostot luetaan ilmoitetun repositorion muuttumattomasta commit-revisiosta; polku ei ole URL tai haaraviittaus.
 
 ### Tehtäväpyynnön muodostamisen ja määräajanvalvonnan ajastus
 
@@ -380,7 +380,7 @@ Markdown-ohjeille ei tehdä JSON Schemaa. Ohjeiden validointi tarkistaa yksilöl
 
 Kaikki skeemojen `$ref`-viittaukset ratkaistaan samasta kiinnitetystä ohjelmistorevisiosta; ulkoisia tai muuttuvia skeemalähteitä ei käytetä. Määritykset validoidaan yksittäin ja yhdistetty `resolved_config` tehtävätyyppikohtaista asetusskeemaa vasten. Lisäksi ohjelmallisesti tarkistetaan esimerkiksi objektien sisäisten tunnisteiden yksilöllisyys, aikaleimojen offsetien vastaavuus yleiseen IANA-aikavyöhykkeeseen sekä repositorio- ja polkuviittausten eheys. Virhe ilmoittaa tiedoston, kenttäpolun ja syyn ja estää tehtävän muodostamisen.
 
-Tehtäväpyynnön Markdown-ohjeviittaukset kootaan `instructions`-taulukkoon. Jokainen viittaus yksilöi myös repositorion, josta ohje luetaan: ohjelmistorepon yleiset ohjeet sidotaan `software_revision`-tunnisteeseen ja instanssirepon aihe- ja profiilikohtaiset ohjeet `instance_revision`-tunnisteeseen. Taulukko sisältää eksplisiittisen luettelon kaikista kyseisen tehtävän käsittelyssä pakollisesti luettavista ohjeista. Jokaisella käytettävällä profiililla on oma Markdown-ohjetiedostonsa JSON-määrityksen lisäksi. Profiilin Markdown-ohjeen lukeminen on pakollista aina, kun profiilia käytetään.
+Tehtäväpyynnön Markdown-ohjeviittaukset kootaan `instructions`-taulukkoon. Jokainen viittaus sisältää repositorion, polun ja kyseisen repositorion muuttumattoman commit-SHA:n: ohjelmistorepon yleiset ohjeet sidotaan `software_revision`-tunnisteeseen ja instanssirepon aihe- ja profiilikohtaiset ohjeet `instance_revision`-tunnisteeseen. Taulukko sisältää eksplisiittisen luettelon kaikista kyseisen tehtävän käsittelyssä pakollisesti luettavista ohjeista. Jokaisella käytettävällä profiililla on oma Markdown-ohjetiedostonsa JSON-määrityksen lisäksi. Profiilin Markdown-ohjeen lukeminen on pakollista aina, kun profiilia käytetään.
 
 Ohjeet luetellaan tehtäväpyynnössä tässä järjestyksessä:
 
@@ -389,7 +389,7 @@ Ohjeet luetellaan tehtäväpyynnössä tässä järjestyksessä:
 3. käytettyjen profiilien Markdown-ohjeet siinä järjestyksessä kuin profiilit on ilmoitettu aihekohtaisessa määrityksessä ja yhdistetty konfiguraatioon;
 4. aihekohtainen Markdown-ohje.
 
-Jokainen `instructions`-taulukon alkio yksilöi ohjeen `id`-, `repository`- ja `path`-kentillä. Raportintuottaja lukee kaikki luetellut tiedostot eikä päättele muita ohjeita automaattisesti hakemistorakenteesta tai profiilien tunnisteista. Kaikki ohjeet haetaan tehtäväpyynnön `software_revision`- tai `instance_revision`-kentän osoittamasta oikean repositorion Git-commitista. Näin myös profiilien ohjeet pysyvät muuttumattomina koko tehtävän käsittelyn ajan.
+Jokainen `instructions`-taulukon alkio yksilöi ohjeen `id`-, `repository`-, `path`- ja `revision`-kentillä. Raportintuottaja lukee kaikki luetellut tiedostot eikä päättele muita ohjeita automaattisesti hakemistorakenteesta tai profiilien tunnisteista. Kaikki ohjeet haetaan alkion `revision`-kentän osoittamasta commitista, jonka on oltava sama kuin kyseisen repositorion `software_revision`- tai `instance_revision`. Näin myös profiilien ohjeet pysyvät muuttumattomina koko tehtävän käsittelyn ajan.
 
 Esimerkkirakenne:
 
@@ -399,22 +399,26 @@ Esimerkkirakenne:
     {
       "id": "news-report",
       "repository": "software",
-      "path": "docs/task-types/news-report.md"
+      "path": "docs/task-types/news-report.md",
+      "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     {
       "id": "film-screenings",
       "repository": "instance",
-      "path": "docs/profiles/film-screenings.md"
+      "path": "docs/profiles/film-screenings.md",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     {
       "id": "indian-cinema",
       "repository": "instance",
-      "path": "docs/profiles/indian-cinema.md"
+      "path": "docs/profiles/indian-cinema.md",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     },
     {
       "id": "indian-film-screenings",
       "repository": "instance",
-      "path": "docs/topics/indian-film-screenings.md"
+      "path": "docs/topics/indian-film-screenings.md",
+      "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
     }
   ]
 }

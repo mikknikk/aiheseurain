@@ -89,6 +89,15 @@ jobs:
         run: |
           printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
+      - name: Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista
+        working-directory: software
+        run: |
+          if [ -f ../instance/data/tehtava.json ]; then
+            python scripts/validate_schemas.py --schema schemas/task/task-request.schema.json ../instance/data/tehtava.json
+          else
+            echo "Aktiivista tehtäväpyyntöä ei ole; kanonista tiedostoa ei ole luotu."
+          fi
+
       - name: Validoi määritysten ja aineistojen väliset viittaukset
         working-directory: software
         run: >-

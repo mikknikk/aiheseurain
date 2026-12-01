@@ -119,3 +119,10 @@ python scripts/validate_instance_functional.py \
 ```
 
 Molemmat tarkistukset suoritetaan GitHub Actionsissa. Rakenteelliset skeematestit, positiiviset ja negatiiviset tapaukset sekä toiminnallisen validoinnin regressiotestit kuuluvat ohjelmistorepoon; instanssirepoon ei kopioida yhteisiä skriptejä tai testejä.
+
+
+## Vaiheen 5 tehtäväpyyntö
+
+Tehtäväpyynnön yhteinen tietosopimus, tracking- ja maintenance-luokkien erot, asetussnapshotit sekä revisioidut viittaukset on kuvattu ohjelmistorepon ohjeessa [Tehtäväpyynnön tietosopimus](task-request.md). Instanssin aktiivisen tehtäväpyynnön ainoa sallittu sijainti on `data/tehtava.json`; tiedoston puuttuminen tarkoittaa, ettei aktiivista tehtävää ole. Tehtävän nouto-ohje on erillinen tästä JSON-tietueesta.
+
+Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen viittausten eheyden ennen kuin tehtävä voidaan myöhemmässä vaiheessa tarjota raportintuottajalle. Passiiviset tracking- ja maintenance-esimerkit sijaitsevat ohjelmistorepon `schemas/examples/`-hakemistossa, eivät aktiivisen tehtävän lähteessä.
