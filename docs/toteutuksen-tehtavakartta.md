@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.22  
+**Versio:** 0.1.23  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 ensimmäinen instanssi-integraatio toteutettu; #302–#303 hyväksytty, #304–#306 kesken 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -179,7 +179,7 @@ scripts/task_queue.py ja scripts/instance_scheduler.py toteuttavat yhteisen ehdo
 
 Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja receiver_status/outcome=timed_out-tilaan, minkä jälkeen aktiivinen tehtävä vapautetaan. Käytetty suorituspolitiikka tallennetaan resolved_config-snapshotiin. Retry-päätös, pysyvä retry_state-sopimus, retry_scheduled-/retry_started-tapahtumat ja määräajan ylittävä retry-expiry-tilasiirtymä ovat nyt skeemoitettuja ja testattuja. Varsinaisen vastaanottajan retry-työnkulkuun kytkentä ja myöhäisen toimituksen elinkaarikäsittely ovat edelleen avoinna.
 
-**Jäljellä:** vastaanottovaiheen retry-ajastuksen todellinen suoritusintegraatio ja myöhäisen toimituksen käsittely kuuluvat toimitus-/vastaanottoketjuun (vaiheet 7–8). Instanssin ohjelmistopin päivitys revisioon 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 on tehty; sen käynnistysvalidointi on ajossa. Varsinaista queue-check.yml-työnkulun manuaalista tai ajastettua ajoa ei ole vielä todennettu. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina lukuun ottamatta hyväksyttyjä #302 ja #303; parent #301 pidetään avoinna, kunnes #304–#306 on hyväksytty.
+**Jäljellä:** vastaanottovaiheen retry-ajastuksen todellinen suoritusintegraatio ja myöhäisen toimituksen käsittely kuuluvat toimitus-/vastaanottoketjuun (vaiheet 7–8). Instanssin ohjelmistopin päivitys revisioon 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 on tehty ja käynnistysvalidointi onnistui (#46626178701). Varsinaista queue-check.yml-työnkulun manuaalista tai ajastettua ajoa ei ole vielä todennettu; ajastettu ajo ei ole toistaiseksi ilmestynyt GitHub Actions -ajohistoriaan. Kaikki vaiheen tiketit #301–#306 pysyvät avoimina lukuun ottamatta hyväksyttyjä #302 ja #303; parent #301 pidetään avoinna, kunnes #304–#306 on hyväksytty.
 
 Viimeisin varmennettu täysi CI-ajo: **149 testiä läpäisi** (#46625993346). Testit kattavat myös yksittäisen virheellisen ehdokkaan ohittamisen, maintenance-triggerien kertakulutuksen, Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen, fast-forward-tarkistuksen, retry_state-tilasiirtymät ja retry-määräajan ylityksen.
 
@@ -424,7 +424,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.22 (1.12.2026):** päivitettiin vaiheen 6 testimäärä 149:ään ja täsmennettiin CAS-uusintayrityksen toimintaa: jokainen yritys validoi uusimman instanssirevision ja kaikki siihen liittyvät tehtävä-, run-, tapahtuma- ja jonotiedot ennen uudelleenvalintaa. Lisättiin regressiotesti tälle validoinnille.
+- **0.1.23 (1.12.2026):** kirjattiin lopullisen ohjelmistopin 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 onnistunut instanssin käynnistysvalidointi. Todettiin, ettei ajastettu queue-check-ajo ole vielä ilmestynyt ajohistoriaan, joten live-tarkistus pidettiin avoinna.
 
 - **0.1.17 (1.12.2026):** päivitettiin vaiheen 6 tehtäväkartta ensimmäisen instanssi-integraation mukaiseksi: ajoankkurit, jonon reiluus- ja CAS-asetukset, suorituspolitiikat, maintenance-triggerit, atominen tehtäväpyyntö ja jonotarkistushistoria. Kirjattiin jäljellä oleva vastaanoton retry-integraatio ja epäonnistuneiden tarkistusten pysyvän historian työ.
 
