@@ -19,10 +19,10 @@ Instanssin yleinen aikavyöhyke määritetään muutettavalla järjestelmätason
 
 ### 2.1 Raportintuottaja ja GitHub Actions ovat erillisiä
 
-- Raportintuottaja tekee varsinaisen seuranta- ja raportointityön.
-- Raportintuottaja tuottaa julkaisuvalmiin RSS-itemin sekä ajon käsittelyyn tarvittavat metatiedot.
-- GitHub Actions vastaanottaa toimituksen, validoi sen, tallentaa ajotiedot ja julkaisee hyväksytyn RSS-itemin oikeaan syötteeseen.
-- Raportintuottajan ei tarvitse muodostaa tai palauttaa kokonaista RSS-syötettä eikä muokata julkaistuja syötetiedostoja.
+- Tehtävän tuottaja tekee tehtävän mukaisen tutkimus-, seuranta- tai sisällöntuotantotyön.
+- Tuottaja toimittaa tehtäväpyynnön mukaiset tyypitetyt tulosaineistot, valinnaiset julkaisut ja ajon käsittelyyn tarvittavat metatiedot.
+- GitHub Actions vastaanottaa toimituksen, validoi aineistot ja julkaisuehdotukset, tallentaa ajotiedot sekä välittää hyväksytyt julkaisut niiden julkaisumuotokohtaisille adaptereille.
+- RSS-item on yksi mahdollinen julkaisu; tuottaja ei muodosta eikä muokkaa kokonaista RSS-syötettä tai muita julkaistuja artefakteja suoraan.
 - Raportintuottaja on vaihdettavissa, kunhan se noudattaa yhteistä, versioitua toimitussopimusta.
 
 ### 2.1.1 Ohjelmisto- ja instanssirepositorion vastuunjako
@@ -863,12 +863,12 @@ GitHub Actions vastaa koko vastaanottavan käsittelyn loogisesta ketjusta tehtä
 
 1. tunnistaa uuden toimituksen;
 2. lukee toimituspaketin;
-3. validoi metatiedot ja mahdollisen RSS-itemin;
+3. validoi metatiedot, tyypitetyt tulosaineistot ja mahdolliset julkaisuehdotukset;
 4. tarkistaa ajon ja aiheen vastaavuuden;
 5. estää saman toimituksen tai GUIDin kaksoiskäsittelyn;
 6. tallentaa ajotiedot;
-7. julkaisee hyväksytyn itemin oikeaan aihekohtaiseen RSS-syötteeseen;
-8. varmistaa RSS/XML:n ja tallennuksen onnistumisen;
+7. tallentaa hyväksytyt tulosaineistot ja välittää julkaisut oikeille julkaisumuotokohtaisille adaptereille;
+8. varmistaa kunkin julkaisuadapterin ja tallennuksen onnistumisen;
 9. kirjaa käsittelyn lopputuloksen.
 
 Käsittely suunnitellaan yhdeksi hallituksi työnkuluksi. Julkaisun onnistumista ei saa rakentaa sen varaan, että GitHub Actionsin omalla `GITHUB_TOKEN`-tunnisteella tehty push käynnistäisi automaattisesti uuden työnkulun: tällaiset tapahtumat eivät normaalisti käynnistä uusia työnkulkuja.
