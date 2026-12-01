@@ -5,7 +5,8 @@ Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käs
 ## Suunnittelu ja toteutus
 
 - [Uudistettu vaatimusmäärittely](docs/vaatimusmaarittely-uudistus.md) kuvaa järjestelmän toiminnalliset ja laadulliset vaatimukset.
-- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.\n- [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md) määrittelee alustan käyttötarkoituksen, riippumattomat käsitteet ja v1:n yleiskäyttöisyysvaatimukset.
+- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.
+- [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md) määrittelee alustan käyttötarkoituksen, riippumattomat käsitteet ja v1:n yleiskäyttöisyysvaatimukset.
 - [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää koko toteutuksen työpaketeiksi ja ohjaa vaihekohtaisten GitHub-tikettien muodostamista.
 - [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
 - [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
