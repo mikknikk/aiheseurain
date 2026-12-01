@@ -104,6 +104,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "inputs": [],
             "instructions": [
                 {"id": "base-prompt", "repository": "software", "path": "prompts/base.txt", "revision": self.software_sha},
+                {"id": "task-type-guide", "repository": "instance", "path": "docs/task-types/news-report.md", "revision": self.instance_sha},
                 {"id": "topic-guide", "repository": "instance", "path": "docs/topics/example-topic.md", "revision": self.instance_sha},
             ],
             "resolved_config": {
