@@ -46,10 +46,12 @@ EXAMPLES = {
     "configuration/task-type-config/news-report.schema.json":{"search_terms":[],"content_scope":"news"},
     "configuration/task-type-config/event-monitor.schema.json":{"event_categories":[]},
     "task/task-request.schema.json":{
-        "schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","software_revision":SHA,"instance_revision":SHA,
-        "issued_at":STAMP,"deadline_at":STAMP,"inputs":[],"instructions":[],"resolved_config":{},
+        "schema_version":"1.0.0","task_class":"tracking","run_id":"20261130-120000-p0200-topic-a-news-report","software_revision":SHA,"instance_revision":SHA,
+        "issued_at":STAMP,"deadline_at":"2026-11-30T13:00:00+02:00","inputs":[],
+        "instructions":[{"id":"base-prompt","repository":"software","path":"prompts/base.txt","revision":SHA}],
+        "resolved_config":{"timezone":"Europe/Helsinki"},
         "tracking_id":UUID,"topic_id":"topic-a","task_type":"news-report","period":{"from":STAMP,"to":None},
-        "history":{"revision":SHA},"profiles":[]},
+        "history":{"repository":"instance","path":"feeds/topic-a/news-report.xml","revision":SHA},"profiles":[]},
     "delivery/delivery-metadata.schema.json":{
         "schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","delivery_id":"delivery-1",
         "software_revision":SHA,"instance_revision":SHA,"producer":{"id":"chatgpt","version":"1.0.0"},
