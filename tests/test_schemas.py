@@ -77,6 +77,18 @@ EXAMPLES = {
         "resolved_config":{"timezone":"Europe/Helsinki","execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
         "tracking_id":UUID,"topic_id":"topic-a","task_type":"news-report","period":{"from":STAMP,"to":None},
         "history":{"repository":"instance","path":"feeds/topic-a/news-report.xml","revision":SHA},"profiles":[],"scheduled_due_at":STAMP},
+    "task/task-request-v2.schema.json": {
+        "schema_version":"2.0.0","task_class":"production",
+        "run_id":"20261202-091500-p0200-one-off-research","software_revision":SHA,"instance_revision":"b"*40,
+        "issued_at":"2026-12-02T09:15:00+02:00","deadline_at":"2026-12-02T10:15:00+02:00",
+        "inputs":[],"instructions":[
+            {"id":"task-request-guide","repository":"software","path":"docs/task-request.md","revision":SHA},
+            {"id":"research-guide","repository":"instance","path":"docs/task-types/research.md","revision":"b"*40}],
+        "resolved_config":{"timezone":"Europe/Helsinki","question":"Research question",
+            "execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},
+                "receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
+        "trigger":{"mode":"manual","request_id":"4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012","requester_id":"user-request","observed_at":"2026-12-02T09:15:00+02:00"},
+        "production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31","task_type":"research","profiles":[]},
     "delivery/delivery-metadata.schema.json":{
         "schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","delivery_id":"delivery-1",
         "software_revision":SHA,"instance_revision":SHA,"producer":{"id":"chatgpt","version":"1.0.0"},
@@ -219,6 +231,46 @@ class SchemaContractTests(unittest.TestCase):
                 example = json.loads((SCHEMAS / "examples" / filename).read_text(encoding="utf-8"))
                 errors = validate_data(example, SCHEMAS / "task/task-request.schema.json", self.catalog, filename)
                 self.assertEqual(errors, [])
+
+
+    def test_v2_task_classes_are_exclusive(self):
+        schema = self.catalog["https://schemas.aiheseurain/task/task-request-v2.schema.json"]
+        candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
+        candidate["tracking_id"] = UUID
+        validator = Draft202012Validator(schema, format_checker=FormatChecker(), resolver=make_resolver(schema, self.catalog))
+        self.assertTrue(list(validator.iter_errors(candidate)))
+
+    def test_v2_production_allows_no_topic_profiles_or_period(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
+        self.assertNotIn("topic_id", candidate)
+        self.assertEqual(candidate["profiles"], [])
+        self.assertNotIn("period", candidate)
+        self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "production-v2"), [])
+
+    def test_v2_tracking_requires_period_and_scheduled_trigger(self):
+        candidate = json.loads((SCHEMAS / "examples/task-tracking-v2-example.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "tracking-v2"), [])
+        del candidate["period"]
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "tracking-v2"))
+        candidate["period"] = {"from": STAMP, "to": None}
+        candidate["trigger"]["mode"] = "manual"
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "tracking-v2"))
+
+    def test_v2_maintenance_rejects_tracking_and_production_fields(self):
+        candidate = json.loads((SCHEMAS / "examples/task-maintenance-v2-example.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "maintenance-v2"), [])
+        candidate["period"] = {"from": STAMP, "to": None}
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "maintenance-v2"))
+
+    def test_v2_trigger_fields_are_exclusive(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
+        candidate["trigger"]["schedule"] = "unexpected-schedule"
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "trigger-v2"))
+
+    def test_v2_rejects_legacy_rss_history_field(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
+        candidate["history"] = {"repository": "instance", "path": "feeds/example.xml", "revision": SHA}
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "history-v2"))
 
     def test_event_details_are_constrained_by_event_type(self):
         candidate = copy.deepcopy(EXAMPLES["receiver/event.schema.json"])
