@@ -51,9 +51,10 @@ Instanssikohtaiset tehtävätyypit, profiilit, aiheet, ylläpitotehtävät ja l�
 
 Määritysten kanoniset sijainnit ovat:
 
-- `config/task-types/{id}.json`: tehtävätyypin oletukset, asetusskeeman viite, sallitut ylikirjoituspolut, käsittely- ja raportointivaatimukset sekä oletus- ja pakolliset lähteet.
+- `config/task-types/{id}.json`: tehtävätyypin oletukset, asetusskeeman viite, sallitut ylikirjoituspolut, käsittely- ja lähdevaatimukset. V1-määritys sisältää nykyisen RSS-raportointilohkon; v2-määritys erottaa käsittelyn julkaisukohteista ja käyttää `period_requirement`-arvoa.
 - `config/profiles/{id}.json`: uudelleenkäytettävä profiili, joka kuuluu täsmälleen yhdelle tehtävätyypille.
-- `config/topics/{topic_id}.json`: aihe ja seurattava aihe–profiili–tehtävätyyppi-yhdistelmä. Pysyvä `tracking_id`) yksilöi yhdistelmän; suoritusväli kuuluu tähän samaan tiedostoon.
+- `config/topics/{topic_id}.json`: aihe ja seurattava aihe–profiili–tehtävätyyppi-yhdistelmä. Pysyvä `tracking_id` yksilöi yhdistelmän; suoritusväli kuuluu tähän samaan tiedostoon. V2-määritys sisältää lisäksi erilliset julkaisukohteet.
+- `config/production-tasks/{id}.json`: erillinen production-tehtävän määritys, jonka aihe ja profiilit ovat valinnaisia ja joka sisältää suoritustavan sekä nolla tai useita julkaisukohteita.
 - `config/maintenance-tasks/{id}.json`: pysyvä UUIDv4-`maintenance_task_id`, `maintenance_type_id`, eksplisiittinen scope, trigger, toimintataso ja sallittujen toimien allowlist.
 - `data/sources/registry.json`: yksi yhteinen lähderekisteri lähteineen ja sisältökanavineen.
 
@@ -61,7 +62,7 @@ Ihmiselle tarkoitetut pitkät tehtävä-, profiili- ja aiheohjeet ovat erillisis
 
 ### Vaiheiden 3 ja 4 raja
 
-Vaiheessa 3 luodaan instanssikohtaiset JSON-määritykset ja niiden väliset viittaukset sekä tarkistetaan pysyvät tunnisteet, ohjetiedostojen olemassaolo ja keskeinen viittausten eheys. Tehtävätyypin asetusskeeman viite on tällöin vakaa suunniteltu polku ohjelmistorepossa.
+Vaiheessa 3 luodaan instanssikohtaiset JSON-määritykset ja niiden väliset viittaukset sekä tarkistetaan pysyvät tunnisteet, ohjetiedostojen olemassaolo ja keskeinen viittausten eheys. V1-määritykset säilyvät rinnalla; v2-tehtävätyyppi ja v2-aihemääritys irrottavat julkaisukohteet käsittelytyypistä. Production-tehtävän määritys ei edellytä tracking-yhdistelmää.
 
 Vaiheessa 4 lisätään JSON Schema Draft 2020-12 -skeemat ja yleinen skeemavalidointikerros. Vaiheen 3 tarkistin ei väitä korvaavansa myöhempää rakenteellista skeemavalidointia. Se tarkistaa tunnisteiden yksilöllisyyden, lähde- ja kanavaviittaukset, ohjetiedostojen olemassaolon, Markdownin paikalliset linkit sekä suojattujen asetusten rajat. Se estää tunnettujen tunniste- ja viittausvirheiden päätymisen instanssin käynnistystarkistuksesta läpi.
 
@@ -73,7 +74,7 @@ Esimerkkimääritykset pidetään pois käytöstä, kunnes käyttäjä hyväksyy
 Ohjelmistorepon `schemas/`-hakemisto sisältää Draft 2020-12 -skeemat seuraaville aineistoryhmille:
 
 - `common/`: yhteiset perustyypit sekä lähde- ja sisältökanavarakenteet;
-- `configuration/`: tehtävätyypit, tehtävätyyppikohtaiset asetusskeemat, profiilit, aihemääritykset, lähderekisteri ja lähde-ehdotukset;
+- `configuration/`: v1- ja v2-tehtävätyypit, tehtävätyyppikohtaiset asetusskeemat, profiilit, v1- ja v2-aihemääritykset, production-tehtävät, julkaisukohteet, lähderekisteri ja lähde-ehdotukset;
 - `task/`: tracking- ja maintenance-luokan tehtäväpyynnöt;
 - `delivery/`: molempien tehtäväluokkien toimitusmetatiedot, havainnot, lähdetarkistukset ja laaduntarkistukset;
 - `receiver/`: kanoninen ajotietue, tapahtumat, lähdetilastot ja säilytystiedot.
@@ -123,7 +124,7 @@ Molemmat tarkistukset suoritetaan GitHub Actionsissa. Rakenteelliset skeematesti
 
 ## Vaiheen 5 tehtäväpyyntö
 
-Tehtäväpyynnön yhteinen tietosopimus, tracking- ja maintenance-luokkien erot, asetussnapshotit sekä revisioidut viittaukset on kuvattu ohjelmistorepon ohjeessa [Tehtäväpyynnön tietosopimus](task-request.md). Instanssin aktiivisen tehtäväpyynnön ainoa sallittu sijainti on `data/tehtava.json`; tiedoston puuttuminen tarkoittaa, ettei aktiivista tehtävää ole. Tehtävän nouto-ohje on erillinen tästä JSON-tietueesta.
+Nykyinen tehtäväpyyntösopimus 1.0.0 ja sen tracking-/maintenance-luokat on kuvattu ohjelmistorepon ohjeessa [Tehtäväpyynnön tietosopimus](task-request.md). Tehtäväpyynnön 2.0.0 tavoitemalli tukee lisäksi production-luokkaa; sen toteutus on erillinen vaihe 4–5 -kokonaisuus. Instanssin aktiivisen tehtäväpyynnön ainoa sallittu sijainti on `data/tehtava.json`; tiedoston puuttuminen tarkoittaa, ettei aktiivista tehtävää ole. Tehtävän nouto-ohje on erillinen tästä JSON-tietueesta.
 
 Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen viittausten eheyden ennen kuin tehtävä voidaan myöhemmässä vaiheessa tarjota raportintuottajalle. Passiiviset tracking- ja maintenance-esimerkit sijaitsevat ohjelmistorepon `schemas/examples/`-hakemistossa, eivät aktiivisen tehtävän lähteessä.
 
