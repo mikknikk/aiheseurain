@@ -156,7 +156,7 @@ Yhteisten kenttien merkitys pysyy samana tehtäväluokasta riippumatta. `inputs`
 | `scope` | Ei käytössä | Ei käytössä | Pakollinen |
 | `trigger` | Pakollinen, nykyisessä mallissa scheduled | Pakollinen, mikä tahansa kolmesta tilasta | Pakollinen, nykyiset kolme tilaa |
 
-`profiles`-kentän puuttuminen ja tyhjä luettelo eivät ole sama asia: puuttuminen ei ole sallittu trackingissä; productionissa puuttuminen tarkoittaa, ettei profiileja ole valittu. Tehtäväpyynnön kanonisessa esityksessä voidaan normalisoida tämä tyhjäksi luetteloksi, jos se yksinkertaistaa kuluttajaa. Toteutustiketissä valitaan yksi muoto ja sitä käytetään johdonmukaisesti.
+`profiles`-kentän puuttuminen ja tyhjä luettelo eivät ole sama asia. Tracking-tehtäväpyynnössä kenttä on aina pakollinen; production-tehtäväpyynnössä kentän voi jättää pois, kun profiileja ei valita. Tämä vastaa production-määrityksen valinnaista profiililuetteloa.
 
 ### 4.4 Aikavälin ehdollisuus
 
