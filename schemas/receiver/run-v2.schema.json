@@ -433,11 +433,15 @@
             "failed",
             "not_run"
           ]
+        },
+        "delivery_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
         }
       },
       "required": [
         "publication_id",
         "publication_request_id",
+        "delivery_id",
         "target_id",
         "artifact_ids",
         "status"
