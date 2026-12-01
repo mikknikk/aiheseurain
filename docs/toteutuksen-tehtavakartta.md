@@ -205,24 +205,16 @@ Määräajan saavuttanut tehtävä merkitään task_lifecycle=expired-tilaan ja 
 Viimeisin varmennettu täysi CI-ajo: **149 testiä läpäisi** (#46625993346). Testit kattavat myös yksittäisen virheellisen ehdokkaan ohittamisen, maintenance-triggerien kertakulutuksen, Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen, fast-forward-tarkistuksen, retry_state-tilasiirtymät ja retry-määräajan ylityksen.
 
 Esimerkkiaihe, esimerkin ylläpitotehtävä, lähteet ja manuaalipyynnöt pysyvät poissa käytöstä. Raportintuottajaa tai sen ajastusta ei muuteta tässä vaiheessa.
+
 ### Vaihe 7 – Yleiset v2-toimitus- ja tulossopimukset
 
 **Tavoite:** määritellä ja validoida tracking-, production- ja maintenance-tehtävien yhteinen toimituksen ulkokuori, luokkakohtaiset tulokset sekä yleiset artefakti- ja julkaisupyynnöt.
 
-V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Vaiheen 7 sopimustyö on valmis ja hyväksytty; toteutuksen testitulokset on kirjattu issueihin #313–#314. Lähtörevisiot validoidaan run-snapshotia vasten; toimituscommitin SHA tallennetaan run-tietueeseen ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla. V2-sopimukset kattavat kaikki kolme tehtäväluokkaa, artefaktit, useat julkaisut ja append-only-tapahtumahistorian. Vastaanotto ja julkaisu ovat edelleen erillisiä toteutusvaiheita.
+V1:n tracking- ja maintenance-toimitukset säilyvät muuttumattomina. V2:n toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Lähtörevisiot validoidaan run-snapshotia vasten; toimituscommitin SHA tallennetaan run-tietueeseen ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla. V2-sopimukset kattavat kaikki kolme tehtäväluokkaa, artefaktit, useat julkaisut ja append-only-tapahtumahistorian. Vastaanotto ja julkaisu ovat edelleen erillisiä toteutusvaiheita.
 
-Toteutettu: yhteinen v2-toimitusskeema, kolme tehtäväluokkakohtaista tulosmallia, yleiset artefaktimanifestit, useat julkaisupyynnöt, toiminnallinen viittaustarkistin sekä positiiviset ja negatiiviset testit.
+**Toteutettu:** yhteinen v2-toimitusskeema, kolme tehtäväluokkakohtaista tulosmallia, yleiset artefaktimanifestit, useat julkaisupyynnöt, toiminnallinen viittaustarkistin sekä positiiviset ja negatiiviset testit.
 
-
-- yhteinen toimituksen ulkokuori ja tehtäväpyyntöön sitominen kaikille tehtäväluokille;
-- tracking-, production- ja maintenance-luokkien tulosobjektit;
-- 0..N tyypitettyä artefaktia ja niiden manifestitiedot;
-- 0..N julkaisupyyntöä, jotka viittaavat artefakteihin ja julkaisukohteisiin;
-- tehtäväluokkakohtaiset pakolliset ja kielletyt kentät;
-- toimituspakettien validointi ja virhepalautteet;
-- tehtäväluokkien välisten tietojen sekoittumisen estävät testit.
-
-**Tila: valmis ja hyväksytty.** Issue #312 (suunnittelu) sekä #313 (toimitusskeema) ja #314 (run-/tapahtumaskeemat) on suljettu.
+**Tila: valmis ja hyväksytty.** Suunnittelutiketti #312 sekä toteutustiketit #313–#314 on suljettu. Skeema- ja dokumentaatiotarkistukset onnistuivat.
 
 **Tuotokset:** yleinen v2-toimitussopimus, luokkakohtaiset tulokset, artefakti- ja julkaisupyyntömanifestit sekä vastaanoton käyttöön soveltuvat validoijat.
 
@@ -232,19 +224,9 @@ Toteutettu: yhteinen v2-toimitusskeema, kolme tehtäväluokkakohtaista tulosmall
 
 **Tavoite:** toteuttaa v2-ajon pysyvä tietue, muuttumaton tapahtumahistoria ja kaikkien kolmen tehtäväluokan tilat sekä artefakti- ja julkaisutilat.
 
-V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md). Toimitusskeema #313 sekä run- ja tapahtumaskeemat #314 ovat valmiit ja testatut. Run-tarkistin ja tapahtumavirran järjestys-/viittaustarkistukset ovat käytössä.
+V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen, vastaanoton, hyväksynnän, muutokset, julkaisut ja ajon kokonaislopputilan; tarkempi malli on dokumentissa [v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md).
 
-Toteutettu: v2-run- ja event-skeemat, tracking-, production- ja maintenance-esimerkit, tilojen ja viittausten validointi sekä positiiviset ja negatiiviset testit.
-
-
-- kanonisen `run.json`-ajotietueen rakenne ja elinkaari;
-- yhteisen `events.jsonl`-tapahtumahistorian rakenne;
-- tracking-, production- ja maintenance-ajojen tilamallit;
-- artefaktien, toimitusten ja 0..N julkaisujen viittaukset;
-- tapahtumien järjestyksen, jäljitettävyyden ja append-only-periaatteen toteutus;
-- hyväksyntä-, hylkäys-, korjaus- ja myöhäisen toimituksen tapahtumat;
-- ajotietojen validointi ja palautumistestit;
-- arkistoinnin ja tietueiden välisen viittauseheyden tarkistus.
+**Toteutettu:** v2-run- ja event-skeemat, tracking-, production- ja maintenance-esimerkit, tilojen ja viittausten validointi sekä positiiviset ja negatiiviset testit.
 
 **Tila: valmis ja hyväksytty.** Issue #314 on suljettu; CI:n v2-skeema- ja dokumentaatiotarkistukset onnistuivat.
 
@@ -252,25 +234,17 @@ Toteutettu: v2-run- ja event-skeemat, tracking-, production- ja maintenance-esim
 
 **Riippuvuudet:** vaiheet 5–7 ja v2-toimitussopimus.
 
-### Vaihe 9 – Raportintekijän perusprompti ja ohjeviittaukset
+### Vaihe 9 – Yleiskäyttöinen tuottajaprompti ja ohjeviittaukset
 
-**Tavoite:** versioida yhteinen yleiskäyttöinen tuottajaprompti ja tehtäväpyynnön ohjeviittaukset kaikille kolmelle tehtäväluokalle.
+**Tavoite:** versioida yhteinen tuottajaprompti ja tehtäväpyynnön ohjeviittaukset kaikille kolmelle tehtäväluokalle.
 
-Toteutettu: `aiheseurain-general-producer`-prompti versiossa 2.0.0, rekisteritietue `prompts/registry.json`-tiedostoon, promptien versionhallintaohjeen päivitys sekä tehtäväluokkien, revision-pinned syötteiden, v2-toimituspaketin ja laadunvarmistuksen toimintamalli.
+**Toteutettu:** `aiheseurain-general-producer`-prompti versiossa 2.0.0, rekisteritietue `prompts/registry.json`-tiedostoon, promptien versionhallintaohjeen päivitys sekä tehtäväluokkien, revision-pinned syötteiden, v2-toimituspaketin ja laadunvarmistuksen toimintamalli.
 
+**Tila: valmis.** Suunnittelutiketti #315 ja toteutustiketti #316 on suljettu. Prompti on tallennettu ja rekisteröity, mutta sitä ei ole aktivoitu. V1-promptia, ajastusta, käynnistyspromptia tai kohdekeskustelua ei muutettu. Promptin testauksen yhteydessä olemassa olevien esimerkkitestien sisältö tarkistettiin, mutta erillistä testiajoa ei vahvistettu.
 
-- yhteisen peruspromptin sisältö ja vastuurajat;
-- tehtäväpyynnön ohjeviittausten rakenne ja noutoperiaate;
-- ohjelmisto- ja instanssirepon ohjeiden erottelu;
-- promptien rekisteröinti ja version eheyden tarkistus;
-- promptin ja tehtäväpyynnön yhteensopivuustestit;
-- esimerkkitehtävän läpikäynti ilman tuotantokäyttöön siirtymistä.
+**Tuotokset:** versionhallittu yleiskäyttöinen tuottajaprompti ja täsmälliset ohjeviittaukset.
 
-**Tila: promptin suunnittelu #315 ja toteutus #316 on valmis ja suljettu. Prompti on tallennettu ja rekisteröity, mutta sitä ei ole aktivoitu. V1-promptia, ajastusta, käynnistyspromptia tai kohdekeskustelua ei muutettu. Promptin testauksen yhteydessä olemassa olevien esimerkkitestien sisältö tarkistettiin, mutta erillistä testiajoa ei vahvistettu.
-
-**Tuotokset:** versionhallittu raportintekijän perusohje ja täsmälliset ohjeviittaukset.
-
-**Riippuvuudet:** v1-peruspromptin osalta vaiheet 3–5; v2-prompti lisäksi vaiheet 7–8. V2-promptin suunnittelu #315 ja promptitiedoston luonti/rekisteröinti #316 ovat valmiit. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Ajastettuja tehtäviä tai kohdekeskusteluja ei muuteta.
+**Riippuvuudet:** v2-prompti perustuu vaiheiden 7–8 sopimuksiin. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Ajastettuja tehtäviä tai kohdekeskusteluja ei muuteta.
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
