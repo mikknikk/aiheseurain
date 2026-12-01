@@ -15,13 +15,13 @@ jobs:
   validate:
     name: Validate instance configuration
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
       - name: Tarkista ohjelmistorevision SHA-muoto
         env:
-          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+          SOFTWARE_REVISION: \${{ inputs.software_revision }}
         run: |
           if [[ ! "$SOFTWARE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
             echo "Virhe: software_revision ei ole 40-merkkinen lowercase commit-SHA."
@@ -29,23 +29,24 @@ jobs:
           fi
 
       - name: Hae kutsuva instanssirevisio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.sha }}
+          repository: \${{ github.repository }}
+          ref: \${{ github.sha }}
+          fetch-depth: 0
           path: instance
           persist-credentials: false
 
       - name: Hae ohjelmiston kiinnitetty revisio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: mikknikk/aiheseurain
-          ref: ${{ inputs.software_revision }}
+          ref: \${{ inputs.software_revision }}
           path: software
           persist-credentials: false
 
       - name: Ota Python käyttöön
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -56,21 +57,21 @@ jobs:
       - name: Tarkista instanssin ohjelmistokiinnitys
         working-directory: software
         env:
-          SOFTWARE_REVISION: ${{ inputs.software_revision }}
+          SOFTWARE_REVISION: \${{ inputs.software_revision }}
         run: >-
           python scripts/validate_software_pin.py
           --software-config ../instance/config/software.json
           --workflow ../instance/.github/workflows/start-instance.yml
           --expected-revision "$SOFTWARE_REVISION"
 
-      - name: Asenna instanssin perustietojen validointiriippuvuus
+      - name: Asenna validoinnin riippuvuudet
         run: python -m pip install -r software/requirements.txt
 
       - name: Validoi instanssin perustiedot
         working-directory: software
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXPECTED_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_REPOSITORY: \${{ github.repository }}
         run: >-
           python scripts/validate_instance.py
           --instance ../instance/config/instance.json
@@ -78,25 +79,62 @@ jobs:
           --expected-repository "$EXPECTED_REPOSITORY"
           --check-github
 
-      - name: Validoi instanssin vaiheen 3 määritykset ja viittaukset
+      - name: Validoi instanssin määritykset ja manuaalipyynnöt
         working-directory: software
-        run: python scripts/validate_instance_configs.py --instance-root ../instance
+        run: |
+          python scripts/validate_instance_configs.py --instance-root ../instance
+          shopt -s nullglob
+          for request in ../instance/data/maintenance-requests/*.json; do
+            python scripts/validate_schemas.py --schema schemas/receiver/maintenance-request.schema.json "$request"
+          done
+
+      - name: Ratkaise tehtäväpyynnön käyttämä instanssirevisio
+        working-directory: software
+        env:
+          CURRENT_INSTANCE_REVISION: \${{ github.sha }}
+        run: |
+          if [ -f ../instance/data/tehtava.json ]; then
+            INSTANCE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["instance_revision"])')
+            if ! git -C ../instance merge-base --is-ancestor "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION"; then
+              echo "Virhe: tehtäväpyynnön instanssirevisio ei ole nykyisen instanssirevision esi-isä."
+              exit 1
+            fi
+            if [ -n "$(git -C ../instance diff --name-only "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- config docs data/sources)" ]; then
+              echo "Virhe: tehtävän muodostamisen jälkeen sen käyttämä määritys tai ohje on muuttunut."
+              exit 1
+            fi
+          else
+            INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
+          fi
+          printf '%s\n' "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-instance-revision.txt"
 
       - name: Kirjaa tarkistettavat muuttumattomat revisiot
         env:
-          SOFTWARE_REVISION: ${{ inputs.software_revision }}
-          INSTANCE_REVISION: ${{ github.sha }}
+          SOFTWARE_REVISION: \${{ inputs.software_revision }}
         run: |
+          INSTANCE_REVISION=$(cat "$RUNNER_TEMP/aiheseurain-instance-revision.txt")
           printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
-      - name: Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista
+      - name: Validoi aktiivinen tehtäväpyyntö
         working-directory: software
         run: |
           if [ -f ../instance/data/tehtava.json ]; then
             python scripts/validate_schemas.py --schema schemas/task/task-request.schema.json ../instance/data/tehtava.json
           else
-            echo "Aktiivista tehtäväpyyntöä ei ole; kanonista tiedostoa ei ole luotu."
+            echo "Aktiivista tehtäväpyyntöä ei ole."
           fi
+
+      - name: Validoi kanoniset ajotietueet ja tapahtumahistoriat
+        working-directory: software
+        run: |
+          shopt -s nullglob
+          for run_file in ../instance/runs/*/run.json; do
+            python scripts/validate_schemas.py --schema schemas/receiver/run.schema.json "$run_file"
+            event_file="$(dirname "$run_file")/events.jsonl"
+            if [ -f "$event_file" ]; then
+              python scripts/validate_schemas.py --events-jsonl "$event_file"
+            fi
+          done
 
       - name: Validoi määritysten ja aineistojen väliset viittaukset
         working-directory: software
