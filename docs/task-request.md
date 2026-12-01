@@ -35,6 +35,7 @@ Tracking-tehtävä sisältää yhteisten kenttien lisäksi:
 | `period` | Kyllä | `from`-alku ja `to`-loppu; `to: null` tarkoittaa avointa loppua |
 | `history` | Kyllä | RSS-historian `repository`, `path` ja lähtöcommitin `revision` |
 | `profiles` | Kyllä | Järjestetty lista profiilien tunnisteista ja revisioiduista tiedostoviittauksista; voi olla tyhjä |
+| `scheduled_due_at` | Kyllä | Tracking-tehtävän suunniteltu erääntymishetki, jonka jonotustyö valitsi |
 
 `history.repository` on aina `instance` ja polku on täsmälleen `feeds/{topic_id}/{task_type}.xml`. `history.revision` on erillinen instanssirevisioon nähden ja voi osoittaa aiempaan historian lähtötilaan.
 
@@ -49,13 +50,13 @@ Maintenance-tehtävä sisältää yhteisten kenttien lisäksi:
 | `maintenance_task_id` | Kyllä | Ylläpitotehtävän pysyvä UUIDv4 |
 | `maintenance_type_id` | Kyllä | Pienistä ASCII-kirjaimista, numeroista ja yhdysmerkeistä muodostuva tyyppitunniste |
 | `scope` | Kyllä | `instance`, `topic`, `source` tai `repository` sekä kohteet |
-| `trigger` | Kyllä | `manual` + `requester_id`, `scheduled` + `schedule` tai `event` + `event_type` |
+| `trigger` | Kyllä | Käynnistystapa ja sen toteutunut lähde: manual sisältää `request_id`- ja `requester_id`-tiedot, scheduled `schedule`- ja `scheduled_at`-tiedot, event `event_type`- ja `event_id`-tiedot. Kaikissa on `observed_at`. |
 
 Maintenance-tehtävässä ei ole tracking-luokan kenttiä. Sen tarvitsemat aineistot ilmoitetaan `inputs`-viittauksissa. `run_id` muodostetaan muodossa `YYYYMMDD-HHMMSS-{offset}-maintenance-{maintenance_task_id}`.
 
 ## Revisioidut tiedosto- ja ohjeviittaukset
 
-Jokainen `inputs`-, `instructions`- ja `profiles`-viittaus sisältää `repository`-, `path`- ja `revision`-kentät. Revisio on 40-merkkinen Git commit-SHA, ei haaran nimi, tagi tai liikkuva viittaus. Syöteviittauksen lisäksi on `id` ja `kind`; ohje- ja profiiliviittauksissa on `id`.
+Jokainen `inputs`-, `instructions`- ja `profiles`-viittaus sisältää `repository`-, `path`- ja `revision`-kentät. Revisio on 40-merkkinen Git commit-SHA, ei haaran nimi, tagi tai liikkuva viittaus. Kaikissa viittauksissa on lisäksi yksilöllinen `id`; viittauksessa ei ole ylimääräistä `kind`-kenttää.
 
 - `software_revision` rajaa ohjelmistorepon yhteisen koodin, skeemat ja ohjelmisto-ohjeet.
 - `instance_revision` rajaa instanssin määritykset, profiilit, lähderekisterin ja instanssiohjeet.
@@ -66,7 +67,7 @@ Polku ratkaistaan aina ilmoitetun repositorion juuresta. Sama polku voi esiinty�
 
 ## Asetussnapshot ja vastuut
 
-`resolved_config` sisältää kaikki suorituksessa tarvittavat ratkaistut asetukset. Se ei sisällä omaa skeemaversiota, ohjetekstejä, lähderekisteriä tai RSS-historiaa. `timezone` on pakollinen IANA-aikavyöhyketunniste, oletusarvona `Europe/Helsinki`; sitä ei voi ylikirjoittaa tehtävätyypillä, profiililla tai aiheella.
+`resolved_config` sisältää kaikki suorituksessa tarvittavat ratkaistut asetukset. Se ei sisällä omaa skeemaversiota, ohjetekstejä, lähderekisteriä tai RSS-historiaa. `timezone` on pakollinen instanssin konfiguraation IANA-aikavyöhyketunniste; sitä ei voi ylikirjoittaa tehtävätyypillä, profiililla tai aiheella. Tracking-tehtävän `scheduled_due_at` on valittu suunniteltu erääntymishetki. Se erotetaan `issued_at`-ajasta, eikä toteutuneen ajon kesto siirrä seuraavaa aikataulua.
 
 Tracking-snapshot muodostetaan tehtävätyypin oletuksista, profiileista ilmoitetussa järjestyksessä ja lopuksi aiheen asetuksista. Sisäkkäiset objektit yhdistetään rekursiivisesti, myöhempi saman avaimen arvo korvaa aiemman ja taulukot korvataan kokonaan. Maintenance-snapshot muodostetaan ylläpitotehtävän tyypin käytettävissä olevista oletuksista ja tehtävän omista asetuksista; nykyisessä instanssimallissa ylläpitotehtävän `settings` on tämän yhdistämisen instanssikohtainen lähde. Molemmissa tapauksissa `timezone` lisätään suojattuna järjestelmäasetuksena.
 
@@ -74,9 +75,16 @@ Tehtävätyypin asetusskeema validoi snapshotin tehtäväkohtaiset asetukset ilm
 
 ## Määräaika- ja uudelleenyrityspolitiikan snapshot
 
-Tehtävätyypin tai ylläpitotehtävän määrityksen `execution_policy` ratkaisee suoritusvaiheittaiset määräajat ja teknisten uudelleenyritysten rajat. Tehtäväpyynnön `deadline_at` muodostetaan tämän politiikan perusteella. Sovellettava politiikka sisällytetään `resolved_config`-snapshotiin, jotta ajoa voidaan myöhemmin tulkita täsmälleen niillä rajoilla, joilla se käynnistettiin. Muuttuneet määritykset eivät muuta jo muodostetun tehtäväpyynnön käytäntöä.
+Tehtävätyypin tai ylläpitotehtävän määrityksen `execution_policy` sisältää `task`- ja `receiver`-vaiheiden politiikat. Kummassakin on `deadline_seconds` sekä `retry`-objekti, jonka kentät ovat `max_attempts`, `initial_delay_seconds`, `multiplier`, `max_delay_seconds` ja `jitter_percent`. Tehtäväpyynnön `deadline_at` muodostetaan `task.deadline_seconds`-arvosta. Sovellettava koko politiikka sisällytetään `resolved_config.execution_policy`-snapshotiin, jotta ajoa voidaan myöhemmin tulkita täsmälleen niillä rajoilla, joilla se käynnistettiin. Vastaanottovaiheen määräaika lasketaan vastaanoton alkaessa sen omasta `receiver.deadline_seconds`-arvosta. Muuttuneet määritykset eivät muuta jo muodostetun tehtäväpyynnön käytäntöä.
 
-Uudelleenyritys on tekninen jatkoyritys saman `run_id`-ajon sisällä, ja se sallitaan vain politiikassa määritellyille tilapäisille virheille, kun toiminto on idempotentti. Uusi varsinainen tehtävän suoritus saa uuden `run_id`-tunnisteen. Kaikki yritysrajat, määräajat ja viiveet ovat konfiguroitavia; raportintuottajan tutkimustyötä ei käynnistetä automaattisesti uudelleen teknisenä retry-toimena.
+Uudelleenyritys on tekninen jatkoyritys saman `run_id`-ajon sisällä, ja se sallitaan vain politiikassa määritellyille tilapäisille virheille, kun toiminto on idempotentti. `max_attempts` sisältää alkuperäisen yrityksen. Uusi varsinainen tehtävän suoritus saa uuden `run_id`-tunnisteen. Kaikki yritysrajat, määräajat ja viiveet ovat konfiguroitavia; raportintuottajan tutkimustyötä ei käynnistetä automaattisesti uudelleen teknisenä retry-toimena.
+
+
+## Tehtäväpyynnön muodostamisen revisioraja
+
+Jonotustyönkulku lukee instanssin tarkan HEAD-revision ennen tehtävän muodostamista. Tehtäväpyynnön `instance_revision` ja kaikki sen instanssiviittaukset sidotaan tähän lähtörevisioon. `data/tehtava.json`, `runs/{run_id}/run.json` ja `runs/{run_id}/events.jsonl` kirjoitetaan tämän jälkeen yhteen uuteen commit-pakettiin. Näin tehtäväpyyntö ei yritä viitata itseensä sisältävään commit-SHA:han, mikä olisi itseensä viittaava mahdoton rakenne.
+
+Käynnistysvalidointi varmistaa, että tehtäväpyynnön instanssirevisio on nykyisen HEADin esi-isä ja että sen jälkeen ei ole muutettu tehtävän käyttämiä `config/`-, `docs/`- tai `data/sources/`-sisältöjä. Jos jokin niistä on muuttunut, aktiivisen tehtävän käsittely estetään ja tehtävä on muodostettava uudelleen hyväksytyistä määrityksistä.
 
 ## Esimerkit ja testaus
 
