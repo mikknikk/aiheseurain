@@ -1,6 +1,6 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.0  
+**Versio:** 1.0.1  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
@@ -19,7 +19,7 @@ Aiheseuraimen määrityksissä erotetaan toisistaan neljä käsitettä:
 
 1. **Aihe (topic):** mistä kokonaisuudesta ollaan kiinnostuneita. Aihe voi olla henkilö, ilmiö, tieteenala, tuotejoukko, paikka, kulttuurinen kokonaisuus tai muu rajattu kohde.
 2. **Tehtävätyyppi (task type):** mitä tiedolle tehdään. Esimerkkejä ovat uutisten kerääminen, tapahtumien tunnistaminen, hintojen mittaaminen, tietokannan kokoaminen, historiallinen tutkimus, vertailu ja analyysi.
-3. **Suoritustapa (execution):** milloin ja millä ehdolla tehtävä suoritetaan. Vähimmäistarpeet ovat kertaluonteinen manuaalinen käynnistys, ajastettu toistuva suoritus ja tapahtumaperusteinen käynnistys. Suoritustapa ei määrää tehtävän sisältöä tai julkaisumuotoa. Suoritustavan vähimmäisvaihtoehdot ovat manuaalinen kertakäynnistys, ajastettu suoritus ja tapahtumaperusteinen käynnistys.
+3. **Suoritustapa (execution):** milloin ja millä ehdolla tehtävä suoritetaan. Vähimmäistarpeet ovat kertaluonteinen manuaalinen käynnistys, ajastettu toistuva suoritus ja tapahtumaperusteinen käynnistys. Suoritustapa ei määrää tehtävän sisältöä tai julkaisumuotoa.
 4. **Julkaisu (publication):** mikä hyväksytystä tuloksesta julkaistaan ja missä muodossa. Yksi suoritus voi tuottaa nolla, yhden tai useita julkaisuja, ja julkaisut voivat käyttää eri muotoja.
 
 Näitä käsitteitä ei sidota toisiinsa tarpeettomasti. Aihetta ei kovakoodata ohjelmistoon. Tehtävätyyppi määrittelee käsittelyn ja sen tarvitsemat asetukset, ei pakota tiettyä julkaisukanavaa. Suoritustapa ei edellytä raportointijaksoa silloin, kun tehtävä ei käsittele aikaväliä. Julkaisumuoto ei määrää kerätyn aineiston tietomallia.
@@ -124,3 +124,7 @@ Ennen toteutusta tarkistetaan erityisesti:
 - Valvomon ja etusivun julkisen aineiston rajat.
 
 Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmäisvaatimukset. Se ei itsessään muuta aktiivisia automaatioita, instanssin ajastuksia, promptien käyttöönottoa, tehtäväpyyntöjä tai nykyisiä skeemoja. Toteutus tehdään ohjelmistorepositorion tehtäväkartassa vaiheistettuna työnä suoraan `main`-haaraan sovitun kehityskäytännön mukaisesti.
+
+## 9. Muutoshistoria
+
+- **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
