@@ -1,0 +1,161 @@
+"""Testaa instanssikohtaisen jonotuksen tehtäväpyynnön ja ajohistorian muodostus."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+import uuid
+from pathlib import Path
+
+from scripts.instance_scheduler import process_instance
+from scripts.validate_schemas import load_schema_catalog, make_resolver, validate_data
+
+ROOT = Path(__file__).resolve().parents[1]
+SOFTWARE_SHA = "a" * 40
+INSTANCE_SHA = "b" * 40
+NOW = "2026-12-01T12:00:00+02:00"
+POLICY = {
+    "task": {
+        "deadline_seconds": 3600,
+        "retry": {"max_attempts": 2, "initial_delay_seconds": 60, "multiplier": 2,
+                  "max_delay_seconds": 600, "jitter_percent": 10},
+    },
+    "receiver": {
+        "deadline_seconds": 1800,
+        "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2,
+                  "max_delay_seconds": 300, "jitter_percent": 10},
+    },
+}
+
+
+class InstanceSchedulerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        for folder in (
+            "config/task-types", "config/profiles", "config/topics",
+            "config/maintenance-tasks", "data/sources", "data/maintenance-requests",
+            "docs/task-types", "docs/profiles", "docs/topics", "docs/maintenance",
+        ):
+            (self.root / folder).mkdir(parents=True, exist_ok=True)
+        self.write("config/instance.json", {
+            "timezone": "Europe/Helsinki",
+            "queue_policy": {"fairness": {"max_consecutive_same_class": 2}},
+        })
+        self.write("data/sources/registry.json", {"schema_version": "1.0.0", "sources": []})
+        self.catalog, self.schema_errors = load_schema_catalog()
+        self.assertEqual(self.schema_errors, [])
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write(self, relative, value):
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+        return path
+
+    def add_tracking_configuration(self):
+        self.write("config/task-types/news-report.json", {
+            "id": "news-report", "defaults": {"search_terms": []},
+            "execution_policy": POLICY, "instruction": "docs/task-types/news-report.md",
+        })
+        self.write("config/profiles/general-news.json", {
+            "id": "general-news", "settings": {},
+            "instruction": "docs/profiles/general-news.md",
+        })
+        self.write("config/topics/example-topic.json", {
+            "topic_id": "example-topic", "tracking_id": "9c9b8b2e-8a11-4e31-bbf5-9d8b43ed16b7",
+            "task_type": "news-report", "enabled": True, "profiles": ["general-news"],
+            "interval": {"value": 7, "unit": "day"},
+            "initial_due_at": "2026-12-01T09:00:00+02:00",
+            "settings": {"search_terms": ["example"]},
+            "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
+            "source_selection": {"mode": "inherit", "entries": []},
+            "instruction": "docs/topics/example-topic.md",
+        })
+        for path in (
+            "docs/task-types/news-report.md", "docs/profiles/general-news.md",
+            "docs/topics/example-topic.md",
+        ):
+            (self.root / path).write_text("# Test instruction\n", encoding="utf-8")
+
+    def assert_schema_valid(self, value, schema_relative):
+        schema_path = ROOT / "schemas" / schema_relative
+        errors = validate_data(value, schema_path, self.catalog, schema_relative)
+        self.assertEqual(errors, [])
+
+    def test_tracking_task_and_run_are_created_as_one_consistent_pair(self):
+        self.add_tracking_configuration()
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["status"], "task_created")
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        self.assertEqual(task["scheduled_due_at"], "2026-12-01T09:00:00+02:00")
+        self.assertEqual(run["task"]["tracking_id"], task["tracking_id"])
+        self.assert_schema_valid(task, "task/task-request.schema.json")
+        self.assert_schema_valid(run, "receiver/run.schema.json")
+        for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
+            self.assert_schema_valid(json.loads(line), "receiver/event.schema.json")
+
+    def test_pending_task_blocks_second_selection(self):
+        self.add_tracking_configuration()
+        process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
+        result = process_instance(
+            self.root, now="2026-12-01T12:15:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["status"], "active_task_exists")
+
+    def test_completed_slot_is_not_queued_twice_and_active_file_is_released(self):
+        self.add_tracking_configuration()
+        process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        run["task_lifecycle"] = "completed"
+        self.write(run_path.relative_to(self.root).as_posix(), run)
+        result = process_instance(
+            self.root, now="2026-12-01T12:30:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["status"], "empty_queue")
+        self.assertFalse((self.root / "data/tehtava.json").exists())
+
+    def test_manual_request_is_consumed_and_preserved(self):
+        maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        request_id = "11111111-1111-4111-8111-111111111111"
+        self.write("config/maintenance-tasks/integrity-review.json", {
+            "maintenance_task_id": maintenance_id, "maintenance_type_id": "integrity-review",
+            "enabled": True, "description": "Manual test",
+            "scope": {"kind": "instance", "targets": []},
+            "trigger": {"mode": "manual"},
+            "settings": {"activity_level": "advisory", "allowed_actions": []},
+            "execution_policy": POLICY, "instruction": "docs/maintenance/integrity-review.md",
+        })
+        (self.root / "docs/maintenance/integrity-review.md").write_text("# Ylläpito\n", encoding="utf-8")
+        request = {
+            "schema_version": "1.0.0", "request_id": request_id,
+            "maintenance_task_id": maintenance_id, "requester_id": "maintainer",
+            "requested_at": NOW, "reason": "Pyydetty tarkistus",
+        }
+        request_path = self.write(f"data/maintenance-requests/{request_id}.json", request)
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(result["task_class"], "maintenance")
+        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        run = json.loads((self.root / "runs" / task["run_id"] / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual(task["trigger"]["request_id"], request_id)
+        self.assertEqual(run["trigger_consumption"]["request_id"], request_id)
+        self.assertTrue(request_path.exists())
+        self.assert_schema_valid(task, "task/task-request.schema.json")
+        self.assert_schema_valid(run, "receiver/run.schema.json")
+
+
+if __name__ == "__main__":
+    unittest.main()
