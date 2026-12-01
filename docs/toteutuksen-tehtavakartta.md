@@ -270,7 +270,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Riippuvuudet:** vaiheet 7–9. Pakollisia tietoturvatarkistuksia ei siirretä myöhempään laatutarkistusvaiheeseen.
 
-### Vaihe 11 – Idempotentti RSS-julkaisu
+### Vaihe 11 – Yleinen julkaisukerros ja RSS-adapteri
 
 **Tavoite:** julkaista vain hyväksytyt seurantatulokset oikeaan RSS-syötteeseen ja varmistaa julkaisun onnistuminen.
 
