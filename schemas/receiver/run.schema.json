@@ -69,7 +69,8 @@
         "validating",
         "accepted",
         "rejected",
-        "archived"
+        "archived",
+        "timed_out"
       ]
     },
     "producer_result": {
@@ -89,7 +90,8 @@
         "failed",
         "completed",
         "cancelled",
-        "expired"
+        "expired",
+        "timed_out"
       ]
     },
     "accepted_delivery": {
