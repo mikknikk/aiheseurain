@@ -1,6 +1,6 @@
 # Tehtäväpyynnön tietosopimus
 
-## Tarkoitus
+## Tarkoitus\n\n**Sopimuksen rajaus:** tämä dokumentti kuvaa nykyisen tehtäväpyyntösopimuksen versiota `1.0.0`, jossa tehtäväluokat ovat `tracking` ja `maintenance`. Se ei vielä toteuta yleiskäyttöisen alustan tavoitemallia. Tavoitteessa tuetaan myös kertaluonteista sisällöntuotantoa, jolle `tracking_id`, toistuva suoritusväli, raportointijakso tai RSS-historia eivät ole automaattisesti pakollisia. Nykyisiä kenttiä ei tulkita yleispäteviksi kaikille tehtävätyypeille. Laajennus suunnitellaan ja toteutetaan uutena yhteensopivana tai tarvittaessa MAJOR-versiona; nykyistä skeemaa tai aktiivista tehtävää ei muuteta tämän tavoitekirjauksen perusteella.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
