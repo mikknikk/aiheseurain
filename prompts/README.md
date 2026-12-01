@@ -25,7 +25,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-## Tekstitiedostojen säännöt
+Ensimmäinen yleiskäyttöinen v2-tuottajaprompti on tallennettu tiedostoon `producer/aiheseurain-general-producer/v2.0.0.txt`. Sen rekisteritietue on `registry.json`-tiedostossa.\n\n## Tekstitiedostojen säännöt
 
 - Jokainen versio tallennetaan omaan UTF-8 `.txt`-tiedostoonsa.
 - Tiedosto sisältää vain sellaisenaan käytettävän promptitekstin. Älä lisää Markdown-otsikoita, selityksiä, metatietoja tai versionhallinnan kommentteja.
