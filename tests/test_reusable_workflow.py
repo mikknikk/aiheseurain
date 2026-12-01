@@ -118,7 +118,8 @@ class ReusableWorkflowTests(unittest.TestCase):
 
     def test_validation_race_is_recorded_through_the_failure_path(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("validation_error=", content)
+        self.assertIn("validation_status=$?", content)
+        self.assertIn("Uusimman instanssirevision validointi epäonnistui:", content)
         self.assertIn("record_queue_check_failure.py", content)
         self.assertIn("git_cas_push.py", content)
 
