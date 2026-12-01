@@ -252,33 +252,60 @@ def add_interval(value: datetime, interval: dict[str, Any]) -> datetime:
     raise ValueError("Tuntematon suoritusvälin yksikkö.")
 
 
-def latest_interval_due(initial_due_at: str, interval: dict[str, Any], *, now: str) -> str | None:
-    """Laske viimeisin suunniteltu erääntymishetki alkuperäisestä ankkurista."""
+def latest_interval_due(
+    initial_due_at: str,
+    interval: dict[str, Any],
+    *,
+    now: str,
+    timezone_name: str | None = None,
+) -> str | None:
+    """Laske viimeisin suunniteltu erääntymishetki alkuperäisestä paikallisesta ankkurista.
+
+    Minuutit ja tunnit ovat kuluneita aikoja. Päivät, viikot ja kuukaudet ovat
+    paikallisen kalenterin välejä, joten kellonaika säilyy kesä-/talviajan yli.
+    """
     anchor = datetime.fromisoformat(initial_due_at)
-    current = parse_time(now)
+    current_utc = parse_time(now)
     if anchor.tzinfo is None or anchor.utcoffset() is None:
         raise ValueError("initial_due_at tarvitsee UTC-offsetin.")
-    if anchor.astimezone(timezone.utc) > current:
+    zone = ZoneInfo(timezone_name) if timezone_name else anchor.tzinfo
+    anchor_local = anchor.astimezone(zone)
+    current_local = current_utc.astimezone(zone)
+    if anchor_local.astimezone(timezone.utc) > current_utc:
         return None
     unit, amount = interval.get("unit"), interval.get("value")
     if type(amount) is not int or amount < 1:
         raise ValueError("Virheellinen interval-arvo.")
-    if unit in {"minute", "hour", "day", "week"}:
-        seconds = {"minute": 60, "hour": 3600, "day": 86400, "week": 604800}[unit] * amount
-        elapsed = (current - anchor.astimezone(timezone.utc)).total_seconds()
+    if unit in {"minute", "hour"}:
+        seconds = {"minute": 60, "hour": 3600}[unit] * amount
+        elapsed = (current_utc - anchor_local.astimezone(timezone.utc)).total_seconds()
         steps = int(elapsed // seconds)
-        due = anchor + timedelta(seconds=steps * seconds)
-        return format_time(due)
+        due = anchor_local.astimezone(timezone.utc) + timedelta(seconds=steps * seconds)
+        return format_time(due.astimezone(zone))
+    if unit in {"day", "week"}:
+        days = amount * (7 if unit == "week" else 1)
+        elapsed_days = (current_local.date() - anchor_local.date()).days
+        steps = max(0, elapsed_days // days)
+        while steps >= 0:
+            due = anchor_local + timedelta(days=steps * days)
+            # Round-trip normalisoi paikalliset ajat, jotka osuvat DST-aukkoon.
+            due = due.astimezone(timezone.utc).astimezone(zone)
+            if due.astimezone(timezone.utc) <= current_utc:
+                return format_time(due)
+            steps -= 1
+        return None
     if unit == "month":
-        month_delta = (current.year - anchor.year) * 12 + current.month - anchor.month
+        month_delta = (current_local.year - anchor_local.year) * 12 + current_local.month - anchor_local.month
         steps = max(0, month_delta // amount)
         while steps >= 0:
-            month_index = anchor.year * 12 + anchor.month - 1 + steps * amount
+            month_index = anchor_local.year * 12 + anchor_local.month - 1 + steps * amount
             year, month_zero = divmod(month_index, 12)
             month = month_zero + 1
-            day = min(anchor.day, calendar.monthrange(year, month)[1])
-            due = anchor.replace(year=year, month=month, day=day)
-            if due.astimezone(timezone.utc) <= current:
+            day = min(anchor_local.day, calendar.monthrange(year, month)[1])
+            due = datetime(year, month, day, anchor_local.hour, anchor_local.minute,
+                           anchor_local.second, tzinfo=zone, fold=anchor_local.fold)
+            due = due.astimezone(timezone.utc).astimezone(zone)
+            if due.astimezone(timezone.utc) <= current_utc:
                 return format_time(due)
             steps -= 1
         return None
