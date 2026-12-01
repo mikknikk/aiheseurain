@@ -12,7 +12,7 @@ Skeemojen tavoiterakenteessa erotetaan määritysten lisäksi tehtäväpyyntö, 
 - `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
 - `configuration/`: v1- ja v2-tehtävätyypit, v1- ja v2-aihemääritykset, production-tehtävät, julkaisukohteet, profiilit, lähderekisteri ja ehdotukset.
 - `task/`: tyypitetty tehtäväpyyntö, luokkakohtaiset viittaukset ja asetussnapshotin rakenne. Tehtäväpyynnön käyttö on kuvattu [tietosopimusohjeessa](../docs/task-request.md).
-- `delivery/`: v1-toimitusmetatiedot sekä v2:n yleinen toimitus, artefaktimanifestit, julkaisupyynnöt, havainnot ja laaduntarkistukset.
+- `delivery/`: v1-toimitusmetatiedot sekä v2:n yleinen toimitus, artefaktimanifestit, julkaisupyynnöt, havainnot ja laaduntarkistukset. V2:n pääskeema on `delivery-metadata-v2.schema.json`; esimerkit ovat `delivery-tracking-v2-example.json`, `delivery-production-v2-example.json` ja `delivery-maintenance-v2-example.json`.
 - `receiver/`: vastaanottajan ajotiedot, tapahtumat ja ylläpitotiedot.
 
 Vaiheessa 2 luotu `schemas/definitions/instance.schema.json` säilyy instanssin perustietojen ainoana skeemana; sitä ei kopioida.
@@ -20,6 +20,6 @@ Vaiheessa 2 luotu `schemas/definitions/instance.schema.json` säilyy instanssin 
 ## Käyttö ja versiointi
 
 Tehtäväpyynnön 2.0.0 ja toimitusmetatietojen 2.0.0 skeemat ovat rinnakkaisia sopimuksia. V2-run- ja tapahtumaskeemat sekä vastaanoton ja julkaisujen skeemat versioidaan erikseen. Määritysskeemat käyttävät rinnakkaisia v1- ja v2-tiedostoja, jotta vanhoja instanssimäärityksiä ei tarvitse muuttaa heti. Yhteensopimattomat muutokset saavat uuden MAJOR-version. Instanssimääritykset, esimerkit, promptit, validointi ja testit päivitetään saman toteutuskokonaisuuden yhteydessä. Vanhoja toimituksia tai julkaisuja ei muuteta takautuvasti.
-Jokainen itsenäinen JSON-tietue validoidaan omaa pääskeemaansa vasten. `resolved_config` validoidaan lisäksi tehtävätyypin ilmoittamaa asetusskeemaa vasten. `events.jsonl` validoidaan rivi kerrallaan. Suhteelliset viittaukset ratkaistaan saman muuttumattoman ohjelmistorevision tiedostoista, ei verkosta tai liikkuvasta haarasta. Rakenteellinen validointi ei korvaa monen tiedoston toiminnallista validointia.
+Jokainen itsenäinen JSON-tietue validoidaan omaa pääskeemaansa vasten. `resolved_config` validoidaan lisäksi tehtävätyypin ilmoittamaa asetusskeemaa vasten. `events.jsonl` validoidaan rivi kerrallaan. Suhteelliset viittaukset ratkaistaan saman muuttumattoman ohjelmistorevision tiedostoista, ei verkosta tai liikkuvasta haarasta. Rakenteellinen validointi ei korvaa monen tiedoston toiminnallista validointia. V2-toimituksen sisäiset artefakti- ja julkaisupyyntöviittaukset tarkistetaan lisäksi funktiolla `scripts/validate_delivery.py::validate_delivery_references`.
 
 Versiointi on semanttinen: PATCH yhteensopiville korjauksille, MINOR yhteensopiville lisäyksille ja MAJOR yhteensopimattomille muutoksille. Julkaistua MAJOR-versiota ei muuteta hiljaisesti. Tehtäväpyyntö ja toimitusmetatiedot sisältävät oman `schema_version`-kenttänsä.
