@@ -85,6 +85,26 @@ class InstanceSchedulerTests(unittest.TestCase):
         errors = validate_data(value, schema_path, self.catalog, schema_relative)
         self.assertEqual(errors, [])
 
+    def test_queue_check_history_is_separate_and_detects_a_missed_interval(self):
+        first = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, trigger_type="scheduled",
+        )
+        self.assertEqual(first["status"], "empty_queue")
+        second = process_instance(
+            self.root, now="2026-12-01T12:16:00+02:00", software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, trigger_type="scheduled",
+        )
+        self.assertEqual(second["status"], "empty_queue")
+        lines = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 2)
+        first_check, second_check = (json.loads(line) for line in lines)
+        self.assert_schema_valid(first_check, "receiver/queue-check.schema.json")
+        self.assert_schema_valid(second_check, "receiver/queue-check.schema.json")
+        self.assertFalse(first_check["gap_detected"])
+        self.assertTrue(second_check["gap_detected"])
+        self.assertEqual(second_check["last_successful_check_at"], first_check["observed_at"])
+
     def test_tracking_task_and_run_are_created_as_one_consistent_pair(self):
         self.add_tracking_configuration()
         result = process_instance(
