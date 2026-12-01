@@ -208,6 +208,88 @@
     },
     "updated_at": {
       "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+    },
+    "trigger_consumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "observed_at"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "scheduled",
+            "event",
+            "manual"
+          ]
+        },
+        "observed_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "scheduled_at": {
+          "$ref": "../common/primitives.schema.json#/$defs/timestamp"
+        },
+        "event_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "request_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "scheduled"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "scheduled_at"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "event"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "event_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "manual"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "required": [
+              "request_id"
+            ]
+          }
+        }
+      ]
     }
   },
   "allOf": [
@@ -303,6 +385,23 @@
             "additionalProperties": false
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task_class": {
+            "const": "maintenance"
+          }
+        },
+        "required": [
+          "task_class"
+        ]
+      },
+      "then": {
+        "required": [
+          "trigger_consumption"
+        ]
       }
     }
   ]
