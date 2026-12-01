@@ -1,11 +1,11 @@
 # Aiheseurain
 
-Aiheseurain on raporttituottajariippumaton seuranta-, vastaanotto-, validointi- ja julkaisujärjestelmä. Raportin voi tuottaa ihminen, tekoäly tai ohjelmisto.
+Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käsittely-, vastaanotto-, validointi- ja julkaisualusta. Se ei rajoitu uutis- tai tapahtumaseurantaan eikä RSS:ään: tehtävät voivat tuottaa rakenteisia aineistoja ja erilaisia julkaisuja. Raportin tai muun tuloksen voi tuottaa ihminen, tekoäly tai ohjelmisto.
 
 ## Suunnittelu ja toteutus
 
 - [Uudistettu vaatimusmäärittely](docs/vaatimusmaarittely-uudistus.md) kuvaa järjestelmän toiminnalliset ja laadulliset vaatimukset.
-- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.
+- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.\n- [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md) määrittelee alustan käyttötarkoituksen, riippumattomat käsitteet ja v1:n yleiskäyttöisyysvaatimukset.
 - [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää koko toteutuksen työpaketeiksi ja ohjaa vaihekohtaisten GitHub-tikettien muodostamista.
 - [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
 - [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
