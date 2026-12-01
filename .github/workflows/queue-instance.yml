@@ -75,12 +75,37 @@ jobs:
             git reset --hard "$expected_head"
             git clean -fd
 
-            python ../software/scripts/instance_scheduler.py \
+            set +e
+            scheduler_output=$(python ../software/scripts/instance_scheduler.py \
               --instance-root . \
               --software-revision "$SOFTWARE_REVISION" \
               --instance-revision "$expected_head" \
               --trigger "$TRIGGER_TYPE" \
-              --workflow-run-id "$GITHUB_RUN_ID"
+              --workflow-run-id "$GITHUB_RUN_ID" 2>&1)
+            scheduler_status=$?
+            set -e
+
+            if [ "$scheduler_status" -ne 0 ]; then
+              echo "$scheduler_output"
+              # Älä julkaise osittaisia tiedostomuutoksia epäonnistuneesta valinnasta.
+              git reset --hard "$expected_head"
+              git clean -fd
+              python ../software/scripts/record_queue_check_failure.py \
+                --instance-root . \
+                --software-revision "$SOFTWARE_REVISION" \
+                --instance-revision "$expected_head" \
+                --trigger "$TRIGGER_TYPE" \
+                --workflow-run-id "$GITHUB_RUN_ID" \
+                --error "$scheduler_output"
+              git add -A -- data/queue-checks.jsonl
+              git commit -m "automation: record failed queue check"
+              if git push --force-with-lease="refs/heads/main:$expected_head" origin HEAD:main; then
+                exit "$scheduler_status"
+              fi
+              echo "HEAD muuttui virhetietuetta tallennettaessa; tarkistus käynnistetään uudelleen."
+              continue
+            fi
+            echo "$scheduler_output"
 
             if git diff --quiet; then
               echo "Jono ei vaatinut tilapäivitystä."
