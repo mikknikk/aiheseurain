@@ -236,7 +236,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         self.write(self.instance / "docs/topics/example-topic-v2.md", "# Aihe v2")
         self.write(self.instance / "config/topics/example-topic-v2.json", {
             "schema_version": "2.0.0", "topic_id": "example-topic-v2", "tracking_id": tracking_id,
-            "task_type": "research", "enabled": False, "profiles": [],
+            "task_type": "research", "enabled": True, "profiles": [],
             "interval": {"value": 7, "unit": "day"}, "settings": {"question": "Seuraa tutkimusaihetta"},
             "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
             "source_selection": {"mode": "inherit", "entries": []},
