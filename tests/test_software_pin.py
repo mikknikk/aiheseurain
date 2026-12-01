@@ -121,10 +121,7 @@ class SoftwarePinTests(unittest.TestCase):
         )
 
     def test_queue_workflow_requires_a_concurrency_group(self) -> None:
-        workflow = VALID_QUEUE_WORKFLOW.replace(
-            "concurrency:\\n  group: aiheseurain-queue-${{ github.repository }}\\n  cancel-in-progress: false\\n\\n",
-            "",
-        )
+        workflow = VALID_QUEUE_WORKFLOW.replace("concurrency:", "concurrency_removed:")
         self.assertTrue(
             validate_software_pin(
                 VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
