@@ -50,6 +50,9 @@ class V2ReceiverTests(unittest.TestCase):
             target.write_bytes(data)
             artifact["size_bytes"] = len(data)
             artifact["sha256"] = hashlib.sha256(data).hexdigest()
+        metadata = root / "deliveries" / delivery["delivery_id"] / "delivery.json"
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        metadata.write_text(json.dumps(delivery), encoding="utf-8")
         return delivery, task, run
 
     def test_valid_delivery_is_accepted_and_event_sequence_is_contiguous(self):
@@ -72,12 +75,12 @@ class V2ReceiverTests(unittest.TestCase):
             root = Path(temp)
             delivery, task, run = self.fixture(root)
             first = receive_delivery(
-                delivery, task, run, delivery_path="deliveries/x/delivery.json",
+                delivery, task, run, delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
                 delivery_revision="b" * 40, instance_root=root,
                 received_at="2026-12-02T10:00:00+02:00",
             )
             duplicate = receive_delivery(
-                delivery, task, first["run"], delivery_path="deliveries/x/delivery.json",
+                delivery, task, first["run"], delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
                 delivery_revision="b" * 40, instance_root=root, prior_events=first["events"],
                 received_at="2026-12-02T10:01:00+02:00",
             )
@@ -86,7 +89,7 @@ class V2ReceiverTests(unittest.TestCase):
             altered = copy.deepcopy(delivery)
             altered["result"]["summary"] = "Changed content"
             conflict = receive_delivery(
-                altered, task, first["run"], delivery_path="deliveries/x/delivery.json",
+                altered, task, first["run"], delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
                 delivery_revision="c" * 40, instance_root=root, prior_events=first["events"],
                 received_at="2026-12-02T10:02:00+02:00",
             )
@@ -100,7 +103,7 @@ class V2ReceiverTests(unittest.TestCase):
             artifact = root / delivery["artifacts"][0]["path"]
             artifact.write_text("tampered", encoding="utf-8")
             result = receive_delivery(
-                delivery, task, run, delivery_path="deliveries/x/delivery.json",
+                delivery, task, run, delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
                 delivery_revision="b" * 40, instance_root=root,
                 received_at="2026-12-02T10:00:00+02:00",
             )
@@ -183,7 +186,7 @@ class V2ReceiverTests(unittest.TestCase):
             newer["run_id"] = "20261202-100003-newer-run"
             newer["issued_at"] = "2026-12-02T10:00:03+02:00"
             rejected = receive_delivery(
-                delivery, task, run, delivery_path="deliveries/x/delivery.json",
+                delivery, task, run, delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
                 delivery_revision="b" * 40, instance_root=root,
                 all_runs=[run, newer], received_at="2026-12-02T10:05:00+02:00",
             )
@@ -199,7 +202,7 @@ class V2ReceiverTests(unittest.TestCase):
             run["receiver_status"] = "timed_out"
             run["outcome"] = "timed_out"
             accepted = receive_delivery(
-                delivery, task, run, delivery_path="deliveries/x/delivery.json",
+                delivery, task, run, delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
                 delivery_revision="b" * 40, instance_root=root,
                 all_runs=[run], received_at="2026-12-02T10:05:00+02:00",
             )
