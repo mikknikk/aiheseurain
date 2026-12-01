@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.25  
+**Versio:** 0.1.26  
 **Päiväys:** 1.12.2026  
-**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty 1.12.2026; vaiheen 6 toteutus ja manuaalinen instanssi-integraatio varmennettu; #302–#303 hyväksytty, #304–#306 avoinna ajastetun live-tarkistuksen hyväksyntää varten 1.12.2026  
+**Tila:** tehtäväkartta; vaiheet 2–5 toteutettu ja hyväksytty nykyisen tietomallin osalta; yleiskäyttöisyyden edellyttämät vaiheiden 3–5 skeema- ja sopimuslaajennukset sekä vaiheiden 7–15 muutokset lisätty suunnittelun työlaajuuteen 1.12.2026; vaiheen 6 toteutus ja manuaalinen instanssi-integraatio varmennettu; #302–#303 hyväksytty, #304–#306 avoinna ajastetun live-tarkistuksen hyväksyntää varten 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -34,6 +34,25 @@ Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luod
 Tämä kartta ei muuta näiden issueiden sisältöä tai riippuvuuksia. Vaihe 2:n tekninen toteutus, CI-varmennus ja hyväksyntä ovat valmiit. Vaihe 3:n tiketit #280–#286 on muodostettu hyväksytyn toteutussuunnitelman perusteella. Molempien repositorioiden haarat tarkistettiin 1.12.2026: ohjelmistorepositoriossa ja instanssirepositoriossa on kummassakin vain `main`. Aiemmin yhdistetyt työhaarat on poistettu, eikä ylimääräisiä kehityshaaroja ole jäänyt avoimiksi.
 
 ## 2. Työpaketit vaiheittain
+
+### 2.0 Yleiskäyttöisyyden läpileikkaava suunnittelumuutos
+
+Aiheseurain määritellään yleiskäyttöiseksi tiedonkeruu-, käsittely- ja julkaisualustaksi. Aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu ovat toisistaan riippumattomia käsitteitä. Yksityiskohtainen tavoite ja v1-rajaus ovat dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md).
+
+Tämä muutos laajentaa jo toteutettujen vaiheiden 3–5 tietomallia; se ei mitätöi niiden nykyistä toteutusta tai testituloksia. Nykyiset skeemat ja tehtäväpyyntö kuvaavat nykyistä tracking-/maintenance- ja RSS-painotteista sopimusversiota. Niitä ei pidä käyttää yleiskäyttöisen tavoitemallin valmiina toteutuksena.
+
+Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvittavat jatkotyöt:
+- **Vaihe 3:** tehtävätyypin, aiheen ja profiilien määritysten laajennus siten, ettei tehtävätyyppi lukitse julkaisumuotoa ja että kertaluonteinen sisällöntuotanto voidaan määritellä ilman toistuvaa tracking-yhdistelmää.
+- **Vaihe 4:** yhteisten skeemojen ja instanssikohtaisten määritysskeemojen versioitu laajennus; tehtäväpyynnön, tulosaineistojen ja julkaisujen skeemojen vastuiden erottaminen.
+- **Vaihe 5:** tehtäväpyynnön laajennus kertaluonteiselle sisällöntuotannolle sekä ehdollisille aikaväli- ja historiaviittauksille. Nykyiset tracking- ja maintenance-sopimukset säilytetään yhteensopivina.
+- **Vaihe 6:** jonotus ja käynnistystavat laajennetaan tukemaan kertaluonteisen tehtävän manuaalista käynnistystä; nykyinen sarjallinen yhden aktiivisen tehtävän malli säilyy.
+- **Vaiheet 7–10:** yleinen toimitus- ja tulossopimus, tyypitetyt aineistot, useat julkaisut sekä niiden vastaanoton, validoinnin ja tietoturvan hallinta.
+- **Vaihe 11:** RSS säilyy yhtenä adapterina; sen rinnalle toteutetaan itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
+- **Vaihe 13:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
+- **Vaihe 14:** RSS-lukija pysyy RSS:ään erikoistuneena; Etusivulta avataan myös muut julkaisut.
+- **Vaihe 15:** integraatiotestit kattavat vähintään kertaluonteisen tutkimustehtävän, rakenteisen aineiston, HTML-julkaisun, RSS-adapterin ja useita julkaisuja tuottavan ajon.
+
+Vaiheiden 4 ja 5 alkuperäiset toteutukset ovat valmiita nykyiselle sopimusversiolle. Yleiskäyttöisyyden edellyttämät laajennukset ovat erillistä toteutustyötä, eivät peruste merkitä aiempia valmiita töitä keskeneräisiksi tai muuttaa niiden alkuperäisiä hyväksymistuloksia. Kunkin laajennuksen testit kuuluvat kyseiseen toteutustikettiin. Uusia GitHub-tikettejä ei luoda ennen kuin laajennusten tarkka rajaus, riippuvuudet ja hyväksymiskriteerit on tarkistettu.
 
 Alla olevat työpaketit vastaavat hyväksytyn toteutussuunnitelman vaiheita 1–16. Kunkin työpaketin alatehtävät ovat tikettien muodostamista ohjaavia kokonaisuuksia, eivät vielä GitHub-issueita.
 
@@ -422,7 +441,7 @@ Tämä tehtäväkartta ei:
 - ota käyttöön haarasuojausta, pakollista PR-hyväksyntää tai vakavan tuotantokäytön menettelyjä;
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
-## 7. Muutoshistoria
+## 7. Muutoshistoria\n\n- **0.1.26 – 1.12.2026:** lisättiin yleiskäyttöisen tiedonkeruun ja julkaisemisen periaatteen edellyttämät laajennukset vaiheisiin 3–15. Erotettiin aiemmin valmiiden vaiheiden 4–5 alkuperäinen toteutus niiden tulevista sopimuslaajennuksista; määriteltiin kertaluonteisen sisällöntuotannon, tyypitettyjen aineistojen, useiden julkaisujen, HTML-julkaisun ja RSS-adapterin vaikutukset. Toteutustikettejä ei luotu tässä dokumentointimuutoksessa.
 
 - **0.1.23 (1.12.2026):** kirjattiin lopullisen ohjelmistopin 8868e00ad3b5d6f8fc79230f8b58ff1803c90af7 onnistunut instanssin käynnistysvalidointi. Todettiin, ettei ajastettu queue-check-ajo ole vielä ilmestynyt ajohistoriaan, joten live-tarkistus pidettiin avoinna.
 
