@@ -18,6 +18,7 @@ from typing import Any
 from scripts.validate_delivery import validate_delivery_references
 from scripts.validate_run import validate_event_stream
 from scripts.validate_schemas import load_schema_catalog, validate_data
+from scripts.task_queue import schedule_retry, start_scheduled_retry, parse_time
 
 ROOT = Path(__file__).resolve().parents[1]
 DELIVERY_SCHEMA = ROOT / "schemas/delivery/delivery-metadata-v2.schema.json"
@@ -212,6 +213,7 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
 def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[str, Any],
                      *, delivery_path: str, delivery_revision: str, instance_root: Path,
                      prior_events: list[dict[str, Any]] | None = None,
+                     all_runs: list[dict[str, Any]] | None = None,
                      received_at: str | None = None, limits: dict[str, int] | None = None) -> dict[str, Any]:
     """Tuota uusi run- ja tapahtumaversio. Kutsu tämä vain sarjallistetussa käsittelijässä."""
     received_at = received_at or utc_now()
@@ -230,9 +232,28 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
                        "delivery_conflict_detected", received_at, delivery_id=delivery_id,
                        details={"reason": "same_delivery_id_different_content"})
-        return {"status": "conflict", "run": run, "events": [event], "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
+        conflicted = json.loads(json.dumps(run))
+        conflicted["last_event_sequence"] = event["sequence"]
+        conflicted["updated_at"] = received_at
+        if validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "conflict_event"):
+            raise ReceiverError("conflict_event_invalid")
+        if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
+            raise ReceiverError("conflict_event_sequence_invalid")
+        return {"status": "conflict", "run": conflicted, "events": [event], "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
 
+    late = parse_time(received_at) >= parse_time(run["deadline_at"]) or run.get("task_lifecycle") == "expired"
+    later_runs = []
+    if late:
+        reference = run.get("task_ref", {})
+        for candidate in all_runs or []:
+            if candidate.get("run_id") == run.get("run_id"):
+                continue
+            if candidate.get("task_ref") == reference and parse_time(candidate.get("issued_at", run["issued_at"])) > parse_time(run["issued_at"]):
+                later_runs.append(candidate)
     validation = validate_delivery_packet(delivery, task, run, instance_root, limits=limits)
+    if late and later_runs:
+        validation["status"] = "failed"
+        validation["errors"].append("late_delivery_after_newer_run")
     updated = json.loads(json.dumps(run))
     events: list[dict[str, Any]] = []
     sequence = int(updated.get("last_event_sequence", 0))
@@ -264,8 +285,15 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         producer_result = delivery.get("class_result", {}).get("result_status")
         updated["producer_status"] = producer_result
         updated["outcome"] = producer_result
-        updated["task_lifecycle"] = "completed"
-        updated["completed_at"] = delivery.get("result", {}).get("completed_at")
+        if not late:
+            updated["task_lifecycle"] = "completed"
+            updated["outcome"] = producer_result
+            updated["completed_at"] = delivery.get("result", {}).get("completed_at")
+        else:
+            # Säilytä jo kirjattu timeout/expired-tila; myöhäinen tulos on vain
+            # alkuperäiseen ajoon liitetty tuottajan tulos.
+            updated["task_lifecycle"] = "expired"
+            updated["outcome"] = "timed_out"
         updated.pop("retry_state", None)
     event_type = "validation_passed" if accepted else "validation_failed"
     events.append(_event(run["run_id"], sequence + 1, event_type, received_at, delivery_id=delivery_id,
@@ -284,7 +312,58 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     run_errors = validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "updated_run")
     if run_errors:
         raise ReceiverError("updated_run_invalid:" + ";".join(run_errors))
+    event_errors = [error for event in events for error in validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "event")]
+    if event_errors:
+        raise ReceiverError("event_invalid:" + ";".join(event_errors))
     return {"status": "accepted" if accepted else "rejected", "run": updated, "events": events, "validation": validation}
+
+
+def schedule_receiver_retry(run: dict[str, Any], task: dict[str, Any], *,
+                            now: str, attempt_number: int, attempt_id: str,
+                            next_attempt_id: str, error_class: str, idempotent: bool,
+                            prior_events: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Kytke konfiguroitu receiver-retry samaan v2-run- ja tapahtumavirtaan."""
+    history = prior_events or []
+    result = schedule_retry(
+        run, task, phase="receiver", now=now, attempt_number=attempt_number,
+        attempt_id=attempt_id, next_attempt_id=next_attempt_id,
+        error_class=error_class, idempotent=idempotent,
+        sequence=int(run.get("last_event_sequence", 0)) + 1,
+    )
+    if result["event"] is None:
+        return result
+    updated = result["run"]
+    event = result["event"]
+    updated["last_event_sequence"] = event["sequence"]
+    updated["updated_at"] = now
+    errors = validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "retry_scheduled")
+    if errors or validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "retry_run"):
+        raise ReceiverError("retry_state_invalid")
+    if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
+        raise ReceiverError("retry_event_sequence_invalid")
+    return {**result, "run": updated}
+
+
+def start_receiver_retry(run: dict[str, Any], *, now: str,
+                         prior_events: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Käynnistä erääntynyt tekninen yritys; ei käynnistä tuottajan tutkimustyötä."""
+    history = prior_events or []
+    result = start_scheduled_retry(
+        run, now=now, sequence=int(run.get("last_event_sequence", 0)) + 1,
+    )
+    event = result.get("event")
+    if event is None:
+        return result
+    updated = result["run"]
+    updated["last_event_sequence"] = event["sequence"]
+    updated["updated_at"] = now
+    # task_expired voi olla retry-määräajan ylitys; sen tapahtuma on myös v2-skeeman mukainen.
+    errors = validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "retry_started")
+    if errors or validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "retry_run"):
+        raise ReceiverError("retry_state_invalid")
+    if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
+        raise ReceiverError("retry_event_sequence_invalid")
+    return {**result, "run": updated}
 
 
 def archive_verified(source_root: Path, archive_root: Path, relative_paths: list[str]) -> list[str]:
