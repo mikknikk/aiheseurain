@@ -1,6 +1,6 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.2  
+**Versio:** 1.0.3  
 **Päiväys:** 1.12.2026  
 **Tila:** suunnitteluratkaisu; vaiheen 3 määritysmalli toteutettu ja validoitu, vaiheet 4–5 odottavat  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
@@ -252,10 +252,12 @@ Suunnittelun perusteella työ jaetaan seuraaviin erillisiin kokonaisuuksiin. Jok
 | Kokonaisuus | Tila | Toteutus |
 |---|---|---|
 | Vaihe 3: tehtävätyyppien, tracking-määritysten, production-tehtävien ja julkaisukohteiden määritykset | Valmis | [#309](https://github.com/mikknikk/aiheseurain/issues/309) |
-| Vaihe 4: tehtäväpyynnön 2.0.0 ja määritysten skeemojen laajennukset | Seuraava | [#310](https://github.com/mikknikk/aiheseurain/issues/310) |
-| Vaihe 5: tehtäväpyynnön v2:n instanssikäyttö ja yhteensopivuus | Odottaa vaihetta 4 | [#311](https://github.com/mikknikk/aiheseurain/issues/311) |
+| Vaihe 4: tehtäväpyynnön 2.0.0 ja määritysten skeemojen laajennukset | Valmis | [#310](https://github.com/mikknikk/aiheseurain/issues/310) |
+| Vaihe 5: tehtäväpyynnön v2:n instanssikäyttö ja yhteensopivuus | Seuraava | [#311](https://github.com/mikknikk/aiheseurain/issues/311) |
 
 Vaiheen 3 toteutuksessa lisättiin rinnakkaiset v2-tehtävätyyppi- ja tracking-määritysskeemat, production-tehtävän ja julkaisukohteen skeemat, asetusten ja viittausten toiminnallinen validointi sekä passiiviset esimerkit. Nykyiset v1-määritykset säilyivät muuttumattomina. Instanssirepon ohjelmistokiinnitys päivitettiin vasta, kun ohjelmistorepon testit olivat onnistuneet; myös instanssin käynnistysvalidointi onnistui. Production-esimerkki, v2-aihe-esimerkki ja niiden julkaisukohteet ovat pois käytöstä.
+
+Vaiheen 4 toteutuksessa lisättiin tehtäväpyynnön rinnakkainen 2.0.0-skeema ja tracking-, production- ja maintenance-luokkien esimerkit. Skeema erottaa tehtäväluokat toisistaan, yhdenmukaistaa trigger-rakenteen, tekee trackingin aikavälistä pakollisen, sallii productionin valinnaisen aikavälin ja poistaa yleisen RSS-historiakentän. Productionin aihe- ja profiiliviittaukset ovat valinnaisia. V1-skeema ja sen esimerkit säilyivät muuttumattomina. Skeema- ja yksikkötestit onnistuivat.
 
 ## 9. Avoimet täsmennykset ennen toteutusta
 
@@ -269,6 +271,7 @@ Nämä ovat toteutustiketin sisäisiä täsmennyksiä; ne eivät muuta hyväksyt
 
 ## 10. Muutoshistoria
 
+- **1.0.3 – 1.12.2026:** kirjattiin tehtäväpyynnön 2.0.0 skeeman ja kolmen tehtäväluokan esimerkkien toteutus sekä vaiheiden 3–4 valmistuminen.
 - **1.0.2 – 1.12.2026:** täsmennettiin production-tehtäväpyynnön profiiliviittausten valinnaisuus: profiileja ei tarvitse ilmoittaa, kun niitä ei käytetä.
 - **1.0.1 – 1.12.2026:** päivitettiin toteutuksen eteneminen: vaiheen 3 määritysmalli (#309) toteutettu ja validoitu; tehtäväpyynnön 2.0.0 skeema ja instanssikäyttö jatkavat issueissa #310–#311.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen määritys- ja tehtäväpyyntömallin periaatteet, production-tehtävän määritys, tehtävätyypin ja julkaisukohteen erottaminen, tehtäväpyynnön v2-runko, kenttäkohtainen yhteensopivuus sekä toteutuksen vaiheistus.
