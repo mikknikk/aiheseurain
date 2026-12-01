@@ -47,9 +47,20 @@ Tämä on vaatimusmäärittely, ei tekninen toteutussuunnitelma. Se ei lukitse t
 12. **Vaiheiden selkeä vastuunjako:** tuottajan tutkimustulos, vastaanoton validointi, tallennus ja julkaisu ovat erillisiä tiloja.
 13. **Ohjelmiston ja instanssin erillisyys:** jaettava yhteinen ohjelmisto ei ole sidottu yhden käyttöönoton määrityksiin tai käyttödatan sijaintiin.
 14. **Hallitut ohjelmistopäivitykset:** instanssi käyttää yksilöityä ohjelmistoversiota, ja version vaihtaminen on ylläpitäjän hallitsema toimenpide.
-15. **Muuttumattomat ohjelmistorevisiot ja yhteensopivuus:** ohjelmistojulkaisut, skeemat ja instanssin määritykset versioidaan erikseen, ja niiden yhteensopivuus tarkistetaan ennen käyttöönottoa.\n16. **Yleiskäyttöinen tiedonkeruu ja julkaiseminen:** aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisumuoto ovat toisistaan riippumattomia käsitteitä. Alustaa ei rajata uutisiin, tapahtumiin tai RSS:ään.
+15. **Muuttumattomat ohjelmistorevisiot ja yhteensopivuus:** ohjelmistojulkaisut, skeemat ja instanssin määritykset versioidaan erikseen, ja niiden yhteensopivuus tarkistetaan ennen käyttöönottoa.
+16. **Yleiskäyttöinen tiedonkeruu ja julkaiseminen:** aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisumuoto ovat toisistaan riippumattomia käsitteitä. Alustaa ei rajata uutisiin, tapahtumiin tai RSS:ään.
 
-### Yleiskäyttöinen tiedonkeruu ja julkaiseminen\n\nAiheseuraimen käyttötarkoitusta eivät rajaa tiedon tyyppi, seurantatapa tai julkaisumuoto. Määrityksissä erotetaan aihe (mistä ollaan kiinnostuneita), tehtävätyyppi (mitä tiedolle tehdään), suoritustapa (milloin ja millä ehdolla tehtävä suoritetaan) sekä julkaisu (mitä tuloksesta julkaistaan ja missä muodossa). Profiilit pysyvät tehtävätyyppiin sidottuina asetuskokonaisuuksina ja lähderekisteri erillisenä aineistona.\n\nTehtävien on tuettava sekä toistuvaa seurantaa että kertaluonteista sisällöntuotantoa. Nykyiset `tracking`- ja `maintenance`-luokat säilyttävät omat vastuunsa. Yleistä tutkimusta, vertailua tai kokoelman muodostamista ei toteuteta maintenance-tehtävänä eikä sille pakoteta seurantatunnistetta, suoritusväliä, raportointijaksoa tai RSS-historiaa. Kertaluonteisen sisällöntuotannon tehtäväluokka tai vastaava selkeä tietomalli suunnitellaan erikseen.\n\nYksi suoritus voi tuottaa rakenteisia aineistoja ja nolla tai useita julkaisuja. Tehtävän tulos, sen hyväksyntä ja julkaisun onnistuminen ovat erillisiä tiloja. Julkaisu ei ole sama asia kuin toimitus eikä toimitus ole sama asia kuin RSS-item. Rakenteiset aineistot validoidaan tarkoitukseen sopivilla tehtävätyyppikohtaisilla skeemoilla. Julkaistu sisältö on jäljitettävää ja muuttumatonta; korjaus tai täydennys tallennetaan uutena versiona tai julkaisuna.\n\nV1:n yleiskäyttöisyyden vähimmäisnäyttönä tuetaan JSON-muotoista rakenteista aineistoa, itsenäistä HTML-julkaisua ja RSS:ää yhtenä julkaisusovittimena. Muita formaatteja lisätään vain todellisen tarpeen perusteella. Yksityiskohtainen tavoitemalli ja v1-rajaus kuvataan dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md).\n\n### Ohjelmisto- ja instanssirepositorion toimitusmalli
+### Yleiskäyttöinen tiedonkeruu ja julkaiseminen
+
+Aiheseuraimen käyttötarkoitusta eivät rajaa tiedon tyyppi, seurantatapa tai julkaisumuoto. Määrityksissä erotetaan aihe (mistä ollaan kiinnostuneita), tehtävätyyppi (mitä tiedolle tehdään), suoritustapa (milloin ja millä ehdolla tehtävä suoritetaan) sekä julkaisu (mitä tuloksesta julkaistaan ja missä muodossa). Profiilit pysyvät tehtävätyyppiin sidottuina asetuskokonaisuuksina ja lähderekisteri erillisenä aineistona.
+
+Tehtävien on tuettava sekä toistuvaa seurantaa että kertaluonteista sisällöntuotantoa. Nykyiset `tracking`- ja `maintenance`-luokat säilyttävät omat vastuunsa. Yleistä tutkimusta, vertailua tai kokoelman muodostamista ei toteuteta maintenance-tehtävänä eikä sille pakoteta seurantatunnistetta, suoritusväliä, raportointijaksoa tai RSS-historiaa. Kertaluonteisen sisällöntuotannon tehtäväluokka tai vastaava selkeä tietomalli suunnitellaan erikseen.
+
+Yksi suoritus voi tuottaa rakenteisia aineistoja ja nolla tai useita julkaisuja. Tehtävän tulos, sen hyväksyntä ja julkaisun onnistuminen ovat erillisiä tiloja. Julkaisu ei ole sama asia kuin toimitus eikä toimitus ole sama asia kuin RSS-item. Rakenteiset aineistot validoidaan tarkoitukseen sopivilla tehtävätyyppikohtaisilla skeemoilla. Julkaistu sisältö on jäljitettävää ja muuttumatonta; korjaus tai täydennys tallennetaan uutena versiona tai julkaisuna.
+
+V1:n yleiskäyttöisyyden vähimmäisnäyttönä tuetaan JSON-muotoista rakenteista aineistoa, itsenäistä HTML-julkaisua ja RSS:ää yhtenä julkaisusovittimena. Muita formaatteja lisätään vain todellisen tarpeen perusteella. Yksityiskohtainen tavoitemalli ja v1-rajaus kuvataan dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md).
+
+### Ohjelmisto- ja instanssirepositorion toimitusmalli
 
 Yhteinen, uudelleenkäytettävä ohjelmisto ylläpidetään erillisessä ohjelmistorepositoriossa. Se sisältää yhteisen ohjelmakoodin, GitHub Actions -työnkulut, skeemat ja tietosopimukset, käyttöliittymien lähdekoodin, testit sekä kehittäjä- ja käyttöönottodokumentaation. Instanssirepositorio sisältää yhden käyttöönoton aiheet, tehtävätyypit, profiilit, lähderekisterit, asetukset ja tilan sekä RSS-syötteet, raportit ja ajohistorian. Yhteistä ohjelmistokoodia ei kopioida instanssirepositorioon ylläpidettäväksi. Ohjelmiston ja instanssin välinen tiedonsiirto perustuu versioituihin, dokumentoituihin rajapintoihin ja tietosopimuksiin.
 
@@ -335,7 +346,17 @@ Raportin saavutettavuuden perustana ovat johdonmukainen otsikkohierarkia, ymmär
 
 Yhteinen perusrakenne ei pakota eri seurantatyyppejä samanlaiseen sisältöön. Uutisseuranta voi ryhmitellä havainnot aiheittain, tapahtumaseuranta tuleviin ja menneisiin tapahtumiin, elokuvaseuranta elokuvittain ja henkilöseuranta henkilöittäin tai tapahtumatyypeittäin. Sisältöosioiden nimet, määrä ja järjestys voivat vaihdella; yhteisiä ovat raportin perusrakenne, seuranta-aikavälin ilmoittaminen, otsikkohierarkia, lähteiden jäljitettävä esittäminen sekä mahdollisten aikavälin ulkopuolisten täydennysten selkeä erottaminen varsinaisesta seurannasta.
 
-### 5.2 Muut julkaisumuodot ja yleinen julkaisumalli\n\nRSS on ensimmäisen version yksi julkaisukanava, ei kaikkien tehtävien pakollinen tulos. Yleinen julkaisumalli käsittelee julkaisua itsenäisenä, ajon tulokseen sidottuna kokonaisuutena, jolla on tunniste, muoto, sisältö tai validoitu artefaktiviittaus sekä alkuperäisen ajon ja aineiston jäljitettävyys. Yksi suoritus voi tuottaa useita julkaisuja eri muodoissa tai onnistua ilman julkaisemista.\n\nRakenteinen tulosaineisto ei ole julkaisumuoto. JSON-aineisto voi toimia validointia ja jatkokäsittelyä varten, kun taas HTML voi olla luettava julkaisu ja RSS valittujen sisältöjen jakelusovitin. V1:n toteutuksessa on osoitettava RSS:stä riippumaton julkaisu vähintään itsenäisellä HTML-julkaisulla. Julkaisuhistoria säilytetään muuttumattomana myös RSS:n ulkopuolella.\n\n### 5.3 Nykyisen RSS-toteutuksen rajaus\n\nNykyiset RSS-kohtaiset vaatimukset, kuten itemin rakenne, GUID, syötepolku ja korjauspäivitys, koskevat RSS-adapteria. Ne eivät määrittele yleistä aineisto- tai julkaisusopimusta. RSS-lukija pysyy RSS:ään erikoistuneena käyttöliittymänä.\n\n## 6. Valvomon tietotarpeet
+### 5.2 Muut julkaisumuodot ja yleinen julkaisumalli
+
+RSS on ensimmäisen version yksi julkaisukanava, ei kaikkien tehtävien pakollinen tulos. Yleinen julkaisumalli käsittelee julkaisua itsenäisenä, ajon tulokseen sidottuna kokonaisuutena, jolla on tunniste, muoto, sisältö tai validoitu artefaktiviittaus sekä alkuperäisen ajon ja aineiston jäljitettävyys. Yksi suoritus voi tuottaa useita julkaisuja eri muodoissa tai onnistua ilman julkaisemista.
+
+Rakenteinen tulosaineisto ei ole julkaisumuoto. JSON-aineisto voi toimia validointia ja jatkokäsittelyä varten, kun taas HTML voi olla luettava julkaisu ja RSS valittujen sisältöjen jakelusovitin. V1:n toteutuksessa on osoitettava RSS:stä riippumaton julkaisu vähintään itsenäisellä HTML-julkaisulla. Julkaisuhistoria säilytetään muuttumattomana myös RSS:n ulkopuolella.
+
+### 5.3 Nykyisen RSS-toteutuksen rajaus
+
+Nykyiset RSS-kohtaiset vaatimukset, kuten itemin rakenne, GUID, syötepolku ja korjauspäivitys, koskevat RSS-adapteria. Ne eivät määrittele yleistä aineisto- tai julkaisusopimusta. RSS-lukija pysyy RSS:ään erikoistuneena käyttöliittymänä.
+
+## 6. Valvomon tietotarpeet
 
 Valvomon ensimmäisen version näkymät on kuvattu luvussa 3. Valvomon tietomallin tulee tukea näitä näkymiä yhdestä kanonisesta ajohistoriasta.
 
@@ -840,7 +861,9 @@ Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonai
 
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
 
-## 15. Muutokset\n\n- **0.12.118 – 1.12.2026:** hyväksyttiin Aiheseuraimen yleiskäyttöinen tiedonkeruu- ja julkaisuperiaate. Erotettiin aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu toisistaan; lisättiin kertaluonteisen sisällöntuotannon tarve, rakenteisten aineistojen ja useiden julkaisujen vaatimus sekä JSON-, HTML- ja RSS-muotojen v1-vähimmäisrajaus. Nykyiset RSS- ja tracking-sopimukset säilyvät nykytilan sopimuksina, kunnes niiden versioidut laajennukset toteutetaan.
+## 15. Muutokset
+
+- **0.12.118 – 1.12.2026:** hyväksyttiin Aiheseuraimen yleiskäyttöinen tiedonkeruu- ja julkaisuperiaate. Erotettiin aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu toisistaan; lisättiin kertaluonteisen sisällöntuotannon tarve, rakenteisten aineistojen ja useiden julkaisujen vaatimus sekä JSON-, HTML- ja RSS-muotojen v1-vähimmäisrajaus. Nykyiset RSS- ja tracking-sopimukset säilyvät nykytilan sopimuksina, kunnes niiden versioidut laajennukset toteutetaan.
 
 - **0.12.117 – 30.11.2026:** määriteltiin instanssin `config/software.json` ohjelmistorevision kanoniseksi lähteeksi, käynnistystyönkulun samaan SHA:han kiinnitetty `uses`-viittaus ja CI:n vastaavuustarkistus. Täsmennettiin tehtäväpyynnön `software_revision`- ja `instance_revision`-kenttien erilliset vastuut.
 
