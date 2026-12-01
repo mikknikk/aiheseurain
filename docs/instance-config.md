@@ -136,8 +136,9 @@ Instanssin käynnistysvalidointi tarkistaa kanonisen tiedoston rakenteen ja sen 
 |---|---|---|
 | `queue_policy.fairness.max_consecutive_same_class` | Positiivinen kokonaisluku | Saman tehtäväluokan peräkkäisten valintojen enimmäismäärä, kun tracking- ja maintenance-luokassa on molemmissa kelpoisia ehdokkaita |
 | `queue_policy.atomic_write.max_conflict_retries` | Positiivinen kokonaisluku | Enimmäismäärä, jonka jonotustyönkulku yrittää muodostaa uuden valinnan uudelleen Git HEAD -kilpailutilanteen jälkeen |
+| `queue_policy.check_interval_minutes` | Positiivinen kokonaisluku | Tarkistustyönkulun tavoiteväli, jota vasten tarkistuskatko tunnistetaan |
 
-Asetuksille ei ole piilotettuja ohjelmistokoodin oletusarvoja: instanssi määrittää ne eksplisiittisesti. Käytössä olevassa esimerkkikonfiguraatiossa arvot ovat `2` ja `3`; ne ovat konfiguraatioarvoja, eivät yleisiä kovakoodattuja sääntöjä. Yhteinen skeema on `schemas/definitions/instance.schema.json`, ja se hylkää puuttuvat tai virheelliset arvot.
+Asetuksille ei ole piilotettuja ohjelmistokoodin oletusarvoja: instanssi määrittää ne eksplisiittisesti. Käytössä olevassa esimerkkikonfiguraatiossa arvot ovat `2` ja `3`; ne ovat konfiguraatioarvoja, eivät yleisiä kovakoodattuja sääntöjä. Yhteinen skeema on `schemas/definitions/instance.schema.json`, ja se hylkää puuttuvat tai virheelliset arvot. `check_interval_minutes` vastaa instanssirepon `queue-check.yml`-työnkulun ajastusväliä; nykyinen tavoite on 15 minuuttia.
 
 ## Vaiheen 6 aihe- ja tehtäväkohtaiset asetukset
 
