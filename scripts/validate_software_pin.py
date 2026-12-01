@@ -15,11 +15,13 @@ from pathlib import Path
 
 EXPECTED_REPOSITORY = "mikknikk/aiheseurain"
 EXPECTED_WORKFLOW = ".github/workflows/instance-start.yml"
+EXPECTED_QUEUE_WORKFLOW = ".github/workflows/queue-instance.yml"
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 
 
 def validate_software_pin(
-    config: object, workflow_text: str, expected_revision: str | None = None
+    config: object, workflow_text: str, expected_revision: str | None = None,
+    queue_workflow_text: str | None = None,
 ) -> list[str]:
     """Palauta kaikki ohjelmistokiinnityksen rakenteelliset ristiriidat."""
     errors: list[str] = []
@@ -107,6 +109,27 @@ def validate_software_pin(
             "config/software.json-tiedoston SHA:ta."
         )
 
+    if queue_workflow_text is not None and valid_revision:
+        queue_uses = re.findall(r"(?m)^\\s*uses:\\s*([^\\s]+)\\s*$", queue_workflow_text)
+        queue_software_uses = [
+            value for value in queue_uses if value.startswith(expected_prefix)
+        ]
+        expected_queue_uses = f"{EXPECTED_REPOSITORY}/{EXPECTED_QUEUE_WORKFLOW}@{revision}"
+        if queue_software_uses != [expected_queue_uses]:
+            errors.append(
+                "Jonotustyönkulun uses-viittauksen repositorio, polku tai SHA "
+                "ei vastaa config/software.json-tiedostoa."
+            )
+        queue_inputs = re.findall(
+            r"(?m)^\\s*software_revision:\\s*([^\\s#]+)\\s*$",
+            queue_workflow_text,
+        )
+        if queue_inputs != [revision]:
+            errors.append(
+                "Jonotustyönkulun software_revision-syöte ei vastaa "
+                "config/software.json-tiedoston SHA:ta."
+            )
+
     return errors
 
 
@@ -128,6 +151,11 @@ def main() -> int:
         help="Instanssirepon käynnistystyönkulku.",
     )
     parser.add_argument(
+        "--queue-workflow",
+        type=Path,
+        help="Instanssirepon ajastettu jonotustyönkulku.",
+    )
+    parser.add_argument(
         "--expected-revision",
         required=True,
         help="Käynnissä olevan uudelleenkäytettävän työnkulun SHA.",
@@ -137,6 +165,10 @@ def main() -> int:
     try:
         config = json.loads(args.software_config.read_text(encoding="utf-8"))
         workflow_text = args.workflow.read_text(encoding="utf-8")
+        queue_workflow_text = (
+            args.queue_workflow.read_text(encoding="utf-8")
+            if args.queue_workflow else None
+        )
     except OSError as error:
         print(f"Virhe tiedoston lukemisessa: {error}", file=sys.stderr)
         return 1
@@ -148,7 +180,9 @@ def main() -> int:
         )
         return 1
 
-    errors = validate_software_pin(config, workflow_text, args.expected_revision)
+    errors = validate_software_pin(
+        config, workflow_text, args.expected_revision, queue_workflow_text
+    )
     if errors:
         for error in errors:
             print(f"Virhe: {error}", file=sys.stderr)
