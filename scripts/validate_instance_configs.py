@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 import re
 import sys
 import uuid
@@ -262,6 +263,33 @@ def validate_markdown_links(root: Path, errors: list[str]) -> None:
                 errors.append(f"{markdown.relative_to(root)}: rikkinäinen sisäinen linkki ({target})")
 
 
+def validate_execution_policy(value: object, location: str, errors: list[str]) -> None:
+    """Varmista, että tehtävän ja vastaanoton aikarajat sekä retry-rajat ovat eksplisiittisiä."""
+    if not isinstance(value, dict) or set(value) != {"task", "receiver"}:
+        errors.append(f"{location}: vaaditaan task- ja receiver-politiikat")
+        return
+    for phase in ("task", "receiver"):
+        policy = value.get(phase)
+        loc = f"{location}.{phase}"
+        if not isinstance(policy, dict) or set(policy) != {"deadline_seconds", "retry"}:
+            errors.append(f"{loc}: vaaditaan deadline_seconds ja retry")
+            continue
+        if type(policy.get("deadline_seconds")) is not int or policy["deadline_seconds"] < 1:
+            errors.append(f"{loc}.deadline_seconds: arvon on oltava positiivinen kokonaisluku")
+        retry = policy.get("retry")
+        fields = {"max_attempts", "initial_delay_seconds", "multiplier", "max_delay_seconds", "jitter_percent"}
+        if not isinstance(retry, dict) or set(retry) != fields:
+            errors.append(f"{loc}.retry: retry-kenttien on oltava täsmälleen {sorted(fields)}")
+            continue
+        for field in ("max_attempts", "initial_delay_seconds", "max_delay_seconds"):
+            if type(retry.get(field)) is not int or retry[field] < 1:
+                errors.append(f"{loc}.retry.{field}: arvon on oltava positiivinen kokonaisluku")
+        if type(retry.get("multiplier")) not in (int, float) or retry["multiplier"] < 1:
+            errors.append(f"{loc}.retry.multiplier: arvon on oltava vähintään 1")
+        if type(retry.get("jitter_percent")) is not int or not 0 <= retry["jitter_percent"] <= 100:
+            errors.append(f"{loc}.retry.jitter_percent: arvon on oltava kokonaisluku 0–100")
+
+
 def validate_instance_configs(root: Path) -> list[str]:
     """Tarkista instanssin määritysten tunnisteet, viittaukset ja turvalliset esimerkit."""
     errors: list[str] = []
@@ -281,7 +309,7 @@ def validate_instance_configs(root: Path) -> list[str]:
             required = {
                 "schema_version", "id", "description", "config_schema", "defaults",
                 "overridable_paths", "processing", "reporting", "default_sources",
-                "required_sources", "instruction",
+                "required_sources", "instruction", "execution_policy",
             }
             if set(data) != required:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa tehtävätyypin sopimusta")
@@ -302,6 +330,7 @@ def validate_instance_configs(root: Path) -> list[str]:
             for field in ("defaults", "processing", "reporting"):
                 if not isinstance(data.get(field), dict):
                     errors.append(f"{loc}.{field}: arvon on oltava objekti")
+            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
             check_protected_keys(data.get("defaults"), f"{loc}.defaults", errors)
             defaults_settings = data.get("defaults", {})
             if isinstance(defaults_settings, dict):
@@ -384,7 +413,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 continue
             required = {
                 "schema_version", "topic_id", "tracking_id", "task_type", "enabled",
-                "profiles", "interval", "settings", "source_registry",
+                "profiles", "interval", "initial_due_at", "settings", "source_registry",
                 "source_selection", "instruction",
             }
             if set(data) != required:
@@ -420,10 +449,17 @@ def validate_instance_configs(root: Path) -> list[str]:
                     seen_profiles.add(profile_id)
             if not isinstance(data.get("enabled"), bool):
                 errors.append(f"{loc}.enabled: arvon on oltava totuusarvo")
+            due_at = data.get("initial_due_at")
+            try:
+                parsed_due = datetime.fromisoformat(due_at) if isinstance(due_at, str) else None
+                if parsed_due is None or parsed_due.tzinfo is None or parsed_due.utcoffset() is None:
+                    raise ValueError("UTC-offset puuttuu")
+            except ValueError:
+                errors.append(f"{loc}.initial_due_at: vaaditaan offsetillinen ISO 8601 -aikaleima")
             interval = data.get("interval")
             if not isinstance(interval, dict) or set(interval) != {"value", "unit"}:
                 errors.append(f"{loc}.interval: odotetaan value- ja unit-kentät")
-            elif not isinstance(interval.get("value"), int) or interval["value"] < 1 or interval.get("unit") not in {"hour", "day", "week"}:
+            elif not isinstance(interval.get("value"), int) or interval["value"] < 1 or interval.get("unit") not in {"minute", "hour", "day", "week", "month"}:
                 errors.append(f"{loc}.interval: arvo tai yksikkö ei ole kelvollinen")
             if not isinstance(data.get("settings"), dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
@@ -465,7 +501,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 continue
             required = {
                 "schema_version", "maintenance_task_id", "maintenance_type_id",
-                "description", "enabled", "scope", "trigger", "settings", "instruction",
+                "description", "enabled", "scope", "trigger", "settings", "instruction", "execution_policy",
             }
             if set(data) != required:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa ylläpitotehtävän sopimusta")
@@ -500,17 +536,16 @@ def validate_instance_configs(root: Path) -> list[str]:
                     for target in targets
                 ):
                     errors.append(f"{loc}.scope.targets: paths-laajuus edellyttää turvallisia suhteellisia polkuja")
+            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
             trigger = data.get("trigger")
             if not isinstance(trigger, dict) or trigger.get("mode") not in {"scheduled", "event", "manual"}:
                 errors.append(f"{loc}.trigger: tuntematon käynnistystapa")
-            elif trigger["mode"] == "manual" and not trigger.get("requester_id"):
-                errors.append(f"{loc}.trigger: manual edellyttää requester_id-viitettä")
-            elif trigger["mode"] == "event" and not trigger.get("event_id"):
-                errors.append(f"{loc}.trigger: event edellyttää event_id-viitettä")
-            elif trigger["mode"] == "scheduled" and (
-                not trigger.get("schedule_id") or not trigger.get("due_at")
-            ):
-                errors.append(f"{loc}.trigger: scheduled edellyttää schedule_id- ja due_at-viitteitä")
+            elif trigger["mode"] == "event" and not trigger.get("event_type"):
+                errors.append(f"{loc}.trigger: event edellyttää event_type-arvoa")
+            elif trigger["mode"] == "scheduled":
+                expression = trigger.get("schedule")
+                if not isinstance(expression, str) or len(expression.split()) != 5:
+                    errors.append(f"{loc}.trigger.schedule: ajastuksen on oltava viisikenttäinen cron-lauseke")
             settings = data.get("settings")
             if not isinstance(settings, dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
