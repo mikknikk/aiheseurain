@@ -73,7 +73,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             "instruction": "docs/profiles/general-news.md",
         })
         self.write("config/topics/test-topic.json", {
-            "topic_id": "test-topic", "tracking_id": "9c9b8b2e-8a11-4e31-bbf5-9d8b43ed16b7",
+            "schema_version": "1.0.0", "topic_id": "test-topic", "tracking_id": "9c9b8b2e-8a11-4e31-bbf5-9d8b43ed16b7",
             "task_type": "news-report", "enabled": True, "profiles": ["general-news"],
             "interval": {"value": 7, "unit": "day"},
             "initial_due_at": "2026-12-01T09:00:00+02:00",
