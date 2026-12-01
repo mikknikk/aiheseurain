@@ -77,6 +77,35 @@
     "workflow_run_id": {
       "type": "string",
       "pattern": "^[0-9]+$"
+    },
+    "rejected_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "source_path",
+          "reason",
+          "message"
+        ],
+        "properties": {
+          "candidate_id": {
+            "$ref": "../common/primitives.schema.json#/$defs/identifier"
+          },
+          "source_path": {
+            "$ref": "../common/primitives.schema.json#/$defs/path"
+          },
+          "reason": {
+            "const": "invalid_configuration"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      }
     }
   }
 }
