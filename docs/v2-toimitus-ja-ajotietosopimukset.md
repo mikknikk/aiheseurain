@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.4  
+**Versio:** 1.0.5  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitusskeema ja viittaustarkistin #313 valmiit, run- ja tapahtumaskeema #314 seuraava  
 **Päivitetty:** 1.12.2026
 
@@ -40,7 +40,7 @@ V2-toimituksen yhteiset kentät:
 | supersedes_delivery_id | valinnainen aiempi toimitus, jonka tämä nimenomaisesti korvaa |
 | software_revision, instance_revision | täsmälliset commit-SHA-revisiot |
 | task_ref | tehtäväluokkakohtaiset tunnisteet |
-| producer | valinnaiset tuottajan tyyppi- ja versiotiedot |
+| producer | tuottajan tunniste ja versio; mallin ja palveluntarjoajan tiedot ovat valinnaisia |
 | result | tuottajan tulos ja aikaleimat |
 | artifacts | 0..N artefaktin manifestitietuetta |
 | publication_requests | 0..N julkaisupyyntöä, jotka viittaavat artefakteihin ja määrityksen julkaisukohteisiin |
@@ -183,6 +183,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.5 – 1.12.2026:** täsmennettiin tuottajatietojen pakolliset ja valinnaiset osat sekä saman toimituksen sisäiset johdannaisviittaukset.
 - **1.0.4 – 1.12.2026:** kirjattiin v2-toimitusskeeman, luokkakohtaisten esimerkkien ja artefakti-/julkaisupyyntöviittausten tarkistimen #313 valmistuminen.
 - **1.0.3 – 1.12.2026:** yhdenmukaistettiin laaduntarkistukset kaikkien tehtäväluokkien yhteiseen quality_checks-kenttään ja poistettiin maintenance-tuloksen päällekkäinen checks-taulukko.
 - **1.0.2 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 valmistuminen ja seuraavaksi riippuvaksi työksi run-/tapahtumaskeema #314.
