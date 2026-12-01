@@ -513,7 +513,25 @@ def start_scheduled_retry(
     if parse_time(now) >= parse_time(run_record["deadline_at"]):
         updated = dict(run_record)
         updated["retry_state"] = {**state, "status": "timed_out"}
-        return {"status": "timed_out", "run": updated, "event": None}
+        updated["task_lifecycle"] = "expired"
+        updated["receiver_status"] = "timed_out"
+        updated["outcome"] = "timed_out"
+        event = {
+            "event_id": event_id or str(uuid.uuid4()),
+            "run_id": run_record["run_id"],
+            "sequence": sequence,
+            "event_type": "task_expired",
+            "occurred_at": format_time(parse_time(now)),
+            "actor": {"type": "system"},
+            "references": {"attempt_id": state["attempt_id"]},
+            "details": {
+                "summary": "Retry-yritys ei ehtinyt alkaa ennen tehtävän määräaikaa.",
+                "attempt_id": state["attempt_id"],
+                "phase": state["phase"],
+                "attempt_number": state["attempt_number"],
+            },
+        }
+        return {"status": "timed_out", "run": updated, "event": event}
 
     updated = dict(run_record)
     updated["retry_state"] = {**state, "status": "running"}
