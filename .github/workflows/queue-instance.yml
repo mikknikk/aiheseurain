@@ -269,7 +269,11 @@ jobs:
             echo "$scheduler_output"
 
             # Lisää myös uudet tiedostot (git diff ei näe niitä ennen stage-vaihetta).
-            git add -A -- data runs
+            git add -A -- data
+            # Tyhjässä instanssissa runs-hakemistoa ei vielä ole.
+            if [ -d runs ]; then
+              git add -A -- runs
+            fi
             if git diff --cached --quiet; then
               echo "Jono ei vaatinut tilapäivitystä."
               exit 0
