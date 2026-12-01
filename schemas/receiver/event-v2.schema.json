@@ -226,6 +226,9 @@
               "delivery_digest_verified",
               "delivery_duplicate_detected",
               "delivery_conflict_detected",
+              "validation_started",
+              "validation_passed",
+              "validation_failed",
               "delivery_accepted",
               "delivery_rejected",
               "delivery_superseded",
@@ -373,8 +376,12 @@
         "properties": {
           "details": {
             "required": [
-              "retention_until",
-              "artifact_type"
+              "retention_until"
+            ]
+          },
+          "references": {
+            "required": [
+              "artifact_id"
             ]
           }
         }
