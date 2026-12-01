@@ -79,7 +79,7 @@ EXAMPLES = {
         "history":{"repository":"instance","path":"feeds/topic-a/news-report.xml","revision":SHA},"profiles":[],"scheduled_due_at":STAMP},
     "task/task-request-v2.schema.json": {
         "schema_version":"2.0.0","task_class":"production",
-        "run_id":"20261202-091500-p0200-one-off-research","software_revision":SHA,"instance_revision":"b"*40,
+        "run_id":"20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31","software_revision":SHA,"instance_revision":"b"*40,
         "issued_at":"2026-12-02T09:15:00+02:00","deadline_at":"2026-12-02T10:15:00+02:00",
         "inputs":[],"instructions":[
             {"id":"task-request-guide","repository":"software","path":"docs/task-request.md","revision":SHA},
