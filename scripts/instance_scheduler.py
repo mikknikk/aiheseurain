@@ -452,8 +452,10 @@ def build_task(
             consumption["request_id"] = trigger["request_id"]
         elif trigger["mode"] == "event":
             consumption["event_id"] = trigger["event_id"]
+            consumption["event_type"] = trigger["event_type"]
         else:
             consumption["scheduled_at"] = trigger["scheduled_at"]
+            consumption["schedule"] = trigger["schedule"]
         run = {
             "schema_version": "1.0.0", "run_id": run_id, "task_class": "maintenance",
             "task": run_task, "software_revision": software_revision,
