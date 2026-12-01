@@ -230,7 +230,7 @@
             },
             "period": {"$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/period"}
           },
-          "required": ["production_task_id", "task_type", "profiles"]
+          "required": ["production_task_id", "task_type"]
         }
       ],
       "unevaluatedProperties": false
