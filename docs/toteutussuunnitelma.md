@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.176  
+**Versio:** 0.3.177  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026; yleiskäyttöisyyden vaiheiden 3–5 tietosopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu; v1-yhteensopivuus säilyy, v2 validoidaan mutta jonotus ja tuotantotehtävien suoritus odottavat vaihetta 6  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -1365,7 +1365,7 @@ Valinnainen `producer`-objekti sisältää pakollisen `producer_type`-kentän, j
 Tämä tietomalli ei muuta A6:ssa määriteltyä vastaanottajan ajotietuetta tai tapahtumahistoriaa, A13:n toimituspakettien säilytystä eikä A17:n historiatietojen säilytystä. Rekisterin ulkopuolisten lähteiden rekisteröinti noudattaa A7:ssa määriteltyä ehdotus- ja ylläpitomallia. Tarkat JSON Schema -rakenteet, kenttien koneelliset tyypit, pituus- ja lukumäärärajat sekä validointitestit määritellään myöhemmässä skeema- ja toteutustyössä.
 
 
-#### 2.6.12 Yhteinen tehtäväluokkien toimitus-, tulos- ja tapahtumasopimus (A21:n täsmennys)
+#### 2.6.12 V1-tehtäväluokkien toimitus-, tulos- ja tapahtumasopimus (A21:n täsmennys)
 
 Tämä kohta on kanoninen täsmennys tehtäväluokkien yhteiselle suoritus- ja vastaanottomallille. Se täydentää kohtia 2.2.1, 2.6.1, 2.6.1.1, 2.6.7, 2.6.10 ja 2.6.11. Jos näissä aiemmissa kohdissa on tämän kanssa ristiriitaisia seurantatehtäväkeskeisiä oletuksia, tätä kohtaa sovelletaan. Aiemmat kuuden tietoryhmän toimitusmetatiedot kuvaavat seurantatehtävän toimitusta, eivät ylläpitotehtävän pakollista rakennetta.
 
@@ -1454,6 +1454,25 @@ Tapahtumat ovat havaintoja tapahtuneista vaiheista, eivät ennakoivia tiloja. Es
 **Vastaanoton tarkistukset.** Kaikille tehtäväluokille tarkistetaan yhteiset tunnisteet, revisiot, tehtäväluokan ja tehtäväpyynnön vastaavuus, viittausten eheys, toimituksen eheys, tietoluokat sekä pakolliset deterministiset ja tietoturvatarkistukset. tracking-toimitukselle suoritetaan lisäksi seurantatehtävän metatieto-, lähde-, havainto-, laadunvarmistus- ja RSS-tarkistukset. maintenance-toimitukselle suoritetaan ylläpitotuloksen, ehdotusten, hyväksyntäviitteiden, muutosten, oikeusrajojen ja tehtävätyypin pakollisten tarkistusten validointi. Ylläpitotehtävälle ei sovelleta seurantajakson, lähdehavaintojen tai RSS-itemin pakollisuutta. Puuttuva, epäonnistunut tai aikakatkaistu pakollinen deterministinen tarkistus estää pysyvän muutoksen; tarkistussääntöjä ei saa alentaa tai ohittaa.
 
 **Ensimmäisen version rajaus.** Ensimmäisessä versiossa on yksi raportintuottaja ja yksi aktiivinen tehtävä. Rinnakkaista ylläpitojonoa, erillistä hyväksyntäpalvelua tai automaattista promptien käyttöönottoa ei toteuteta. Codexin GitHub-identiteetin erillinen tarkistus jätetään pois. Tämä rajaus ei poista ihmisen hyväksyntää edellyttävien muutosten teknistä hyväksyntäporttia, tehtäväkohtaisia oikeusrajoja, auditointia eikä pakollisia deterministisiä tarkistuksia.
+
+
+#### 2.6.13 Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
+
+V1:n kuuden tietoryhmän toimitusmalli ja A21:n tehtäväluokkakohtaiset toimitus- ja tapahtumamallit säilyvät historiallisten ja nykyisten tracking-/maintenance-ajojen sopimuksina. Niitä ei laajenneta production-luokan kentillä eikä muuteta yhteensopimattomiksi.
+
+V2:n kanoninen suunnitteluratkaisu on dokumentissa [Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md), ja sen suunnittelutiketti on [#312](https://github.com/mikknikk/aiheseurain/issues/312). V2 määrittelee kaikille kolmelle tehtäväluokalle yhteisen toimituksen ulkokuoren, luokkakohtaiset tulokset, 0..N artefaktit, 0..N julkaisupyyntöä, kanonisen run-tietueen sekä append-only-tapahtumahistorian.
+
+Tuottajan toimitus ja vastaanottajan run-tietue pysyvät erillisinä. Tuottaja ilmoittaa tuloksensa ja artefaktit; vastaanottaja validoi, arkistoi, hyväksyy tai hylkää toimituksen ja ylläpitää julkaisu- sekä ajotiloja. Julkaisupyyntö viittaa artefakteihin ja määrityksen julkaisukohteisiin. RSS on yksi adapteri muiden joukossa; yleinen toimitus ei edellytä RSS-itemiä.
+
+V2-skeemat lisätään rinnakkaisina. V1-historiaa ei migroida eikä kirjoiteta uudelleen. Toteutusjärjestys on:
+1. v2-toimitusskeema ja artefaktien/julkaisupyyntöjen validointi;
+2. v2-run- ja tapahtumaskeemat;
+3. tuottajan v2-prompti ja ohjeviittaukset;
+4. v2-vastaanotto, artefaktien arkistointi ja tietoturvaportit;
+5. julkaisuadapterit ja varmennus;
+6. v2-jonotus ja production-tehtävien suoritusohjaus.
+
+Nykyinen vaihe 6 on valmis v1-mallille. Sen v2-laajennusta ei toteuteta ennen kuin v2-toimitus- ja run-sopimukset, tuottajan v2-ohjeet sekä vastaanotto- ja julkaisuketju pystyvät käsittelemään koko tehtävän elinkaaren. Nykyinen v1-jono ja sen ajastukset säilyvät ennallaan.
 
 
 ### 2.7 Jaettava ohjelmisto ja erilliset instanssit
