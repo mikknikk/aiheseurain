@@ -14,7 +14,7 @@ Ohjelmistorepositorio sisältää:
 - `scripts/queue-check.env.example`: ympäristötiedoston mallipohja.
 - `tests/test_external_cron_trigger.py`: käynnistysskriptin rajapintatestit.
 
-Skripti lukee oletuksena palvelimen tiedoston `/etc/aiheseurain.env`. Varsinaista tokenia tai palvelinkohtaista ympäristötiedostoa ei tallenneta Git-repositorioon.
+Skripti lukee oletuksena palvelimen tiedoston `/etc/aiheseurain.env`. Varsinaista tokenia tai palvelinkohtaista ympäristötiedostoa ei tallenneta Git-repositorioon. Käynnistyspyyntö välittää `trigger_type=scheduled`-syötteen, jotta ajon lähde kirjautuu Aiheseuraimen ajohistoriaan ajastettuna. Työnkulun käyttöliittymästä tehtävän manuaalisen käynnistyksen oletusarvo on edelleen `manual`.
 
 ## GitHub-tunniste
 
