@@ -56,7 +56,7 @@ Maintenance-tehtävässä ei ole tracking-luokan kenttiä. Sen tarvitsemat ainei
 
 ## Revisioidut tiedosto- ja ohjeviittaukset
 
-Jokainen `inputs`-, `instructions`- ja `profiles`-viittaus sisältää `repository`-, `path`- ja `revision`-kentät. Revisio on 40-merkkinen Git commit-SHA, ei haaran nimi, tagi tai liikkuva viittaus. Kaikissa viittauksissa on lisäksi yksilöllinen `id`; viittauksessa ei ole ylimääräistä `kind`-kenttää.
+Jokainen `inputs`-, `instructions`- ja `profiles`-viittaus sisältää `repository`-, `path`- ja `revision`-kentät. Revisio on 40-merkkinen Git commit-SHA, ei haaran nimi, tagi tai liikkuva viittaus. Kaikissa viittauksissa on lisäksi yksilöllinen `id`. `inputs`-viittaus sisältää myös `kind`-kentän, joka kertoo aineiston tarkoituksen, esimerkiksi `source_registry` tai `topic_config`.
 
 - `software_revision` rajaa ohjelmistorepon yhteisen koodin, skeemat ja ohjelmisto-ohjeet.
 - `instance_revision` rajaa instanssin määritykset, profiilit, lähderekisterin ja instanssiohjeet.
