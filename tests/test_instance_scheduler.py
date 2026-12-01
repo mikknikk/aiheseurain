@@ -145,7 +145,7 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_invalid_topic_candidate_is_skipped_and_recorded_without_blocking_valid_topic(self):
         self.add_tracking_configuration()
-        valid_path = self.root / "config/topics/example-topic.json"
+        valid_path = self.root / "config/topics/test-topic.json"
         invalid_topic = json.loads(valid_path.read_text(encoding="utf-8"))
         invalid_topic["topic_id"] = "invalid-topic"
         invalid_topic["tracking_id"] = "22222222-2222-4222-8222-222222222222"
