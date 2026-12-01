@@ -25,6 +25,31 @@ EXAMPLES = {
         "processing":{"purpose":"report","period_required":True},
         "reporting":{"language":"fi","delivery_format":"rss_item","include_full_report":True,"rss_link_element":False},
         "default_sources":[],"required_sources":[],"instruction":"docs/task-types/news-report.md","execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
+    "configuration/task-type-v2.schema.json": {
+        "schema_version":"2.0.0","id":"research","description":"Example research task type",
+        "config_schema":{"repository":"software","path":"schemas/configuration/task-type-config/research.schema.json"},
+        "defaults":{},"overridable_paths":["/question","/scope"],
+        "processing":{"purpose":"research","period_requirement":"optional"},
+        "default_sources":[],"required_sources":[],"instruction":"docs/task-types/research.md",
+        "execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
+    "configuration/publication-target.schema.json": {
+        "id":"research-html","format":"html","enabled":False,"settings":{}},
+    "configuration/topic-v2.schema.json": {
+        "schema_version":"2.0.0","topic_id":"example-topic-v2","tracking_id":"5b2e4a77-1d80-4c1b-a7c2-9f4b11b6e111",
+        "task_type":"research","enabled":False,"profiles":[],"interval":{"value":7,"unit":"day"},
+        "settings":{"question":"Example tracking research"},
+        "source_registry":{"repository":"instance","path":"data/sources/registry.json"},
+        "source_selection":{"mode":"inherit","entries":[]},"instruction":"docs/topics/example-topic-v2.md",
+        "initial_due_at":"2026-12-02T09:00:00+02:00","publication_targets":[]},
+    "configuration/production-task.schema.json": {
+        "schema_version":"1.0.0","production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+        "description":"Example production task","enabled":False,"task_type":"research","profiles":[],
+        "settings":{"question":"Example question"},"inputs":[],
+        "publication_targets":[{"id":"research-html","format":"html","enabled":False,"settings":{}}],
+        "instruction":"docs/production-tasks/example-research.md","execution":{"mode":"manual"},
+        "execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
+    "configuration/task-type-config/research.schema.json": {
+        "question":"A research question","scope":"Optional scope"},
     "configuration/profile.schema.json": {
         "schema_version":"1.0.0","id":"general-news","task_type":"news-report","description":"Example profile","settings":{},"instruction":"docs/profiles/general-news.md"},
     "configuration/topic.schema.json": {
