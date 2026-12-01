@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.12  
+**Versio:** 0.1.13  
 **Päiväys:** 1.12.2026  
 **Tila:** tehtäväkartta; vaiheet 2–5 toteutettu, tarkistettu ja hyväksytty 1.12.2026  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -150,7 +150,7 @@ Vaiheen GitHub-issuekokonaisuus:
 **Toteutuksen rajaus:**
 
 - #296 viimeistelee yhteiset juuritason kentät sekä tracking- ja maintenance-luokkien toisensa poissulkevat kentät.
-- #297 määrittelee valmiin `resolved_config`-snapshotin, asetusten yhdistämisjärjestyksen, järjestelmätason aikavyöhykkeen ja tracking-tehtävän aikavälin.
+- #297 määrittelee valmiin `resolved_config`-snapshotin, asetusten yhdistämisjärjestyksen, järjestelmätason aikavyöhykkeen ja tracking-tehtävän aikavälin. Nykyisessä vaiheen 3 instanssimallissa ei ole erillistä maintenance-tyyppien oletusrekisteriä, joten maintenance-snapshot muodostetaan ylläpitotehtävän omista `settings`-arvoista ja suojatusta aikavyöhykkeestä; uutta rekisteriä ei lisätty tämän vaiheen yhteydessä.
 - #298 täsmentää ohjelmisto-, instanssi- ja historiaversion sekä tiedosto-, profiili- ja ohjeviittausten repositorio- ja revisiotarkkuuden.
 - #299 määrittelee instanssin `data/tehtava.json`-tiedoston ainoaksi aktiivisen tehtävän lähteeksi, erottaa nouto-ohjeen varsinaisesta tehtäväpyynnöstä ja lisää passiiviset esimerkit.
 - Kaikkien toteutustikettien muutoksen laajuiset positiiviset ja negatiiviset testit kuuluvat kyseisiin tiketteihin.
@@ -161,9 +161,9 @@ Vaiheen GitHub-issuekokonaisuus:
 
 **Testaus ja varmennus:**
 
-- Ohjelmistorepon CI:n koko testikokonaisuus: 94 testiä, kaikki hyväksytty. [Työnkulku 46564518048](https://github.com/mikknikk/aiheseurain/actions/runs/46564518048) onnistui commitissa `4fd876ce721ccfb49639ae8effbe0487351ec46c`.
-- Dokumentaation laaduntarkistus [46564337378](https://github.com/mikknikk/aiheseurain/actions/runs/46564337378) onnistui.
-- Instanssin käynnistysvalidointi suoritetaan vielä lopullisen ohjelmistorevision kiinnityksen jälkeen.
+- Ohjelmistorepon CI:n koko testikokonaisuus: 95 testiä, kaikki hyväksytty. [Työnkulku 46564912261](https://github.com/mikknikk/aiheseurain/actions/runs/46564912261) onnistui commitissa `dd222d47f78afd4a4af882a69bae7044c7c79661`.
+- Dokumentaation laaduntarkistus on onnistunut tehtäväkartan päivityksen jälkeen.
+- Instanssin käynnistysvalidointi on onnistunut; ohjelmistorevisio kiinnitetään vielä tämän tehtäväkarttaversion lopulliseen commitiin ja tarkistus suoritetaan sen jälkeen uudelleen.
 
 **Nykytila:** vaiheen 5 toteutuskoodi, skeemat, testit ja dokumentaatio on toteutettu. Instanssissa ei ole aktiivista tehtäväpyyntöä. Aiheita, ylläpitotehtäviä, lähderekisteriä, ajastuksia tai raportintuottajan ajoa ei aktivoitu.
 
@@ -427,7 +427,7 @@ Tämä tehtäväkartta ei:
 
 ## 7. Muutoshistoria
 
-- **0.1.12 (1.12.2026):** toteutettiin ja hyväksyttiin vaihe 5. Viimeisteltiin tracking- ja maintenance-tehtäväpyyntöjen toisensa poissulkevat skeemat, pakolliset revisioidut viittaukset, aikavyöhykkeen sisältävä `resolved_config`-snapshot, period-validointi ja run_id-tarkistus. Määriteltiin instanssin `data/tehtava.json` ainoaksi aktiivisen tehtäväpyynnön lähteeksi, lisättiin erillinen nouto-ohje ja passiiviset esimerkit. Ohjelmistorepon 94 testiä ja dokumentaation laaduntarkistus onnistuivat.
+- **0.1.13 (1.12.2026):** viimeisteltiin vaiheen 5 dokumentaatio ja testaus. Ohjelmistorepon 95 testiä läpäisi CI:n. Täsmennettiin myös nykyisen maintenance-asetusmallin rajaus: erillistä ylläpitotyyppien oletusrekisteriä ei ole, joten snapshot käyttää ylläpitotehtävän omia asetuksia.
 
 - **0.1.10 (30.11.2026):** täsmennettiin tapahtumatyyppikohtaiset tapahtumaviitteet ja lähdetilastojen konfiguroitavat tarkastelujaksot. Päivitettiin vaiheen 4 testimäärä 71:een ja kirjattiin lopullinen ohjelmisto- ja instanssirevisio sekä onnistunut käynnistysvalidointi.
 
