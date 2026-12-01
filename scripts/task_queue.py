@@ -168,7 +168,8 @@ def _cron_values(field: str, minimum: int, maximum: int, *, sunday_alias: bool =
             left, right = base.split("-", 1)
             start, end = int(left), int(right)
         else:
-            start = end = int(base)
+            start = int(base)
+            end = maximum if slash else start
         if start < minimum or end > maximum or start > end:
             raise ValueError("Cron-kentän arvo on sallitun alueen ulkopuolella.")
         values.update(range(start, end + 1, step))
