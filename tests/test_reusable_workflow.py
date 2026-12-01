@@ -115,6 +115,8 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("validate_instance_configs.py", content)
         self.assertIn("validate_software_pin.py", content)
         self.assertIn("validation_output=$(validate_current_snapshot", content)
+        self.assertIn("changed_task_inputs=$(git diff", content)
+        self.assertIn("changed_trigger_inputs=$(git diff", content)
 
     def test_validation_race_is_recorded_through_the_failure_path(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
