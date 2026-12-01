@@ -215,6 +215,13 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(run["trigger_consumption"]["schedule"], "0 9 * * *")
         self.assert_schema_valid(task, "task/task-request.schema.json")
         self.assert_schema_valid(run, "receiver/run.schema.json")
+        run["task_lifecycle"] = "completed"
+        self.write(f"runs/{task['run_id']}/run.json", run)
+        second = process_instance(
+            self.root, now="2026-12-01T12:15:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(second["status"], "empty_queue")
 
     def test_event_trigger_uses_one_matching_unconsumed_event(self):
         source_run_id = "20261201-080000-p0200-example-topic-news-report"
@@ -251,6 +258,13 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(run["trigger_consumption"]["event_id"], "source-event-1")
         self.assert_schema_valid(task, "task/task-request.schema.json")
         self.assert_schema_valid(run, "receiver/run.schema.json")
+        run["task_lifecycle"] = "completed"
+        self.write(f"runs/{task['run_id']}/run.json", run)
+        second = process_instance(
+            self.root, now="2026-12-01T12:15:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(second["status"], "empty_queue")
 
     def test_expired_active_task_is_closed_and_releases_queue_slot(self):
         self.add_tracking_configuration()
@@ -299,6 +313,14 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertTrue(request_path.exists())
         self.assert_schema_valid(task, "task/task-request.schema.json")
         self.assert_schema_valid(run, "receiver/run.schema.json")
+        run["task_lifecycle"] = "completed"
+        self.write(f"runs/{task['run_id']}/run.json", run)
+        second = process_instance(
+            self.root, now="2026-12-01T12:15:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(second["status"], "empty_queue")
+        self.assertTrue(request_path.exists())
 
 
 if __name__ == "__main__":
