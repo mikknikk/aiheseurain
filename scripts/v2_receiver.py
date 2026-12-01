@@ -154,7 +154,19 @@ def _event(run_id: str, sequence: int, event_type: str, occurred_at: str,
 
 
 def _task_reference_matches(delivery: dict[str, Any], task: dict[str, Any]) -> bool:
-    return delivery.get("task_class") == task.get("task_class") and delivery.get("task_ref") == task.get("task_ref")
+    task_class = task.get("task_class")
+    if delivery.get("task_class") != task_class:
+        return False
+    if task_class == "tracking":
+        expected = {key: task.get(key) for key in ("tracking_id", "topic_id", "task_type")}
+    elif task_class == "production":
+        expected = {key: task.get(key) for key in ("production_task_id", "task_type", "topic_id") if key in task}
+    elif task_class == "maintenance":
+        expected = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope", "trigger") if key in task}
+    else:
+        return False
+    expected = {key: value for key, value in expected.items() if value is not None}
+    return delivery.get("task_ref") == expected
 
 
 def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
@@ -183,7 +195,8 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
     ))
     artifact_checks, artifact_errors = verify_artifacts(delivery, instance_root, limits)
     errors.extend(artifact_errors)
-    findings = _scan_structured(delivery)
+    serialized = json.dumps(delivery, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    findings = _scan_structured(delivery) + _scan_bytes(serialized, "delivery.json")
     errors.extend(f"delivery:{item['code']}:{item['severity']}" for item in findings)
     return {
         "status": "passed" if not errors else "failed",
@@ -198,6 +211,7 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
 
 def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[str, Any],
                      *, delivery_path: str, delivery_revision: str, instance_root: Path,
+                     prior_events: list[dict[str, Any]] | None = None,
                      received_at: str | None = None, limits: dict[str, int] | None = None) -> dict[str, Any]:
     """Tuota uusi run- ja tapahtumaversio. Kutsu tämä vain sarjallistetussa käsittelijässä."""
     received_at = received_at or utc_now()
@@ -205,9 +219,12 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     if not delivery_id:
         raise ReceiverError("missing_delivery_id")
     digest = hashlib.sha256(json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    history = prior_events or []
     prior = next((item for item in run.get("deliveries", []) if item.get("delivery_id") == delivery_id), None)
     if prior:
-        prior_digest = prior.get("content_digest")
+        prior_event = next((event for event in history if event.get("event_type") == "delivery_received"
+                            and event.get("references", {}).get("delivery_id") == delivery_id), None)
+        prior_digest = (prior_event or {}).get("details", {}).get("content_digest")
         if prior_digest == digest:
             return {"status": "duplicate", "run": run, "events": [], "validation": run.get("validation", {})}
         event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
@@ -231,7 +248,6 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         "received_at": received_at, "status": "accepted" if accepted else "rejected",
         "validation_status": "passed" if accepted else "failed",
     }
-    receipt["content_digest"] = digest
     updated.setdefault("deliveries", []).append(receipt)
     updated["validation"] = {
         "status": validation["status"],
@@ -250,7 +266,7 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         updated["outcome"] = producer_result
         updated["task_lifecycle"] = "completed"
         updated["completed_at"] = delivery.get("result", {}).get("completed_at")
-        updated["retry_state"] = None
+        updated.pop("retry_state", None)
     event_type = "validation_passed" if accepted else "validation_failed"
     events.append(_event(run["run_id"], sequence + 1, event_type, received_at, delivery_id=delivery_id,
                          details={"count": len(validation["errors"])}))
@@ -261,8 +277,8 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     sequence += 1
     updated["last_event_sequence"] = sequence
     updated["updated_at"] = received_at
-    all_events = events
-    stream_errors = validate_event_stream(all_events, run["run_id"], last_event_sequence=sequence - int(run.get("last_event_sequence", 0)))
+    all_events = history + events
+    stream_errors = validate_event_stream(all_events, run["run_id"], last_event_sequence=sequence)
     if stream_errors:
         raise ReceiverError("event_stream_invalid:" + ";".join(stream_errors))
     run_errors = validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "updated_run")
