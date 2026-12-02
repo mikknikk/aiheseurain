@@ -11,7 +11,7 @@ from scripts.process_v2_inbox import read_events, read_json
 from scripts.v2_publication import _event
 from scripts.validate_run import validate_event_stream, validate_run_references
 from scripts.validate_schemas import load_schema_catalog, validate_data
-from scripts.v2_receiver import utc_now
+from scripts.v2_receiver import safe_path, utc_now
 
 RUN_SCHEMA = Path(__file__).resolve().parents[1] / "schemas/receiver/run-v2.schema.json"
 EVENT_SCHEMA = Path(__file__).resolve().parents[1] / "schemas/receiver/event-v2.schema.json"
@@ -50,8 +50,8 @@ def record_result(
         raise ValueError("pages_result_schema_catalog_invalid")
 
     for run_id, entries in grouped.items():
-        run_path = archive_root / "runs" / run_id / "run.json"
-        event_path = archive_root / "runs" / run_id / "events.jsonl"
+        run_path = safe_path(archive_root, f"runs/{run_id}/run.json")
+        event_path = safe_path(archive_root, f"runs/{run_id}/events.jsonl")
         run = read_json(run_path)
         events = read_events(event_path)
         if len(events) != int(run.get("last_event_sequence", 0)):
