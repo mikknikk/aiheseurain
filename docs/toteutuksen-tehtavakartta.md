@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.52  
+**Versio:** 0.1.53  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -458,6 +458,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.53 – 2.12.2026:** täsmennettiin vaiheen 10 issueiden toteutustilanne, lisättiin uudelleenkäytettävän vastaanottotyönkulun testauskuvaus ja korjattiin v1:n `data/tehtava.json`-polun dokumentointi v2:n run-kohtaisista tehtävätiedostoista erilliseksi. Vahvistettiin instanssirepon operatiivisten haarojen olemassaolo.
 
 - **0.1.52 – 2.12.2026:** korjattiin vaiheen 10 toteutuksen rajat vastaamaan nykytilaa: manuaalinen uudelleenkäytettävä GitHub-vastaanottotyönkulku ja molemmat operatiiviset haarat on luotu. Täsmennettiin turvallisen pysäytyksen rajat, lisättiin vastaanottotyönkulun ja revision-erottelun testitiedostot sekä korjattiin testiluettelon ja #322-riippuvuuden vanhentuneet tiedot.
 
