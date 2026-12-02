@@ -39,6 +39,8 @@ class PagesWorkflowTests(unittest.TestCase):
         apply_step = next(step for step in steps if step["name"] == "Apply staged payloads to public main")
         command = apply_step["run"]
         self.assertIn("verify_main_publications.py", command)
+        self.assertIn("git -C public ls-remote origin refs/heads/raportit-inbox", command)
+        self.assertIn("git -C public ls-remote origin refs/heads/raportit-arkisto", command)
         self.assertIn("git -C public reset --hard origin/main", command)
         names = [step["name"] for step in steps]
         self.assertLess(names.index("Apply staged payloads to public main"), names.index("Build allowlisted Pages artifact"))
