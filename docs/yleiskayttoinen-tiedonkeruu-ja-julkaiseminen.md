@@ -1,6 +1,6 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.5  
+**Versio:** 1.0.6  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
@@ -85,7 +85,7 @@ Tavoiteltavat periaatteet:
 - Tehtävän alkuperäinen tavoite ja rajaus säilyvät lähtökohtana. Jos niitä muutetaan, muutos kuvataan erikseen eikä sitä esitetä pelkkänä aineiston täydennyksenä.
 - Uuden ajon on erotettava aidosti uusi tieto aiemmasta toistetusta sisällöstä ja tuotava esiin myös aiempien johtopäätösten mahdolliset muutokset sekä niiden perusteet.
 
-Tämä on myöhempään kehitykseen kirjattu ominaisuus, ei nykyisen V2-toteutuksen tai käynnissä olevan jäkälätutkimuksen vaatimus. Sen toteutus edellyttää myöhemmin täsmennettävää tehtäväpyynnön syöteviittausten, aineistojen alkuperäketjun, julkaisujen versioinnin ja käyttöliittymien suunnittelua. Ominaisuus ei muuta nykyisiä tehtäväpyyntöjä, automaatioita tai julkaisuja.
+Tämä on jatkokehitykseen kirjattu ominaisuus, ei nykyisen V2-toteutuksen tai käynnissä olevan jäkälätutkimuksen vaatimus. Sen toteutus edellyttää myöhemmin täsmennettävää tehtäväpyynnön syöteviittausten, aineistojen alkuperäketjun, julkaisujen versioinnin ja käyttöliittymien suunnittelua. Ominaisuus on luetteloitu keskitettyyn [Jatkokehitysrekisteriin](jatkokehitysrekisteri.md), joka on myöhempien ominaisuuksien kanoninen luettelo. Tämä periaate ei muuta nykyisiä tehtäväpyyntöjä, automaatioita tai julkaisuja.
 
 Julkiseen Pages-sivustoon viedään vain erikseen muodostettu ja validoitu julkinen julkaisu- ja käyttöliittymäaineisto. Raakoja toimituksia, sisäisiä ajotietoja, lähderekisterin mahdollisesti ei-julkisia tietoja tai muita sisäisiä tiedostoja ei julkaista sellaisinaan. Julkaisun muodostaminen ja tietoturvatarkistus kuuluvat deterministiseen vastaanotto- ja julkaisukerrokseen.
 
@@ -145,6 +145,8 @@ Ennen toteutusta tarkistetaan erityisesti:
 Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmäisvaatimukset. Se ei itsessään muuta aktiivisia automaatioita, instanssin ajastuksia, promptien käyttöönottoa, tehtäväpyyntöjä tai nykyisiä skeemoja. Toteutus tehdään ohjelmistorepositorion tehtäväkartassa vaiheistettuna työnä suoraan `main`-haaraan sovitun kehityskäytännön mukaisesti.
 
 ## 9. Muutoshistoria
+
+- **1.0.6 – 2.12.2026:** linkitettiin production-tuotosten vaiheittaisen laajentamisen yksityiskohtainen periaate keskitettyyn jatkokehitysrekisteriin.
 
 - **1.0.5 – 2.12.2026:** kirjattiin jatkokehitykseen production-tuotosten vaiheittainen laajentaminen myöhemmissä ajoissa, aiempien aineistojen eksplisiittinen syöttäminen, alkuperäketju ja muuttumattomien julkaisujen versiointi.
 - **1.0.4 – 1.12.2026:** linkitettiin yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimusten tarkempi suunnitteluratkaisu.
