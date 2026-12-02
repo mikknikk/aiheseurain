@@ -423,6 +423,7 @@ def prepare_publications(
             already_published=bool(prior and prior.get("status") == "published"),
             findings=findings,
         ))
+        working_content_by_target[target_id] = payload.content
 
     updated_run["last_event_sequence"] = sequence
     if new_events:
