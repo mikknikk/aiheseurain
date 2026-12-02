@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime
 from email.utils import format_datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -53,7 +53,7 @@ def _rfc822_date(value: Any) -> str:
         raise PublicationError("rss_published_at_invalid") from error
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise PublicationError("rss_published_at_timezone_required")
-    return format_datetime(parsed.astimezone(timezone.utc), usegmt=True)
+    return format_datetime(parsed)
 
 
 def _xml_bytes(root: ET.Element) -> bytes:
