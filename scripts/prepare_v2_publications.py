@@ -13,6 +13,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+# This file is also executed directly from an external working directory in CI.
+# Add the software repository root so its internal `scripts` package is importable.
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from scripts.publication_adapters import register_html_adapter, register_rss_adapter
 from scripts.v2_publication import AdapterRegistry, PublicationError, prepare_publications
 from scripts.process_v2_inbox import read_events, read_json
