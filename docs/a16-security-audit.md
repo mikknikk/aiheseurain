@@ -76,6 +76,8 @@ Kanoniseen historiaan ei tallenneta tarkistusraporttien sisältöä, salaisuuksi
 
 Portti pysähtyy fail-closed-periaatteella, jos jokin raportti puuttuu tai epäonnistuu, haararevisio muuttuu tarkistuksen aikana, tiiviste ei täsmää, Pages-artifaktissa on ylimääräinen tai puuttuva tiedosto tai Pages-vaiheelta puuttuu vastaava saman revisio- ja raporttijoukon `pre_main`-tulos. Uudelleenyritys on idempotentti: samaa porttitapahtumaa ei monisteta, mutta uuden haararevision tai raporttijoukon tarkistus kirjataan uutena tapahtumana.
 
+Portti ohjaa tuetun V2-julkaisutyönkulun tekemiä main-kirjoituksia ja Pages-deployta. Se ei voi estää ylläpitäjää tekemästä erillistä suoraa commitia julkiseen instanssirepositorioon: tällainen commit on julkinen heti syntyessään. Push-käynnisteinen auditointi voi havaita löydöksen ja estää sen etenemisen Pages-julkaisuun, mutta se ei tee commitia jälkikäteen yksityiseksi. Siksi salaisuuksia tai yksityistä aineistoa ei saa koskaan kirjoittaa julkiseen repositorioon.
+
 ## 5. Testaus ja varmennus
 
 Testit kattavat muun muassa:
