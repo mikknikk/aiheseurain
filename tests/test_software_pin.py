@@ -151,7 +151,7 @@ class SoftwarePinTests(unittest.TestCase):
 
     def test_queue_workflow_rejects_github_actions_schedule(self) -> None:
         workflow = VALID_QUEUE_WORKFLOW.replace(
-            "  workflow_dispatch:\\n", '  workflow_dispatch:\\n  schedule:\\n    - cron: "*/15 * * * *"\\n'
+            "  workflow_dispatch:\n", '  workflow_dispatch:\n  schedule:\n    - cron: "*/15 * * * *"\n'
         )
         self.assertTrue(
             any(
