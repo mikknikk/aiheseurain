@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.86  
+**Versio:** 0.1.87  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n skannerit, artefaktitarkistus ja pakollinen julkaisuketjun tietoturvaportti (#330–#332) on toteutettu ja testattu; portin todellinen ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -10,6 +10,12 @@
 Tämä tehtäväkartta jäsentää Aiheseuraimen hyväksytyn toteutussuunnitelman ja molempien toteutusversioiden tilanteen hallittaviksi työpaketeiksi. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n nykyinen toimiva kokonaisuus säilytetään toistaiseksi muuttumattomana varavaihtoehtona; sille ei avata rinnakkaista viimeistelypolkua ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. Kartta auttaa hahmottamaan työn laajuuden, riippuvuudet, tuotokset ja GitHub Issues -tehtävät.
 
 Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisiä tietosopimuksia eikä yksittäisten GitHub-issueiden hyväksymiskriteerejä. Se ei myöskään muuta hyväksyttyjä arkkitehtuuriratkaisuja tai anna lupaa nykyisten automaatioiden muuttamiseen.
+
+### 1.3 V2-toimitusmanifestin eheystiivisteiden muodostaminen
+
+Tuottajan artefaktien SHA-256- ja tavukokoarvot viimeistellään ohjelmistorepon `scripts/finalize_delivery_manifest.py`-työkalulla vasta sen jälkeen, kun artefaktit on kirjoitettu lopullisina tiedostoina toimituspaketin polkuihin. Työkalu laskee arvot tiedostojen todellisista tavuista, kirjoittaa manifestin atomisesti ja tarjoaa erillisen `--check`-tilan. Tarkistus hylkää virheelliset polut, toimituspaketin ulkopuoliset artefaktit, symboliset linkit sekä päällekkäiset artefaktitunnisteet/polut. Tuottajaprompti 2.0.2 velvoittaa käyttämään molempia vaiheita eikä salli tiivisteiden käsin arviointia.
+
+Regressiotestit kattavat monibyte-UTF-8-sisällön, tarkistustilan muuttamattomuuden, virheelliset tiivisteet, polkujen ylitykset, symboliset linkit sekä päällekkäiset tunnisteet. Korjattu toimitus on uusi delivery_id; aiemmin hylätty toimitus ja sen arkistotiedot säilyvät muuttumattomina.
 
 ### 1.2 Revisiotarkistusten yhtenäistäminen
 
