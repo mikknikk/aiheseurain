@@ -16,13 +16,12 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
-from jsonschema import Draft202012Validator, ValidationError, SchemaError
+from jsonschema import Draft202012Validator, ValidationError, SchemaError, FormatChecker
 
 from scripts.v2_receiver import ReceiverError, safe_path, SECRET_PATTERNS
 from scripts.validate_run import validate_event_stream, validate_run_references
 from scripts.validate_schemas import load_schema_catalog, validate_data
 from scripts.v2_receiver import utc_now
-from scripts.validate_run import validate_event_stream
 
 RUN_SCHEMA = Path(__file__).resolve().parents[1] / "schemas/receiver/run-v2.schema.json"
 EVENT_SCHEMA = Path(__file__).resolve().parents[1] / "schemas/receiver/event-v2.schema.json"
@@ -119,7 +118,7 @@ def _validate_inline_schema(schema: dict[str, Any]) -> Draft202012Validator:
         Draft202012Validator.check_schema(schema)
     except SchemaError as error:
         raise PublicationError("invalid_artifact_schema") from error
-    return Draft202012Validator(schema)
+    return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 def _load_artifacts(
@@ -205,6 +204,8 @@ def _validate_payload(payload: PublicationPayload) -> tuple[str, tuple[dict[str,
         raise PublicationError("invalid_adapter_payload")
     if not isinstance(payload.media_type, str) or "/" not in payload.media_type:
         raise PublicationError("invalid_publication_media_type")
+    if not payload.content:
+        raise PublicationError("empty_publication_payload")
     path = _validate_public_path(payload.path)
     findings: list[dict[str, str]] = []
     for pattern, severity, code in SECRET_PATTERNS:
