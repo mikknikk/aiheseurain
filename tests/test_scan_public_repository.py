@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.scan_public_repository import ScanError, scan_repository
+from scripts.scan_public_repository import ScanError, _scan_blob, scan_repository
 
 
 class PublicRepositoryScanTests(unittest.TestCase):
@@ -54,6 +54,24 @@ class PublicRepositoryScanTests(unittest.TestCase):
 
     def _scan(self):
         return scan_repository(self.root, self.policy, "example/instance")
+
+    def test_uuid_timestamps_and_commit_shas_are_not_personal_data(self):
+        data = (
+            b'"check_id":"2c0fb397-dffa-47fe-b751-7c6e8430d793",'
+            b'"observed_at":"2026-12-01T13:06:34+02:00",'
+            b'"software_revision":"0a173d5aec2b5b0f2d10925e8d8217d8c449f596",'
+            b'"workflow_run_id":"46633139934"'
+        )
+        findings = _scan_blob(data, {"data/queue-checks.jsonl"}, "synthetic-blob")
+        self.assertFalse(any(item["code"] in {"finnish_personal_identity_code", "personal_phone_number"} for item in findings))
+
+    def test_valid_synthetic_finnish_identity_code_is_detected(self):
+        findings = _scan_blob(b"Synthetic ID: 010100A002H", {"sample.txt"}, "synthetic-blob")
+        self.assertTrue(any(item["code"] == "finnish_personal_identity_code" for item in findings))
+
+    def test_synthetic_finnish_phone_number_is_detected(self):
+        findings = _scan_blob(b"Call +358 40 1234567", {"sample.txt"}, "synthetic-blob")
+        self.assertTrue(any(item["code"] == "personal_phone_number" for item in findings))
 
     def test_clean_all_branches_and_history_pass(self):
         result = self._scan()
