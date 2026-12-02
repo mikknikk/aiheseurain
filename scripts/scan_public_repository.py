@@ -218,9 +218,14 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
         findings.extend(_scan_blob(data, paths, object_id))
 
     blocking = [item for item in findings if item.get("severity") in {"critical", "high"}]
+    branch_revisions = {
+        branch: git(repo, "rev-parse", f"refs/remotes/origin/{branch}").decode("ascii").strip()
+        for branch in sorted(actual_branches)
+    }
     return {
         "repository": repository,
         "branches": sorted(actual_branches),
+        "branch_revisions": branch_revisions,
         "commits_checked": checked_commits,
         "tree_paths_checked": checked_paths,
         "unique_blobs_scanned": blob_count,
@@ -235,9 +240,14 @@ def main() -> int:
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--repository", required=True)
+    parser.add_argument("--report", type=Path, help="Write machine-readable scan results to this path.")
     args = parser.parse_args()
     result = scan_repository(args.repo_root, args.policy, args.repository)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    serialized = json.dumps(result, ensure_ascii=False, indent=2) + "\\n"
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(serialized, encoding="utf-8")
+    print(serialized, end="")
     if not result["passed"]:
         return 1
     print("Tietoturvaskannaus läpäisty.")
