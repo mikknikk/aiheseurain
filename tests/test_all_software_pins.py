@@ -115,7 +115,7 @@ class AllSoftwarePinsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture(root)
-            self.assertEqual(len(update_all_pins(root, NEW)), 6)
+            self.assertEqual(len(update_all_pins(root, NEW)), 7)
             self.assertEqual(update_all_pins(root, NEW), [])
 
 
