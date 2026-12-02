@@ -129,6 +129,8 @@ jobs:
         env:
           SOFTWARE_REVISION: ${{ inputs.software_revision }}
           TRIGGER_TYPE: ${{ inputs.trigger_type }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
