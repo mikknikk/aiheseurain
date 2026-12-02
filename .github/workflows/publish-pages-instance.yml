@@ -14,7 +14,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: aiheseurain-pages-\${{ github.repository }}
+  group: aiheseurain-pages-${{ github.repository }}
   cancel-in-progress: false
 
 jobs:
@@ -27,13 +27,14 @@ jobs:
       pages: write
       id-token: write
     outputs:
-      has_publications: \${{ steps.result.outputs.has_publications }}
-      base_url: \${{ steps.result.outputs.base_url }}
+      has_publications: ${{ steps.result.outputs.has_publications }}
+      base_url: ${{ steps.result.outputs.base_url }}
+      main_revision: ${{ steps.result.outputs.main_revision }}
     steps:
       - name: Checkout public main branch
         uses: actions/checkout@v5
         with:
-          repository: \${{ github.repository }}
+          repository: ${{ github.repository }}
           ref: main
           path: public
           fetch-depth: 0
@@ -41,7 +42,7 @@ jobs:
       - name: Checkout canonical archive branch
         uses: actions/checkout@v5
         with:
-          repository: \${{ github.repository }}
+          repository: ${{ github.repository }}
           ref: raportit-arkisto
           path: archive
           fetch-depth: 0
@@ -50,7 +51,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: mikknikk/aiheseurain
-          ref: \${{ inputs.software_revision }}
+          ref: ${{ inputs.software_revision }}
           path: software
           persist-credentials: false
 
@@ -124,8 +125,8 @@ jobs:
         if: steps.prepare.outputs.has_publications == 'true'
         run: |
           set -euo pipefail
-          REPO_NAME="\${GITHUB_REPOSITORY#*/}"
-          BASE_URL="https://\${GITHUB_REPOSITORY_OWNER}.github.io/\${REPO_NAME}/"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
           python software/scripts/record_pages_result.py \
             --archive-root archive \
             --manifest "$RUNNER_TEMP/publication-manifest.json" \
@@ -157,22 +158,27 @@ jobs:
         if: steps.prepare.outputs.has_publications == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: \${{ runner.temp }}/pages-site
+          path: ${{ runner.temp }}/pages-site
 
       - name: Publish job outputs
         id: result
         shell: bash
         run: |
-          REPO_NAME="\${GITHUB_REPOSITORY#*/}"
-          echo "base_url=https://\${GITHUB_REPOSITORY_OWNER}.github.io/\${REPO_NAME}/" >> "$GITHUB_OUTPUT"
-          echo "has_publications=\${{ steps.prepare.outputs.has_publications }}" >> "$GITHUB_OUTPUT"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          echo "base_url=https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/" >> "$GITHUB_OUTPUT"
+          echo "has_publications=${{ steps.prepare.outputs.has_publications }}" >> "$GITHUB_OUTPUT"
+          if [[ -f "$RUNNER_TEMP/public-commit" ]]; then
+            echo "main_revision=$(cat "$RUNNER_TEMP/public-commit")" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload private verification manifest
         if: steps.prepare.outputs.has_publications == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: pages-verification-manifest
-          path: \${{ runner.temp }}/pages-manifest.json
+          path: |
+            ${{ runner.temp }}/pages-manifest.json
+            ${{ runner.temp }}/publication-manifest.json
           retention-days: 1
 
   deploy:
@@ -185,7 +191,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: \${{ needs.prepare.outputs.base_url }}
+      url: ${{ needs.prepare.outputs.base_url }}
     steps:
       - name: Deploy Pages artifact
         uses: actions/deploy-pages@v4
@@ -202,7 +208,7 @@ jobs:
       - name: Checkout canonical archive branch
         uses: actions/checkout@v5
         with:
-          repository: \${{ github.repository }}
+          repository: ${{ github.repository }}
           ref: raportit-arkisto
           path: archive
           fetch-depth: 0
@@ -211,7 +217,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: mikknikk/aiheseurain
-          ref: \${{ inputs.software_revision }}
+          ref: ${{ inputs.software_revision }}
           path: software
           persist-credentials: false
 
@@ -219,7 +225,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: pages-verification-manifest
-          path: \${{ runner.temp }}
+          path: ${{ runner.temp }}
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -234,13 +240,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          REPO_NAME="\${GITHUB_REPOSITORY#*/}"
-          BASE_URL="https://\${GITHUB_REPOSITORY_OWNER}.github.io/\${REPO_NAME}/"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
           RESULT=passed
           REASON=""
-          if [[ "\${{ needs.deploy.result }}" != "success" ]]; then
+          if [[ "${{ needs.deploy.result }}" != "success" ]]; then
             RESULT=failed
-            REASON="pages_deployment_\${{ needs.deploy.result }}"
+            REASON="pages_deployment_${{ needs.deploy.result }}"
           elif ! python software/scripts/verify_pages.py \
             --base-url "$BASE_URL" \
             --manifest "$RUNNER_TEMP/pages-manifest.json" \
@@ -256,14 +262,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          REPO_NAME="\${GITHUB_REPOSITORY#*/}"
-          BASE_URL="https://\${GITHUB_REPOSITORY_OWNER}.github.io/\${REPO_NAME}/"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
           MAIN_REVISION="${{ needs.prepare.outputs.main_revision }}"
           python software/scripts/record_pages_result.py \
             --archive-root archive \
-            --manifest "$RUNNER_TEMP/pages-manifest.json" \
-            --result "\${{ steps.verify.outputs.result || 'failed' }}" \
-            --reason "\${{ steps.verify.outputs.reason || 'verification_job_incomplete' }}" \
+            --manifest "$RUNNER_TEMP/publication-manifest.json" \
+            --result "${{ steps.verify.outputs.result || 'failed' }}" \
+            --reason "${{ steps.verify.outputs.reason || 'verification_job_incomplete' }}" \
             --base-url "$BASE_URL" \
             --main-revision "$MAIN_REVISION"
           git -C archive config user.name "github-actions[bot]"
