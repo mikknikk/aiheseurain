@@ -112,8 +112,6 @@ dispatch_workflow() {
         "$GITHUB_REPOSITORY" "$WORKFLOW_FILE"
 }
 
-# Jonon tarkistus ensin; sen jälkeen julkaistaan mahdolliset aiemmin hyväksytyt aineistot.
+# Yksi Actions-työnkulku orkestroi jonotuksen, vastaanoton ja julkaisun.
 dispatch_workflow "$GITHUB_WORKFLOW" \
-    "$(printf '{"ref":"%s","inputs":{"trigger_type":"scheduled"}}' "$GITHUB_BRANCH")"
-dispatch_workflow "publish-pages.yml" \
-    "$(printf '{"ref":"%s","inputs":{"confirm_publication":true}}' "$GITHUB_BRANCH")"
+    "$(printf '{"ref":"%s"}' "$GITHUB_BRANCH")"
