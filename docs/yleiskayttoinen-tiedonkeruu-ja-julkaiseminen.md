@@ -1,7 +1,7 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
 **Versio:** 1.0.6  
-**Päiväys:** 1.12.2026  
+**Päiväys:** 2.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
