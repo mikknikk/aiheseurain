@@ -44,8 +44,20 @@ class V2PublicationTests(unittest.TestCase):
         task["run_id"] = delivery["run_id"]
         task["instance_revision"] = run["instance_revision"]
         task["resolved_config"]["publication_targets"] = [
-            {"id": "html-public", "format": "html", "enabled": True, "settings": {}},
-            {"id": "rss-public", "format": "rss", "enabled": True, "settings": {}},
+            {"id": "html-public", "format": "html", "enabled": True, "settings": {"language": "fi"}},
+            {
+                "id": "rss-public",
+                "format": "rss",
+                "enabled": True,
+                "settings": {
+                    "topic_id": "example-topic-v2",
+                    "task_type_id": "research",
+                    "title": "Example topic",
+                    "link": "https://example.com/topics/example-topic-v2",
+                    "description": "Example feed for the V2 contract.",
+                    "language": "fi",
+                },
+            },
         ]
         task["resolved_config"]["artifact_schemas"] = {
             "structured_dataset": {
