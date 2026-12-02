@@ -117,6 +117,7 @@ class RecordSecurityGateTests(unittest.TestCase):
             run_path.write_text(json.dumps(run), encoding="utf-8")
             entries = json.loads(manifest.read_text(encoding="utf-8"))
             entries[0]["path"] = "feeds/topic.xml"
+            entries[0]["payload_sha256"] = "d" * 64
             entries.append({
                 **entries[0],
                 "publication_id": second_id,
