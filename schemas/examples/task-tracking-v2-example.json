@@ -58,8 +58,12 @@
         "format": "rss",
         "enabled": true,
         "settings": {
+          "topic_id": "example-topic-v2",
+          "task_type_id": "research",
           "title": "Example topic",
-          "description": "Example feed for the V2 contract."
+          "link": "https://example.com/topics/example-topic-v2",
+          "description": "Example feed for the V2 contract.",
+          "language": "fi"
         }
       }
     ],
