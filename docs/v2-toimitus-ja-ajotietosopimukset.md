@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.13  
+**Versio:** 1.0.14  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
 **Päivitetty:** 2.12.2026
 
@@ -169,6 +169,10 @@ Run-tietueen `task_request.repository` on `instance`, `path` on `tasks/{run_id}/
 `main`-haaraan ei kirjoiteta toimituspaketteja, run-tietueita eikä tapahtumahistoriaa. Sinne voidaan myöhemmin julkaista vain erikseen validoidut julkaisuartefaktit. Molempien operatiivisten haarojen ensimmäinen commit perustetaan nykyisestä `main`-haarasta; niiden sisältö ja myöhemmät muutokset eivät kuitenkaan synkronoidu automaattisesti keskenään.
 
 Kaikki arkistohaaran muutokset tehdään ei-pakottavalla fast-forward/CAS-menettelyllä. Kilpailevan HEAD-muutoksen jälkeen vastaanottaja lukee uusimman tilan ja laskee muutoksen uudelleen. Voimakasta pushia tai historian uudelleenkirjoitusta ei sallita. Uudelleenajo on idempotentti: sama delivery_id ja sama sisältö ei lisää uusia tapahtumia eikä muuta run-tilaa; sama delivery_id eri sisällöllä kirjataan konfliktiksi.
+
+Vastaanoton kokorajat voidaan kiinnittää tehtäväpyynnön `resolved_config.receiver_limits`-objektiin. Tuetut positiiviset kokonaislukukentät ovat `max_files`, `max_file_bytes` ja `max_total_bytes`; puuttuvat arvot käyttävät ohjelmiston teknisiä oletusrajoja ja virheelliset arvot pysäyttävät käsittelyn. Rajat eivät ole aihe- tai liiketoimintakohtaisia oletuksia.
+
+Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemallit, yksityiset rakenteiset kentät, vaaralliset URL-skeemat, JSON-muodon sekä XML/SVG-muodon. Se toimii fail-closed-periaatteella. Warning-löydösten ihmishyväksyntäpolku ja A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus ovat edelleen erillistä viimeistelyä ja julkaisuvaiheen työtä.
 
 Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-haaran tehtäväpyyntöä, ajastuksia tai promptteja.
 
