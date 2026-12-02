@@ -29,23 +29,17 @@ class PagesBuildError(ValueError):
 def _safe_relative_path(value: Any) -> str:
     if not isinstance(value, str) or not value:
         raise PagesBuildError("invalid_publication_path")
-    try:
-        # Reject directories, symlinks, traversal and paths outside the checkout.
-        candidate = Path(value)
-        if candidate.is_absolute() or "\\\\" in value or "\\x00" in value:
-            raise PagesBuildError("unsafe_publication_path")
-        parts = value.split("/")
-        if any(part in ("", ".", "..") for part in parts):
-            raise PagesBuildError("unsafe_publication_path")
-        if parts[0].lower() in RESERVED_ROOTS:
-            raise PagesBuildError("reserved_publication_path")
-        if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
-            raise PagesBuildError("unsupported_publication_media")
-        return candidate.as_posix()
-    except (TypeError, ValueError) as error:
-        if isinstance(error, PagesBuildError):
-            raise
-        raise PagesBuildError("invalid_publication_path") from error
+    candidate = Path(value)
+    if candidate.is_absolute() or "\\" in value or "\x00" in value:
+        raise PagesBuildError("unsafe_publication_path")
+    parts = value.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        raise PagesBuildError("unsafe_publication_path")
+    if parts[0].lower() in RESERVED_ROOTS:
+        raise PagesBuildError("reserved_publication_path")
+    if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
+        raise PagesBuildError("unsupported_publication_media")
+    return candidate.as_posix()
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -124,16 +118,16 @@ def build_pages(
             "sha256": hashlib.sha256(content).hexdigest(),
             "size_bytes": str(len(content)),
         })
-    links = "\\n".join(
+    links = "\n".join(
         f'<li><a href="{entry["path"]}">{entry["path"]}</a></li>'
         for entry in manifest
     )
     index_content = (
-        "<!doctype html>\\n<html lang=\"fi\">\\n<head><meta charset=\"utf-8\">"
+        "<!doctype html>\n<html lang=\"fi\">\n<head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-        "<title>Aiheseurain – julkaisut</title></head>\\n<body>\\n"
+        "<title>Aiheseurain – julkaisut</title></head>\n<body>\n"
         "<main><h1>Aiheseurain – julkaisut</h1><ul>" + links +
-        "</ul></main></body></html>\\n"
+        "</ul></main></body></html>\n"
     ).encode("utf-8")
     (output_root / "index.html").write_bytes(index_content)
     manifest.append({
@@ -143,7 +137,7 @@ def build_pages(
     })
     if manifest_path is not None:
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return manifest
 
 
