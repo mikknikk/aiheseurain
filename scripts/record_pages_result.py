@@ -68,15 +68,19 @@ def record_result(
                 if event.get("event_type") == "publication_committed"
                 and event.get("references", {}).get("publication_id") == publication_id
             ]
-            if result != "committed" and not commit_events:
-                raise ValueError("publication_commit_event_missing")
 
-            path = entry["path"]
-            url = urljoin(public_base_url.rstrip("/") + "/", quote(path, safe="/"))
             if result == "committed":
+                if commit_events:
+                    # Preserve the original commit revision during idempotent retries.
+                    continue
                 event_type = "publication_committed"
-                duplicate = bool(commit_events)
+                duplicate = False
             else:
+                if not commit_events:
+                    raise ValueError("publication_commit_event_missing")
+                if result == "failed" and state.get("status") == "published":
+                    # A later failed deployment cannot revoke an already verified publication.
+                    continue
                 event_type = "publication_verified" if result == "passed" else "publication_failed"
                 duplicate = any(
                     event.get("event_type") == event_type
@@ -85,6 +89,8 @@ def record_result(
                     for event in events
                 )
 
+            path = entry["path"]
+            url = urljoin(public_base_url.rstrip("/") + "/", quote(path, safe="/"))
             if result == "committed":
                 state["status"] = "pending"
                 state["revision"] = main_revision
@@ -93,14 +99,12 @@ def record_result(
                 state["verification_status"] = "not_run"
             elif result == "passed":
                 state["status"] = "published"
-                state["revision"] = main_revision
                 state["published_url"] = url
                 state["verification_status"] = "passed"
                 state["verified_at"] = now
             else:
                 # A failed Pages attempt remains retryable with the same publication ID.
                 state["status"] = "pending"
-                state["revision"] = main_revision
                 state["published_url"] = url
                 state["verification_status"] = "failed"
 
