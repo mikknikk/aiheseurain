@@ -359,9 +359,12 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
                          delivery_id=delivery_id))
     sequence += 1
     accepted = validation["status"] == "passed"
+    needs_warning_review = accepted and bool(validation.get("warnings"))
+    proposal_id = str(uuid.uuid4()) if needs_warning_review else None
     receipt = {
         "delivery_id": delivery_id, "path": f"deliveries/{run['run_id']}/{delivery_id}/delivery.json", "revision": delivery_revision,
-        "received_at": received_at, "status": "accepted" if accepted else "rejected",
+        "received_at": received_at,
+        "status": "received" if needs_warning_review else ("accepted" if accepted else "rejected"),
         "validation_status": "passed" if accepted else "failed",
     }
     updated.setdefault("deliveries", []).append(receipt)
@@ -369,39 +372,64 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         "status": validation["status"],
         "checks": validation["checks"],
         "errors": [{"type": "delivery_validation", "message": str(error)[:4000]} for error in validation["errors"]],
+        "warnings": [{"type": "security_warning", "message": str(warning)[:4000]} for warning in validation.get("warnings", [])],
     }
-    updated["receiver_status"] = "accepted" if accepted else "rejected"
+    updated["receiver_status"] = "received" if needs_warning_review else ("accepted" if accepted else "rejected")
     if accepted:
-        updated["accepted_delivery_id"] = delivery_id
-        updated["artifacts"] = [
-            {"delivery_id": delivery_id, "artifact_id": item["artifact_id"]}
-            for item in delivery.get("artifacts", [])
-        ]
         producer_result = delivery.get("class_result", {}).get("result_status")
         updated["producer_status"] = producer_result
-        updated["outcome"] = producer_result
-        pending_approvals = (
-            delivery.get("class_result", {}).get("approval", [])
-            if delivery.get("task_class") == "maintenance" else []
-        )
-        needs_approval = any(item.get("decision") == "pending" for item in pending_approvals)
-        if not late:
-            updated["task_lifecycle"] = "waiting_approval" if needs_approval else "completed"
-            updated["outcome"] = producer_result
-            updated["completed_at"] = delivery.get("result", {}).get("completed_at")
-        else:
-            # Säilytä jo kirjattu timeout/expired-tila; myöhäinen tulos on vain
-            # alkuperäiseen ajoon liitetty tuottajan tulos.
-            updated["task_lifecycle"] = "expired"
-            updated["outcome"] = "timed_out"
         updated.pop("retry_state", None)
+        if needs_warning_review:
+            updated.pop("accepted_delivery_id", None)
+            updated["approval"].append({
+                "proposal_id": proposal_id,
+                "status": "pending",
+                "content_sha256": digest,
+                "revision": delivery_revision,
+            })
+            if late:
+                updated["task_lifecycle"] = "expired"
+                updated["outcome"] = "timed_out"
+            else:
+                updated["task_lifecycle"] = "waiting_approval"
+                updated.pop("outcome", None)
+                updated.pop("completed_at", None)
+        else:
+            updated["accepted_delivery_id"] = delivery_id
+            updated["artifacts"] = [
+                {"delivery_id": delivery_id, "artifact_id": item["artifact_id"]}
+                for item in delivery.get("artifacts", [])
+            ]
+            pending_approvals = (
+                delivery.get("class_result", {}).get("approval", [])
+                if delivery.get("task_class") == "maintenance" else []
+            )
+            needs_approval = any(item.get("decision") == "pending" for item in pending_approvals)
+            if not late:
+                updated["task_lifecycle"] = "waiting_approval" if needs_approval else "completed"
+                updated["outcome"] = producer_result
+                updated["completed_at"] = delivery.get("result", {}).get("completed_at")
+            else:
+                updated["task_lifecycle"] = "expired"
+                updated["outcome"] = "timed_out"
     event_type = "validation_passed" if accepted else "validation_failed"
     events.append(_event(run["run_id"], sequence + 1, event_type, received_at, delivery_id=delivery_id,
                          details={"count": len(validation["errors"])}))
     sequence += 1
-    events.append(_event(run["run_id"], sequence + 1, "delivery_accepted" if accepted else "delivery_rejected",
-                         received_at, delivery_id=delivery_id,
-                         details={"summary": "V2 delivery accepted." if accepted else "V2 delivery rejected."}))
+    if needs_warning_review:
+        events.append(_event(
+            run["run_id"], sequence + 1, "approval_requested", received_at,
+            delivery_id=delivery_id, proposal_id=proposal_id,
+            details={
+                "message": "Security warning findings require human review before acceptance.",
+                "status": "pending",
+                "approval_digest": digest,
+            },
+        ))
+    else:
+        events.append(_event(run["run_id"], sequence + 1, "delivery_accepted" if accepted else "delivery_rejected",
+                             received_at, delivery_id=delivery_id,
+                             details={"summary": "V2 delivery accepted." if accepted else "V2 delivery rejected."}))
     sequence += 1
     updated["last_event_sequence"] = sequence
     updated["updated_at"] = received_at
@@ -415,7 +443,7 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     event_errors = [error for event in events for error in validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "event")]
     if event_errors:
         raise ReceiverError("event_invalid:" + ";".join(event_errors))
-    return {"status": "accepted" if accepted else "rejected", "run": updated, "events": events, "validation": validation}
+    return {"status": "review_required" if needs_warning_review else ("accepted" if accepted else "rejected"), "run": updated, "events": events, "validation": validation}
 
 
 def schedule_receiver_retry(run: dict[str, Any], task: dict[str, Any], *,
