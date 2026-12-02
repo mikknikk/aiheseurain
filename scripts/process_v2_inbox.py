@@ -75,6 +75,21 @@ def git_show(repository: Path, revision: str, relative_path: str) -> dict[str, A
     return value
 
 
+def resolved_receiver_limits(task: dict[str, Any]) -> dict[str, int]:
+    """Lue tehtäväsnapshotin vastaanottorajat; käytä oletuksia puuttuviin arvoihin."""
+    resolved = task.get("resolved_config", {})
+    raw = resolved.get("receiver_limits", {}) if isinstance(resolved, dict) else {}
+    if not isinstance(raw, dict):
+        raise ReceiverError("receiver_limits_must_be_object")
+    limits = dict(DEFAULT_LIMITS)
+    for name in limits:
+        value = raw.get(name, limits[name])
+        if type(value) is not int or value < 1:
+            raise ReceiverError(f"invalid_receiver_limit:{name}")
+        limits[name] = value
+    return limits
+
+
 def load_all_runs(archive_root: Path) -> list[dict[str, Any]]:
     runs_root = archive_root / "runs"
     if not runs_root.exists():
@@ -136,6 +151,7 @@ def process_inbox(
             events_path = safe_path(archive_root, events_relative)
         prior_events = read_events(events_path)
         all_runs = load_all_runs(archive_root)
+        limits = resolved_receiver_limits(task)
         result = receive_delivery(
             delivery,
             task,
@@ -145,6 +161,7 @@ def process_inbox(
             instance_root=inbox_root,
             prior_events=prior_events,
             all_runs=all_runs,
+            limits=limits,
         )
         conflict_revision = inbox_revision if result["status"] in ("conflict", "conflict_duplicate") else None
         full_events = prior_events + result["events"]
