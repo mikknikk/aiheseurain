@@ -4,7 +4,7 @@
 
 Seuranta- ja ylläpitotehtävät käyttävät yhtä yhteistä sarjallista jonoa. `scripts/task_queue.py` sisältää deterministiset valinta-, cron-, aikaväli-, määräaika- ja uudelleenyrityssäännöt. `scripts/instance_scheduler.py` lukee instanssin määritykset ja ajohistorian, muodostaa kelpoiset ehdokkaat, luo tehtäväpyynnön sekä kanonisen ajotietueen ja tapahtumahistorian. Skripti ei tee Git-kirjoituksia: ne tekee instanssirepon työnkulku atomisella commitilla. `scripts/git_cas_push.py` varmistaa fast-forward-edellytyksen ja toteuttaa odotettuun HEADiin sidotun compare-and-swap-pushin.
 
-Kanoninen aktiivinen tehtävä pysyy instanssin `data/tehtava.json`-tiedostossa. Erillistä jonon, etenemisen tai lukituksen tilatiedostoa ei lisätä. Jokaisen ajon tila ja tapahtumat säilyvät `runs/{run_id}/run.json`- ja `runs/{run_id}/events.jsonl`-tiedostoissa.
+Nykyinen v1-jono käyttää kanonisena aktiivisena tehtävänä instanssin `main`-haaran `data/tehtava.json`-tiedostoa. V1:n run- ja tapahtumatiedot säilyvät `main`-haaran `runs/{run_id}/run.json`- ja `runs/{run_id}/events.jsonl`-tiedostoissa. V2:n tehtäväpyyntöjen muodostus ei ole osa tätä jonotusta: v2-tehtävät tallennetaan muuttumattomina `raportit-arkisto`-haaran `tasks/{run_id}/task.json`-polkuun ja niiden run-/events-tila samaan haaraan. V2:n revision-ero on kuvattu [tehtäväpyynnön tietosopimuksessa](task-request.md).
 
 ## Hyväksytyt instanssi- ja käynnistystietosopimukset
 
@@ -17,7 +17,7 @@ Seuraavat sopimukset on hyväksytty 1.12.2026 ja niiden ensimmäinen instanssi-i
 - Event-triggerit lukevat kanonista `runs/{run_id}/events.jsonl`-tapahtumahistoriaa. Kulutettu `event_id`, tapahtumatyyppi ja lähdeajon `source_run_id` tallennetaan käsittelevän ajon `trigger_consumption`-tietoihin ja deduplikoidaan myöhemmissä valinnoissa. Käynnistysvalidointi varmistaa, että lähdeajon tapahtumatiedosto on säilynyt muuttumattomana tehtäväpyynnön lähtörevision jälkeen.
 - Instanssirepon `queue-check.yml` käynnistetään ulkoisella cronilla 15 minuutin välein ja tarvittaessa manuaalisesti `workflow_dispatch`-tapahtumalla. Työnkulussa ei ole GitHub Actions `schedule`-käynnistystä. Ulkoisen cronin välin tulee vastata `queue_policy.check_interval_minutes`-asetusta. Työnkulku käyttää instanssikohtaista Actions concurrency -ryhmää (`cancel-in-progress: false`). Varsinainen tilanvaraus tehdään Git fast-forward/CAS -päivityksellä odotettua HEAD-revisiota vasten. Konfliktin jälkeen luetaan uusi tila ja lasketaan valinta uudelleen konfiguroitujen yritysrajojen puitteissa.
 
-`data/tehtava.json` säilyy ainoana aktiivisen tehtävän lähteenä. `runs/{run_id}/run.json` sisältää tehtävän elinkaaren ja kulutetun triggerin. `runs/{run_id}/events.jsonl` säilyttää tapahtumat. Manuaalipyyntöjä ei poisteta käsittelyn jälkeen. Erillistä jonon tai lukituksen tilatiedostoa ei lisätä. Esimerkkiaihe ja esimerkin ylläpitotehtävä pysyvät poissa käytöstä; työnkulun ajastus ei itsessään aktivoi niitä.
+`data/tehtava.json` säilyy ainoana aktiivisen v1-tehtävän lähteenä. `runs/{run_id}/run.json` sisältää tehtävän elinkaaren ja kulutetun triggerin. `runs/{run_id}/events.jsonl` säilyttää tapahtumat. Manuaalipyyntöjä ei poisteta käsittelyn jälkeen. Erillistä jonon tai lukituksen tilatiedostoa ei lisätä. Esimerkkiaihe ja esimerkin ylläpitotehtävä pysyvät poissa käytöstä; työnkulun ajastus ei itsessään aktivoi niitä.
 
 ## Kelpoisuus ja reilu valinta
 
