@@ -1,10 +1,11 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.89  
-**Päiväys:** 2.12.2026  
+**Versio:** 0.1.90  
+**Päiväys:** 3.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen cron käynnistää nyt yhdellä dispatch-pyynnöllä V2-orkestroijan, joka ketjuttaa jonotuksen, vastaanoton ja Pages-julkaisun; GitHubin schedule-ajastusta ei käytetä; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n skannerit, artefaktitarkistus ja pakollinen julkaisuketjun tietoturvaportti (#330–#332) on toteutettu ja testattu; portin todellinen ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Cron-orkestroinnin päivitys 2.12.2026:** palvelimen cron lähettää jatkossa vain yhden käynnistyspyynnön instanssin `orchestrate-v2.yml`-työnkululle. Ohjelmistorepon uudelleenkäytettävä orkestroija suorittaa jonotuksen, V2-inbox-vastaanoton ja Pages-julkaisun järjestyksessä; myöhempi vaihe käynnistyy vain edellisen onnistuttua. Kaikki kuusi instanssin käynnistävää työnkulkua ovat keskitetyn ohjelmistorevisiovalidoinnin ja päivitystyökalun piirissä. Palvelimen nykyinen cron-väli, ympäristötiedosto ja V1-ajastus säilyvät. Aiempi Pages-ajo [46972962418](https://github.com/mikknikk/aiheseuranta/actions/runs/46972962418) epäonnistui ennen julkaisun A16-vaiheita virheeseen `artifact_schema_missing_or_invalid`; tämä skeemavirhe on erillinen avoin julkaisun este, eikä orkestrointi ohita sitä. Orkestrointi ei vielä suorita V2-tuottajaa automaattisesti.
 **Ajastusten yhtenäistäminen 2.12.2026:** tarkistus vahvisti, ettei instanssin tai ohjelmiston Aiheseurain-ajoketjussa ole aktiivista GitHub Actions `schedule`-triggeriä. Jonotustyönkulun validointi muutettiin hylkäämään sellainen myös jatkossa; kaikki tehtävien ja ylläpitotoimien `scheduled`-käynnistykset kulkevat ulkoisen cronin käynnistämän orkestroijan jonotarkistuksen kautta. Dependabotin viikoittainen riippuvuuspäivitysten tarkistus jää erilliseksi ohjelmiston ylläpitotoiminnoksi.
+**Orkestroinnin nimen täsmennys 3.12.2026:** instanssin ulkoisen cronin käynnistämän workflow'n näkyväksi nimeksi asetettiin `Aiheseurain V2 orchestration`. Tiedosto `orchestrate-v2.yml`, ulkoisen skriptin nykyinen rajapinta ja sisäisten vaiheiden nimet säilyvät ennallaan. Palvelimen skriptiä tai cron-asetuksia ei muutettu.
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -594,6 +595,9 @@ Tämä tehtäväkartta ei:
 
 
 **Muutoshistoria:**
+
+- **0.1.90 – 3.12.2026:** täsmennettiin ulkoisen cronin käynnistämän V2-orkestroinnin GitHub Actions -näkyvä nimi muotoon `Aiheseurain V2 orchestration`. Työnkulkutiedoston nimi `orchestrate-v2.yml`, ulkoisen skriptin rajapinta, cron-asetukset ja sisäisten vaiheiden nimet säilyivät ennallaan.
+
 
 - **0.1.70 – 2.12.2026:** automatisoitiin Pages-julkaisun käynnistys instanssirepon 15 minuutin välein tehtävällä arkiston tarkistuksella. Tyhjä tarkistus ei tee kirjoituksia; manuaalinen vahvistettu uudelleenajo säilytettiin. Dokumentoitiin onnistunut mutta tyhjän julkaisujonon käsitellyt uusintatyönkulku #46878128986. V2-tuottaja ja automaattinen vastaanotto pysyvät aktivoimatta.
 
