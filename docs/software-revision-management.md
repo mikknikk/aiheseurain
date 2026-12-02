@@ -12,7 +12,7 @@ Yksittäisen tehtävän `software_revision`- ja `instance_revision`-kentät säi
 
 ## Miksi työnkuluissa näkyy edelleen sama SHA?
 
-GitHub Actionsin uudelleenkäytettävän työnkulun `jobs.<job_id>.uses`-viittaus ratkaistaan työnkulun staattisesta YAML-määrityksestä. Sitä ei voi muodostaa ajon aikana lukemalla `config/software.json`-tiedostoa. Siksi sama ohjelmistorevisio esiintyy teknisesti myös viiden käynnistävän työnkulun staattisissa viittauksissa:
+GitHub Actionsin uudelleenkäytettävän työnkulun `jobs.<job_id>.uses`-viittaus ratkaistaan työnkulun staattisesta YAML-määrityksestä. Sitä ei voi muodostaa ajon aikana lukemalla `config/software.json`-tiedostoa. Siksi sama ohjelmistorevisio esiintyy teknisesti myös kuuden käynnistävän työnkulun staattisissa viittauksissa:
 
 - `.github/workflows/start-instance.yml` → `instance-start.yml`;
 - `.github/workflows/queue-check.yml` → `queue-instance.yml`;
@@ -25,9 +25,9 @@ Nämä eivät ole itsenäisiä versioasetuksia. Ne ovat GitHub Actionsin vaatimi
 
 ## Käynnistyksen yhtenäinen tarkistus
 
-Käynnistyksen yhteydessä `scripts/validate_software_pin.py` tarkistaa kanonisen `config/software.json`-arvon ja kaikki viisi instanssirepon kutsuvaa työnkulkua: käynnistys, jonotus, Pages-julkaisu, tietoturva-auditointi ja manuaalinen V2-vastaanotto. Jokaisesta tarkistetaan sekä staattinen reusable-workflow-`uses`-viittaus että `software_revision`-syöte. Jonotustyönkulun erilliset `workflow_dispatch`-, concurrency- ja käyttöoikeusvaatimukset tarkistetaan tämän lisäksi.
+Käynnistyksen yhteydessä `scripts/validate_software_pin.py` tarkistaa kanonisen `config/software.json`-arvon ja kaikki kuusi instanssirepon kutsuvaa työnkulkua: käynnistys, jonotus, Pages-julkaisu, tietoturva-auditointi ja manuaalinen V2-vastaanotto. Jokaisesta tarkistetaan sekä staattinen reusable-workflow-`uses`-viittaus että `software_revision`-syöte. Jonotustyönkulun erilliset `workflow_dispatch`-, concurrency- ja käyttöoikeusvaatimukset tarkistetaan tämän lisäksi.
 
-Näin käynnistyksen tarkistus ei enää hyväksy tilannetta, jossa vain käynnistys- ja jonotustyönkulut ovat ajan tasalla mutta jokin muu työnkulku osoittaa vanhaan ohjelmistorevisioon. Yhteispäivitystyökalu ja käynnistyksen tarkistus käyttävät samaa viiden työnkulun kattavuusluetteloa vastaavaa testattua sopimusta.
+Näin käynnistyksen tarkistus ei enää hyväksy tilannetta, jossa vain käynnistys- ja jonotustyönkulut ovat ajan tasalla mutta jokin muu työnkulku osoittaa vanhaan ohjelmistorevisioon. Yhteispäivitystyökalu ja käynnistyksen tarkistus käyttävät samaa kuuden työnkulun kattavuusluetteloa vastaavaa testattua sopimusta.
 
 ## Yhteispäivitys
 
@@ -44,12 +44,12 @@ Skripti:
 1. lukee kanonisen nykyisen arvon `config/software.json`-tiedostosta;
 2. vaatii kaikkien kuuden työnkulun staattisten `uses`- ja `software_revision`-arvojen vastaavan nykyistä kanonista arvoa;
 3. pysähtyy, jos tiedosto, viittaus tai arvo puuttuu tai on ristiriidassa;
-4. muodostaa kaikkien kuuden tiedoston uudet sisällöt ennen ensimmäistä kirjoitusta;
+4. muodostaa kaikkien seitsemän tiedoston uudet sisällöt ennen ensimmäistä kirjoitusta;
 5. kirjoittaa kaikki muutokset samaan työpuuhun.
 
 Päivitys ei muuta V1:n ajastusta, ulkoista cron-asetusta, promptia tai kohdekeskustelua. Vastaanottotyönkulku säilyy `workflow_dispatch`-käynnisteisenä; yhteispäivitys ei lisää sille ajastusta eikä käynnistä sitä. Se ei käynnistä jonotusta eikä muodosta tehtävää. Uuden revision käyttöönotto tarkistetaan instanssin käynnistysvalidoinnilla sekä erillisellä A16-auditoinnilla. Ohjelmistorevision päivitys estetään, jos aktiivinen tehtäväpyyntö on olemassa.
 
-GitHub Actionsin uudelleenkäytettävä päivitystyönkulku suorittaa skriptin testit, instanssin validoinnit ja tallentaa kuusi tiedostoa yhteen commit-tallennukseen. Päivitys käyttää tavallista fast-forward-pushia; kilpailutilanteessa se epäonnistuu eikä ylikirjoita uudempaa instanssirevisiota.
+GitHub Actionsin uudelleenkäytettävä päivitystyönkulku suorittaa skriptin testit, instanssin validoinnit ja tallentaa seitsemän tiedostoa yhteen commit-tallennukseen. Päivitys käyttää tavallista fast-forward-pushia; kilpailutilanteessa se epäonnistuu eikä ylikirjoita uudempaa instanssirevisiota.
 
 ## Tehtävän alkuperärevisio ja vastaanottimen nykyinen revisio
 
