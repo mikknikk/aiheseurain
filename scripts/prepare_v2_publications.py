@@ -83,6 +83,7 @@ def prepare_all(
                 working_content_by_publication[publication_id] = current_content
 
     for run_path in run_paths:
+        safe_path(archive_root, run_path.relative_to(archive_root).as_posix())
         run = read_json(run_path)
         run_id = run.get("run_id")
         delivery_id = run.get("accepted_delivery_id")
@@ -96,9 +97,10 @@ def prepare_all(
         if receipt is None:
             continue
         delivery_dir = archive_root / "deliveries" / run_id / delivery_id
-        delivery_file = delivery_dir / "delivery.json"
-        if not delivery_file.is_file():
-            raise PublicationError("archived_delivery_metadata_missing")
+        try:
+            delivery_file = safe_path(archive_root, f"deliveries/{run_id}/{delivery_id}/delivery.json")
+        except ReceiverError as error:
+            raise PublicationError("archived_delivery_metadata_missing") from error
         delivery = read_json(delivery_file)
         if delivery.get("delivery_id") != delivery_id or not delivery.get("publication_requests"):
             continue
