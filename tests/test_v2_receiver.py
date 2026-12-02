@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, resolved_receiver_limits
+from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, process_delivery_with_retry, resolved_receiver_limits
 from scripts.v2_receiver import (
     ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
@@ -677,6 +677,47 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             )
             self.assertEqual(events[-1]["event_type"], "delivery_accepted")
             self.assertEqual(updated_run["last_event_sequence"], len(events))
+
+    def test_receiver_retry_deadline_marks_run_timed_out_without_retry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            run["deadline_at"] = "2026-12-01T10:00:00+02:00"
+            retry = task["resolved_config"]["execution_policy"]["receiver"]["retry"]
+            retry["max_attempts"] = 2
+            retry["initial_delay_seconds"] = 1
+            retry["multiplier"] = 1
+            retry["max_delay_seconds"] = 1
+            retry["jitter_percent"] = 0
+
+            from scripts.v2_receiver import archive_delivery as real_archive_delivery
+            attempts = {"count": 0}
+
+            def flaky_archive(*args, **kwargs):
+                attempts["count"] += 1
+                if attempts["count"] == 1:
+                    raise OSError("temporary archive I/O failure")
+                return real_archive_delivery(*args, **kwargs)
+
+            with patch("scripts.process_v2_inbox.archive_delivery", side_effect=flaky_archive):
+                result, verified = process_delivery_with_retry(
+                    delivery, task, run,
+                    inbox_root=inbox, archive_root=archive,
+                    delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                    inbox_revision="a" * 40, prior_events=[], all_runs=[],
+                    limits=resolved_receiver_limits(task),
+                )
+
+            self.assertEqual(result["status"], "timed_out")
+            self.assertEqual(result["run"]["task_lifecycle"], "expired")
+            self.assertEqual(result["run"]["receiver_status"], "timed_out")
+            self.assertEqual(result["events"][-1]["event_type"], "task_expired")
+            self.assertFalse(verified)
+            self.assertTrue(
+                (inbox / "deliveries" / delivery["delivery_id"] / "delivery.json").exists()
+            )
 
     def test_receiver_retry_exhaustion_is_archived_without_inbox_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
