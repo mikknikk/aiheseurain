@@ -60,15 +60,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install software dependencies
-        run: python -m pip install -r software/requirements.txt
+      - name: Install software and A16 audit dependencies
+        run: |
+          python -m pip install -r software/requirements.txt -r software/requirements-security.txt
 
-      - name: Capture expected branch heads
+      - name: Capture exact branch heads for the A16 audit
         shell: bash
         run: |
           set -euo pipefail
+          git -C public fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          for branch in main raportit-inbox raportit-arkisto; do
+            git -C public rev-parse "refs/remotes/origin/$branch" > "$RUNNER_TEMP/a16-$branch-head"
+          done
           git -C public rev-parse HEAD > "$RUNNER_TEMP/public-head"
           git -C archive rev-parse HEAD > "$RUNNER_TEMP/archive-head"
+          test "$(cat "$RUNNER_TEMP/public-head")" = "$(cat "$RUNNER_TEMP/a16-main-head")"
+          test "$(git -C archive rev-parse HEAD)" = "$(cat "$RUNNER_TEMP/a16-raportit-arkisto-head")"
+          git -C public rev-parse "refs/remotes/origin/raportit-inbox" >/dev/null
 
       - name: Prepare publication intents and payloads
         id: prepare
@@ -83,6 +91,79 @@ jobs:
           COUNT=$(python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))))' "$RUNNER_TEMP/publication-manifest.json")
           echo "publication_count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "has_publications=$([[ "$COUNT" -gt 0 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Run A16 repository history and configuration audit
+        if: steps.prepare.outputs.has_publications == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python software/scripts/scan_public_repository.py \
+            --repo-root public \
+            --policy software/config/security/instance-public-paths.json \
+            --repository "$GITHUB_REPOSITORY" \
+            --report "$RUNNER_TEMP/a16-repository.json"
+          python software/scripts/check_security_configuration.py \
+            --software-root software \
+            --instance-root public \
+            --report "$RUNNER_TEMP/a16-configuration.json"
+
+      - name: Audit every pinned Python dependency manifest
+        if: steps.prepare.outputs.has_publications == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          report_dir="$RUNNER_TEMP/a16-dependencies"
+          mkdir -p "$report_dir"
+          mapfile -d '' manifests < <(find software public -type f -name 'requirements*.txt' -print0 | sort -z)
+          (("\${#manifests[@]}" > 0))
+          for index in "\${!manifests[@]}"; do
+            pip-audit --strict --format json -r "\${manifests[$index]}" > "$report_dir/$index.json"
+          done
+          python - "$report_dir" "$RUNNER_TEMP/a16-dependencies.json" <<'PY'
+          import hashlib, json, pathlib, sys
+          directory, output = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+          reports = []
+          for path in sorted(directory.glob("*.json")):
+              value = json.loads(path.read_text(encoding="utf-8"))
+              vulnerabilities = [
+                  {"name": dependency.get("name"), "version": dependency.get("version"),
+                   "id": vuln.get("id")}
+                  for dependency in value.get("dependencies", [])
+                  for vuln in dependency.get("vulns", [])
+              ]
+              reports.append({"report_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                              "vulnerabilities": vulnerabilities})
+          result = {"passed": bool(reports) and not any(item["vulnerabilities"] for item in reports),
+                    "manifest_count": len(reports), "reports": reports}
+          output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+          if not result["passed"]:
+              raise SystemExit("A16 dependency audit failed or returned vulnerabilities")
+          PY
+
+      - name: Scan exact staged publication bytes
+        if: steps.prepare.outputs.has_publications == 'true'
+        run: |
+          set -euo pipefail
+          python software/scripts/scan_publication_artifacts.py \
+            --publication-manifest "$RUNNER_TEMP/publication-manifest.json" \
+            --payload-root "$RUNNER_TEMP/publication-payloads" \
+            --report "$RUNNER_TEMP/a16-publication-artifacts.json"
+
+      - name: Record pre-main A16 evidence in canonical history
+        if: steps.prepare.outputs.has_publications == 'true'
+        run: |
+          set -euo pipefail
+          INSTANCE_REVISION=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["branch_revisions"]["main"])' "$RUNNER_TEMP/a16-repository.json")
+          python software/scripts/record_security_gate.py \
+            --archive-root archive \
+            --publication-manifest "$RUNNER_TEMP/publication-manifest.json" \
+            --artifact-report "$RUNNER_TEMP/a16-publication-artifacts.json" \
+            --repository-report "$RUNNER_TEMP/a16-repository.json" \
+            --configuration-report "$RUNNER_TEMP/a16-configuration.json" \
+            --dependency-report "$RUNNER_TEMP/a16-dependencies.json" \
+            --phase pre_main \
+            --software-revision "\${{ inputs.software_revision }}" \
+            --instance-revision "$INSTANCE_REVISION"
 
       - name: Persist publication intents before public writes
         if: steps.prepare.outputs.has_publications == 'true'
@@ -99,6 +180,18 @@ jobs:
               --remote origin --branch raportit-arkisto)
             git -C archive rev-parse HEAD > "$RUNNER_TEMP/archive-head"
           fi
+
+      - name: Confirm audited public and inbox branches have not changed
+        if: steps.prepare.outputs.has_publications == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote_main=$(git -C public ls-remote origin refs/heads/main | cut -f1)
+          remote_inbox=$(git -C public ls-remote origin refs/heads/raportit-inbox | cut -f1)
+          remote_archive=$(git -C public ls-remote origin refs/heads/raportit-arkisto | cut -f1)
+          test "$remote_main" = "$(cat "$RUNNER_TEMP/a16-main-head")"
+          test "$remote_inbox" = "$(cat "$RUNNER_TEMP/a16-raportit-inbox-head")"
+          test "$remote_archive" = "$(git -C archive rev-parse HEAD)"
 
       - name: Apply staged payloads to public main
         if: steps.prepare.outputs.has_publications == 'true'
@@ -160,6 +253,41 @@ jobs:
             --archive-root archive \
             --output "$RUNNER_TEMP/pages-site" \
             --manifest "$RUNNER_TEMP/pages-manifest.json"
+
+      - name: Scan exact final Pages artifact before deployment
+        if: steps.prepare.outputs.has_publications == 'true'
+        run: |
+          set -euo pipefail
+          python software/scripts/scan_publication_artifacts.py \
+            --pages-manifest "$RUNNER_TEMP/pages-manifest.json" \
+            --pages-root "$RUNNER_TEMP/pages-site" \
+            --report "$RUNNER_TEMP/a16-pages-artifacts.json"
+
+      - name: Record pre-deploy A16 evidence in canonical history
+        if: steps.prepare.outputs.has_publications == 'true'
+        run: |
+          set -euo pipefail
+          INSTANCE_REVISION=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["branch_revisions"]["main"])' "$RUNNER_TEMP/a16-repository.json")
+          python software/scripts/record_security_gate.py \
+            --archive-root archive \
+            --publication-manifest "$RUNNER_TEMP/publication-manifest.json" \
+            --artifact-report "$RUNNER_TEMP/a16-pages-artifacts.json" \
+            --repository-report "$RUNNER_TEMP/a16-repository.json" \
+            --configuration-report "$RUNNER_TEMP/a16-configuration.json" \
+            --dependency-report "$RUNNER_TEMP/a16-dependencies.json" \
+            --phase pre_pages_deploy \
+            --software-revision "\${{ inputs.software_revision }}" \
+            --instance-revision "$INSTANCE_REVISION"
+          git -C archive config user.name "github-actions[bot]"
+          git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C archive add runs/
+          if ! git -C archive diff --cached --quiet; then
+            git -C archive commit -m "security: record pre-deploy A16 verification"
+            (cd archive && python ../software/scripts/git_cas_push.py \
+              --expected-head "$(cat "$RUNNER_TEMP/archive-head")" \
+              --remote origin --branch raportit-arkisto)
+            git -C archive rev-parse HEAD > "$RUNNER_TEMP/archive-head"
+          fi
 
       - name: Upload Pages artifact
         if: steps.prepare.outputs.has_publications == 'true'
