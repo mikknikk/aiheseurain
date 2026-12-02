@@ -17,7 +17,7 @@ from scripts.v2_publication import (
 
 
 class FakeAdapter:
-    def prepare(self, *, publication_id, request, target, artifacts):
+    def prepare(self, *, publication_id, request, target, artifacts, existing_content=None):
         artifact = next(iter(artifacts.values()))
         assert not {"path", "repository", "sha256", "size_bytes"}.intersection(artifact.manifest)
         return PublicationPayload(
@@ -132,6 +132,36 @@ class V2PublicationTests(unittest.TestCase):
                 hashlib.sha256(result["plans"][0].payload.content).hexdigest(),
             )
             self.assertEqual(result["run"]["last_event_sequence"], run["last_event_sequence"] + 2)
+
+    def test_rss_aggregate_can_rebase_without_changing_publication_identity(self):
+        class RebaseAdapter:
+            def prepare(self, *, publication_id, request, target, artifacts, existing_content=None):
+                item = f"<item><guid>{publication_id}</guid><title>Stable item</title></item>".encode()
+                content = (existing_content or b"<rss><channel>") + item + b"</channel></rss>"
+                return PublicationPayload(
+                    path="feeds/example.xml",
+                    content=content,
+                    media_type="application/rss+xml",
+                    content_digest=hashlib.sha256(item).hexdigest(),
+                )
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            registry = AdapterRegistry()
+            registry.register("html", RebaseAdapter())
+            first = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            second = prepare_publications(
+                delivery, task, first["run"], root, registry,
+                prior_events=events + first["events"],
+                existing_content_by_target={"html-public": b"<rss><channel><item>Concurrent</item>"},
+            )
+            self.assertEqual(second["events"], [])
+            self.assertEqual(second["plans"][0].publication_id, first["plans"][0].publication_id)
+            self.assertEqual(second["plans"][0].content_digest, first["plans"][0].content_digest)
+            self.assertNotEqual(second["plans"][0].payload_digest, first["plans"][0].payload_digest)
 
     def test_retry_reuses_publication_id_and_does_not_duplicate_intent(self):
         with tempfile.TemporaryDirectory() as temp:
