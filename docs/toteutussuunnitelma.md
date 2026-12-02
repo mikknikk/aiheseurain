@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.214  
+**Versio:** 0.3.215  
 **Päiväys:** 2.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitukset, Pages-orkestrointi ja palautumismalli on toteutettu; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 ja HTML-/RSS-adapterit #326–#327 ovat valmiit; Pages-julkaisun arkisto–main–Pages-orkestrointi ja palautumistestit #328–#329 on toteutettu ohjelmistoon; ensimmäinen Pages-julkaisuyritys pysähtyi Python-moduulipolkuvirheeseen, joka korjattiin revisiossa d77f84f; käyttäjän käynnistämä uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa, joten julkista kirjoitusta tai Pages-deployta ei tehty; Pages-julkaisu liitetään samaan ulkoiseen cron-ajastukseen jonotarkistuksen kanssa; GitHub Actionsin oma Pages-schedule poistetaan ja ulkoinen käynnistysskripti lähettää molemmat workflow_dispatch-pyynnöt; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n skannerit, lopullisten artefaktien tarkistus ja pakollinen julkaisuketjun portti (#330–#332) toteutettu ja testattu; portin live-ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -1806,20 +1806,9 @@ Vaiheistus on suunnitteluehdotus. Se ei anna lupaa ottaa järjestelmää vakavaa
 
 ## 5. Myöhempiin versioihin jätetyt kehitystehtävät
 
-Tässä osiossa pidetään kirjaa asioista, jotka on tietoisesti rajattu ensimmäisen version ulkopuolelle tai joiden toteutusta on päätetty lykätä. Ne eivät ole ensimmäisen version avoimia hyväksymiskriteerejä. Asia siirretään toteutussuunnitelman varsinaiseen työvaiheeseen vasta, kun sen toteutusajankohta ja laajuus päätetään.
+Kaikki ensimmäisen version ulkopuolelle rajatut tai myöhempään vaiheeseen siirretyt ominaisuudet kootaan keskitettyyn [Aiheseuraimen jatkokehitysrekisteriin](jatkokehitysrekisteri.md). Rekisteri sisältää myös tämän suunnitelman aiemmin tässä luvussa luetellut kohteet, kuten RSS-historian optimoinnin, rinnakkaiset tuottajat, ehdolliset GitHub App- ja ruleset-ratkaisut, käyttäjäkohtaisen tunnistamisen, kehittyneemmän palautumisen, ulkoiset ilmoitukset sekä toimitusten kryptografisen varmennuksen.
 
-| Myöhemmäksi jätetty asia | Miksi myöhemmin | Milloin asiaan palataan |
-|---|---|---|
-| RSS-historian lukemisen optimointi, kuten indeksointi, hakupalvelu tai tiivistelmä-/välimuistiratkaisu | Ensimmäisessä versiossa raportintuottaja lukee koko kyseisen aiheen ja tehtävätyypin RSS-historian suoraan GitHubista. Erillistä hakukerrosta ei tarvita ennen kuin historian koko tai lukemisen kustannus aiheuttaa todellisen ongelman. | Kun RSS-historian koko, käsittelyaika tai raportintuottajan käytettävissä oleva konteksti tekee koko historian lukemisesta epäkäytännöllistä. Alkuperäinen RSS-historia säilyy tällöinkin vertailun lähteenä. |
-| Useat samanaikaiset raportintuottajat, tehtävien varaukset ja rinnakkaisuuden hallinta | Ensimmäisessä versiossa on yksi raportintuottaja ja tehtävät käsitellään sarjallisesti. | Kun käyttöön tulee toinen raportintuottaja tai rinnakkaisille ajoille syntyy todellinen tarve. |
-| Erilliset GitHub App -identiteetit, rulesetit ja teknisesti rajatut kirjoitusoikeudet | Ne eivät kuulu ensimmäiseen versioon. Nykyinen kehitysmalli käyttää Codex Connector -yhteyttä ja GitHub Actionsin työnkulkukohtaisia oikeuksia. Erilliset identiteetit ja tekniset rajoitukset eivät ole ennalta päätetty myöhempi toteutus, vaan vaihtoehto, jonka tarve arvioidaan uudelleen vain, jos käyttötarkoitus muuttuu ja vakava tuotantokäyttö tulee ajankohtaiseksi. | Vain jos tulevan version käyttötarkoitus ja uhkamalli sitä edellyttävät. |
-| Käyttäjäkohtainen tunnistaminen ja erillinen HTTPS-vastaanottopalvelu | Ensimmäisessä versiossa luotetaan Codex Connectorin kautta tehtävään GitHub-toimitukseen; erillistä käyttäjätunnistautumista tai HTTPS-vastaanottopalvelua ei rakenneta. | Kun tuottajia tulee useita, toimituskanava laajenee GitHubin ulkopuolelle tai uhkamalli edellyttää lähettäjäkohtaista tunnistamista. |
-| Älykkäämpi epäonnistuneiden tehtävien palautuslogiikka | Ensimmäisessä versiossa käytettävien automaattisten käsittely-yritysten määrät, laskentatavat ja määräajat ovat tehtävätyypin määrityksissä ja tarvittaessa profiileissa määritettäviä konfiguroitavia arvoja; niitä ei kovakoodata. | Kun käytännön ajohistoria osoittaa, että yksinkertainen palautusmalli ei riitä. |
-| Ulkoiset ilmoitukset | Ne eivät ole välttämättömiä ensimmäisen version seuranta-, vastaanotto- ja julkaisuketjulle. | Kun ilmoituksille määritellään konkreettinen käyttäjätarve ja kanava. |
-| Toimitusten kryptografiset allekirjoitukset ja erilliset tarkistussummat | Ensimmäiseen versioon riittävät toimituspaketin tiedostojen, rakenteen, tunnisteiden ja aktiiviseen tehtävään kuulumisen tarkistukset. | Jos uhkamalli tai toimituskanavan luonne osoittaa vahvemman eheyden todentamisen tarpeelliseksi. |
-| Batch-ajot eli usean tehtävän käsittely yhdellä käynnistyksellä | Ensimmäisen version toimintamalli muodostaa yhdellä käynnistyksellä enintään yhden tehtäväpyynnön ja sallii vain yhden aktiivisen tehtävän. | Jos usean tehtävän käsittely yhdellä käynnistyksellä osoittautuu myöhemmin tarpeelliseksi. |
-
-Luettelo kuvaa ensimmäisen version ulkopuolelle rajattuja tai myöhempään tarpeeseen siirrettyjä ominaisuuksia. Kun jokin niistä päätetään ottaa työn alle, sen toteutuksen laajuus ja hyväksymiskriteerit määritellään kyseisessä GitHub Issue -tehtävässä.
+Tämä luku ei ylläpidä rinnakkaista ominaisuusluetteloa. Rekisteri ei ole toteutuslupa, prioriteettilista tai aikataulu. Kohde siirretään toteutussuunnitelman varsinaiseen työvaiheeseen vasta, kun sen tarve, toteutusajankohta, riippuvuudet ja laajuus on erikseen arvioitu ja hyväksytty.
 
 ## 6. Hyväksymismenettely
 
@@ -1828,6 +1817,8 @@ Tässä dokumentissa kuvatut arkkitehtuuriratkaisut muodostavat hyväksyttävän
 Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja toteutuksen aloittaminen ovat erillisiä vaiheita. Kaikki Aiheseuraimen kehitystiketit luodaan ja niitä ylläpidetään ohjelmistorepositoriossa `mikknikk/aiheseurain`, myös silloin, kun tehtävän muutokset kohdistuvat instanssirepoon `mikknikk/aiheseuranta`. Instanssirepositoriossa ei ylläpidetä erillistä kehitystikettijonoa. Vaiheen 2 tiketit #269–#273 ovat edellä kuvattu hyväksyntää edeltävä poikkeus. Ensimmäiseen versioon ei kuulu tuotantoon siirtymistä. Nykyisten automaatioiden ajastuksia, ohjeita, kehotteita tai kohdekeskusteluja ei muuteta ilman erillistä lupaa.
 
 ### Versiohistoria
+
+- **0.3.215 (2.12.2026):** poistettiin toteutussuunnitelmasta erillinen myöhempien kehitystehtävien luettelo ja siirrettiin sen kohteet keskitettyyn jatkokehitysrekisteriin. Säilytettiin toteutussuunnitelmassa vain viittaus rekisteriin.
 
 - **0.3.171 (1.12.2026):** täsmennettiin, että `production`-tehtäväluokan suoritustapa on riippumaton tehtävätyypistä ja voi olla manuaalinen, ajastettu tai tapahtumaperusteinen.
 
