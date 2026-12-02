@@ -1,0 +1,50 @@
+"""Static contract tests for the reusable Pages workflow."""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+import yaml
+
+
+WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/publish-pages-instance.yml"
+
+
+class PagesWorkflowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.workflow = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+
+    def test_workflow_is_reusable_only_and_has_required_permissions(self):
+        self.assertIn("workflow_call", self.workflow["on"])
+        self.assertNotIn("push", self.workflow["on"])
+        self.assertEqual(self.workflow["permissions"]["contents"], "write")
+        self.assertEqual(self.workflow["permissions"]["pages"], "write")
+        self.assertEqual(self.workflow["permissions"]["id-token"], "write")
+
+    def test_public_write_happens_after_archive_intent_commit(self):
+        steps = self.workflow["jobs"]["prepare"]["steps"]
+        names = [step["name"] for step in steps]
+        intent = names.index("Persist publication intents before public writes")
+        public_write = names.index("Apply staged payloads to public main")
+        committed = names.index("Record public commit in canonical archive")
+        build = names.index("Build allowlisted Pages artifact")
+        self.assertLess(intent, public_write)
+        self.assertLess(public_write, committed)
+        self.assertLess(committed, build)
+
+    def test_deployment_and_verification_are_separate_jobs(self):
+        jobs = self.workflow["jobs"]
+        self.assertEqual(jobs["deploy"]["needs"], "prepare")
+        self.assertEqual(jobs["verify"]["needs"], "[prepare, deploy]")
+        self.assertIn("always()", jobs["verify"]["if"])
+        verify_steps = jobs["verify"]["steps"]
+        verify_names = [step["name"] for step in verify_steps]
+        self.assertLess(
+            verify_names.index("Verify deployed content"),
+            verify_names.index("Record verification result in canonical archive"),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
