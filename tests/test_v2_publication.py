@@ -1,0 +1,212 @@
+"""V2-julkaisukerroksen ja tyypitettyjen artefaktien testit."""
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.v2_receiver import receive_delivery
+from scripts.v2_publication import (
+    AdapterRegistry,
+    PublicationError,
+    PublicationPayload,
+    prepare_publications,
+)
+
+
+class FakeAdapter:
+    def prepare(self, *, publication_id, request, target, artifacts, run, task):
+        artifact = next(iter(artifacts.values()))
+        return PublicationPayload(
+            path=f"publications/{publication_id}/index.html",
+            content=b"<html><body>Approved publication</body></html>",
+            media_type="text/html",
+        )
+
+
+class V2PublicationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schemas = Path(__file__).resolve().parents[1] / "schemas"
+
+    def load(self, name):
+        return json.loads((self.schemas / "examples" / name).read_text(encoding="utf-8"))
+
+    def fixture(self, root: Path):
+        delivery = self.load("delivery-tracking-v2-example.json")
+        task = self.load("task-tracking-v2-example.json")
+        run = self.load("run-tracking-v2-example.json")
+        task["run_id"] = delivery["run_id"]
+        task["instance_revision"] = run["instance_revision"]
+        task["resolved_config"]["publication_targets"] = [
+            {"id": "html-public", "format": "html", "enabled": True, "settings": {}},
+            {"id": "rss-public", "format": "rss", "enabled": True, "settings": {}},
+        ]
+        task["resolved_config"]["artifact_schemas"] = {
+            "structured_dataset": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "required": ["records"],
+                "properties": {
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["title"],
+                            "properties": {"title": {"type": "string"}},
+                            "additionalProperties": False,
+                        },
+                    }
+                },
+                "additionalProperties": False,
+            }
+        }
+        run["task_request"]["revision"] = run["instance_revision"]
+        run["task_lifecycle"] = "running"
+        run["receiver_status"] = "pending"
+        run["producer_status"] = "running"
+        run["validation"] = {"status": "not_run", "checks": [], "errors": []}
+        run["deliveries"] = []
+        run["artifacts"] = []
+        run["publications"] = []
+        run["last_event_sequence"] = 0
+        run.pop("accepted_delivery_id", None)
+        run.pop("completed_at", None)
+        run.pop("outcome", None)
+        run.pop("retry_state", None)
+        for artifact in delivery["artifacts"]:
+            target = root / artifact["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data = (b'{"records":[{"title":"Example"}]}'
+                    if artifact["media_type"] == "application/json"
+                    else b"<html><body>Example report</body></html>")
+            target.write_bytes(data)
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+        metadata = root / "deliveries" / delivery["delivery_id"] / "delivery.json"
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        metadata.write_text(json.dumps(delivery), encoding="utf-8")
+        received = receive_delivery(
+            delivery, task, run,
+            delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+            delivery_revision="b" * 40,
+            instance_root=root,
+            received_at="2026-12-02T10:00:00+02:00",
+        )
+        self.assertEqual(received["status"], "accepted")
+        return delivery, task, received["run"], received["events"]
+
+    def registry(self):
+        registry = AdapterRegistry()
+        registry.register("html", FakeAdapter())
+        registry.register("rss", FakeAdapter())
+        return registry
+
+    def test_routes_multiple_requests_and_reuses_one_artifact(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"].append({
+                "publication_request_id": "publish-rss-copy",
+                "target_id": "rss-public",
+                "artifact_ids": ["research-report"],
+            })
+            result = prepare_publications(
+                delivery, task, run, root, self.registry(),
+                prior_events=events,
+                occurred_at="2026-12-02T10:01:00+02:00",
+            )
+            self.assertEqual(len(result["plans"]), 2)
+            self.assertEqual(len(result["events"]), 2)
+            self.assertEqual(len(result["run"]["publications"]), 2)
+            self.assertEqual(
+                {plan.format for plan in result["plans"]},
+                {"html", "rss"},
+            )
+            self.assertEqual(
+                result["plans"][0].content_digest,
+                hashlib.sha256(result["plans"][0].payload.content).hexdigest(),
+            )
+            self.assertEqual(result["run"]["last_event_sequence"], run["last_event_sequence"] + 2)
+
+    def test_retry_reuses_publication_id_and_does_not_duplicate_intent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            first = prepare_publications(
+                delivery, task, run, root, self.registry(),
+                prior_events=events,
+                occurred_at="2026-12-02T10:01:00+02:00",
+            )
+            retry = prepare_publications(
+                delivery, task, first["run"], root, self.registry(),
+                prior_events=events + first["events"],
+                occurred_at="2026-12-02T10:02:00+02:00",
+            )
+            self.assertEqual(retry["events"], [])
+            self.assertEqual(retry["plans"][0].publication_id, first["plans"][0].publication_id)
+            self.assertTrue(retry["plans"][0].is_retry)
+
+    def test_json_artifact_requires_and_obeys_typed_schema(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            artifact = next(item for item in delivery["artifacts"] if item["media_type"] == "application/json")
+            path = root / artifact["path"]
+            bad = b'{"records":[{"title":42}]}'
+            path.write_bytes(bad)
+            artifact["size_bytes"] = len(bad)
+            artifact["sha256"] = hashlib.sha256(bad).hexdigest()
+            with self.assertRaisesRegex(PublicationError, "json_artifact_schema_validation_failed"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_missing_json_schema_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            task["resolved_config"]["artifact_schemas"] = {}
+            with self.assertRaisesRegex(PublicationError, "artifact_schema_missing_or_invalid"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_unknown_target_disabled_target_and_unknown_adapter_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["target_id"] = "missing"
+            with self.assertRaisesRegex(PublicationError, "unknown_publication_target"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+            delivery["publication_requests"][0]["target_id"] = "html-public"
+            task["resolved_config"]["publication_targets"][0]["enabled"] = False
+            with self.assertRaisesRegex(PublicationError, "publication_target_disabled"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+            task["resolved_config"]["publication_targets"][0]["enabled"] = True
+            task["resolved_config"]["publication_targets"][0]["format"] = "unknown"
+            with self.assertRaisesRegex(PublicationError, "unknown_publication_adapter"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_public_payload_secret_and_unsafe_path_are_rejected(self):
+        class UnsafeAdapter:
+            def __init__(self, path, content):
+                self.path = path
+                self.content = content
+
+            def prepare(self, **kwargs):
+                return PublicationPayload(self.path, self.content, "text/html")
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            registry = AdapterRegistry()
+            registry.register("html", UnsafeAdapter("publications/x/index.html", b"ghp_abcdefghijklmnopqrstuvwxyz0123456789"))
+            with self.assertRaisesRegex(PublicationError, "public_content_security_block"):
+                prepare_publications(delivery, task, run, root, registry, prior_events=events)
+            registry = AdapterRegistry()
+            registry.register("html", UnsafeAdapter("../private.txt", b"safe"))
+            with self.assertRaisesRegex(PublicationError, "unsafe_publication_path"):
+                prepare_publications(delivery, task, run, root, registry, prior_events=events)
+
+
+if __name__ == "__main__":
+    unittest.main()
