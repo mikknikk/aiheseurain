@@ -684,7 +684,13 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
 
             with patch(
                 "scripts.process_v2_inbox.utc_now",
-                return_value="2026-12-02T09:30:00+02:00",
+                side_effect=[
+                    "2026-12-02T09:30:00+02:00",
+                    "2026-12-02T09:30:00+02:00",
+                    "2026-12-02T09:31:00+02:00",
+                ],
+            ), patch(
+                "scripts.process_v2_inbox.time.sleep",
             ), patch(
                 "scripts.process_v2_inbox.archive_delivery",
                 side_effect=flaky_archive,
@@ -815,7 +821,17 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
 
             with patch(
                 "scripts.process_v2_inbox.utc_now",
-                return_value="2026-12-02T09:30:00+02:00",
+                side_effect=[
+                    "2026-12-02T09:30:00+02:00",
+                    "2026-12-02T09:30:00+02:00",
+                    "2026-12-02T09:31:00+02:00",
+                    "2026-12-02T09:31:00+02:00",
+                    "2026-12-02T09:31:00+02:00",
+                    "2026-12-02T09:32:00+02:00",
+                    "2026-12-02T09:32:00+02:00",
+                ],
+            ), patch(
+                "scripts.process_v2_inbox.time.sleep",
             ), patch("scripts.process_v2_inbox.archive_delivery", side_effect=flaky_archive) as archive_mock:
                 manifest = process_inbox(inbox, archive, "f" * 40)
 
