@@ -63,8 +63,14 @@ class ExternalCronTriggerTests(unittest.TestCase):
             "https://api.github.com/repos/mikknikk/aiheseuranta/actions/workflows/queue-check.yml/dispatches",
             args,
         )
+        self.assertIn(
+            "https://api.github.com/repos/mikknikk/aiheseuranta/actions/workflows/publish-pages.yml/dispatches",
+            args,
+        )
         self.assertNotIn("test-token", args)
         self.assertIn('{"ref":"main","inputs":{"trigger_type":"scheduled"}}', args)
+        self.assertIn('{"ref":"main","inputs":{"confirm_publication":true}}', args)
+        self.assertEqual(args.count("--DISPATCH-END--"), 2)
         self.assertIn("2022-11-28", args)
 
     def test_rejects_environment_file_with_group_or_other_permissions(self):
