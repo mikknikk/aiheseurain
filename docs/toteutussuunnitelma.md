@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.207  
+**Versio:** 0.3.208  
 **Päiväys:** 2.12.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitukset, Pages-orkestrointi ja palautumismalli on toteutettu; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 ja HTML-/RSS-adapterit #326–#327 ovat valmiit; Pages-julkaisun arkisto–main–Pages-orkestrointi ja palautumistestit #328–#329 on toteutettu ohjelmistoon; ensimmäinen Pages-julkaisuyritys pysähtyi Python-moduulipolkuvirheeseen, joka korjattiin revisiossa d77f84f; käyttäjän käynnistämä uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa, joten julkista kirjoitusta tai Pages-deployta ei tehty; Pages-julkaisu liitetään samaan ulkoiseen cron-ajastukseen jonotarkistuksen kanssa; GitHub Actionsin oma Pages-schedule poistetaan ja ulkoinen käynnistysskripti lähettää molemmat workflow_dispatch-pyynnöt; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n skannerit ja tarkistustyönkulku (#330–#331) toteutettu ja todellinen instanssiskannaus onnistunut; #332:n julkaisuketjuun kytkentä vielä tekemättä; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitukset, Pages-orkestrointi ja palautumismalli on toteutettu; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 ja HTML-/RSS-adapterit #326–#327 ovat valmiit; Pages-julkaisun arkisto–main–Pages-orkestrointi ja palautumistestit #328–#329 on toteutettu ohjelmistoon; ensimmäinen Pages-julkaisuyritys pysähtyi Python-moduulipolkuvirheeseen, joka korjattiin revisiossa d77f84f; käyttäjän käynnistämä uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa, joten julkista kirjoitusta tai Pages-deployta ei tehty; Pages-julkaisu liitetään samaan ulkoiseen cron-ajastukseen jonotarkistuksen kanssa; GitHub Actionsin oma Pages-schedule poistetaan ja ulkoinen käynnistysskripti lähettää molemmat workflow_dispatch-pyynnöt; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n skannerit, lopullisten artefaktien tarkistus ja pakollinen julkaisuketjun portti (#330–#332) toteutettu ja testattu; portin live-ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. V1 on kehityskäytössä koko elinkaarensa ajan, eikä sitä ole tarkoitettu vakavaan tuotantokäyttöön. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n erillistä viimeistelyä ei tehdä rinnakkaisena kehityspolkuna ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua. Haarasuojausta ei edellytetä V1:n kehitysvaiheessa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
@@ -1585,26 +1585,18 @@ Automaattisten testien tulee lisäksi kattaa näkymien tietosisältö ja toimint
 
 #### Julkisten sisältöjen tietoturvatarkistukset (A16)
 
-Tietoturvatarkistukset kattavat koko julkisen instanssirepositorion ja GitHub Pages -julkaisuketjun, eivät vain Valvomon käyttöliittymää. Tarkistusten piiriin kuuluvat ohjelmistokoodi ja julkiset määritykset, aiheet ja seurattavat yhdistelmät, tehtäväpyynnöt ja niiden ratkaistut määritykset, lähderekisterit ja lähde-ehdotukset, ajotiedot ja tapahtumahistoria, raportit, RSS-syötteet, Valvomolle muodostettavat aineistot sekä muut julkaistavat tiedostot ja metatiedot. Myös tuotetut raportit ja muut generoidut artefaktit tarkistetaan ennen niiden julkaisemista. Tarkistukset suoritetaan sekä muutosten yhteydessä että ennen julkaisua.
+Tietoturvatarkistukset kattavat koko julkisen instanssirepositorion ja GitHub Pages -julkaisuketjun, eivät vain Valvomon käyttöliittymää. Tarkistusten piiriin kuuluvat ohjelmistokoodi ja julkiset määritykset, aiheet ja seurattavat yhdistelmät, tehtäväpyynnöt ja niiden ratkaistut määritykset, lähderekisterit ja lähde-ehdotukset, ajotiedot ja tapahtumahistoria, raportit, RSS-syötteet, Valvomolle muodostettavat aineistot sekä muut julkaistavat tiedostot ja metatiedot. Myös tuotetut raportit ja muut generoidut artefaktit tarkistetaan ennen niiden julkaisemista.
 
-Tarkistuksissa huomioidaan vähintään seuraavat riskiluokat:
-- salaisuudet, kuten API-avaimet, salasanat ja muut tunnistetiedot;
-- henkilötiedot, kuten yksityiset yhteystiedot ja henkilötunnisteet;
-- luottamuksellinen sisältö, kuten sisäiset muistiinpanot tai yksityiset lähdetiedot;
-- muu julkiseen julkaisuun kuulumaton aineisto;
-- vaaralliset tai yksityiseen kohteeseen johtavat tiedostoviittaukset ja linkit.
+Ensimmäinen versio ei käsittele salaisuuksia eikä yksityisiä tai luottamuksellisia tietoja. Julkinen instanssirepositorio, sen kaikki haarat ja Git-historia ovat julkisia. Tarkistus ei voi peruuttaa commitin julkisuutta, jos tieto on jo kirjoitettu julkiseen repositorioon. Tarkistusten tehtävänä on havaita virheelliset toimitukset ja estää niiden eteneminen Pages-julkaisuun. Jos salaisuus päätyy julkiseen repositorioon, tunniste on mitätöitävä tai vaihdettava välittömästi; tiedoston tai commitin poistaminen ei yksin tee paljastunutta tunnistetta turvalliseksi.
 
-Ensimmäinen versio ei käsittele salaisuuksia eikä yksityisiä tai luottamuksellisia tietoja. Julkinen instanssirepositorio, sen kaikki haarat ja Git-historia ovat julkisia. Siksi mikään tarkistus ei voi taata, että salaisuus tai muu luottamuksellinen tieto estetään näkymästä julkisesti, jos se on jo kirjoitettu julkiseen repositorioon: Actions-tarkistus käynnistyy vasta muutoksen saavuttua GitHubiin ja voi havaita löydöksen sekä estää jatkojulkaisun, mutta se ei peruuta commitin julkisuutta. Ennaltaehkäisy tarkoittaa, ettei tällaista tietoa koskaan toimiteta julkiseen repositorioon. Tarkistusten tehtävänä on havaita virheelliset toimitukset ja estää niiden eteneminen Pages-julkaisuun. Jos salaisuus päätyy julkiseen repositorioon, tunniste on mitätöitävä tai vaihdettava välittömästi; tiedoston tai commitin poistaminen ei yksin tee paljastunutta tunnistetta turvalliseksi. Sama koskee Git-historiaa ja muita kopioita. Tarkastelu ei rajoitu käyttöliittymässä näkyviin kenttiin: tietoa ei saa sisällyttää julkisiin tiedostoihin, selaimelle toimitettavaan aineistoon tai julkaisuketjun artefakteihin silloinkaan, kun käyttöliittymä ei näytä sitä.
-
-Automaattiset tarkistukset muodostetaan toisiaan täydentävistä menetelmistä:
-- tunnettujen salaisuusmallien tunnistus ja tarkoitukseen soveltuva salaisuuksien skannaustyökalu;
-- julkisten tiedostojen ja hakemistojen sallittujen sijaintien luetteloon perustuva tarkistus;
-- JSON-, XML-, RSS- ja muiden rakenteisten tiedostojen skeema- ja muotovalidointi sekä kiellettyjen tai yksityisten kenttien tunnistus;
-- generoitujen raporttien ja muiden julkaisuartefaktien tarkistus ennen julkaisemista;
-- soveltuvien ohjelmistoriippuvuuksien tunnettujen haavoittuvuuksien tarkistus;
-- Git-historian tarkistus, jotta nykyisestä tiedostosta poistettu salaisuus ei jää huomaamatta aiempiin committeihin.
-
-Pelkkä avainsanahaku ei riitä: tarkistukset yhdistävät salaisuuksien tunnistuksen, tiedostokohtaiset säännöt, sallitut julkaisusijainnit ja rakenteiset skeemat. Tarkkojen skannaustyökalujen, sääntöjen ja teknisten asetusten valinta tehdään myöhemmässä toteutussuunnittelussa.
+Automaattiset tarkistukset muodostuvat toisiaan täydentävistä menetelmistä:
+- tunnettujen salaisuusmallien tunnistus ja tiedostokohtaiset tietoluokkatarkistukset;
+- julkisten tiedostojen ja hakemistojen sallittujen sijaintien allowlist;
+- JSON- ja JSONL-aineistojen rakenteisten yksityiskenttien tunnistus sekä skeema- ja muotovalidointi;
+- henkilötietokuvioiden ja yksityisverkon URL-osoitteiden tunnistus;
+- Git-historian tarkistus, jotta nykyisestä tiedostosta poistettu sisältö ei jää huomaamatta aiempiin committeihin;
+- ohjelmiston ja instanssin riippuvuusmanifestien sekä GitHub Actions -työnkulkujen tarkistus;
+- generoitujen julkaisuartefaktien tarkistus niiden lopullisessa muodossa ja tiivisteiden varmennus.
 
 Löydökset luokitellaan seuraavasti:
 - **critical:** todennäköinen salaisuus tai käyttöoikeustunniste; julkaisu estetään;
@@ -1612,22 +1604,20 @@ Löydökset luokitellaan seuraavasti:
 - **warning:** epäilyttävä osuma, jonka luonne ei ole automaattisesti varma; julkaisu odottaa manuaalista arviointia;
 - **note:** muu huomionarvoinen mutta ei suoraan estävä riski; löydös kirjataan.
 
-Tarkistuksen epäonnistuminen, aikakatkaisu tai tuloksen puuttuminen ei merkitse onnistumista: julkaisua ei jatketa, jos pakollista tarkistusta ei voida suorittaa tai sen tulosta ei voida luotettavasti tulkita. Epäilyttävää sisältöä ei poisteta, korjata tai muokata automaattisesti, vaan löydös raportoidaan ja julkaisu pysäytetään sovitun vakavuusluokan mukaisesti.
-
-Väärän positiivisen poikkeus sidotaan yksittäiseen, täsmällisesti yksilöityyn löydökseen. Poikkeukseen kirjataan perustelu, hyväksyjä ja hyväksymisajankohta versionhallittuun poikkeusmääritykseen. Poikkeus ei ohita muita tarkistuksia, ja se arvioidaan uudelleen, jos tiedosto tai tarkistussääntö muuttuu. Tavallisella poikkeuksella ei voi ohittaa critical-löydöstä.
+Tarkistuksen epäonnistuminen, aikakatkaisu tai tuloksen puuttuminen ei merkitse onnistumista: julkaisua ei jatketa, jos pakollista tarkistusta ei voida suorittaa tai sen tulosta ei voida luotettavasti tulkita. Epäilyttävää sisältöä ei poisteta, korjata tai muokata automaattisesti.
 
 Julkaisuketjun pakollinen järjestys on:
 1. muutoksen tai uuden raporttitoimituksen vastaanotto;
 2. rakenteisten tiedostojen ja skeemojen validointi;
-3. tietoturvatarkistukset;
-4. löydösten ja mahdollisten hyväksyttyjen poikkeusten arviointi;
-5. julkaisuartefaktin muodostaminen;
-6. muodostetun artefaktin uusi tietoturvatarkistus;
-7. GitHub Pages -julkaisu vain, jos kaikki pakolliset tarkistukset ovat onnistuneet eikä estäviä löydöksiä ole.
+3. koko julkisen instanssirepositorion Git-historian, haarojen ja polkujen tarkistus;
+4. riippuvuuksien ja GitHub Actions -määritysten tarkistus;
+5. lopullisten staging-payloadien tietosisällön ja tiivisteiden tarkistus;
+6. onnistuneiden tulosten kirjaaminen kanoniseen arkistohistoriaan;
+7. julkinen main-kirjoitus vain, jos kaikki tarkistukset onnistuvat ja tarkistetut haararevisiot eivät ole muuttuneet;
+8. Pages-artifaktin rakentaminen, sen täsmällisen tiedostojoukon, sisällön ja tiivisteiden uusi tarkistus sekä tuloksen kirjaaminen;
+9. Pages-deploy vain onnistuneen toisen tarkistuksen jälkeen.
 
-Samat pakolliset tarkistukset koskevat jokaista julkaisupolkua. Mikään vaihtoehtoinen tai manuaalinen julkaisupolku ei saa ohittaa niitä. Ensimmäisessä versiossa tarkistukset toteutetaan GitHub Actions -työnkuluissa; erillistä jatkuvaa tietoturvavalvontapalvelua tai monimutkaista poikkeusten hallintajärjestelmää ei rakenneta. Poikkeukset riittävät tallentaa perusteltuna, versionhallittuna määrityksenä.
-
-Myöhemmässä toteutuksessa testataan vähintään synteettisen testisalaisuuden tunnistus tiedostosta ja Git-historiasta, yksityisten kenttien tunnistus, sallittujen esimerkkiaineistojen läpäisy, väärän positiivisen poikkeuksen rajaus, estävän löydöksen vaikutus julkaisun pysäyttämiseen, tarkistuksen virhe- ja aikakatkaisutilanteet sekä se, ettei julkaisemattomaksi tarkoitettu aineisto päädy Pages-artifaktiin. Testeissä käytetään vain synteettisiä arvoja, ei oikeita salaisuuksia tai henkilötietoja.
+Samat pakolliset tarkistukset koskevat jokaista julkaisupolkua. Mikään vaihtoehtoinen tai manuaalinen julkaisupolku ei saa ohittaa niitä. Nykyinen Pages-rakennin sallii julkisina tiedostoina HTML-, HTM- ja XML-muodot. JSON-aineistot validoidaan rakenteisesti ja skannataan repositorion historiatarkistuksessa, mutta niitä ei nykyinen Pages-rakennin julkaise.
 
 A16:n tekninen toteutus on jaettu seuraaviin GitHub-issueihin:
 
@@ -1635,13 +1625,13 @@ A16:n tekninen toteutus on jaettu seuraaviin GitHub-issueihin:
 - [#331](https://github.com/mikknikk/aiheseurain/issues/331): ohjelmisto- ja instanssirepositorion riippuvuuksien sekä GitHub Actions -työnkulkujen tietoturvatarkistus.
 - [#332](https://github.com/mikknikk/aiheseurain/issues/332): lopullisten julkaisuartefaktien tarkistus sekä kaikkien A16-tulosten kytkentä pakolliseksi, fail-closed-julkaisuportiksi ennen julkista main-kirjoitusta ja Pages-deployta.
 
-#330 ja #331 voidaan toteuttaa rinnakkain. #332 riippuu molempien tuloksista ja vaiheen 11 julkaisuketjusta (#328). Tarkistustulokset sidotaan täsmälliseen ohjelmisto- ja instanssirevisioon, julkaisutunnisteeseen ja artefaktien tiivisteisiin. Puuttuva, epäonnistunut, vanhentunut tai eri sisältöön kohdistuva tarkistustulos estää julkaisun. Testeissä käytetään vain synteettisiä salaisuuksia ja henkilötietoja.
+#330–#332 on toteutettu ja suljettu. Julkaisutyönkulku suorittaa ennen main-kirjoitusta kolmen instanssihaaran Git-historian ja allowlistin tarkistuksen, molempien repositorioiden riippuvuus- ja Actions-määritystarkistuksen, pip-auditin sekä lopullisten staging-payloadien skannauksen. Onnistunut tulos kirjataan kanoniseen `publication_validated`-tapahtumaan ja sidotaan julkaisutunnisteeseen, ohjelmisto- ja instanssirevisioihin, haarojen kärki-SHA-tunnisteisiin, tarkistusraportteihin, julkaisumanifestiin ja lopullisen tiedoston tiivisteeseen. Haarojen kärjet tarkistetaan uudelleen ennen main-kirjoitusta ja main-push on CAS-suojattu.
 
-A16:n tekninen toteutus issueissa #330 ja #331 on valmis ja tiketit on suljettu. #330 skannaa instanssirepositorion kaikkien kolmen haaran saavutettavan Git-historian, valvoo nykyisten haarakärkien haarakohtaisia polkuallowlistejä ja tunnistaa salaisuuksia, yksityisiä kenttiä sekä korkean varmuuden henkilötieto- ja yksityisverkkokuvioita. Todellinen ajo [46894293170](https://github.com/mikknikk/aiheseuranta/actions/runs/46894293170) tarkisti 672 committia, 17 697 puupolkua ja 328 yksilöllistä blobia; estäviä löydöksiä ei ollut. #331:n molempien repositorioiden riippuvuus- ja Actions-määritystarkistus läpäisi, ja pip-audit ei löytänyt tunnettuja haavoittuvuuksia ohjelmistorepon Python-vaatimusmanifesteista.
+Main-kirjoituksen ja arkistoon kirjaamisen jälkeen Pages-artifakti tarkistetaan uudelleen: tiedostojoukon on vastattava manifestia täsmälleen, jokaisen tiedoston SHA-256-tiivisteen on täsmättävä ja myös generoitu `index.html` skannataan. Toinen kanoninen `publication_validated`-tapahtuma kirjataan ennen Pages-artifaktin latausta ja deployta. Pages-vaihe vaatii saman julkaisu-, ohjelmisto- ja instanssirevision `pre_main`-tarkistuksen sekä vastaavan artefaktitiivisteen. RSS:n useat samaan polkuun kohdistuvat julkaisut sidotaan lopullisen aggregaattitiedoston tiivisteeseen. Portin tulos on idempotentti; uusi haararevisio tai raporttijoukko tuottaa uuden tarkistustapahtuman.
 
-Toteutuksen tiedostot, haarakohtainen allowlist, testit ja fail-closed-rajaukset on kuvattu dokumentissa [A16 – julkisen repositorion ja riippuvuuksien tietoturvatarkistus](a16-security-audit.md). Instanssirepon oma auditointityönkulku käynnistyy jokaisella haarapäivityksellä sekä manuaalisesti. Se ei vielä ole kytketty julkaisuketjuun eikä yksin estä julkaisua.
+Toteutuksen skannerit, raportit, porttitapahtuman skeema, testit ja fail-closed-rajaukset on kuvattu dokumentissa [A16 – tietoturvatarkistus](a16-security-audit.md). Instanssirepon oma historiatarkistus käynnistyy jokaisella haarapäivityksellä sekä manuaalisesti. Julkaisukohtainen portti suoritetaan, kun julkaisumanifestissa on julkaistavaa sisältöä; tyhjä jono säilyy no-op-toimintona.
 
-#332 vastaa lopullisten julkaisuartefaktien tarkistamisesta ja kaikkien A16-tulosten sitomisesta täsmällisiin ohjelmisto- ja instanssirevisioihin, julkaisutunnisteeseen ja artefaktien tiivisteisiin ennen julkista kirjoitusta. Tämä kytkentä tehdään erikseen.
+Ohjelmistorepositorion A16:n kohdennetut testit ja koko yksikkö- ja sopimustestikokonaisuus läpäisivät CI:n. Portti on kytketty julkaisuun, mutta sen todellinen suoritus aidolla hyväksytyllä V2-toimituksella odottaa ensimmäistä tällaista toimitusta. A16 ei itsessään hyväksy ensimmäistä V2-julkaisua eikä aktivoi tuottajaa tai automaattista vastaanottoa.
 
 #### Julkaisut, versioiden kiinnittäminen ja yhteensopivuus
 
@@ -2069,3 +2059,4 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 - **0.3.205 (2.12.2026):** aloitettiin A16:n tekninen toteutus issueissa #330 ja #331. Lisättiin koko Git-historian skanneri, haarakohtainen polkuallowlist, riippuvuus- ja GitHub Actions -konfiguraatiotarkistin, pip-audit-työnkulku, testit ja toteutuksen tietoturvadokumentaatio. #332:n julkaisuketjuun kytkentä jätettiin erilliseksi työksi.
 - **0.3.206 (2.12.2026):** suljettiin A16:n teknisen toteutuksen issueet #330 ja #331. Todellinen instanssiskannaus kattoi kolme haaraa, 672 committia ja 328 yksilöllistä blobia ilman estäviä löydöksiä; riippuvuus- ja Actions-tarkistukset sekä pip-audit läpäisivät. Instanssirepoon lisättiin jokaisella haarapäivityksellä ja manuaalisesti käynnistyvä auditointityönkulku. Ohjelmistorepositorion koko 364 yksikkö- ja sopimustestin kokonaisuus läpäisi CI-ajossa [46894204188](https://github.com/mikknikk/aiheseurain/actions/runs/46894204188). #332:n julkaisuketjuun kytkentä säilytettiin erillisenä tehtävänä.
 - **0.3.207 (2.12.2026):** täydennettiin A16:n hyväksyttyä toteutusta koskeva varmennusnäyttö: koko ohjelmistorepositorion 364 yksikkö- ja sopimustestin kokonaisuus läpäisi CI-ajossa 46894204188.
+- **0.3.208 (2.12.2026):** toteutettiin ja suljettiin A16:n kokoava issue #332. Julkaisutyönkulku tarkistaa historian, haarojen kärjet, riippuvuudet/Actions-määritykset ja lopulliset staging-payloadit ennen main-kirjoitusta; Pages-artifakti tarkistetaan uudelleen ennen deployta. Molemmat tulokset sidotaan kanonisiin `publication_validated`-tapahtumiin, täsmällisiin revisioihin ja SHA-256-tiivisteisiin. Tyhjä jono säilyy no-op-toimintona. Portin todellinen ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta.
