@@ -69,6 +69,7 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(result["run"]["accepted_delivery_id"], delivery["delivery_id"])
             self.assertEqual([event["sequence"] for event in result["events"]], [1, 2, 3, 4])
             self.assertEqual(result["run"]["last_event_sequence"], 4)
+            self.assertEqual(result["run"]["deliveries"][0]["path"], f"deliveries/{run['run_id']}/{delivery['delivery_id']}/delivery.json")
 
     def test_duplicate_delivery_is_idempotent_and_conflicting_reuse_is_detected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -176,6 +177,11 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertTrue(archived_artifact.exists())
             self.assertTrue((archive / "runs" / run["run_id"] / "run.json").exists())
             self.assertTrue((archive / "runs" / run["run_id"] / "events.jsonl").exists())
+            archived_run = json.loads((archive / "runs" / run["run_id"] / "run.json").read_text(encoding="utf-8"))
+            self.assertEqual(archived_run["run_id"], run["run_id"])
+            archived_events = (archive / "runs" / run["run_id"] / "events.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(archived_events), 4)
+            self.assertEqual(json.loads(archived_events[-1])["event_type"], "delivery_accepted")
             cleanup_inbox_after_archive(inbox, paths)
             self.assertFalse((inbox / "deliveries" / delivery["delivery_id"]).exists())
 
