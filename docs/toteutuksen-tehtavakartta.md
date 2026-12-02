@@ -380,21 +380,20 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Riippuvuudet:** vaiheet 2–14. Yksittäisten toteutusten yksikkö-, muutoksen laajuiset integraatio-, negatiiviset ja regressiotestit tehdään niiden omien toteutustikettien yhteydessä. Vaiheen 15 erilliset tiketit kattavat järjestelmätason testikokonaisuudet, kuten päästä päähän -testauksen, laajan palautumis- ja tietoturvavarmennuksen sekä kokonaisuuden integraatiotestauksen. Tässä vaiheessa ei paikata aiemmista toteutustiketeistä puuttuvia perustason testejä.
 
-### Vaihe 16 – Nykyisten automaatioiden mahdollisen siirtymän erillinen suunnittelu
+### Vaihe 16 – V1:n jatkon arviointi V2:n käyttöönoton jälkeen
 
-**Tavoite:** arvioida mahdollinen siirtymä nykyisistä automaatioista uuteen järjestelmään erillisenä päätöksenä.
+**Tavoite:** tehdä vasta V2:n kokonaisvaltaisen testauksen ja todellisen instanssikäyttöönoton jälkeen perusteltu päätös V1:n varalla pitämisestä, mahdollisesta viimeistelystä tai käytöstä poistamisesta.
 
 Mahdolliset tehtäväkokonaisuudet:
-- siirtymän tarpeen ja rajauksen arviointi;
-- nykyisten automaatioiden, ajastusten, ohjeiden ja tietojen kartoitus;
-- aihe- ja tehtäväkohtaisten vastaavuuksien suunnittelu;
-- tietojen säilyttämisen ja mahdollisen historian siirron arviointi;
-- siirtymän riskit, palautumissuunnitelma ja hyväksymiskriteerit;
-- käyttäjän erillinen päätös siitä, toteutetaanko siirtymä.
+- V1:n todellisen toimintakunnon, riippuvuuksien ja palautumiskyvyn arviointi;
+- V1:n varalla pitämisen hyötyjen ja ylläpitokustannusten vertailu;
+- tarvittaessa V1:n rajatun viimeistelyn tarpeen ja hyväksymiskriteerien määrittely;
+- mahdollisen siirtymän, historian säilyttämisen ja palautumissuunnitelman arviointi;
+- käyttäjän erillinen päätös jatkotoimista ennen V1:n muuttamista tai käytöstä poistamista.
 
-**Tuotokset:** siirtymäsuunnitelma ja erillinen hyväksymispäätös tai perusteltu päätös olla siirtymättä.
+**Tuotokset:** dokumentoitu päätös V1:n jatkosta. Siirtymäsuunnitelma tai V1:n viimeistelytyöt laaditaan vain, jos niille on erillinen hyväksyntä.
 
-**Riippuvuudet:** uuden järjestelmän kokonaisuuden arviointi vaiheen 15 jälkeen. Tämä vaihe ei ole lupa muuttaa nykyisiä automaatioita, ajastuksia, ohjeita tai kohdekeskusteluja.
+**Riippuvuudet:** V2:n vaihe 15, A16:n julkaisua edeltävä tarkistus sekä V2:n todellinen instanssikäyttöönotto ja sen toiminnan seuranta. Tämä vaihe ei ole lupa muuttaa V1:n automaatioita, ajastuksia, ohjeita tai kohdekeskusteluja.
 
 ## 3. Vaiheiden väliset riippuvuudet ja rinnakkaisuus
 
@@ -415,7 +414,7 @@ Pääasiallinen etenemispolku on:
 13. Etusivu ja Valvomo.
 14. RSS-lukija ja saavutettavuus.
 15. Integraatio- ja kokonaisuustestit.
-16. Mahdollisen siirtymän erillinen suunnittelu.
+16. V1:n jatkon arviointi V2:n käyttöönoton jälkeen.
 
 Luettelo kuvaa riippuvuuksien päälinjaa, ei sitä, että kaikki vaiheet olisivat täysin peräkkäisiä. Esimerkiksi promptien valmistelua voidaan tehdä rinnakkain muiden tietosopimuksiin perustuvien töiden kanssa, ja käyttöliittymän runkoa voidaan valmistella ennen kaikkien näkymien taustatietojen valmistumista. Rinnakkaisuus sallitaan vain, kun työn tarvitsemat tietosopimukset ja riippuvuudet ovat riittävän vakaat.
 
