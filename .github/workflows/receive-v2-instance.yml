@@ -1,0 +1,104 @@
+name: Process Aiheseurain v2 inbox
+
+on:
+  workflow_call:
+    inputs:
+      software_revision:
+        description: "Tämän vastaanottotyönkulun ja käsittelykoodin täsmällinen ohjelmistorevisio."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiheseurain-v2-receiver-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  receive:
+    name: Validate, archive, then remove inbox deliveries
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Hae käsittelemättömien toimitusten haara
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository }}
+          ref: raportit-inbox
+          path: inbox
+          fetch-depth: 0
+
+      - name: Hae kanonisen ajotilan ja arkiston haara
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository }}
+          ref: raportit-arkisto
+          path: archive
+          fetch-depth: 0
+
+      - name: Hae vastaanoton ohjelmistorevisio
+        uses: actions/checkout@v5
+        with:
+          repository: mikknikk/aiheseurain
+          ref: ${{ inputs.software_revision }}
+          path: software
+          persist-credentials: false
+
+      - name: Ota Python käyttöön
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Asenna ohjelmiston riippuvuudet
+        run: python -m pip install -r software/requirements.txt
+
+      - name: Validoi toimitukset ja muodosta arkistopäivitys
+        env:
+          INBOX_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          INBOX_HEAD=$(git -C inbox rev-parse HEAD)
+          ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
+          echo "$INBOX_HEAD" > "$RUNNER_TEMP/inbox-head"
+          echo "$ARCHIVE_HEAD" > "$RUNNER_TEMP/archive-head"
+          python software/scripts/process_v2_inbox.py \
+            --inbox-root inbox \
+            --archive-root archive \
+            --inbox-revision "$INBOX_HEAD" \
+            --manifest-output "$RUNNER_TEMP/v2-cleanup-manifest.json"
+
+      - name: Julkaise arkistopäivitys CAS-suojatusti
+        run: |
+          set -euo pipefail
+          git -C archive config user.name "github-actions[bot]"
+          git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C archive add -A
+          if git -C archive diff --cached --quiet; then
+            echo "Arkisto on jo ajan tasalla; uusia arkistotiedostoja ei tarvittu."
+          else
+            git -C archive commit -m "automation: archive processed v2 deliveries"
+            (cd archive && python ../software/scripts/git_cas_push.py \
+              --expected-head "$(cat "$RUNNER_TEMP/archive-head")" \
+              --remote origin --branch raportit-arkisto)
+          fi
+
+      - name: Poista inboxista vain arkistoidut ja varmennetut toimitukset
+        run: |
+          set -euo pipefail
+          python software/scripts/process_v2_inbox.py \
+            --inbox-root inbox \
+            --cleanup-manifest "$RUNNER_TEMP/v2-cleanup-manifest.json"
+          git -C inbox config user.name "github-actions[bot]"
+          git -C inbox config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C inbox add -A
+          if git -C inbox diff --cached --quiet; then
+            echo "Inbox ei vaatinut muutoksia."
+          else
+            git -C inbox commit -m "automation: remove archived v2 deliveries"
+            (cd inbox && python ../software/scripts/git_cas_push.py \
+              --expected-head "$(cat "$RUNNER_TEMP/inbox-head")" \
+              --remote origin --branch raportit-inbox)
+          fi
