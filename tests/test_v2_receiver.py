@@ -288,6 +288,32 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(archived_events[-1]["event_type"], "delivery_rejected")
             self.assertTrue(inbox.joinpath("deliveries", delivery["delivery_id"], "delivery.json").exists())
 
+    def test_partial_archive_write_failure_preserves_inbox_package(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=inbox,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            with patch.object(Path, "replace", side_effect=OSError("simulated atomic replace failure")):
+                with self.assertRaises(OSError):
+                    archive_delivery(
+                        inbox, archive, delivery=delivery,
+                        delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                        run=result["run"], events=result["events"],
+                    )
+            self.assertTrue(
+                (inbox / "deliveries" / delivery["delivery_id"] / "delivery.json").is_file()
+            )
+            self.assertFalse(
+                (archive / "deliveries" / run["run_id"] / delivery["delivery_id"] / "delivery.json").exists()
+            )
+
     def test_archive_readback_failure_preserves_inbox_package(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
