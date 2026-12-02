@@ -102,6 +102,8 @@ class AdapterRegistry:
 def _validate_inline_schema(schema: dict[str, Any]) -> Draft202012Validator:
     if not isinstance(schema, dict):
         raise PublicationError("artifact_schema_missing_or_invalid")
+    if schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+        raise PublicationError("unsupported_artifact_schema_version")
     def inspect_refs(value: Any) -> None:
         if isinstance(value, dict):
             ref = value.get("$ref")
