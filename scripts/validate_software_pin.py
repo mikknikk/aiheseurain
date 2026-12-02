@@ -221,6 +221,7 @@ def main() -> int:
     parser.add_argument("--publish-workflow", type=Path, required=True)
     parser.add_argument("--security-workflow", type=Path, required=True)
     parser.add_argument("--receive-workflow", type=Path, required=True)
+    parser.add_argument("--orchestrator-workflow", type=Path, required=True)
     args = parser.parse_args()
 
     try:
@@ -235,6 +236,7 @@ def main() -> int:
             ("Pages-julkaisutyönkulku", args.publish_workflow, ".github/workflows/publish-pages-instance.yml"),
             ("Tietoturva-auditoinnin työnkulku", args.security_workflow, ".github/workflows/security-audit-instance.yml"),
             ("Vastaanottotyönkulku", args.receive_workflow, ".github/workflows/receive-v2-instance.yml"),
+            ("V2-orkestrointityönkulku", args.orchestrator_workflow, ".github/workflows/orchestrate-v2-instance.yml"),
         ):
             if path:
                 additional_workflows[label] = (path.read_text(encoding="utf-8"), reusable)
