@@ -1,77 +1,100 @@
-# A16 – julkisen repositorion ja riippuvuuksien tietoturvatarkistus
+# A16 – julkisen repositorion ja julkaisuartefaktien tietoturvatarkistus
 
-**Tila:** tekniset skannerit toteutettu; julkaisuketjuun kytkentä odottaa issuea #332.
+**Tila:** issueet #330–#332 toteutettu ja suljettu. Pakollinen A16-portti on kytketty V2:n Pages-julkaisutyönkulkuun. Porttia ei ole vielä ajettu aidolla V2-julkaisulla, koska instanssissa ei ole hyväksyttyä julkaisutoimitusta.
 
 ## 1. Tarkistuksen kohteet
 
-A16:n tarkistus kattaa ohjelmistorepositorion mikknikk/aiheseurain ja julkisen instanssirepositorion mikknikk/aiheseuranta.
+A16 kattaa ohjelmistorepositorion `mikknikk/aiheseurain`, julkisen instanssirepositorion `mikknikk/aiheseuranta` sekä julkiseen `main`-haaraan ja GitHub Pagesiin siirtyvät artefaktit.
 
-Instanssirepositorion tarkistus kohdistuu kaikkiin kolmeen määriteltyyn haaraan:
+Instanssirepositorion historiatarkistus kattaa kaikki kolme haaraa:
 
-- main
-- raportit-inbox
-- raportit-arkisto
+- `main`
+- `raportit-inbox`
+- `raportit-arkisto`
 
-Skanneri edellyttää, että kaikki määritellyt haarat ovat mukana tarkistuksessa. Puuttuva haara tai uusi, allowlististä puuttuva haara pysäyttää tarkistuksen.
+Kaikkien haarojen on oltava mukana. Puuttuva tai ylimääräinen haara, allowlistin ulkopuolinen nykyinen polku tai tarkistamaton Git-objektityyppi estää läpäisyn.
 
-## 2. Git-historia ja polkujen allowlist
+## 2. Git-historia ja julkisten polkujen allowlist
 
-scripts/scan_public_repository.py tarkistaa kaikkien määriteltyjen haarojen jokaisen saavutettavan commitin. Se tarkistaa lisäksi kaikista Git-viitteistä saavutettavat blob-objektit, joten nykyisestä työpuusta poistettu sisältö ei katoa tarkistuksen piiristä.
+`scripts/scan_public_repository.py` tarkistaa kaikkien kolmen haaran saavutettavan commit-historian ja blob-objektit. Myös nykyisestä haaran kärjestä poistettu sisältö tarkistetaan, jos se on säilynyt historiassa. Nykyisten haarakärkien tiedostopolut tarkistetaan haarakohtaista allowlistiä vasten:
 
-Nykyisten haarojen tiedostopolut tarkistetaan eksplisiittistä allowlistiä vasten:
+`config/security/instance-public-paths.json`
 
-config/security/instance-public-paths.json
+Skannaus tunnistaa muun muassa salaisuuksia, JSON- ja JSONL-aineistojen yksityisiä kenttiä, tarkistussummalla validoitavia suomalaisia henkilötunnuksia, puhelinnumeroita, sähköpostiosoitteita ja yksityisverkon URL-osoitteita. Se estää myös symboliset linkit, alirepositorion viitteet, suoritettavat tiedostot, Git LFS -sisällöt sekä liian suuret tai binääriset tarkistamattomat tiedostot.
 
-Allowlist on haarakohtainen. main sisältää instanssin määritykset, ohjeet, datan ja julkiset julkaisutiedostot. Inbox-haara sallii vain vastaanottamattomien toimitusten polut. Arkistohaara sallii kanonisen ajo-, toimitus-, tehtävä- ja julkaisuhistorian polut. Uusi tiedostopolku tai haara edellyttää allowlistin tietoista päivitystä.
+Kriittiset ja korkeat löydökset estävät tarkistuksen. Raportti sisältää löydöksen koodin, vakavuuden, polun ja blob-tunnisteen, ei löydetyn salaisuuden tai henkilötiedon arvoa. Skanneri ei korjaa aineistoa eikä kirjoita Git-historiaa uudelleen.
 
-Historiallisten commitien polkuja ei verrata nykyiseen allowlistiin, koska poistettuja tai uudelleenjärjestettyjä tiedostopolkuja voi olla historiassa. Niiden sisältö skannataan silti.
+## 3. Riippuvuudet ja GitHub Actions
 
-## 3. Tunnistettavat löydökset
+`scripts/check_security_configuration.py` tarkistaa molempien repositorioiden riippuvuusmanifestit ja GitHub Actions -työnkulut.
 
-Skannaus käyttää vastaanottokerroksen salaisuustunnistuksen sääntöjä ja täydentää niitä seuraavilla tarkistuksilla:
+- Pythonin `requirements*.txt`-riippuvuuksien on oltava täsmällisesti versioituja.
+- Tuntematon riippuvuusmanifestityyppi pysäyttää tarkistuksen.
+- Ulkoiset Actions- ja reusable workflow -viittaukset on kiinnitettävä 40 merkin commit-SHA:han.
+- Docker-toimintojen on oltava kiinnitetty SHA-256-digestiin.
+- Jokaisella työnkululla on oltava eksplisiittinen oikeuskartta; laajat tai tuntemattomat oikeudet hylätään.
+- `pip-audit` tarkistaa löydetyt Python-vaatimusmanifestit tunnettuja haavoittuvuuksia vasten.
 
-- yksityiset avaimet, GitHub- ja pilvipalvelutunnisteet sekä tunnistetietojen sijoittaminen tiedostoihin;
-- JSON-aineistojen yksityiset kentät, kuten sähköposti, puhelin, osoite, syntymäaika, henkilötunniste ja salaisuudet;
-- suomalaisen henkilötunnuksen ja puhelinnumeron kaltaiset korkean varmuuden henkilötietokuviot;
-- yksityisiin verkko-osoitteisiin ja paikallisiin palveluihin osoittavat URL-osoitteet;
-- symboliset linkit, liian suuret tai binääriset tarkistamattomat tiedostot.
+Tarkistustyökalujen versiot ovat ohjelmistorepositorion `requirements-security.txt`-tiedostossa.
 
-Kriittiset ja korkeat löydökset estävät tarkistuksen. Varoitukset ja huomautukset raportoidaan, mutta ne eivät yksin estä läpäisyä. Raportti sisältää löydöksen koodin, vakavuuden, polun ja blob-tunnisteen; löydettyä salaisuutta tai henkilötiedon arvoa ei tulosteta.
+## 4. Julkaisuketjuun kytketty A16-portti
 
-Skanneri ei korjaa tiedostoja eikä kirjoita Git-historiaa uudelleen. Historiasta löytynyt salaisuus vaatii erillisen korjaus- ja tarvittaessa tunnisteen mitätöintimenettelyn.
+Pakollinen portti on toteutettu ohjelmistorepositorion uudelleenkäytettävässä työnkulussa `.github/workflows/publish-pages-instance.yml`. Se suoritetaan vain, kun julkaisumanifestissa on julkaistavaa sisältöä; tyhjä jono säilyy no-op-toimintona.
 
-## 4. Riippuvuudet ja GitHub Actions
+### Ennen julkista main-kirjoitusta
 
-scripts/check_security_configuration.py tarkistaa molempien repositorioiden riippuvuusmääritykset ja GitHub Actions -työnkulut.
+1. Julkaisutyönkulku hakee täsmälliset `main`-, `raportit-inbox`- ja `raportit-arkisto`-haarojen kärjet.
+2. Se skannaa koko instanssirepositorion saavutettavan Git-historian ja nykyiset julkiset polut.
+3. Se tarkistaa molempien repositorioiden riippuvuus- ja Actions-määritykset sekä suorittaa `pip-audit`-tarkistukset.
+4. Se skannaa jokaisen lopullisen staging-payloadin täsmälliset tavut, tarkistaa payloadin SHA-256-tiivisteen ja varmistaa, että tiedosto on sallitussa julkaisupolussa ja muodossa.
+5. Se kirjaa onnistuneen tuloksen kanoniseen `events.jsonl`-historiaan `publication_validated`-tapahtumana, jonka portin vaihe on `pre_main`.
+6. Julkaisuaie ja porttitapahtumat tallennetaan ensin arkistohaaraan. Ennen main-kirjoitusta haarojen kärjet tarkistetaan uudelleen; main-kirjoituksen CAS-push estää vanhentuneeseen main-revisioon kirjoittamisen.
 
-- Pythonin requirements*.txt-riippuvuuksien on oltava täsmällisesti versioituja ==-kiinnityksiä.
-- Tunnistamattomat riippuvuusmanifestit pysäyttävät tarkistuksen, kunnes niille lisätään asianmukainen tarkistus.
-- GitHub Actions -toimintojen ja ulkoisten uudelleenkäytettävien työnkulkujen on oltava kiinnitetty 40 merkin commit-SHA:han. Paikalliset uudelleenkäytettävät työnkulut sallitaan.
-- Docker-toimintojen on oltava kiinnitettyjä SHA-256-digestiin.
-- Jokaisella työnkululla on oltava eksplisiittinen oikeuskartta. write-all, read-all, tuntemattomat oikeusalueet ja virheelliset oikeusarvot hylätään.
-- pip-audit tarkistaa kaikki löydetyt Python-vaatimusmanifestit tunnettuja haavoittuvuuksia vasten.
+### Ennen Pages-deployta
 
-Tarkistustyökalun oma versio on kiinnitetty tiedostossa requirements-security.txt.
+Kun main-kirjoitus ja sen arkistoon kirjaaminen on varmennettu, työnkulku rakentaa Pages-artifaktin. Sen jälkeen se:
 
-## 5. Fail-closed ja testaus
+1. tarkistaa, että Pages-hakemiston tiedostojoukko vastaa täsmälleen manifestia;
+2. tarkistaa jokaisen lopullisen HTML-, HTM- ja XML-tiedoston koon ja SHA-256-tiivisteen;
+3. skannaa myös generoidun `index.html`-tiedoston;
+4. kirjaa toisen `publication_validated`-tapahtuman vaiheella `pre_pages_deploy`;
+5. lataa Pages-artifaktin vasta onnistuneen tarkistuksen ja kanonisen historiakirjauksen jälkeen.
 
-Uudelleenkäytettävä työnkulku .github/workflows/security-audit-instance.yml ottaa vastaan instanssin ja ohjelmiston täsmälliset commit-SHA:t, hakee instanssin koko historian ja suorittaa skannerit. Sen käyttöoikeus on vain contents: read.
+Nykyinen julkisen Pages-artifaktin sallittu tiedostomuotojoukko on `.html`, `.htm` ja `.xml`. JSON-aineistot validoidaan niiden skeemoja ja julkisen repositorion sisältöä tarkistettaessa, mutta JSON-tiedostoja ei nykyinen Pages-rakennin julkaise. Uuden julkisen tiedostomuodon salliminen edellyttää myös sen lisäämistä rakennus- ja tarkistuspolitiikkaan.
 
-Skannerien yksikkötestit kattavat muun muassa:
-- puhtaan kolmen haaran repositorion;
-- salaisuuden, joka on poistettu nykyisestä haaran kärjestä mutta säilyy historiassa;
-- allowlistin ulkopuolisen polun;
-- puuttuvan pakollisen haaran;
-- yksityisen JSON-kentän;
-- täsmällisesti kiinnitetyt ja kiinnittämättömät riippuvuudet;
-- kiinnittämättömän GitHub Actionin ja liian laajat työnkulkuoikeudet.
+### Kanoninen jäljitettävyys
 
-Testien salaisuudet ja henkilötiedot muodostetaan synteettisesti testin suorituksen aikana. Ne eivät ole tallennettuina testitiedostoihin.
+Porttitapahtuma sitoo tarkistuksen:
 
-test-security-tools.yml ajaa koko Python-testikokonaisuuden ja ohjelmistorepositorion tietoturvamääritysten tarkistuksen muutosten yhteydessä.
+- julkaisutunnisteeseen, julkaisupyyntöön, toimitukseen ja kohteeseen;
+- yksittäisen julkaisun sisältötiivisteeseen ja lopullisen tiedoston SHA-256-tiivisteeseen;
+- täsmälliseen ohjelmistorevisioon ja instanssin main-revisioon;
+- kaikkien kolmen instanssihaaran tarkistettuihin kärki-SHA-tunnisteisiin;
+- Git-historian, määritysten, riippuvuusauditoinnin, julkaisumanifestin ja artefaktitarkistuksen raporttitiivisteisiin.
 
-## 6. Rajaus ja jäljellä oleva työ
+Kanoniseen historiaan ei tallenneta tarkistusraporttien sisältöä, salaisuuksia tai tarpeettomia henkilötietoja. RSS-syötteen useat samaan polkuun kohdistuvat julkaisut sidotaan lopullisen aggregaattitiedoston tiivisteeseen, ei välivaiheen tiedostoon.
 
-Tässä toteutuksessa ei vielä kytketä A16-tarkistusta julkaisun kirjoitusjärjestykseen. Se tehdään issueissa #332 ja #328. Ennen tätä kytkentää skannerien olemassaolo ei yksin estä julkaisutyönkulkua.
+Portti pysähtyy fail-closed-periaatteella, jos jokin raportti puuttuu tai epäonnistuu, haararevisio muuttuu tarkistuksen aikana, tiiviste ei täsmää, Pages-artifaktissa on ylimääräinen tai puuttuva tiedosto tai Pages-vaiheelta puuttuu vastaava saman revisio- ja raporttijoukon `pre_main`-tulos. Uudelleenyritys on idempotentti: samaa porttitapahtumaa ei monisteta, mutta uuden haararevision tai raporttijoukon tarkistus kirjataan uutena tapahtumana.
 
-Heuristinen skannaus ei voi todistaa, ettei aineistossa ole mitään henkilötietoa tai luottamuksellista sisältöä. Se täydentää skeema- ja julkaisukohtaisia tarkistuksia eikä korvaa ihmisen tekemää arviointia epäselvissä tapauksissa. Jo julkiseen Git-historiaan päätynyttä aineistoa ei voi tehdä jälkikäteen salaiseksi pelkällä skannauksella.
+## 5. Testaus ja varmennus
+
+Testit kattavat muun muassa:
+
+- koko kolmen haaran historian ja haararevisioiden talteenoton;
+- historiasta löytyvän poistetun salaisuuden, yksityiset JSON/JSONL-kentät, suomalaisen henkilötunnuksen ja puhelinnumeron;
+- lopullisen staging-payloadin salaisuudet, henkilötiedot ja tiiviste-erot;
+- Pages-artifaktin täsmällisen tiedostojoukon, tiivisteet ja estävät löydökset;
+- puuttuvan tai epäonnistuneen auditointiraportin, vanhentuneen main-revision ja haararevision muuttumisen;
+- kanonisen porttitapahtuman skeeman, idempotenssin ja sen, että Pages-vaihe vaatii saman auditoinnin onnistuneen `pre_main`-tuloksen;
+- useiden RSS-julkaisujen sitomisen lopullisen aggregaattitiedoston tiivisteeseen;
+- julkaisutyönkulun oikean tarkistusjärjestyksen ja sen, ettei main-kirjoitus tai Pages-artifaktin lataus ohita porttia.
+
+Testien salaisuudet ja henkilötiedot ovat synteettisiä.
+
+Toteutuksen CI-varmennus: ohjelmistorepositorion koko yksikkö- ja sopimustestikokonaisuus sekä A16:n kohdennetut testit. Tarkat viimeisimmät ajot kirjataan tehtäväkarttaan ja toteutussuunnitelmaan.
+
+## 6. Rajaukset ja käyttöönotto
+
+A16:n toteutus ei itsessään hyväksy ensimmäistä V2-julkaisua eikä aktivoi tuottajaa tai automaattista vastaanottoa. Portti on kytketty julkaisuun, mutta sen todellinen suoritus aidolla hyväksytyllä V2-toimituksella odottaa ensimmäistä tällaista toimitusta. Tyhjä julkaisujono ei suorita julkaisukohtaista porttia eikä muuta nykyistä sisältöä.
+
+Heuristinen skannaus ei voi todistaa, ettei aineistossa ole mitään henkilötietoa tai luottamuksellista sisältöä. Se täydentää skeema- ja julkaisukohtaisia tarkistuksia eikä korvaa ihmisen tekemää arviointia epäselvissä tapauksissa. Julkiseen Git-historiaan päätynyttä tietoa ei voi tehdä jälkikäteen salaiseksi pelkällä skannauksella.
