@@ -25,6 +25,7 @@ from scripts.v2_receiver import (
     receive_delivery,
     schedule_receiver_retry,
     start_receiver_retry,
+    fail_receiver_retry,
     parse_time,
     utc_now,
     safe_path,
@@ -127,7 +128,9 @@ def process_delivery_with_retry(
     """Suorita idempotentti vastaanotto/arkistointi ja retry vain tilapäisille I/O-virheille."""
     current_run = run
     current_events = list(prior_events)
-    attempt_number = 1
+    if current_run.get("retry_state", {}).get("status") == "failed":
+        raise ReceiverError("receiver_retry_exhausted_manual_review_required")
+    attempt_number = int(current_run.get("retry_state", {}).get("attempt_number", 1))
     while True:
         try:
             result = receive_delivery(
@@ -158,9 +161,22 @@ def process_delivery_with_retry(
             except (ReceiverError, ValueError) as retry_error:
                 raise ReceiverError(f"receiver_retry_unavailable:{retry_error}") from error
             if scheduled.get("event") is None:
-                raise ReceiverError(
-                    "receiver_retry_not_permitted:" + str(scheduled.get("decision", {}).get("reason", "unknown"))
-                ) from error
+                reason = str(scheduled.get("decision", {}).get("reason", "unknown"))
+                failed = fail_receiver_retry(
+                    current_run, now=utc_now(), reason=reason,
+                    prior_events=current_events,
+                )
+                full_events = current_events + [failed["event"]]
+                archive_delivery(
+                    inbox_root, archive_root, delivery=delivery,
+                    delivery_path=delivery_path, run=failed["run"],
+                    events=full_events,
+                )
+                return {
+                    "status": "retry_exhausted", "run": failed["run"],
+                    "events": [failed["event"]],
+                    "validation": failed["run"].get("validation", {}),
+                }, []
             current_run = scheduled["run"]
             current_events.append(scheduled["event"])
             retry_at = current_run["retry_state"]["next_attempt_at"]
