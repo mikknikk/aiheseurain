@@ -110,7 +110,8 @@ def prepare_all(
             raise PublicationError("task_snapshot_reference_invalid")
         task_file = safe_path(archive_root, task_path)
         task = read_json(task_file)
-        event_path = run_path.parent / "events.jsonl"
+        event_relative = f"runs/{run_id}/events.jsonl"
+        event_path = safe_path(archive_root, event_relative, must_exist=False)
         events = read_events(event_path)
         existing_by_target = dict(working_content_by_target)
         existing_by_publication = dict(working_content_by_publication)
