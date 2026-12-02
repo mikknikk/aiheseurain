@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.85  
+**Versio:** 0.1.86  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n skannerit, artefaktitarkistus ja pakollinen julkaisuketjun tietoturvaportti (#330–#332) on toteutettu ja testattu; portin todellinen ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -10,6 +10,14 @@
 Tämä tehtäväkartta jäsentää Aiheseuraimen hyväksytyn toteutussuunnitelman ja molempien toteutusversioiden tilanteen hallittaviksi työpaketeiksi. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n nykyinen toimiva kokonaisuus säilytetään toistaiseksi muuttumattomana varavaihtoehtona; sille ei avata rinnakkaista viimeistelypolkua ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. Kartta auttaa hahmottamaan työn laajuuden, riippuvuudet, tuotokset ja GitHub Issues -tehtävät.
 
 Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisiä tietosopimuksia eikä yksittäisten GitHub-issueiden hyväksymiskriteerejä. Se ei myöskään muuta hyväksyttyjä arkkitehtuuriratkaisuja tai anna lupaa nykyisten automaatioiden muuttamiseen.
+
+### 1.2 Revisiotarkistusten yhtenäistäminen
+
+Ohjelmistorevision käynnistystarkistus kattaa kaikki viisi instanssirepon kutsuvaa työnkulkua: käynnistys, jonotus, Pages-julkaisu, tietoturva-auditointi ja manuaalinen V2-vastaanotto. Kunkin `uses`-viittaus ja `software_revision`-syöte tarkistetaan kanonista `config/software.json`-arvoa vasten. Jonotustyönkulun erilliset trigger-, concurrency- ja käyttöoikeustarkistukset säilyvät.
+
+V2-vastaanotossa tehtävän, run-tietueen ja toimituksen alkuperärevisioiden yhtäpitävyys tarkistetaan yhdessä paikassa. Toimituksen sisäisten viittausten tarkistus ei toista sitä. Historiallista tehtävän ohjelmistorevisiota ei verrata vastaanottimen nykyiseen ohjelmistorevisioon; vanhojen tehtävien vastaanotto uudemmalla koodilla on sallittua, kun tehtävä/run/toimitus-ketjun alkuperärevisiot ja tehtävän omat lähdeviittaukset täsmäävät. V1:n aktiivisen tehtävän varovainen muutostarkistus jätetään ennalleen.
+
+Toteutuksen testit kattavat kaikki viisi työnkulkukiinnitystä, vanhentuneen tai puuttuvan kiinnityksen hylkäämisen, historiallisten V2-revisioiden hyväksymisen sekä tehtävä/run/toimitus-revisioristiriidan hylkäämisen.
 
 ### 1.1 GitHub-tikettien muodostamisen periaate
 
