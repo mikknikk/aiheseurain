@@ -8,6 +8,10 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 from typing import Any
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from scripts.scan_public_repository import _scan_blob
 
