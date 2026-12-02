@@ -4,17 +4,17 @@
 
 Tämä on vaihtoehtoinen tapa käynnistää instanssin nykyinen jonotarkistustyönkulku ulkoisen palvelimen cron-ajastuksesta. Ulkoinen palvelin lähettää GitHub API:lle `workflow_dispatch`-pyynnön; varsinainen jonon tarkistus ja Aiheseuraimen käsittely tapahtuvat edelleen GitHub Actionsissa.
 
-Tämä on Aiheseuraimen nykyinen ajastusratkaisu. Instanssin `queue-check.yml`-työnkulun GitHub Actions `schedule`-käynnistys on poistettu käytöstä; ulkoinen Linux-palvelin käynnistää työnkulun `workflow_dispatch`-rajapinnan kautta.
+Tämä on Aiheseuraimen nykyinen ajastusratkaisu. Ulkoinen Linux-palvelin käynnistää samalla cron-ajolla ensin `queue-check.yml`-työnkulun ja sen jälkeen `publish-pages.yml`-työnkulun `workflow_dispatch`-rajapinnan kautta. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä kummassakaan.
 
 ## Tiedostot
 
 Ohjelmistorepositorio sisältää:
 
-- `scripts/dispatch_queue_check.sh`: lähettää käynnistyspyynnön GitHub API:lle.
+- `scripts/dispatch_queue_check.sh`: lähettää käynnistyspyynnöt ensin jonotarkistukselle ja sitten hyväksytyn sisällön Pages-julkaisulle.
 - `scripts/queue-check.env.example`: ympäristötiedoston mallipohja.
 - `tests/test_external_cron_trigger.py`: käynnistysskriptin rajapintatestit.
 
-Skripti lukee oletuksena palvelimen tiedoston `/etc/aiheseurain.env`. Varsinaista tokenia tai palvelinkohtaista ympäristötiedostoa ei tallenneta Git-repositorioon. Käynnistyspyyntö välittää `trigger_type=scheduled`-syötteen, jotta ajon lähde kirjautuu Aiheseuraimen ajohistoriaan ajastettuna. Työnkulun käyttöliittymästä tehtävän manuaalisen käynnistyksen oletusarvo on edelleen `manual`.
+Skripti lukee oletuksena palvelimen tiedoston `/etc/aiheseurain.env`. Varsinaista tokenia tai palvelinkohtaista ympäristötiedostoa ei tallenneta Git-repositorioon. Käynnistyspyyntö välittää `trigger_type=scheduled`-syötteen, jotta ajon lähde kirjautuu Aiheseuraimen ajohistoriaan ajastettuna. Jonotarkistuksen käyttöliittymästä tehtävän manuaalisen käynnistyksen oletusarvo on edelleen `manual`. Pages-julkaisun ulkoinen ajastinkutsu asettaa `confirm_publication=true`; tämä vahvistaa vain julkaisutyön käynnistämisen, eikä ohita arkistoon tallennettua sisällön hyväksyntää.
 
 ## GitHub-tunniste
 
@@ -40,7 +40,7 @@ Aseta vähintään seuraavat arvot:
 |---|---|---|
 | `GITHUB_TOKEN` | Fine-grained token | palvelimella luotu salainen arvo |
 | `GITHUB_REPOSITORY` | Instanssirepositorio muodossa omistaja/nimi | `mikknikk/aiheseuranta` |
-| `GITHUB_WORKFLOW` | Käynnistettävän työnkulkutiedoston nimi | `queue-check.yml` |
+| `GITHUB_WORKFLOW` | Jonotarkistuksen työnkulkutiedoston nimi | `queue-check.yml` |
 | `GITHUB_BRANCH` | Työnkulun käynnistävä haara | `main` |
 | `GITHUB_API_URL` | GitHub API:n perusosoite | `https://api.github.com` |
 
@@ -73,7 +73,7 @@ Testaa käsin:
 sudo /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
-Tarkista tämän jälkeen instanssirepositorion GitHub Actions -näkymästä, että `Check Aiheseurain task queue` käynnistyi tapahtumalla `workflow_dispatch`.
+Tarkista tämän jälkeen instanssirepositorion GitHub Actions -näkymästä, että sekä `Check Aiheseurain task queue` että `Publish approved V2 content to GitHub Pages` käynnistyivät tapahtumalla `workflow_dispatch`.
 
 ## Crontab
 
@@ -83,7 +83,7 @@ Lisää ajastus root-käyttäjän crontabiin:
 sudo crontab -e
 ```
 
-Esimerkiksi nykyistä 15 minuutin rytmiä vastaava rivi:
+Nykyinen 15 minuutin rytmi käynnistää samalla skriptillä molemmat työnkulut:
 
 ```cron
 */15 * * * * /usr/local/bin/aiheseurain-kaynnista.sh
@@ -98,11 +98,23 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 - Instanssin `queue-check.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys.
 - Ohjelmistorepon instanssivalidointi edellyttää `workflow_dispatch`-käynnistystä, mutta ei `schedule`-määritystä. Näin ulkoisen cron-ajastuksen käyttämä työnkulku hyväksytään ilman GitHub Actionsin omaa aikataulutettua käynnistystä. Jos `schedule` on käytössä, validointi tarkistaa sen edelleen suhteessa `queue_policy.check_interval_minutes`-arvoon; ilman `schedule`-määritystä tämä tarkistus jätetään pois, koska palvelimen crontabia ei voida lukea GitHub Actionsista.
 - GitHub Actions -työnkulun käyttöoikeuksien ja concurrency-asetusten on säilyttävä nykyisen toteutuksen mukaisina.
-- Instanssin `queue-check.yml`-työnkulussa ei ole GitHub `schedule`-käynnistystä. Ulkoisen cron-ajastimen tulee olla käytössä, jotta jonotarkistus käynnistyy automaattisesti.
-- Ulkoisen palvelimen tehtävä on vain lähettää käynnistyspyyntö. Se ei käsittele tehtäväjonoa eikä kirjoita instanssirepositorioon.
+- Instanssin `queue-check.yml`- ja `publish-pages.yml`-työnkuluissa ei ole GitHub `schedule`-käynnistystä. Ulkoisen cron-ajastimen tulee olla käytössä, jotta jonotarkistus ja hyväksytyn sisällön julkaisupyyntö käynnistyvät automaattisesti.
+- Ulkoisen palvelimen tehtävä on vain lähettää kaksi käynnistyspyyntöä. Se ei käsittele tehtäväjonoa, tarkista julkaistavaa sisältöä eikä kirjoita instanssirepositorioon.
 - GitHubin API:n hyväksymä pyyntö ei yksin takaa, että workflow suorittuu onnistuneesti. Suorituksen tila ja virheet tarkistetaan GitHub Actionsista.
 - GitHubin concurrency-asetus sarjallistaa saman instanssin työnkulkuja, mutta se ei ole ulkoisen ajastimen virheiden valvontaa. Ajastimen ja palvelimen lokitus sekä hälytykset on järjestettävä erikseen.
 
 ## Testaus
 
 Testit ajetaan ohjelmistorepon normaalin Python-testikokonaisuuden yhteydessä. Käynnistysskriptin rajapintatestit käyttävät korvattua `curl`-komentoa eivätkä ota yhteyttä GitHubiin tai tarvitse oikeaa tokenia.
+
+
+## Pages-julkaisun automaattinen käynnistys
+
+Sama ulkoinen cron-ajastus käynnistää 15 minuutin välein molemmat työnkulut tässä järjestyksessä:
+
+1. `queue-check.yml` syötteellä `trigger_type=scheduled`.
+2. `publish-pages.yml` syötteellä `confirm_publication=true`.
+
+Pages-työnkulun vahvistussyöte sallii automaattisen käynnistyksen, mutta varsinainen julkaisu rajoittuu edelleen kanoniseen arkistoon hyväksyttyihin ja julkaistavaksi pyydettyihin aineistoihin. Tyhjä jono päättyy ilman kirjoituksia tai Pages-deployta. Manuaalinen `workflow_dispatch` säilyy erillisenä ja vaatii saman vahvistuksen.
+
+Skriptin ohjelmistorepositoriossa oleva versio on asennettava palvelimelle uudelleen, jotta ulkoinen palvelin alkaa lähettää myös Pages-käynnistyspyynnön. Asennus korvaa vain `/usr/local/bin/aiheseurain-kaynnista.sh`-skriptin; `/etc/aiheseurain.env`, token ja crontab-rivi säilyvät ennallaan.
