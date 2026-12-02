@@ -392,7 +392,7 @@ class V2ReceiverTests(unittest.TestCase):
             delivery_path = archive / "deliveries" / run["run_id"] / delivery["delivery_id"] / "delivery.json"
             run_path.parent.mkdir(parents=True)
             events_path.write_text(
-                "".join(json.dumps(event) + "\\n" for event in received["events"]),
+                "".join(json.dumps(event) + "\n" for event in received["events"]),
                 encoding="utf-8",
             )
             run_path.write_text(json.dumps(received["run"]), encoding="utf-8")
