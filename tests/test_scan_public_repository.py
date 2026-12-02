@@ -83,6 +83,11 @@ class PublicRepositoryScanTests(unittest.TestCase):
         self.assertEqual(result["branches"], ["main", "raportit-arkisto", "raportit-inbox"])
         self.assertGreaterEqual(result["commits_checked"], 3)
 
+    def test_report_contains_exact_tip_revision_for_every_required_branch(self):
+        result = self._scan()
+        self.assertEqual(set(result["branch_revisions"]), {"main", "raportit-inbox", "raportit-arkisto"})
+        self.assertEqual(result["branch_revisions"]["main"], self._git("rev-parse", "refs/remotes/origin/main").stdout.decode().strip())
+
     def test_secret_removed_from_tip_is_still_found_in_history(self):
         token = "ghp_" + ("A" * 36)
         self._write("temporary.txt", token)
