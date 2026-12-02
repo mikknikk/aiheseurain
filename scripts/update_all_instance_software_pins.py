@@ -20,6 +20,7 @@ REPOSITORY = "mikknikk/aiheseurain"
 EXTRA_WORKFLOWS = {
     ".github/workflows/publish-pages.yml": ".github/workflows/publish-pages-instance.yml",
     ".github/workflows/security-audit.yml": ".github/workflows/security-audit-instance.yml",
+    ".github/workflows/receive-v2.yml": ".github/workflows/receive-v2-instance.yml",
 }
 
 
