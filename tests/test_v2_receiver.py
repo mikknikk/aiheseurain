@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -364,6 +365,60 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(decision["run"]["approval"][0]["status"], "approved")
             self.assertEqual([event["event_type"] for event in decision["events"]],
                              ["approval_granted", "delivery_accepted"])
+
+    def test_warning_approval_cli_updates_canonical_archive_state(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            artifact = delivery["artifacts"][0]
+            target = inbox / artifact["path"]
+            data = b'{"source":"http://example.invalid/report"}'
+            target.write_bytes(data)
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+            (inbox / "deliveries" / delivery["delivery_id"] / "delivery.json").write_text(
+                json.dumps(delivery), encoding="utf-8"
+            )
+            received = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=inbox,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            run_path = archive / "runs" / run["run_id"] / "run.json"
+            events_path = run_path.parent / "events.jsonl"
+            delivery_path = archive / "deliveries" / run["run_id"] / delivery["delivery_id"] / "delivery.json"
+            run_path.parent.mkdir(parents=True)
+            events_path.write_text(
+                "".join(json.dumps(event) + "\\n" for event in received["events"]),
+                encoding="utf-8",
+            )
+            run_path.write_text(json.dumps(received["run"]), encoding="utf-8")
+            delivery_path.parent.mkdir(parents=True)
+            delivery_path.write_text(json.dumps(delivery), encoding="utf-8")
+
+            script = Path(__file__).resolve().parents[1] / "scripts" / "approve_v2_warning.py"
+            completed = subprocess.run(
+                [
+                    sys.executable, str(script),
+                    "--archive-root", str(archive),
+                    "--run-id", run["run_id"],
+                    "--delivery-id", delivery["delivery_id"],
+                    "--decision", "approve",
+                    "--actor-id", "test-maintainer",
+                    "--archive-revision", "c" * 40,
+                    "--now", "2026-12-02T10:05:00+02:00",
+                ],
+                cwd=Path(__file__).resolve().parents[1],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertIn('"status": "accepted"', completed.stdout)
+            updated = json.loads(run_path.read_text(encoding="utf-8"))
+            self.assertEqual(updated["receiver_status"], "accepted")
+            self.assertEqual(updated["approval"][0]["status"], "approved")
+            self.assertEqual(len(events_path.read_text(encoding="utf-8").splitlines()), 6)
 
     def test_warning_review_rejection_keeps_delivery_unaccepted(self):
         with tempfile.TemporaryDirectory() as temp:
