@@ -172,6 +172,34 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertTrue(any("credential_assignment" in error for error in credential_errors))
 
 
+    def test_unsafe_url_schemes_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            artifact = delivery["artifacts"][0]
+            data = b'<html><a href="javascript:alert(1)">Example</a></html>'
+            target = root / artifact["path"]
+            target.write_bytes(data)
+            artifact["media_type"] = "text/html"
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+            _, errors = verify_artifacts(delivery, root)
+            self.assertTrue(any("unsafe_url_scheme" in error for error in errors))
+
+    def test_xml_artifacts_are_parsed_before_acceptance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            artifact = delivery["artifacts"][0]
+            data = b"<root>"
+            target = root / artifact["path"]
+            target.write_bytes(data)
+            artifact["media_type"] = "application/xml"
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+            _, errors = verify_artifacts(delivery, root)
+            self.assertTrue(any("invalid_xml" in error for error in errors))
+
     def test_delivery_package_rejects_unmanifested_files(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
