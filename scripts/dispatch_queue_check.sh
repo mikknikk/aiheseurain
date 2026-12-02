@@ -68,11 +68,11 @@ case "$GITHUB_API_URL" in
         ;;
 esac
 
-GITHUB_API_URL=\${GITHUB_API_URL%/}
+GITHUB_API_URL=${GITHUB_API_URL%/}
 
 # Kirjoitetaan Authorization-otsake vain tilapäiseen, vain käyttäjän luettavaan tiedostoon.
 umask 077
-HEADER_FILE=$(mktemp "\${TMPDIR:-/tmp}/aiheseurain-header.XXXXXX") || {
+HEADER_FILE=$(mktemp "${TMPDIR:-/tmp}/aiheseurain-header.XXXXXX") || {
     echo "Virhe: väliaikaista otsaketiedostoa ei voitu luoda." >&2
     exit 1
 }
@@ -83,7 +83,7 @@ printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN" > "$HEADER_FILE"
 dispatch_workflow() {
     WORKFLOW_FILE=$1
     REQUEST_BODY=$2
-    REQUEST_URL="\${GITHUB_API_URL}/repos/\${GITHUB_REPOSITORY}/actions/workflows/\${WORKFLOW_FILE}/dispatches"
+    REQUEST_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/${WORKFLOW_FILE}/dispatches"
 
     HTTP_STATUS=$(curl \
         --silent \
