@@ -104,6 +104,15 @@
         },
         "channel_id": {
           "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "publication_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "publication_request_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
+        },
+        "target_id": {
+          "$ref": "../common/primitives.schema.json#/$defs/identifier"
         }
       },
       "required": [],
