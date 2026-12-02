@@ -81,6 +81,9 @@ def resolved_receiver_limits(task: dict[str, Any]) -> dict[str, int]:
     raw = resolved.get("receiver_limits", {}) if isinstance(resolved, dict) else {}
     if not isinstance(raw, dict):
         raise ReceiverError("receiver_limits_must_be_object")
+    unknown = set(raw) - set(DEFAULT_LIMITS)
+    if unknown:
+        raise ReceiverError("unknown_receiver_limit:" + ",".join(sorted(unknown)))
     limits = dict(DEFAULT_LIMITS)
     for name in limits:
         value = raw.get(name, limits[name])
