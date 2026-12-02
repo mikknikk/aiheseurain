@@ -1,6 +1,6 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.3  
+**Versio:** 1.0.5  
 **Päiväys:** 1.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
@@ -72,6 +72,21 @@ CSV, kuvaajat, aikajanat, ladattavat tiedostot, erilliset tietokantanäkymät ja
 
 Julkaisuhistoria on jäljitettävä ja muuttumaton. Julkaistua sisältöä ei muuteta huomaamatta. Korjaus, täydennys tai uusi versio tallennetaan uutena jäljitettävänä julkaisuna, joka viittaa tarvittaessa aiempaan julkaisuun. Sama periaate koskee RSS-itemeitä ja muita julkaisuformaatteja.
 
+### 5.1 Production-tuotosten vaiheittainen laajentaminen myöhemmissä ajoissa
+
+Jatkokehityksessä production-tehtävän aiemmin tuotettua ja hyväksyttyä aineistoa voidaan käyttää myöhemmän ajon lähtöaineistona. Näin laajaa tutkimusta, selvitystä, hakemistoa tai muuta tuotosta voidaan kasvattaa useassa erillisessä ajossa ilman, että koko työ aloitetaan joka kerta alusta.
+
+Tavoiteltavat periaatteet:
+
+- Aiempi tuotosaineisto valitaan myöhemmän ajon syötteeksi eksplisiittisesti. Uusi ajo ei saa päätellä tai hakea aiempia tuloksia epäselvästi pelkän aiheen tai samankaltaisuuden perusteella.
+- Aiemman aineiston ja uuden ajon välinen yhteys tallennetaan jäljitettävästi. Uuden aineiston ja julkaisun tulee osoittaa, mitä aiempaa aineistoa ne täydentävät (esimerkiksi `derived_from`-viitteillä).
+- Uusi ajo voi lisätä uusia lähteitä, havaintoja, tutkimustuloksia, näkökulmia tai aihealueita sekä tarvittaessa korjata aiempia päätelmiä. Täydennyksen laajuus ja suhde aiempaan tuotokseen kuvataan.
+- Aiemmin julkaistua versiota ei ylikirjoiteta. Laajennettu kokonaisuus julkaistaan uutena versiona tai erillisenä täydennyksenä, joka viittaa aiempaan julkaisuun. Julkaisuhistoriasta on voitava nähdä versioiden järjestys ja niiden väliset suhteet.
+- Tehtävän alkuperäinen tavoite ja rajaus säilyvät lähtökohtana. Jos niitä muutetaan, muutos kuvataan erikseen eikä sitä esitetä pelkkänä aineiston täydennyksenä.
+- Uuden ajon on erotettava aidosti uusi tieto aiemmasta toistetusta sisällöstä ja tuotava esiin myös aiempien johtopäätösten mahdolliset muutokset sekä niiden perusteet.
+
+Tämä on myöhempään kehitykseen kirjattu ominaisuus, ei nykyisen V2-toteutuksen tai käynnissä olevan jäkälätutkimuksen vaatimus. Sen toteutus edellyttää myöhemmin täsmennettävää tehtäväpyynnön syöteviittausten, aineistojen alkuperäketjun, julkaisujen versioinnin ja käyttöliittymien suunnittelua. Ominaisuus ei muuta nykyisiä tehtäväpyyntöjä, automaatioita tai julkaisuja.
+
 Julkiseen Pages-sivustoon viedään vain erikseen muodostettu ja validoitu julkinen julkaisu- ja käyttöliittymäaineisto. Raakoja toimituksia, sisäisiä ajotietoja, lähderekisterin mahdollisesti ei-julkisia tietoja tai muita sisäisiä tiedostoja ei julkaista sellaisinaan. Julkaisun muodostaminen ja tietoturvatarkistus kuuluvat deterministiseen vastaanotto- ja julkaisukerrokseen.
 
 ## 6. Käyttöliittymien vastuut
@@ -131,6 +146,7 @@ Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmä
 
 ## 9. Muutoshistoria
 
+- **1.0.5 – 2.12.2026:** kirjattiin jatkokehitykseen production-tuotosten vaiheittainen laajentaminen myöhemmissä ajoissa, aiempien aineistojen eksplisiittinen syöttäminen, alkuperäketju ja muuttumattomien julkaisujen versiointi.
 - **1.0.4 – 1.12.2026:** linkitettiin yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimusten tarkempi suunnitteluratkaisu.
 - **1.0.3 – 1.12.2026:** täsmennettiin production-tehtävän käynnistystavat ja poistettiin toistuva tehtäväluokan kuvaus.
 
