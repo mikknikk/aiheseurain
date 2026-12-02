@@ -285,6 +285,30 @@
             ],
             "additionalProperties": false
           }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            },
+            "required": [
+              "type",
+              "message"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
