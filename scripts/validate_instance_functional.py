@@ -145,7 +145,10 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
     if not isinstance(snapshot, dict) or snapshot.get("timezone") != timezone_name:
         errors.append(f"{task_path} | resolved_config.timezone | protected_setting | snapshotin aikavyöhykkeen on vastattava instanssin suojattua IANA-aikavyöhykettä")
         snapshot = snapshot if isinstance(snapshot, dict) else {}
-    snapshot_settings = {key: value for key, value in snapshot.items() if key not in {"timezone", "execution_policy"}}
+    snapshot_settings = {
+        key: value for key, value in snapshot.items()
+        if key not in {"timezone", "execution_policy", "publication_targets"}
+    }
 
     task_class = task.get("task_class")
     trigger = task.get("trigger", {})
