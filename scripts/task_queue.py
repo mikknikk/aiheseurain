@@ -487,7 +487,6 @@ def schedule_retry(
         "references": {"attempt_id": next_attempt_id},
         "details": {
             "summary": "Tekninen uudelleenyritys ajastettiin hyväksytyn retry-politiikan perusteella.",
-            "attempt_id": next_attempt_id,
             "phase": phase,
             "attempt_number": next_number,
             "next_attempt_at": decision["next_attempt_at"],
@@ -526,7 +525,6 @@ def start_scheduled_retry(
             "references": {"attempt_id": state["attempt_id"]},
             "details": {
                 "summary": "Retry-yritys ei ehtinyt alkaa ennen tehtävän määräaikaa.",
-                "attempt_id": state["attempt_id"],
                 "phase": state["phase"],
                 "attempt_number": state["attempt_number"],
             },
@@ -546,7 +544,6 @@ def start_scheduled_retry(
         "references": {"attempt_id": state["attempt_id"]},
         "details": {
             "summary": "Ajastettu tekninen uudelleenyritys käynnistettiin.",
-            "attempt_id": state["attempt_id"],
             "phase": state["phase"],
             "attempt_number": state["attempt_number"],
             "next_attempt_at": state["next_attempt_at"],
