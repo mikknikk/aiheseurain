@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.16  
-**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu  
+**Versio:** 1.0.17  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti  
 **Päivitetty:** 2.12.2026
 
 ## 1. Tavoite
@@ -147,9 +147,11 @@ Tuottajan onnistunut tulos voi johtaa vastaanoton hylkäykseen tai julkaisun ep�
 
 ### 4.2 Julkaisutilat
 
-Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publication_request_id, delivery_id, target_id, artifact_ids ja status sekä mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos. Delivery_id sitoo julkaisun yksiselitteisesti siihen toimitukseen, jonka artefakteja julkaistaan. Toimituksen vastaanottorevisio on samalla artefaktien sisältävä commit-revisio.
+Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publication_request_id, delivery_id, target_id, artifact_ids ja status sekä mahdollinen julkaistu polku ja osoite, julkaisuhaaran commit-revisio, julkaisu- ja varmennusajat sekä erillinen varmennustulos. Delivery_id sitoo julkaisun yksiselitteisesti siihen toimitukseen, jonka artefakteja julkaistaan. Julkaisun revision tarkoittaa main-haaran commit-SHA:ta, ei toimituksen arkistorevisiota.
 
-Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi epäonnistua muiden onnistumatta; ajo voi jäädä osittain onnistuneeksi. Julkaisun uudelleenyritys on idempotentti ja sidotaan samaan julkaisutunnisteeseen tai eksplisiittiseen uuteen yritykseen.
+Julkaisun tilan ja julkisen saatavuuden varmennus ovat eri asioita. status=pending tarkoittaa, että arkistoon on tallennettu pysyvä julkaisuaie mutta julkista commitia ei ole vielä varmennettu. status=published tarkoittaa, että julkinen sisältö on kirjoitettu main-haaraan ja luettu takaisin; se ei yksin tarkoita, että GitHub Pages olisi jo julkaissut sisällön. verification_status kertoo Pagesin ja julkisen URL:n erillisen varmennuksen (not_run, passed tai failed). Pysyvässä julkaisuvaiheen virheessä status on failed; Pages-virhe ei peru jo tehtyä main-commitia eikä muuta sen sisältöä.
+
+Julkaisun uudelleenyritys käyttää aina samaa publication_id-tunnistetta ja samaa sisältötiivistettä. Uusi publication_id luodaan vain aidolle uudelle julkaisulle, kuten korjaukselle tai täydennykselle.
 
 
 ### 4.3 Kanoninen v2-tilahaara ja säilytyspolut
@@ -166,9 +168,37 @@ Run-tietueen `task_request.repository` on `instance`, `path` on `tasks/{run_id}/
 
 `raportit-inbox` sisältää vain käsittelemättömät paketit polussa `deliveries/{delivery_id}/delivery.json` ja niiden artefaktit. Vastaanottaja validoi paketin inbox-revisiosta, kopioi sen arkistohaaraan edellä kuvattuun run-kohtaiseen polkuun, päivittää run-tietueen ja lisää tapahtumat. Inbox-paketti poistetaan vasta, kun arkistokirjoitus on julkaistu fast-forward/CAS-kirjoituksena ja arkiston sisältö on luettu takaisin ja varmennettu.
 
-`main`-haaraan ei kirjoiteta toimituspaketteja, run-tietueita eikä tapahtumahistoriaa. Sinne voidaan myöhemmin julkaista vain erikseen validoidut julkaisuartefaktit. Molempien operatiivisten haarojen ensimmäinen commit perustetaan nykyisestä `main`-haarasta; niiden sisältö ja myöhemmät muutokset eivät kuitenkaan synkronoidu automaattisesti keskenään.
+`main`-haaraan ei kirjoiteta toimituspaketteja, run-tietueita eikä tapahtumahistoriaa. Sinne kirjoitetaan vain erikseen validoidut ja hyväksytyt julkaisuartefaktit. Molempien operatiivisten haarojen ensimmäinen commit perustetaan nykyisestä `main`-haarasta; niiden sisältö ja myöhemmät muutokset eivät synkronoidu automaattisesti keskenään.
 
 Kaikki arkistohaaran muutokset tehdään ei-pakottavalla fast-forward/CAS-menettelyllä. Kilpailevan HEAD-muutoksen jälkeen vastaanottaja lukee uusimman tilan ja laskee muutoksen uudelleen. Voimakasta pushia tai historian uudelleenkirjoitusta ei sallita. Uudelleenajo on idempotentti: sama delivery_id ja sama sisältö ei lisää uusia tapahtumia eikä muuta run-tilaa; sama delivery_id eri sisällöllä kirjataan konfliktiksi.
+
+#### 4.3.1 Haarojen välinen julkaisuprotokolla
+
+Julkaisu toteutetaan pysyvään intentioon perustuvana, eteenpäin palautuvana monivaiheisena protokollana. Kahden haaran välille ei väitetä muodostuvan atomista transaktiota. Kanoninen tila pysyy aina `raportit-arkisto`-haarassa; `main` sisältää vain julkisen sisällön.
+
+1. **Valmistele ja kirjaa julkaisuaie arkistoon.** Vastaanottaja tarkistaa hyväksynnän, julkaisukohteen, artefaktiviittaukset, julkisuusrajat ja adapterin. Se muodostaa lopullisen julkaistavan tavujonon käyttäen tehtävän software_revision- ja instance_revision-revisioita sekä tallentaa sen SHA-256-tiivisteen. Yhdessä arkistohaaran CAS-commitissa run-tietueeseen lisätään pysyvä publication_id, toimitus- ja artefaktiviitteet, kohde, status=pending ja verification_status=not_run; tapahtumahistoriaan lisätään publication_started, jonka details.content_digest ja details.path yksilöivät sisällön ja tavoitepolun. Commitin on oltava luettavissa takaisin ennen kuin julkista haaraa muutetaan. RSS-adapterissa publication_id luodaan satunnaisena UUIDv4-tunnisteena ja sitä käytetään myös RSS-itemin GUIDina; sama GUID on siten tallessa kanonisessa arkistossa ennen RSS-itemin kirjoittamista. HTML-julkaisu käyttää muuttumatonta, publication_id:n yksilöimää polkua.
+
+2. **Kirjoita julkinen sisältö main-haaraan.** Vastaanottaja lukee uusimman main-HEADin, tarkistaa ettei sama publication_id tai sama RSS-GUID ole jo julkaistu ja tekee vain julkaisuartefaktit sisältävän commitin. RSS-syötteen päivitys säilyttää aiemmat itemit täsmälleen muuttumattomina; HTML-julkaisu lisätään uutena yksilöitynä tiedostona. Kirjoitus tehdään fast-forward/CAS-periaatteella ilman force pushia. Kilpailevan muutoksen jälkeen sisältö muodostetaan uudelleen uusimmasta HEADista ja tarkistetaan ennen uutta yritystä.
+
+3. **Varmenna main-commit ja viimeistele kanoninen tila.** Vastaanottaja lukee main-haarasta tavoitepolun ja vertaa sen sisältöä ennen kirjoitusta tallennettuun tiivisteeseen. Lisäksi se tarkistaa publication_id:n tai RSS-GUIDin yksilöllisyyden. Vasta tämän jälkeen arkistohaaraan tehdään uusi CAS-commit: julkaisun status muuttuu arvoon published, revision saa main-commitin SHA:n, julkaisuhetki tallennetaan ja tapahtumahistoriaan lisätään publication_committed. Jos arkistopäivitys epäonnistuu, julkaisuaie säilyy pending-tilassa ja palautuminen viimeistelee sen todellisen main-sisällön perusteella.
+
+4. **Varmenna Pages erillisenä vaiheena.** Pages-työnkulun valmistuminen ja julkisen URL:n sisältö tarkistetaan erikseen. Onnistuminen päivittää arkiston varmennustiedot ja lisää publication_verified-tapahtuman. Pagesin viive tai epäonnistuminen jättää main-commitin ja julkaisun ennalleen; uudelleenyritys käynnistää tai tarkistaa Pages-julkaisun uudelleen eikä kirjoita samaa sisältöä uudelleen eikä luo uutta publication_id:tä.
+
+5. **Käsittele epäselvät tulokset repositorion todellisen tilan perusteella.** Jos GitHubin commit-vastaus katoaa tai työnkulku keskeytyy, seuraava yritys etsii main-haarasta täsmälleen saman publication_id:n/GUIDin, polun ja tiivisteen. Täsmäävä sisältö tarkoittaa, että main-commit onnistui; arkiston viimeistelyä jatketaan ilman uutta julkista kirjoitusta. Jos sama tunniste löytyy eri sisällöllä tai tavoitepolussa on odottamaton sisältö, käsittely pysähtyy ristiriitaan eikä ylikirjoita aineistoa. Jos sisältöä ei löydy, samaa aiemmin arkistoitua intentiota voidaan yrittää uudelleen.
+
+6. **Käsittele pysyvät virheet ja korjaukset erillään.** Julkaisun tekninen tai sisältöön liittyvä pysyvä virhe kirjataan arkistoon publication_failed-tapahtumana ja status arvoksi failed. Jo tehtyä main-commitia ei poisteta tai muokata Pages-virheen vuoksi. Sisällöllinen korjaus tai täydennys on uusi julkaisu omalla publication_id:llä ja viittauksella aiempaan julkaisuun.
+
+Jokainen arkistohaaran tilasiirtymä ja siihen kuuluva tapahtumalisäys tallennetaan samassa arkistohaaran commitissa. Arkisto- ja main-haaran kirjoitukset ovat kumpikin atomisia vain oman haaransa sisällä. Kaikki kirjoitukset käyttävät ei-pakottavaa fast-forward/CAS-menettelyä; samanaikaiset julkaisut tai saman RSS-syötteen muutokset käsitellään lukemalla uusi HEAD ja laskemalla muutos uudelleen. Yhtään tilaa ei päätellä pelkästä työnkulun edellisestä tuloskoodista.
+
+| Häiriökohta | Pysyvä tila | Palautuminen |
+|---|---|---|
+| Julkaisuaie ei tallennu arkistoon | Julkaisua ei ole aloitettu | Uusi yritys muodostaa aikeen; main-haaraan ei kirjoiteta |
+| Arkistoaie tallentui, main-commitia ei syntynyt | pending | Sama intentio kirjoitetaan main-haaraan |
+| Main-commit syntyi, vastaus jäi epäselväksi | pending | Tarkista polku, tunniste ja tiiviste; älä tee uutta commitia jos sisältö täsmää |
+| Main-commit onnistui, arkiston viimeistely epäonnistui | pending | Lue mainin todellinen tila ja viimeistele run/events arkistossa |
+| Arkisto viimeistelty, Pages viivästyy tai epäonnistuu | published, varmennus not_run tai failed | Uusi Pages-rakennus ja URL-varmennus; ei uutta main-kirjoitusta |
+| Tunniste tai sisältö on ristiriidassa | failed tai manuaalista selvitystä odottava tila | Älä ylikirjoita; kirjaa ristiriita ja pysäytä julkaisu |
+
 
 Vastaanoton kokorajat voidaan kiinnittää tehtäväpyynnön `resolved_config.receiver_limits`-objektiin. Tuetut positiiviset kokonaislukukentät ovat `max_files`, `max_file_bytes` ja `max_total_bytes`; puuttuvat arvot käyttävät ohjelmiston teknisiä oletusrajoja ja virheelliset arvot pysäyttävät käsittelyn. Rajat eivät ole aihe- tai liiketoimintakohtaisia oletuksia.
 
@@ -244,6 +274,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 8. Muutoshistoria
 
+- **1.0.17 – 2.12.2026:** ratkaistiin vaiheen 11 eri haarojen julkaisuprotokolla (#324): ensin pysyvä julkaisuaie ja GUID arkistohaaraan, sitten julkinen main-commit, sen takaisinlukutarkistus ja arkiston viimeistely, lopuksi erillinen Pages-varmennus. Määriteltiin CAS-konfliktit, epäselvän commitin tunnistus, osittaisen onnistumisen palautuminen ja julkaisun tilan sekä julkisen saatavuuden erottelu. Julkaisu on idempotentti ja jatkuu samasta publication_id:stä.
 - **1.0.11 – 2.12.2026:** yhdenmukaistettiin v2-toimituspaketin konkreettinen polkurakenne tuottajapromptin ja toimitusesimerkkien kanssa: delivery.json sekä manifestissa luetellut artefaktit saman delivery_id-hakemiston alla. Täsmennettiin, että paketin ylimääräiset tiedostot hylätään. Kirjattiin avoin v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikka (#322), joka on ratkaistava ennen vastaanottotyönkulun Git-integraation viimeistelyä.
 - **1.0.10 – 1.12.2026:** täsmennettiin, ettei artefaktimanifesti sisällä oman toimituscommitinsa SHA:ta; toimituscommit yksilöi koko paketin run-tietueessa ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla.
 - **1.0.9 – 1.12.2026:** poistettiin artefaktimanifestin itseviittaava revision-kenttä; koko toimituspaketin SHA yksilöidään run-tietueen deliveries[].revision-kentässä ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla.
