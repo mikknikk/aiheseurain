@@ -21,7 +21,8 @@ class ExternalCronTriggerTests(unittest.TestCase):
         self.curl = self.fake_bin / "curl"
         self.curl.write_text(
             "#!/bin/sh\n"
-            "printf '%s\\n' \"$@\" > \"$CURL_ARGS_FILE\"\n"
+            "printf '%s\\n' \"$@\" >> \"$CURL_ARGS_FILE\"\\n"
+            "printf '%s\\n' '--DISPATCH-END--' >> \"$CURL_ARGS_FILE\"\\n"
             "printf '204'\n",
             encoding="utf-8",
         )
