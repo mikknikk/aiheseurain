@@ -10,6 +10,7 @@ Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käs
 - [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää koko toteutuksen työpaketeiksi ja ohjaa vaihekohtaisten GitHub-tikettien muodostamista.
 - [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
 - [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
+- [Jatkokehitysrekisteri](docs/jatkokehitysrekisteri.md) kokoaa ensimmäisen version ulkopuolelle ja myöhempiin versioihin siirretyt ominaisuudet yhteen paikkaan.
 - [JSON Schema -hakemiston ohje](schemas/README.md) kuvaa yhteiset tietosopimukset, skeemojen URI-tunnisteet ja versioinnin.
 - [Instanssin määritysten validointiohje](docs/instance-config.md) kuvaa rakenteellisen ja toiminnallisen validoinnin vastuut sekä käynnistystarkistukset.
 - [Ulkoisen cron-ajastuksen ohje](docs/external-cron-trigger.md) kuvaa tavan käynnistää instanssin GitHub Actions -työnkulku ulkoiselta palvelimelta.
