@@ -90,7 +90,7 @@ Testaa käsin:
 sudo /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
-Tarkista instanssirepositorion GitHub Actions -näkymästä, että yksi `Orchestrate scheduled Aiheseurain V2 cycle` -ajo käynnistyi tapahtumalla `workflow_dispatch`. Sen jobeista tulee näkyä jonotus, vastaanotto ja julkaisu tässä järjestyksessä.
+Tarkista instanssirepositorion GitHub Actions -näkymästä, että yksi `Aiheseurain V2 orchestration` -ajo käynnistyi tapahtumalla `workflow_dispatch`. Sen jobeista tulee näkyä jonotus, vastaanotto ja julkaisu tässä järjestyksessä.
 
 ## Crontab
 
