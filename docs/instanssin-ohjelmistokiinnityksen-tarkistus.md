@@ -24,7 +24,7 @@ Yhteispäivitysskripti varmistaa, että:
 
 Puuttuva tiedosto, väärä polku, ylimääräinen tai puuttuva viittaus tai vanhentunut SHA pysäyttää päivityksen. Skripti ei arvaa eikä korjaa lähtötilan ristiriitoja automaattisesti.
 
-Käynnistystyönkulku suorittaa lisäksi `scripts/validate_software_pin.py`-tarkistuksen, joka varmistaa käynnistys- ja jonotustyönkulkujen vastaavuuden sekä sen, että käytössä oleva reusable workflow -revisio vastaa kanonista arvoa.
+Käynnistystyönkulku suorittaa lisäksi `scripts/validate_software_pin.py`-tarkistuksen, joka varmistaa kaikkien kuuden käynnistävän työnkulun vastaavuuden sekä sen, että käytössä oleva reusable workflow -revisio vastaa kanonista arvoa.
 
 ## Ohjelmistorevision päivittäminen
 
