@@ -704,6 +704,28 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             self.assertEqual(events[-1]["event_type"], "delivery_accepted")
             self.assertEqual(updated_run["last_event_sequence"], len(events))
 
+    def test_permanent_receiver_error_does_not_start_retry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            delivery, task, run = self.fixture(inbox)
+            with patch(
+                "scripts.process_v2_inbox.archive_delivery",
+                side_effect=ReceiverError("permanent archive validation failure"),
+            ) as archive_mock:
+                with self.assertRaises(ReceiverError):
+                    process_delivery_with_retry(
+                        delivery, task, run,
+                        inbox_root=inbox, archive_root=root / "archive",
+                        delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                        inbox_revision="a" * 40, prior_events=[], all_runs=[],
+                        limits=resolved_receiver_limits(task),
+                    )
+            self.assertEqual(archive_mock.call_count, 1)
+            self.assertTrue(
+                (inbox / "deliveries" / delivery["delivery_id"] / "delivery.json").exists()
+            )
+
     def test_receiver_retry_deadline_marks_run_timed_out_without_retry(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
