@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.83  
+**Versio:** 0.1.84  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n skannerit, artefaktitarkistus ja pakollinen julkaisuketjun tietoturvaportti (#330–#332) on toteutettu ja testattu; portin todellinen ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -482,7 +482,17 @@ Ennen kunkin vaiheen tikettien luontia tehdään seuraava tarkistus:
 
 Vaihetta ei aloiteta ennen kuin sen toteuttamiseen tarvittavat tiketit ja riippuvuudet ovat riittävän täsmällisiä. Koko myöhempien vaiheiden tikettijonoa ei kuitenkaan lukita etukäteen.
 
-## 6. Rajaukset
+## 6. Jatkokehitykseen kirjattu ominaisuus
+
+### Production-tuotosten vaiheittainen laajentaminen
+
+Myöhemmässä kehityksessä production-tehtävän aiempia tuloksia voidaan käyttää myöhempien ajojen eksplisiittisinä lähtöaineistoina. Näin samaa tutkimusta tai muuta laajaa tuotosta voidaan täydentää useassa ajossa. Uusien ajojen tulee säilyttää jäljitettävä yhteys aiempiin aineistoihin ja julkaisuihin, erottaa uusi tieto aiemmin käsitellystä sekä kuvata mahdolliset johtopäätösten muutokset.
+
+Aiemmin julkaistua sisältöä ei ylikirjoiteta. Laajennus julkaistaan uutena versiona tai täydennyksenä, joka viittaa aiempaan julkaisuun. Tehtävän alkuperäinen tavoite säilyy, ellei muutosta erikseen määritellä.
+
+Ominaisuus on jatkokehityksen suunnittelukohde, ei nykyisen toteutusvaiheen tai käynnissä olevan production-tehtävän vaatimus. Sitä ei vielä sijoiteta yksittäiseen toteutusvaiheeseen eikä siitä luoda tikettiä ennen kuin riippuvuudet ja tarkka toteutusrajaus on suunniteltu. Arkkitehtuuriperiaate on kuvattu dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md).
+
+## 7. Rajaukset
 
 Tämä tehtäväkartta ei:
 - muuta hyväksytyn toteutussuunnitelman sisältöä tai vaiheiden järjestystä;
@@ -492,8 +502,9 @@ Tämä tehtäväkartta ei:
 - ota käyttöön haarasuojausta, pakollista PR-hyväksyntää tai vakavan tuotantokäytön menettelyjä;
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
-## 7. Muutoshistoria
+## 8. Muutoshistoria
 
+- **0.1.84 – 2.12.2026:** kirjattiin jatkokehitykseen production-tuotosten vaiheittainen laajentaminen myöhemmissä ajoissa ja sen riippuvuus aiempien aineistojen jäljitettävistä syöteviitteistä sekä muuttumattomista julkaisuversioista.
 - **0.1.73 – 2.12.2026:** muodostettiin A16:n teknisen toteutuksen issuekokonaisuus #330–#332: julkisen instanssirepositorion ja Git-historian skannaus, riippuvuuksien ja Actions-työnkulkujen tarkistus sekä lopullisten artefaktien tarkistus ja julkaisua estävä integraatioportti. A16 säilytettiin erillisenä ennen ensimmäistä todellista V2-julkaisua suoritettavana porttina; toteutusta tai automaatioita ei tässä muutoksessa käynnistetty.
 
 - **0.1.53 – 2.12.2026:** täsmennettiin vaiheen 10 issueiden toteutustilanne, lisättiin uudelleenkäytettävän vastaanottotyönkulun testauskuvaus ja korjattiin v1:n `data/tehtava.json`-polun dokumentointi v2:n run-kohtaisista tehtävätiedostoista erilliseksi. Vahvistettiin instanssirepon operatiivisten haarojen olemassaolo.
