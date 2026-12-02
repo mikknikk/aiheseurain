@@ -309,6 +309,61 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual([event["event_type"] for event in decision["events"]],
                              ["approval_granted", "delivery_accepted"])
 
+    def test_warning_review_rejection_keeps_delivery_unaccepted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            artifact = delivery["artifacts"][0]
+            target = root / artifact["path"]
+            data = b'{"source":"http://example.invalid/report"}'
+            target.write_bytes(data)
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+            (root / "deliveries" / delivery["delivery_id"] / "delivery.json").write_text(
+                json.dumps(delivery), encoding="utf-8"
+            )
+            received = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            rejected = decide_warning_review(
+                received["run"], delivery, received["events"],
+                decision="reject", actor_id="test-maintainer",
+                archive_revision="c" * 40,
+                decided_at="2026-12-02T10:05:00+02:00",
+            )
+            self.assertEqual(rejected["status"], "rejected")
+            self.assertEqual(rejected["run"]["receiver_status"], "rejected")
+            self.assertNotIn("accepted_delivery_id", rejected["run"])
+            self.assertEqual(rejected["run"]["approval"][0]["status"], "rejected")
+            self.assertEqual(rejected["events"][-1]["event_type"], "delivery_rejected")
+
+    def test_note_finding_is_recorded_without_human_approval(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            artifact = delivery["artifacts"][0]
+            target = root / artifact["path"]
+            data = b'{"comment":"TODO verify this detail"}'
+            target.write_bytes(data)
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+            (root / "deliveries" / delivery["delivery_id"] / "delivery.json").write_text(
+                json.dumps(delivery), encoding="utf-8"
+            )
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            self.assertEqual(result["status"], "accepted")
+            self.assertTrue(result["run"]["validation"]["notes"])
+            self.assertEqual(result["run"]["receiver_status"], "accepted")
+            self.assertFalse(result["run"]["approval"])
+
     def test_receiver_retry_uses_snapshot_and_same_run_id(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
