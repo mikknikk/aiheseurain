@@ -124,6 +124,8 @@ def validate_software_pin(
             triggers = queue_document.get("on")
             if not isinstance(triggers, dict) or "workflow_dispatch" not in triggers:
                 errors.append("Jonotustyönkulussa on oltava workflow_dispatch-trigger; automaattinen käynnistys hoidetaan ulkoisella cron-ajastuksella.")
+            elif "schedule" in triggers:
+                errors.append("Jonotustyönkulussa ei saa olla GitHub Actions schedule-triggeriä; ulkoinen cron on ainoa Aiheseuraimen ajastin.")
             concurrency = queue_document.get("concurrency")
             if not isinstance(concurrency, dict):
                 errors.append("Jonotustyönkulusta puuttuu instanssikohtainen concurrency-ryhmä.")
