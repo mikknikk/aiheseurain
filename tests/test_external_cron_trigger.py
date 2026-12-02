@@ -39,7 +39,7 @@ class ExternalCronTriggerTests(unittest.TestCase):
         self.env_file.write_text(
             "GITHUB_TOKEN=test-token\n"
             "GITHUB_REPOSITORY=mikknikk/aiheseuranta\n"
-            "GITHUB_WORKFLOW=queue-check.yml\n"
+            "GITHUB_WORKFLOW=orchestrate-v2.yml\n"
             "GITHUB_BRANCH=main\n"
             "GITHUB_API_URL=https://api.github.com/\n"
             + extra,
@@ -61,17 +61,14 @@ class ExternalCronTriggerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         args = self.args_file.read_text(encoding="utf-8")
         self.assertIn(
-            "https://api.github.com/repos/mikknikk/aiheseuranta/actions/workflows/queue-check.yml/dispatches",
+            "https://api.github.com/repos/mikknikk/aiheseuranta/actions/workflows/orchestrate-v2.yml/dispatches",
             args,
         )
-        self.assertIn(
-            "https://api.github.com/repos/mikknikk/aiheseuranta/actions/workflows/publish-pages.yml/dispatches",
-            args,
-        )
+        self.assertNotIn("queue-check.yml/dispatches", args)
+        self.assertNotIn("publish-pages.yml/dispatches", args)
         self.assertNotIn("test-token", args)
-        self.assertIn('{"ref":"main","inputs":{"trigger_type":"scheduled"}}', args)
-        self.assertIn('{"ref":"main","inputs":{"confirm_publication":true}}', args)
-        self.assertEqual(args.count("--DISPATCH-END--"), 2)
+        self.assertIn('{"ref":"main"}', args)
+        self.assertEqual(args.count("--DISPATCH-END--"), 1)
         self.assertIn("2022-11-28", args)
 
     def test_rejects_environment_file_with_group_or_other_permissions(self):
