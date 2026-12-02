@@ -19,6 +19,7 @@ from scripts.v2_publication import (
 class FakeAdapter:
     def prepare(self, *, publication_id, request, target, artifacts):
         artifact = next(iter(artifacts.values()))
+        assert not {"path", "repository", "sha256", "size_bytes"}.intersection(artifact.manifest)
         return PublicationPayload(
             path=f"publications/{publication_id}/index.html",
             content=b"<html><body>Approved publication</body></html>",
@@ -185,6 +186,36 @@ class V2PublicationTests(unittest.TestCase):
             task["resolved_config"]["publication_targets"][0]["enabled"] = True
             task["resolved_config"]["publication_targets"][0]["format"] = "unknown"
             with self.assertRaisesRegex(PublicationError, "unknown_publication_adapter"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_unknown_artifact_schema_version_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            task["resolved_config"]["artifact_schemas"]["structured_dataset"]["$schema"] = (
+                "https://json-schema.org/draft/07/schema#"
+            )
+            with self.assertRaisesRegex(PublicationError, "unsupported_artifact_schema_version"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_json_artifacts_are_validated_but_not_public_without_explicit_request(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"] = []
+            result = prepare_publications(
+                delivery, task, run, root, self.registry(), prior_events=events,
+            )
+            self.assertEqual(result["plans"], [])
+            self.assertEqual(result["events"], [])
+            self.assertEqual(result["run"]["publications"], [])
+
+    def test_missing_requested_artifact_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["artifact_ids"] = ["missing-artifact"]
+            with self.assertRaisesRegex(PublicationError, "publication_artifact_missing"):
                 prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
 
     def test_target_settings_cannot_export_credentials(self):
