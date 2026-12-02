@@ -136,7 +136,7 @@ def process_inbox(
             prior_events=prior_events,
             all_runs=all_runs,
         )
-        conflict_revision = inbox_revision if result["status"] == "conflict" else None
+        conflict_revision = inbox_revision if result["status"] in ("conflict", "conflict_duplicate") else None
         full_events = prior_events + result["events"]
         verified = archive_delivery(
             inbox_root,
