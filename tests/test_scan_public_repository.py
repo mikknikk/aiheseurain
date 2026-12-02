@@ -70,7 +70,7 @@ class PublicRepositoryScanTests(unittest.TestCase):
         self.assertTrue(any(item["code"] == "finnish_personal_identity_code" for item in findings))
 
     def test_private_field_in_jsonl_is_detected(self):
-        findings = _scan_blob(b'{"email":"private@example.invalid"}\\n', {"data/private.jsonl"}, "synthetic-blob")
+        findings = _scan_blob(b'{"email":"private@example.invalid"}\n', {"data/private.jsonl"}, "synthetic-blob")
         self.assertTrue(any(item["code"] == "private_field" for item in findings))
 
     def test_synthetic_finnish_phone_number_is_detected(self):
