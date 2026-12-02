@@ -271,6 +271,9 @@ Vaiheen GitHub-issuekokonaisuus:
 - `tests/test_reusable_workflow.py`: uudelleenkäytettävän vastaanottotyönkulun oikeuksien, revision-pinnauksen ja arkistointi-ennen-inbox-tyhjennystä-järjestyksen testit. Testit on lisätty, mutta CI-tulosta ei ole tässä tarkistuksessa vahvistettu.
 - V2-toimitusesimerkkien artefaktipolut yhdenmukaistettiin tuottajapromptin `deliveries/{delivery_id}/`-pakettirakenteen kanssa.
 
+**Instanssirepoon lisätty:**
+- `.github/workflows/receive-v2.yml`: manuaalinen käynnistyspiste, joka kutsuu ohjelmistorepon uudelleenkäytettävää vastaanottotyönkulkua täsmällisiin revisioihin kiinnitettynä.
+
 **Toteutuksen rajat ja estävät täsmennykset:**
 - GitHub-haaraintegraatio on toteutettu ohjelmistorepon uudelleenkäytettävänä työnkulkuna ja instanssirepon manuaalisena käynnistystiedostona. Työnkulku tekee arkistopushin ensin ja poistaa inbox-toimitukset vasta arkistoinnin ja takaisinluvun varmennuksen jälkeen. Molemmat pushit ovat odotettuun HEADiin sidottuja fast-forward/CAS-päivityksiä.
 - Vastaanottotyönkulku on tarkoituksella vain `workflow_dispatch`-käynnistettävä. Se ei sisällä push- eikä schedule-triggeriä. V2-tuottajaa tai automaattista vastaanottoa ei ole aktivoitu.
@@ -279,7 +282,7 @@ Vaiheen GitHub-issuekokonaisuus:
 - A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien kattava tarkistus on pakollinen ennen julkaisua vaiheessa 11. Vaiheen 10 toimituspaketin tarkistus ei korvaa sitä.
 - V1:n nykyinen jono, ulkoinen cron, ajastus, v1-promptit ja kohdekeskustelu pysyvät muuttumattomina. Uusi v2-tuottajapromptin 2.0.1-versio on tallennettu, mutta sitä ei ole otettu käyttöön.
 
-**Testaus ja varmennus:** testitiedosto lisättiin, mutta testejä ei ole tässä työssä suoritettu eikä GitHub Actions -testiajon onnistumista ole vahvistettu. Tikettejä ei suljeta ennen muutoksen laajuisten testien todellista suoritusta ja haaraintegraation toteutusta.
+**Testaus ja varmennus:** testitiedosto lisättiin, mutta testejä ei ole tässä työssä suoritettu eikä GitHub Actions -testiajon onnistumista ole vahvistettu. Tikettejä ei suljeta ennen muutoksen laajuisten testien todellista suoritusta; #319:n warning-/ihmishyväksyntäpolku ja #321:n retry-handoff ovat lisäksi keskeneräisiä.
 
 **Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). Kanonisen tilan säilytysmalli #322 on ratkaistu ja suljettu. Vaihetta ei suljeta ennen testitulosten vahvistusta sekä #319:n tietoturvaportin ja #321:n retry-handoffin valmistumista.
 ### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
