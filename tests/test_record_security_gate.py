@@ -55,9 +55,9 @@ class RecordSecurityGateTests(unittest.TestCase):
             },
         }), encoding="utf-8")
         config_report = root / "configuration.json"
-        config_report.write_text(json.dumps([{"passed": True}, {"passed": True}]), encoding="utf-8")
+        config_report.write_text(json.dumps([{"repository": "software", "passed": True}, {"repository": "instance", "passed": True}]), encoding="utf-8")
         dependency_report = root / "dependencies.json"
-        dependency_report.write_text(json.dumps({"passed": True, "vulnerabilities": []}), encoding="utf-8")
+        dependency_report.write_text(json.dumps({"passed": True, "manifest_count": 1, "reports": [{"report_sha256": "d" * 64, "vulnerabilities": []}]}), encoding="utf-8")
         artifact_report = root / "artifacts.json"
         artifact_report.write_text(json.dumps({
             "passed": True,
@@ -140,7 +140,7 @@ class RecordSecurityGateTests(unittest.TestCase):
     def test_rejects_failed_dependency_report(self):
         with tempfile.TemporaryDirectory() as temp:
             fixture = self.fixture(Path(temp))
-            fixture[5].write_text(json.dumps({"passed": False, "vulnerabilities": ["synthetic"]}), encoding="utf-8")
+            fixture[5].write_text(json.dumps({"passed": False, "manifest_count": 1, "reports": [{"vulnerabilities": ["synthetic"]}]}), encoding="utf-8")
             with self.assertRaisesRegex(SecurityGateError, "report_missing_or_failed"):
                 self.call_gate(fixture)
 
