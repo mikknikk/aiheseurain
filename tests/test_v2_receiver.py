@@ -412,8 +412,9 @@ class V2ReceiverTests(unittest.TestCase):
                     "--now", "2026-12-02T10:05:00+02:00",
                 ],
                 cwd=Path(__file__).resolve().parents[1],
-                check=True, capture_output=True, text=True,
+                check=False, capture_output=True, text=True,
             )
+            self.assertEqual(completed.returncode, 0, completed.stderr)
             self.assertIn('"status": "accepted"', completed.stdout)
             updated = json.loads(run_path.read_text(encoding="utf-8"))
             self.assertEqual(updated["receiver_status"], "accepted")
