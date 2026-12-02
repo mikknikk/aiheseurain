@@ -14,6 +14,7 @@ class PagesBuildTests(unittest.TestCase):
         public = root / "public"
         archive = root / "archive"
         output = root / "site"
+        manifest = root / "private" / "manifest.json"
         (public / "publications" / "p-1").mkdir(parents=True)
         (public / "feeds").mkdir()
         (public / "config").mkdir()
@@ -54,23 +55,30 @@ class PagesBuildTests(unittest.TestCase):
             "references": {"publication_id": "pub-1"},
             "details": {"path": "publications/p-1/index.html"},
         }
-        (run_dir / "events.jsonl").write_text(json.dumps(event) + "\\n", encoding="utf-8")
-        return public, archive, output
+        (run_dir / "events.jsonl").write_text(json.dumps(event) + "\n", encoding="utf-8")
+        return public, archive, output, manifest
 
     def test_build_copies_only_pending_or_published_registered_paths(self):
         with tempfile.TemporaryDirectory() as temp:
-            public, archive, output = self.fixture(Path(temp))
-            manifest = build_pages(public, archive, output)
-            self.assertEqual([item["path"] for item in manifest], ["publications/p-1/index.html"])
+            public, archive, output, manifest_path = self.fixture(Path(temp))
+            manifest = build_pages(public, archive, output, manifest_path)
+            self.assertEqual(
+                [item["path"] for item in manifest],
+                ["publications/p-1/index.html", "index.html"],
+            )
             self.assertTrue((output / "publications/p-1/index.html").exists())
             self.assertFalse((output / "config/secret.json").exists())
             self.assertFalse((output / "feeds/topic.xml").exists())
             self.assertTrue((output / "index.html").exists())
-            self.assertTrue((output / "publication-manifest.json").exists())
+            self.assertFalse((output / "publication-manifest.json").exists())
+            self.assertTrue(manifest_path.exists())
+            private_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertNotIn("run_id", private_manifest[0])
+            self.assertNotIn("publication_id", private_manifest[0])
 
     def test_internal_paths_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
-            public, archive, output = self.fixture(Path(temp))
+            public, archive, output, manifest = self.fixture(Path(temp))
             run_path = archive / "runs/run-1/run.json"
             run = json.loads(run_path.read_text(encoding="utf-8"))
             run["publications"][0]["published_path"] = "runs/secret.html"
@@ -80,26 +88,36 @@ class PagesBuildTests(unittest.TestCase):
 
     def test_missing_publication_intent_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
-            public, archive, output = self.fixture(Path(temp))
+            public, archive, output, manifest = self.fixture(Path(temp))
             (archive / "runs/run-1/events.jsonl").write_text("", encoding="utf-8")
             with self.assertRaises(PagesBuildError):
-                build_pages(public, archive, output)
+                build_pages(public, archive, output, manifest)
 
     def test_missing_public_file_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
-            public, archive, output = self.fixture(Path(temp))
+            public, archive, output, manifest = self.fixture(Path(temp))
             (public / "publications/p-1/index.html").unlink()
             with self.assertRaises(PagesBuildError):
-                build_pages(public, archive, output)
+                build_pages(public, archive, output, manifest)
 
     def test_high_severity_secret_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
-            public, archive, output = self.fixture(Path(temp))
+            public, archive, output, manifest = self.fixture(Path(temp))
             (public / "publications/p-1/index.html").write_text(
                 "ghp_abcdefghijklmnopqrstuvwxyz123456", encoding="utf-8"
             )
             with self.assertRaises(PagesBuildError):
-                build_pages(public, archive, output)
+                build_pages(public, archive, output, manifest)
+
+    def test_traversal_and_backslash_paths_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            public, archive, output, manifest = self.fixture(Path(temp))
+            run_path = archive / "runs/run-1/run.json"
+            run = json.loads(run_path.read_text(encoding="utf-8"))
+            run["publications"][0]["published_path"] = "../escape.html"
+            run_path.write_text(json.dumps(run), encoding="utf-8")
+            with self.assertRaises(PagesBuildError):
+                collect_publications(archive)
 
 
 if __name__ == "__main__":
