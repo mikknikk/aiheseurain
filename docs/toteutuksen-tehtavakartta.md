@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.73  
+**Versio:** 0.1.74  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n julkaisua edeltävä tietoturvaportti on jaettu toteutustiketteihin #330–#332 eikä sitä ole vielä toteutettu; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -298,7 +298,9 @@ A16 on hyväksytty tietoturvamalli, ei uusi numeroitu toteutusvaihe. Sen teknine
 | [#331](https://github.com/mikknikk/aiheseurain/issues/331) | Ohjelmisto- ja instanssirepositorion riippuvuuksien sekä GitHub Actions -työnkulkujen tietoturvatarkistus | A16:n hyväksytty suunnittelumalli; voidaan toteuttaa rinnakkain #330:n kanssa |
 | [#332](https://github.com/mikknikk/aiheseurain/issues/332) | Lopullisten julkaisuartefaktien tarkistus ja kaikkien A16-tarkistusten kytkentä julkaisua estäväksi portiksi | #330, #331 ja vaiheen 11 julkaisuketju (#328) |
 
-#330 ja #331 tuottavat erilliset tarkistustulokset. #332 sitoo tulokset täsmälliseen ohjelmisto- ja instanssirevisioon, julkaisutunnisteeseen ja artefaktien tiivisteisiin sekä varmistaa, että kaikki tarkistukset onnistuvat ennen julkista main-haaraan kirjoitusta tai Pages-deployta. Portti toimii fail-closed-periaatteella: puuttuva, epäonnistunut, vanhentunut tai eri sisältöön kohdistuva tulos estää julkaisun. Testeissä käytetään vain synteettisiä salaisuuksia ja tietoja.
+#330 ja #331 ovat toteutuksessa. #330 sisältää koko instanssirepositorion kolmen haaran historian skannerin ja haarakohtaisen polkuallowlistin. #331 sisältää molempien repositorioiden riippuvuusmanifestien ja Actions-työnkulkujen tarkistuksen, täsmällisten SHA-kiinnitysten valvonnan sekä pip-audit-tarkistuksen. Toteutus, testit ja rajaukset on kuvattu dokumentissa [A16 – tietoturvatarkistus](a16-security-audit.md). Erillinen uudelleenkäytettävä tarkistustyönkulku on lisätty, mutta sitä ei vielä ole kytketty julkaisuketjuun.
+
+#332 on edelleen toteuttamatta. Se sitoo #330:n ja #331:n tarkistustulokset täsmälliseen ohjelmisto- ja instanssirevisioon, julkaisutunnisteeseen ja artefaktien tiivisteisiin sekä varmistaa, että kaikki tarkistukset onnistuvat ennen julkista main-haaraan kirjoitusta tai Pages-deployta. Portin tulee toimia fail-closed-periaatteella. Testeissä käytetään vain synteettisiä salaisuuksia ja tietoja.
 
 A16:n toteutus ei itsessään hyväksy ensimmäistä V2-julkaisua eikä aktivoi tuottajaa tai automaattista vastaanottoa. Se ei myöskään muuta V1:n jonoa, cronia, ajastuksia, prompteja tai kohdekeskustelua. Ensimmäisen aidon julkaisun päästä päähän -varmennus tehdään vasta A16-portin valmistuttua ja erillisen hyväksytyn käyttöönottomenettelyn mukaisesti.
 
@@ -584,3 +586,5 @@ Tämä tehtäväkartta ei:
 - **0.1.71 – 2.12.2026:** yhdistettiin Pages-julkaisun automaattinen käynnistys jo käytössä olevaan ulkoiseen cron-ajastukseen. Ohjelmistorepon käynnistysskripti käynnistää jonotarkistuksen ja Pages-julkaisun peräkkäin; instanssirepon Pages-työnkulun oma `schedule` poistetaan. Palvelimelle on asennettava päivitetty käynnistysskripti ennen kuin uusi kaksoiskäynnistys on käytössä. Dokumentoitiin myös, ettei palvelimen tokenia, ympäristötiedostoa tai cron-riviä tarvitse muuttaa.
 
 - **0.1.72 – 2.12.2026:** kirjattiin Pages-testijulkaisun ja testisivun poiston julkinen varmennus, ulkoisen cronin todellinen jonotarkistus + Pages-no-op -ajopari sekä ohjelmistorepon 348 testin onnistunut CI-tulos. Täsmennettiin, että #328–#329 ja kokoava #323 pysyvät avoimina ensimmäiseen aitoon arkistossa hyväksyttyyn ja julkisesta Pages-osoitteesta varmennettuun V2-julkaisuun asti. Korjattiin ajastuksen nykytilakuvaus ulkoiseen croniin perustuvaksi.
+
+- **0.1.74 – 2.12.2026:** aloitettiin A16:n issueiden #330 ja #331 toteutus: lisättiin koko Git-historian skanneri ja haarakohtainen polkuallowlist, riippuvuus- ja Actions-työnkulkujen tarkistin, uudelleenkäytettävä instanssin tietoturvatyönkulku sekä yksikkötestit ja testien CI-ajo. #332:n julkaisuketjuun kytkentä jätettiin erilliseksi työksi.
