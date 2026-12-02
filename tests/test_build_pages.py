@@ -85,6 +85,17 @@ class PagesBuildTests(unittest.TestCase):
             self.assertNotIn("run_id", private_manifest[0])
             self.assertNotIn("publication_id", private_manifest[0])
 
+
+    def test_intent_without_recorded_public_commit_is_not_published(self):
+        with tempfile.TemporaryDirectory() as temp:
+            public, archive, output, manifest_path = self.fixture(Path(temp))
+            event_path = archive / "runs/run-1/events.jsonl"
+            lines = event_path.read_text(encoding="utf-8").splitlines()
+            event_path.write_text(lines[0] + "\n", encoding="utf-8")
+            manifest = build_pages(public, archive, output, manifest_path)
+            self.assertEqual([item["path"] for item in manifest], ["index.html"])
+            self.assertFalse((output / "publications/p-1/index.html").exists())
+
     def test_internal_paths_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             public, archive, output, manifest = self.fixture(Path(temp))
