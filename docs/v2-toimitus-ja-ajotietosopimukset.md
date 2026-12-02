@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.21  
-**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 toteutettu ja testattu  
+**Versio:** 1.0.22  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 ja itsenäinen HTML-adapteri #326 toteutettu ja testattu  
 **Päivitetty:** 2.12.2026
 
 ## 1. Tavoite
@@ -213,6 +213,19 @@ Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemal
 Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-haaran tehtäväpyyntöä, ajastuksia tai promptteja.
 
 
+### 4.3.2 Itsenäinen HTML-julkaisuadapteri
+
+HTML-adapteri muodostaa yhdestä hyväksytystä text/html-artefaktista itsenäisen HTML5-julkaisun. Se ei tarvitse RSS-itemiä tai syötetiedostoa. Julkaisupolku on muuttumaton ja publication_id-kohtainen: publications/{publication_id}/index.html. Uusi korjaus tai täydennys saa uuden publication_id:n ja uuden polun; aiempaa tiedostoa ei muuteta.
+
+Tuottajan HTML-artefakti on fragmentti, ei kokonainen HTML-dokumentti. Adapteri hyväksyy vain koodissa ja testeissä määritellyn semanttisten elementtien ja attribuuttien allowlistin. Scriptit, tyylit, kuvat, SVG, iframe-kehykset, lomakkeet, tapahtumankäsittelijät, tuntemattomat attribuutit ja ulkoiset resurssit hylätään. Linkeissä sallitaan HTTPS, mailto, sivunsisäiset ankkurit ja turvalliset suhteelliset polut; HTTP-, javascript-, data- ja traversal-polut hylätään. Linkillä on oltava näkyvä tekstisisältö. Otsikkotasoja ei saa hypätä, fragmentissa ei sallita h1-elementtiä, ja virheellinen sisäkkäisyys tai sulkematon elementti hylätään.
+
+Adapteri ei korjaa virheellistä HTML:ää hiljaisesti. Se jäsentää fragmentin, tarkistaa rakenteen ja attribuutit, pakenee tekstin ja attribuutit sekä sarjoittaa tuloksen deterministisesti. Se muodostaa turvallisen sivurungon, jossa on kielimääritys, viewport, tiukka Content-Security-Policy, ohita sisältöön -linkki, yksi h1, semanttinen main/article-rakenne, luettava typografia ja taulukoiden perustyylit. Ulkoisia skriptejä, fontteja tai kuvia ei ladata.
+
+Julkaisun metatietoihin sisältyvät otsikko, kuvaus, kieli, luontiaika, publication_id ja artifact_id. Jos aiempi julkaisu on korjauksen tai täydennyksen kohde, orkestrointi ratkaisee supersedes_delivery_id:n perusteella aiemman publication_id:n arkistosta ja välittää sen adapterille; sivu sisältää tällöin supersedes-publication-id-metatiedon. Alkuperäisen runin ja toimituksen sisäiset viitteet säilyvät kanonisessa run-tietueessa eikä niitä vuodateta julkiseen HTML:ään.
+
+Saman publication_id:n uudelleenyritys on idempotentti: jos kohteessa oleva sisältö vastaa täsmälleen muodostettua dokumenttia, sama payload voidaan palauttaa uudelleen; jos sisältö poikkeaa, adapteri pysähtyy ristiriitaan eikä ylikirjoita sitä. Varsinainen main-haaran kirjoitus, Pages-julkaisun valmistumisen tarkistus ja julkisen URL:n varmennus kuuluvat yhteiseen orkestrointiin (#328).
+
+
 ### 4.4 Vastaanoton löydökset, ihmishyväksyntä ja retry
 
 Vastaanoton run-tietueen `validation` erottaa kolme löydösryhmää:
@@ -281,6 +294,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 ## 8. Muutoshistoria
 
 - **1.0.17 – 2.12.2026:** ratkaistiin vaiheen 11 eri haarojen julkaisuprotokolla (#324): ensin pysyvä julkaisuaie ja GUID arkistohaaraan, sitten julkinen main-commit, sen takaisinlukutarkistus ja arkiston viimeistely, lopuksi erillinen Pages-varmennus. Määriteltiin CAS-konfliktit, epäselvän commitin tunnistus, osittaisen onnistumisen palautuminen ja julkaisun tilan sekä julkisen saatavuuden erottelu. Julkaisu on idempotentti ja jatkuu samasta publication_id:stä.
+- **1.0.22 – 2.12.2026:** valmistui itsenäinen HTML-julkaisuadapteri (#326): tiukka HTML-fragmentin allowlist ja deterministinen sarjoinnin, saavutettava CSP-suojattu HTML5-runko, turvalliset linkit ja näkyvät linkkitekstit, otsikkohierarkian tarkistus, publication_id-kohtainen muuttumaton polku, supersedes-publication-id-metatieto sekä idempotentti sama-sisältöretry. HTML ei riipu RSS:stä. 298 yksikkö- ja sopimustestiä sekä instanssin validointi onnistuivat.
 - **1.0.20 – 2.12.2026:** täsmennettiin idempotenssin tiivistesemantiikka: HTML:n content_digest kattaa koko muuttumattoman tiedoston, RSS:n content_digest yksittäisen GUID-itemin. Koko RSS-syötteen payload_digest on erillinen ja saa muuttua samanaikaisten lisäysten yhteydessä; CAS-konfliktissa syöte muodostetaan uudelleen uusimmasta HEADista samalla publication_id:llä ja item-tiivisteellä.
 - **1.0.21 – 2.12.2026:** valmistui yleinen V2-julkaisukerros (#325): hyväksytyn toimituksen, kohteiden ja artefaktien validointi; adapterirekisteri; tyypitetty JSON-validointi; rajattu adapterikonteksti; pysyvän julkaisuaieen run/event-muodostus; usean julkaisun ja RSS-aggregaatin uudelleenmuodostuksen testit. Yksikkö- ja sopimustestit 284/284 sekä instanssin perustietojen validointi onnistuivat.
 - **1.0.19 – 2.12.2026:** täsmennettiin adapterin tietoturvaraja: adapteri ei saa run/task-objekteja tai sisäisiä toimituspolkuja, tarkistussummia ja repositorioviitteitä; vain rajattu julkinen artefaktimetatieto ja sisältö välitetään. Kohdeasetukset ja payload skannataan salaisuuksien varalta, sisäiset julkaisupolut ja tyhjät payloadit hylätään. JSON-skeemaversio lukitaan Draft 2020-12:een ja format-tarkistukset otetaan käyttöön.
