@@ -683,6 +683,9 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
                 return real_archive_delivery(*args, **kwargs)
 
             with patch(
+                "scripts.process_v2_inbox.utc_now",
+                return_value="2026-12-02T09:30:00+02:00",
+            ), patch(
                 "scripts.process_v2_inbox.archive_delivery",
                 side_effect=flaky_archive,
             ) as archive_mock:
@@ -810,7 +813,10 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
                     raise OSError("temporary archive I/O failure")
                 return real_archive_delivery(*args, **kwargs)
 
-            with patch("scripts.process_v2_inbox.archive_delivery", side_effect=flaky_archive) as archive_mock:
+            with patch(
+                "scripts.process_v2_inbox.utc_now",
+                return_value="2026-12-02T09:30:00+02:00",
+            ), patch("scripts.process_v2_inbox.archive_delivery", side_effect=flaky_archive) as archive_mock:
                 manifest = process_inbox(inbox, archive, "f" * 40)
 
             self.assertEqual(archive_mock.call_count, 3)
