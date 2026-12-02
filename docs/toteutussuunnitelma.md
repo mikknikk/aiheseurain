@@ -1,11 +1,22 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.185  
-**Päiväys:** 1.12.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; vaiheen 2 toteutus hyväksytty ja dokumentoitu 30.11.2026; instanssikohtaisen SHA-tarkistuksen keskittäminen hyväksytty ja toteutettu 30.11.2026; vaiheen 6 suoritusohjauksen tietosopimukset hyväksytty 1.12.2026; yleiskäyttöisyyden vaiheiden 3–5 tietosopimussuunnittelu ratkaistu dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md); yleiskäyttöisyyden vaiheet 3–5 (#309–#311) toteutettu ja validoitu; v1-yhteensopivuus säilyy, v2 validoidaan mutta jonotus ja tuotantotehtävien suoritus odottavat vaihetta 6  
+**Versio:** 0.3.186  
+**Päiväys:** 2.12.2026  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
-> Tämä dokumentti kokoaa keskustelussa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. Ensimmäinen versio on kehityskäytössä koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Sen toteutusta voidaan kehittää ja käyttää kehitysympäristönä ilman erillistä tuotantoon siirtymistä. Haarasuojausta ei edellytetä ensimmäisessä versiossa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty. Vaiheen 2 valmisteluun liittyvät tiketit #269–#273 ovat erikseen kuvattu hyväksyntää edeltävä poikkeus.
+> Tämä dokumentti kokoaa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. V1 on kehityskäytössä koko elinkaarensa ajan, eikä sitä ole tarkoitettu vakavaan tuotantokäyttöön. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n erillistä viimeistelyä ei tehdä rinnakkaisena kehityspolkuna ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua. Haarasuojausta ei edellytetä V1:n kehitysvaiheessa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
+
+## 0. V1:n ja V2:n rinnakkaiselo sekä etenemisjärjestys
+
+V1 ja V2 ovat molemmat osa kokonaisuuden tiekarttaa, mutta niitä ei kehitetä kahtena rinnakkaisena aktiivisena versiona:
+
+- **V2 on ensisijainen kehityspolku** ja Aiheseuraimen pitkän aikavälin tavoitearkkitehtuuri. Sen jäljellä olevat toteutusvaiheet ovat tehtäväkartan vaiheet 11–15. Lisäksi A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua.
+- **V1 säilytetään varavaihtoehtona nykyisessä toimintakunnossaan.** Sen jonoa, ulkoista cron-ajastusta, aikatauluja, prompteja tai kohdekeskustelua ei muuteta tämän suunnitelman perusteella. V1:n viimeistelylle ei avata erillistä rinnakkaista työjonoa.
+- **V2:n käyttöönottoa ei tehdä ennen kokonaisketjun todentamista.** Ennen käyttöönottoa varmistetaan vähintään tehtävän muodostus ja tarjoaminen, tuottajan suoritus, toimituksen vastaanotto, kanonisen tilan tallennus, hyväksyntä, julkaisu sekä virheistä palautuminen todellisessa instanssissa. V2:n automaattista tuottajaa tai vastaanottoa ei aktivoida ennen erillistä hyväksyntää.
+- **V1:n jatkosta päätetään vasta V2:n käyttöönoton jälkeen.** Silloin arvioidaan V1:n todellinen palautumisarvo, ylläpitokustannus ja mahdollisen viimeistelyn tarve. V1:n säilyttäminen varalla ei itsessään edellytä sen täydentämistä.
+
+Tämä järjestys välttää kahden toteutuslinjan samanaikaisen ylläpidon mutta säilyttää toimivan paluuvaihtoehdon V2:n käyttöönoton aikana.
 
 ## 1. Tavoite
 
