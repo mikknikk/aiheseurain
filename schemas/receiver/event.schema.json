@@ -57,7 +57,8 @@
         "maintenance_failed",
         "retention_exception_set",
         "retention_exception_released",
-        "managed_artifact_deleted"
+        "managed_artifact_deleted",
+        "publication_validated"
       ]
     },
     "occurred_at": {
@@ -202,6 +203,89 @@
           "enum": [
             "transient"
           ]
+        },
+        "security_gate": {
+          "type": "object",
+          "properties": {
+            "phase": {
+              "enum": [
+                "pre_main",
+                "pre_pages_deploy"
+              ]
+            },
+            "status": {
+              "const": "passed"
+            },
+            "software_revision": {
+              "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+            },
+            "instance_revision": {
+              "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+            },
+            "branch_revisions": {
+              "type": "object",
+              "properties": {
+                "main": {
+                  "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+                },
+                "raportit-inbox": {
+                  "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+                },
+                "raportit-arkisto": {
+                  "$ref": "../common/primitives.schema.json#/$defs/gitSha"
+                }
+              },
+              "required": [
+                "main",
+                "raportit-inbox",
+                "raportit-arkisto"
+              ],
+              "additionalProperties": false
+            },
+            "repository_scan_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "configuration_scan_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "dependency_audit_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "publication_manifest_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "artifact_manifest_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "artifact_scan_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "artifact_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "phase",
+            "status",
+            "software_revision",
+            "instance_revision",
+            "branch_revisions",
+            "repository_scan_sha256",
+            "configuration_scan_sha256",
+            "dependency_audit_sha256",
+            "publication_manifest_sha256",
+            "artifact_manifest_sha256",
+            "artifact_scan_sha256",
+            "artifact_sha256"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [],
@@ -342,6 +426,35 @@
           "details": {
             "required": [
               "artifact"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "publication_validated"
+          }
+        },
+        "required": [
+          "event_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "references": {
+            "required": [
+              "publication_id",
+              "publication_request_id",
+              "delivery_id",
+              "target_id"
+            ]
+          },
+          "details": {
+            "required": [
+              "security_gate"
             ]
           }
         }
