@@ -148,15 +148,16 @@ class V2PublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["target_id"] = "rss-public"
             registry = AdapterRegistry()
-            registry.register("html", RebaseAdapter())
+            registry.register("rss", RebaseAdapter())
             first = prepare_publications(
                 delivery, task, run, root, registry, prior_events=events,
             )
             second = prepare_publications(
                 delivery, task, first["run"], root, registry,
                 prior_events=events + first["events"],
-                existing_content_by_target={"html-public": b"<rss><channel><item>Concurrent</item>"},
+                existing_content_by_target={"rss-public": b"<rss><channel><item>Concurrent</item>"},
             )
             self.assertEqual(second["events"], [])
             self.assertEqual(second["plans"][0].publication_id, first["plans"][0].publication_id)
