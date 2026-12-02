@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.45  
+**Versio:** 0.1.46  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; GitHub-työnkulkuintegraatio odottaa v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikan ratkaisua (#322); v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -449,6 +449,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.46 – 2.12.2026:** hyväksyttiin issue #322:ssa `raportit-arkisto` v2:n kanoniseksi operatiivisen tilan haaraksi. Määriteltiin tehtäväpyynnön, alustavan run-tietueen, tapahtumahistorian ja arkistoitujen toimitusten täsmälliset polut; `raportit-inbox` sisältää vain käsittelemättömät toimitukset. Luotiin instanssirepon molemmat operatiiviset haarat nykyisestä `main`-haarasta. V2:n GitHub-vastaanottotyönkulun integraatio ja testaus ovat edelleen viimeisteltäviä; v2:ta ei aktivoitu.
 
 - **0.1.45 – 2.12.2026:** lisättiin v2-vastaanoton ohjelmistotason perusmoduuli ja testitiedosto, toimituspaketin täydellisyyden ja artefaktien eheyden tarkistukset, retry-/myöhäisen toimituksen peruslogiikka sekä arkistoinnin takaisinlukutarkistus. Tarkistuksessa havaittiin puuttuva v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikan määrittely; lisättiin estävä issue #322 ja rajattiin haaraintegraatio sen ratkaisun jälkeiseksi. Testejä ei vielä suoritettu eikä v2:ta aktivoitu.
 - **0.1.44 – 2.12.2026:** muodostettiin vaiheen 10 kokoava issue #317 ja toteutustiketit #318–#321. Jaettiin vastaanoton orkestrointi, toimituspaketin eheys- ja tietoturvaportti, arkistointi sekä retry-handoff ja myöhäisten toimitusten elinkaari erillisiksi, riippuviksi töiksi. Täsmennettiin, ettei v1-jonotusta tai nykyisiä automaatioita muuteta eikä v2-tuottajaa aktivoida.
