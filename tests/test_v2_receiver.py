@@ -418,27 +418,32 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
                 "delivery_id": "missing-run",
                 "run_id": None,
             }), encoding="utf-8")
+            missing_manifest = inbox / "deliveries" / "no-manifest"
+            missing_manifest.mkdir(parents=True)
 
             revision = "d" * 40
             manifest = process_inbox(inbox, archive, revision)
             self.assertEqual(
                 [item["status"] for item in manifest["outcomes"]],
-                ["quarantined", "quarantined"],
+                ["quarantined", "quarantined", "quarantined"],
             )
-            for delivery_id in ("unreadable", "missing-run"):
+            for delivery_id in ("unreadable", "missing-run", "no-manifest"):
                 quarantine = archive / "quarantine" / delivery_id / revision
-                self.assertTrue((quarantine / "delivery.json").is_file())
+                if delivery_id != "no-manifest":
+                    self.assertTrue((quarantine / "delivery.json").is_file())
                 record = json.loads((quarantine / "quarantine.json").read_text(encoding="utf-8"))
                 self.assertEqual(record["status"], "quarantined")
                 self.assertTrue(record["reason"])
             self.assertTrue(unreadable.exists())
             self.assertTrue(unlinked.exists())
+            self.assertTrue(missing_manifest.is_dir())
 
             manifest_path = root / "cleanup-manifest.json"
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             cleanup_from_manifest(inbox, manifest_path)
             self.assertFalse(unreadable.exists())
             self.assertFalse(unlinked.exists())
+            self.assertFalse(missing_manifest.exists())
 
     def test_inbox_processing_archives_before_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
