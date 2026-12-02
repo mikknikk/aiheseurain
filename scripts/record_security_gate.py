@@ -155,11 +155,17 @@ def record_gate(
                 expected_artifact_sha = scanned.get("sha256") if isinstance(scanned, dict) else None
             else:
                 prior_gate = next((
-                    event for event in events
+                    event for event in reversed(events)
                     if event.get("event_type") == "publication_validated"
                     and event.get("references", {}).get("publication_id") == publication_id
                     and event.get("details", {}).get("security_gate", {}).get("phase") == "pre_main"
                     and event.get("details", {}).get("security_gate", {}).get("publication_manifest_sha256") == publication_manifest_sha
+                    and event.get("details", {}).get("security_gate", {}).get("software_revision") == software_revision
+                    and event.get("details", {}).get("security_gate", {}).get("instance_revision") == instance_revision
+                    and event.get("details", {}).get("security_gate", {}).get("branch_revisions") == branch_revisions
+                    and event.get("details", {}).get("security_gate", {}).get("repository_scan_sha256") == repository_sha
+                    and event.get("details", {}).get("security_gate", {}).get("configuration_scan_sha256") == configuration_sha
+                    and event.get("details", {}).get("security_gate", {}).get("dependency_audit_sha256") == dependency_sha
                 ), None)
                 if prior_gate is None:
                     raise SecurityGateError("pre_main_security_gate_missing")
