@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github/workflows/instance-start.yml"
 QUEUE_WORKFLOW_PATH = ROOT / ".github/workflows/queue-instance.yml"
 CAS_HELPER_PATH = ROOT / "scripts/git_cas_push.py"
+V2_RECEIVER_WORKFLOW_PATH = ROOT / ".github/workflows/receive-v2-instance.yml"
 
 
 class ReusableWorkflowTests(unittest.TestCase):
@@ -141,6 +142,26 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("git add -A -- data", content)
         self.assertIn("if [ -d runs ]; then", content)
         self.assertIn("git add -A -- runs", content)
+
+    def test_v2_receiver_is_workflow_call_only_and_uses_explicit_software_pin(self) -> None:
+        workflow = yaml.load(V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertEqual(list(workflow["on"]), ["workflow_call"])
+        self.assertEqual(workflow["permissions"], {"contents": "write"})
+        definition = workflow["on"]["workflow_call"]["inputs"]["software_revision"]
+        self.assertEqual(definition["required"], "true")
+        steps = workflow["jobs"]["receive"]["steps"]
+        names = [step.get("name") for step in steps]
+        archive_index = names.index("Julkaise arkistopäivitys CAS-suojatusti")
+        cleanup_index = names.index("Poista inboxista vain arkistoidut ja varmennetut toimitukset")
+        self.assertLess(archive_index, cleanup_index)
+        content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("ref: raportit-inbox", content)
+        self.assertIn("ref: raportit-arkisto", content)
+        self.assertIn("ref: ${{ inputs.software_revision }}", content)
+        self.assertIn("process_v2_inbox.py", content)
+        self.assertIn("git_cas_push.py", content)
+        self.assertNotIn("schedule:", content)
+        self.assertNotIn("push:", content)
 
     def test_revision_format_is_checked_before_checkout(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
