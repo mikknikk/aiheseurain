@@ -66,6 +66,8 @@ def record_gate(
         raise SecurityGateError("invalid_security_gate_phase")
     repository_report = read_report(repository_report_path)
     artifact_report = read_report(artifact_report_path)
+    if artifact_report.get("phase") != phase:
+        raise SecurityGateError("artifact_scan_phase_mismatch")
     configuration_report = json.loads(configuration_report_path.read_text(encoding="utf-8"))
     dependency_report = read_report(dependency_report_path)
     if not isinstance(configuration_report, list) or not configuration_report or not all(
@@ -142,6 +144,18 @@ def record_gate(
                 scanned = by_publication.get(publication_id)
                 expected_artifact_sha = entry["payload_sha256"]
             else:
+                prior_gate = next((
+                    event for event in events
+                    if event.get("event_type") == "publication_validated"
+                    and event.get("references", {}).get("publication_id") == publication_id
+                    and event.get("details", {}).get("security_gate", {}).get("phase") == "pre_main"
+                    and event.get("details", {}).get("security_gate", {}).get("publication_manifest_sha256") == publication_manifest_sha
+                ), None)
+                if prior_gate is None:
+                    raise SecurityGateError("pre_main_security_gate_missing")
+                prior = prior_gate["details"]["security_gate"]
+                if prior.get("software_revision") != software_revision or prior.get("instance_revision") != instance_revision:
+                    raise SecurityGateError("pre_main_security_gate_revision_mismatch")
                 scanned = by_path.get(entry["path"])
                 expected_artifact_sha = scanned.get("sha256") if isinstance(scanned, dict) else None
             if not isinstance(scanned, dict) or scanned.get("sha256") != expected_artifact_sha:
