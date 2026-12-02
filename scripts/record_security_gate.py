@@ -139,6 +139,7 @@ def record_gate(
         if validate_event_stream(events, run_id, last_event_sequence=len(events)):
             raise SecurityGateError("canonical_event_history_invalid")
 
+        run_changed = 0
         for entry in entries:
             publication_id = entry["publication_id"]
             state = next((item for item in run.get("publications", [])
@@ -244,7 +245,10 @@ def record_gate(
                 raise SecurityGateError("security_gate_event_schema_invalid")
             events.append(event)
             changed += 1
+            run_changed += 1
 
+        if run_changed == 0:
+            continue
         run["last_event_sequence"] = len(events)
         run["updated_at"] = now
         if validate_data(run, RUN_SCHEMA, catalog, "a16_security_gate_run"):
