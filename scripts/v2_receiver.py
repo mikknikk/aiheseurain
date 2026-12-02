@@ -424,8 +424,10 @@ def schedule_receiver_retry(run: dict[str, Any], task: dict[str, Any], *,
     updated["last_event_sequence"] = event["sequence"]
     updated["updated_at"] = now
     errors = validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "retry_scheduled")
-    if errors or validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "retry_run"):
-        raise ReceiverError("retry_state_invalid")
+    run_errors = validate_data(updated, RUN_SCHEMA, load_schema_catalog()[0], "retry_run")
+    if errors or run_errors:
+        diagnostic = json.dumps({"event": errors, "run": run_errors}, ensure_ascii=False)
+        raise ReceiverError("retry_state_invalid:" + diagnostic)
     if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
         raise ReceiverError("retry_event_sequence_invalid")
     return {**result, "run": updated}
