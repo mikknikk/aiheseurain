@@ -12,6 +12,7 @@ WORKFLOW_PATH = ROOT / ".github/workflows/instance-start.yml"
 QUEUE_WORKFLOW_PATH = ROOT / ".github/workflows/queue-instance.yml"
 CAS_HELPER_PATH = ROOT / "scripts/git_cas_push.py"
 V2_RECEIVER_WORKFLOW_PATH = ROOT / ".github/workflows/receive-v2-instance.yml"
+V2_ORCHESTRATOR_WORKFLOW_PATH = ROOT / ".github/workflows/orchestrate-v2-instance.yml"
 V2_APPROVAL_WORKFLOW_PATH = ROOT / ".github/workflows/approve-v2-warning-instance.yml"
 
 
@@ -172,6 +173,25 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("git_cas_push.py", content)
         self.assertNotIn("schedule:", content)
         self.assertNotIn("push:", content)
+
+    def test_v2_orchestrator_runs_queue_receiver_and_publication_in_order(self) -> None:
+        workflow = yaml.load(
+            V2_ORCHESTRATOR_WORKFLOW_PATH.read_text(encoding="utf-8"),
+            Loader=yaml.BaseLoader,
+        )
+        self.assertEqual(list(workflow["on"]), ["workflow_call"])
+        jobs = workflow["jobs"]
+        self.assertEqual(jobs["queue"]["uses"], "./.github/workflows/queue-instance.yml")
+        self.assertEqual(jobs["receive"]["needs"], "queue")
+        self.assertEqual(jobs["receive"]["uses"], "./.github/workflows/receive-v2-instance.yml")
+        self.assertEqual(jobs["publish"]["needs"], "receive")
+        self.assertEqual(jobs["publish"]["uses"], "./.github/workflows/publish-pages-instance.yml")
+        for job in jobs.values():
+            self.assertEqual(job["with"]["software_revision"], "${{ inputs.software_revision }}")
+        self.assertEqual(workflow["concurrency"]["cancel-in-progress"], "false")
+        self.assertEqual(jobs["queue"]["with"]["trigger_type"], "scheduled")
+        self.assertEqual(jobs["publish"]["permissions"]["pages"], "write")
+        self.assertEqual(jobs["publish"]["permissions"]["id-token"], "write")
 
     def test_v2_warning_approval_is_manual_and_uses_archive_cas(self) -> None:
         workflow = yaml.load(V2_APPROVAL_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
