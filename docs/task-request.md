@@ -33,6 +33,8 @@ V2:ssa `task_request.revision` on tehtävätiedoston sisältävän arkistocommit
 
 Tracking sisältää lisäksi `tracking_id`, `topic_id`, `task_type`, `period` ja järjestetyn `profiles`-luettelon. `period` on pakollinen. `trigger.mode` on aina `scheduled`; `schedule`, `scheduled_at` ja `observed_at` tallentavat ajastuksen ja sen havaitsemisen. V1:n `scheduled_due_at` siirtyy v2:ssa triggerin `scheduled_at`-kenttään.
 
+Tracking-tehtävän julkaisukohteet määritellään aihemäärityksen `publication_targets`-taulukossa ja kopioidaan sellaisinaan tehtäväpyynnön `resolved_config.publication_targets`-snapshotiin. Toiminnallinen validointi varmistaa, että tuottajan käyttämä snapshot vastaa täsmälleen aihemääritystä.
+
 V2:ssa ei ole yleistä `history`-kenttää. RSS-adapterin tarvitsema aiempi tila välitetään tarvittaessa `inputs`-luettelon tyypitettynä viittauksena (esimerkiksi `kind: rss_adapter_state`). Näin RSS-historia ei ole muiden julkaisumuotojen eikä production-tehtävien pakollinen riippuvuus.
 
 ### V2 Production
