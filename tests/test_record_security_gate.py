@@ -40,7 +40,6 @@ class RecordSecurityGateTests(unittest.TestCase):
                 "delivery_id": delivery_id,
                 "target_id": "target-1",
                 "status": "pending",
-                "published_path": "publications/one/index.html",
             }],
         }
         (run_dir / "run.json").write_text(json.dumps(run), encoding="utf-8")
@@ -51,7 +50,7 @@ class RecordSecurityGateTests(unittest.TestCase):
             "publication_id": publication_id,
             "publication_request_id": "request-1",
             "delivery_id": delivery_id,
-            "target_id": "target-1",
+            "target_id": "html-target",
             "path": "publications/one/index.html",
             "content_digest": "a" * 64,
             "payload_sha256": "b" * 64,
