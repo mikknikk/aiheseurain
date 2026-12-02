@@ -69,6 +69,7 @@ jobs:
           --publish-workflow ../instance/.github/workflows/publish-pages.yml
           --security-workflow ../instance/.github/workflows/security-audit.yml
           --receive-workflow ../instance/.github/workflows/receive-v2.yml
+          --orchestrator-workflow ../instance/.github/workflows/orchestrate-v2.yml
           --expected-revision "$SOFTWARE_REVISION"
 
       - name: Validoi instanssin perustiedot
