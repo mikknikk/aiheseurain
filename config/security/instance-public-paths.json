@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "mikknikk/aiheseuranta",
+  "branches": {
+    "main": [
+      ".gitkeep",
+      ".github/**",
+      "README.md",
+      "SECURITY.md",
+      "config/**",
+      "data/**",
+      "docs/**",
+      "feeds/**",
+      "publications/**",
+      "topics/**",
+      "index.html"
+    ],
+    "raportit-inbox": [
+      ".gitkeep",
+      "deliveries/**"
+    ],
+    "raportit-arkisto": [
+      ".gitkeep",
+      "runs/**",
+      "deliveries/**",
+      "delivery-conflicts/**",
+      "tasks/**",
+      "feeds/**",
+      "publications/**"
+    ]
+  }
+}
