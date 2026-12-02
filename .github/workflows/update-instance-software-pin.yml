@@ -70,14 +70,14 @@ jobs:
 
       - name: Testaa päivitysskripti
         working-directory: updater
-        run: python -m unittest discover -s tests -p "test_software_pin_update.py" -v
+        run: python -m unittest tests.test_software_pin_update tests.test_all_software_pins -v
 
-      - name: Päivitä kolme ohjelmistokiinnitystä
+      - name: Päivitä kaikki ohjelmistokiinnitykset
         working-directory: updater
         env:
           SOFTWARE_REVISION: ${{ inputs.software_revision }}
         run: |
-          python scripts/update_instance_software_pin.py \
+          python scripts/update_all_instance_software_pins.py \
             --instance-root ../instance \
             --new-revision "$SOFTWARE_REVISION"
 
@@ -147,14 +147,14 @@ jobs:
         working-directory: instance
         run: |
           git diff --check
-          if git diff --quiet -- config/software.json .github/workflows/start-instance.yml .github/workflows/queue-check.yml; then
+          if git diff --quiet -- config/software.json .github/workflows/start-instance.yml .github/workflows/queue-check.yml .github/workflows/publish-pages.yml .github/workflows/security-audit.yml; then
             echo "Instanssi käyttää jo valittua ohjelmistorevisiota."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/software.json .github/workflows/start-instance.yml .github/workflows/queue-check.yml
+          git add config/software.json .github/workflows/start-instance.yml .github/workflows/queue-check.yml .github/workflows/publish-pages.yml .github/workflows/security-audit.yml
           git commit -m "chore: update pinned Aiheseurain software revision"
           # Tavallinen fast-forward-push hylkää kilpailutilanteen; osittaista
           # tai vanhan HEADin päälle kirjoitettua päivitystä ei koskaan pakoteta.
