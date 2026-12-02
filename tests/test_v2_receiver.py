@@ -118,6 +118,9 @@ class V2ReceiverTests(unittest.TestCase):
             root = Path(temp)
             with self.assertRaises(ReceiverError):
                 safe_path(root, "../outside")
+            for unsafe in ("deliveries//x", "deliveries/./x", "deliveries/x/../y"):
+                with self.assertRaises(ReceiverError):
+                    safe_path(root, unsafe)
             target = root / "outside.txt"
             target.write_text("x", encoding="utf-8")
             (root / "link.txt").symlink_to(target)
@@ -137,6 +140,12 @@ class V2ReceiverTests(unittest.TestCase):
             checks, errors = verify_artifacts(delivery, root)
             self.assertFalse(checks)
             self.assertTrue(any("github_token" in error for error in errors))
+            credential = b'API_KEY="this-is-a-synthetic-secret-value"'
+            target.write_bytes(credential)
+            artifact["size_bytes"] = len(credential)
+            artifact["sha256"] = hashlib.sha256(credential).hexdigest()
+            _, credential_errors = verify_artifacts(delivery, root)
+            self.assertTrue(any("credential_assignment" in error for error in credential_errors))
 
 
     def test_delivery_package_rejects_unmanifested_files(self):
