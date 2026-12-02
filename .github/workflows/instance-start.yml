@@ -66,6 +66,9 @@ jobs:
           --software-config ../instance/config/software.json
           --workflow ../instance/.github/workflows/start-instance.yml
           --queue-workflow ../instance/.github/workflows/queue-check.yml
+          --publish-workflow ../instance/.github/workflows/publish-pages.yml
+          --security-workflow ../instance/.github/workflows/security-audit.yml
+          --receive-workflow ../instance/.github/workflows/receive-v2.yml
           --expected-revision "$SOFTWARE_REVISION"
 
       - name: Validoi instanssin perustiedot
