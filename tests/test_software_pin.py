@@ -60,6 +60,10 @@ VALID_ADDITIONAL_WORKFLOWS = {
         f"jobs:\n  receive:\n    uses: mikknikk/aiheseurain/.github/workflows/receive-v2-instance.yml@{SOFTWARE_SHA}\n    with:\n      software_revision: {SOFTWARE_SHA}\n",
         ".github/workflows/receive-v2-instance.yml",
     ),
+    "V2-orkestrointityönkulku": (
+        f"jobs:\n  cycle:\n    uses: mikknikk/aiheseurain/.github/workflows/orchestrate-v2-instance.yml@{SOFTWARE_SHA}\n    with:\n      software_revision: {SOFTWARE_SHA}\n",
+        ".github/workflows/orchestrate-v2-instance.yml",
+    ),
 }
 
 
@@ -198,7 +202,7 @@ class SoftwarePinTests(unittest.TestCase):
             )
         )
 
-    def test_all_three_additional_workflow_pins_are_accepted(self) -> None:
+    def test_all_four_additional_workflow_pins_are_accepted(self) -> None:
         self.assertEqual(
             validate_software_pin(
                 VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA,
