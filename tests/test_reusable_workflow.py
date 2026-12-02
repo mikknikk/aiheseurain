@@ -121,6 +121,15 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("data/queue-checks.jsonl", content)
         self.assertIn("record_queue_check_failure.py", content)
 
+    def test_queue_validation_receives_authenticated_repository_context(self) -> None:
+        queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        steps = queue["jobs"]["queue"]["steps"]
+        step = next(item for item in steps if item.get("name") == "Muodosta seuraava tehtävä ja tee CAS-suojattu commit")
+        self.assertEqual(step["env"]["GITHUB_TOKEN"], "${{ secrets.GITHUB_TOKEN }}")
+        self.assertEqual(step["env"]["EXPECTED_REPOSITORY"], "${{ github.repository }}")
+        self.assertIn('GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py', step["run"])
+        self.assertIn('--expected-repository "$EXPECTED_REPOSITORY"', step["run"])
+
     def test_every_cas_retry_revalidates_the_latest_instance_snapshot(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("validate_current_snapshot()", content)
