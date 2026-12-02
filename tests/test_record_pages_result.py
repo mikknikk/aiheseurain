@@ -93,6 +93,32 @@ class RecordPagesResultTests(unittest.TestCase):
             self.assertEqual(run["publications"][0]["verification_status"], "failed")
             self.assertEqual(self.read_events(run_dir)[-1]["event_type"], "publication_failed")
 
+
+    def test_commit_retry_does_not_replace_original_revision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, manifest, run_dir = self.fixture(Path(temp))
+            self.call(archive, manifest, "committed", revision="a" * 40)
+            self.call(archive, manifest, "committed", revision="b" * 40)
+            run = self.read_run(run_dir)
+            events = self.read_events(run_dir)
+            self.assertEqual(run["publications"][0]["revision"], "a" * 40)
+            self.assertEqual(events[0]["details"]["head_sha"], "a" * 40)
+            self.assertEqual(len(events), 1)
+
+    def test_later_failed_deployment_does_not_revoke_verified_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, manifest, run_dir = self.fixture(Path(temp))
+            self.call(archive, manifest, "committed")
+            self.call(archive, manifest, "passed")
+            self.call(archive, manifest, "failed", revision="b" * 40)
+            run = self.read_run(run_dir)
+            events = self.read_events(run_dir)
+            self.assertEqual(run["publications"][0]["status"], "published")
+            self.assertEqual(run["publications"][0]["verification_status"], "passed")
+            self.assertEqual([event["event_type"] for event in events], [
+                "publication_committed", "publication_verified"
+            ])
+
     def test_repeated_commit_recording_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temp:
             archive, manifest, run_dir = self.fixture(Path(temp))
