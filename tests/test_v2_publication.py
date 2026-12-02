@@ -120,8 +120,67 @@ class V2PublicationTests(unittest.TestCase):
         registry.register("rss", FakeAdapter())
         return registry
 
+    def test_multiple_html_publications_to_one_target_keep_separate_paths(self):
+        class PathScopedAdapter:
+            def __init__(self):
+                self.seen_existing = []
+
+            def prepare(self, *, publication_id, request, target, artifacts, existing_content=None):
+                self.seen_existing.append(existing_content)
+                return PublicationPayload(
+                    path=f"publications/{publication_id}/index.html",
+                    content=request["publication_request_id"].encode("utf-8"),
+                    media_type="text/html",
+                )
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"].append({
+                "publication_request_id": "publish-findings-dataset",
+                "target_id": "html-public",
+                "artifact_ids": ["findings-data"],
+            })
+            adapter = PathScopedAdapter()
+            registry = AdapterRegistry()
+            registry.register("html", adapter)
+            result = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            self.assertEqual(adapter.seen_existing, [None, None])
+            self.assertNotEqual(result["plans"][0].payload.path, result["plans"][1].payload.path)
+
+    def test_html_retry_receives_existing_content_by_publication_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            registry = AdapterRegistry()
+            registry.register("html", HtmlPublicationAdapter())
+            first = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            publication_id = first["plans"][0].publication_id
+            retry = prepare_publications(
+                delivery,
+                task,
+                first["run"],
+                root,
+                registry,
+                prior_events=events + first["events"],
+                existing_content_by_publication={
+                    publication_id: first["plans"][0].payload.content
+                },
+            )
+            self.assertTrue(retry["plans"][0].is_retry)
+            self.assertEqual(
+                retry["plans"][0].payload.content,
+                first["plans"][0].payload.content,
+            )
+
     def test_multiple_publication_requests_to_same_target_are_accumulated(self):
         class AccumulatingAdapter:
+            accumulates_existing_content = True
+
             def __init__(self):
                 self.seen_existing = []
 
@@ -249,6 +308,8 @@ class V2PublicationTests(unittest.TestCase):
 
     def test_rss_aggregate_can_rebase_without_changing_publication_identity(self):
         class RebaseAdapter:
+            accumulates_existing_content = True
+
             def prepare(self, *, publication_id, request, target, artifacts, existing_content=None):
                 item = f"<item><guid>{publication_id}</guid><title>Stable item</title></item>".encode()
                 content = (existing_content or b"<rss><channel>") + item + b"</channel></rss>"
