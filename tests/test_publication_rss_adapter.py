@@ -1,0 +1,198 @@
+"""RSS 2.0 -julkaisuadapterin XML-, GUID- ja palautumistestit."""
+from __future__ import annotations
+
+import hashlib
+import xml.etree.ElementTree as ET
+import unittest
+
+from scripts.v2_publication import ArtifactInput, PublicationError
+from scripts.publication_adapters.rss import (
+    CONTENT_ENCODED,
+    RssPublicationAdapter,
+)
+
+
+class RssPublicationAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = RssPublicationAdapter()
+        self.artifact = ArtifactInput(
+            manifest={
+                "artifact_id": "research-report",
+                "artifact_type": "report",
+                "media_type": "text/html",
+                "title": "Research report",
+                "description": "A concise report summary.",
+                "created_at": "2026-12-02T09:00:03+02:00",
+            },
+            content=b'<p>Report &amp; evidence.</p><p><a href="https://example.com/source">Source</a></p>',
+        )
+        self.target = {
+            "id": "rss-public",
+            "format": "rss",
+            "enabled": True,
+            "settings": {
+                "topic_id": "example-topic-v2",
+                "task_type_id": "research",
+                "title": "Example topic",
+                "link": "https://example.com/topics/example-topic-v2",
+                "description": "Example feed for the V2 contract.",
+                "language": "fi",
+            },
+        }
+        self.request = {
+            "publication_request_id": "publish-report",
+            "target_id": "rss-public",
+            "artifact_ids": ["research-report"],
+            "published_at": "2026-12-02T09:00:03+02:00",
+        }
+
+    def prepare(self, publication_id="123e4567-e89b-42d3-a456-426614174000", **kwargs):
+        return self.adapter.prepare(
+            publication_id=publication_id,
+            request=self.request,
+            target=self.target,
+            artifacts={"research-report": self.artifact},
+            **kwargs,
+        )
+
+    def parse(self, content):
+        return ET.fromstring(content)
+
+    def test_creates_valid_rss_2_with_uuid_guid_content_encoded_and_no_item_link(self):
+        result = self.prepare()
+        root = self.parse(result.content)
+        channel = root.find("channel")
+        self.assertEqual(root.tag, "rss")
+        self.assertEqual(root.get("version"), "2.0")
+        self.assertEqual(channel.findtext("title"), "Example topic")
+        self.assertEqual(channel.findtext("link"), "https://example.com/topics/example-topic-v2")
+        self.assertEqual(channel.findtext("language"), "fi")
+        self.assertEqual(result.path, "feeds/example-topic-v2/research.xml")
+        self.assertEqual(result.media_type, "application/rss+xml")
+        items = channel.findall("item")
+        self.assertEqual(len(items), 1)
+        item = items[0]
+        guid = item.find("guid")
+        self.assertEqual(guid.text, "123e4567-e89b-42d3-a456-426614174000")
+        self.assertEqual(guid.get("isPermaLink"), "false")
+        self.assertIsNone(item.find("link"))
+        self.assertEqual(item.findtext("title"), "Research report")
+        self.assertEqual(item.findtext("description"), "A concise report summary.")
+        self.assertEqual(item.find(CONTENT_ENCODED).text, '<p>Report &amp; evidence.</p><p><a href="https://example.com/source">Source</a></p>')
+        self.assertEqual(
+            result.content_digest,
+            hashlib.sha256(ET.tostring(item, encoding="utf-8")).hexdigest(),
+        )
+        self.assertIn(b"xmlns:content=", result.content)
+
+    def test_appends_new_item_without_mutating_previous_item(self):
+        first = self.prepare()
+        first_root = self.parse(first.content)
+        previous_item = ET.tostring(first_root.find("./channel/item"), encoding="utf-8")
+        second = self.prepare("223e4567-e89b-42d3-a456-426614174000", existing_content=first.content)
+        second_root = self.parse(second.content)
+        items = second_root.findall("./channel/item")
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0].findtext("guid"), "223e4567-e89b-42d3-a456-426614174000")
+        self.assertEqual(items[1].findtext("guid"), "123e4567-e89b-42d3-a456-426614174000")
+        self.assertEqual(ET.tostring(items[1], encoding="utf-8"), previous_item)
+        self.assertEqual(first.path, second.path)
+        self.assertNotEqual(first.content, second.content)
+
+    def test_same_guid_and_item_retry_is_idempotent(self):
+        first = self.prepare()
+        retry = self.prepare(existing_content=first.content)
+        self.assertEqual(retry.content, first.content)
+        self.assertEqual(retry.content_digest, first.content_digest)
+
+    def test_same_guid_with_changed_content_is_rejected(self):
+        first = self.prepare()
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "title": "Changed report"},
+            content=self.artifact.content,
+        )
+        with self.assertRaisesRegex(PublicationError, "rss_guid_content_conflict"):
+            self.prepare(existing_content=first.content)
+
+    def test_retry_after_concurrent_append_keeps_same_item_identity(self):
+        first = self.prepare()
+        concurrent = self.prepare("223e4567-e89b-42d3-a456-426614174000", existing_content=first.content)
+        retry = self.prepare(existing_content=concurrent.content)
+        self.assertEqual(retry.content, concurrent.content)
+        self.assertEqual(retry.content_digest, first.content_digest)
+        self.assertEqual(len(self.parse(retry.content).findall("./channel/item")), 2)
+
+    def test_correction_item_references_previous_publication(self):
+        self.request["supersedes_publication_id"] = "223e4567-e89b-42d3-a456-426614174000"
+        result = self.prepare()
+        item = self.parse(result.content).find("./channel/item")
+        category = item.find("category")
+        self.assertEqual(category.get("domain"), "aiheseurain:supersedes-publication-id")
+        self.assertEqual(category.text, "223e4567-e89b-42d3-a456-426614174000")
+
+    def test_rejects_invalid_existing_xml_doctype_and_duplicate_guids(self):
+        with self.assertRaisesRegex(PublicationError, "rss_existing_feed_invalid_xml"):
+            self.prepare(existing_content=b"<rss><channel>")
+        with self.assertRaisesRegex(PublicationError, "rss_doctype_or_entity_not_allowed"):
+            self.prepare(existing_content=b'<!DOCTYPE rss [<!ENTITY x "x">]><rss version="2.0"/>')
+        first = self.prepare()
+        root = self.parse(first.content)
+        channel = root.find("channel")
+        channel.append(ET.fromstring(ET.tostring(channel.find("item"), encoding="utf-8")))
+        duplicate_feed = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        with self.assertRaisesRegex(PublicationError, "rss_existing_duplicate_guid"):
+            self.prepare("323e4567-e89b-42d3-a456-426614174000", existing_content=duplicate_feed)
+
+    def test_rejects_channel_metadata_conflict(self):
+        first = self.prepare()
+        self.target["settings"]["title"] = "Changed channel"
+        with self.assertRaisesRegex(PublicationError, "rss_channel_metadata_conflict"):
+            self.prepare("223e4567-e89b-42d3-a456-426614174000", existing_content=first.content)
+
+    def test_rejects_invalid_target_settings_and_published_at(self):
+        self.target["settings"]["link"] = "http://example.com"
+        with self.assertRaisesRegex(PublicationError, "rss_channel_link_must_be_https"):
+            self.prepare()
+        self.target["settings"]["link"] = "https://example.com"
+        self.target["settings"]["topic_id"] = "../private"
+        with self.assertRaisesRegex(PublicationError, "rss_topic_id_invalid"):
+            self.prepare()
+        self.target["settings"]["topic_id"] = "example-topic-v2"
+        self.request["published_at"] = "2026-12-02T09:00:03"
+        with self.assertRaisesRegex(PublicationError, "rss_published_at_timezone_required"):
+            self.prepare()
+
+    def test_rejects_non_html_or_unsafe_html_artifacts(self):
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "media_type": "application/json"},
+            content=b"{}",
+        )
+        with self.assertRaisesRegex(PublicationError, "rss_adapter_requires_text_html"):
+            self.prepare()
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "media_type": "text/html"},
+            content=b"<script>alert(1)</script>",
+        )
+        with self.assertRaisesRegex(PublicationError, "html_element_not_allowed"):
+            self.prepare()
+
+    def test_rejects_multiple_artifacts_and_non_uuid_publication_ids(self):
+        with self.assertRaisesRegex(PublicationError, "rss_publication_id_invalid"):
+            self.prepare("not-a-uuid")
+        with self.assertRaisesRegex(PublicationError, "rss_adapter_requires_single_artifact"):
+            self.adapter.prepare(
+                publication_id="123e4567-e89b-42d3-a456-426614174000",
+                request=self.request,
+                target=self.target,
+                artifacts={"one": self.artifact, "two": self.artifact},
+            )
+
+    def test_path_uses_configured_topic_and_task_type_without_hardcoding(self):
+        self.target["settings"]["topic_id"] = "special-topic"
+        self.target["settings"]["task_type_id"] = "specialized-output"
+        result = self.prepare()
+        self.assertEqual(result.path, "feeds/special-topic/specialized-output.xml")
+
+
+if __name__ == "__main__":
+    unittest.main()
