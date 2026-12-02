@@ -73,7 +73,7 @@ def _branch_names(repo: Path) -> set[str]:
 
 def _tree_entries(repo: Path, commit: str) -> list[tuple[str, str, str, str]]:
     raw = git(repo, "ls-tree", "-r", "-z", "--full-tree", commit)
-    entries: list[tuple[str, str, str]] = []
+    entries: list[tuple[str, str, str, str]] = []
     for item in raw.split(b"\0"):
         if not item:
             continue
