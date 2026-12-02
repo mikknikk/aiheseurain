@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +18,15 @@ from scripts.scan_publication_artifacts import (
 
 
 class PublicationArtifactScanTests(unittest.TestCase):
+    def test_cli_imports_when_invoked_outside_repository_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            script = Path(__file__).resolve().parents[1] / "scripts" / "scan_publication_artifacts.py"
+            result = subprocess.run(
+                [sys.executable, str(script), "--help"],
+                cwd=temp, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_scans_exact_payload_bytes_and_binds_manifest_digest(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
