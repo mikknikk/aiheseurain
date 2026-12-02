@@ -30,6 +30,7 @@ from scripts.v2_receiver import (
     schedule_receiver_retry,
     start_receiver_retry,
     fail_receiver_retry,
+    expire_receiver_retry,
     parse_time,
     utc_now,
     safe_path,
@@ -166,6 +167,22 @@ def process_delivery_with_retry(
                 raise ReceiverError(f"receiver_retry_unavailable:{retry_error}") from error
             if scheduled.get("event") is None:
                 reason = str(scheduled.get("decision", {}).get("reason", "unknown"))
+                if reason in ("deadline_reached", "retry_after_deadline"):
+                    expired = expire_receiver_retry(
+                        current_run, now=utc_now(), attempt_number=attempt_number,
+                        attempt_id=attempt_id, prior_events=current_events,
+                    )
+                    full_events = current_events + [expired["event"]]
+                    archive_delivery(
+                        inbox_root, archive_root, delivery=delivery,
+                        delivery_path=delivery_path, run=expired["run"],
+                        events=full_events,
+                    )
+                    return {
+                        "status": "timed_out", "run": expired["run"],
+                        "events": [expired["event"]],
+                        "validation": expired["run"].get("validation", {}),
+                    }, []
                 failed = fail_receiver_retry(
                     current_run, now=utc_now(), reason=reason,
                     prior_events=current_events,
