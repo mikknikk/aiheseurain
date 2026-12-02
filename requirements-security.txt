@@ -1,0 +1,2 @@
+# Security audit CLI used only in the A16 workflow; keep the scanner itself pinned.
+pip-audit==2.9.0
