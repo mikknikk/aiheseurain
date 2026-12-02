@@ -17,7 +17,7 @@ from scripts.v2_publication import (
 
 
 class FakeAdapter:
-    def prepare(self, *, publication_id, request, target, artifacts, run, task):
+    def prepare(self, *, publication_id, request, target, artifacts):
         artifact = next(iter(artifacts.values()))
         return PublicationPayload(
             path=f"publications/{publication_id}/index.html",
@@ -185,6 +185,16 @@ class V2PublicationTests(unittest.TestCase):
             task["resolved_config"]["publication_targets"][0]["enabled"] = True
             task["resolved_config"]["publication_targets"][0]["format"] = "unknown"
             with self.assertRaisesRegex(PublicationError, "unknown_publication_adapter"):
+                prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_target_settings_cannot_export_credentials(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            task["resolved_config"]["publication_targets"][0]["settings"] = {
+                "api_key": "ghp_abcdefghijklmnopqrstuvwxyz0123456789"
+            }
+            with self.assertRaisesRegex(PublicationError, "publication_target_secret_detected"):
                 prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
 
     def test_public_payload_secret_and_unsafe_path_are_rejected(self):
