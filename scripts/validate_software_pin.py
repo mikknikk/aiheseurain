@@ -218,9 +218,9 @@ def main() -> int:
         required=True,
         help="Käynnissä olevan uudelleenkäytettävän työnkulun SHA.",
     )
-    parser.add_argument("--publish-workflow", type=Path)
-    parser.add_argument("--security-workflow", type=Path)
-    parser.add_argument("--receive-workflow", type=Path)
+    parser.add_argument("--publish-workflow", type=Path, required=True)
+    parser.add_argument("--security-workflow", type=Path, required=True)
+    parser.add_argument("--receive-workflow", type=Path, required=True)
     args = parser.parse_args()
 
     try:
