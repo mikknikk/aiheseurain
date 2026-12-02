@@ -18,6 +18,7 @@ from scripts.v2_receiver import (
     ReceiverError,
     archive_delivery,
     cleanup_inbox_after_archive,
+    DEFAULT_LIMITS,
     receive_delivery,
     safe_path,
 )
@@ -95,24 +96,30 @@ def process_inbox(
         raise ReceiverError("invalid_inbox_revision")
     deliveries_root = inbox_root / "deliveries"
     metadata_files = sorted(deliveries_root.glob("*/delivery.json")) if deliveries_root.exists() else []
+    if len(metadata_files) > DEFAULT_LIMITS["max_files"]:
+        raise ReceiverError("inbox_delivery_count_limit")
     cleanup_paths: list[str] = []
     outcomes: list[dict[str, str]] = []
 
     for metadata_path in metadata_files:
         delivery_path = metadata_path.relative_to(inbox_root).as_posix()
         safe_path(inbox_root, delivery_path)
+        if metadata_path.stat().st_size > DEFAULT_LIMITS["max_file_bytes"]:
+            raise ReceiverError("delivery_metadata_size_limit")
         delivery = read_json(metadata_path)
         delivery_id = metadata_path.parent.name
         if delivery.get("delivery_id") != delivery_id:
             raise ReceiverError("delivery_directory_id_mismatch")
         run_id = delivery.get("run_id")
-        if not isinstance(run_id, str) or not run_id:
-            raise ReceiverError("delivery_missing_run_id")
+        if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", run_id):
+            raise ReceiverError("delivery_invalid_run_id")
 
         run_relative = f"runs/{run_id}/run.json"
         run_path = safe_path(archive_root, run_relative)
         run = read_json(run_path)
         task_reference = run.get("task_request", {})
+        if not isinstance(task_reference, dict):
+            raise ReceiverError("task_request_reference_invalid")
         if task_reference.get("repository") != "instance":
             raise ReceiverError("unsupported_task_request_repository")
         task_path = task_reference.get("path")
@@ -123,7 +130,10 @@ def process_inbox(
         if task.get("run_id") != run_id:
             raise ReceiverError("task_request_run_id_mismatch")
 
-        events_path = archive_root / "runs" / run_id / "events.jsonl"
+        events_relative = f"runs/{run_id}/events.jsonl"
+        events_path = archive_root / events_relative
+        if events_path.exists():
+            events_path = safe_path(archive_root, events_relative)
         prior_events = read_events(events_path)
         all_runs = load_all_runs(archive_root)
         result = receive_delivery(
