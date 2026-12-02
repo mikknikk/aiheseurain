@@ -481,9 +481,17 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             self.git(archive, "commit", "-m", "Create initial run state")
 
             from scripts.v2_receiver import archive_delivery as real_archive_delivery
+            attempts = {"count": 0}
+
+            def flaky_archive(*args, **kwargs):
+                attempts["count"] += 1
+                if attempts["count"] == 1:
+                    raise OSError("temporary archive I/O failure")
+                return real_archive_delivery(*args, **kwargs)
+
             with patch(
                 "scripts.process_v2_inbox.archive_delivery",
-                side_effect=[OSError("temporary archive I/O failure"), real_archive_delivery],
+                side_effect=flaky_archive,
             ) as archive_mock:
                 manifest = process_inbox(inbox, archive, "e" * 40)
 
