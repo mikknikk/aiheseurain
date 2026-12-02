@@ -1,0 +1,49 @@
+name: Orchestrate scheduled Aiheseurain V2 cycle
+
+on:
+  workflow_call:
+    inputs:
+      software_revision:
+        description: "Exact software commit containing the orchestration and component workflows."
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# One cron dispatch owns the complete cycle; never cancel a cycle while it writes.
+concurrency:
+  group: aiheseurain-v2-cycle-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    name: Check queue and issue at most one task
+    uses: ./.github/workflows/queue-instance.yml
+    with:
+      software_revision: ${{ inputs.software_revision }}
+      trigger_type: scheduled
+    permissions:
+      contents: write
+
+  receive:
+    name: Validate and archive inbox deliveries
+    needs: queue
+    uses: ./.github/workflows/receive-v2-instance.yml
+    with:
+      software_revision: ${{ inputs.software_revision }}
+    permissions:
+      contents: write
+
+  publish:
+    name: Publish accepted content and verify Pages
+    needs: receive
+    uses: ./.github/workflows/publish-pages-instance.yml
+    with:
+      software_revision: ${{ inputs.software_revision }}
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
