@@ -96,6 +96,18 @@ class V2ReceiverTests(unittest.TestCase):
             )
             self.assertEqual(conflict["status"], "conflict")
             self.assertEqual(conflict["events"][0]["event_type"], "delivery_conflict_detected")
+            archive = root / "archive"
+            metadata = root / "deliveries" / delivery["delivery_id"] / "delivery.json"
+            metadata.write_text(json.dumps(altered), encoding="utf-8")
+            archive_delivery(
+                root, archive, delivery=altered,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                run=conflict["run"], events=first["events"] + conflict["events"],
+                conflict_revision="c" * 40,
+            )
+            conflict_path = archive / "delivery-conflicts" / run["run_id"] / delivery["delivery_id"] / ("c" * 40) / "delivery.json"
+            self.assertTrue(conflict_path.exists())
+            self.assertEqual(json.loads(conflict_path.read_text(encoding="utf-8"))["result"]["summary"], "Changed content")
 
     def test_artifact_tampering_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
