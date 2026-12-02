@@ -255,7 +255,7 @@ Vaiheen GitHub-issuekokonaisuus:
 | Issue | Aihe | Tila |
 |---|---|---|
 | [#317](https://github.com/mikknikk/aiheseurain/issues/317) | Vaiheen 10 kokoava seurantatiketti | Suljettu |
-| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Suljettu; 253 testin CI-ajo hyväksytty |
+| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Suljettu; sisältyy 273 testin onnistuneeseen CI-ajoon |
 | [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | Suljettu; severity-luokitus, warning-hyväksyntä ja note-kirjaus toteutettu |
 | [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | Suljettu; atominen arkistointi, takaisinluvun varmennus ja karanteeni toteutettu |
 | [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | Suljettu; todellinen idempotentti retry, yritysraja ja määräaika kytketty vastaanottoon |
@@ -284,7 +284,7 @@ Vaiheen GitHub-issuekokonaisuus:
 - A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien kattava tarkistus on edelleen pakollinen ennen julkaisua vaiheessa 11. Vaiheen 10 toimituspaketin sisältöportti ei korvaa sitä.
 - V1:n nykyinen jono, ulkoinen cron, ajastus, v1-promptit ja kohdekeskustelu pysyvät muuttumattomina. V2-tuottajapromptia ei ole otettu käyttöön. `main`-haaraan ei tässä vaiheessa julkaista toimituspaketteja tai run-historiaa.
 
-**Testaus ja varmennus:** viimeisin onnistunut testiajo kirjataan testien lopullisen vahvistuksen jälkeen. Tikettien muutoksen laajuiset testit sisältyvät samaan ohjelmistorepon CI-kokonaisuuteen; testejä ei siirretty erillisiksi toteutustiketeiksi.
+**Testaus ja varmennus:** ohjelmistorepon GitHub Actions -ajo [#46827665248](https://github.com/mikknikk/aiheseurain/actions/runs/46827665248) commitissa `c69a463b9e70c09375563759aee13530e5023bb5` onnistui: 273 yksikkö- ja sopimustestiä läpäisi, JSON Schema -tarkistus onnistui ja instanssin perustietojen validointi onnistui. Tikettien muutoksen laajuiset testit sisältyvät samaan CI-kokonaisuuteen; testejä ei siirretty erillisiksi toteutustiketeiksi.
 
 **Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). Kanonisen tilan säilytysmalli #322 on ratkaistu ja suljettu. A16:n julkaisuvaiheen kokonaisportti kuuluu vaiheeseen 11.
 
