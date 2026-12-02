@@ -107,6 +107,32 @@ class V2PublicationTests(unittest.TestCase):
         registry.register("rss", FakeAdapter())
         return registry
 
+    def test_html_adapter_receives_cross_run_correction_reference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["supersedes_delivery_id"] = "223e4567-e89b-42d3-a456-426614174000"
+            registry = AdapterRegistry()
+            registry.register("html", HtmlPublicationAdapter())
+            result = prepare_publications(
+                delivery,
+                task,
+                run,
+                root,
+                registry,
+                prior_events=events,
+                superseded_publications_by_delivery={
+                    "223e4567-e89b-42d3-a456-426614174000": {
+                        "html-public": "323e4567-e89b-42d3-a456-426614174000"
+                    }
+                },
+            )
+            document = result["plans"][0].payload.content.decode("utf-8")
+            self.assertIn(
+                'name="aiheseurain:supersedes-publication-id" content="323e4567-e89b-42d3-a456-426614174000"',
+                document,
+            )
+
     def test_html_adapter_publishes_without_any_rss_dependency(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
