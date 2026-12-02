@@ -302,6 +302,7 @@ class HtmlPublicationAdapter:
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n'
             f'<meta name="aiheseurain:publication-id" content="{publication_id_html}">\n'
             f'<meta name="aiheseurain:artifact-id" content="{artifact_id_html}">\n'
+            f"{supersedes_meta}"
             f'<title>{title_html}</title>\n'
             f'<meta name="description" content="{description_html}">\n'
             "<style>\n"
