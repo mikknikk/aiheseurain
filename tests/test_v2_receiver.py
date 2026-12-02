@@ -17,6 +17,7 @@ from scripts.v2_receiver import (
     ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
     schedule_receiver_retry, start_receiver_retry, decide_warning_review,
+    validate_delivery_packet,
 )
 
 
@@ -87,6 +88,29 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual([event["sequence"] for event in result["events"]], [1, 2, 3, 4])
             self.assertEqual(result["run"]["last_event_sequence"], 4)
             self.assertEqual(result["run"]["deliveries"][0]["path"], f"deliveries/{run['run_id']}/{delivery['delivery_id']}/delivery.json")
+
+    def test_historical_task_revisions_are_valid_on_newer_receiver_software(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            # Nämä ovat tehtävän alkuperäiset SHA:t, eivät vastaanottimen nykyinen revisio.
+            for record in (delivery, task, run):
+                record["software_revision"] = "a" * 40
+                record["instance_revision"] = "b" * 40
+            result = validate_delivery_packet(delivery, task, run, root)
+            self.assertEqual(result["status"], "passed", result["errors"])
+
+    def test_task_run_delivery_revision_mismatch_is_reported_once(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            delivery["software_revision"] = "d" * 40
+            result = validate_delivery_packet(delivery, task, run, root)
+            mismatches = [
+                error for error in result["errors"]
+                if error == "software_revision_mismatch"
+            ]
+            self.assertEqual(mismatches, ["software_revision_mismatch"])
 
     def test_duplicate_delivery_is_idempotent_and_conflicting_reuse_is_detected(self):
         with tempfile.TemporaryDirectory() as temp:
