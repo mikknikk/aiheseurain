@@ -554,7 +554,7 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
 def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative: str,
                       delivery_id: str, inbox_revision: str, reason: str) -> list[str]:
     """Arkistoi lukukelvottoman tai ajoon yhdistämättömän paketin muuttamatta sitä."""
-    if not SHA.fullmatch(inbox_revision):
+    if not re.fullmatch(r"[0-9a-f]{40}", inbox_revision):
         raise ReceiverError("invalid_quarantine_revision")
     parts = PurePosixPath(package_relative).parts
     if len(parts) != 2 or parts[0] != "deliveries":
@@ -593,7 +593,7 @@ def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative
         "delivery_id": delivery_id or None,
         "inbox_revision": inbox_revision,
         "reason": str(reason)[:2000],
-        "files": [Path(path).relative_to(package_root).as_posix() if Path(path).is_absolute() else path.split("/", 2)[-1] for path in copied],
+        "files": [path[len(package_relative) + 1:] for path in copied],
     }
     record_path = safe_path(archive_root, record_relative, must_exist=False)
     record_path.parent.mkdir(parents=True, exist_ok=True)
