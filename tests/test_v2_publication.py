@@ -380,6 +380,7 @@ class V2PublicationTests(unittest.TestCase):
             root = Path(temp)
             delivery, task, run, events = self.fixture(root)
             artifact = next(item for item in delivery["artifacts"] if item["media_type"] == "application/json")
+            delivery["publication_requests"][0]["artifact_ids"] = [artifact["artifact_id"]]
             path = root / artifact["path"]
             bad = b'{"records":[{"title":42}]}'
             path.write_bytes(bad)
@@ -392,9 +393,26 @@ class V2PublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             delivery, task, run, events = self.fixture(root)
+            json_artifact = next(
+                item for item in delivery["artifacts"]
+                if item["media_type"] == "application/json"
+            )
+            delivery["publication_requests"][0]["artifact_ids"] = [json_artifact["artifact_id"]]
             task["resolved_config"]["artifact_schemas"] = {}
             with self.assertRaisesRegex(PublicationError, "artifact_schema_missing_or_invalid"):
                 prepare_publications(delivery, task, run, root, self.registry(), prior_events=events)
+
+    def test_unrequested_json_evidence_without_task_schema_does_not_block_html_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            task["resolved_config"].pop("artifact_schemas", None)
+            result = prepare_publications(
+                delivery, task, run, root, self.registry(), prior_events=events,
+            )
+            self.assertEqual(len(result["plans"]), 1)
+            self.assertEqual(result["plans"][0].format, "html")
+            self.assertEqual(result["plans"][0].artifact_ids, ("research-report",))
 
     def test_unknown_target_disabled_target_and_unknown_adapter_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -416,6 +434,11 @@ class V2PublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             delivery, task, run, events = self.fixture(root)
+            json_artifact = next(
+                item for item in delivery["artifacts"]
+                if item["media_type"] == "application/json"
+            )
+            delivery["publication_requests"][0]["artifact_ids"] = [json_artifact["artifact_id"]]
             task["resolved_config"]["artifact_schemas"]["structured_dataset"]["$schema"] = (
                 "https://json-schema.org/draft/07/schema#"
             )
