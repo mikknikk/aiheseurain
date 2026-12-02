@@ -101,5 +101,17 @@ class FinalizeDeliveryManifestTests(unittest.TestCase):
                 finalize_manifest(root, manifest_path.relative_to(root).as_posix())
 
 
+    def test_rejects_duplicate_artifact_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest_path, _, manifest = self.fixture(root)
+            duplicate = dict(manifest["artifacts"][0])
+            duplicate["artifact_id"] = "report-copy"
+            manifest["artifacts"].append(duplicate)
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ManifestError, "duplicate_artifact_path"):
+                finalize_manifest(root, manifest_path.relative_to(root).as_posix())
+
+
 if __name__ == "__main__":
     unittest.main()
