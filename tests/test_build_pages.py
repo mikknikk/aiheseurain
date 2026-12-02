@@ -38,6 +38,7 @@ class PagesBuildTests(unittest.TestCase):
                 "status": "pending",
                 "published_path": "publications/p-1/index.html",
                 "verification_status": "not_run",
+                "revision": "a" * 40,
             }, {
                 "publication_id": "pub-2",
                 "publication_request_id": "request-2",
@@ -55,7 +56,15 @@ class PagesBuildTests(unittest.TestCase):
             "references": {"publication_id": "pub-1"},
             "details": {"path": "publications/p-1/index.html"},
         }
-        (run_dir / "events.jsonl").write_text(json.dumps(event) + "\n", encoding="utf-8")
+        committed = {
+            "event_type": "publication_committed",
+            "references": {"publication_id": "pub-1"},
+            "details": {"path": "publications/p-1/index.html", "head_sha": "a" * 40},
+        }
+        (run_dir / "events.jsonl").write_text(
+            json.dumps(event) + "\n" + json.dumps(committed) + "\n",
+            encoding="utf-8",
+        )
         return public, archive, output, manifest
 
     def test_build_copies_only_pending_or_published_registered_paths(self):
