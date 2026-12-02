@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.46  
+**Versio:** 0.1.47  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; GitHub-työnkulkuintegraatio odottaa v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikan ratkaisua (#322); v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
+**Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -248,18 +248,18 @@ V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen,
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
-**Tila: ohjelmistotason perusmoduuli ja testitiedosto lisätty; toteutus osittain kesken ja GitHub-työnkulkuintegraatio estynyt säilytyspaikan määrittelyn puuttuessa.** Tiketit #317–#321 on muodostettu. Tarkempi v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikan ratkaisu on lisätty estäväksi tiketiksi [#322](https://github.com/mikknikk/aiheseurain/issues/322).
+**Tila: ohjelmistotason perusmoduuli ja testitiedosto lisätty; toteutus osittain kesken.** Kanoninen säilytysmalli ratkaistiin issue [#322](https://github.com/mikknikk/aiheseurain/issues/322) (suljettu): `raportit-arkisto` on operatiivisen tilan kanoninen haara ja `raportit-inbox` sisältää käsittelemättömät paketit. Molemmat haarat on luotu instanssirepoon tyhjinä (vain `.gitkeep`). GitHub-työnkulkuintegraatio, kattava tietoturvaportti ja testien suoritus ovat edelleen kesken.
 
 Vaiheen GitHub-issuekokonaisuus:
 
 | Issue | Aihe | Tila |
 |---|---|---|
 | [#317](https://github.com/mikknikk/aiheseurain/issues/317) | Vaiheen 10 kokoava seurantatiketti | Avoin |
-| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Perusmoduuli aloitettu; haaraintegraatio odottaa #322 |
+| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Perusmoduuli aloitettu; haaraintegraatio toteutettava hyväksytyn säilytysmallin mukaisesti |
 | [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | Perusvalidointi aloitettu; A16:n koko julkisen repositorion ja Git-historian portti kuuluu vaiheeseen 11 |
-| [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | Tiedostotason arkistointiapu aloitettu; haarojen CAS-integraatio odottaa #322 |
-| [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | V2-run-tasoinen retry- ja myöhäisen toimituksen peruslogiikka aloitettu; pysyvä tilaintegraatio odottaa #322 |
-| [#322](https://github.com/mikknikk/aiheseurain/issues/322) | V2-tehtäväpyynnön ja kanonisen ajotilan säilytyspaikka | Estävä arkkitehtuuritäsmennys |
+| [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | Tiedostotason arkistointiapu aloitettu; haarojen CAS-integraatio puuttuu |
+| [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | V2-run-tasoinen retry- ja myöhäisen toimituksen peruslogiikka aloitettu; pysyvä tilaintegraatio puuttuu |
+| [#322](https://github.com/mikknikk/aiheseurain/issues/322) | V2-tehtäväpyynnön ja kanonisen ajotilan säilytyspaikka | Ratkaistu ja suljettu |
 
 **Ohjelmistorepoon lisätty:**
 - `scripts/v2_receiver.py`: v2-toimituksen skeema- ja viittaustarkistus, lähtörevisioiden ja tehtäväluokan vastaavuus, paketin täydellisyyden tarkistus, artefaktien polku-/koko-/SHA-256-tarkistus, perustason salaisuus- ja yksityisten kenttien tunnistus, duplikaatti-/ristiriitatunnistus, run-/tapahtumapäivitysten muodostus, retry- ja myöhäisen toimituksen apufunktiot sekä arkistoon kopiointi ja takaisinluvun varmennus.
@@ -449,6 +449,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.47 – 2.12.2026:** merkitty issue #322 ratkaistuksi ja suljetuksi käyttäjän hyväksyttyä `raportit-arkisto`-haaran v2:n kanoniseksi operatiivisen tilan haaraksi. Luotiin instanssirepon tyhjät `raportit-inbox`- ja `raportit-arkisto`-haarat. Korjattiin vaiheen 10 tilakuvaus: haaraintegraatio, kattava tietoturvaportti ja testien suoritus ovat yhä kesken.
 
 - **0.1.46 – 2.12.2026:** hyväksyttiin issue #322:ssa `raportit-arkisto` v2:n kanoniseksi operatiivisen tilan haaraksi. Määriteltiin tehtäväpyynnön, alustavan run-tietueen, tapahtumahistorian ja arkistoitujen toimitusten täsmälliset polut; `raportit-inbox` sisältää vain käsittelemättömät toimitukset. Luotiin instanssirepon molemmat operatiiviset haarat nykyisestä `main`-haarasta. V2:n GitHub-vastaanottotyönkulun integraatio ja testaus ovat edelleen viimeisteltäviä; v2:ta ei aktivoitu.
 
