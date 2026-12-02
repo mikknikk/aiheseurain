@@ -44,11 +44,11 @@ class V2RunEventTests(unittest.TestCase):
         self.assertEqual(validate_run_references(run), [])
 
 
-    def test_task_request_revision_must_match_run_instance_revision(self):
+    def test_task_request_file_revision_is_independent_of_instance_snapshot_revision(self):
         run = self.example("run-production-v2-example.json")
         run["task_request"]["revision"] = "d" * 40
-        errors = validate_run_references(run)
-        self.assertTrue(any("task_request.revision" in error and "revision_mismatch" in error for error in errors))
+        self.assertNotEqual(run["task_request"]["revision"], run["instance_revision"])
+        self.assertEqual(validate_run_references(run), [])
 
     def test_run_rejects_missing_accepted_delivery(self):
         run = self.example("run-production-v2-example.json")
