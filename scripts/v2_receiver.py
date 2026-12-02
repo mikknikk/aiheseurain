@@ -546,6 +546,10 @@ def cleanup_inbox_after_archive(inbox_root: Path, verified_paths: list[str]) -> 
             raise ReceiverError("inbox_cleanup_outside_delivery_package")
         path = safe_path(inbox_root, relative)
         path.unlink()
-    for directory in sorted((path for path in inbox_root.rglob("*") if path.is_dir()), reverse=True):
-        if not any(directory.iterdir()):
-            directory.rmdir()
+    deliveries_root = inbox_root / "deliveries"
+    if deliveries_root.exists():
+        for directory in sorted((path for path in deliveries_root.rglob("*") if path.is_dir()), reverse=True):
+            if not any(directory.iterdir()):
+                directory.rmdir()
+        if not any(deliveries_root.iterdir()):
+            deliveries_root.rmdir()
