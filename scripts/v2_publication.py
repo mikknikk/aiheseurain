@@ -370,8 +370,10 @@ def prepare_publications(
                 },
             )
             catalog, catalog_errors = load_schema_catalog()
-            if catalog_errors or validate_data(event, EVENT_SCHEMA, catalog, "publication_started"):
-                raise PublicationError("publication_event_invalid")
+            event_errors = validate_data(event, EVENT_SCHEMA, catalog, "publication_started")
+            if catalog_errors or event_errors:
+                diagnostic = "; ".join((catalog_errors + event_errors)[:5])
+                raise PublicationError("publication_event_invalid:" + diagnostic)
             new_events.append(event)
             updated_run["publications"].append({
                 "publication_id": publication_id,
