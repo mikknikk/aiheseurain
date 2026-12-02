@@ -551,6 +551,62 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
     return [source_relative for source_relative, _ in copied]
 
 
+def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative: str,
+                      delivery_id: str, inbox_revision: str, reason: str) -> list[str]:
+    """Arkistoi lukukelvottoman tai ajoon yhdistämättömän paketin muuttamatta sitä."""
+    if not SHA.fullmatch(inbox_revision):
+        raise ReceiverError("invalid_quarantine_revision")
+    parts = PurePosixPath(package_relative).parts
+    if len(parts) != 2 or parts[0] != "deliveries":
+        raise ReceiverError("invalid_quarantine_package_path")
+    package_root = safe_path(inbox_root, package_relative, must_exist=False)
+    if not package_root.is_dir():
+        raise ReceiverError("quarantine_package_missing")
+    safe_id = delivery_id if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", delivery_id or "") else hashlib.sha256(package_relative.encode()).hexdigest()[:24]
+    archive_relative = f"quarantine/{safe_id}/{inbox_revision}"
+    copied: list[str] = []
+    for source in sorted(package_root.rglob("*")):
+        if source.is_symlink():
+            raise ReceiverError("quarantine_symlink_not_allowed")
+        if source.is_dir():
+            continue
+        if not source.is_file():
+            raise ReceiverError("quarantine_unsupported_file_type")
+        source_relative = source.relative_to(inbox_root).as_posix()
+        safe_source = safe_path(inbox_root, source_relative)
+        inside = source.relative_to(package_root).as_posix()
+        target_relative = f"{archive_relative}/{inside}"
+        target = safe_path(archive_root, target_relative, must_exist=False)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        payload = safe_source.read_bytes()
+        if target.exists() and target.read_bytes() != payload:
+            raise ReceiverError(f"quarantine_archive_conflict:{inside}")
+        if not target.exists():
+            target.write_bytes(payload)
+        if target.read_bytes() != payload:
+            raise ReceiverError(f"quarantine_readback_failed:{inside}")
+        copied.append(source_relative)
+
+    record_relative = f"{archive_relative}/quarantine.json"
+    record = {
+        "status": "quarantined",
+        "delivery_id": delivery_id or None,
+        "inbox_revision": inbox_revision,
+        "reason": str(reason)[:2000],
+        "files": [Path(path).relative_to(package_root).as_posix() if Path(path).is_absolute() else path.split("/", 2)[-1] for path in copied],
+    }
+    record_path = safe_path(archive_root, record_relative, must_exist=False)
+    record_path.parent.mkdir(parents=True, exist_ok=True)
+    record_bytes = (json.dumps(record, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+    if record_path.exists() and record_path.read_bytes() != record_bytes:
+        raise ReceiverError("quarantine_record_conflict")
+    if not record_path.exists():
+        record_path.write_bytes(record_bytes)
+    if record_path.read_bytes() != record_bytes:
+        raise ReceiverError("quarantine_record_readback_failed")
+    return copied
+
+
 def cleanup_inbox_after_archive(inbox_root: Path, verified_paths: list[str]) -> None:
     """Poista vain varmennetut inbox-tiedostot; polut tarkistetaan uudelleen."""
     for relative in verified_paths:
