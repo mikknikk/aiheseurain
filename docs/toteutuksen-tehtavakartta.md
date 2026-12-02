@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.70  
+**Versio:** 0.1.71  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; instanssirepon Pages-työnkulku tarkistaa nyt arkiston automaattisesti 15 minuutin välein; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
+**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -563,3 +563,6 @@ Tämä tehtäväkartta ei:
 - **0.1.61 – 2.12.2026:** täsmennettiin issue #325:n tietoturvarajaus: formaattiadapterille ei anneta run/task-objekteja tai sisäisiä toimitusmetatietoja; payloadin salaisuustarkistus ja julkisen polun rajoitukset ovat osa yleistä kerrosta.
 - **0.1.60 – 2.12.2026:** kirjattiin issue #325:n toteutuksen rajaus: tehtäväkohtaiset julkaisukohteet ja inline-JSON-skeemat ovat tehtäväpyynnön snapshotissa; yleinen kerros validoi artefaktit ja reitittää julkaisut formaattiadaptereille ilman Git-kirjoituksia.
 - **0.1.59 – 2.12.2026:** täsmennettiin Projects-synkronoinnin issuekohtainen samanaikaisuuden hallinta, jotta eri tikettien tapahtumat käsitellään itsenäisesti.
+
+
+- **0.1.71 – 2.12.2026:** yhdistettiin Pages-julkaisun automaattinen käynnistys jo käytössä olevaan ulkoiseen cron-ajastukseen. Ohjelmistorepon käynnistysskripti käynnistää jonotarkistuksen ja Pages-julkaisun peräkkäin; instanssirepon Pages-työnkulun oma `schedule` poistetaan. Palvelimelle on asennettava päivitetty käynnistysskripti ennen kuin uusi kaksoiskäynnistys on käytössä. Dokumentoitiin myös, ettei palvelimen tokenia, ympäristötiedostoa tai cron-riviä tarvitse muuttaa.
