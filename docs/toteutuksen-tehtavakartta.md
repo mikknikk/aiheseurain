@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.48  
+**Versio:** 0.1.49  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -451,6 +451,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.49 – 2.12.2026:** erotettiin v2-tehtävätiedoston commit-revisio instanssimääritysten lähderevisiosta; siirrettiin v2-tehtävät run-kohtaisiin muuttumattomiin `tasks/{run_id}/task.json`-tiedostoihin ja päivitettiin run-validointi sekä esimerkit. Lisättiin tuottajapromptin käyttöönottoa odottava v2.0.1-versio, joka lukee tehtävän `raportit-arkisto`-haarasta. Täsmennettiin v1:n `data/tehtava.json`-polun ja v2:n arkistomallin ero.
 
 - **0.1.48 – 2.12.2026:** lisättiin v2-inboxin paikallinen käsittelyorkestrointi sekä ohjelmistorepon uudelleenkäytettävä ja instanssirepon manuaalinen vastaanottotyönkulku. Työnkulku käyttää erillisiä inbox- ja archive-checkouteja, arkistoi ja tekee CAS-pushin ennen varmennettujen inbox-tiedostojen poistamista ja inboxin CAS-pushia. Tehtäväpyynnön tiedostorevisio erotettiin instanssimääritysten lähderevisiosta; v2-esimerkit ja validointi päivitettiin. Lisättiin konfliktitoimitusten erillinen arkistopolku ja idempotentti konfliktin uudelleenkäsittely. Testit lisättiin, mutta niiden onnistumista ei voitu vahvistaa; #318–#321 jätettiin avoimiksi puuttuvien testitulosten, kattavan tietoturvaportin ja retry-handoffin vuoksi.
 
