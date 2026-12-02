@@ -333,6 +333,14 @@ def prepare_publications(
                 raise PublicationError("publication_request_conflict")
             publication_id = prior["publication_id"]
         else:
+            duplicate_delivery_publication = next((
+                item for item in updated_run.get("publications", [])
+                if item.get("delivery_id") == delivery.get("delivery_id")
+                and item.get("target_id") == target_id
+                and item.get("artifact_ids") == artifact_ids
+            ), None)
+            if duplicate_delivery_publication:
+                raise PublicationError("duplicate_delivery_publication")
             publication_id = str(uuid.uuid4())
         request_context = dict(request)
         first_artifact = selected[artifact_ids[0]]
