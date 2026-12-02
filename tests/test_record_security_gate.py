@@ -74,13 +74,13 @@ class RecordSecurityGateTests(unittest.TestCase):
         }), encoding="utf-8")
         return archive, manifest, artifact_report, repo_report, config_report, dependency_report, run_dir
 
-    def call_gate(self, fixture):
+    def call_gate(self, fixture, now="2026-12-02T09:30:00+02:00"):
         archive, manifest, artifacts, repository, configuration, dependencies, _ = fixture
         with patch("scripts.record_security_gate.load_schema_catalog", return_value=({}, [])), \
              patch("scripts.record_security_gate.validate_data", return_value=[]), \
              patch("scripts.record_security_gate.validate_run_references", return_value=[]), \
              patch("scripts.record_security_gate.validate_event_stream", return_value=[]), \
-             patch("scripts.record_security_gate.utc_now", return_value="2026-12-02T09:30:00+02:00"):
+             patch("scripts.record_security_gate.utc_now", return_value=now):
             return record_gate(
                 archive, manifest, artifacts, repository, configuration, dependencies,
                 phase="pre_main", software_revision="4" * 40, instance_revision="1" * 40,
@@ -90,7 +90,10 @@ class RecordSecurityGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             fixture = self.fixture(Path(temp))
             self.assertEqual(self.call_gate(fixture), 1)
-            self.assertEqual(self.call_gate(fixture), 0)
+            before_retry = json.loads((fixture[-1] / "run.json").read_text(encoding="utf-8"))["updated_at"]
+            self.assertEqual(self.call_gate(fixture, "2026-12-02T10:00:00+02:00"), 0)
+            after_retry = json.loads((fixture[-1] / "run.json").read_text(encoding="utf-8"))["updated_at"]
+            self.assertEqual(after_retry, before_retry)
             events = [json.loads(line) for line in (fixture[-1] / "events.jsonl").read_text().splitlines()]
             self.assertEqual(len(events), 1)
             self.assertEqual(events[0]["event_type"], "publication_validated")
