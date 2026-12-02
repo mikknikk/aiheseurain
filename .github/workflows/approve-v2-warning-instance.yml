@@ -74,10 +74,11 @@ jobs:
       - name: Julkaise hyväksyntätilan muutos CAS-suojatusti
         run: |
           set -euo pipefail
+          ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C archive add -A
           git -C archive commit -m "automation: record v2 warning review"
           (cd archive && python ../software/scripts/git_cas_push.py \
-            --expected-head "$(git -C archive rev-parse HEAD^)" \
+            --expected-head "$ARCHIVE_HEAD" \
             --remote origin --branch raportit-arkisto)
