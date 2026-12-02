@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.15  
-**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
+**Versio:** 1.0.16  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu  
 **Päivitetty:** 2.12.2026
 
 ## 1. Tavoite
@@ -172,9 +172,33 @@ Kaikki arkistohaaran muutokset tehdään ei-pakottavalla fast-forward/CAS-menett
 
 Vastaanoton kokorajat voidaan kiinnittää tehtäväpyynnön `resolved_config.receiver_limits`-objektiin. Tuetut positiiviset kokonaislukukentät ovat `max_files`, `max_file_bytes` ja `max_total_bytes`; puuttuvat arvot käyttävät ohjelmiston teknisiä oletusrajoja ja virheelliset arvot pysäyttävät käsittelyn. Rajat eivät ole aihe- tai liiketoimintakohtaisia oletuksia.
 
-Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemallit, yksityiset rakenteiset kentät, vaaralliset URL-skeemat, JSON-muodon sekä XML/SVG-muodon. Se toimii fail-closed-periaatteella. Warning-löydösten ihmishyväksyntäpolku ja A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus ovat edelleen erillistä viimeistelyä ja julkaisuvaiheen työtä.
+Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemallit, yksityiset rakenteiset kentät, vaaralliset URL-skeemat, JSON-muodon sekä XML/SVG-muodon. Se toimii fail-closed-periaatteella. Löydökset luokitellaan: critical/high estävät hyväksynnän, warning vaatii ihmisen päätöksen ja note tallennetaan informatiivisena havaintona. A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus on edelleen erillinen julkaisuvaiheen portti vaiheessa 11.
 
 Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-haaran tehtäväpyyntöä, ajastuksia tai promptteja.
+
+
+### 4.4 Vastaanoton löydökset, ihmishyväksyntä ja retry
+
+Vastaanoton run-tietueen `validation` erottaa kolme löydösryhmää:
+
+- `errors`: skeema-, viittaus-, eheys- ja critical/high-tietoturvavirheet. Mikä tahansa pakollisen tarkistuksen virhe estää hyväksynnän.
+- `warnings`: ei-estävät mutta manuaalista arviointia vaativat havainnot. Varoitustason toimitusta ei merkitä hyväksytyksi ennen ihmisen päätöstä.
+- `notes`: informatiiviset havainnot, jotka tallennetaan run-tietueeseen mutta eivät yksin estä hyväksyntää.
+
+Vastaanoton skanneri tunnistaa muun muassa salaisuuksia, yksityisiä rakenteisia kenttiä, vaarallisia URL-skeemoja ja epävarmoja HTTP-linkkejä. TODO/FIXME/TBD-tyyppiset paikkamerkkimerkinnät kirjataan note-löydöksiksi. Tarkistuksen epäonnistuminen, puuttuva tulos tai rajojen ylitys käsitellään fail-closed-periaatteella. Epäilyttävää sisältöä ei korjata eikä poisteta automaattisesti.
+
+Jos toimituksessa on warning-löydöksiä, vastaanottaja:
+1. tallentaa toimituksen ja validoinnin run-tietueeseen hyväksymättömänä;
+2. luo pending-tilaisen approval-ehdotuksen, joka sisältää toimituksen sisältötiivisteen ja inbox-revision;
+3. lisää append-only `approval_requested`-tapahtuman;
+4. odottaa ihmisen päätöstä.
+
+Ihmispäätös käynnistetään instanssirepon manuaalisesta `approve-v2-warning.yml`-työnkulusta. Päätös on `approve` tai `reject`. Hyväksyntäkomento tarkistaa, että arkistoitu toimitus vastaa ehdotuksen sisältötiivistettä, tallentaa hyväksyjän, ajan ja arkistorevision sekä lisää `approval_granted`- tai `approval_rejected`-tapahtuman. Vasta hyväksyvä päätös asettaa `accepted_delivery_id`-viitteen ja hyväksytyt artefaktit run-tietueeseen.
+
+Lukukelvottomat paketit, puuttuvat manifestit, virheelliset run-viitteet ja puuttuvat tehtäväsnapshotit siirretään alkuperäispaketteineen arkistohaaran `quarantine/`-polkuun. Karanteenin tiedostomäärä- ja kokorajat ovat samat tekniset vastaanottorajat. Symboliset linkit, erikoistiedostot ja rajojen ylitykset pysäyttävät käsittelyn ja säilyttävät inbox-paketin ihmiskäsittelyä varten.
+
+Tekninen retry koskee vain tilapäisiä ja idempotentteja vastaanotto-, validointi- ja arkistointitoimintoja. Yritysrajat, viiveet ja määräajat luetaan muuttumattomasta tehtäväsnapshotista. Retry käyttää samaa `run_id`-tunnistetta ja kirjaa `retry_scheduled`- sekä `retry_started`-tapahtumat. Pysyvä virhe tai täyttynyt yritysraja ei käynnistä uutta yritystä; yritysrajan täyttyminen kirjataan epäonnistuneeksi ajoksi. Jos seuraava yritys ei mahdu määräaikaan, ajo merkitään expired/timed_out-tilaan. Inbox-toimitus säilytetään, jos arkistointi tai sen varmennus ei onnistu.
+
 
 ## 5. Tapahtumahistoria
 
