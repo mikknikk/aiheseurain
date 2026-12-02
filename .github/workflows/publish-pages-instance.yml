@@ -125,6 +125,7 @@ jobs:
             --public-root public \
             --manifest "$RUNNER_TEMP/publication-manifest.json" \
             --revision "$MAIN_REMOTE_SHA"
+          git -C public reset --hard origin/main
           printf '%s\n' "$MAIN_REMOTE_SHA" > "$RUNNER_TEMP/public-commit"
 
       - name: Record public commit in canonical archive
