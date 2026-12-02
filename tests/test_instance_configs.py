@@ -172,7 +172,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         })
         self.write(
             ".github/workflows/queue-check.yml",
-            'on:\\n  workflow_dispatch:\\n  schedule:\\n    - cron: "*/15 * * * *"\\n',
+            'on:\n  workflow_dispatch:\n  schedule:\n    - cron: "*/15 * * * *"\n',
         )
         self.assertTrue(any("GitHub Actions schedule" in error for error in self.errors()))
 
@@ -300,7 +300,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
 
 
     def test_broken_internal_markdown_link_is_rejected(self) -> None:
-        self.write("README.md", "[Puuttuva ohje](docs/missing.md)\\n")
+        self.write("README.md", "[Puuttuva ohje](docs/missing.md)\n")
         self.assertTrue(any("rikkinäinen sisäinen linkki" in error for error in self.errors()))
 
     def test_source_default_requires_priority_and_roles(self) -> None:
