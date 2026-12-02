@@ -9,7 +9,7 @@ import unittest
 import subprocess
 from pathlib import Path
 
-from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox
+from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, resolved_receiver_limits
 from scripts.v2_receiver import (
     ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
@@ -310,6 +310,15 @@ class V2ReceiverTests(unittest.TestCase):
 
 
 class V2ReceiverWorkflowTests(V2ReceiverTests):
+    def test_receiver_limits_are_configurable_and_fail_closed(self):
+        limits = resolved_receiver_limits({"resolved_config": {"receiver_limits": {"max_files": 3, "max_file_bytes": 2048}}})
+        self.assertEqual(limits["max_files"], 3)
+        self.assertEqual(limits["max_file_bytes"], 2048)
+        self.assertEqual(limits["max_total_bytes"], 50_000_000)
+        with self.assertRaises(ReceiverError):
+            resolved_receiver_limits({"resolved_config": {"receiver_limits": {"max_files": 0}}})
+
+
     def git(self, repository: Path, *args: str) -> str:
         result = subprocess.run(
             ["git", "-C", str(repository), *args],
