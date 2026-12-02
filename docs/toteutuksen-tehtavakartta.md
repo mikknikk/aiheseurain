@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.72  
+**Versio:** 0.1.73  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
+**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-tuottajan ja vastaanoton käynnistys on edelleen manuaalinen eikä tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaiheen 11 #324–#327 toteutukset ovat valmiit; #328:n Pages-orkestrointi ja #329:n integraatiotestit on lisätty ohjelmistoon; ensimmäinen julkaisuyritys pysähtyi Pythonin moduulihakupolkuvirheeseen, joka korjattiin commitissa `d77f84f`; käyttäjän uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa; Pages-julkaisun käynnistys käyttää samaa ulkoista cron-ajastusta kuin jonotarkistus; ulkoinen skripti käynnistää molemmat työnkulut ja Pages-työnkulussa ei käytetä GitHubin schedule-ajastusta; vaiheet 12–15 seuraavat vaiheen 11 hyväksyntää; A16:n julkaisua edeltävä tietoturvaportti on jaettu toteutustiketteihin #330–#332 eikä sitä ole vielä toteutettu; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -288,6 +288,20 @@ Vaiheen GitHub-issuekokonaisuus:
 
 **Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). Kanonisen tilan säilytysmalli #322 on ratkaistu ja suljettu. A16:n julkaisuvaiheen kokonaisportti kuuluu vaiheeseen 11.
 
+#### A16 – Julkaisua edeltävän tietoturvaportin toteutus
+
+A16 on hyväksytty tietoturvamalli, ei uusi numeroitu toteutusvaihe. Sen tekninen toteutus on erotettu kolmelle issueille, ja se on pakollinen portti ennen ensimmäistä todellista V2-julkaisua:
+
+| Issue | Aihe | Riippuvuus |
+|---|---|---|
+| [#330](https://github.com/mikknikk/aiheseurain/issues/330) | Julkisen instanssirepositorion ja koko Git-historian skannaus, julkisten polkujen allowlist sekä tietoluokkien tunnistus | A16:n hyväksytty suunnittelumalli |
+| [#331](https://github.com/mikknikk/aiheseurain/issues/331) | Ohjelmisto- ja instanssirepositorion riippuvuuksien sekä GitHub Actions -työnkulkujen tietoturvatarkistus | A16:n hyväksytty suunnittelumalli; voidaan toteuttaa rinnakkain #330:n kanssa |
+| [#332](https://github.com/mikknikk/aiheseurain/issues/332) | Lopullisten julkaisuartefaktien tarkistus ja kaikkien A16-tarkistusten kytkentä julkaisua estäväksi portiksi | #330, #331 ja vaiheen 11 julkaisuketju (#328) |
+
+#330 ja #331 tuottavat erilliset tarkistustulokset. #332 sitoo tulokset täsmälliseen ohjelmisto- ja instanssirevisioon, julkaisutunnisteeseen ja artefaktien tiivisteisiin sekä varmistaa, että kaikki tarkistukset onnistuvat ennen julkista main-haaraan kirjoitusta tai Pages-deployta. Portti toimii fail-closed-periaatteella: puuttuva, epäonnistunut, vanhentunut tai eri sisältöön kohdistuva tulos estää julkaisun. Testeissä käytetään vain synteettisiä salaisuuksia ja tietoja.
+
+A16:n toteutus ei itsessään hyväksy ensimmäistä V2-julkaisua eikä aktivoi tuottajaa tai automaattista vastaanottoa. Se ei myöskään muuta V1:n jonoa, cronia, ajastuksia, prompteja tai kohdekeskustelua. Ensimmäisen aidon julkaisun päästä päähän -varmennus tehdään vasta A16-portin valmistuttua ja erillisen hyväksytyn käyttöönottomenettelyn mukaisesti.
+
 ### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
 
 **Tavoite:** julkaista vain hyväksytyt artefaktit tehtävän eksplisiittisten julkaisupyyntöjen ja instanssin julkaisukohteiden mukaisesti. Julkaisumuoto ei määräydy tehtävätyypin nimestä. V1:n vähimmäismallit ovat tyypitetty JSON-aineisto, itsenäinen HTML-julkaisu ja RSS-adapteri; JSON-aineisto ei ole automaattisesti julkinen julkaisu.
@@ -477,6 +491,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.73 – 2.12.2026:** muodostettiin A16:n teknisen toteutuksen issuekokonaisuus #330–#332: julkisen instanssirepositorion ja Git-historian skannaus, riippuvuuksien ja Actions-työnkulkujen tarkistus sekä lopullisten artefaktien tarkistus ja julkaisua estävä integraatioportti. A16 säilytettiin erillisenä ennen ensimmäistä todellista V2-julkaisua suoritettavana porttina; toteutusta tai automaatioita ei tässä muutoksessa käynnistetty.
 
 - **0.1.53 – 2.12.2026:** täsmennettiin vaiheen 10 issueiden toteutustilanne, lisättiin uudelleenkäytettävän vastaanottotyönkulun testauskuvaus ja korjattiin v1:n `data/tehtava.json`-polun dokumentointi v2:n run-kohtaisista tehtävätiedostoista erilliseksi. Vahvistettiin instanssirepon operatiivisten haarojen olemassaolo.
 
