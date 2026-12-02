@@ -130,18 +130,24 @@ def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, s
             continue
         findings.append({"severity": "high", "code": "personal_email_address", "blob": object_id, "path": sorted(paths)[0]})
         break
-    if any(path.lower().endswith(".json") for path in paths):
+    structured_paths = [path for path in paths if path.lower().endswith((".json", ".jsonl"))]
+    for path in structured_paths:
         try:
-            structured: Any = json.loads(data.decode("utf-8"))
+            decoded = data.decode("utf-8")
+            if path.lower().endswith(".jsonl"):
+                structured_values = [json.loads(line) for line in decoded.splitlines() if line.strip()]
+            else:
+                structured_values = [json.loads(decoded)]
         except (UnicodeDecodeError, json.JSONDecodeError):
-            structured = None
-        if structured is not None:
+            findings.append({"severity": "high", "code": "unparseable_structured_content", "blob": object_id, "path": path})
+            continue
+        for structured in structured_values:
             for finding in _scan_structured(structured):
                 findings.append({
                     "severity": "high",
                     "code": finding["code"],
                     "blob": object_id,
-                    "path": sorted(paths)[0],
+                    "path": path,
                 })
     return findings
 
