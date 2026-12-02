@@ -297,6 +297,7 @@ def prepare_publications(
     updated_run = copy.deepcopy(run)
     new_events: list[dict[str, Any]] = []
     plans: list[PublicationPlan] = []
+    working_content_by_target = dict(existing_content_by_target or {})
     sequence = int(updated_run.get("last_event_sequence", 0))
 
     for request in requests:
