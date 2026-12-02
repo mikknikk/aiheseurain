@@ -29,10 +29,10 @@ jobs:
     steps:
       - name: Validate audit revisions and confirm public repository visibility
         env:
-          GH_TOKEN: \${{ github.token }}
-          INSTANCE_REPOSITORY: \${{ inputs.instance_repository }}
-          INSTANCE_REVISION: \${{ inputs.instance_revision }}
-          SOFTWARE_REVISION: \${{ inputs.software_revision }}
+          GH_TOKEN: ${{ github.token }}
+          INSTANCE_REPOSITORY: ${{ inputs.instance_repository }}
+          INSTANCE_REVISION: ${{ inputs.instance_revision }}
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
         run: |
           set -euo pipefail
           [[ "$INSTANCE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
@@ -48,15 +48,15 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
-          ref: \${{ inputs.software_revision }}
+          ref: ${{ inputs.software_revision }}
           path: software
           persist-credentials: false
 
       - name: Checkout exact instance revision and all branch history
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          repository: \${{ inputs.instance_repository }}
-          ref: \${{ inputs.instance_revision }}
+          repository: ${{ inputs.instance_repository }}
+          ref: ${{ inputs.instance_revision }}
           fetch-depth: 0
           path: instance
           persist-credentials: false
@@ -85,7 +85,7 @@ jobs:
           python scripts/scan_public_repository.py \
             --repo-root ../instance \
             --policy config/security/instance-public-paths.json \
-            --repository "\${{ inputs.instance_repository }}"
+            --repository "${{ inputs.instance_repository }}"
 
       - name: Check dependency pins, action SHA pins and workflow permissions
         working-directory: software
