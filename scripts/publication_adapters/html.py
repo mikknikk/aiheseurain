@@ -238,8 +238,6 @@ class HtmlPublicationAdapter:
         artifacts: dict[str, ArtifactInput],
         existing_content: bytes | None = None,
     ) -> PublicationPayload:
-        if existing_content is not None:
-            raise PublicationError("html_publication_path_is_immutable")
         if len(artifacts) != 1:
             raise PublicationError("html_adapter_requires_single_artifact")
         artifact_id, artifact = next(iter(artifacts.items()))
@@ -319,9 +317,12 @@ class HtmlPublicationAdapter:
             "</body>\n"
             "</html>\n"
         )
+        document_bytes = document.encode("utf-8")
+        if existing_content is not None and existing_content != document_bytes:
+            raise PublicationError("html_publication_content_conflict")
         return PublicationPayload(
             path=f"publications/{publication_id}/index.html",
-            content=document.encode("utf-8"),
+            content=document_bytes,
             media_type="text/html",
         )
 
