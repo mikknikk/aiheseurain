@@ -78,6 +78,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertIsNone(item.find("link"))
         self.assertEqual(item.findtext("title"), "Research report")
         self.assertEqual(item.findtext("description"), "A concise report summary.")
+        self.assertTrue(item.findtext("pubDate").endswith("+0200"))
         self.assertEqual(item.find(CONTENT_ENCODED).text, '<p>Report &amp; evidence.</p><p><a href="https://example.com/source">Source</a></p>')
         self.assertEqual(
             result.content_digest,
