@@ -1,0 +1,198 @@
+"""Prepare immutable publication intents and payloads before any public write.
+
+The workflow commits the updated run/event state to raportit-arkisto first.
+Only after that CAS commit succeeds may it apply the staged payloads to main.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from scripts.publication_adapters import register_html_adapter, register_rss_adapter
+from scripts.v2_publication import AdapterRegistry, PublicationError, prepare_publications
+from scripts.process_v2_inbox import read_events, read_json
+from scripts.v2_receiver import ReceiverError, safe_path, utc_now
+
+
+def default_registry() -> AdapterRegistry:
+    registry = AdapterRegistry()
+    register_html_adapter(registry)
+    register_rss_adapter(registry)
+    return registry
+
+
+def _copy_archived_delivery(archive_root: Path, delivery: dict[str, Any], run_id: str, temp_root: Path) -> Path:
+    delivery_id = delivery.get("delivery_id")
+    if not isinstance(delivery_id, str):
+        raise PublicationError("delivery_id_missing")
+    archived = archive_root / "deliveries" / run_id / delivery_id
+    if not archived.is_dir() or archived.is_symlink():
+        raise PublicationError("archived_delivery_missing")
+    staging = temp_root / "deliveries" / delivery_id
+    for artifact in delivery.get("artifacts", []):
+        relative = artifact.get("path")
+        prefix = f"deliveries/{delivery_id}/"
+        if not isinstance(relative, str) or not relative.startswith(prefix):
+            raise PublicationError("artifact_path_not_in_delivery")
+        suffix = relative[len(prefix):]
+        source = safe_path(archived, suffix)
+        destination = staging / suffix
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, destination)
+    return temp_root
+
+
+def prepare_all(
+    archive_root: Path,
+    public_root: Path,
+    payload_root: Path,
+    manifest_path: Path,
+) -> list[dict[str, Any]]:
+    registry = default_registry()
+    payload_root.mkdir(parents=True, exist_ok=True)
+    manifest: list[dict[str, Any]] = []
+    working_content_by_target: dict[str, bytes] = {}
+    working_content_by_publication: dict[str, bytes] = {}
+
+    for run_path in sorted((archive_root / "runs").glob("*/run.json")):
+        run = read_json(run_path)
+        run_id = run.get("run_id")
+        delivery_id = run.get("accepted_delivery_id")
+        if not isinstance(run_id, str) or not isinstance(delivery_id, str):
+            continue
+        receipt = next(
+            (item for item in run.get("deliveries", [])
+             if item.get("delivery_id") == delivery_id and item.get("status") == "accepted"),
+            None,
+        )
+        if receipt is None:
+            continue
+        delivery_dir = archive_root / "deliveries" / run_id / delivery_id
+        delivery_file = delivery_dir / "delivery.json"
+        if not delivery_file.is_file():
+            raise PublicationError("archived_delivery_metadata_missing")
+        delivery = read_json(delivery_file)
+        if delivery.get("delivery_id") != delivery_id or not delivery.get("publication_requests"):
+            continue
+        task_ref = run.get("task_request", {})
+        task_path = task_ref.get("path") if isinstance(task_ref, dict) else None
+        if task_ref.get("repository") != "instance" or task_path != f"tasks/{run_id}/task.json":
+            raise PublicationError("task_snapshot_reference_invalid")
+        task_file = safe_path(archive_root, task_path)
+        task = read_json(task_file)
+        event_path = run_path.parent / "events.jsonl"
+        events = read_events(event_path)
+        existing_by_target: dict[str, bytes] = {}
+        existing_by_publication: dict[str, bytes] = {}
+        for state in run.get("publications", []):
+            path = state.get("published_path")
+            if not isinstance(path, str):
+                continue
+            try:
+                content = safe_path(public_root, path).read_bytes()
+            except (ReceiverError, OSError):
+                continue
+            existing_by_publication[state["publication_id"]] = content
+            existing_by_target[state["target_id"]] = content
+        existing_by_target.update(working_content_by_target)
+        existing_by_publication.update(working_content_by_publication)
+
+        with tempfile.TemporaryDirectory(prefix="aiheseurain-publication-") as temp:
+            artifact_root = _copy_archived_delivery(archive_root, delivery, run_id, Path(temp))
+            result = prepare_publications(
+                delivery, task, run, artifact_root, registry,
+                prior_events=events,
+                existing_content_by_target=existing_by_target,
+                existing_content_by_publication=existing_by_publication,
+                occurred_at=utc_now(),
+            )
+        if result["events"]:
+            run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            event_path.write_text(
+                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
+                        for event in events + result["events"]),
+                encoding="utf-8",
+            )
+        final_payload_by_path: dict[str, dict[str, Any]] = {}
+        for plan in result["plans"]:
+            payload_file = payload_root / f"{plan.publication_id}.payload"
+            payload_file.write_bytes(plan.payload.content)
+            entry = {
+                "run_id": run_id,
+                "publication_id": plan.publication_id,
+                "publication_request_id": plan.publication_request_id,
+                "delivery_id": plan.delivery_id,
+                "target_id": plan.target_id,
+                "format": plan.format,
+                "path": plan.payload.path,
+                "payload_file": str(payload_file),
+                "payload_sha256": hashlib.sha256(plan.payload.content).hexdigest(),
+                "payload_digest": plan.payload_digest,
+                "content_digest": plan.content_digest,
+                "already_published": plan.already_published,
+            }
+            manifest.append(entry)
+            final_payload_by_path[plan.payload.path] = entry
+            target = task.get("resolved_config", {}).get("publication_targets", [])
+            target_config = next((item for item in target if item.get("id") == plan.target_id), {})
+            if getattr(registry.resolve(plan.format), "accumulates_existing_content", False):
+                working_content_by_target[plan.target_id] = plan.payload.content
+            else:
+                working_content_by_publication[plan.publication_id] = plan.payload.content
+
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+def apply_payloads(manifest_path: Path, payload_root: Path, public_root: Path) -> list[str]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    final_by_path: dict[str, dict[str, Any]] = {}
+    for entry in manifest:
+        final_by_path[entry["path"]] = entry
+    written: list[str] = []
+    for path, entry in sorted(final_by_path.items()):
+        source = Path(entry["payload_file"])
+        if source.parent.resolve() != payload_root.resolve():
+            raise PublicationError("payload_file_outside_staging")
+        content = source.read_bytes()
+        if hashlib.sha256(content).hexdigest() != entry["payload_sha256"]:
+            raise PublicationError("staged_payload_digest_mismatch")
+        destination = safe_path(public_root, path, must_exist=False)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists() and destination.read_bytes() == content:
+            continue
+        destination.write_bytes(content)
+        if destination.read_bytes() != content:
+            raise PublicationError("public_write_readback_mismatch")
+        written.append(path)
+    return written
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Prepare and apply V2 public publication payloads.")
+    parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--public-root", type=Path, required=True)
+    parser.add_argument("--payload-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--apply", action="store_true")
+    args = parser.parse_args()
+    if args.apply:
+        paths = apply_payloads(args.manifest, args.payload_root, args.public_root)
+        print(json.dumps({"written_paths": paths}))
+    else:
+        entries = prepare_all(args.archive_root, args.public_root, args.payload_root, args.manifest)
+        print(json.dumps({"publication_count": len(entries)}))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, ReceiverError) as error:
+        raise SystemExit(f"Julkaisun valmistelu pysäytettiin turvallisesti: {error}")
