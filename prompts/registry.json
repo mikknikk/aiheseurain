@@ -6,7 +6,7 @@
       "prompt_id": "aiheseurain-general-producer",
       "prompt_type": "producer",
       "name": "Yleiskäyttöinen tuottaja",
-      "canonical_version": "2.0.2",
+      "canonical_version": "2.0.3",
       "purpose": "Käsittelee v2-tehtäväpyynnöt tracking-, production- ja maintenance-luokissa ja muodostaa v2-toimituspaketin.",
       "compatibility": {
         "task_request_schema_version": "2.0.0",
@@ -14,7 +14,7 @@
         "run_schema_version": "2.0.0"
       },
       "status": "available",
-      "notes": "Versiot 2.0.0–2.0.2 ovat tallennettuina ohjelmistorepoon. Versio 2.0.2 edellyttää artefaktien SHA-256- ja tavukokojen ohjelmallista viimeistelyä sekä erillistä tarkistustilaa scripts/finalize_delivery_manifest.py-työkalulla ennen toimitusta."
+      "notes": "Versiot 2.0.0–2.0.3 ovat tallennettuina ohjelmistorepoon. Versio 2.0.2 edellyttää artefaktien SHA-256- ja tavukokojen ohjelmallista viimeistelyä sekä erillistä tarkistustilaa scripts/finalize_delivery_manifest.py-työkalulla. Versio 2.0.3 täsmentää HTML-julkaisujen fragmenttimuodon ja turvalliset elementtirajat."
     }
   ]
 }
