@@ -1,6 +1,6 @@
 # Aiheseuraimen jatkokehitysrekisteri
 
-**Versio:** 0.1.0  
+**Versio:** 0.1.1  
 **Päiväys:** 2.12.2026  
 **Tila:** keskitetty luettelo ensimmäisen version ulkopuolelle tai myöhempään kehitykseen rajatuista ominaisuuksista  
 **Ylläpito:** ohjelmistorepositorio `mikknikk/aiheseurain`
@@ -139,4 +139,5 @@ Nykyisen toimitusmallin tiedosto-, rakenne-, tunniste- ja tehtäväkohtaiset ehe
 
 ## 4. Muutoshistoria
 
+- **0.1.1 – 2.12.2026:** täydennettiin rekisteriä toteutussuunnitelmasta kootuilla RSS-historian optimoinnin, toimitusten kryptografisen varmennuksen ja ehdollisten käyttöoikeus-/haarasuojaratkaisujen kohteilla sekä A19:n Valvomo-hyväksynnällä.
 - **0.1.0 – 2.12.2026:** koottiin myöhempään kehitykseen siirretyt ominaisuudet yhteen rekisteriin. Täsmennettiin ulkoisten ilmoitusten Discord-webhook- ja sähköpostikanavat sekä ilmoituksen suhde onnistuneeseen julkaisuun; siirrettiin tuotosten vaiheittaisen laajentamisen periaate keskitetyn rekisterin alle.
