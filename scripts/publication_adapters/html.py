@@ -238,6 +238,8 @@ def validate_html_fragment(content: bytes) -> str:
 class HtmlPublicationAdapter:
     """Muodosta itsenäinen, saavutettava HTML-sivu yhdestä HTML-artefaktista."""
 
+    accumulates_existing_content = False
+
     def prepare(
         self,
         *,
