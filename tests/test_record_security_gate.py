@@ -38,7 +38,7 @@ class RecordSecurityGateTests(unittest.TestCase):
                 "publication_id": publication_id,
                 "publication_request_id": "request-1",
                 "delivery_id": delivery_id,
-                "target_id": "target-1",
+                "target_id": "html-target",
                 "status": "pending",
             }],
         }
