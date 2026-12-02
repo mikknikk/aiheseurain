@@ -76,6 +76,8 @@ Jokaisen artefaktin `repository` on `instance` ja `path` osoittaa saman toimitus
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
+Tuottajan on laskettava artefaktin `size_bytes` ja `sha256` lopullisesta tiedostosta ohjelmallisesti. Ohjelmistorepon `scripts/finalize_delivery_manifest.py` viimeistelee manifestin tiedostojen todellisista tavuista ja `--check`-tila varmistaa arvot muuttamatta tiedostoja. Toimitusta ei saa merkitä eheystarkistuksen osalta hyväksytyksi eikä lähettää ennen kuin molemmat vaiheet onnistuvat. Tiivisteitä ei saa arvioida, päätellä tekstipituudesta tai kirjoittaa käsin.
+
 Artefaktimanifestiin ei tallenneta sen sisältävän commitin SHA:ta, koska commit ei voi sisältää omaa lopullista tunnistettaan ilman itseviittausta. Koko toimituspaketin sisältävän commitin SHA tallennetaan run-tietueen deliveries[].revision-kenttään. Vastaanottaja lukee artefaktien polut tästä revisiosta ja tarkistaa niiden koon sekä SHA-256-summan. software_revision ja instance_revision kuvaavat erikseen tuottajan käyttämiä lähtörevisioita. Run-tietueen `task_request.revision` osoittaa täsmälliseen arkistohaaran commitiin, jossa kyseinen tehtäväpyyntötiedosto luotiin. `instance_revision` on erillinen instanssimääritysten lähderevisio, ja sen on vastattava tehtäväpyynnön sekä toimituksen `instance_revision`-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
 ### 3.3 Julkaisupyynnöt ja adapterit
