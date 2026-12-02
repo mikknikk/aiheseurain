@@ -87,7 +87,9 @@ def prepare_all(
         run = read_json(run_path)
         run_id = run.get("run_id")
         delivery_id = run.get("accepted_delivery_id")
-        if not isinstance(run_id, str) or not isinstance(delivery_id, str):
+        if not isinstance(run_id, str) or run_id != run_path.parent.name:
+            raise PublicationError("run_directory_id_mismatch")
+        if not isinstance(delivery_id, str):
             continue
         receipt = next(
             (item for item in run.get("deliveries", [])
@@ -102,7 +104,9 @@ def prepare_all(
         except ReceiverError as error:
             raise PublicationError("archived_delivery_metadata_missing") from error
         delivery = read_json(delivery_file)
-        if delivery.get("delivery_id") != delivery_id or not delivery.get("publication_requests"):
+        if delivery.get("delivery_id") != delivery_id or delivery.get("run_id") != run_id:
+            raise PublicationError("archived_delivery_run_reference_mismatch")
+        if not delivery.get("publication_requests"):
             continue
         task_ref = run.get("task_request", {})
         task_path = task_ref.get("path") if isinstance(task_ref, dict) else None
@@ -110,6 +114,8 @@ def prepare_all(
             raise PublicationError("task_snapshot_reference_invalid")
         task_file = safe_path(archive_root, task_path)
         task = read_json(task_file)
+        if task.get("run_id") != run_id:
+            raise PublicationError("task_snapshot_run_id_mismatch")
         event_relative = f"runs/{run_id}/events.jsonl"
         event_path = safe_path(archive_root, event_relative, must_exist=False)
         events = read_events(event_path)
