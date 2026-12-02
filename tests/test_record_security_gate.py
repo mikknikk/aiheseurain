@@ -1,0 +1,123 @@
+"""Tests for fail-closed A16 evidence recording in canonical V2 history."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.record_security_gate import SecurityGateError, record_gate
+
+
+class RecordSecurityGateTests(unittest.TestCase):
+    def fixture(self, root: Path):
+        archive = root / "archive"
+        run_dir = archive / "runs" / "run-1"
+        run_dir.mkdir(parents=True)
+        publication_id = "11111111-1111-4111-8111-111111111111"
+        delivery_id = "22222222-2222-4222-8222-222222222222"
+        run = {
+            "run_id": "run-1",
+            "last_event_sequence": 0,
+            "updated_at": "2026-12-02T09:00:00+02:00",
+            "publications": [{
+                "publication_id": publication_id,
+                "publication_request_id": "request-1",
+                "delivery_id": delivery_id,
+                "target_id": "target-1",
+                "status": "pending",
+                "published_path": "publications/one/index.html",
+            }],
+        }
+        (run_dir / "run.json").write_text(json.dumps(run), encoding="utf-8")
+        (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+        manifest = root / "publication-manifest.json"
+        manifest.write_text(json.dumps([{
+            "run_id": "run-1",
+            "publication_id": publication_id,
+            "publication_request_id": "request-1",
+            "delivery_id": delivery_id,
+            "target_id": "target-1",
+            "path": "publications/one/index.html",
+            "content_digest": "a" * 64,
+            "payload_sha256": "b" * 64,
+        }]), encoding="utf-8")
+        repo_report = root / "repository.json"
+        repo_report.write_text(json.dumps({
+            "passed": True, "blocking_findings": 0,
+            "branch_revisions": {
+                "main": "1" * 40,
+                "raportit-inbox": "2" * 40,
+                "raportit-arkisto": "3" * 40,
+            },
+        }), encoding="utf-8")
+        config_report = root / "configuration.json"
+        config_report.write_text(json.dumps([{"passed": True}, {"passed": True}]), encoding="utf-8")
+        dependency_report = root / "dependencies.json"
+        dependency_report.write_text(json.dumps({"passed": True, "vulnerabilities": []}), encoding="utf-8")
+        artifact_report = root / "artifacts.json"
+        artifact_report.write_text(json.dumps({
+            "passed": True,
+            "phase": "pre_main",
+            "blocking_findings": 0,
+            "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+            "artifacts": [{
+                "publication_id": publication_id,
+                "path": "publications/one/index.html",
+                "sha256": "b" * 64,
+            }],
+        }), encoding="utf-8")
+        return archive, manifest, artifact_report, repo_report, config_report, dependency_report, run_dir
+
+    def call_gate(self, fixture):
+        archive, manifest, artifacts, repository, configuration, dependencies, _ = fixture
+        with patch("scripts.record_security_gate.load_schema_catalog", return_value=({}, [])), \
+             patch("scripts.record_security_gate.validate_data", return_value=[]), \
+             patch("scripts.record_security_gate.validate_run_references", return_value=[]), \
+             patch("scripts.record_security_gate.validate_event_stream", return_value=[]), \
+             patch("scripts.record_security_gate.utc_now", return_value="2026-12-02T09:30:00+02:00"):
+            return record_gate(
+                archive, manifest, artifacts, repository, configuration, dependencies,
+                phase="pre_main", software_revision="4" * 40, instance_revision="1" * 40,
+            )
+
+    def test_records_gate_evidence_once_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = self.fixture(Path(temp))
+            self.assertEqual(self.call_gate(fixture), 1)
+            self.assertEqual(self.call_gate(fixture), 0)
+            events = [json.loads(line) for line in (fixture[-1] / "events.jsonl").read_text().splitlines()]
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0]["event_type"], "publication_validated")
+            gate = events[0]["details"]["security_gate"]
+            self.assertEqual(gate["phase"], "pre_main")
+            self.assertEqual(gate["status"], "passed")
+            self.assertEqual(gate["artifact_sha256"], "b" * 64)
+
+    def test_rejects_stale_main_revision(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = self.fixture(Path(temp))
+            fixture[3].write_text(json.dumps({
+                "passed": True, "blocking_findings": 0,
+                "branch_revisions": {
+                    "main": "9" * 40,
+                    "raportit-inbox": "2" * 40,
+                    "raportit-arkisto": "3" * 40,
+                },
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(SecurityGateError, "main_revision_mismatch"):
+                self.call_gate(fixture)
+
+    def test_rejects_failed_dependency_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = self.fixture(Path(temp))
+            fixture[5].write_text(json.dumps({"passed": False, "vulnerabilities": ["synthetic"]}), encoding="utf-8")
+            with self.assertRaisesRegex(SecurityGateError, "report_missing_or_failed"):
+                self.call_gate(fixture)
+
+
+if __name__ == "__main__":
+    unittest.main()
