@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.55  
+**Versio:** 0.1.56  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
+**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaihe 11 on avattu issueilla #323–#329 ja vaiheet 12–15 seuraavat sen jälkeen; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -21,7 +21,7 @@ Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisi�
 
 ### 1.2 Nykyinen etenemistilanne
 
-**Päivitys 2.12.2026:** V2:n vaiheet 2–10 on toteutettu ja testattu soveltuvin osin. Vaiheen 10 vastaanotto, validointi, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#322) ovat valmiit. V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu. Seuraava aktiivinen kehityskokonaisuus on V2:n vaiheet 11–15. A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus on tehtävä ennen julkaisua. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona; V1:n erillistä viimeistelyä ei tehdä rinnakkain V2:n kanssa. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua.
+**Päivitys 2.12.2026:** V2:n vaiheet 2–10 on toteutettu ja testattu soveltuvin osin. Vaiheen 10 vastaanotto, validointi, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#322) ovat valmiit. V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu. Vaihe 11 on nyt avattu toteutettavaksi kokoavalla issuellä #323 ja alitehtävillä #324–#329. Ennen julkaisun kirjoituspolun toteutusta ratkaistaan eri haaroihin jakautuvan julkaisun ja kanonisen ajotilan johdonmukaisuus- ja palautumismalli (#324). A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus on tehtävä ennen julkaisua. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona; V1:n erillistä viimeistelyä ei tehdä rinnakkain V2:n kanssa. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua.
 
 Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luodut tiketit ovat:
 
@@ -290,22 +290,31 @@ Vaiheen GitHub-issuekokonaisuus:
 
 ### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
 
-**Tavoite:** julkaista vain hyväksytyt artefaktit tehtävän julkaisupyyntöjen ja instanssin julkaisukohteiden mukaisesti. RSS on ensimmäinen adapteri; lisäksi huomioidaan HTML ja myöhemmin lisättävät formaatit.
+**Tavoite:** julkaista vain hyväksytyt artefaktit tehtävän eksplisiittisten julkaisupyyntöjen ja instanssin julkaisukohteiden mukaisesti. Julkaisumuoto ei määräydy tehtävätyypin nimestä. V1:n vähimmäismallit ovat tyypitetty JSON-aineisto, itsenäinen HTML-julkaisu ja RSS-adapteri; JSON-aineisto ei ole automaattisesti julkinen julkaisu.
 
-Mahdolliset tehtäväkokonaisuudet:
+Vaiheen kokoava issue on [#323](https://github.com/mikknikk/aiheseurain/issues/323). Sen alitehtävät ovat:
+- [#324](https://github.com/mikknikk/aiheseurain/issues/324): eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli;
+- [#325](https://github.com/mikknikk/aiheseurain/issues/325): yleinen julkaisukerros, julkaisutietue, adapterien reititys ja JSON-artefaktien käsittely;
+- [#326](https://github.com/mikknikk/aiheseurain/issues/326): itsenäinen HTML-julkaisuadapteri;
+- [#327](https://github.com/mikknikk/aiheseurain/issues/327): RSS-julkaisuadapteri ja muuttumaton syötehistoria;
+- [#328](https://github.com/mikknikk/aiheseurain/issues/328): GitHub Pages -julkaisun orkestrointi ja julkisen sisällön varmennus;
+- [#329](https://github.com/mikknikk/aiheseurain/issues/329): vaihe 11 kattavat integraatio-, idempotenssi- ja palautumistestit.
+
+Keskeiset tehtäväkokonaisuudet:
 - yleinen adapterirajapinta ja julkaisupyynnön yhdistäminen artefakteihin ja kohdemääritykseen;
-- HTML- ja RSS-julkaisujen muodostus sekä formaattikohtainen validointi;
 - usean artefaktin ja usean julkaisukohteen käsittely;
-- idempotenssi, GUID-yksilöllisyys ja kaksoisjulkaisun esto;
+- tyypitettyjen JSON-artefaktien validointi ja säilytys ilman oletusarvoista julkista julkaisemista;
+- HTML- ja RSS-julkaisujen muodostus sekä formaattikohtainen validointi;
+- idempotenssi, GUID-yksilöllisyys, kaksoisjulkaisun esto ja muuttumaton julkaisuhistoria;
 - korjauspäivitysten ja historian säilyttämisen säännöt;
-- GitHub Pages -rakennuksen ja julkaisun toteutus;
-- julkaisun jälkeinen tiedoston ja sisällön varmennus;
-- julkaisun epäonnistumisen ja uudelleenyrityksen käsittely;
-- julkaisuadapterien integraatio- ja palautumistestit.
+- GitHub Pages -rakennuksen, julkaisun ja julkisen sisällön varmennus;
+- julkaisun epäonnistumisen, osittaisen onnistumisen ja uudelleenyrityksen käsittely.
 
-**Tuotokset:** validoitu, idempotentti ja varmennettu yleinen julkaisuketju sekä ensimmäiset formaattiadapterit.
+**Arkkitehtuurin ennakkoehto:** hyväksytyssä säilytysmallissa kanoninen ajotila sijaitsee raportit-arkisto-haarassa ja julkaisut main-haarassa. Vanhemman suunnitelman vaatimus RSS-itemin ja ajotietueen tallentamisesta samaan atomiseen commitiin on tämän kanssa ristiriidassa. Issue #324 ratkaisee ja dokumentoi eri haarojen välisen johdonmukaisuus- ja palautumismallin ennen kirjoituspolun toteutusta. Arkistohaara säilyy kanonisena, inbox vain käsittelemättömille toimituksille ja main vain julkisille julkaisuille.
 
-**Riippuvuudet:** vaiheet 7, 8 ja 10.
+**Tuotokset:** validoitu, idempotentti, palautuva ja varmennettu yleinen julkaisuketju sekä ensimmäiset formaattiadapterit.
+
+**Riippuvuudet:** vaiheet 7, 8 ja 10. A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus on erillinen ennen julkaisua suoritettava portti.
 
 ### Vaihe 12 – Älykäs ylläpito ja ihmisen hyväksyntä
 
@@ -528,3 +537,5 @@ Tämä tehtäväkartta ei:
 - **0.1.4 (30.11.2026):** täsmennettiin testauskäytäntö: muutoksen testit kuuluvat toteutustikettiin, kun taas laajat järjestelmätason testikokonaisuudet käsitellään erillisinä tiketteinä. Täsmennettiin myös vaiheen 15 rajaus.
 - **0.1.3 (30.11.2026):** päivitettiin vaiheen 2 valmistumistilanne ja lisättiin vaiheen 3 tikettijako sekä riippuvuudet.
 - **0.1.0 (30.11.2026):** luotiin koko hyväksytyn toteutussuunnitelman kattava alustava tehtäväkartta. Jäsenneltiin vaiheet 1–16 työpaketeiksi, kirjattiin keskeiset alatehtävät, riippuvuudet, läpileikkaavat vaatimukset ja vaihekohtaisten GitHub-tikettien muodostamisen menettely. Vaiheen 2 olemassa olevat tiketit #269–#273 säilytettiin ennallaan.
+
+- **0.1.56 – 2.12.2026:** avattiin vaiheen 11 kokoava issue #323 ja alitehtävät #324–#329. Täsmennettiin tyypitetyn JSON-aineiston rooli, itsenäinen HTML- ja RSS-adapteri, Pages-julkaisun varmennus sekä eri haaroihin jakautuvan julkaisun palautumismallin pakollinen ennakkoratkaisu. V1 säilyy muuttumattomana varavaihtoehtona eikä V2:n automaattista tuottajaa tai vastaanottoa aktivoida.
