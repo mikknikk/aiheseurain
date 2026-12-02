@@ -26,6 +26,8 @@ def _safe_path(value: Any) -> str:
     path = PurePosixPath(value)
     if path.is_absolute() or any(part in ("", ".", "..") for part in value.split("/")):
         raise PublicationArtifactScanError("unsafe_artifact_path")
+    if path.suffix.lower() not in {".html", ".htm", ".xml"}:
+        raise PublicationArtifactScanError("unsupported_publication_artifact_type")
     return path.as_posix()
 
 
