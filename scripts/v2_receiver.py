@@ -723,7 +723,7 @@ def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative
     }
     record_path = safe_path(archive_root, record_relative, must_exist=False)
     record_path.parent.mkdir(parents=True, exist_ok=True)
-    record_bytes = (json.dumps(record, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+    record_bytes = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if record_path.exists() and record_path.read_bytes() != record_bytes:
         raise ReceiverError("quarantine_record_conflict")
     if not record_path.exists():
