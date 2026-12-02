@@ -70,16 +70,21 @@ def record_gate(
         raise SecurityGateError("artifact_scan_phase_mismatch")
     configuration_report = json.loads(configuration_report_path.read_text(encoding="utf-8"))
     dependency_report = read_report(dependency_report_path)
-    if not isinstance(configuration_report, list) or not configuration_report or not all(
+    if not isinstance(configuration_report, list) or {item.get("repository") for item in configuration_report if isinstance(item, dict)} != {"software", "instance"} or not all(
         isinstance(item, dict) and item.get("passed") is True for item in configuration_report
     ):
         raise SecurityGateError("configuration_audit_missing_or_failed")
+    dependency_reports = dependency_report.get("reports")
+    if not isinstance(dependency_reports, list) or not dependency_reports or dependency_report.get("manifest_count") != len(dependency_reports):
+        raise SecurityGateError("dependency_audit_manifest_set_invalid")
     branch_revisions = repository_report.get("branch_revisions")
     _validate_revisions(software_revision, instance_revision, branch_revisions)
-    if repository_report.get("blocking_findings") != 0:
-        raise SecurityGateError("repository_scan_has_blocking_findings")
+    if repository_report.get("blocking_findings") != 0 or set(repository_report.get("branches", [])) != set(branch_revisions):
+        raise SecurityGateError("repository_scan_has_blocking_findings_or_incomplete_branches")
     if artifact_report.get("blocking_findings") != 0:
         raise SecurityGateError("artifact_scan_has_blocking_findings")
+    if artifact_report.get("artifact_count") != len(artifact_report.get("artifacts", [])):
+        raise SecurityGateError("artifact_scan_count_mismatch")
 
     manifest_bytes = publication_manifest.read_bytes()
     manifest = json.loads(manifest_bytes.decode("utf-8"))
@@ -154,7 +159,15 @@ def record_gate(
                 if prior_gate is None:
                     raise SecurityGateError("pre_main_security_gate_missing")
                 prior = prior_gate["details"]["security_gate"]
-                if prior.get("software_revision") != software_revision or prior.get("instance_revision") != instance_revision:
+                if (
+                    prior.get("software_revision") != software_revision
+                    or prior.get("instance_revision") != instance_revision
+                    or prior.get("branch_revisions") != branch_revisions
+                    or prior.get("publication_manifest_sha256") != publication_manifest_sha
+                    or prior.get("repository_scan_sha256") != repository_sha
+                    or prior.get("configuration_scan_sha256") != configuration_sha
+                    or prior.get("dependency_audit_sha256") != dependency_sha
+                ):
                     raise SecurityGateError("pre_main_security_gate_revision_mismatch")
                 scanned = by_path.get(entry["path"])
                 expected_artifact_sha = scanned.get("sha256") if isinstance(scanned, dict) else None
@@ -168,6 +181,7 @@ def record_gate(
                 and event.get("references", {}).get("publication_id") == publication_id
                 and event.get("details", {}).get("security_gate", {}).get("phase") == phase
                 and event.get("details", {}).get("security_gate", {}).get("artifact_manifest_sha256") == artifact_manifest_sha
+                and event.get("details", {}).get("security_gate", {}).get("publication_manifest_sha256") == publication_manifest_sha
                 and event.get("details", {}).get("security_gate", {}).get("artifact_sha256") == expected_artifact_sha
                 for event in events
             )
