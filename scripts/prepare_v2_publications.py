@@ -81,7 +81,7 @@ def prepare_all(
             continue
         task_ref = run.get("task_request", {})
         task_path = task_ref.get("path") if isinstance(task_ref, dict) else None
-        if task_ref.get("repository") != "instance" or task_path != f"tasks/{run_id}/task.json":
+        if not isinstance(task_ref, dict) or task_ref.get("repository") != "instance" or task_path != f"tasks/{run_id}/task.json":
             raise PublicationError("task_snapshot_reference_invalid")
         task_file = safe_path(archive_root, task_path)
         task = read_json(task_file)
@@ -118,7 +118,6 @@ def prepare_all(
                         for event in events + result["events"]),
                 encoding="utf-8",
             )
-        final_payload_by_path: dict[str, dict[str, Any]] = {}
         for plan in result["plans"]:
             payload_file = payload_root / f"{plan.publication_id}.payload"
             payload_file.write_bytes(plan.payload.content)
@@ -137,9 +136,6 @@ def prepare_all(
                 "already_published": plan.already_published,
             }
             manifest.append(entry)
-            final_payload_by_path[plan.payload.path] = entry
-            target = task.get("resolved_config", {}).get("publication_targets", [])
-            target_config = next((item for item in target if item.get("id") == plan.target_id), {})
             if getattr(registry.resolve(plan.format), "accumulates_existing_content", False):
                 working_content_by_target[plan.target_id] = plan.payload.content
             else:
