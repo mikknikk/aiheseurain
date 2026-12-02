@@ -243,7 +243,7 @@ def main() -> int:
     parser.add_argument("--report", type=Path, help="Write machine-readable scan results to this path.")
     args = parser.parse_args()
     result = scan_repository(args.repo_root, args.policy, args.repository)
-    serialized = json.dumps(result, ensure_ascii=False, indent=2) + "\\n"
+    serialized = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(serialized, encoding="utf-8")
