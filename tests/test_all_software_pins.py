@@ -24,7 +24,21 @@ def fixture(root: Path) -> None:
     }, indent=2) + "\n", encoding="utf-8")
     workflows = {
         "start-instance.yml": f"uses: mikknikk/aiheseurain/.github/workflows/instance-start.yml@{OLD}\nwith:\n  software_revision: {OLD}\n",
-        "queue-check.yml": f"uses: mikknikk/aiheseurain/.github/workflows/queue-instance.yml@{OLD}\nwith:\n  software_revision: {OLD}\n",
+        "queue-check.yml": f"""on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: instance-queue
+  cancel-in-progress: false
+jobs:
+  queue:
+    uses: mikknikk/aiheseurain/.github/workflows/queue-instance.yml@{OLD}
+    with:
+      software_revision: {OLD}
+    permissions:
+      contents: write
+""",
         "publish-pages.yml": f"uses: mikknikk/aiheseurain/.github/workflows/publish-pages-instance.yml@{OLD}\nwith:\n  software_revision: {OLD}\n",
         "security-audit.yml": f"uses: mikknikk/aiheseurain/.github/workflows/security-audit-instance.yml@{OLD}\nwith:\n  software_revision: {OLD}\n",
     }
