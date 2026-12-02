@@ -14,7 +14,7 @@ Työnkulku kutsutaan `workflow_call`-rajapinnan kautta. Kutsujan on annettava yk
 |---|---|---|
 | `software_revision` | Kyllä | Täsmälleen 40 heksadesimaalimerkkiä sisältävä ohjelmistorevision commit-SHA |
 
-Syötteen on oltava sama SHA, johon kutsujan `uses`-viittaus on kiinnitetty ja joka on kirjattu `config/software.json`-tiedoston `software_revision`-kenttään. GitHub Actions ei pysty muodostamaan `uses`-viittausta dynaamisesti JSON-tiedostosta, joten instanssirepon CI tarkistaa kaikkien kolmen arvon vastaavuuden.
+Syötteen on oltava sama SHA, johon kutsujan `uses`-viittaus on kiinnitetty ja joka on kirjattu `config/software.json`-tiedoston `software_revision`-kenttään. GitHub Actions ei pysty muodostamaan `uses`-viittausta dynaamisesti JSON-tiedostosta. Siksi sama kanoninen SHA synkronoidaan myös muiden käynnistävien työnkulkujen staattisiin viittauksiin. Kaikki neljä käynnistys-, jonotus-, Pages- ja auditointityönkulkua päivitetään yhdellä yhteisellä työkalulla; katso [Ohjelmistorevision keskitetty hallinta](software-revision-management.md).
 
 Esimerkki kutsusta (SHA on korvattava instanssin kanonisella ohjelmistorevisiolla):
 
