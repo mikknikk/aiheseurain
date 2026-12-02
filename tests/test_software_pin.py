@@ -223,7 +223,7 @@ class SoftwarePinTests(unittest.TestCase):
         additional = copy.deepcopy(VALID_ADDITIONAL_WORKFLOWS)
         text, path = additional["Vastaanottotyönkulku"]
         additional["Vastaanottotyönkulku"] = (
-            text.replace(f"      software_revision: {SOFTWARE_SHA}\\n", ""), path
+            text.replace(f"      software_revision: {SOFTWARE_SHA}", ""), path
         )
         errors = validate_software_pin(
             VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA,
