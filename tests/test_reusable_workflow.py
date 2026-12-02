@@ -131,6 +131,13 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn('GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py', step["run"])
         self.assertIn('--expected-repository "$EXPECTED_REPOSITORY"', step["run"])
 
+    def test_queue_pin_validation_receives_all_workflow_paths(self) -> None:
+        content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("--publish-workflow .github/workflows/publish-pages.yml", content)
+        self.assertIn("--security-workflow .github/workflows/security-audit.yml", content)
+        self.assertIn("--receive-workflow .github/workflows/receive-v2.yml", content)
+        self.assertIn("--orchestrator-workflow .github/workflows/orchestrate-v2.yml", content)
+
     def test_every_cas_retry_revalidates_the_latest_instance_snapshot(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("validate_current_snapshot()", content)
