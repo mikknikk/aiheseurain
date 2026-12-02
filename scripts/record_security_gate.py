@@ -144,7 +144,13 @@ def record_gate(
             publication_id = entry["publication_id"]
             state = next((item for item in run.get("publications", [])
                           if item.get("publication_id") == publication_id), None)
-            if state is None or state.get("delivery_id") != entry["delivery_id"]:
+            if (
+                state is None
+                or state.get("delivery_id") != entry["delivery_id"]
+                or state.get("publication_request_id") != entry["publication_request_id"]
+                or state.get("target_id") != entry["target_id"]
+                or (state.get("published_path") is not None and state.get("published_path") != entry["path"])
+            ):
                 raise SecurityGateError("publication_state_missing_or_mismatched")
             if phase == "pre_main":
                 staged = by_publication.get(publication_id)
