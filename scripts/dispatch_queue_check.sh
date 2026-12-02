@@ -68,13 +68,11 @@ case "$GITHUB_API_URL" in
         ;;
 esac
 
-GITHUB_API_URL=${GITHUB_API_URL%/}
-REQUEST_URL="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/workflows/${GITHUB_WORKFLOW}/dispatches"
-REQUEST_BODY=$(printf '{"ref":"%s","inputs":{"trigger_type":"scheduled"}}' "$GITHUB_BRANCH")
+GITHUB_API_URL=\${GITHUB_API_URL%/}
 
 # Kirjoitetaan Authorization-otsake vain tilapäiseen, vain käyttäjän luettavaan tiedostoon.
 umask 077
-HEADER_FILE=$(mktemp "${TMPDIR:-/tmp}/aiheseurain-header.XXXXXX") || {
+HEADER_FILE=$(mktemp "\${TMPDIR:-/tmp}/aiheseurain-header.XXXXXX") || {
     echo "Virhe: väliaikaista otsaketiedostoa ei voitu luoda." >&2
     exit 1
 }
@@ -82,28 +80,40 @@ trap 'rm -f "$HEADER_FILE"' 0
 trap 'exit 1' HUP INT TERM
 printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN" > "$HEADER_FILE"
 
-HTTP_STATUS=$(curl \
-    --silent \
-    --show-error \
-    --output /dev/null \
-    --write-out '%{http_code}' \
-    --connect-timeout 10 \
-    --max-time 30 \
-    --request POST \
-    --header 'Accept: application/vnd.github+json' \
-    --header "@$HEADER_FILE" \
-    --header 'X-GitHub-Api-Version: 2022-11-28' \
-    --header 'Content-Type: application/json' \
-    "$REQUEST_URL" \
-    --data "$REQUEST_BODY") || {
-        echo "Virhe: yhteys GitHub API:in epäonnistui." >&2
-        exit 1
-    }
+dispatch_workflow() {
+    WORKFLOW_FILE=$1
+    REQUEST_BODY=$2
+    REQUEST_URL="\${GITHUB_API_URL}/repos/\${GITHUB_REPOSITORY}/actions/workflows/\${WORKFLOW_FILE}/dispatches"
 
-if [ "$HTTP_STATUS" != "204" ]; then
-    echo "Virhe: GitHubin workflow-käynnistyspyyntö palautti HTTP-tilan $HTTP_STATUS (odotettiin 204)." >&2
-    exit 1
-fi
+    HTTP_STATUS=$(curl \
+        --silent \
+        --show-error \
+        --output /dev/null \
+        --write-out '%{http_code}' \
+        --connect-timeout 10 \
+        --max-time 30 \
+        --request POST \
+        --header 'Accept: application/vnd.github+json' \
+        --header "@$HEADER_FILE" \
+        --header 'X-GitHub-Api-Version: 2022-11-28' \
+        --header 'Content-Type: application/json' \
+        "$REQUEST_URL" \
+        --data "$REQUEST_BODY") || {
+            echo "Virhe: yhteys GitHub API:in epäonnistui työnkululle $WORKFLOW_FILE." >&2
+            return 1
+        }
 
-printf 'Aiheseuraimen jonotarkistuksen käynnistyspyyntö lähetetty: %s (%s).\n' \
-    "$GITHUB_REPOSITORY" "$GITHUB_WORKFLOW"
+    if [ "$HTTP_STATUS" != "204" ]; then
+        echo "Virhe: työnkulun $WORKFLOW_FILE käynnistyspyyntö palautti HTTP-tilan $HTTP_STATUS (odotettiin 204)." >&2
+        return 1
+    fi
+
+    printf 'Aiheseuraimen työnkulun käynnistyspyyntö lähetetty: %s (%s).\n' \
+        "$GITHUB_REPOSITORY" "$WORKFLOW_FILE"
+}
+
+# Jonon tarkistus ensin; sen jälkeen julkaistaan mahdolliset aiemmin hyväksytyt aineistot.
+dispatch_workflow "$GITHUB_WORKFLOW" \
+    "$(printf '{"ref":"%s","inputs":{"trigger_type":"scheduled"}}' "$GITHUB_BRANCH")"
+dispatch_workflow "publish-pages.yml" \
+    "$(printf '{"ref":"%s","inputs":{"confirm_publication":true}}' "$GITHUB_BRANCH")"
