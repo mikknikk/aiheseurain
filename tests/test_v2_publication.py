@@ -137,7 +137,7 @@ class V2PublicationTests(unittest.TestCase):
             item = root_xml.find("./channel/item")
             self.assertEqual(plan.format, "rss")
             self.assertEqual(plan.payload.media_type, "application/rss+xml")
-            self.assertEqual(plan.payload.path, "feeds/example-topic-v2/research.xml")
+            self.assertEqual(plan.payload.path, "feeds/example-topic-v2-research.xml")
             self.assertEqual(item.find("guid").text, plan.publication_id)
             self.assertIsNone(item.find("link"))
 
