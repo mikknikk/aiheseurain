@@ -1,0 +1,158 @@
+"""Itsenäisen HTML-julkaisuadapterin turvallisuus- ja determinismitestit."""
+from __future__ import annotations
+
+import unittest
+
+from scripts.v2_publication import ArtifactInput, PublicationError
+from scripts.publication_adapters.html import HtmlPublicationAdapter, validate_html_fragment
+
+
+class HtmlPublicationAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = HtmlPublicationAdapter()
+        self.artifact = ArtifactInput(
+            manifest={
+                "artifact_id": "research-report",
+                "artifact_type": "html_report",
+                "media_type": "text/html",
+                "title": "Testiraportti",
+                "description": "Lyhyt kuvaus",
+                "created_at": "2026-12-02T10:00:00+02:00",
+            },
+            content=(
+                b'<p>Johdanto &amp; tausta.</p>'
+                b'<h2 id="lahteet">Lahteet</h2>'
+                b'<p><a href="https://example.com/source">Alkuperainen lahde</a></p>'
+            ),
+        )
+        self.target = {
+            "id": "html-public",
+            "format": "html",
+            "enabled": True,
+            "settings": {"language": "fi"},
+        }
+
+    def prepare(self, publication_id="123e4567-e89b-42d3-a456-426614174000", **kwargs):
+        return self.adapter.prepare(
+            publication_id=publication_id,
+            request={"publication_request_id": "html-report", "target_id": "html-public", "artifact_ids": ["research-report"]},
+            target=self.target,
+            artifacts={"research-report": self.artifact},
+            **kwargs,
+        )
+
+    def test_creates_deterministic_standalone_accessible_html(self):
+        first = self.prepare()
+        second = self.prepare()
+        self.assertEqual(first, second)
+        self.assertEqual(first.media_type, "text/html")
+        self.assertEqual(first.path, "publications/123e4567-e89b-42d3-a456-426614174000/index.html")
+        document = first.content.decode("utf-8")
+        self.assertIn("<!doctype html>", document)
+        self.assertIn('<html lang="fi">', document)
+        self.assertIn("<h1>Testiraportti</h1>", document)
+        self.assertIn('<h2 id="lahteet">Lahteet</h2>', document)
+        self.assertIn('href="https://example.com/source"', document)
+        self.assertIn('name="aiheseurain:publication-id"', document)
+        self.assertIn('name="aiheseurain:artifact-id"', document)
+        self.assertIn("Content-Security-Policy", document)
+        self.assertIn("Siirry sisältöön", document)
+        self.assertNotIn("<rss", document.lower())
+        self.assertNotIn("<script", document.lower())
+
+    def test_escapes_title_and_description(self):
+        self.target["settings"] = {"title": "A & B <C>", "description": "D & E"}
+        document = self.prepare().content.decode("utf-8")
+        self.assertIn("<title>A &amp; B &lt;C&gt;</title>", document)
+        self.assertIn("<h1>A &amp; B &lt;C&gt;</h1>", document)
+        self.assertIn('content="D &amp; E"', document)
+
+    def test_html_fragment_is_canonicalized(self):
+        rendered = validate_html_fragment(b"<p>One &amp; two</p>")
+        self.assertEqual(rendered, "<p>One &amp; two</p>")
+
+    def test_rejects_active_elements_and_unapproved_attributes(self):
+        cases = [
+            (b"<script>alert(1)</script>", "html_element_not_allowed"),
+            (b'<p onclick="alert(1)">bad</p>', "html_attribute_not_allowed"),
+            (b'<p style="color:red">bad</p>', "html_attribute_not_allowed"),
+            (b"<iframe></iframe>", "html_element_not_allowed"),
+            (b"<svg><circle></circle></svg>", "html_element_not_allowed"),
+            (b"<h1>Second H1</h1>", "html_fragment_h1_not_allowed"),
+            (b"<!doctype html><p>fragment</p>", "html_declaration_not_allowed"),
+            (b"<!-- comment --><p>text</p>", "html_comments_not_allowed"),
+        ]
+        for content, expected in cases:
+            with self.subTest(content=content):
+                with self.assertRaisesRegex(PublicationError, expected):
+                    validate_html_fragment(content)
+
+    def test_rejects_unsafe_links_and_accepts_https_mailto_and_anchors(self):
+        for href in ('javascript:alert(1)', 'http://example.com', '//example.com/x', '../private'):
+            with self.subTest(href=href):
+                with self.assertRaisesRegex(PublicationError, "html_unsafe_url"):
+                    validate_html_fragment(f'<p><a href="{href}">link</a></p>'.encode())
+        safe = validate_html_fragment(
+            b'<p><a href="https://example.com">HTTPS</a> '
+            b'<a href="mailto:hello@example.com">Mail</a> '
+            b'<a href="#section">Anchor</a></p>'
+        )
+        self.assertIn('href="https://example.com"', safe)
+        self.assertIn('href="mailto:hello@example.com"', safe)
+        self.assertIn('href="#section"', safe)
+
+    def test_rejects_malformed_html_duplicate_attributes_and_heading_skips(self):
+        cases = [
+            (b"<p>unclosed", "html_unclosed_element"),
+            (b"<p><strong>x</p></strong>", "html_malformed_nesting"),
+            (b'<p id="one" id="two">duplicate</p>', "html_duplicate_attribute"),
+            (b"<h2>Title</h2><h4>Skipped</h4>", "html_heading_level_skipped"),
+            (b"<ul><p>not a list item</p></ul>", "html_invalid_list_structure"),
+        ]
+        for content, expected in cases:
+            with self.subTest(content=content):
+                with self.assertRaisesRegex(PublicationError, expected):
+                    validate_html_fragment(content)
+
+    def test_rejects_invalid_utf8_empty_content_and_unsupported_media(self):
+        with self.assertRaisesRegex(PublicationError, "html_not_utf8"):
+            validate_html_fragment(b"\xff")
+        with self.assertRaisesRegex(PublicationError, "html_empty_or_invalid_text"):
+            validate_html_fragment(b"  ")
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "media_type": "application/json"},
+            content=b"{}",
+        )
+        with self.assertRaisesRegex(PublicationError, "html_adapter_requires_text_html"):
+            self.prepare()
+
+    def test_rejects_missing_title_invalid_settings_and_multiple_artifacts(self):
+        self.artifact = ArtifactInput(
+            manifest={"artifact_id": "research-report", "media_type": "text/html"},
+            content=b"<p>Text</p>",
+        )
+        with self.assertRaisesRegex(PublicationError, "html_publication_title_required"):
+            self.prepare()
+        self.target["settings"] = {"unknown": "value"}
+        with self.assertRaisesRegex(PublicationError, "html_target_setting_not_supported"):
+            self.prepare()
+        self.target["settings"] = {"title": "Title"}
+        with self.assertRaisesRegex(PublicationError, "html_adapter_requires_single_artifact"):
+            self.adapter.prepare(
+                publication_id="123e4567-e89b-42d3-a456-426614174000",
+                request={},
+                target=self.target,
+                artifacts={"one": self.artifact, "two": self.artifact},
+            )
+
+    def test_html_publications_are_immutable_and_corrections_get_new_paths(self):
+        first = self.prepare("123e4567-e89b-42d3-a456-426614174000")
+        correction = self.prepare("223e4567-e89b-42d3-a456-426614174000")
+        self.assertNotEqual(first.path, correction.path)
+        self.assertNotEqual(first.content, correction.content)
+        with self.assertRaisesRegex(PublicationError, "html_publication_path_is_immutable"):
+            self.prepare(existing_content=b"<html></html>")
+
+
+if __name__ == "__main__":
+    unittest.main()
