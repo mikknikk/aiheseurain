@@ -1,7 +1,7 @@
 """Päivitä instanssin kaikki ohjelmistorevision viittaukset yhdellä muutoksella.
 
 config/software.json on kanoninen lähde. GitHub Actions vaatii reusable
-workflow -uses-viittauksille staattisen commit-SHA:n, joten viiden kutsuvan
+workflow -uses-viittauksille staattisen commit-SHA:n, joten kuuden kutsuvan
 työnkulun staattiset viittaukset synkronoidaan tästä arvosta yhdellä työkalulla.
 """
 
