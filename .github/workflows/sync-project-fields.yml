@@ -15,7 +15,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: project-field-sync
+  group: project-field-sync-${{ github.event.issue.number || inputs.issue_number }}
   cancel-in-progress: false
 
 jobs:
