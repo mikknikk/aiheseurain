@@ -42,7 +42,7 @@ esac
 
 case "$GITHUB_WORKFLOW" in
     *.yml|*.yaml) ;;
-    *) echo "Virhe: GITHUB_WORKFLOW pitää olla työnkulkutiedoston nimi (esim. queue-check.yml)." >&2; exit 1 ;;
+    *) echo "Virhe: GITHUB_WORKFLOW pitää olla työnkulkutiedoston nimi (esim. orchestrate-v2.yml)." >&2; exit 1 ;;
 esac
 case "$GITHUB_WORKFLOW" in
     *[!A-Za-z0-9_.-]*)
