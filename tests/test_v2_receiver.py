@@ -361,6 +361,45 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
         )
         return result.stdout.strip()
 
+    def test_inbox_processing_quarantines_unreadable_and_unlinked_deliveries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            inbox.mkdir()
+            archive.mkdir()
+
+            unreadable = inbox / "deliveries" / "unreadable" / "delivery.json"
+            unreadable.parent.mkdir(parents=True)
+            unreadable.write_text("{not-json", encoding="utf-8")
+            unlinked = inbox / "deliveries" / "missing-run" / "delivery.json"
+            unlinked.parent.mkdir(parents=True)
+            unlinked.write_text(json.dumps({
+                "delivery_id": "missing-run",
+                "run_id": None,
+            }), encoding="utf-8")
+
+            revision = "d" * 40
+            manifest = process_inbox(inbox, archive, revision)
+            self.assertEqual(
+                [item["status"] for item in manifest["outcomes"]],
+                ["quarantined", "quarantined"],
+            )
+            for delivery_id in ("unreadable", "missing-run"):
+                quarantine = archive / "quarantine" / delivery_id / revision
+                self.assertTrue((quarantine / "delivery.json").is_file())
+                record = json.loads((quarantine / "quarantine.json").read_text(encoding="utf-8"))
+                self.assertEqual(record["status"], "quarantined")
+                self.assertTrue(record["reason"])
+            self.assertTrue(unreadable.exists())
+            self.assertTrue(unlinked.exists())
+
+            manifest_path = root / "cleanup-manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            cleanup_from_manifest(inbox, manifest_path)
+            self.assertFalse(unreadable.exists())
+            self.assertFalse(unlinked.exists())
+
     def test_inbox_processing_archives_before_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
