@@ -34,9 +34,9 @@ SECRET_PATTERNS = (
     (re.compile(rb"(?i)gh[pousr]_[A-Za-z0-9]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)github_pat_[A-Za-z0-9_]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)AKIA[0-9A-Z]{16}"), "high", "cloud_access_key"),
-    (re.compile(rb"(?i)\\b(?:javascript|vbscript)\\s*:"), "high", "unsafe_url_scheme"),
-    (re.compile(rb"(?i)\\bdata\\s*:\\s*text/html"), "high", "unsafe_data_url"),
-    (re.compile(rb"(?i)\\bfile\\s*://"), "high", "file_url"),
+    (re.compile(rb"(?i)\b(?:javascript|vbscript)\s*:"), "high", "unsafe_url_scheme"),
+    (re.compile(rb"(?i)\bdata\s*:\s*text/html"), "high", "unsafe_data_url"),
+    (re.compile(rb"(?i)\bfile\s*://"), "high", "file_url"),
     (re.compile(rb"(?i)(?:api[_-]?key|access[_-]?token|password|passwd|secret)\s*[:=]\s*['\"]?[^\s'\";,]{8,}"), "high", "credential_assignment"),
 )
 PRIVATE_FIELD_NAMES = {"email", "phone", "address", "date_of_birth", "national_id", "personal_id", "password", "api_key", "access_token", "secret"}
