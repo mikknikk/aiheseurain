@@ -120,6 +120,41 @@ class V2PublicationTests(unittest.TestCase):
         registry.register("rss", FakeAdapter())
         return registry
 
+    def test_multiple_publication_requests_to_same_target_are_accumulated(self):
+        class AccumulatingAdapter:
+            def __init__(self):
+                self.seen_existing = []
+
+            def prepare(self, *, publication_id, request, target, artifacts, existing_content=None):
+                self.seen_existing.append(existing_content)
+                content = (existing_content or b"") + request["publication_request_id"].encode("utf-8")
+                return PublicationPayload(
+                    path="feeds/example-topic-v2-research.xml",
+                    content=content,
+                    media_type="application/rss+xml",
+                )
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["target_id"] = "rss-public"
+            delivery["publication_requests"].append({
+                "publication_request_id": "publish-findings-dataset",
+                "target_id": "rss-public",
+                "artifact_ids": ["findings-data"],
+            })
+            adapter = AccumulatingAdapter()
+            registry = AdapterRegistry()
+            registry.register("rss", adapter)
+            result = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            self.assertEqual(adapter.seen_existing, [None, b"publish-tracking-report"])
+            self.assertEqual(
+                result["plans"][1].payload.content,
+                b"publish-tracking-reportpublish-findings-dataset",
+            )
+
     def test_rss_adapter_publishes_through_generic_layer(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
