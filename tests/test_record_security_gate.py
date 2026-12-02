@@ -97,6 +97,32 @@ class RecordSecurityGateTests(unittest.TestCase):
             self.assertEqual(gate["status"], "passed")
             self.assertEqual(gate["artifact_sha256"], "b" * 64)
 
+    def test_pages_deploy_gate_requires_matching_pre_main_gate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = self.fixture(Path(temp))
+            archive, manifest, artifacts, repository, configuration, dependencies, run_dir = fixture
+            pages_manifest = Path(temp) / "pages-manifest.json"
+            pages_manifest.write_text(json.dumps([{
+                "path": "publications/one/index.html",
+                "sha256": "c" * 64,
+                "size_bytes": "10",
+            }]), encoding="utf-8")
+            artifacts.write_text(json.dumps({
+                "passed": True, "phase": "pre_pages_deploy", "blocking_findings": 0,
+                "manifest_sha256": hashlib.sha256(pages_manifest.read_bytes()).hexdigest(),
+                "artifacts": [{"path": "publications/one/index.html", "sha256": "c" * 64}],
+            }), encoding="utf-8")
+            with patch("scripts.record_security_gate.load_schema_catalog", return_value=({}, [])), \
+                 patch("scripts.record_security_gate.validate_data", return_value=[]), \
+                 patch("scripts.record_security_gate.validate_run_references", return_value=[]), \
+                 patch("scripts.record_security_gate.validate_event_stream", return_value=[]), \
+                 patch("scripts.record_security_gate.utc_now", return_value="2026-12-02T09:30:00+02:00"):
+                with self.assertRaisesRegex(SecurityGateError, "pre_main_security_gate_missing"):
+                    record_gate(
+                        archive, manifest, artifacts, repository, configuration, dependencies,
+                        phase="pre_pages_deploy", software_revision="4" * 40, instance_revision="1" * 40,
+                    )
+
     def test_rejects_stale_main_revision(self):
         with tempfile.TemporaryDirectory() as temp:
             fixture = self.fixture(Path(temp))
