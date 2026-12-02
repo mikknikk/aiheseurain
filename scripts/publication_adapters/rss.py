@@ -22,6 +22,16 @@ CONTENT_ENCODED = f"{{{CONTENT_NS}}}encoded"
 ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language"}
 
 
+def _valid_xml_text(value: str) -> bool:
+    return all(
+        ord(char) in (0x9, 0xA, 0xD)
+        or 0x20 <= ord(char) <= 0xD7FF
+        or 0xE000 <= ord(char) <= 0xFFFD
+        or 0x10000 <= ord(char) <= 0x10FFFF
+        for char in value
+    )
+
+
 def _https_url(value: Any) -> bool:
     if not isinstance(value, str) or not value or any(char.isspace() for char in value):
         return False
@@ -107,6 +117,8 @@ class RssPublicationAdapter:
         if artifact.manifest.get("media_type") != "text/html":
             raise PublicationError("rss_adapter_requires_text_html")
         html_fragment = validate_html_fragment(artifact.content)
+        if not _valid_xml_text(html_fragment):
+            raise PublicationError("rss_xml_character_invalid")
 
         settings = target.get("settings", {})
         if not isinstance(settings, dict):
@@ -125,21 +137,29 @@ class RssPublicationAdapter:
             raise PublicationError("rss_task_type_id_invalid")
         if not isinstance(title, str) or not title.strip() or len(title) > 300:
             raise PublicationError("rss_channel_title_required")
+        if not _valid_xml_text(title):
+            raise PublicationError("rss_xml_character_invalid")
         if not _https_url(link):
             raise PublicationError("rss_channel_link_must_be_https")
         if not isinstance(description, str) or not description.strip() or len(description) > 4000:
             raise PublicationError("rss_channel_description_required")
+        if not _valid_xml_text(link) or not _valid_xml_text(description):
+            raise PublicationError("rss_xml_character_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("rss_language_invalid")
         if not isinstance(artifact.manifest.get("title"), str) or not artifact.manifest["title"].strip():
             raise PublicationError("rss_item_title_required")
-        item_description = artifact.manifest.get("description") or artifact.manifest["title"]
+        item_title = artifact.manifest["title"].strip()
+        item_description = artifact.manifest.get("description") or item_title
         if not isinstance(item_description, str) or len(item_description) > 4000:
             raise PublicationError("rss_item_description_invalid")
+        item_description = item_description.strip()
+        if not _valid_xml_text(item_title) or not _valid_xml_text(item_description):
+            raise PublicationError("rss_xml_character_invalid")
         pub_date = _rfc822_date(request.get("published_at"))
 
         item = ET.Element("item")
-        ET.SubElement(item, "title").text = artifact.manifest["title"]
+        ET.SubElement(item, "title").text = item_title
         ET.SubElement(item, "description").text = item_description
         ET.SubElement(item, "pubDate").text = pub_date
         ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = publication_id
