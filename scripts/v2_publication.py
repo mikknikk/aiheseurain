@@ -261,6 +261,7 @@ def prepare_publications(
     *,
     prior_events: list[dict[str, Any]] | None = None,
     existing_content_by_target: dict[str, bytes] | None = None,
+    superseded_publications_by_delivery: dict[str, dict[str, str]] | None = None,
     occurred_at: str | None = None,
 ) -> dict[str, Any]:
     """Validoi julkaisut ja muodosta arkistoon tallennettavat intentiot ja payloadit.
@@ -336,13 +337,12 @@ def prepare_publications(
         request_context = dict(request)
         supersedes_delivery_id = delivery.get("supersedes_delivery_id")
         if supersedes_delivery_id:
-            previous_publication = next((
-                item for item in run.get("publications", [])
-                if item.get("delivery_id") == supersedes_delivery_id
-                and item.get("target_id") == target_id
-            ), None)
-            if previous_publication:
-                request_context["supersedes_publication_id"] = previous_publication["publication_id"]
+            superseded_by_target = (superseded_publications_by_delivery or {}).get(
+                supersedes_delivery_id, {}
+            )
+            previous_publication_id = superseded_by_target.get(target_id)
+            if previous_publication_id:
+                request_context["supersedes_publication_id"] = previous_publication_id
         payload = adapter.prepare(
             publication_id=publication_id,
             request=request_context,
