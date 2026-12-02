@@ -48,10 +48,11 @@ def utc_now() -> str:
 
 def safe_path(root: Path, relative: str, *, must_exist: bool = True) -> Path:
     """Ratkaise vain juuren sisäinen POSIX-polku; hylkää linkit ja erikoistiedostot."""
-    if not isinstance(relative, str) or not relative or "\\" in relative:
+    if not isinstance(relative, str) or not relative or "\\" in relative or "\x00" in relative:
         raise ReceiverError("invalid_path")
+    raw_parts = relative.split("/")
     pure = PurePosixPath(relative)
-    if pure.is_absolute() or any(part in ("", ".", "..") for part in pure.parts):
+    if pure.is_absolute() or any(part in ("", ".", "..") for part in raw_parts):
         raise ReceiverError("path_traversal")
     base = root.resolve()
     candidate = base
@@ -318,7 +319,7 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     sequence += 1
     accepted = validation["status"] == "passed"
     receipt = {
-        "delivery_id": delivery_id, "path": delivery_path, "revision": delivery_revision,
+        "delivery_id": delivery_id, "path": f"deliveries/{run['run_id']}/{delivery_id}/delivery.json", "revision": delivery_revision,
         "received_at": received_at, "status": "accepted" if accepted else "rejected",
         "validation_status": "passed" if accepted else "failed",
     }
@@ -481,8 +482,8 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
     run_target = safe_path(archive_root, run_relative, must_exist=False)
     events_target = safe_path(archive_root, events_relative, must_exist=False)
     run_target.parent.mkdir(parents=True, exist_ok=True)
-    run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
-    event_bytes = "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n"
+    run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    event_bytes = "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
                           for event in events).encode("utf-8")
 
     if run_target.exists():
