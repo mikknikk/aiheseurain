@@ -22,6 +22,12 @@ GitHub Actionsin uudelleenkäytettävän työnkulun `jobs.<job_id>.uses`-viittau
 
 Nämä eivät ole itsenäisiä versioasetuksia. Ne ovat GitHub Actionsin vaatimia staattisia kopioita yhdestä kanonisesta arvosta. Niiden poistaminen kokonaan edellyttäisi käynnistysarkkitehtuurin vaihtamista esimerkiksi paikallisiin työnkulkuihin ja erilliseen checkout-/suoritustoteutukseen. Se kasvattaisi nyt tarpeettomasti muutoksen laajuutta ja muuttaisi testattua oikeus- ja suoritusmallia.
 
+## Käynnistyksen yhtenäinen tarkistus
+
+Käynnistyksen yhteydessä `scripts/validate_software_pin.py` tarkistaa kanonisen `config/software.json`-arvon ja kaikki viisi instanssirepon kutsuvaa työnkulkua: käynnistys, jonotus, Pages-julkaisu, tietoturva-auditointi ja manuaalinen V2-vastaanotto. Jokaisesta tarkistetaan sekä staattinen reusable-workflow-`uses`-viittaus että `software_revision`-syöte. Jonotustyönkulun erilliset `workflow_dispatch`-, concurrency- ja käyttöoikeusvaatimukset tarkistetaan tämän lisäksi.
+
+Näin käynnistyksen tarkistus ei enää hyväksy tilannetta, jossa vain käynnistys- ja jonotustyönkulut ovat ajan tasalla mutta jokin muu työnkulku osoittaa vanhaan ohjelmistorevisioon. Yhteispäivitystyökalu ja käynnistyksen tarkistus käyttävät samaa viiden työnkulun kattavuusluetteloa vastaavaa testattua sopimusta.
+
 ## Yhteispäivitys
 
 Kaikki kuusi tiedostoa päivitetään yhdellä validoidulla komennolla:
@@ -43,6 +49,12 @@ Skripti:
 Päivitys ei muuta V1:n ajastusta, ulkoista cron-asetusta, promptia tai kohdekeskustelua. Vastaanottotyönkulku säilyy `workflow_dispatch`-käynnisteisenä; yhteispäivitys ei lisää sille ajastusta eikä käynnistä sitä. Se ei käynnistä jonotusta eikä muodosta tehtävää. Uuden revision käyttöönotto tarkistetaan instanssin käynnistysvalidoinnilla sekä erillisellä A16-auditoinnilla. Ohjelmistorevision päivitys estetään, jos aktiivinen tehtäväpyyntö on olemassa.
 
 GitHub Actionsin uudelleenkäytettävä päivitystyönkulku suorittaa skriptin testit, instanssin validoinnit ja tallentaa kuusi tiedostoa yhteen commit-tallennukseen. Päivitys käyttää tavallista fast-forward-pushia; kilpailutilanteessa se epäonnistuu eikä ylikirjoita uudempaa instanssirevisiota.
+
+## Tehtävän alkuperärevisio ja vastaanottimen nykyinen revisio
+
+Tehtävän `software_revision` ja `instance_revision` kuvaavat tehtävän muodostamishetken muuttumatonta lähdetilaa. Vastaanottimen nykyinen ohjelmistorevisio on erillinen operatiivinen tieto: vanhaa arkistoitua tehtävää ja sen toimitusta voidaan käsitellä uudemmalla vastaanotinohjelmistolla.
+
+Vastaanotto vertaa toimituksen revisioita tehtäväpyynnön ja run-tietueen revisioihin. Näiden kolmen tietueen on oltava keskenään yhtäpitäviä. Vastaanotin ei vertaa historiallista tehtävärevisiota omaan nykyiseen koodirevisioonsa. Tehtävän viittaamien tiedostojen ja niiden sisältöjen alkuperä tarkistetaan tehtävän määrittämistä commit-revisioista. Näin alkuperätarkistus säilyy, mutta ohjelmistopäivitys ei tee aiemmin muodostetusta tehtävästä virheellistä.
 
 ## Erilliset revisiot ja tiivisteet
 
