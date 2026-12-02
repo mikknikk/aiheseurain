@@ -155,7 +155,7 @@ def main() -> int:
         audit_repository(args.software_root, "software"),
         audit_repository(args.instance_root, "instance"),
     ]
-    serialized = json.dumps(results, ensure_ascii=False, indent=2) + "\\n"
+    serialized = json.dumps(results, ensure_ascii=False, indent=2) + "\n"
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(serialized, encoding="utf-8")
