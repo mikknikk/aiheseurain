@@ -193,7 +193,7 @@ Tapahtumatyyppien täsmällinen luettelo ja details-kenttien skeemat määritell
 - V1-toimitusmetatiedot, run-tietueet ja tapahtumat säilyvät muuttumattomina.
 - V2-skeemat lisätään erillisinä tiedostoina; olemassa olevia v1-skeemoja ei laajenneta production-kentillä.
 - Arkistohaara säilyttää alkuperäiset toimituspaketit ja niiden artefaktit. Run-tietue ja tapahtumahistoria viittaavat niihin.
-- **Avoin toteutusta estävä täsmennys (#322):** ennen ensimmäistä toimitusta syntyvän v2-tehtäväpyynnön sekä alustavan kanonisen run-/events-tilan pysyvää haaraa ja polkua ei ole vielä määritelty. Vastaanotto ei saa muodostaa puuttuvaa alkutilaa toimituksesta. #318–#321:n GitHub-työnkulkuintegraatio viimeistellään vasta, kun #322 määrittää tämän yksiselitteisesti.
+- **Ratkaistu täsmennys (#322):** `raportit-arkisto` on v2:n kanoninen operatiivisen tilan haara. Tehtäväpyyntö, alustava run-tietue ja tapahtumahistoria syntyvät siellä ennen tuottajan käynnistymistä; tarkat polut ja revision-sidonta on määritelty luvussa 4.1. #318–#321:n GitHub-työnkulkuintegraatio toteutetaan tätä mallia vasten.
 - Julkiseen main-haaraan kirjoitetaan vain hyväksytyn julkaisun lopputulos; toimituspaketteja tai käsittelyhistoriaa ei tallenneta sinne.
 - Vanhat ajot luetaan v1-skeemalla, uudet v2-ajot v2-skeemalla. Automaattista historiatietueiden migraatiota ei tehdä.
 - Toimituksen commit-SHA sekä artefaktien polut, koot ja SHA-256-tarkistussummat mahdollistavat sisällön jälkikäteisen todentamisen.
