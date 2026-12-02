@@ -6,9 +6,16 @@ on:
     paths:
       - "scripts/scan_public_repository.py"
       - "scripts/check_security_configuration.py"
+      - "scripts/scan_publication_artifacts.py"
+      - "scripts/record_security_gate.py"
+      - "schemas/receiver/event*.schema.json"
       - "config/security/**"
       - "tests/test_scan_public_repository.py"
       - "tests/test_security_configuration.py"
+      - "tests/test_scan_publication_artifacts.py"
+      - "tests/test_record_security_gate.py"
+      - "tests/test_security_gate_schema.py"
+      - "tests/test_pages_workflow.py"
       - "requirements*.txt"
       - ".github/workflows/**"
   pull_request:
@@ -52,7 +59,7 @@ jobs:
           python -m pip install --disable-pip-version-check -r requirements.txt -r requirements-security.txt
 
       - name: Run A16 scanner and configuration unit tests
-        run: python -m unittest tests.test_scan_public_repository tests.test_security_configuration -v
+        run: python -m unittest tests.test_scan_public_repository tests.test_security_configuration tests.test_scan_publication_artifacts tests.test_record_security_gate tests.test_security_gate_schema tests.test_pages_workflow -v
 
       - name: Validate software repository security configuration
         run: python scripts/check_security_configuration.py --software-root . --instance-root .
