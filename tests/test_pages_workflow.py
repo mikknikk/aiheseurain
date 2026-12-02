@@ -33,6 +33,16 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertLess(public_write, committed)
         self.assertLess(committed, build)
 
+
+    def test_remote_main_readback_precedes_pages_build(self):
+        steps = self.workflow["jobs"]["prepare"]["steps"]
+        apply_step = next(step for step in steps if step["name"] == "Apply staged payloads to public main")
+        command = apply_step["run"]
+        self.assertIn("verify_main_publications.py", command)
+        self.assertIn("git -C public reset --hard origin/main", command)
+        names = [step["name"] for step in steps]
+        self.assertLess(names.index("Apply staged payloads to public main"), names.index("Build allowlisted Pages artifact"))
+
     def test_deployment_and_verification_are_separate_jobs(self):
         jobs = self.workflow["jobs"]
         self.assertEqual(jobs["deploy"]["needs"], "prepare")
