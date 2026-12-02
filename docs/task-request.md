@@ -39,6 +39,8 @@ V2:ssa ei ole yleistä `history`-kenttää. RSS-adapterin tarvitsema aiempi tila
 
 Production sisältää `production_task_id`, `task_type` ja `profiles`-luettelon. `topic_id` ja `profiles` ovat valinnaisia; jos profiileja ei valita, `profiles` voidaan jättää pois. `period` on valinnainen; tehtävätyypin `period_requirement`-arvon mukainen pakollisuus tarkistetaan toiminnallisessa validoinnissa vaiheessa 5. Production ei käytä `tracking_id`- eikä RSS-`history`-kenttää.
 
+Production-tehtävän julkaisukohteet määritellään instanssin pysyvän tehtävämäärityksen `publication_targets`-taulukossa. Sama taulukko kopioidaan sellaisenaan tehtäväpyynnön `resolved_config.publication_targets`-snapshotiin. Toiminnallinen validointi vertaa snapshotia määritykseen; raportintuottaja ei saa muuttaa julkaisumuotoa, kohteen tunnistetta, käytössäoloa tai kohdeasetuksia. Myös tyhjä taulukko sisällytetään snapshotiin, kun pysyvä production-määritys on käytössä. Näin julkaisuvalinnat pysyvät sidottuina tehtävän instanssirevisioon.
+
 ### V2 Maintenance
 
 Maintenance säilyttää `maintenance_task_id`, `maintenance_type_id` ja `scope`-kentät. Se ei sisällä aihetta, tehtävätyyppiä, profiileja eikä aikaväliä.
