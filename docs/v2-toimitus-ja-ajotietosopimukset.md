@@ -76,7 +76,7 @@ Jokaisen artefaktin `repository` on `instance` ja `path` osoittaa saman toimitus
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
-Artefaktimanifestiin ei tallenneta sen sisältävän commitin SHA:ta, koska commit ei voi sisältää omaa lopullista tunnistettaan ilman itseviittausta. Koko toimituspaketin sisältävän commitin SHA tallennetaan run-tietueen deliveries[].revision-kenttään. Vastaanottaja lukee artefaktien polut tästä revisiosta ja tarkistaa niiden koon sekä SHA-256-summan. software_revision ja instance_revision kuvaavat erikseen tuottajan käyttämiä lähtörevisioita. Run-tietueen task_request.revision vastaa sen instance_revision-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
+Artefaktimanifestiin ei tallenneta sen sisältävän commitin SHA:ta, koska commit ei voi sisältää omaa lopullista tunnistettaan ilman itseviittausta. Koko toimituspaketin sisältävän commitin SHA tallennetaan run-tietueen deliveries[].revision-kenttään. Vastaanottaja lukee artefaktien polut tästä revisiosta ja tarkistaa niiden koon sekä SHA-256-summan. software_revision ja instance_revision kuvaavat erikseen tuottajan käyttämiä lähtörevisioita. Run-tietueen `task_request.revision` osoittaa täsmälliseen arkistohaaran commitiin, jossa kyseinen tehtäväpyyntötiedosto luotiin. `instance_revision` on erillinen instanssimääritysten lähderevisio, ja sen on vastattava tehtäväpyynnön sekä toimituksen `instance_revision`-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
 ### 3.3 Julkaisupyynnöt ja adapterit
 
@@ -154,15 +154,15 @@ Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi ep�
 
 ## 4.1 Kanoninen v2-tilahaara ja säilytyspolut
 
-V2:n operatiivinen tila tallennetaan instanssirepositorion `raportit-arkisto`-haaraan. Sama haara on kanoninen jo ennen ensimmäistä toimitusta: tehtäväpyyntö, alustava run-tietue ja tapahtumahistoria luodaan sinne ennen tuottajan käynnistymistä. Arkistohaaraan lisätään myöhemmin kaikki käsitellyt toimitukset, sekä hyväksytyt että hylätyt.
+V2:n operatiivinen tila tallennetaan instanssirepositorion `raportit-arkisto`-haaraan. Sama haara on kanoninen jo ennen ensimmäistä toimitusta: tehtäväpyyntö luodaan ensin omaan muuttumattomaan tiedostoonsa, minkä jälkeen alustava run-tietue ja tapahtumahistoria luodaan sinne ennen tuottajan käynnistymistä. Arkistohaaraan lisätään myöhemmin kaikki käsitellyt toimitukset, sekä hyväksytyt että hylätyt.
 
-- `data/tehtava.json`: yksi aktiivinen v2-tehtäväpyyntö arkistohaaran kyseisessä commitissa.
+- `tasks/{run_id}/task.json`: kyseisen ajon muuttumaton v2-tehtäväpyyntö; tiedostoa ei korvata seuraavan ajon tehtävällä.
 - `runs/{run_id}/run.json`: ajon kanoninen nykytila.
 - `runs/{run_id}/events.jsonl`: ajon append-only-tapahtumahistoria, alkaen tehtävän luonnista ja käynnistyksestä.
 - `deliveries/{run_id}/{delivery_id}/delivery.json`: käsitellyn toimituksen muuttumaton metadata.
 - `deliveries/{run_id}/{delivery_id}/artifacts/{filename}`: toimituksen muuttumattomat artefaktit.
 
-Run-tietueen `task_request.repository` on `instance`, `path` on `data/tehtava.json` ja `revision` on täsmälleen se arkistohaaran commit-SHA, josta tuottaja lukee tehtäväpyynnön. Run-tietueen `instance_revision` sitoo tehtävän käyttämät instanssimääritykset samaan tehtävänmuodostuksen lähderevisioon. Tuottaja ei saa päätellä tehtävää inbox-toimituksesta.
+Run-tietueen `task_request.repository` on `instance`, `path` on `tasks/{run_id}/task.json` ja `revision` on täsmälleen se arkistohaaran commit-SHA, jossa tehtäväpyyntötiedosto luotiin. Tehtäväpyyntö luodaan ensin omassa commitissaan; sitä seuraava commit lisää alustavan run-tietueen ja tapahtumahistorian, jotka viittaavat tehtäväpyynnön commit-SHA:han. `instance_revision` puolestaan kiinnittää tehtävän käyttämät instanssimääritykset niiden lähderevisioon. Tehtäväpyynnön, run-tietueen ja toimituksen `instance_revision`-arvojen on vastattava toisiaan, mutta tehtäväpyynnön tiedostorevisio on tarkoituksella eri tunniste. Tuottaja ei saa päätellä tehtävää inbox-toimituksesta.
 
 `raportit-inbox` sisältää vain käsittelemättömät paketit polussa `deliveries/{delivery_id}/delivery.json` ja niiden artefaktit. Vastaanottaja validoi paketin inbox-revisiosta, kopioi sen arkistohaaraan edellä kuvattuun run-kohtaiseen polkuun, päivittää run-tietueen ja lisää tapahtumat. Inbox-paketti poistetaan vasta, kun arkistokirjoitus on julkaistu fast-forward/CAS-kirjoituksena ja arkiston sisältö on luettu takaisin ja varmennettu.
 
