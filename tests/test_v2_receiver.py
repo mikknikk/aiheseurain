@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,6 +18,18 @@ from scripts.v2_receiver import (
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
     schedule_receiver_retry, start_receiver_retry, decide_warning_review,
 )
+
+
+def advancing_test_clock():
+    current = datetime.fromisoformat("2026-12-02T09:30:00+02:00")
+
+    def tick():
+        nonlocal current
+        value = current
+        current += timedelta(seconds=30)
+        return value.isoformat(timespec="seconds")
+
+    return tick
 
 
 class V2ReceiverTests(unittest.TestCase):
@@ -682,13 +695,11 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
                     raise OSError("temporary archive I/O failure")
                 return real_archive_delivery(*args, **kwargs)
 
+            clock = advancing_test_clock()
             with patch(
-                "scripts.process_v2_inbox.utc_now",
-                side_effect=[
-                    "2026-12-02T09:30:00+02:00",
-                    "2026-12-02T09:30:00+02:00",
-                    "2026-12-02T09:31:00+02:00",
-                ],
+                "scripts.process_v2_inbox.utc_now", side_effect=clock,
+            ), patch(
+                "scripts.v2_receiver.utc_now", side_effect=clock,
             ), patch(
                 "scripts.process_v2_inbox.time.sleep",
             ), patch(
@@ -819,17 +830,11 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
                     raise OSError("temporary archive I/O failure")
                 return real_archive_delivery(*args, **kwargs)
 
+            clock = advancing_test_clock()
             with patch(
-                "scripts.process_v2_inbox.utc_now",
-                side_effect=[
-                    "2026-12-02T09:30:00+02:00",
-                    "2026-12-02T09:30:00+02:00",
-                    "2026-12-02T09:31:00+02:00",
-                    "2026-12-02T09:31:00+02:00",
-                    "2026-12-02T09:31:00+02:00",
-                    "2026-12-02T09:32:00+02:00",
-                    "2026-12-02T09:32:00+02:00",
-                ],
+                "scripts.process_v2_inbox.utc_now", side_effect=clock,
+            ), patch(
+                "scripts.v2_receiver.utc_now", side_effect=clock,
             ), patch(
                 "scripts.process_v2_inbox.time.sleep",
             ), patch("scripts.process_v2_inbox.archive_delivery", side_effect=flaky_archive) as archive_mock:
