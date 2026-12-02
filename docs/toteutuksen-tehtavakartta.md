@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.58  
+**Versio:** 0.1.59  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaihe 11 on avattu issueilla #323–#329 ja vaiheet 12–15 seuraavat sen jälkeen; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -21,7 +21,7 @@ Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisi�
 
 ### 1.2 Nykyinen etenemistilanne
 
-**Päivitys 2.12.2026:** GitHub Projects -synkronointi täydentää nyt kehitystiketiltä puuttuvan tilalabelin automaattisesti arvolla `status:backlog`; eri issueiden synkronoinnit eivät syrjäytä toisiaan; useat ristiriitaiset tilalabelit aiheuttavat edelleen virheen. V2:n vaiheet 2–10 on toteutettu ja testattu soveltuvin osin. Vaiheen 10 vastaanotto, validointi, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#322) ovat valmiit. V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu. Vaihe 11 on nyt avattu toteutettavaksi kokoavalla issuellä #323 ja alitehtävillä #324–#329. Ennen julkaisun kirjoituspolun toteutusta ratkaistaan eri haaroihin jakautuvan julkaisun ja kanonisen ajotilan johdonmukaisuus- ja palautumismalli (#324). A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus on tehtävä ennen julkaisua. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona; V1:n erillistä viimeistelyä ei tehdä rinnakkain V2:n kanssa. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua.
+**Päivitys 2.12.2026:** GitHub Projects -synkronointi täydentää nyt kehitystiketiltä puuttuvan tilalabelin automaattisesti arvolla `status:backlog`; eri issueiden synkronoinnit eivät syrjäytä toisiaan; useat ristiriitaiset tilalabelit aiheuttavat edelleen virheen. V2:n vaiheet 2–10 on toteutettu ja testattu soveltuvin osin. Vaiheen 10 vastaanotto, validointi, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#322) ovat valmiit. V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu. Vaihe 11 on nyt avattu toteutettavaksi kokoavalla issuellä #323 ja alitehtävillä #324–#329. Ennen julkaisun kirjoituspolun toteutusta ratkaistiin eri haaroihin jakautuvan julkaisun ja kanonisen ajotilan johdonmukaisuus- ja palautumismalli issuen #324 mukaisesti. A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus on tehtävä ennen julkaisua. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona; V1:n erillistä viimeistelyä ei tehdä rinnakkain V2:n kanssa. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua.
 
 Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luodut tiketit ovat:
 
@@ -310,7 +310,7 @@ Keskeiset tehtäväkokonaisuudet:
 - GitHub Pages -rakennuksen, julkaisun ja julkisen sisällön varmennus;
 - julkaisun epäonnistumisen, osittaisen onnistumisen ja uudelleenyrityksen käsittely.
 
-**Arkkitehtuurin ennakkoehto:** hyväksytyssä säilytysmallissa kanoninen ajotila sijaitsee raportit-arkisto-haarassa ja julkaisut main-haarassa. Vanhemman suunnitelman vaatimus RSS-itemin ja ajotietueen tallentamisesta samaan atomiseen commitiin on tämän kanssa ristiriidassa. Issue #324 ratkaisee ja dokumentoi eri haarojen välisen johdonmukaisuus- ja palautumismallin ennen kirjoituspolun toteutusta. Arkistohaara säilyy kanonisena, inbox vain käsittelemättömille toimituksille ja main vain julkisille julkaisuille.
+**Arkkitehtuurin ennakkoehto ratkaistu (#324):** kanoninen ajotila säilyy raportit-arkisto-haarassa, käsittelemättömät toimitukset raportit-inbox-haarassa ja julkiset julkaisut main-haarassa. Julkaisuaie, sisältötiiviste ja RSS:n UUIDv4-GUID kirjataan ensin arkistoon; sen jälkeen main-sisältö kirjoitetaan ja luetaan takaisin; lopuksi arkiston julkaisutietue viimeistellään main-commitin SHA:lla. Pagesin valmistuminen ja julkinen URL varmennetaan erikseen. Molempien haarojen kirjoitukset ovat atomisia vain haarakohtaisesti. CAS-konfliktit, epäselvät commit-vastaukset, osittainen onnistuminen ja saman julkaisun idempotentti palautuminen on määritelty toteutussuunnitelmassa ja v2-sopimuksessa.
 
 **Tuotokset:** validoitu, idempotentti, palautuva ja varmennettu yleinen julkaisuketju sekä ensimmäiset formaattiadapterit.
 
@@ -545,4 +545,5 @@ Tämä tehtäväkartta ei:
 
 - **0.1.57 – 2.12.2026:** täsmennettiin GitHub Projects -synkronoinnin automaattinen `status:backlog`-oletus uusille ja muuten tilalabelittömille kehitystiketeille sekä ristiriitaisten tilalabelien hylkäys.
 
+- **0.1.59 – 2.12.2026:** ratkaistiin vaiheen 11 pakollinen julkaisun eri haarojen palautumismalli (#324). Julkaisuaie tallennetaan ensin arkistohaaraan; julkinen sisältö kirjoitetaan main-haaraan ja luetaan takaisin; arkiston julkaisutietue viimeistellään commit-SHA:lla; Pages-varmennus tehdään erikseen. Määriteltiin CAS-konfliktien, epäselvän commitin ja osittaisen onnistumisen idempotentti palautuminen.
 - **0.1.58 – 2.12.2026:** täsmennettiin Projects-synkronoinnin issuekohtainen samanaikaisuuden hallinta, jotta eri tikettien tapahtumat käsitellään itsenäisesti.
