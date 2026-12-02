@@ -36,6 +36,7 @@ class V2PublicationTests(unittest.TestCase):
 
     def fixture(self, root: Path):
         delivery = self.load("delivery-tracking-v2-example.json")
+        delivery["publication_requests"][0]["target_id"] = "html-public"
         task = self.load("task-tracking-v2-example.json")
         run = self.load("run-tracking-v2-example.json")
         task["run_id"] = delivery["run_id"]
