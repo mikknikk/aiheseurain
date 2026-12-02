@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.188  
+**Versio:** 0.3.189  
 **Päiväys:** 2.12.2026  
 **Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli ratkaistaan ennen julkaisukirjoitusten toteutusta issuen #324 mukaisesti; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
@@ -2020,3 +2020,5 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 
 
 - **0.3.188 – 2.12.2026:** korjattiin GitHub Projects -kenttäsynkronoinnin puuttuvan tilalabelin käsittely: kehityskomponentilla merkitylle issuelle lisätään automaattisesti `status:backlog`, jos tilalabel puuttuu. Useita tai ristiriitaisia tilalabeleita ei korjata automaattisesti. Työnkulun `GITHUB_TOKEN` sai vain tarvittavan issues write -oikeuden; Status-, Priority- ja Component-kenttien ID-pohjainen synkronointi ja takaisinluku säilyvät.
+
+- **0.3.189 – 2.12.2026:** eristettiin Projects-synkronoinnin samanaikaisuus issuen numeron mukaan. Eri tikettien päivitykset eivät enää syrjäytä toisiaan GitHub Actionsin concurrency-jonossa; saman issuen päällekkäiset päivitykset pysyvät sarjallisina.
