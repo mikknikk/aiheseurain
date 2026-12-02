@@ -702,6 +702,7 @@ def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative
     safe_id = delivery_id if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", delivery_id or "") else hashlib.sha256(package_relative.encode()).hexdigest()[:24]
     archive_relative = f"quarantine/{safe_id}/{inbox_revision}"
     copied: list[str] = []
+    total_bytes = 0
     for source in sorted(package_root.rglob("*")):
         if source.is_symlink():
             raise ReceiverError("quarantine_symlink_not_allowed")
@@ -711,6 +712,12 @@ def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative
             raise ReceiverError("quarantine_unsupported_file_type")
         source_relative = source.relative_to(inbox_root).as_posix()
         safe_source = safe_path(inbox_root, source_relative)
+        size = safe_source.stat().st_size
+        if size > DEFAULT_LIMITS["max_file_bytes"]:
+            raise ReceiverError("quarantine_file_size_limit")
+        total_bytes += size
+        if len(copied) >= DEFAULT_LIMITS["max_files"] or total_bytes > DEFAULT_LIMITS["max_total_bytes"]:
+            raise ReceiverError("quarantine_package_size_limit")
         inside = source.relative_to(package_root).as_posix()
         target_relative = f"{archive_relative}/{inside}"
         target = safe_path(archive_root, target_relative, must_exist=False)
