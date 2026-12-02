@@ -12,6 +12,7 @@ WORKFLOW_PATH = ROOT / ".github/workflows/instance-start.yml"
 QUEUE_WORKFLOW_PATH = ROOT / ".github/workflows/queue-instance.yml"
 CAS_HELPER_PATH = ROOT / "scripts/git_cas_push.py"
 V2_RECEIVER_WORKFLOW_PATH = ROOT / ".github/workflows/receive-v2-instance.yml"
+V2_APPROVAL_WORKFLOW_PATH = ROOT / ".github/workflows/approve-v2-warning-instance.yml"
 
 
 class ReusableWorkflowTests(unittest.TestCase):
@@ -160,6 +161,23 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("ref: ${{ inputs.software_revision }}", content)
         self.assertIn("process_v2_inbox.py", content)
         self.assertIn("git_cas_push.py", content)
+        self.assertNotIn("schedule:", content)
+        self.assertNotIn("push:", content)
+
+    def test_v2_warning_approval_is_manual_and_uses_archive_cas(self) -> None:
+        workflow = yaml.load(V2_APPROVAL_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertEqual(list(workflow["on"]), ["workflow_call"])
+        self.assertEqual(workflow["permissions"], {"contents": "write"})
+        inputs = workflow["on"]["workflow_call"]["inputs"]
+        for name in ("software_revision", "run_id", "delivery_id", "decision"):
+            self.assertEqual(inputs[name]["required"], "true")
+        steps = workflow["jobs"]["decide"]["steps"]
+        names = [step.get("name") for step in steps]
+        self.assertLess(names.index("Kirjaa ihmispäätös"), names.index("Julkaise hyväksyntätilan muutos CAS-suojatusti"))
+        content = V2_APPROVAL_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("ref: raportit-arkisto", content)
+        self.assertIn("approve_v2_warning.py", content)
+        self.assertIn("--expected-head \"$ARCHIVE_HEAD\"", content)
         self.assertNotIn("schedule:", content)
         self.assertNotIn("push:", content)
 
