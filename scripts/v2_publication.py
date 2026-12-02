@@ -333,9 +333,19 @@ def prepare_publications(
             publication_id = prior["publication_id"]
         else:
             publication_id = str(uuid.uuid4())
+        request_context = dict(request)
+        supersedes_delivery_id = delivery.get("supersedes_delivery_id")
+        if supersedes_delivery_id:
+            previous_publication = next((
+                item for item in run.get("publications", [])
+                if item.get("delivery_id") == supersedes_delivery_id
+                and item.get("target_id") == target_id
+            ), None)
+            if previous_publication:
+                request_context["supersedes_publication_id"] = previous_publication["publication_id"]
         payload = adapter.prepare(
             publication_id=publication_id,
-            request=dict(request),
+            request=request_context,
             target=copy.deepcopy(target),
             artifacts=selected,
             existing_content=(existing_content_by_target or {}).get(target_id),
