@@ -91,6 +91,7 @@ class _StrictFragmentParser(HTMLParser):
         self.stack: list[str] = []
         self.output: list[str] = []
         self.heading_level = 1
+        self.anchor_text_flags: list[bool] = []
 
     def _fail(self, code: str) -> None:
         raise PublicationError(code)
@@ -170,12 +171,18 @@ class _StrictFragmentParser(HTMLParser):
             return
         self.output.append(f"<{tag}{rendered_attrs}>")
         self.stack.append(tag)
+        if tag == "a":
+            self.anchor_text_flags.append(False)
 
     def handle_endtag(self, tag: str) -> None:
         if tag not in ALLOWED_TAGS or tag in VOID_TAGS:
             self._fail("html_invalid_closing_tag")
         if not self.stack or self.stack[-1] != tag:
             self._fail("html_malformed_nesting")
+        if tag == "a":
+            if not self.anchor_text_flags or not self.anchor_text_flags[-1]:
+                self._fail("html_link_text_required")
+            self.anchor_text_flags.pop()
         self.stack.pop()
         self.output.append(f"</{tag}>")
 
@@ -188,6 +195,8 @@ class _StrictFragmentParser(HTMLParser):
         parent = self.stack[-1] if self.stack else None
         if parent in {"ul", "ol", "table", "thead", "tbody", "tfoot", "tr"} and data.strip():
             self._fail("html_invalid_container_text")
+        if data.strip() and "a" in self.stack and self.anchor_text_flags:
+            self.anchor_text_flags[-1] = True
         self.output.append(html.escape(data, quote=False))
 
     def handle_comment(self, data: str) -> None:
