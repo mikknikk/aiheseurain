@@ -66,7 +66,7 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
         if not isinstance(run_id, str):
             raise PagesBuildError(f"missing_run_id:{run_path}")
         event_path = run_path.parent / "events.jsonl"
-        events: dict[str, dict[str, Any]] = {}
+        events: dict[str, dict[str, dict[str, Any]]] = {"publication_started": {}, "publication_committed": {}}
         if event_path.exists():
             for line in event_path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
@@ -77,16 +77,26 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
                     raise PagesBuildError(f"invalid_event_json:{event_path}") from error
                 refs = event.get("references", {})
                 publication_id = refs.get("publication_id") if isinstance(refs, dict) else None
-                if publication_id and event.get("event_type") == "publication_started":
-                    events[publication_id] = event
+                event_type = event.get("event_type")
+                if publication_id and event_type in events:
+                    events[event_type][publication_id] = event
         for item in run.get("publications", []):
             if not isinstance(item, dict) or item.get("status") not in {"pending", "published"}:
                 continue
             publication_id = item.get("publication_id")
             path = _safe_relative_path(item.get("published_path"))
-            event = events.get(publication_id)
-            if not event or event.get("details", {}).get("path") != path:
+            intent = events["publication_started"].get(publication_id)
+            committed = events["publication_committed"].get(publication_id)
+            if not intent or intent.get("details", {}).get("path") != path:
                 raise PagesBuildError("publication_intent_missing_or_mismatched")
+            if not committed:
+                # A public file is not eligible for Pages until its main commit
+                # has been recorded in the canonical archive.
+                continue
+            if committed.get("details", {}).get("path") != path:
+                raise PagesBuildError("publication_commit_path_mismatch")
+            if item.get("revision") and committed.get("details", {}).get("head_sha") != item.get("revision"):
+                raise PagesBuildError("publication_commit_revision_mismatch")
             publications[path] = {"path": path, "publication_id": publication_id, "run_id": run_id}
     return [publications[path] for path in sorted(publications)]
 
