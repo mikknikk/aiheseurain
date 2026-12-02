@@ -27,6 +27,23 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Validate audit revisions and confirm public repository visibility
+        env:
+          GH_TOKEN: \${{ github.token }}
+          INSTANCE_REPOSITORY: \${{ inputs.instance_repository }}
+          INSTANCE_REVISION: \${{ inputs.instance_revision }}
+          SOFTWARE_REVISION: \${{ inputs.software_revision }}
+        run: |
+          set -euo pipefail
+          [[ "$INSTANCE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+          [[ "$INSTANCE_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$SOFTWARE_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          VISIBILITY=$(gh api "repos/$INSTANCE_REPOSITORY" --jq '.visibility')
+          if [[ "$VISIBILITY" != "public" ]]; then
+            echo "A16 edellyttää julkista instanssirepositoriota."
+            exit 1
+          fi
+
       - name: Checkout pinned Aiheseurain software
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
