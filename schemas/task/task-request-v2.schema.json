@@ -65,6 +65,15 @@
           "minLength": 1,
           "pattern": "^[A-Za-z][A-Za-z0-9._+-]*(?:/[A-Za-z0-9._+-]+)*$"
         },
+        "receiver_limits": {
+          "type": "object",
+          "properties": {
+            "max_files": {"type": "integer", "minimum": 1},
+            "max_file_bytes": {"type": "integer", "minimum": 1},
+            "max_total_bytes": {"type": "integer", "minimum": 1}
+          },
+          "additionalProperties": false
+        },
         "execution_policy": {
           "type": "object",
           "additionalProperties": false,
