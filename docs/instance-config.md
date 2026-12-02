@@ -29,7 +29,7 @@ Samalla tarkistetaan, että `repository` vastaa käynnissä olevan repositorion 
 
 Instanssirepositorio ei ylläpidä omaa kopiota yhteisestä skeemasta. Se kutsuu ohjelmistorepon uudelleenkäytettävää käynnistystyönkulkua täsmälliseen commit-SHA:han kiinnitettynä. Työnkulku hakee skeeman samasta ohjelmistorevisiosta, jossa itse työnkulku sijaitsee, ja validoi sillä instanssin `config/instance.json`-tiedoston.
 
-Ohjelmistorevision kanoninen arvo on instanssin `config/software.json`-tiedoston `software_revision`. Instanssirepon sekä käynnistystyönkulun että jonotustyönkulun staattisen `uses`-viittauksen ja `software_revision`-syötteen on oltava täsmälleen sama arvo. Instanssirepon käynnistysvalidointi tarkistaa kaikki kolme viittausta ennen kummankaan uudelleenkäytettävän työnkulun käyttöä. Skeemaa ei haeta liikkuvasta `main`-haarasta eikä ulkoisesta URL-osoitteesta.
+Ohjelmistorevision kanoninen arvo on instanssin `config/software.json`-tiedoston `software_revision`. Sama arvo synkronoidaan neljän käynnistävän työnkulun staattisiin `uses`-viittauksiin ja `software_revision`-syötteisiin (käynnistys, jonotus, Pages-julkaisu ja A16-auditointi). GitHub Actions ei salli näiden `uses`-viittausten muodostamista dynaamisesti JSON-asetuksesta. Siksi staattiset arvot ovat teknisiä kopioita, eivät erillisiä versionlähteitä. Kaikki viittaukset päivitetään yhdellä komennolla; katso [Ohjelmistorevision keskitetty hallinta](software-revision-management.md). Käynnistysvalidointi tarkistaa käynnistys- ja jonotusviittaukset, ja yhteispäivitysskripti tarkistaa lisäksi julkaisu- ja auditointiviittaukset ennen kirjoituksia. Skeemaa ei haeta liikkuvasta `main`-haarasta eikä ulkoisesta URL-osoitteesta.
 
 ## Esimerkit ja testaus
 
