@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.11  
+**Versio:** 1.0.12  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit  
 **Päivitetty:** 2.12.2026
 
@@ -150,6 +150,27 @@ Tuottajan onnistunut tulos voi johtaa vastaanoton hylkäykseen tai julkaisun ep�
 Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publication_request_id, delivery_id, target_id, artifact_ids ja status sekä mahdollinen julkaistu polku ja osoite, julkaistun tiedoston revisio, julkaisu- ja varmennusajat sekä varmennustulos. Delivery_id sitoo julkaisun yksiselitteisesti siihen toimitukseen, jonka artefakteja julkaistaan. Toimituksen vastaanottorevisio on samalla artefaktien sisältävä commit-revisio.
 
 Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi epäonnistua muiden onnistumatta; ajo voi jäädä osittain onnistuneeksi. Julkaisun uudelleenyritys on idempotentti ja sidotaan samaan julkaisutunnisteeseen tai eksplisiittiseen uuteen yritykseen.
+
+
+## 4.1 Kanoninen v2-tilahaara ja säilytyspolut
+
+V2:n operatiivinen tila tallennetaan instanssirepositorion `raportit-arkisto`-haaraan. Sama haara on kanoninen jo ennen ensimmäistä toimitusta: tehtäväpyyntö, alustava run-tietue ja tapahtumahistoria luodaan sinne ennen tuottajan käynnistymistä. Arkistohaaraan lisätään myöhemmin kaikki käsitellyt toimitukset, sekä hyväksytyt että hylätyt.
+
+- `data/tehtava.json`: yksi aktiivinen v2-tehtäväpyyntö arkistohaaran kyseisessä commitissa.
+- `runs/{run_id}/run.json`: ajon kanoninen nykytila.
+- `runs/{run_id}/events.jsonl`: ajon append-only-tapahtumahistoria, alkaen tehtävän luonnista ja käynnistyksestä.
+- `deliveries/{run_id}/{delivery_id}/delivery.json`: käsitellyn toimituksen muuttumaton metadata.
+- `deliveries/{run_id}/{delivery_id}/artifacts/{filename}`: toimituksen muuttumattomat artefaktit.
+
+Run-tietueen `task_request.repository` on `instance`, `path` on `data/tehtava.json` ja `revision` on täsmälleen se arkistohaaran commit-SHA, josta tuottaja lukee tehtäväpyynnön. Run-tietueen `instance_revision` sitoo tehtävän käyttämät instanssimääritykset samaan tehtävänmuodostuksen lähderevisioon. Tuottaja ei saa päätellä tehtävää inbox-toimituksesta.
+
+`raportit-inbox` sisältää vain käsittelemättömät paketit polussa `deliveries/{delivery_id}/delivery.json` ja niiden artefaktit. Vastaanottaja validoi paketin inbox-revisiosta, kopioi sen arkistohaaraan edellä kuvattuun run-kohtaiseen polkuun, päivittää run-tietueen ja lisää tapahtumat. Inbox-paketti poistetaan vasta, kun arkistokirjoitus on julkaistu fast-forward/CAS-kirjoituksena ja arkiston sisältö on luettu takaisin ja varmennettu.
+
+`main`-haaraan ei kirjoiteta toimituspaketteja, run-tietueita eikä tapahtumahistoriaa. Sinne voidaan myöhemmin julkaista vain erikseen validoidut julkaisuartefaktit. Molempien operatiivisten haarojen ensimmäinen commit perustetaan nykyisestä `main`-haarasta; niiden sisältö ja myöhemmät muutokset eivät kuitenkaan synkronoidu automaattisesti keskenään.
+
+Kaikki arkistohaaran muutokset tehdään ei-pakottavalla fast-forward/CAS-menettelyllä. Kilpailevan HEAD-muutoksen jälkeen vastaanottaja lukee uusimman tilan ja laskee muutoksen uudelleen. Voimakasta pushia tai historian uudelleenkirjoitusta ei sallita. Uudelleenajo on idempotentti: sama delivery_id ja sama sisältö ei lisää uusia tapahtumia eikä muuta run-tilaa; sama delivery_id eri sisällöllä kirjataan konfliktiksi.
+
+Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-haaran tehtäväpyyntöä, ajastuksia tai promptteja.
 
 ## 5. Tapahtumahistoria
 
