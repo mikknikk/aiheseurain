@@ -1,0 +1,87 @@
+name: A16 security audit for instance repositories
+
+on:
+  workflow_call:
+    inputs:
+      instance_repository:
+        description: "Public instance repository in owner/name form."
+        required: true
+        type: string
+      instance_revision:
+        description: "Exact instance commit SHA to audit."
+        required: true
+        type: string
+      software_revision:
+        description: "Exact software commit SHA providing this workflow and scanners."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  security-audit:
+    name: Scan public history, dependencies and Actions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout pinned Aiheseurain software
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: mikknikk/aiheseurain
+          ref: \${{ inputs.software_revision }}
+          path: software
+          persist-credentials: false
+
+      - name: Checkout exact instance revision and all branch history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: \${{ inputs.instance_repository }}
+          ref: \${{ inputs.instance_revision }}
+          fetch-depth: 0
+          path: instance
+          persist-credentials: false
+
+      - name: Verify all instance branches are present
+        working-directory: instance
+        run: git fetch --all --prune
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned audit and validation tools
+        run: |
+          python -m pip install --disable-pip-version-check -r software/requirements.txt -r software/requirements-security.txt
+
+      - name: Run security scanner unit tests
+        working-directory: software
+        run: |
+          python -m unittest tests.test_scan_public_repository tests.test_security_configuration -v
+
+      - name: Scan every instance branch and reachable historical blob
+        working-directory: software
+        run: |
+          python scripts/scan_public_repository.py \
+            --repo-root ../instance \
+            --policy config/security/instance-public-paths.json \
+            --repository "\${{ inputs.instance_repository }}"
+
+      - name: Check dependency pins, action SHA pins and workflow permissions
+        working-directory: software
+        run: |
+          python scripts/check_security_configuration.py \
+            --software-root . \
+            --instance-root ../instance
+
+      - name: Audit software and instance Python dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' manifest; do
+            echo "Auditing dependency manifest: $manifest"
+            pip-audit --strict -r "$manifest"
+          done < <(find software instance -type f -name 'requirements*.txt' -print0)
