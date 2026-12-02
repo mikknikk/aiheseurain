@@ -335,6 +335,11 @@ def prepare_publications(
         else:
             publication_id = str(uuid.uuid4())
         request_context = dict(request)
+        first_artifact = selected[artifact_ids[0]]
+        request_context.setdefault(
+            "published_at",
+            first_artifact.manifest.get("created_at") or run.get("issued_at"),
+        )
         supersedes_delivery_id = delivery.get("supersedes_delivery_id")
         if supersedes_delivery_id:
             superseded_by_target = (superseded_publications_by_delivery or {}).get(
