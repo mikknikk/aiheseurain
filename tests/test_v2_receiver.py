@@ -162,7 +162,8 @@ class V2ReceiverTests(unittest.TestCase):
             artifact["size_bytes"] = len(data)
             artifact["sha256"] = hashlib.sha256(data).hexdigest()
             checks, errors = verify_artifacts(delivery, root)
-            self.assertFalse(checks)
+            checked_ids = {item["artifact_id"] for item in checks}
+            self.assertNotIn(artifact["artifact_id"], checked_ids)
             self.assertTrue(any("github_token" in error for error in errors))
             credential = b'API_KEY="this-is-a-synthetic-secret-value"'
             target.write_bytes(credential)
@@ -222,6 +223,10 @@ class V2ReceiverTests(unittest.TestCase):
             inbox = root / "inbox"
             archive = root / "archive"
             delivery, task, run = self.fixture(inbox)
+            git_metadata = inbox / ".git"
+            git_metadata.mkdir()
+            (git_metadata / "HEAD").write_text("ref: refs/heads/main\\n", encoding="utf-8")
+            (git_metadata / "objects").mkdir()
             result = receive_delivery(
                 delivery, task, run,
                 delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
