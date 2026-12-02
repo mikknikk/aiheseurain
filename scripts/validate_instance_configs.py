@@ -352,8 +352,6 @@ def validate_instance_configs(root: Path) -> list[str]:
     validate_markdown_links(root, errors)
     instance_config = read_json(root / "config/instance.json", errors) if (root / "config/instance.json").exists() else {}
     timezone_name = instance_config.get("timezone") if isinstance(instance_config, dict) else None
-    queue_policy = instance_config.get("queue_policy", {}) if isinstance(instance_config, dict) else {}
-    check_interval = queue_policy.get("check_interval_minutes") if isinstance(queue_policy, dict) else None
     queue_workflow = root / ".github/workflows/queue-check.yml"
     if queue_workflow.exists():
         workflow_text = queue_workflow.read_text(encoding="utf-8")
