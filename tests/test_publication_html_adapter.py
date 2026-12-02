@@ -150,7 +150,9 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         correction = self.prepare("223e4567-e89b-42d3-a456-426614174000")
         self.assertNotEqual(first.path, correction.path)
         self.assertNotEqual(first.content, correction.content)
-        with self.assertRaisesRegex(PublicationError, "html_publication_path_is_immutable"):
+        retry = self.prepare(existing_content=first.content)
+        self.assertEqual(retry.content, first.content)
+        with self.assertRaisesRegex(PublicationError, "html_publication_content_conflict"):
             self.prepare(existing_content=b"<html></html>")
 
 
