@@ -61,11 +61,12 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
         return []
     publications: dict[str, dict[str, str]] = {}
     for run_path in sorted(runs_root.glob("*/run.json")):
-        run = _read_json(run_path)
+        safe_run_path = safe_path(archive_root, run_path.relative_to(archive_root).as_posix())
+        run = _read_json(safe_run_path)
         run_id = run.get("run_id")
         if not isinstance(run_id, str):
             raise PagesBuildError(f"missing_run_id:{run_path}")
-        event_path = run_path.parent / "events.jsonl"
+        event_path = safe_path(archive_root, f"runs/{run_id}/events.jsonl", must_exist=False)
         events: dict[str, dict[str, dict[str, Any]]] = {"publication_started": {}, "publication_committed": {}}
         if event_path.exists():
             for line in event_path.read_text(encoding="utf-8").splitlines():
