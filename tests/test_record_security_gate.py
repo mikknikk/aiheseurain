@@ -64,6 +64,7 @@ class RecordSecurityGateTests(unittest.TestCase):
             "passed": True,
             "phase": "pre_main",
             "blocking_findings": 0,
+            "artifact_count": 1,
             "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
             "artifacts": [{
                 "publication_id": publication_id,
@@ -109,7 +110,7 @@ class RecordSecurityGateTests(unittest.TestCase):
                 "size_bytes": "10",
             }]), encoding="utf-8")
             artifacts.write_text(json.dumps({
-                "passed": True, "phase": "pre_pages_deploy", "blocking_findings": 0,
+                "passed": True, "phase": "pre_pages_deploy", "blocking_findings": 0, "artifact_count": 1,
                 "manifest_sha256": hashlib.sha256(pages_manifest.read_bytes()).hexdigest(),
                 "artifacts": [{"path": "publications/one/index.html", "sha256": "c" * 64}],
             }), encoding="utf-8")
