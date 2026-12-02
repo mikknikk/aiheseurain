@@ -717,7 +717,7 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
             if destination.read_bytes() != source_bytes:
                 raise ReceiverError(f"archive_conflict:{archive_relative}")
         else:
-            destination.write_bytes(source_bytes)
+            _atomic_write(destination, source_bytes)
         if destination.read_bytes() != source_bytes:
             raise ReceiverError(f"archive_verification_failed:{archive_relative}")
         copied.append((source_relative, archive_relative))
