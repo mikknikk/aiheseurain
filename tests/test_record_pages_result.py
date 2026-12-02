@@ -44,7 +44,7 @@ class RecordPagesResultTests(unittest.TestCase):
         }]), encoding="utf-8")
         return archive, manifest, run_dir
 
-    def call(self, archive, manifest, result, **kwargs):
+    def call(self, archive, manifest, result, revision="a" * 40, **kwargs):
         with patch("scripts.record_pages_result.load_schema_catalog", return_value=({}, [])), \
              patch("scripts.record_pages_result.validate_data", return_value=[]), \
              patch("scripts.record_pages_result.validate_run_references", return_value=[]), \
@@ -53,7 +53,7 @@ class RecordPagesResultTests(unittest.TestCase):
             return record_result(
                 archive, manifest, result=result,
                 public_base_url="https://mikknikk.github.io/aiheseuranta/",
-                main_revision="a" * 40, **kwargs,
+                main_revision=revision, **kwargs,
             )
 
     def read_run(self, run_dir):
