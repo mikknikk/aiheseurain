@@ -247,6 +247,19 @@ class SchemaContractTests(unittest.TestCase):
         self.assertNotIn("period", candidate)
         self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "production-v2"), [])
 
+    def test_v2_receiver_limits_are_positive_and_reject_unknown_fields(self):
+        candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
+        candidate["resolved_config"]["receiver_limits"] = {
+            "max_files": 20,
+            "max_file_bytes": 2048,
+            "max_total_bytes": 8192,
+        }
+        self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "receiver-limits"), [])
+        candidate["resolved_config"]["receiver_limits"]["max_files"] = 0
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "receiver-limits"))
+        candidate["resolved_config"]["receiver_limits"] = {"unknown": 1}
+        self.assertTrue(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "receiver-limits"))
+
     def test_v2_tracking_requires_period_and_scheduled_trigger(self):
         candidate = json.loads((SCHEMAS / "examples/task-tracking-v2-example.json").read_text(encoding="utf-8"))
         self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "tracking-v2"), [])
