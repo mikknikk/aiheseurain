@@ -6,8 +6,10 @@ import hashlib
 import json
 import tempfile
 import unittest
+import subprocess
 from pathlib import Path
 
+from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox
 from scripts.v2_receiver import (
     ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
@@ -303,6 +305,60 @@ class V2ReceiverTests(unittest.TestCase):
             with self.assertRaises(ReceiverError):
                 archive_verified(inbox, archive, ["delivery.json"])
             self.assertTrue(source.exists())
+
+
+class V2ReceiverWorkflowTests(V2ReceiverTests):
+    def git(self, repository: Path, *args: str) -> str:
+        result = subprocess.run(
+            ["git", "-C", str(repository), *args],
+            check=True, capture_output=True, text=True,
+        )
+        return result.stdout.strip()
+
+    def test_inbox_processing_archives_before_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            inbox.mkdir()
+            archive.mkdir()
+            delivery, task, run = self.fixture(inbox)
+
+            self.git(archive, "init", "-b", "main")
+            self.git(archive, "config", "user.name", "Aiheseurain tests")
+            self.git(archive, "config", "user.email", "tests@example.invalid")
+            task_path = Path("tasks") / run["run_id"] / "task.json"
+            task_file = archive / task_path
+            task_file.parent.mkdir(parents=True)
+            task_file.write_text(json.dumps(task), encoding="utf-8")
+            self.git(archive, "add", "-A")
+            self.git(archive, "commit", "-m", "Create immutable task snapshot")
+            task_revision = self.git(archive, "rev-parse", "HEAD")
+            run["task_request"]["path"] = task_path.as_posix()
+            run["task_request"]["revision"] = task_revision
+            run_file = archive / "runs" / run["run_id"] / "run.json"
+            run_file.parent.mkdir(parents=True)
+            run_file.write_text(json.dumps(run), encoding="utf-8")
+            (run_file.parent / "events.jsonl").write_text("", encoding="utf-8")
+            self.git(archive, "add", "-A")
+            self.git(archive, "commit", "-m", "Create initial run state")
+
+            self.git(inbox, "init", "-b", "main")
+            self.git(inbox, "config", "user.name", "Aiheseurain tests")
+            self.git(inbox, "config", "user.email", "tests@example.invalid")
+            self.git(inbox, "add", "-A")
+            self.git(inbox, "commit", "-m", "Deliver v2 package")
+            inbox_revision = self.git(inbox, "rev-parse", "HEAD")
+
+            manifest = process_inbox(inbox, archive, inbox_revision)
+            self.assertEqual(manifest["outcomes"][0]["status"], "accepted")
+            self.assertTrue((archive / "deliveries" / run["run_id"] / delivery["delivery_id"] / "delivery.json").exists())
+            self.assertTrue((inbox / "deliveries" / delivery["delivery_id"] / "delivery.json").exists())
+
+            manifest_path = root / "cleanup-manifest.json"
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            cleanup_from_manifest(inbox, manifest_path)
+            self.assertFalse((inbox / "deliveries" / delivery["delivery_id"]).exists())
 
 
 if __name__ == "__main__":
