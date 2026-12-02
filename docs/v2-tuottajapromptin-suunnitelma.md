@@ -71,6 +71,8 @@ Artefaktimanifestissa on artifact_id, artifact_type, media_type, repository, pat
 
 Julkaisupyyntö sisältää publication_request_id-, target_id- ja artifact_ids-kentät. Julkaisukohteen formaatti ja asetukset luetaan tehtävän määrityksestä. Tuottaja ei tee julkaisua itse.
 
+Artefaktien lopullisten tiedostojen kirjoittamisen jälkeen tuottaja käyttää `scripts/finalize_delivery_manifest.py`-työkalua `sha256`- ja `size_bytes`-arvojen laskemiseen ja suorittaa sen `--check`-tilassa. Vasta onnistunut tarkistus oikeuttaa merkitsemään `artifact-integrity`-quality_checkin passed-tilaan. Käsin arvioituja tiivisteitä ei hyväksytä.
+
 Saman toimituksen uudelleenlähetys käyttää samaa delivery_id-tunnistetta. Sisällöllinen korjaus muodostaa uuden delivery_id-tunnisteen ja viittaa aiempaan supersedes_delivery_id-kentässä.
 
 ## 6. Toimituksen sijoitus ja vastuunjako
