@@ -275,6 +275,16 @@ class HtmlPublicationAdapter:
         description_html = html.escape(description.strip(), quote=True)
         publication_id_html = html.escape(publication_id, quote=True)
         artifact_id_html = html.escape(artifact_id, quote=True)
+        supersedes_id = request.get("supersedes_publication_id")
+        if supersedes_id is not None and (
+            not isinstance(supersedes_id, str)
+            or not PUBLICATION_UUID4.fullmatch(supersedes_id)
+        ):
+            raise PublicationError("html_supersedes_publication_id_invalid")
+        supersedes_meta = (
+            f'<meta name="aiheseurain:supersedes-publication-id" content="{html.escape(supersedes_id, quote=True)}">\\n'
+            if supersedes_id else ""
+        )
         created_at = artifact.manifest.get("created_at")
         time_markup = ""
         if created_at:
