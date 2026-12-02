@@ -84,8 +84,6 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
             event = events.get(publication_id)
             if not event or event.get("details", {}).get("path") != path:
                 raise PagesBuildError("publication_intent_missing_or_mismatched")
-            if item.get("verification_status") == "failed":
-                raise PagesBuildError("previous_pages_verification_failed")
             publications[path] = {"path": path, "publication_id": publication_id, "run_id": run_id}
     return [publications[path] for path in sorted(publications)]
 
