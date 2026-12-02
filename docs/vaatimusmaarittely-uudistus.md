@@ -2,7 +2,7 @@
 
 **Versio:** 0.12.121  
 **Tila:** vaatimusmäärittelyn tavoitetila; yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate hyväksytty 1.12.2026; yksityiskohtaiset tietosopimusmuutokset toteutetaan vaiheistetusti  
-**Päiväys:** 1.12.2026  
+**Päiväys:** 2.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`  
@@ -851,10 +851,6 @@ Käynnistyspromptin päivittäminen GitHubissa ei muuta jo ajastetun tehtävän 
 Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista ja tehtävätyypin, profiilien sekä aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähderevisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
 
 Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
-
-## Muutoshistoria
-
-- **0.12.121 – 2.12.2026:** siirrettiin myöhempään vaiheeseen rajattujen ominaisuuksien keskitetty luettelo jatkokehitysrekisteriin; vaatimusmäärittely säilyttää tavoitetilan ja v1-rajauksen.
 
 ## 15. Muutokset
 
