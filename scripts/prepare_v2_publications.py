@@ -58,8 +58,31 @@ def prepare_all(
     manifest: list[dict[str, Any]] = []
     working_content_by_target: dict[str, bytes] = {}
     working_content_by_publication: dict[str, bytes] = {}
+    superseded_by_delivery: dict[str, dict[str, str]] = {}
+    run_paths = sorted((archive_root / "runs").glob("*/run.json"))
+    # Seed adapter state from all existing public publication records, not only
+    # the current run. This is required for RSS feeds accumulated across runs.
+    for historical_path in run_paths:
+        historical = read_json(historical_path)
+        for state in historical.get("publications", []):
+            target_id = state.get("target_id")
+            publication_id = state.get("publication_id")
+            delivery_ref = state.get("delivery_id")
+            path = state.get("published_path")
+            if isinstance(delivery_ref, str) and isinstance(target_id, str) and isinstance(publication_id, str):
+                superseded_by_delivery.setdefault(delivery_ref, {})[target_id] = publication_id
+            if not isinstance(path, str):
+                continue
+            try:
+                current_content = safe_path(public_root, path).read_bytes()
+            except (ReceiverError, OSError):
+                continue
+            if isinstance(target_id, str):
+                working_content_by_target[target_id] = current_content
+            if isinstance(publication_id, str):
+                working_content_by_publication[publication_id] = current_content
 
-    for run_path in sorted((archive_root / "runs").glob("*/run.json")):
+    for run_path in run_paths:
         run = read_json(run_path)
         run_id = run.get("run_id")
         delivery_id = run.get("accepted_delivery_id")
@@ -87,20 +110,8 @@ def prepare_all(
         task = read_json(task_file)
         event_path = run_path.parent / "events.jsonl"
         events = read_events(event_path)
-        existing_by_target: dict[str, bytes] = {}
-        existing_by_publication: dict[str, bytes] = {}
-        for state in run.get("publications", []):
-            path = state.get("published_path")
-            if not isinstance(path, str):
-                continue
-            try:
-                content = safe_path(public_root, path).read_bytes()
-            except (ReceiverError, OSError):
-                continue
-            existing_by_publication[state["publication_id"]] = content
-            existing_by_target[state["target_id"]] = content
-        existing_by_target.update(working_content_by_target)
-        existing_by_publication.update(working_content_by_publication)
+        existing_by_target = dict(working_content_by_target)
+        existing_by_publication = dict(working_content_by_publication)
 
         with tempfile.TemporaryDirectory(prefix="aiheseurain-publication-") as temp:
             artifact_root = _copy_archived_delivery(archive_root, delivery, run_id, Path(temp))
@@ -109,6 +120,7 @@ def prepare_all(
                 prior_events=events,
                 existing_content_by_target=existing_by_target,
                 existing_content_by_publication=existing_by_publication,
+                superseded_publications_by_delivery=superseded_by_delivery,
                 occurred_at=utc_now(),
             )
         if result["events"]:
