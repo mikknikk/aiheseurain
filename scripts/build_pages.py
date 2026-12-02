@@ -1,0 +1,147 @@
+"""Build a minimal GitHub Pages site from explicitly registered publications.
+
+Only publication paths present in canonical archive run records are copied.
+Internal repository files and JSON artefacts are never included by default.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from scripts.v2_receiver import SECRET_PATTERNS
+
+RESERVED_ROOTS = {
+    ".git", ".github", "config", "data", "deliveries", "delivery-conflicts",
+    "docs", "runs", "schemas", "scripts", "tasks", "tests",
+}
+ALLOWED_SUFFIXES = {".html", ".htm", ".xml"}
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+class PagesBuildError(ValueError):
+    """Public site cannot be built safely."""
+
+
+def _safe_relative_path(value: Any) -> str:
+    if not isinstance(value, str) or not value or "\\" in value or "\x00" in value:
+        raise PagesBuildError("invalid_publication_path")
+    path = PurePosixPath(value)
+    if path.is_absolute() or any(part in ("", ".", "..") for part in value.split("/")):
+        raise PagesBuildError("unsafe_publication_path")
+    if path.parts[0].lower() in RESERVED_ROOTS:
+        raise PagesBuildError("reserved_publication_path")
+    if path.suffix.lower() not in ALLOWED_SUFFIXES:
+        raise PagesBuildError("unsupported_publication_media")
+    return path.as_posix()
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise PagesBuildError(f"invalid_archive_json:{path}") from error
+    if not isinstance(value, dict):
+        raise PagesBuildError(f"invalid_archive_record:{path}")
+    return value
+
+
+def collect_publications(archive_root: Path) -> list[dict[str, str]]:
+    runs_root = archive_root / "runs"
+    if not runs_root.exists():
+        return []
+    publications: dict[str, dict[str, str]] = {}
+    for run_path in sorted(runs_root.glob("*/run.json")):
+        run = _read_json(run_path)
+        run_id = run.get("run_id")
+        if not isinstance(run_id, str):
+            raise PagesBuildError(f"missing_run_id:{run_path}")
+        event_path = run_path.parent / "events.jsonl"
+        events: dict[str, dict[str, Any]] = {}
+        if event_path.exists():
+            for line in event_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError as error:
+                    raise PagesBuildError(f"invalid_event_json:{event_path}") from error
+                refs = event.get("references", {})
+                publication_id = refs.get("publication_id") if isinstance(refs, dict) else None
+                if publication_id and event.get("event_type") == "publication_started":
+                    events[publication_id] = event
+        for item in run.get("publications", []):
+            if not isinstance(item, dict) or item.get("status") not in {"pending", "published"}:
+                continue
+            publication_id = item.get("publication_id")
+            path = _safe_relative_path(item.get("published_path"))
+            event = events.get(publication_id)
+            if not event or event.get("details", {}).get("path") != path:
+                raise PagesBuildError("publication_intent_missing_or_mismatched")
+            if item.get("verification_status") == "failed":
+                raise PagesBuildError("previous_pages_verification_failed")
+            publications[path] = {
+                "path": path,
+                "publication_id": publication_id,
+                "run_id": run_id,
+            }
+    return [publications[path] for path in sorted(publications)]
+
+
+def build_pages(public_root: Path, archive_root: Path, output_root: Path) -> list[dict[str, str]]:
+    entries = collect_publications(archive_root)
+    if output_root.exists():
+        shutil.rmtree(output_root)
+    output_root.mkdir(parents=True)
+    manifest: list[dict[str, str]] = []
+    for entry in entries:
+        source = public_root / entry["path"]
+        if not source.is_file() or source.is_symlink():
+            raise PagesBuildError(f"published_file_missing_or_unsafe:{entry['path']}")
+        content = source.read_bytes()
+        for pattern, severity, code in SECRET_PATTERNS:
+            if severity in {"critical", "high"} and pattern.search(content):
+                raise PagesBuildError(f"public_content_security_block:{code}:{entry['path']}")
+        destination = output_root / entry["path"]
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(content)
+        manifest.append({
+            **entry,
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "size_bytes": str(len(content)),
+        })
+    links = "\\n".join(
+        f'<li><a href="{entry["path"]}">{entry["path"]}</a></li>'
+        for entry in manifest
+    )
+    (output_root / "index.html").write_text(
+        "<!doctype html>\\n<html lang=\"fi\">\\n<head><meta charset=\"utf-8\">"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+        "<title>Aiheseurain – julkaisut</title></head>\\n<body>\\n"
+        "<main><h1>Aiheseurain – julkaisut</h1><ul>" + links +
+        "</ul></main></body></html>\\n",
+        encoding="utf-8",
+    )
+    (output_root / "publication-manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build the allowlisted Aiheseurain Pages site.")
+    parser.add_argument("--public-root", type=Path, required=True)
+    parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    build_pages(args.public_root, args.archive_root, args.output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
