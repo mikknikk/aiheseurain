@@ -2,7 +2,7 @@
 
 ## Tarkoitus ja asema
 
-Tämä on vaihtoehtoinen tapa käynnistää instanssin nykyinen jonotarkistustyönkulku ulkoisen palvelimen cron-ajastuksesta. Ulkoinen palvelin lähettää GitHub API:lle `workflow_dispatch`-pyynnön; varsinainen jonon tarkistus ja Aiheseuraimen käsittely tapahtuvat edelleen GitHub Actionsissa.
+Tämä on Aiheseuraimen käytössä oleva tapa käynnistää instanssin jonotarkistustyönkulku ulkoisen palvelimen cron-ajastuksesta. Ulkoinen palvelin lähettää GitHub API:lle `workflow_dispatch`-pyynnön; varsinainen jonon tarkistus ja Aiheseuraimen käsittely tapahtuvat edelleen GitHub Actionsissa.
 
 Tämä on Aiheseuraimen nykyinen ajastusratkaisu. Ulkoinen Linux-palvelin käynnistää samalla cron-ajolla ensin `queue-check.yml`-työnkulun ja sen jälkeen `publish-pages.yml`-työnkulun `workflow_dispatch`-rajapinnan kautta. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä kummassakaan.
 
