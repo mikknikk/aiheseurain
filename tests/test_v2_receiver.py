@@ -345,6 +345,8 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
         self.assertEqual(limits["max_total_bytes"], 50_000_000)
         with self.assertRaises(ReceiverError):
             resolved_receiver_limits({"resolved_config": {"receiver_limits": {"max_files": 0}}})
+        with self.assertRaises(ReceiverError):
+            resolved_receiver_limits({"resolved_config": {"receiver_limits": {"unknown_limit": 1}}})
 
 
     def git(self, repository: Path, *args: str) -> str:
