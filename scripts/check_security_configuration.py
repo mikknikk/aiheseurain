@@ -149,12 +149,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Check dependency pins and GitHub Actions security configuration.")
     parser.add_argument("--software-root", type=Path, required=True)
     parser.add_argument("--instance-root", type=Path, required=True)
+    parser.add_argument("--report", type=Path, help="Write machine-readable audit results to this path.")
     args = parser.parse_args()
     results = [
         audit_repository(args.software_root, "software"),
         audit_repository(args.instance_root, "instance"),
     ]
-    print(json.dumps(results, ensure_ascii=False, indent=2))
+    serialized = json.dumps(results, ensure_ascii=False, indent=2) + "\\n"
+    if args.report:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(serialized, encoding="utf-8")
+    print(serialized, end="")
     if not all(item["passed"] for item in results):
         return 1
     print("Riippuvuus- ja GitHub Actions -määritysten tarkistus läpäisty.")
