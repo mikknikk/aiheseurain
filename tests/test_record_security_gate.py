@@ -125,6 +125,7 @@ class RecordSecurityGateTests(unittest.TestCase):
                 **entries[0],
                 "publication_id": second_id,
                 "publication_request_id": "request-2",
+                "target_id": "rss-target",
                 "payload_sha256": "b" * 64,
             })
             manifest.write_text(json.dumps(entries), encoding="utf-8")
