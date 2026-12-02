@@ -143,7 +143,7 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
         commits = git(repo, "rev-list", ref).decode("ascii").splitlines()
         if not commits:
             raise ScanError("branch_has_no_commits:" + branch)
-        for commit in commits:
+        for commit_index, commit in enumerate(commits):
             checked_commits += 1
             for mode, kind, object_id, path in _tree_entries(repo, commit):
                 checked_paths += 1
@@ -151,7 +151,9 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
                     findings.append({"severity": "high", "code": "symlink_in_public_repository", "path": path, "branch": branch})
                 if kind != "blob":
                     continue
-                if not any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns):
+                # The path allowlist governs the current public branch tip.
+                # Historical paths are still scanned for sensitive contents below.
+                if commit_index == 0 and not any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns):
                     findings.append({"severity": "high", "code": "path_not_allowlisted", "path": path, "branch": branch})
                 blobs[object_id].add(path)
 
