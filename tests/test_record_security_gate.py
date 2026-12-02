@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +15,15 @@ from scripts.record_security_gate import SecurityGateError, record_gate
 
 
 class RecordSecurityGateTests(unittest.TestCase):
+    def test_cli_imports_when_invoked_outside_repository_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            script = Path(__file__).resolve().parents[1] / "scripts" / "record_security_gate.py"
+            result = subprocess.run(
+                [sys.executable, str(script), "--help"],
+                cwd=temp, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def fixture(self, root: Path):
         archive = root / "archive"
         run_dir = archive / "runs" / "run-1"
