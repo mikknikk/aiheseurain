@@ -47,6 +47,22 @@ jobs:
       software_revision: {SOFTWARE_SHA}
 """
 
+VALID_ADDITIONAL_WORKFLOWS = {
+    "Pages-julkaisutyönkulku": (
+        f"jobs:\n  publish:\n    uses: mikknikk/aiheseurain/.github/workflows/publish-pages-instance.yml@{SOFTWARE_SHA}\n    with:\n      software_revision: {SOFTWARE_SHA}\n",
+        ".github/workflows/publish-pages-instance.yml",
+    ),
+    "Tietoturva-auditoinnin työnkulku": (
+        f"jobs:\n  audit:\n    uses: mikknikk/aiheseurain/.github/workflows/security-audit-instance.yml@{SOFTWARE_SHA}\n    with:\n      software_revision: {SOFTWARE_SHA}\n",
+        ".github/workflows/security-audit-instance.yml",
+    ),
+    "Vastaanottotyönkulku": (
+        f"jobs:\n  receive:\n    uses: mikknikk/aiheseurain/.github/workflows/receive-v2-instance.yml@{SOFTWARE_SHA}\n    with:\n      software_revision: {SOFTWARE_SHA}\n",
+        ".github/workflows/receive-v2-instance.yml",
+    ),
+}
+
+
 class SoftwarePinTests(unittest.TestCase):
     """Varmista SHA:n, repositorion, työnkulun ja kutsutun revision vastaavuus."""
 
@@ -181,6 +197,39 @@ class SoftwarePinTests(unittest.TestCase):
                 VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
             )
         )
+
+    def test_all_three_additional_workflow_pins_are_accepted(self) -> None:
+        self.assertEqual(
+            validate_software_pin(
+                VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA,
+                VALID_QUEUE_WORKFLOW, VALID_ADDITIONAL_WORKFLOWS,
+            ),
+            [],
+        )
+
+    def test_stale_security_workflow_pin_is_rejected(self) -> None:
+        additional = copy.deepcopy(VALID_ADDITIONAL_WORKFLOWS)
+        text, path = additional["Tietoturva-auditoinnin työnkulku"]
+        additional["Tietoturva-auditoinnin työnkulku"] = (
+            text.replace(SOFTWARE_SHA, "f" * 40, 1), path
+        )
+        errors = validate_software_pin(
+            VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA,
+            VALID_QUEUE_WORKFLOW, additional,
+        )
+        self.assertTrue(any("Tietoturva-auditoinnin työnkulku" in error for error in errors))
+
+    def test_missing_receive_workflow_call_input_is_rejected(self) -> None:
+        additional = copy.deepcopy(VALID_ADDITIONAL_WORKFLOWS)
+        text, path = additional["Vastaanottotyönkulku"]
+        additional["Vastaanottotyönkulku"] = (
+            text.replace(f"      software_revision: {SOFTWARE_SHA}\\n", ""), path
+        )
+        errors = validate_software_pin(
+            VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA,
+            VALID_QUEUE_WORKFLOW, additional,
+        )
+        self.assertTrue(any("Vastaanottotyönkulku" in error for error in errors))
 
     def test_running_workflow_revision_mismatch_is_rejected(self) -> None:
         self.assertTrue(
