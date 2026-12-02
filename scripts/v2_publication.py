@@ -131,6 +131,7 @@ def _load_artifacts(
     run: dict[str, Any],
     task: dict[str, Any],
     instance_root: Path,
+    required_artifact_ids: set[str],
 ) -> dict[str, ArtifactInput]:
     delivery_id = delivery.get("delivery_id")
     accepted_id = run.get("accepted_delivery_id")
@@ -168,7 +169,12 @@ def _load_artifacts(
             raise PublicationError("artifact_digest_mismatch")
         parsed = None
         media_type = manifest.get("media_type", "").lower()
-        if media_type in ("application/json", "application/ld+json"):
+        # Every artifact is integrity-checked, but only artifacts explicitly
+        # selected for publication need a task-snapshot schema. Auxiliary
+        # evidence datasets remain archived and must not block publication of
+        # a different artifact merely because their schema was not part of an
+        # older immutable task snapshot.
+        if media_type in ("application/json", "application/ld+json") and artifact_id in required_artifact_ids:
             try:
                 parsed = json.loads(content.decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -277,7 +283,20 @@ def prepare_publications(
     errors = validate_run_references(run)
     if errors:
         raise PublicationError("run_references_invalid")
-    artifacts = _load_artifacts(delivery, run, task, instance_root)
+    requests = delivery.get("publication_requests", [])
+    if not isinstance(requests, list):
+        raise PublicationError("invalid_publication_requests")
+    required_artifact_ids: set[str] = set()
+    for request in requests:
+        if not isinstance(request, dict):
+            raise PublicationError("invalid_publication_request")
+        artifact_ids = request.get("artifact_ids")
+        if not isinstance(artifact_ids, list) or not artifact_ids:
+            raise PublicationError("invalid_publication_artifact_ids")
+        if any(not isinstance(artifact_id, str) or not artifact_id for artifact_id in artifact_ids):
+            raise PublicationError("invalid_publication_artifact_ids")
+        required_artifact_ids.update(artifact_ids)
+    artifacts = _load_artifacts(delivery, run, task, instance_root, required_artifact_ids)
     resolved = task.get("resolved_config", {})
     target_list = resolved.get("publication_targets", [])
     if not isinstance(target_list, list):
@@ -290,9 +309,6 @@ def prepare_publications(
             raise PublicationError("duplicate_publication_target")
         targets[target["id"]] = target
 
-    requests = delivery.get("publication_requests", [])
-    if not isinstance(requests, list):
-        raise PublicationError("invalid_publication_requests")
     existing = {item.get("publication_request_id"): item for item in run.get("publications", [])}
     seen_requests: set[str] = set()
     updated_run = copy.deepcopy(run)
