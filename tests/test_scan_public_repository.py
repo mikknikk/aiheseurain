@@ -32,8 +32,8 @@ class PublicRepositoryScanTests(unittest.TestCase):
             "repository": "example/instance",
             "branches": {
                 "main": ["README.md", ".gitkeep"],
-                "raportit-inbox": [".gitkeep"],
-                "raportit-arkisto": [".gitkeep"],
+                "raportit-inbox": ["README.md", ".gitkeep"],
+                "raportit-arkisto": ["README.md", ".gitkeep"],
             },
         }), encoding="utf-8")
 
