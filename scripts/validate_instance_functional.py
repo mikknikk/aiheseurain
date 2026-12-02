@@ -370,8 +370,11 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                 expected_settings = merge(expected_settings, profile.get("settings", {}))
             expected_settings = merge(expected_settings, topic.get("settings", {}))
             expected_snapshot = merge(expected_settings, {"timezone": timezone_name, "execution_policy": task_type.get("execution_policy")})
+            expected_snapshot["publication_targets"] = copy.deepcopy(
+                topic.get("publication_targets", [])
+            )
             if snapshot != expected_snapshot:
-                errors.append(f"{task_path} | resolved_config | merge_mismatch | tracking-snapshot ei vastaa tehtävätyypin, profiilien ja aiheen asetuksia")
+                errors.append(f"{task_path} | resolved_config | merge_mismatch | tracking-snapshot ei vastaa tehtävätyypin, profiilien, aiheen asetuksia ja julkaisukohteita")
             validate_instruction_order([task_type.get("instruction")] + [p.get("instruction") for p in profile_data] + [topic.get("instruction")])
         config_ref = task_type.get("config_schema", {})
         schema_path = safe(software_root, config_ref.get("path"))
