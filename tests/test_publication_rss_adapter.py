@@ -162,6 +162,18 @@ class RssPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "rss_published_at_timezone_required"):
             self.prepare()
 
+    def test_rejects_xml_1_control_characters(self):
+        self.target["settings"]["title"] = "Bad\x01 title"
+        with self.assertRaisesRegex(PublicationError, "rss_xml_character_invalid"):
+            self.prepare()
+        self.target["settings"]["title"] = "Example topic"
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b"<p>Bad\x01 text</p>",
+        )
+        with self.assertRaisesRegex(PublicationError, "rss_xml_character_invalid"):
+            self.prepare()
+
     def test_rejects_non_html_or_unsafe_html_artifacts(self):
         self.artifact = ArtifactInput(
             manifest={**self.artifact.manifest, "media_type": "application/json"},
