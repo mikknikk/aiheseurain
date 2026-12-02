@@ -36,7 +36,7 @@ Skripti lukee oletuksena palvelimen tiedoston `/etc/aiheseurain.env`. Varsinaist
 Luo GitHubissa fine-grained personal access token, jonka:
 
 - Repository access on rajattu vain käynnistettävään instanssirepositorioon.
-- Repository permissions sisältää vain tarvittavan `Actions: Read and write) -oikeuden.
+- Repository permissions sisältää vain tarvittavan `Actions: Read and write` -oikeuden.
 
 Tokenia ei saa tallentaa repositorioon, komentorivin komentohistoriaan, crontabiin eikä lokiin. Tokenin voimassaoloaika kannattaa rajata ja sen uusiminen dokumentoida palvelimen ylläpito-ohjeeseen.
 
@@ -104,16 +104,16 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 
 ## Käyttöönoton edellytykset ja rajat
 
-- Instanssin `orchestrate-v2.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys ja sen ohjelmistorevisiokiinnityksen on vastattava `config/software.json)-arvoa.
+- Instanssin `orchestrate-v2.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys ja sen ohjelmistorevisiokiinnityksen on vastattava `config/software.json`-arvoa.
 - Ohjelmistorepon käynnistysvalidointi tarkistaa myös orkestroijan kiinnityksen.
-- Jonotuksen, vastaanoton ja Pages-julkaisun komponenttityönkulut pysyvät `workflow_call)-käynnisteisinä. Niitä ei tarvitse dispatchata erikseen eikä niille lisätä `schedule)-käynnistystä.
+- Jonotuksen, vastaanoton ja Pages-julkaisun komponenttityönkulut pysyvät `workflow_call`-käynnisteisinä. Niitä ei tarvitse dispatchata erikseen eikä niille lisätä `schedule`-käynnistystä.
 - Orkestroijan concurrency-ryhmä estää saman instanssin rinnakkaiset cron-ajot. Käynnissä olevaa ajoa ei peruta.
 - V1:n aikataulua, cron-riviä, promptia tai kohdekeskustelua ei muuteta tällä ratkaisulla.
-- Erilliset `queue-check.yml)-, `receive-v2.yml)- ja `publish-pages.yml)-käynnistystyönkulut säilyvät manuaalista diagnostiikkaa ja rajattuja ajoja varten.
+- Erilliset `queue-check.yml`, `receive-v2.yml` ja `publish-pages.yml` -käynnistystyönkulut säilyvät manuaalista diagnostiikkaa ja rajattuja ajoja varten.
 - GitHubin API:n hyväksymä pyyntö ei yksin takaa, että koko orkestrointi suorittuu onnistuneesti. Ajon lopputulos tarkistetaan GitHub Actionsista.
 - Tyhjä inbox tai julkaisujono päättyy turvallisena no-op-ajona. Julkaisun skeema- tai A16-tarkistusvirhe pysäyttää julkaisun; orkestrointi ei ohita validointeja.
 - Cron-skripti ei odota Actions-ajon valmistumista. GitHub Actions vastaa vaiheiden järjestyksestä ja tuloksista; seuraava cron-kerta ei peru aiempaa ajoa.
 
 ## Testaus
 
-Skriptin rajapintatestit korvaavat `curl)-komennon testiversiolla eivätkä ota yhteyttä GitHubiin tai tarvitse oikeaa tokenia. Testi varmistaa yhden dispatch-pyynnön, oikean workflow-polun, oikean branchin sekä sen, ettei token päädy curl-argumentteihin tai lokiin. Orkestroinnin työnkulkutesti varmistaa jobien riippuvuusjärjestyksen, ohjelmistorevision välityksen, käyttöoikeudet ja rinnakkaisajojen eston.
+Skriptin rajapintatestit korvaavat `curl`-komennon testiversiolla eivätkä ota yhteyttä GitHubiin tai tarvitse oikeaa tokenia. Testi varmistaa yhden dispatch-pyynnön, oikean workflow-polun, oikean branchin sekä sen, ettei token päädy curl-argumentteihin tai lokiin. Orkestroinnin työnkulkutesti varmistaa jobien riippuvuusjärjestyksen, ohjelmistorevision välityksen, käyttöoikeudet ja rinnakkaisajojen eston.
