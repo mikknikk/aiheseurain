@@ -194,7 +194,7 @@ class RssPublicationAdapter:
                 if _item_digest(existing) != logical_item_digest:
                     raise PublicationError("rss_guid_content_conflict")
                 return PublicationPayload(
-                    path=f"feeds/{topic_id}/{task_type_id}.xml",
+                    path=f"feeds/{topic_id}-{task_type_id}.xml",
                     content=existing_content,
                     media_type="application/rss+xml",
                     content_digest=logical_item_digest,
