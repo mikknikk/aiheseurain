@@ -277,6 +277,14 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         prior_digest = (prior_event or {}).get("details", {}).get("content_digest")
         if prior_digest == digest:
             return {"status": "duplicate", "run": run, "events": [], "validation": run.get("validation", {})}
+        prior_conflict = next((event for event in history
+                               if event.get("event_type") == "delivery_conflict_detected"
+                               and event.get("references", {}).get("delivery_id") == delivery_id
+                               and event.get("details", {}).get("content_digest") == digest
+                               and event.get("details", {}).get("head_sha") == delivery_revision), None)
+        if prior_conflict:
+            return {"status": "conflict_duplicate", "run": run, "events": [],
+                    "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
         event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
                        "delivery_conflict_detected", received_at, delivery_id=delivery_id,
                        details={
@@ -288,6 +296,11 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         conflicted = json.loads(json.dumps(run))
         conflicted["last_event_sequence"] = event["sequence"]
         conflicted["updated_at"] = received_at
+        conflicted["validation"] = {
+            "status": "failed",
+            "checks": [{"check_id": "delivery-id-conflict", "status": "failed"}],
+            "errors": [{"type": "delivery_conflict", "message": "Same delivery_id was received with different content."}],
+        }
         if validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "conflict_event"):
             raise ReceiverError("conflict_event_invalid")
         if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
