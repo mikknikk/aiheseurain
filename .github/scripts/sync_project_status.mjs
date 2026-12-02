@@ -5,6 +5,40 @@ import path from "node:path";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CONFIG_PATH = path.join(ROOT, ".github/project-status-sync.json");
 
+export async function ensureStatusLabel({
+  repository, issueNumber, labels, githubToken, fetchImpl = fetch
+}) {
+  const statusLabels = labels
+    .map((label) => typeof label === "string" ? label : label?.name)
+    .filter((name) => typeof name === "string" && name.startsWith("status:"));
+  if (statusLabels.length > 1) {
+    throw new Error(`Issuella pitää olla enintään yksi status:-label; löytyi ${statusLabels.length}.`);
+  }
+  if (statusLabels.length === 1) {
+    return { labels, statusLabel: statusLabels[0], added: false };
+  }
+
+  const statusLabel = "status:backlog";
+  const response = await fetchImpl(
+    `https://api.github.com/repos/${repository}/issues/${issueNumber}/labels`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${githubToken}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "X-GitHub-Api-Version": "2022-11-28"
+      },
+      body: JSON.stringify({ labels: [statusLabel] })
+    }
+  );
+  const updatedLabels = await responseJson(response, "Issuen oletustilalabelin lisäys");
+  if (!Array.isArray(updatedLabels) || !updatedLabels.some((label) => label?.name === statusLabel)) {
+    throw new Error("Oletustilalabelin lisääminen ei palauttanut odotettua labelia.");
+  }
+  return { labels: updatedLabels, statusLabel, added: true };
+}
+
 export function resolveStatusOption(labels, options) {
   const statusLabels = labels
     .map((label) => typeof label === "string" ? label : label?.name)
@@ -231,8 +265,11 @@ export async function syncIssueStatus({
   if (allComponentLabels.length === 0) return { skipped: "not_a_development_issue" };
   const component = resolveComponentOption(issue.labels || [], config.project.component_options);
 
+  const status = await ensureStatusLabel({
+    repository, issueNumber, labels: issue.labels || [], githubToken, fetchImpl
+  });
   const { label, option } = resolveStatusOption(
-    issue.labels || [], config.project.options
+    status.labels, config.project.options
   );
   const priority = resolvePriorityOption(issue.labels || [], config.project.priority_options);
   const project = config.project;
@@ -257,6 +294,7 @@ export async function syncIssueStatus({
   });
   return {
     issueNumber, statusLabel: label, status: option.name,
+    addedDefaultStatusLabel: status.added,
     priorityLabel: priority.label, priority: priority.code,
     componentLabel: component.label, componentOptionId: component.option.id, itemId
   };
