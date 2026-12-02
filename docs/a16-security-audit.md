@@ -91,7 +91,13 @@ Testit kattavat muun muassa:
 
 Testien salaisuudet ja henkilötiedot ovat synteettisiä.
 
-Toteutuksen CI-varmennus: ohjelmistorepositorion koko yksikkö- ja sopimustestikokonaisuus sekä A16:n kohdennetut testit. Tarkat viimeisimmät ajot kirjataan tehtäväkarttaan ja toteutussuunnitelmaan.
+Viimeisin varmennus 2.12.2026:
+- A16:n kohdennetut testit: 41 testiä onnistui [ajossa 46901423261](https://github.com/mikknikk/aiheseurain/actions/runs/46901423261).
+- Ohjelmistorepositorion koko yksikkö- ja sopimustestikokonaisuus: 385 testiä onnistui [ajossa 46901423444](https://github.com/mikknikk/aiheseurain/actions/runs/46901423444).
+- Instanssirepositorion lopullinen auditointi [46902024955](https://github.com/mikknikk/aiheseuranta/actions/runs/46902024955) tarkisti 679 committia, 17 949 puupolkua ja 335 yksilöllistä blobia; estäviä löydöksiä ei ollut. Molempien repositorioiden Actions- ja riippuvuusmääritykset läpäisivät, eikä pip-audit löytänyt tunnettuja haavoittuvuuksia kummastakaan Python-vaatimusmanifestista.
+- Instanssirepon `publish-pages.yml` ja `security-audit.yml` on kiinnitetty ohjelmistorevision `2cef5ef2fd200a2368a7ccd0fb362792717ed275` A16-porttiin ja tarkistustyökaluihin.
+
+Portin live-ajo aidolla V2-julkaisulla odottaa edelleen ensimmäistä hyväksyttyä toimitusta. Tyhjä jono ei suorita julkaisukohtaista porttia.
 
 ## 6. Rajaukset ja käyttöönotto
 
