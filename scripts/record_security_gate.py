@@ -183,6 +183,12 @@ def record_gate(
                 and event.get("details", {}).get("security_gate", {}).get("artifact_manifest_sha256") == artifact_manifest_sha
                 and event.get("details", {}).get("security_gate", {}).get("publication_manifest_sha256") == publication_manifest_sha
                 and event.get("details", {}).get("security_gate", {}).get("artifact_sha256") == expected_artifact_sha
+                and event.get("details", {}).get("security_gate", {}).get("software_revision") == software_revision
+                and event.get("details", {}).get("security_gate", {}).get("instance_revision") == instance_revision
+                and event.get("details", {}).get("security_gate", {}).get("branch_revisions") == branch_revisions
+                and event.get("details", {}).get("security_gate", {}).get("repository_scan_sha256") == repository_sha
+                and event.get("details", {}).get("security_gate", {}).get("configuration_scan_sha256") == configuration_sha
+                and event.get("details", {}).get("security_gate", {}).get("dependency_audit_sha256") == dependency_sha
                 for event in events
             )
             if duplicate:
