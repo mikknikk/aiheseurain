@@ -33,6 +33,7 @@ SECRET_PATTERNS = (
     (re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "critical", "private_key"),
     (re.compile(rb"(?i)gh[pousr]_[A-Za-z0-9]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)\bhttp://"), "warning", "insecure_http_url"),
+    (re.compile(rb"(?i)\b(?:TODO|FIXME|TBD)\b"), "note", "placeholder_marker"),
     (re.compile(rb"(?i)github_pat_[A-Za-z0-9_]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)AKIA[0-9A-Z]{16}"), "high", "cloud_access_key"),
     (re.compile(rb"(?i)\b(?:javascript|vbscript)\s*:"), "high", "unsafe_url_scheme"),
