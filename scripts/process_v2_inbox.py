@@ -17,6 +17,7 @@ from typing import Any
 from scripts.v2_receiver import (
     ReceiverError,
     archive_delivery,
+    archive_quarantine,
     cleanup_inbox_after_archive,
     DEFAULT_LIMITS,
     receive_delivery,
@@ -109,7 +110,7 @@ def process_inbox(
     archive_root: Path,
     inbox_revision: str,
 ) -> dict[str, Any]:
-    """Käsittele jokainen inbox-paketti; älä poista lähdetiedostoja."""
+    """Käsittele toimitukset; puutteelliset paketit arkistoidaan karanteeniin."""
     if not SHA.fullmatch(inbox_revision):
         raise ReceiverError("invalid_inbox_revision")
     deliveries_root = inbox_root / "deliveries"
@@ -119,34 +120,65 @@ def process_inbox(
     cleanup_paths: list[str] = []
     outcomes: list[dict[str, str]] = []
 
+    def quarantine(metadata_path: Path, reason: str) -> None:
+        package_relative = metadata_path.parent.relative_to(inbox_root).as_posix()
+        delivery_id = metadata_path.parent.name
+        verified = archive_quarantine(
+            inbox_root, archive_root, package_relative=package_relative,
+            delivery_id=delivery_id, inbox_revision=inbox_revision, reason=reason,
+        )
+        cleanup_paths.extend(verified)
+        outcomes.append({"delivery_id": delivery_id, "run_id": "", "status": "quarantined"})
+
     for metadata_path in metadata_files:
         delivery_path = metadata_path.relative_to(inbox_root).as_posix()
         safe_path(inbox_root, delivery_path)
         if metadata_path.stat().st_size > DEFAULT_LIMITS["max_file_bytes"]:
-            raise ReceiverError("delivery_metadata_size_limit")
-        delivery = read_json(metadata_path)
+            quarantine(metadata_path, "delivery_metadata_size_limit")
+            continue
+        try:
+            delivery = read_json(metadata_path)
+        except ReceiverError as error:
+            quarantine(metadata_path, str(error))
+            continue
+
         delivery_id = metadata_path.parent.name
         if delivery.get("delivery_id") != delivery_id:
-            raise ReceiverError("delivery_directory_id_mismatch")
+            quarantine(metadata_path, "delivery_directory_id_mismatch")
+            continue
         run_id = delivery.get("run_id")
         if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", run_id):
-            raise ReceiverError("delivery_invalid_run_id")
+            quarantine(metadata_path, "delivery_invalid_or_missing_run_id")
+            continue
 
-        run_relative = f"runs/{run_id}/run.json"
-        run_path = safe_path(archive_root, run_relative)
-        run = read_json(run_path)
+        try:
+            run_relative = f"runs/{run_id}/run.json"
+            run_path = safe_path(archive_root, run_relative)
+            run = read_json(run_path)
+        except (ReceiverError, OSError) as error:
+            quarantine(metadata_path, f"run_snapshot_unavailable:{error}")
+            continue
+
         task_reference = run.get("task_request", {})
         if not isinstance(task_reference, dict):
-            raise ReceiverError("task_request_reference_invalid")
+            quarantine(metadata_path, "task_request_reference_invalid")
+            continue
         if task_reference.get("repository") != "instance":
-            raise ReceiverError("unsupported_task_request_repository")
+            quarantine(metadata_path, "unsupported_task_request_repository")
+            continue
         task_path = task_reference.get("path")
         expected_task_path = f"tasks/{run_id}/task.json"
         if task_path != expected_task_path:
-            raise ReceiverError("task_request_path_mismatch")
-        task = git_show(archive_root, task_reference.get("revision", ""), task_path)
+            quarantine(metadata_path, "task_request_path_mismatch")
+            continue
+        try:
+            task = git_show(archive_root, task_reference.get("revision", ""), task_path)
+        except ReceiverError as error:
+            quarantine(metadata_path, f"task_request_snapshot_unavailable:{error}")
+            continue
         if task.get("run_id") != run_id:
-            raise ReceiverError("task_request_run_id_mismatch")
+            quarantine(metadata_path, "task_request_run_id_mismatch")
+            continue
 
         events_relative = f"runs/{run_id}/events.jsonl"
         events_path = archive_root / events_relative
@@ -181,7 +213,6 @@ def process_inbox(
         outcomes.append({"delivery_id": delivery_id, "run_id": run_id, "status": result["status"]})
 
     return {"paths": sorted(set(cleanup_paths)), "outcomes": outcomes}
-
 
 def cleanup_from_manifest(inbox_root: Path, manifest_path: Path) -> None:
     manifest = read_json(manifest_path)
