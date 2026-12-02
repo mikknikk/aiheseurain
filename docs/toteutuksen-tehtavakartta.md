@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.49  
+**Versio:** 0.1.50  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -256,7 +256,7 @@ Vaiheen GitHub-issuekokonaisuus:
 |---|---|---|
 | [#317](https://github.com/mikknikk/aiheseurain/issues/317) | Vaiheen 10 kokoava seurantatiketti | Avoin |
 | [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Perusmoduuli ja manuaalinen inbox–archive-CAS-työnkulku lisätty; testitulos vahvistamatta |
-| [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | Perustason paketti-, revisio-, koko-, SHA-256- ja regex-tarkistukset lisätty; warning-/hyväksyntäpolku ja kattava fail-closed-portti keskeneräisiä; A16:n koko repositorio-/historiaportti kuuluu vaiheeseen 11 |
+| [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | Paketti-, revisio-, koko-, SHA-256-, salaisuus-, yksityiskenttä-, vaarallisen URL-skeeman sekä JSON/XML/SVG-tarkistukset lisätty; tehtäväsnapshotin receiver_limits konfiguroitavissa; warning-/ihmishyväksyntäpolku keskeneräinen; A16:n koko repositorio-/historiaportti kuuluu vaiheeseen 11 |
 | [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | Arkistointiapu ja CAS-suojattu archive-ensin/inbox-sitten-työnkulku lisätty; testitulos vahvistamatta |
 | [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | V2-run-tason retry-apufunktiot ja myöhäisen toimituksen peruslogiikka lisätty; todellinen retry-handoff ja sen määräaikainen käynnistys puuttuvat |
 | [#322](https://github.com/mikknikk/aiheseurain/issues/322) | V2-tehtäväpyynnön ja kanonisen ajotilan säilytyspaikka | Ratkaistu ja suljettu |
@@ -451,6 +451,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.50 – 2.12.2026:** laajennettiin v2-vastaanoton tietoturvatarkistuksia vaarallisiin URL-skeemoihin ja XML/SVG-muodon validointiin sekä lisättiin tehtäväsnapshotista luettavat konfiguroitavat tiedosto-, määrä- ja kokonaiskokorajat. Lisättiin vastaavat testit. Warning-löydösten ihmishyväksyntä ja A16:n koko julkaisuvaiheen tarkistus ovat yhä kesken; testituloksia ei ole vahvistettu.
 
 - **0.1.49 – 2.12.2026:** erotettiin v2-tehtävätiedoston commit-revisio instanssimääritysten lähderevisiosta; siirrettiin v2-tehtävät run-kohtaisiin muuttumattomiin `tasks/{run_id}/task.json`-tiedostoihin ja päivitettiin run-validointi sekä esimerkit. Lisättiin tuottajapromptin käyttöönottoa odottava v2.0.1-versio, joka lukee tehtävän `raportit-arkisto`-haarasta. Täsmennettiin v1:n `data/tehtava.json`-polun ja v2:n arkistomallin ero.
 
