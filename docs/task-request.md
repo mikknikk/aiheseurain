@@ -29,6 +29,12 @@ V2:ssa `task_request.revision` on tehtävätiedoston sisältävän arkistocommit
 
 `raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit. Tuottaja kirjoittaa sinne, ei `raportit-arkisto`- tai `main`-haaraan. Vastaanottaja arkistoi paketit, run-tilan ja tapahtumat ensin `raportit-arkisto`-haaraan ja poistaa inbox-paketin vasta onnistuneen arkistoinnin ja takaisinluvun varmennuksen jälkeen. V2-tehtävien muodostusta tai tuottajaa ei ole aktivoitu.
 
+### V2:n revisioiden elinkaari vastaanotossa
+
+Tehtäväpyynnön `software_revision` ja `instance_revision` ovat tehtävän muodostamishetken alkuperärevisioita. Ne eivät tarkoita vastaanottimen sillä hetkellä käytössä olevaa ohjelmistorevisiota. Vastaanotin voi olla tehtävää uudempi.
+
+Vastaanoton ainoa tehtävän, run-tietueen ja toimituksen välinen revisiovertailu varmistaa, että kaikki kolme ilmoittavat samat alkuperärevisiot. Vertailu tehdään yhdessä paikassa vastaanoton yhdistetyssä validoinnissa. Toimituksen sisäisten artefakti- ja julkaisupyyntöviittausten tarkistus ei toista tätä vertailua. Tehtävän omat tiedosto- ja ohjeviittaukset ratkaistaan edelleen täsmällisistä lähderevisioista.
+
 ### V2 Tracking
 
 Tracking sisältää lisäksi `tracking_id`, `topic_id`, `task_type`, `period` ja järjestetyn `profiles`-luettelon. `period` on pakollinen. `trigger.mode` on aina `scheduled`; `schedule`, `scheduled_at` ja `observed_at` tallentavat ajastuksen ja sen havaitsemisen. V1:n `scheduled_due_at` siirtyy v2:ssa triggerin `scheduled_at`-kenttään.
