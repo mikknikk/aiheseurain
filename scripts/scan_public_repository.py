@@ -71,7 +71,7 @@ def _branch_names(repo: Path) -> set[str]:
     return {line.decode("utf-8") for line in raw.splitlines() if line and line != b"HEAD"}
 
 
-def _tree_entries(repo: Path, commit: str) -> list[tuple[str, str, str]]:
+def _tree_entries(repo: Path, commit: str) -> list[tuple[str, str, str, str]]:
     raw = git(repo, "ls-tree", "-r", "-z", "--full-tree", commit)
     entries: list[tuple[str, str, str]] = []
     for item in raw.split(b"\0"):
@@ -90,6 +90,8 @@ def _tree_entries(repo: Path, commit: str) -> list[tuple[str, str, str]]:
 def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, str]]:
     if b"\x00" in data:
         return [{"severity": "high", "code": "unscannable_binary_blob", "blob": object_id, "path": sorted(paths)[0]}]
+    if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        return [{"severity": "high", "code": "git_lfs_content_unscanned", "blob": object_id, "path": sorted(paths)[0]}]
     findings: list[dict[str, str]] = []
     for pattern, severity, code in SECRET_PATTERNS:
         if pattern.search(data):
@@ -149,6 +151,10 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
                 checked_paths += 1
                 if mode == "120000":
                     findings.append({"severity": "high", "code": "symlink_in_public_repository", "path": path, "branch": branch})
+                if mode == "160000" or kind == "commit":
+                    findings.append({"severity": "high", "code": "submodule_in_public_repository", "path": path, "branch": branch})
+                if mode == "100755":
+                    findings.append({"severity": "high", "code": "executable_file_in_instance_repository", "path": path, "branch": branch})
                 if kind != "blob":
                     continue
                 # The path allowlist governs the current public branch tip.
@@ -158,7 +164,7 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
                 blobs[object_id].add(path)
 
     # Include tag-only and any other reachable objects as a defence-in-depth scan.
-    all_objects = git(repo, "rev-list", "--objects", "--all").splitlines()
+    all_objects = git(repo, "rev-list", "--objects", "--all", "HEAD").splitlines()
     for entry in all_objects:
         parts = entry.split(b" ", 1)
         if not parts:
@@ -170,10 +176,12 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
             except UnicodeDecodeError:
                 findings.append({"severity": "high", "code": "unreadable_git_object_path", "blob": object_id})
 
+    blob_count = 0
     for object_id, paths in sorted(blobs.items()):
         kind = git(repo, "cat-file", "-t", object_id).decode("ascii").strip()
         if kind != "blob":
             continue
+        blob_count += 1
         size_text = git(repo, "cat-file", "-s", object_id).decode("ascii").strip()
         size = int(size_text)
         if size > 10_000_000:
@@ -188,7 +196,7 @@ def scan_repository(repo: Path, policy_path: Path, repository: str) -> dict[str,
         "branches": sorted(actual_branches),
         "commits_checked": checked_commits,
         "tree_paths_checked": checked_paths,
-        "unique_blobs_scanned": len(blobs),
+        "unique_blobs_scanned": blob_count,
         "findings": findings,
         "blocking_findings": len(blocking),
         "passed": not blocking,
