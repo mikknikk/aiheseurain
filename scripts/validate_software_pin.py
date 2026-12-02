@@ -24,6 +24,7 @@ SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 def validate_software_pin(
     config: object, workflow_text: str, expected_revision: str | None = None,
     queue_workflow_text: str | None = None,
+    additional_workflows: dict[str, tuple[str, str]] | None = None,
 ) -> list[str]:
     """Palauta kaikki ohjelmistokiinnityksen rakenteelliset ristiriidat."""
     errors: list[str] = []
@@ -166,6 +167,27 @@ def validate_software_pin(
                 "config/software.json-tiedoston SHA:ta."
             )
 
+    # Tarkista samalla yhteisellä logiikalla myös Pages-, tietoturva- ja
+    # vastaanottotyönkulkujen staattiset reusable-workflow-kiinnitykset.
+    for workflow_label, (workflow_text_extra, reusable_path) in (additional_workflows or {}).items():
+        extra_uses = re.findall(r"(?m)^\\s*uses:\\s*([^\\s]+)\\s*$", workflow_text_extra)
+        expected_uses = f"{EXPECTED_REPOSITORY}/{reusable_path}@{revision}"
+        matching_repo = [value for value in extra_uses if value.startswith(expected_prefix)]
+        if len(matching_repo) != 1 or (valid_revision and matching_repo != [expected_uses]):
+            errors.append(
+                f"{workflow_label}: reusable-workflow-uses-viittauksen on vastattava "
+                "config/software.json-tiedoston SHA:ta ja odotettua polkua."
+            )
+        extra_inputs = re.findall(
+            r"(?m)^\\s*software_revision:\\s*([^\\s#]+)\\s*$",
+            workflow_text_extra,
+        )
+        if len(extra_inputs) != 1 or (valid_revision and extra_inputs != [revision]):
+            errors.append(
+                f"{workflow_label}: software_revision-syötteen on vastattava "
+                "config/software.json-tiedoston SHA:ta."
+            )
+
     return errors
 
 
@@ -196,6 +218,9 @@ def main() -> int:
         required=True,
         help="Käynnissä olevan uudelleenkäytettävän työnkulun SHA.",
     )
+    parser.add_argument("--publish-workflow", type=Path)
+    parser.add_argument("--security-workflow", type=Path)
+    parser.add_argument("--receive-workflow", type=Path)
     args = parser.parse_args()
 
     try:
@@ -205,6 +230,14 @@ def main() -> int:
             args.queue_workflow.read_text(encoding="utf-8")
             if args.queue_workflow else None
         )
+        additional_workflows = {}
+        for label, path, reusable in (
+            ("Pages-julkaisutyönkulku", args.publish_workflow, ".github/workflows/publish-pages-instance.yml"),
+            ("Tietoturva-auditoinnin työnkulku", args.security_workflow, ".github/workflows/security-audit-instance.yml"),
+            ("Vastaanottotyönkulku", args.receive_workflow, ".github/workflows/receive-v2-instance.yml"),
+        ):
+            if path:
+                additional_workflows[label] = (path.read_text(encoding="utf-8"), reusable)
     except OSError as error:
         print(f"Virhe tiedoston lukemisessa: {error}", file=sys.stderr)
         return 1
@@ -217,7 +250,8 @@ def main() -> int:
         return 1
 
     errors = validate_software_pin(
-        config, workflow_text, args.expected_revision, queue_workflow_text
+        config, workflow_text, args.expected_revision, queue_workflow_text,
+        additional_workflows,
     )
     if errors:
         for error in errors:
