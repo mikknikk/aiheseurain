@@ -170,7 +170,7 @@ def validate_software_pin(
     # Tarkista samalla yhteisellä logiikalla myös Pages-, tietoturva- ja
     # vastaanottotyönkulkujen staattiset reusable-workflow-kiinnitykset.
     for workflow_label, (workflow_text_extra, reusable_path) in (additional_workflows or {}).items():
-        extra_uses = re.findall(r"(?m)^\\s*uses:\\s*([^\\s]+)\\s*$", workflow_text_extra)
+        extra_uses = re.findall(r"(?m)^\s*uses:\s*([^\s]+)\s*$", workflow_text_extra)
         expected_uses = f"{EXPECTED_REPOSITORY}/{reusable_path}@{revision}"
         matching_repo = [value for value in extra_uses if value.startswith(expected_prefix)]
         if len(matching_repo) != 1 or (valid_revision and matching_repo != [expected_uses]):
@@ -179,7 +179,7 @@ def validate_software_pin(
                 "config/software.json-tiedoston SHA:ta ja odotettua polkua."
             )
         extra_inputs = re.findall(
-            r"(?m)^\\s*software_revision:\\s*([^\\s#]+)\\s*$",
+            r"(?m)^\s*software_revision:\s*([^\s#]+)\s*$",
             workflow_text_extra,
         )
         if len(extra_inputs) != 1 or (valid_revision and extra_inputs != [revision]):
