@@ -84,8 +84,8 @@ class ReusableWorkflowTests(unittest.TestCase):
 
     def test_instance_start_uses_current_node24_compatible_actions(self) -> None:
         content = WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("actions/checkout@v5", content)
-        self.assertIn("actions/setup-python@v6", content)
+        self.assertIn("actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6", content)
+        self.assertIn("actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6", content)
         self.assertNotIn("actions/checkout@v4", content)
         self.assertNotIn("actions/setup-python@v5", content)
 
