@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.196  
+**Versio:** 0.3.197  
 **Päiväys:** 2.12.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitusten toteutus voi alkaa; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 on valmis ja testattu; HTML- ja RSS-adapterit #326–#327 ovat valmiit; seuraava kokonaisuus on GitHub Pages -julkaisuorkestrointi #328–#329; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitusten toteutus voi alkaa; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 ja HTML-/RSS-adapterit #326–#327 ovat valmiit; Pages-julkaisun arkisto–main–Pages-orkestrointi ja integraatiovarmennus #328–#329 on toteutettu koodina ja odottaa Actions-testien sekä Pages-asetuksen todentamista; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. V1 on kehityskäytössä koko elinkaarensa ajan, eikä sitä ole tarkoitettu vakavaan tuotantokäyttöön. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n erillistä viimeistelyä ei tehdä rinnakkaisena kehityspolkuna ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua. Haarasuojausta ei edellytetä V1:n kehitysvaiheessa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
@@ -869,6 +869,24 @@ Julkaisu käsitellään ajon tulokseen sidottuna itsenäisenä kokonaisuutena. Y
 Julkaisukerros ei päättele julkaisumuotoa tehtävätyypin nimestä eikä sekoita rakenteista tulosaineistoa julkaisuun. Se validoi julkaisun metatiedot ja sisältömuodon, tarkistaa julkisuusrajat ja ohjaa hyväksytyn sisällön sille kuuluvalle adapterille. RSS on yksi adapteri. HTML-julkaisu muodostetaan validoidusta sisällöstä turvallisella, rajatulla mallilla. JSON-aineisto voi olla jatkokäsittelyn lähde ilman, että se on sellaisenaan julkinen julkaisu.
 
 Julkiselle Pages-sivustolle viedään vain erikseen muodostetut ja validoidut julkaisut sekä käyttöliittymän tarvitsemat julkiset tiedot. Raakoja toimituspaketteja, sisäisiä ajotietoja tai muita sisäisiä tiedostoja ei julkaista sellaisinaan.
+
+#### Pages-julkaisun toteutus ja palautuminen
+
+Pages-julkaisu suoritetaan instanssirepositorion manuaalisesti käynnistettävällä `.github/workflows/publish-pages.yml`-työnkululla. Työnkulku vaatii erillisen boolean-vahvistuksen, jonka oletusarvo on epätosi. Se ei käynnisty pushista, ajastuksesta eikä vastaanottotyönkulun valmistumisesta. V2:n vastaanotto ja tuottaja säilyvät erillisinä, eikä niiden automaattista käynnistystä aktivoida.
+
+Julkaisun järjestys on pakollinen:
+
+1. Julkaisukerros muodostaa hyväksytyistä toimituksista julkaisuaikeet ja payloadit. Sama `publication_id` säilyy kaikissa uudelleenyrityksissä.
+2. Julkaisuaikeet ja `publication_started`-tapahtumat tallennetaan ensin `raportit-arkisto`-haaraan CAS-suojatulla commitilla.
+3. Vasta arkistoinnin onnistuttua julkinen sisältö kirjoitetaan `main`-haaraan ja luetaan takaisin. Myös tämä kirjoitus on CAS-suojattu.
+4. Arkistoon kirjataan erillisellä commitilla `publication_committed`-tapahtuma, julkisen commitin SHA ja julkaisun odottava tila.
+5. Pages-rakennus hyväksyy vain julkaisut, joilla on sekä kanoninen julkaisuaie että arkistoon kirjattu julkinen commit. Rakennus kopioi vain eksplisiittisesti julkaistut HTML-/HTM- ja RSS/XML-tiedostot. Raakatoimitukset, konfiguraatiot, ajotiedot ja JSON-artefaktit eivät kuulu sivustoon. Rakennuksen tarkistusmanifesti säilytetään Actions-artifaktissa, ei julkisessa Pages-sivustossa.
+6. GitHub Pages -deploy-työn valmistuminen ja julkisen URL:n sisältö tarkistetaan erikseen. Tarkistus vertaa julkisesti saatavia tavujonoja rakennusvaiheen SHA-256-tiivisteisiin ja sietää rajatun ajan Pagesin/CDN:n viivettä.
+7. Vasta onnistuneen julkisen sisältövarmennuksen jälkeen kanonisen julkaisun tila muuttuu `published`-tilaan ja arkistoon lisätään `publication_verified`. Epäonnistuminen kirjataan `publication_failed`-tapahtumana, mutta julkaisu jää saman tunnisteen avulla uudelleenyrityskelpoiseksi.
+
+Näin Git-commitin, Pages-deployn ja julkisen saatavuuden onnistumiset erotetaan toisistaan. Keskeytys niiden välissä ei luo uutta julkaisua eikä muuta jo julkaistun RSS-itemin sisältöä. RSS-syötteen uudelleenmuodostus säilyttää aiemmat GUID-itemit ja käyttää uusimmasta `main`-HEADista luettua syötettä.
+
+Instanssin Pages-osoite muodostetaan GitHubin projektisivuston osoitemallilla `https://{owner}.github.io/{repository}/`. GitHub-repositorion Pages-asetuksen lähteeksi on valittava **GitHub Actions** ennen ensimmäistä varsinaista julkaisua. Tämä asetuksen muuttaminen ja ensimmäisen julkaisun käynnistäminen ovat instanssin omistajan manuaalisia käyttöönottotoimia; ohjelmistorepo ei muuta niitä automaattisesti.
 
 ### 2.5 Vastaanotto ja julkaisu käsitellään hallitusti
 
