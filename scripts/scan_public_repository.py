@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.v2_receiver import SECRET_PATTERNS, _scan_structured  # noqa: E402
 
-HETU = re.compile(rb"(?<![A-Z0-9])(\d{2})(\d{2})(\d{2})([+\\-A])(\d{3})([0-9A-Y])(?![A-Z0-9])", re.IGNORECASE)
+HETU = re.compile(rb"(?<![A-Z0-9])(\d{2})(\d{2})(\d{2})([+A-])(\d{3})([0-9A-Y])(?![A-Z0-9])", re.IGNORECASE)
 HETU_CHECKSUM_ALPHABET = "0123456789ABCDEFHJKLMNPRSTUVWXY"
 EMAIL = re.compile(rb"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 FINNISH_PHONE = re.compile(
