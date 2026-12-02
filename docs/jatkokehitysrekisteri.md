@@ -73,7 +73,7 @@ Osittaisten raporttien automaattista täydentämistä ja myöhempää uudelleenj
 
 **Tila:** kirjattu tarve; suunniteltava.
 
-Myöhemmissä versioissa voidaan arvioida käyttäjäkohtaista tunnistamista, HTTPS-vastaanottopalvelua sekä useiden raportintuottajien erillisiä tunnistus- ja käyttöoikeusrajoja. Ratkaisu edellyttää uhkamallia, vähimpien oikeuksien periaatetta, salaisuuksien hallintaa ja auditointia. Tämä ei muuta nykyisen V2:n manuaalista aktivointirajausta.
+Myöhemmissä versioissa voidaan arvioida käyttäjäkohtaista tunnistamista, HTTPS-vastaanottopalvelua sekä useiden raportintuottajien erillisiä tunnistus- ja käyttöoikeusrajoja. Samassa yhteydessä voidaan arvioida erillisiä GitHub App -identiteettejä, rulesettejä, haarakohtaisia kirjoitusoikeusrajoja ja arkiston append-only-eheyden teknistä vahvistamista. Nämä eivät ole ennalta päätettyjä toteutuksia: niiden tarve arvioidaan uudelleen vain, jos käyttötarkoitus, uhkamalli tai vakavan tuotantokäytön tarve muuttuu. Ratkaisu edellyttää vähimpien oikeuksien periaatetta, salaisuuksien hallintaa ja auditointia. Tämä ei muuta nykyisen V2:n manuaalista aktivointirajausta.
 
 ### 2.7 Useat samanaikaiset raportintuottajat tai tehtävät
 
@@ -110,6 +110,24 @@ Nykyistä rajattua uudelleenyritysmallia voidaan myöhemmin kehittää huomioima
 **Tila:** kirjattu tarve; suunniteltava.
 
 Yhteisistä ja tehtäväkohtaisista prompteista voidaan myöhemmin muodostaa käyttötarkoituksen mukaisia valmiita promptikokonaisuuksia. Promptien versionhallinta ja käytössä olevien ajastettujen tehtävien muuttumattomuus säilyvät: uuden promptiversion julkaiseminen ei päivitä olemassa olevaa ajastettua tehtävää automaattisesti.
+
+### 2.13 Valvomon tunnistautuminen ja hyväksynnät
+
+**Tila:** hyväksytty myöhemmän version periaate; toteutus suunniteltava.
+
+Ensimmäisessä versiossa Valvomo on vain luku -käyttöliittymä ja muutosehdotukset hyväksytään GitHubissa. Myöhemmässä A19:n mukaisessa vaiheessa voidaan toteuttaa tunnistautuneen käyttäjän mahdollisuus hyväksyä tai hylätä ehdotus Valvomossa. Päätös on tarkistettava palvelinpuolella ja sidottava täsmälleen hyväksyttyyn muutokseen tai revisioon. Laajempi malli kattaa myös julkisen ja rajatun tiedon erottelun, käyttöoikeudet, salaisuuksien hallinnan ja auditointijäljen. Yksityiskohtainen periaate säilyy vaatimusmäärittelyn A19-osiossa.
+
+### 2.14 RSS-historian lukemisen optimointi
+
+**Tila:** kirjattu tarve; suunniteltava vain todellisen suorituskyky- tai kontekstirajan ilmetessä.
+
+Jos RSS-historian koko tai lukemisen kustannus kasvaa ongelmaksi, voidaan arvioida indeksointia, hakupalvelua tai tiivistelmä-/välimuistiratkaisua. Alkuperäinen RSS-historia säilyy tällöinkin vertailun lähteenä; optimointi ei saa muuttaa historiallisia itemeitä.
+
+### 2.15 Toimitusten kryptografiset allekirjoitukset ja erilliset tarkistussummat
+
+**Tila:** kirjattu tarve; ehdollinen suunnittelukohde.
+
+Nykyisen toimitusmallin tiedosto-, rakenne-, tunniste- ja tehtäväkohtaiset eheystarkistukset ovat ensisijainen ratkaisu. Kryptografisia allekirjoituksia tai muita erillisiä eheyden varmennusmekanismeja arvioidaan vain, jos muuttuva uhkamalli tai toimituskanava osoittaa niille tarpeen.
 
 ## 3. Hallinta ja eteneminen
 
