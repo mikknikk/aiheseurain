@@ -106,6 +106,11 @@ def check_workflows(root: Path) -> list[str]:
         if not isinstance(jobs, dict) or not jobs:
             errors.append(relative + ":jobs_missing")
             continue
+        top_permissions = workflow.get("permissions", {})
+        if isinstance(top_permissions, dict) and any(value == "write" for value in top_permissions.values()):
+            for job_name, job in jobs.items():
+                if isinstance(job, dict) and "permissions" not in job:
+                    errors.append(relative + ":job:" + str(job_name) + ":workflow_write_requires_job_permission_map")
         for job_name, job in jobs.items():
             if not isinstance(job, dict):
                 errors.append(relative + ":invalid_job:" + str(job_name))
