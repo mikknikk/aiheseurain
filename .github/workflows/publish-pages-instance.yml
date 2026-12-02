@@ -119,7 +119,13 @@ jobs:
               --expected-head "$(cat "$RUNNER_TEMP/public-head")" \
               --remote origin --branch main)
           fi
-          git -C public rev-parse HEAD > "$RUNNER_TEMP/public-commit"
+          git -C public fetch origin main
+          MAIN_REMOTE_SHA=$(git -C public rev-parse origin/main)
+          python software/scripts/verify_main_publications.py \
+            --public-root public \
+            --manifest "$RUNNER_TEMP/publication-manifest.json" \
+            --revision "$MAIN_REMOTE_SHA"
+          printf '%s\n' "$MAIN_REMOTE_SHA" > "$RUNNER_TEMP/public-commit"
 
       - name: Record public commit in canonical archive
         if: steps.prepare.outputs.has_publications == 'true'
