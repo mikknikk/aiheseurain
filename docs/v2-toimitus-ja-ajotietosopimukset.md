@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.22  
-**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 ja itsenäinen HTML-adapteri #326 toteutettu ja testattu  
+**Versio:** 1.0.23  
+**Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 2.12.2026
 
 ## 1. Tavoite
@@ -226,6 +226,21 @@ Julkaisun metatietoihin sisältyvät otsikko, kuvaus, kieli, luontiaika, publica
 Saman publication_id:n uudelleenyritys on idempotentti: jos kohteessa oleva sisältö vastaa täsmälleen muodostettua dokumenttia, sama payload voidaan palauttaa uudelleen; jos sisältö poikkeaa, adapteri pysähtyy ristiriitaan eikä ylikirjoita sitä. Varsinainen main-haaran kirjoitus, Pages-julkaisun valmistumisen tarkistus ja julkisen URL:n varmennus kuuluvat yhteiseen orkestrointiin (#328).
 
 
+### 4.3.3 RSS 2.0 -julkaisuadapteri
+
+RSS-adapteri muodostaa RSS 2.0 -syötteen tehtäväpyynnön resolved_config.publication_targets-snapshotin perusteella. Kohteen settings sisältää topic_id:n, task_type_id:n, kanavan title-, link-, description- ja language-arvot. Aihe- tai tehtävätyyppikohtaisia ohjelmistokoodin haaroja ei ole. Syötetiedoston nimi sisältää molemmat tunnisteet: feeds/{topic_id}-{task_type_id}.xml. Jokaiselle aihe–tehtävätyyppi-yhdistelmälle on oma syöte.
+
+Jokainen julkaisupyyntö muodostaa yhden RSS-itemin. Item sisältää title-, description-, pubDate-, guid- ja content:encoded-elementit sekä tarvittaessa korjaussuhteen category-metatiedon. Item-tason link-elementtiä ei tuoteta; lähdelinkit ovat HTML-sisällössä. content:encoded sisältää turvalliseksi validoidun HTML-fragmentin. RSS-kanavan link on HTTPS-osoite. RSS/XML 1.0:ssa kielletyt ohjausmerkit, DTD/entity-määritykset, virheelliset syötteet ja turvattomat asetukset hylätään.
+
+Vastaanottaja luo publication_id:n satunnaisena UUIDv4-tunnisteena ja tallentaa sen kanoniseen run-tietueeseen. Sama tunniste toimii itemin GUIDina (isPermaLink=false); sitä ei johdeta run-, delivery- tai tehtävätunnisteesta. pubDate muodostetaan artefaktin created_at-arvosta tai tarvittaessa runin issued_at-arvosta. RFC 822 -muoto säilyttää lähteen aikavyöhykkeen ja UTC-offsetin.
+
+Uusi item lisätään syötteen alkuun. Aiemmat itemit säilytetään muuttumattomina; niiden GUIDien on oltava yksilöllisiä UUIDv4-tunnisteita eikä niissä saa olla item-tason link-elementtiä. Virheellinen tai ristiriitaisen kanavametatiedon sisältävä syöte hylätään. Sama GUID ja sama item-content_digest on idempotentti uudelleenyritys; sama GUID eri sisällöllä on ristiriita. RSS-itemin content_digest kattaa vain kyseisen itemin, kun taas koko syötetiedoston payload_digest muuttuu lisäysten yhteydessä. CAS-konfliktissa adapteri muodostaa syötteen uudelleen uusimmasta main-sisällöstä ja säilyttää saman GUIDin sekä item-tiivisteen.
+
+Saman kohteen useat julkaisupyynnöt käsitellään järjestyksessä: RSS-adapteri saa edellisen pyynnön muodostaman syötteen ja lisää seuraavan itemin siihen. Näin viimeinen julkaisuplan sisältää kohteen lopullisen syötteen. Yksilölliset HTML-polut eivät käytä tätä jaettua sisältöketjua vaan existing_content_by_publication-viittausta. Saman toimituksen sama kohde ja sama artefaktijoukko voidaan julkaista vain kerran eri request_id:llä; GUID-tarkistus estää syötteen kaksoisitemit.
+
+Jos delivery ilmoittaa supersedes_delivery_id:n, orkestrointi voi ratkaista arkistosta aiemman publication_id:n ja adapteri lisää siitä korjaussuhteen category-metatiedon. Varsinainen syötteen kirjoitus main-haaraan, Pages-julkaisun valmistumisen tarkistus ja julkisen URL:n varmennus kuuluvat yhteiseen orkestrointiin (#328–#329).
+
+
 ### 4.4 Vastaanoton löydökset, ihmishyväksyntä ja retry
 
 Vastaanoton run-tietueen `validation` erottaa kolme löydösryhmää:
@@ -294,6 +309,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 ## 8. Muutoshistoria
 
 - **1.0.17 – 2.12.2026:** ratkaistiin vaiheen 11 eri haarojen julkaisuprotokolla (#324): ensin pysyvä julkaisuaie ja GUID arkistohaaraan, sitten julkinen main-commit, sen takaisinlukutarkistus ja arkiston viimeistely, lopuksi erillinen Pages-varmennus. Määriteltiin CAS-konfliktit, epäselvän commitin tunnistus, osittaisen onnistumisen palautuminen ja julkaisun tilan sekä julkisen saatavuuden erottelu. Julkaisu on idempotentti ja jatkuu samasta publication_id:stä.
+- **1.0.23 – 2.12.2026:** valmistui yleiskäyttöinen RSS 2.0 -adapteri (#327): asetuspohjainen aihe–tehtävätyyppi-syötepolku, UUIDv4-GUID, pubDate lähteen aikavyöhykkeellä, content:encoded ilman item-linkkiä, immutable-item-append, GUID-/delivery-duplikaattien esto, korjaussuhteen metatieto ja RSS-aggregaatin idempotentti rebase. Saman syötteen useat julkaisupyynnöt ketjutetaan. 316 yksikkö- ja sopimustestiä sekä instanssin validointi onnistuivat.
 - **1.0.22 – 2.12.2026:** valmistui itsenäinen HTML-julkaisuadapteri (#326): tiukka HTML-fragmentin allowlist ja deterministinen sarjoinnin, saavutettava CSP-suojattu HTML5-runko, turvalliset linkit ja näkyvät linkkitekstit, otsikkohierarkian tarkistus, publication_id-kohtainen muuttumaton polku, supersedes-publication-id-metatieto sekä idempotentti sama-sisältöretry. HTML ei riipu RSS:stä. 298 yksikkö- ja sopimustestiä sekä instanssin validointi onnistuivat.
 - **1.0.20 – 2.12.2026:** täsmennettiin idempotenssin tiivistesemantiikka: HTML:n content_digest kattaa koko muuttumattoman tiedoston, RSS:n content_digest yksittäisen GUID-itemin. Koko RSS-syötteen payload_digest on erillinen ja saa muuttua samanaikaisten lisäysten yhteydessä; CAS-konfliktissa syöte muodostetaan uudelleen uusimmasta HEADista samalla publication_id:llä ja item-tiivisteellä.
 - **1.0.21 – 2.12.2026:** valmistui yleinen V2-julkaisukerros (#325): hyväksytyn toimituksen, kohteiden ja artefaktien validointi; adapterirekisteri; tyypitetty JSON-validointi; rajattu adapterikonteksti; pysyvän julkaisuaieen run/event-muodostus; usean julkaisun ja RSS-aggregaatin uudelleenmuodostuksen testit. Yksikkö- ja sopimustestit 284/284 sekä instanssin perustietojen validointi onnistuivat.
