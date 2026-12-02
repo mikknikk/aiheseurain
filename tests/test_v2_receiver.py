@@ -96,6 +96,16 @@ class V2ReceiverTests(unittest.TestCase):
             )
             self.assertEqual(conflict["status"], "conflict")
             self.assertEqual(conflict["events"][0]["event_type"], "delivery_conflict_detected")
+            repeated_conflict = receive_delivery(
+                altered, task, conflict["run"],
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="c" * 40, instance_root=root,
+                prior_events=first["events"] + conflict["events"],
+                received_at="2026-12-02T10:03:00+02:00",
+            )
+            self.assertEqual(repeated_conflict["status"], "conflict_duplicate")
+            self.assertEqual(repeated_conflict["events"], [])
+            self.assertEqual(conflict["run"]["validation"]["status"], "failed")
             archive = root / "archive"
             metadata = root / "deliveries" / delivery["delivery_id"] / "delivery.json"
             metadata.write_text(json.dumps(altered), encoding="utf-8")
