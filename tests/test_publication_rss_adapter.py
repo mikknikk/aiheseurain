@@ -67,7 +67,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(channel.findtext("title"), "Example topic")
         self.assertEqual(channel.findtext("link"), "https://example.com/topics/example-topic-v2")
         self.assertEqual(channel.findtext("language"), "fi")
-        self.assertEqual(result.path, "feeds/example-topic-v2/research.xml")
+        self.assertEqual(result.path, "feeds/example-topic-v2-research.xml")
         self.assertEqual(result.media_type, "application/rss+xml")
         items = channel.findall("item")
         self.assertEqual(len(items), 1)
@@ -204,7 +204,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.target["settings"]["topic_id"] = "special-topic"
         self.target["settings"]["task_type_id"] = "specialized-output"
         result = self.prepare()
-        self.assertEqual(result.path, "feeds/special-topic/specialized-output.xml")
+        self.assertEqual(result.path, "feeds/special-topic-specialized-output.xml")
 
 
 if __name__ == "__main__":
