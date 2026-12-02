@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.50  
+**Versio:** 0.1.51  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -451,6 +451,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.51 – 2.12.2026:** lisättiin v2-tehtäväpyynnön skeemaan rajattu `resolved_config.receiver_limits`-objekti ja tuntemattomien raja-asetusten hylkäys. Vastaanoton oletusrajat voidaan nyt ylikirjoittaa tehtäväsnapshotissa. Lisättiin skeema- ja käsittelijätestit; CI-tulosta ei ole vahvistettu.
 
 - **0.1.50 – 2.12.2026:** laajennettiin v2-vastaanoton tietoturvatarkistuksia vaarallisiin URL-skeemoihin ja XML/SVG-muodon validointiin sekä lisättiin tehtäväsnapshotista luettavat konfiguroitavat tiedosto-, määrä- ja kokonaiskokorajat. Lisättiin vastaavat testit. Warning-löydösten ihmishyväksyntä ja A16:n koko julkaisuvaiheen tarkistus ovat yhä kesken; testituloksia ei ole vahvistettu.
 
