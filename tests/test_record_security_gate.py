@@ -48,6 +48,7 @@ class RecordSecurityGateTests(unittest.TestCase):
         repo_report = root / "repository.json"
         repo_report.write_text(json.dumps({
             "passed": True, "blocking_findings": 0,
+            "branches": ["main", "raportit-inbox", "raportit-arkisto"],
             "branch_revisions": {
                 "main": "1" * 40,
                 "raportit-inbox": "2" * 40,
@@ -128,6 +129,7 @@ class RecordSecurityGateTests(unittest.TestCase):
             fixture = self.fixture(Path(temp))
             fixture[3].write_text(json.dumps({
                 "passed": True, "blocking_findings": 0,
+                "branches": ["main", "raportit-inbox", "raportit-arkisto"],
                 "branch_revisions": {
                     "main": "9" * 40,
                     "raportit-inbox": "2" * 40,
