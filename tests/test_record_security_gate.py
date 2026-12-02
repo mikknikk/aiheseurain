@@ -99,6 +99,47 @@ class RecordSecurityGateTests(unittest.TestCase):
             self.assertEqual(gate["status"], "passed")
             self.assertEqual(gate["artifact_sha256"], "b" * 64)
 
+    def test_multiple_publications_on_same_rss_path_bind_to_final_aggregate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = self.fixture(Path(temp))
+            archive, manifest, artifacts, repository, configuration, dependencies, run_dir = fixture
+            run_path = run_dir / "run.json"
+            run = json.loads(run_path.read_text(encoding="utf-8"))
+            second_id = "44444444-4444-4444-8444-444444444444"
+            run["publications"].append({
+                "publication_id": second_id,
+                "publication_request_id": "request-2",
+                "delivery_id": "22222222-2222-4222-8222-222222222222",
+                "target_id": "rss-target",
+                "status": "pending",
+                "published_path": "feeds/topic.xml",
+            })
+            run_path.write_text(json.dumps(run), encoding="utf-8")
+            entries = json.loads(manifest.read_text(encoding="utf-8"))
+            entries[0]["path"] = "feeds/topic.xml"
+            entries.append({
+                **entries[0],
+                "publication_id": second_id,
+                "publication_request_id": "request-2",
+                "payload_sha256": "b" * 64,
+            })
+            manifest.write_text(json.dumps(entries), encoding="utf-8")
+            artifact_values = [
+                {"publication_id": entries[0]["publication_id"], "path": "feeds/topic.xml", "sha256": "d" * 64},
+                {"publication_id": second_id, "path": "feeds/topic.xml", "sha256": "b" * 64},
+            ]
+            report = json.loads(artifacts.read_text(encoding="utf-8"))
+            report["artifact_count"] = 2
+            report["manifest_sha256"] = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            report["artifacts"] = artifact_values
+            artifacts.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(self.call_gate(fixture), 2)
+            events = [json.loads(line) for line in (run_dir / "events.jsonl").read_text().splitlines()]
+            self.assertEqual(
+                {event["details"]["security_gate"]["artifact_sha256"] for event in events},
+                {"b" * 64},
+            )
+
     def test_new_archive_revision_creates_new_gate_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
             fixture = self.fixture(Path(temp))
