@@ -8,11 +8,11 @@ Tämä instanssin käynnistystyönkulku kutsuu ohjelmistorepositorion uudelleenk
 
 1. **Jonotarkistus** – tarkistaa tehtäväjonon ja muodostaa enintään yhden tehtävän.
 2. **Vastaanotto** – validoi `raportit-inbox`-haaran toimitukset, arkistoi ne kanoniseen `raportit-arkisto`-haaraan ja poistaa inboxista vain onnistuneesti arkistoidut toimitukset.
-3. **Julkaisu** – valmistelee arkistossa hyväksytyt julkaisut, suorittaa A16-tietoturvaportin, julkaisee sisällön `main)-haaraan ja GitHub Pagesiin sekä varmentaa julkisen sisällön.
+3. **Julkaisu** – valmistelee arkistossa hyväksytyt julkaisut, suorittaa A16-tietoturvaportin, julkaisee sisällön `main`-haaraan ja GitHub Pagesiin sekä varmentaa julkisen sisällön.
 
-Vaiheet on ketjutettu GitHub Actionsin `needs)-riippuvuuksilla. Vastaanotto käynnistyy vain jonotuksen onnistuttua, ja julkaisu vain vastaanoton onnistuttua. Epäonnistuminen pysäyttää seuraavat vaiheet; seuraava cron-kerta voi yrittää uudelleen idempotenttien käsittely- ja julkaisusopimusten mukaisesti. Samanaikaiset orkestrointiajot sarjallistetaan, eikä käynnissä olevaa kirjoitusajoa peruta.
+Vaiheet on ketjutettu GitHub Actionsin `needs`-riippuvuuksilla. Vastaanotto käynnistyy vain jonotuksen onnistuttua, ja julkaisu vain vastaanoton onnistuttua. Epäonnistuminen pysäyttää seuraavat vaiheet; seuraava cron-kerta voi yrittää uudelleen idempotenttien käsittely- ja julkaisusopimusten mukaisesti. Samanaikaiset orkestrointiajot sarjallistetaan, eikä käynnissä olevaa kirjoitusajoa peruta.
 
-Cronin tehtävä on vain lähettää yksi `workflow_dispatch)-pyyntö. Se ei itse käsittele jonoa, inboxia, arkistoa eikä julkaisutiedostoja. GitHub Actionsin omaa `schedule)-ajastusta ei käytetä.
+Cronin tehtävä on vain lähettää yksi `workflow_dispatch`-pyyntö. Se ei itse käsittele jonoa, inboxia, arkistoa eikä julkaisutiedostoja. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä.
 
 **Tuottajan rajaus:** orkestroija ei suorita tutkimus- tai raporttituotantoa. V2-tuottajalle ei ole tässä toteutuksessa automaattisesti käynnistettävää Actions-ajuria. Tuottajan on edelleen tuotettava toimitus erillisen sovitun tuottajakanavan kautta; orkestroija vastaanottaa sen seuraavalla cron-kierroksella. Tämä muutos automatisoi työnkulkujen käynnistyksen, ei itse sisällöntuotantoa.
 
@@ -68,7 +68,7 @@ sudo chown root:root /etc/aiheseurain.env
 sudo chmod 600 /etc/aiheseurain.env
 ```
 
-Käynnistysskripti tarkistaa, ettei ympäristötiedostolla ole ryhmän tai muiden käyttäjien käyttöoikeuksia. Tiedosto sisältää POSIX shell -muuttujamäärityksiä ja se luetaan `.)-komennolla: sen sisältöä saa muokata vain luotettu ylläpitäjä.
+Käynnistysskripti tarkistaa, ettei ympäristötiedostolla ole ryhmän tai muiden käyttäjien käyttöoikeuksia. Tiedosto sisältää POSIX shell -muuttujamäärityksiä ja se luetaan `.`-komennolla: sen sisältöä saa muokata vain luotettu ylläpitäjä.
 
 ## Käynnistysskriptin asentaminen
 
@@ -80,7 +80,7 @@ sudo install -o root -g root -m 700 \
   /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
-Skripti käyttää POSIX-yhteensopivaa `sh)-shelliä sekä Linuxin `stat)- ja `curl)-komentoja. Bashia ei tarvita. Se tarkistaa pakolliset asetukset ja niiden muodon ennen API-kutsua. Onnistunut GitHubin workflow-dispatch palauttaa HTTP-tilan 204; muu vastaus käsitellään virheenä. Token välitetään curlille vain tilapäisen, rajatuin oikeuksin luodun otsaketiedoston kautta, eikä sitä tulosteta lokiin.
+Skripti käyttää POSIX-yhteensopivaa `sh`-shelliä sekä Linuxin `stat`- ja `curl`-komentoja. Bashia ei tarvita. Se tarkistaa pakolliset asetukset ja niiden muodon ennen API-kutsua. Onnistunut GitHubin workflow-dispatch palauttaa HTTP-tilan 204; muu vastaus käsitellään virheenä. Token välitetään curlille vain tilapäisen, rajatuin oikeuksin luodun otsaketiedoston kautta, eikä sitä tulosteta lokiin.
 
 Testaa käsin:
 
@@ -88,7 +88,7 @@ Testaa käsin:
 sudo /usr/local/bin/aiheseurain-kaynnista.sh
 ```
 
-Tarkista instanssirepositorion GitHub Actions -näkymästä, että yksi `Orchestrate scheduled Aiheseurain V2 cycle)-ajo käynnistyi tapahtumalla `workflow_dispatch). Sen jobeista tulee näkyä jonotus, vastaanotto ja julkaisu tässä järjestyksessä.
+Tarkista instanssirepositorion GitHub Actions -näkymästä, että yksi `Orchestrate scheduled Aiheseurain V2 cycle` -ajo käynnistyi tapahtumalla `workflow_dispatch`. Sen jobeista tulee näkyä jonotus, vastaanotto ja julkaisu tässä järjestyksessä.
 
 ## Crontab
 
@@ -100,11 +100,11 @@ Nykyinen 15 minuutin rytmi säilytetään. Cron käynnistää samalla skriptill�
 
 Cron suorittaa skriptin root-käyttäjänä, jolloin se voi lukea vain rootille sallitun ympäristötiedoston. Tokenia ei kirjoiteta crontab-riville.
 
-Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json)-tiedoston `queue_policy.check_interval_minutes)-arvon kanssa. Ohjelmiston validointi ei voi tarkistaa palvelimen crontabia, joten tämä yhteensopivuus on käyttöönoton ylläpitovastuu.
+Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json`-tiedoston `queue_policy.check_interval_minutes`-arvon kanssa. Ohjelmiston validointi ei voi tarkistaa palvelimen crontabia, joten tämä yhteensopivuus on käyttöönoton ylläpitovastuu.
 
 ## Käyttöönoton edellytykset ja rajat
 
-- Instanssin `orchestrate-v2.yml)-työnkulussa on oltava `workflow_dispatch)-käynnistys ja sen ohjelmistorevisiokiinnityksen on vastattava `config/software.json)-arvoa.
+- Instanssin `orchestrate-v2.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys ja sen ohjelmistorevisiokiinnityksen on vastattava `config/software.json)-arvoa.
 - Ohjelmistorepon käynnistysvalidointi tarkistaa myös orkestroijan kiinnityksen.
 - Jonotuksen, vastaanoton ja Pages-julkaisun komponenttityönkulut pysyvät `workflow_call)-käynnisteisinä. Niitä ei tarvitse dispatchata erikseen eikä niille lisätä `schedule)-käynnistystä.
 - Orkestroijan concurrency-ryhmä estää saman instanssin rinnakkaiset cron-ajot. Käynnissä olevaa ajoa ei peruta.
