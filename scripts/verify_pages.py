@@ -42,7 +42,10 @@ def verify_pages(
         if not isinstance(path, str) or not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
             raise PagesVerificationError("invalid_manifest_entry")
         relative = PurePosixPath(path)
-        if relative.is_absolute() or any(part in ("", ".", "..") for part in path.split("/")):
+        if relative.is_absolute() or "\\" in path or "\x00" in path or any(
+            part in ("", ".", "..") or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", part)
+            for part in path.split("/")
+        ):
             raise PagesVerificationError("unsafe_manifest_path")
         url = urljoin(base_url.rstrip("/") + "/", quote(relative.as_posix(), safe="/"))
         request = urllib.request.Request(url, headers={"User-Agent": "Aiheseurain-Pages-verifier/1.0"})
