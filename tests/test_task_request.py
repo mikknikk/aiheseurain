@@ -306,11 +306,22 @@ class TaskRequestFunctionalTests(unittest.TestCase):
                 {"id": "research-guide", "repository": "instance", "path": "docs/task-types/research.md", "revision": self.instance_sha},
                 {"id": "topic-guide", "repository": "instance", "path": "docs/topics/example-topic-v2.md", "revision": self.instance_sha},
             ],
-            "resolved_config": {"timezone": "Europe/Helsinki", "question": "Seuraa tutkimusaihetta", "execution_policy": policy},
+            "resolved_config": {"timezone": "Europe/Helsinki", "question": "Seuraa tutkimusaihetta", "execution_policy": policy, "publication_targets": []},
             "trigger": {"mode": "scheduled", "schedule": "example-topic-v2-weekly", "scheduled_at": "2026-12-01T14:00:00+02:00", "observed_at": issued},
             "tracking_id": tracking_id, "topic_id": "example-topic-v2", "task_type": "research",
             "period": {"from": "2026-11-24T14:00:00+02:00", "to": None}, "profiles": [],
         }
+
+    def test_tracking_publication_targets_are_in_locked_snapshot(self):
+        task = self.tracking_task_v2()
+        self.assertEqual(self.validate_task(task), [])
+
+    def test_tracking_publication_target_mismatch_is_rejected(self):
+        task = self.tracking_task_v2()
+        task["resolved_config"]["publication_targets"] = [{
+            "id": "unconfigured-target", "format": "html", "enabled": True, "settings": {},
+        }]
+        self.assertTrue(any("merge_mismatch" in error for error in self.validate_task(task)))
 
     def maintenance_task_v2(self):
         task = self.maintenance_task()
