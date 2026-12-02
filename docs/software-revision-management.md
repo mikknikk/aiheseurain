@@ -25,7 +25,7 @@ Nämä eivät ole itsenäisiä versioasetuksia. Ne ovat GitHub Actionsin vaatimi
 
 ## Käynnistyksen yhtenäinen tarkistus
 
-Käynnistyksen yhteydessä `scripts/validate_software_pin.py` tarkistaa kanonisen `config/software.json`-arvon ja kaikki kuusi instanssirepon kutsuvaa työnkulkua: käynnistys, jonotus, Pages-julkaisu, tietoturva-auditointi ja manuaalinen V2-vastaanotto. Jokaisesta tarkistetaan sekä staattinen reusable-workflow-`uses`-viittaus että `software_revision`-syöte. Jonotustyönkulun erilliset `workflow_dispatch`-, concurrency- ja käyttöoikeusvaatimukset tarkistetaan tämän lisäksi.
+Käynnistyksen yhteydessä `scripts/validate_software_pin.py` tarkistaa kanonisen `config/software.json`-arvon ja kaikki kuusi instanssirepon kutsuvaa työnkulkua: käynnistys, jonotus, Pages-julkaisu, tietoturva-auditointi, manuaalinen V2-vastaanotto ja V2-orkestrointi. Jokaisesta tarkistetaan sekä staattinen reusable-workflow-`uses`-viittaus että `software_revision`-syöte. Jonotustyönkulun erilliset `workflow_dispatch`-, concurrency- ja käyttöoikeusvaatimukset tarkistetaan tämän lisäksi.
 
 Näin käynnistyksen tarkistus ei enää hyväksy tilannetta, jossa vain käynnistys- ja jonotustyönkulut ovat ajan tasalla mutta jokin muu työnkulku osoittaa vanhaan ohjelmistorevisioon. Yhteispäivitystyökalu ja käynnistyksen tarkistus käyttävät samaa kuuden työnkulun kattavuusluetteloa vastaavaa testattua sopimusta.
 
@@ -66,4 +66,4 @@ Vastaanotto vertaa toimituksen revisioita tehtäväpyynnön ja run-tietueen revi
 
 ## Testaus
 
-`tests/test_all_software_pins.py` kattaa kaikkien kuuden tiedoston yhteispäivityksen sekä vastaanottotyönkulun puuttuvan tai vanhentuneen kiinnityksen, ristiriitaisen tai puuttuvan viittauksen fail-closed-käsittelyn ja idempotenssin. Vanha käynnistys- ja jonotuskiinnityksen validointi säilyy lisäksi käytössä. Testit suoritetaan ohjelmistorepon normaalissa CI-kokonaisuudessa ja päivitystyönkulussa.
+`tests/test_all_software_pins.py` kattaa kaikkien seitsemän tiedoston yhteispäivityksen sekä vastaanottotyönkulun puuttuvan tai vanhentuneen kiinnityksen, ristiriitaisen tai puuttuvan viittauksen fail-closed-käsittelyn ja idempotenssin. Vanha käynnistys- ja jonotuskiinnityksen validointi säilyy lisäksi käytössä. Testit suoritetaan ohjelmistorepon normaalissa CI-kokonaisuudessa ja päivitystyönkulussa.
