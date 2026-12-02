@@ -593,6 +593,38 @@ def start_receiver_retry(run: dict[str, Any], *, now: str,
     return {**result, "run": updated}
 
 
+def expire_receiver_retry(run: dict[str, Any], *, now: str, attempt_number: int,
+                           attempt_id: str, prior_events: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Kirjaa määräajan ylityksen ilman uuden teknisen yrityksen käynnistämistä."""
+    history = prior_events or []
+    updated = json.loads(json.dumps(run))
+    retry_state = updated.get("retry_state")
+    if isinstance(retry_state, dict):
+        retry_state["status"] = "timed_out"
+    updated["task_lifecycle"] = "expired"
+    updated["receiver_status"] = "timed_out"
+    updated["outcome"] = "timed_out"
+    sequence = int(updated.get("last_event_sequence", 0)) + 1
+    event = _event(
+        run["run_id"], sequence, "task_expired", now, attempt_id=attempt_id,
+        details={
+            "summary": "Receiver retry would exceed the task deadline.",
+            "phase": "receiver",
+            "attempt_number": attempt_number,
+        },
+    )
+    updated["last_event_sequence"] = sequence
+    updated["updated_at"] = now
+    catalog = load_schema_catalog()[0]
+    if validate_data(event, EVENT_SCHEMA, catalog, "receiver_retry_expired_event"):
+        raise ReceiverError("receiver_retry_expired_event_invalid")
+    if validate_data(updated, RUN_SCHEMA, catalog, "receiver_retry_expired_run"):
+        raise ReceiverError("receiver_retry_expired_run_invalid")
+    if validate_event_stream(history + [event], run["run_id"], last_event_sequence=sequence):
+        raise ReceiverError("receiver_retry_expired_event_stream_invalid")
+    return {"run": updated, "event": event, "status": "timed_out"}
+
+
 def fail_receiver_retry(run: dict[str, Any], *, now: str, reason: str,
                         prior_events: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     """Tallenna yritysrajan saavuttaminen ilman uutta retryä ja säilytä tapahtumajälki."""
