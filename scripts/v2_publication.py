@@ -361,7 +361,7 @@ def prepare_publications(
             request=request_context,
             target=copy.deepcopy(target),
             artifacts=selected,
-            existing_content=(existing_content_by_target or {}).get(target_id),
+            existing_content=working_content_by_target.get(target_id),
         )
         path, findings = _validate_payload(payload)
         payload_digest = hashlib.sha256(payload.content).hexdigest()
