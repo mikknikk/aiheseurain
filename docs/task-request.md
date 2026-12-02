@@ -18,7 +18,7 @@ V2-skeema ja sen luokkakohtaiset esimerkit:
 - [Production-esimerkki](../schemas/examples/task-production-v2-example.json)
 - [Maintenance-esimerkki](../schemas/examples/task-maintenance-v2-example.json)
 
-V2:n yhteiset juuritason kentät ovat `schema_version`, `task_class`, `run_id`, `software_revision`, `instance_revision`, `issued_at`, `deadline_at`, `inputs`, `instructions`, `resolved_config` ja `trigger`. Yhteiset revisioviittaukset sidotaan täsmällisiin commit-SHA-arvoihin. `inputs` on aina mukana ja voi olla tyhjä. `instructions` on ei-tyhjä luettelo. `resolved_config` sisältää aikavyöhykkeen ja suorituspolitiikan snapshotin.
+V2:n yhteiset juuritason kentät ovat `schema_version`, `task_class`, `run_id`, `software_revision`, `instance_revision`, `issued_at`, `deadline_at`, `inputs`, `instructions`, `resolved_config` ja `trigger`. Yhteiset revisioviittaukset sidotaan täsmällisiin commit-SHA-arvoihin. `inputs` on aina mukana ja voi olla tyhjä. `instructions` on ei-tyhjä luettelo. `resolved_config` sisältää aikavyöhykkeen ja suorituspolitiikan snapshotin. V2:ssa se voi lisäksi sisältää `receiver_limits`-objektin, jonka sallitut positiiviset kokonaislukukentät ovat `max_files`, `max_file_bytes` ja `max_total_bytes`; tuntemattomat kentät hylätään.
 
 
 ### V2:n muuttumaton tehtäväpyyntö ja operatiivinen säilytys
