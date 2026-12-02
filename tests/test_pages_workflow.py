@@ -36,7 +36,7 @@ class PagesWorkflowTests(unittest.TestCase):
     def test_deployment_and_verification_are_separate_jobs(self):
         jobs = self.workflow["jobs"]
         self.assertEqual(jobs["deploy"]["needs"], "prepare")
-        self.assertEqual(jobs["verify"]["needs"], "[prepare, deploy]")
+        self.assertEqual(jobs["verify"]["needs"], ["prepare", "deploy"])
         self.assertIn("always()", jobs["verify"]["if"])
         verify_steps = jobs["verify"]["steps"]
         verify_names = [step["name"] for step in verify_steps]
