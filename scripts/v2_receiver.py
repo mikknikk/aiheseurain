@@ -164,6 +164,7 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
 
 def _event(run_id: str, sequence: int, event_type: str, occurred_at: str,
            *, delivery_id: str | None = None, proposal_id: str | None = None,
+           actor: dict[str, str] | None = None,
            details: dict[str, Any] | None = None) -> dict[str, Any]:
     references = {}
     if delivery_id:
@@ -173,7 +174,7 @@ def _event(run_id: str, sequence: int, event_type: str, occurred_at: str,
     return {
         "event_id": str(uuid.uuid4()), "run_id": run_id, "sequence": sequence,
         "event_type": event_type, "occurred_at": occurred_at,
-        "actor": {"type": "system"}, "references": references, "details": details or {},
+        "actor": actor or {"type": "system"}, "references": references, "details": details or {},
     }
 
 
@@ -444,6 +445,90 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     if event_errors:
         raise ReceiverError("event_invalid:" + ";".join(event_errors))
     return {"status": "review_required" if needs_warning_review else ("accepted" if accepted else "rejected"), "run": updated, "events": events, "validation": validation}
+
+
+def decide_warning_review(run: dict[str, Any], delivery: dict[str, Any],
+                           prior_events: list[dict[str, Any]], *,
+                           decision: str, actor_id: str, archive_revision: str,
+                           decided_at: str) -> dict[str, Any]:
+    """Kirjaa varoituslöydösten ihmispäätöksen append-only-tapahtumina."""
+    if decision not in ("approve", "reject"):
+        raise ReceiverError("invalid_warning_review_decision")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", actor_id):
+        raise ReceiverError("invalid_warning_review_actor")
+    if not re.fullmatch(r"[0-9a-f]{40}", archive_revision):
+        raise ReceiverError("invalid_warning_review_revision")
+    delivery_id = delivery.get("delivery_id")
+    digest = hashlib.sha256(json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    pending = next((item for item in run.get("approval", [])
+                    if item.get("status") == "pending" and item.get("content_sha256") == digest), None)
+    if not pending or not delivery_id:
+        raise ReceiverError("pending_warning_review_not_found")
+    receipt = next((item for item in run.get("deliveries", [])
+                    if item.get("delivery_id") == delivery_id and item.get("status") == "received"), None)
+    if not receipt:
+        raise ReceiverError("warning_review_delivery_not_pending")
+    updated = json.loads(json.dumps(run))
+    state = next(item for item in updated["approval"] if item.get("proposal_id") == pending["proposal_id"])
+    state.update({
+        "status": "approved" if decision == "approve" else "rejected",
+        "revision": archive_revision,
+        "approved_by": actor_id,
+        "decided_at": decided_at,
+    })
+    updated_receipt = next(item for item in updated["deliveries"] if item["delivery_id"] == delivery_id)
+    updated_receipt["status"] = "accepted" if decision == "approve" else "rejected"
+    if decision == "approve":
+        updated["accepted_delivery_id"] = delivery_id
+        updated["artifacts"] = [
+            {"delivery_id": delivery_id, "artifact_id": item["artifact_id"]}
+            for item in delivery.get("artifacts", [])
+        ]
+        updated["receiver_status"] = "accepted"
+        if updated.get("task_lifecycle") != "expired":
+            pending_other = any(item.get("status") == "pending" for item in updated.get("approval", [])
+                                if item.get("proposal_id") != pending["proposal_id"])
+            producer_approvals = delivery.get("class_result", {}).get("approval", [])
+            pending_other = pending_other or any(item.get("decision") == "pending" for item in producer_approvals)
+            updated["task_lifecycle"] = "waiting_approval" if pending_other else "completed"
+            updated["outcome"] = delivery.get("class_result", {}).get("result_status")
+            updated["completed_at"] = delivery.get("result", {}).get("completed_at")
+    else:
+        updated["receiver_status"] = "rejected"
+        if updated.get("task_lifecycle") != "expired":
+            updated["task_lifecycle"] = "failed"
+            updated["outcome"] = "failed"
+
+    sequence = int(updated.get("last_event_sequence", 0))
+    event_type = "approval_granted" if decision == "approve" else "approval_rejected"
+    events = [_event(
+        run["run_id"], sequence + 1, event_type, decided_at,
+        delivery_id=delivery_id, proposal_id=pending["proposal_id"],
+        actor={"type": "maintainer", "id": actor_id},
+        details={
+            "status": state["status"],
+            "approval_digest": digest,
+            "summary": "Warning findings manually approved." if decision == "approve" else "Warning findings rejected.",
+        },
+    )]
+    sequence += 1
+    events.append(_event(
+        run["run_id"], sequence + 1, "delivery_accepted" if decision == "approve" else "delivery_rejected",
+        decided_at, delivery_id=delivery_id,
+        actor={"type": "maintainer", "id": actor_id},
+        details={"summary": "Manually reviewed v2 delivery accepted." if decision == "approve" else "Manually reviewed v2 delivery rejected."},
+    ))
+    sequence += 1
+    updated["last_event_sequence"] = sequence
+    updated["updated_at"] = decided_at
+    catalog = load_schema_catalog()[0]
+    if validate_event_stream(prior_events + events, run["run_id"], last_event_sequence=sequence):
+        raise ReceiverError("warning_review_event_stream_invalid")
+    if validate_data(updated, RUN_SCHEMA, catalog, "warning_review_run"):
+        raise ReceiverError("warning_review_run_invalid")
+    if any(validate_data(event, EVENT_SCHEMA, catalog, "warning_review_event") for event in events):
+        raise ReceiverError("warning_review_event_invalid")
+    return {"run": updated, "events": events, "status": "accepted" if decision == "approve" else "rejected"}
 
 
 def schedule_receiver_retry(run: dict[str, Any], task: dict[str, Any], *,
