@@ -134,8 +134,10 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
             findings = _scan_bytes(data, path_text)
             blocking = [item for item in findings if item["severity"] in ("critical", "high")]
             warnings = [item for item in findings if item["severity"] == "warning"]
+            notes = [item for item in findings if item["severity"] == "note"]
             errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in blocking)
             errors.extend(f"{path_text}:warning:{item['code']}" for item in warnings)
+            errors.extend(f"{path_text}:note:{item['code']}" for item in notes)
             if blocking:
                 continue
             if artifact.get("media_type") in ("application/json", "application/ld+json"):
@@ -264,21 +266,27 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
     ))
     artifact_checks, artifact_errors = verify_artifacts(delivery, instance_root, limits)
     artifact_warnings = [item for item in artifact_errors if ":warning:" in item]
-    errors.extend(item for item in artifact_errors if ":warning:" not in item)
+    artifact_notes = [item for item in artifact_errors if ":note:" in item]
+    artifact_blockers = [item for item in artifact_errors if ":warning:" not in item and ":note:" not in item]
+    errors.extend(artifact_blockers)
     serialized = json.dumps(delivery, ensure_ascii=False, sort_keys=True).encode("utf-8")
     findings = _scan_structured(delivery) + _scan_bytes(serialized, "delivery.json")
     errors.extend(f"delivery:{item['code']}:{item['severity']}" for item in findings if item["severity"] in ("critical", "high"))
     warnings = [f"delivery:{item['code']}:{item['severity']}" for item in findings if item["severity"] == "warning"]
     warnings.extend(artifact_warnings)
+    notes = [f"delivery:{item['code']}:{item['severity']}" for item in findings if item["severity"] == "note"]
+    notes.extend(artifact_notes)
+    artifact_failed = bool(artifact_blockers) or any(item["severity"] in ("critical", "high") for item in findings)
     return {
         "status": "passed" if not errors else "failed",
         "checks": [
             {"check_id": "delivery-schema-and-task", "status": "passed" if not errors else "failed"},
-            {"check_id": "artifact-integrity-and-security", "status": "passed" if not any(":warning:" not in item for item in artifact_errors) and not any(item["severity"] in ("critical", "high") for item in findings) else "failed"},
+            {"check_id": "artifact-integrity-and-security", "status": "failed" if artifact_failed else "passed"},
         ],
         "artifact_checks": artifact_checks,
         "errors": errors,
         "warnings": warnings,
+        "notes": notes,
     }
 
 
@@ -374,6 +382,7 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         "checks": validation["checks"],
         "errors": [{"type": "delivery_validation", "message": str(error)[:4000]} for error in validation["errors"]],
         "warnings": [{"type": "security_warning", "message": str(warning)[:4000]} for warning in validation.get("warnings", [])],
+        "notes": [{"type": "informational_finding", "message": str(note)[:4000]} for note in validation.get("notes", [])],
     }
     updated["receiver_status"] = "received" if needs_warning_review else ("accepted" if accepted else "rejected")
     if accepted:
