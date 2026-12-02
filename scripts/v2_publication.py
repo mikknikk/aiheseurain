@@ -73,8 +73,6 @@ class PublicationAdapter(Protocol):
         request: dict[str, Any],
         target: dict[str, Any],
         artifacts: dict[str, ArtifactInput],
-        run: dict[str, Any],
-        task: dict[str, Any],
     ) -> PublicationPayload:
         """Muodosta julkinen sisältö kirjoittamatta sitä repositorioon."""
 
@@ -176,7 +174,16 @@ def _load_artifacts(
                 validator.validate(parsed)
             except ValidationError as error:
                 raise PublicationError("json_artifact_schema_validation_failed") from error
-        artifacts[artifact_id] = ArtifactInput(manifest=manifest, content=content, parsed_json=parsed)
+        public_fields = (
+            "artifact_id", "artifact_type", "media_type", "title",
+            "description", "created_at", "derived_from",
+        )
+        public_manifest = {
+            key: manifest[key] for key in public_fields if key in manifest
+        }
+        artifacts[artifact_id] = ArtifactInput(
+            manifest=public_manifest, content=content, parsed_json=parsed
+        )
     return artifacts
 
 
@@ -295,6 +302,10 @@ def prepare_publications(
             raise PublicationError("publication_target_disabled")
         format_id = target.get("format")
         adapter = adapters.resolve(format_id)
+        target_bytes = json.dumps(target, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        if any(pattern.search(target_bytes) and severity in ("critical", "high")
+               for pattern, severity, _ in SECRET_PATTERNS):
+            raise PublicationError("publication_target_secret_detected")
         artifact_ids = request.get("artifact_ids")
         if not isinstance(artifact_ids, list) or not artifact_ids or len(set(artifact_ids)) != len(artifact_ids):
             raise PublicationError("invalid_publication_artifact_ids")
@@ -313,11 +324,9 @@ def prepare_publications(
             publication_id = str(uuid.uuid4())
         payload = adapter.prepare(
             publication_id=publication_id,
-            request=request,
-            target=target,
+            request=dict(request),
+            target=copy.deepcopy(target),
             artifacts=selected,
-            run=run,
-            task=task,
         )
         path, findings = _validate_payload(payload)
         digest = hashlib.sha256(payload.content).hexdigest()
