@@ -72,11 +72,12 @@ def _check_uses(value: Any, where: str) -> list[str]:
         return [where + ":invalid_uses_reference"]
     if value.startswith("./"):
         return []
-    if value.startswith("docker://"):
-        return [] if DOCKER_DIGEST.fullmatch(value) else [where + ":docker_action_not_digest_pinned"]
-    if "@" not in value:
+    reference_value = value.split("#", 1)[0].strip()
+    if reference_value.startswith("docker://"):
+        return [] if DOCKER_DIGEST.fullmatch(reference_value) else [where + ":docker_action_not_digest_pinned"]
+    if "@" not in reference_value:
         return [where + ":action_or_reusable_workflow_not_sha_pinned"]
-    reference = value.rsplit("@", 1)[1]
+    reference = reference_value.rsplit("@", 1)[1].split()[0]
     if not SHA.fullmatch(reference):
         return [where + ":action_or_reusable_workflow_not_sha_pinned"]
     return []
