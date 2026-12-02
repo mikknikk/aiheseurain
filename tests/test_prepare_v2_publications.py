@@ -53,11 +53,15 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             "last_event_sequence": 0,
         }
         delivery = {
+            "run_id": run_id,
             "delivery_id": delivery_id,
             "publication_requests": [{"publication_request_id": "request-1"}],
             "artifacts": [],
         }
-        task = {"resolved_config": {"publication_targets": [{"id": "html-target", "format": "html"}]}}
+        task = {
+            "run_id": run_id,
+            "resolved_config": {"publication_targets": [{"id": "html-target", "format": "html"}]},
+        }
         (run_dir / "run.json").write_text(json.dumps(run), encoding="utf-8")
         (run_dir / "events.jsonl").write_text("", encoding="utf-8")
         (archive / "deliveries" / run_id / delivery_id / "delivery.json").write_text(
