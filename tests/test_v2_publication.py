@@ -9,6 +9,7 @@ from pathlib import Path
 
 from scripts.v2_receiver import receive_delivery
 from scripts.publication_adapters.html import HtmlPublicationAdapter
+from scripts.publication_adapters.rss import RssPublicationAdapter
 from scripts.v2_publication import (
     AdapterRegistry,
     PublicationError,
@@ -118,6 +119,27 @@ class V2PublicationTests(unittest.TestCase):
         registry.register("html", FakeAdapter())
         registry.register("rss", FakeAdapter())
         return registry
+
+    def test_rss_adapter_publishes_through_generic_layer(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["target_id"] = "rss-public"
+            registry = AdapterRegistry()
+            registry.register("rss", RssPublicationAdapter())
+            result = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            plan = result["plans"][0]
+            root_xml = __import__("xml.etree.ElementTree", fromlist=["ElementTree"]).fromstring(
+                plan.payload.content
+            )
+            item = root_xml.find("./channel/item")
+            self.assertEqual(plan.format, "rss")
+            self.assertEqual(plan.payload.media_type, "application/rss+xml")
+            self.assertEqual(plan.payload.path, "feeds/example-topic-v2/research.xml")
+            self.assertEqual(item.find("guid").text, plan.publication_id)
+            self.assertIsNone(item.find("link"))
 
     def test_html_adapter_receives_cross_run_correction_reference(self):
         with tempfile.TemporaryDirectory() as temp:
