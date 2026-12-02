@@ -114,8 +114,8 @@ def process_inbox(
     if not SHA.fullmatch(inbox_revision):
         raise ReceiverError("invalid_inbox_revision")
     deliveries_root = inbox_root / "deliveries"
-    metadata_files = sorted(deliveries_root.glob("*/delivery.json")) if deliveries_root.exists() else []
-    if len(metadata_files) > DEFAULT_LIMITS["max_files"]:
+    package_dirs = sorted(path for path in deliveries_root.iterdir() if path.is_dir()) if deliveries_root.exists() else []
+    if len(package_dirs) > DEFAULT_LIMITS["max_files"]:
         raise ReceiverError("inbox_delivery_count_limit")
     cleanup_paths: list[str] = []
     outcomes: list[dict[str, str]] = []
@@ -130,7 +130,13 @@ def process_inbox(
         cleanup_paths.extend(verified)
         outcomes.append({"delivery_id": delivery_id, "run_id": "", "status": "quarantined"})
 
-    for metadata_path in metadata_files:
+    for package_dir in package_dirs:
+        package_relative = package_dir.relative_to(inbox_root).as_posix()
+        safe_path(inbox_root, package_relative, must_exist=False)
+        metadata_path = package_dir / "delivery.json"
+        if not metadata_path.exists():
+            quarantine(metadata_path, "delivery_metadata_missing")
+            continue
         delivery_path = metadata_path.relative_to(inbox_root).as_posix()
         safe_path(inbox_root, delivery_path)
         if metadata_path.stat().st_size > DEFAULT_LIMITS["max_file_bytes"]:
