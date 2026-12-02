@@ -18,7 +18,8 @@ GitHub Actionsin uudelleenkäytettävän työnkulun `jobs.<job_id>.uses`-viittau
 - `.github/workflows/queue-check.yml` → `queue-instance.yml`;
 - `.github/workflows/publish-pages.yml` → `publish-pages-instance.yml`;
 - `.github/workflows/security-audit.yml` → `security-audit-instance.yml`;
-- `.github/workflows/receive-v2.yml` → `receive-v2-instance.yml` (vain manuaalisesti käynnistettävä vastaanotto).
+- `.github/workflows/receive-v2.yml` → `receive-v2-instance.yml` (rajattu manuaalinen vastaanotto).
+- `.github/workflows/orchestrate-v2.yml` → `orchestrate-v2-instance.yml` (cronin yksi käynnistyspiste; jonotus, vastaanotto ja julkaisu järjestyksessä).
 
 Nämä eivät ole itsenäisiä versioasetuksia. Ne ovat GitHub Actionsin vaatimia staattisia kopioita yhdestä kanonisesta arvosta. Niiden poistaminen kokonaan edellyttäisi käynnistysarkkitehtuurin vaihtamista esimerkiksi paikallisiin työnkulkuihin ja erilliseen checkout-/suoritustoteutukseen. Se kasvattaisi nyt tarpeettomasti muutoksen laajuutta ja muuttaisi testattua oikeus- ja suoritusmallia.
 
@@ -30,7 +31,7 @@ Näin käynnistyksen tarkistus ei enää hyväksy tilannetta, jossa vain käynni
 
 ## Yhteispäivitys
 
-Kaikki kuusi tiedostoa päivitetään yhdellä validoidulla komennolla:
+Kaikki seitsemän tiedostoa päivitetään yhdellä validoidulla komennolla:
 
 ```bash
 python scripts/update_all_instance_software_pins.py \
@@ -41,7 +42,7 @@ python scripts/update_all_instance_software_pins.py \
 Skripti:
 
 1. lukee kanonisen nykyisen arvon `config/software.json`-tiedostosta;
-2. vaatii kaikkien viiden työnkulun staattisten `uses`- ja `software_revision`-arvojen vastaavan nykyistä kanonista arvoa;
+2. vaatii kaikkien kuuden työnkulun staattisten `uses`- ja `software_revision`-arvojen vastaavan nykyistä kanonista arvoa;
 3. pysähtyy, jos tiedosto, viittaus tai arvo puuttuu tai on ristiriidassa;
 4. muodostaa kaikkien kuuden tiedoston uudet sisällöt ennen ensimmäistä kirjoitusta;
 5. kirjoittaa kaikki muutokset samaan työpuuhun.
