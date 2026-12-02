@@ -608,6 +608,25 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
         )
         return result.stdout.strip()
 
+    def test_inbox_processing_normalizes_relative_checkout_roots(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            (inbox / "deliveries" / "missing-manifest").mkdir(parents=True)
+            archive.mkdir()
+            previous = Path.cwd()
+            try:
+                import os
+                os.chdir(root)
+                manifest = process_inbox(Path("inbox"), Path("archive"), "d" * 40)
+                self.assertEqual(manifest["outcomes"][0]["status"], "quarantined")
+                self.assertTrue(
+                    (archive / "quarantine" / "missing-manifest" / ("d" * 40) / "quarantine.json").is_file()
+                )
+            finally:
+                os.chdir(previous)
+
     def test_inbox_processing_quarantines_unreadable_and_unlinked_deliveries(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
