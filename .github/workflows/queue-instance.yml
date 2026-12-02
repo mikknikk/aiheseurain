@@ -152,6 +152,7 @@ jobs:
                 --software-config config/software.json \
                 --workflow .github/workflows/start-instance.yml \
                 --queue-workflow .github/workflows/queue-check.yml \
+                --orchestrator-workflow .github/workflows/orchestrate-v2.yml \
                 --expected-revision "$SOFTWARE_REVISION" || return 1
 
               GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py \
