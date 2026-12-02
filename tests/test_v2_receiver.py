@@ -254,6 +254,62 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertTrue((inbox / ".git" / "HEAD").is_file())
             self.assertTrue((inbox / ".git" / "objects").is_dir())
 
+    def test_rejected_delivery_is_archived_with_full_validation_history(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            artifact = inbox / delivery["artifacts"][0]["path"]
+            artifact.write_text("tampered", encoding="utf-8")
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=inbox,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            self.assertEqual(result["status"], "rejected")
+            archived = archive_delivery(
+                inbox, archive, delivery=delivery,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                run=result["run"], events=result["events"],
+            )
+            self.assertTrue(archived)
+            archived_run = json.loads(
+                (archive / "runs" / run["run_id"] / "run.json").read_text(encoding="utf-8")
+            )
+            archived_events = [
+                json.loads(line)
+                for line in (archive / "runs" / run["run_id"] / "events.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(archived_run["receiver_status"], "rejected")
+            self.assertEqual(archived_run["deliveries"][0]["status"], "rejected")
+            self.assertEqual(archived_events[-1]["event_type"], "delivery_rejected")
+            self.assertTrue(inbox.joinpath("deliveries", delivery["delivery_id"], "delivery.json").exists())
+
+    def test_archive_readback_failure_preserves_inbox_package(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=inbox,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            with patch("scripts.v2_receiver._atomic_write", side_effect=lambda path, payload: path.write_bytes(b"corrupt")):
+                with self.assertRaises(ReceiverError):
+                    archive_delivery(
+                        inbox, archive, delivery=delivery,
+                        delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                        run=result["run"], events=result["events"],
+                    )
+            self.assertTrue(
+                (inbox / "deliveries" / delivery["delivery_id"] / "delivery.json").is_file()
+            )
+
     def test_archive_is_read_back_before_inbox_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
