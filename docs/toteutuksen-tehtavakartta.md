@@ -264,6 +264,7 @@ Vaiheen GitHub-issuekokonaisuus:
 **Ohjelmistorepoon lisätty ja viimeistelty:**
 - `scripts/v2_receiver.py`: skeema- ja viittaustarkistus, lähtörevisioiden ja tehtäväluokan vastaavuus, paketin täydellisyys, artefaktien polku-/koko-/SHA-256-tarkistus, salaisuus- ja yksityiskenttien tunnistus, vaarallisten URL-skeemojen esto, JSON/XML/SVG-tarkistukset, löydösten vakavuusluokitus, ihmishyväksyntätilat, append-only-tapahtumat, retry-/myöhäisen toimituksen käsittely, atominen arkistointi ja takaisinluvun varmennus.
 - `scripts/process_v2_inbox.py`: inbox-pakettien yhdistäminen täsmälliseen arkistohaaran run- ja tehtäväpyyntösnapshotiin, lukukelvottomien tai puutteellisten pakettien karanteeni, konfiguroitu idempotentti retry ja varmennettujen inbox-polkujen tyhjennys.
+  - Checkout-juuret normalisoidaan absoluuttisiksi ennen polkuvertailuja, jotta GitHub Actionsin suhteelliset `inbox`- ja `archive`-hakemistot toimivat `safe_path`-tarkistuksen kanssa.
 - `scripts/approve_v2_warning.py`: ihmisen approve/reject-päätöksen tarkistus ja tallennus kanoniseen run-tietueeseen ja tapahtumahistoriaan.
 - `.github/workflows/receive-v2-instance.yml`: manuaalinen, uudelleenkäytettävä vastaanottotyönkulku; arkisto päivitetään CAS-suojatusti ennen inboxin tyhjennystä.
 - `.github/workflows/approve-v2-warning-instance.yml`: manuaalinen varoitushyväksynnän uudelleenkäytettävä työnkulku; päätös julkaistaan arkistohaaraan CAS-suojatusti.
