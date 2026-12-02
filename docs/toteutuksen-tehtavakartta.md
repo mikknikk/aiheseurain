@@ -1,13 +1,13 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.54  
+**Versio:** 0.1.55  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314), tuottajaprompti (#315–#316), vastaanotto, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#321) valmiit; kanoninen säilytysmalli #322 ratkaistu; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; v1:n jono ja automaatiot säilyvät ennallaan  
+**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
 
-Tämä tehtäväkartta jäsentää hyväksytyn toteutussuunnitelman koko ensimmäisen version toteutustyön hallittaviksi työpaketeiksi. Se auttaa hahmottamaan työn laajuuden, vaiheiden väliset riippuvuudet, keskeiset tuotokset ja myöhemmin muodostettavat GitHub Issues -tehtävät.
+Tämä tehtäväkartta jäsentää Aiheseuraimen hyväksytyn toteutussuunnitelman ja molempien toteutusversioiden tilanteen hallittaviksi työpaketeiksi. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n nykyinen toimiva kokonaisuus säilytetään toistaiseksi muuttumattomana varavaihtoehtona; sille ei avata rinnakkaista viimeistelypolkua ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. Kartta auttaa hahmottamaan työn laajuuden, riippuvuudet, tuotokset ja GitHub Issues -tehtävät.
 
 Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisiä tietosopimuksia eikä yksittäisten GitHub-issueiden hyväksymiskriteerejä. Se ei myöskään muuta hyväksyttyjä arkkitehtuuriratkaisuja tai anna lupaa nykyisten automaatioiden muuttamiseen.
 
@@ -21,7 +21,7 @@ Tehtäväkartta ei korvaa toteutussuunnitelmaa, vaatimusmäärittelyä, teknisi�
 
 ### 1.2 Nykyinen etenemistilanne
 
-**Päivitys 2.12.2026:** Vaiheiden 7–8 v2-sopimukset ja skeemat (#312–#314) sekä vaiheen 9 yleiskäyttöinen tuottajaprompti (#315–#316) on nyt toteutettu. Aiempi karttaversio kuvasi vaiheet 7–8 osin vielä suunnitteluna ja vaiheen 9 promptitiedoston hyväksyntää odottavana työnä; nämä tiedot ovat vanhentuneet. Seuraava toteutusvaihe on vaihe 10, eli v2-toimitusten vastaanotto, validointi, arkistointi ja tietoturvaportti.
+**Päivitys 2.12.2026:** V2:n vaiheet 2–10 on toteutettu ja testattu soveltuvin osin. Vaiheen 10 vastaanotto, validointi, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#322) ovat valmiit. V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu. Seuraava aktiivinen kehityskokonaisuus on V2:n vaiheet 11–15. A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus on tehtävä ennen julkaisua. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona; V1:n erillistä viimeistelyä ei tehdä rinnakkain V2:n kanssa. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua.
 
 Vaihe 2 on toteutettu, tarkistettu ja hyväksytty 30.11.2026. Sen ennakkoon luodut tiketit ovat:
 
