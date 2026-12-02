@@ -91,6 +91,21 @@ class PublicationArtifactScanTests(unittest.TestCase):
             with self.assertRaisesRegex(PublicationArtifactScanError, "digest_mismatch"):
                 scan_payload_manifest(manifest, payload_root)
 
+    def test_pages_scan_blocks_manifest_digest_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pages = root / "pages"
+            pages.mkdir()
+            (pages / "index.html").write_text("<p>Published</p>", encoding="utf-8")
+            manifest = root / "pages-manifest.json"
+            manifest.write_text(json.dumps([{
+                "path": "index.html",
+                "sha256": "0" * 64,
+                "size_bytes": str(len(b"<p>Published</p>")),
+            }]), encoding="utf-8")
+            with self.assertRaisesRegex(PublicationArtifactScanError, "digest_mismatch"):
+                scan_pages_directory(manifest, pages)
+
     def test_pages_scan_requires_exact_manifest_file_set_and_hashes(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
