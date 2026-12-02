@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveStatusOption, resolvePriorityOption, resolveComponentOption } from "../.github/scripts/sync_project_status.mjs";
+import { ensureStatusLabel, resolveStatusOption, resolvePriorityOption, resolveComponentOption } from "../.github/scripts/sync_project_status.mjs";
 
 const options = {
   "status:backlog": { name: "Todo", id: "f75ad846" },
@@ -117,4 +117,53 @@ test("hylkää puuttuvan, moninkertaisen tai tuntemattoman komponenttilabelin", 
   assert.throws(() => resolveComponentOption(["component:lukija", "component:valvomo"], componentOptions), /täsmälleen yksi/);
   assert.throws(() => resolveComponentOption(["component:virheellinen"], componentOptions), /ei ole määritetty Project-vaihtoehdon tunnistetta/);
   assert.throws(() => resolveComponentOption(["compontent:lukija"], componentOptions), /täsmälleen yksi/);
+});
+
+
+test("lisää kehitystiketille oletustilalabelin ja säilyttää muut labelit", async () => {
+  let request;
+  const result = await ensureStatusLabel({
+    repository: "mikknikk/aiheseurain", issueNumber: 323,
+    labels: [{ name: "priority:P1" }, { name: "component:kehitysymparisto" }],
+    githubToken: "test",
+    fetchImpl: async (url, options) => {
+      request = { url: String(url), options };
+      return { ok: true, status: 200, json: async () => [
+        { name: "priority:P1" },
+        { name: "component:kehitysymparisto" },
+        { name: "status:backlog" }
+      ] };
+    }
+  });
+  assert.equal(result.statusLabel, "status:backlog");
+  assert.equal(result.added, true);
+  assert.equal(result.labels.length, 3);
+  assert.match(request.url, /issues\/323\/labels$/);
+  assert.equal(request.options.method, "POST");
+  assert.deepEqual(JSON.parse(request.options.body), { labels: ["status:backlog"] });
+});
+
+test("ei muuta olemassa olevaa tilalabelia eikä lisää oletusta", async () => {
+  let called = false;
+  const labels = [{ name: "status:in-progress" }];
+  const result = await ensureStatusLabel({
+    repository: "mikknikk/aiheseurain", issueNumber: 1, labels,
+    githubToken: "test",
+    fetchImpl: async () => { called = true; throw new Error("ei pitäisi kutsua"); }
+  });
+  assert.equal(result.statusLabel, "status:in-progress");
+  assert.equal(result.added, false);
+  assert.equal(result.labels, labels);
+  assert.equal(called, false);
+});
+
+test("ei korjaa automaattisesti useita ristiriitaisia tilalabeleita", async () => {
+  let called = false;
+  await assert.rejects(() => ensureStatusLabel({
+    repository: "mikknikk/aiheseurain", issueNumber: 1,
+    labels: [{ name: "status:backlog" }, { name: "status:done" }],
+    githubToken: "test",
+    fetchImpl: async () => { called = true; throw new Error("ei pitäisi kutsua"); }
+  }), /enintään yksi/);
+  assert.equal(called, false);
 });
