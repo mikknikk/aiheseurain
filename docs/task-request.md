@@ -20,6 +20,15 @@ V2-skeema ja sen luokkakohtaiset esimerkit:
 
 V2:n yhteiset juuritason kentät ovat `schema_version`, `task_class`, `run_id`, `software_revision`, `instance_revision`, `issued_at`, `deadline_at`, `inputs`, `instructions`, `resolved_config` ja `trigger`. Yhteiset revisioviittaukset sidotaan täsmällisiin commit-SHA-arvoihin. `inputs` on aina mukana ja voi olla tyhjä. `instructions` on ei-tyhjä luettelo. `resolved_config` sisältää aikavyöhykkeen ja suorituspolitiikan snapshotin.
 
+
+### V2:n muuttumaton tehtäväpyyntö ja operatiivinen säilytys
+
+V2-tehtäväpyynnön muodostus ei käytä v1:n aktiivisen tehtävän polkua. Kun v2-tehtävä muodostetaan, se tallennetaan instanssirepositorion `raportit-arkisto`-haaraan muuttumattomana tiedostona `tasks/{run_id}/task.json`. Ajon run-tietue ja tapahtumahistoria sijaitsevat samassa haarassa poluissa `runs/{run_id}/run.json` ja `runs/{run_id}/events.jsonl`. Run-tietueen `task_request`-viite osoittaa tehtävätiedoston täsmälliseen arkistohaaran commit-SHA:han.
+
+V2:ssa `task_request.revision` on tehtävätiedoston sisältävän arkistocommitin SHA. `instance_revision` on erillinen instanssimääritysten lähderevisio, johon tehtävän `inputs`-, `instructions`- ja muut instanssiviittaukset sidotaan. Tehtäväpyynnön ja run-tietueen `instance_revision`-arvojen on vastattava toisiaan, mutta `task_request.revision` ei ole sama asia eikä sitä verrata siihen. Tämä erotus mahdollistaa tehtävätiedoston täsmällisen lukemisen ilman itseensä viittaavaa commitia.
+
+`raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit. Tuottaja kirjoittaa sinne, ei `raportit-arkisto`- tai `main`-haaraan. Vastaanottaja arkistoi paketit, run-tilan ja tapahtumat ensin `raportit-arkisto`-haaraan ja poistaa inbox-paketin vasta onnistuneen arkistoinnin ja takaisinluvun varmennuksen jälkeen. V2-tehtävien muodostusta tai tuottajaa ei ole aktivoitu.
+
 ### V2 Tracking
 
 Tracking sisältää lisäksi `tracking_id`, `topic_id`, `task_type`, `period` ja järjestetyn `profiles`-luettelon. `period` on pakollinen. `trigger.mode` on aina `scheduled`; `schedule`, `scheduled_at` ja `observed_at` tallentavat ajastuksen ja sen havaitsemisen. V1:n `scheduled_due_at` siirtyy v2:ssa triggerin `scheduled_at`-kenttään.
