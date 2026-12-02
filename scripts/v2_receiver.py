@@ -11,6 +11,7 @@ import re
 import shutil
 import stat
 import uuid
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -33,6 +34,9 @@ SECRET_PATTERNS = (
     (re.compile(rb"(?i)gh[pousr]_[A-Za-z0-9]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)github_pat_[A-Za-z0-9_]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)AKIA[0-9A-Z]{16}"), "high", "cloud_access_key"),
+    (re.compile(rb"(?i)\\b(?:javascript|vbscript)\\s*:"), "high", "unsafe_url_scheme"),
+    (re.compile(rb"(?i)\\bdata\\s*:\\s*text/html"), "high", "unsafe_data_url"),
+    (re.compile(rb"(?i)\\bfile\\s*://"), "high", "file_url"),
     (re.compile(rb"(?i)(?:api[_-]?key|access[_-]?token|password|passwd|secret)\s*[:=]\s*['\"]?[^\s'\";,]{8,}"), "high", "credential_assignment"),
 )
 PRIVATE_FIELD_NAMES = {"email", "phone", "address", "date_of_birth", "national_id", "personal_id", "password", "api_key", "access_token", "secret"}
@@ -139,6 +143,12 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
                 structured = _scan_structured(parsed)
                 if structured:
                     errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in structured)
+                    continue
+            elif artifact.get("media_type") in ("application/xml", "text/xml", "image/svg+xml"):
+                try:
+                    ET.fromstring(data)
+                except ET.ParseError:
+                    errors.append(f"{path_text}:invalid_xml")
                     continue
             checks.append({"artifact_id": artifact.get("artifact_id"), "status": "passed"})
         except (OSError, ReceiverError) as error:
