@@ -279,7 +279,12 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
             return {"status": "duplicate", "run": run, "events": [], "validation": run.get("validation", {})}
         event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
                        "delivery_conflict_detected", received_at, delivery_id=delivery_id,
-                       details={"reason": "same_delivery_id_different_content"})
+                       details={
+                           "reason": "same_delivery_id_different_content",
+                           "head_sha": delivery_revision,
+                           "content_digest": digest,
+                           "path": f"delivery-conflicts/{run['run_id']}/{delivery_id}/{delivery_revision}/delivery.json",
+                       })
         conflicted = json.loads(json.dumps(run))
         conflicted["last_event_sequence"] = event["sequence"]
         conflicted["updated_at"] = received_at
@@ -449,13 +454,17 @@ def archive_verified(source_root: Path, archive_root: Path, relative_paths: list
 
 def archive_delivery(inbox_root: Path, archive_root: Path, *,
                     delivery: dict[str, Any], delivery_path: str,
-                    run: dict[str, Any], events: list[dict[str, Any]]) -> list[str]:
+                    run: dict[str, Any], events: list[dict[str, Any]],
+                    conflict_revision: str | None = None) -> list[str]:
     """Arkistoi paketin, run-tietueen ja koko tapahtumahistorian ja varmista takaisinluvun."""
     delivery_id = delivery["delivery_id"]
     run_id = run["run_id"]
     metadata_file = safe_path(inbox_root, delivery_path)
     source_package = metadata_file.parent
-    archive_package_relative = f"deliveries/{run_id}/{delivery_id}"
+    archive_package_relative = (
+        f"delivery-conflicts/{run_id}/{delivery_id}/{conflict_revision}"
+        if conflict_revision else f"deliveries/{run_id}/{delivery_id}"
+    )
     copied: list[tuple[str, str]] = []
     for source in sorted(source_package.rglob("*")):
         if source.is_symlink():
