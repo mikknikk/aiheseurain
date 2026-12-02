@@ -5,8 +5,8 @@
   "task_request": {
     "schema_version": "2.0.0",
     "repository": "instance",
-    "path": "data/tehtava.json",
-    "revision": "cccccccccccccccccccccccccccccccccccccccc"
+    "path": "tasks/20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32/task.json",
+    "revision": "ffffffffffffffffffffffffffffffffffffffff"
   },
   "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "instance_revision": "cccccccccccccccccccccccccccccccccccccccc",
