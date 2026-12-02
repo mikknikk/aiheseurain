@@ -167,13 +167,15 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
 
 def _event(run_id: str, sequence: int, event_type: str, occurred_at: str,
            *, delivery_id: str | None = None, proposal_id: str | None = None,
-           actor: dict[str, str] | None = None,
+           attempt_id: str | None = None, actor: dict[str, str] | None = None,
            details: dict[str, Any] | None = None) -> dict[str, Any]:
     references = {}
     if delivery_id:
         references["delivery_id"] = delivery_id
     if proposal_id:
         references["proposal_id"] = proposal_id
+    if attempt_id:
+        references["attempt_id"] = attempt_id
     return {
         "event_id": str(uuid.uuid4()), "run_id": run_id, "sequence": sequence,
         "event_type": event_type, "occurred_at": occurred_at,
@@ -589,6 +591,36 @@ def start_receiver_retry(run: dict[str, Any], *, now: str,
     if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
         raise ReceiverError("retry_event_sequence_invalid")
     return {**result, "run": updated}
+
+
+def fail_receiver_retry(run: dict[str, Any], *, now: str, reason: str,
+                        prior_events: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Tallenna yritysrajan saavuttaminen ilman uutta retryä ja säilytä tapahtumajälki."""
+    history = prior_events or []
+    updated = json.loads(json.dumps(run))
+    retry_state = updated.get("retry_state")
+    attempt_id = None
+    if isinstance(retry_state, dict):
+        retry_state["status"] = "failed"
+        attempt_id = retry_state.get("attempt_id")
+    updated["receiver_status"] = "failed"
+    updated["task_lifecycle"] = "failed"
+    updated["outcome"] = "failed"
+    sequence = int(updated.get("last_event_sequence", 0)) + 1
+    event = _event(
+        run["run_id"], sequence, "run_failed", now, attempt_id=attempt_id,
+        details={"reason": "receiver_retry_exhausted", "message": str(reason)[:4000]},
+    )
+    updated["last_event_sequence"] = sequence
+    updated["updated_at"] = now
+    catalog = load_schema_catalog()[0]
+    if validate_data(event, EVENT_SCHEMA, catalog, "receiver_retry_failed_event"):
+        raise ReceiverError("receiver_retry_failed_event_invalid")
+    if validate_data(updated, RUN_SCHEMA, catalog, "receiver_retry_failed_run"):
+        raise ReceiverError("receiver_retry_failed_run_invalid")
+    if validate_event_stream(history + [event], run["run_id"], last_event_sequence=sequence):
+        raise ReceiverError("receiver_retry_failed_event_stream_invalid")
+    return {"run": updated, "event": event, "status": "failed"}
 
 
 def _atomic_write(path: Path, payload: bytes) -> None:
