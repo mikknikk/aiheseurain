@@ -94,7 +94,8 @@
             "accepted",
             "rejected",
             "archived",
-            "timed_out"
+            "timed_out",
+            "failed"
           ]
         },
         "outcome": {
@@ -510,7 +511,8 @@
           "enum": [
             "scheduled",
             "running",
-            "timed_out"
+            "timed_out",
+            "failed"
           ]
         },
         "attempt_number": {
