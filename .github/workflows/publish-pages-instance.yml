@@ -205,6 +205,12 @@ jobs:
             --apply
           git -C public config user.name "github-actions[bot]"
           git -C public config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote_main=$(git -C public ls-remote origin refs/heads/main | cut -f1)
+          remote_inbox=$(git -C public ls-remote origin refs/heads/raportit-inbox | cut -f1)
+          remote_archive=$(git -C public ls-remote origin refs/heads/raportit-arkisto | cut -f1)
+          test "$remote_main" = "$(cat "$RUNNER_TEMP/a16-main-head")"
+          test "$remote_inbox" = "$(cat "$RUNNER_TEMP/a16-raportit-inbox-head")"
+          test "$remote_archive" = "$(git -C archive rev-parse HEAD)"
           git -C public add -A
           if ! git -C public diff --cached --quiet; then
             git -C public commit -m "publish: add approved V2 content"
