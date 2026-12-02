@@ -14,6 +14,8 @@ Vaiheet on ketjutettu GitHub Actionsin `needs`-riippuvuuksilla. Vastaanotto käy
 
 Cronin tehtävä on vain lähettää yksi `workflow_dispatch`-pyyntö. Se ei itse käsittele jonoa, inboxia, arkistoa eikä julkaisutiedostoja. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä.
 
+Kaikki Aiheseuraimen tehtävä- ja ylläpitomääritysten omat `scheduled`-käynnistykset toteutetaan jonotuksen kautta: ulkoinen cron käynnistää orkestroijan, ja jonotarkistus arvioi tehtävien erääntymisen. Instanssin käynnistysvalidointi hylkää GitHub Actionsin `schedule`-triggerin jonotustyönkulussa, jotta rinnakkaista ajastuslähdettä ei voi ottaa vahingossa käyttöön. Ohjelmistorepositorion Dependabotin viikoittainen riippuvuuspäivitysten tarkistus on tästä erillinen ylläpitopalvelu, ei Aiheseuraimen ajoketjun ajastus.
+
 **Tuottajan rajaus:** orkestroija ei suorita tutkimus- tai raporttituotantoa. V2-tuottajalle ei ole tässä toteutuksessa automaattisesti käynnistettävää Actions-ajuria. Tuottajan on edelleen tuotettava toimitus erillisen sovitun tuottajakanavan kautta; orkestroija vastaanottaa sen seuraavalla cron-kierroksella. Tämä muutos automatisoi työnkulkujen käynnistyksen, ei itse sisällöntuotantoa.
 
 ## Tiedostot
