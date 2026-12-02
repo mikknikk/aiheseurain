@@ -1,10 +1,11 @@
 """Integration-style recovery tests for archive-first publication and Pages verification."""
 from __future__ import annotations
 
-import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
+from urllib.parse import urlsplit
 from pathlib import Path
 from unittest.mock import patch
 
@@ -124,14 +125,22 @@ class PublicationRecoveryTests(unittest.TestCase):
             manifest = build_pages(public, archive, output, pages_manifest)
             self.assertTrue((output / "publications/p1/index.html").exists())
             self.assertFalse((output / "deliveries/raw.json").exists())
-            self.assertEqual(
-                verify_pages(
-                    "https://mikknikk.github.io/aiheseuranta/",
-                    pages_manifest,
-                    attempts=1,
-                ),
-                ["publications/p1/index.html", "index.html"],
-            ) if False else None
+            deployed = {
+                "publications/p1/index.html": content,
+                "index.html": (output / "index.html").read_bytes(),
+            }
+            def fetch(request, timeout=20):
+                path = urlsplit(request.full_url).path.split("/aiheseuranta/", 1)[-1]
+                return FakeResponse(deployed[path])
+            with patch("scripts.verify_pages.urllib.request.urlopen", side_effect=fetch):
+                self.assertEqual(
+                    verify_pages(
+                        "https://mikknikk.github.io/aiheseuranta/",
+                        pages_manifest,
+                        attempts=1,
+                    ),
+                    ["publications/p1/index.html", "index.html"],
+                )
             self.record(archive, private_manifest, "passed")
             final_run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
             final_events = [json.loads(line) for line in (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
