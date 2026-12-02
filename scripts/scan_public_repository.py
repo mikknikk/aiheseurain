@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+from datetime import date
 import json
 import re
 import subprocess
@@ -17,9 +18,14 @@ if str(ROOT) not in sys.path:
 
 from scripts.v2_receiver import SECRET_PATTERNS, _scan_structured  # noqa: E402
 
-HETU = re.compile(rb"\b\d{6}[+-A]\d{3}[0-9A-Y]\b", re.IGNORECASE)
+HETU = re.compile(rb"(?<![A-Z0-9])(\d{2})(\d{2})(\d{2})([+-A])(\d{3})([0-9A-Y])(?![A-Z0-9])", re.IGNORECASE)
+HETU_CHECKSUM_ALPHABET = "0123456789ABCDEFHJKLMNPRSTUVWXY"
 EMAIL = re.compile(rb"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
-FINNISH_PHONE = re.compile(rb"(?<![A-Z0-9])(?:\+358|0)[\s().-]?(?:\d[\s().-]?){7,11}(?![A-Z0-9])", re.IGNORECASE)
+FINNISH_PHONE = re.compile(
+    rb"(?<![A-Z0-9])(?:\+358[\s().-]?(?:4\d|[1-9])[\s().-]?\d{6,8}|"
+    rb"0(?:4\d|[1-9])[\s().-]\d{6,8}|0(?:4\d|[1-9])[\s().-]\d{3,4}[\s().-]\d{3,4})(?![A-Z0-9])",
+    re.IGNORECASE,
+)
 PRIVATE_URL = re.compile(
     rb"(?i)\bhttps?://(?:localhost|127(?:\.\d{1,3}){3}|10(?:\.\d{1,3}){3}|"
     rb"192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?::\d+)?"
@@ -87,6 +93,20 @@ def _tree_entries(repo: Path, commit: str) -> list[tuple[str, str, str, str]]:
     return entries
 
 
+def _has_valid_hetu(data: bytes) -> bool:
+    for match in HETU.finditer(data):
+        day, month, year, century, individual, checksum = match.groups()
+        full_year = {b"+": 1800, b"-": 1900, b"A": 2000}[century.upper()] + int(year)
+        try:
+            date(full_year, int(month), int(day))
+        except ValueError:
+            continue
+        check_value = int(day + month + year + individual) % 31
+        if HETU_CHECKSUM_ALPHABET[check_value] == checksum.decode("ascii").upper():
+            return True
+    return False
+
+
 def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, str]]:
     if b"\x00" in data:
         return [{"severity": "high", "code": "unscannable_binary_blob", "blob": object_id, "path": sorted(paths)[0]}]
@@ -97,12 +117,13 @@ def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, s
         if pattern.search(data):
             findings.append({"severity": severity, "code": code, "blob": object_id, "path": sorted(paths)[0]})
     for pattern, code in (
-        (HETU, "finnish_personal_identity_code"),
         (FINNISH_PHONE, "personal_phone_number"),
         (PRIVATE_URL, "private_network_url"),
     ):
         if pattern.search(data):
             findings.append({"severity": "high", "code": code, "blob": object_id, "path": sorted(paths)[0]})
+    if _has_valid_hetu(data):
+        findings.append({"severity": "high", "code": "finnish_personal_identity_code", "blob": object_id, "path": sorted(paths)[0]})
     for match in EMAIL.finditer(data):
         address = match.group(0).lower()
         if address == BOT_EMAIL or any(domain in address for domain in PLACEHOLDER_EMAIL_DOMAINS):
