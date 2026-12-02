@@ -67,6 +67,34 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         self.assertIn("<h1>A &amp; B &lt;C&gt;</h1>", document)
         self.assertIn('content="D &amp; E"', document)
 
+    def test_includes_correction_relation_metadata(self):
+        request = {
+            "publication_request_id": "html-correction",
+            "target_id": "html-public",
+            "artifact_ids": ["research-report"],
+            "supersedes_publication_id": "223e4567-e89b-42d3-a456-426614174000",
+        }
+        result = self.adapter.prepare(
+            publication_id="123e4567-e89b-42d3-a456-426614174000",
+            request=request,
+            target=self.target,
+            artifacts={"research-report": self.artifact},
+        )
+        self.assertIn(
+            'name="aiheseurain:supersedes-publication-id" content="223e4567-e89b-42d3-a456-426614174000"',
+            result.content.decode("utf-8"),
+        )
+
+    def test_rejects_invalid_correction_relation_identifier(self):
+        request = {"supersedes_publication_id": "not-a-uuid"}
+        with self.assertRaisesRegex(PublicationError, "html_supersedes_publication_id_invalid"):
+            self.adapter.prepare(
+                publication_id="123e4567-e89b-42d3-a456-426614174000",
+                request=request,
+                target=self.target,
+                artifacts={"research-report": self.artifact},
+            )
+
     def test_html_fragment_is_canonicalized(self):
         rendered = validate_html_fragment(b"<p>One &amp; two</p>")
         self.assertEqual(rendered, "<p>One &amp; two</p>")
