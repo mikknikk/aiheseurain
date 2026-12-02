@@ -115,9 +115,9 @@ jobs:
           report_dir="$RUNNER_TEMP/a16-dependencies"
           mkdir -p "$report_dir"
           mapfile -d '' manifests < <(find software public -type f -name 'requirements*.txt' -print0 | sort -z)
-          (("\${#manifests[@]}" > 0))
-          for index in "\${!manifests[@]}"; do
-            pip-audit --strict --format json -r "\${manifests[$index]}" > "$report_dir/$index.json"
+          ((${#manifests[@]} > 0))
+          for index in "${!manifests[@]}"; do
+            pip-audit --strict --format json -r "${manifests[$index]}" > "$report_dir/$index.json"
           done
           python - "$report_dir" "$RUNNER_TEMP/a16-dependencies.json" <<'PY'
           import hashlib, json, pathlib, sys
@@ -162,7 +162,7 @@ jobs:
             --configuration-report "$RUNNER_TEMP/a16-configuration.json" \
             --dependency-report "$RUNNER_TEMP/a16-dependencies.json" \
             --phase pre_main \
-            --software-revision "\${{ inputs.software_revision }}" \
+            --software-revision "${{ inputs.software_revision }}" \
             --instance-revision "$INSTANCE_REVISION"
 
       - name: Persist publication intents before public writes
@@ -276,7 +276,7 @@ jobs:
             --configuration-report "$RUNNER_TEMP/a16-configuration.json" \
             --dependency-report "$RUNNER_TEMP/a16-dependencies.json" \
             --phase pre_pages_deploy \
-            --software-revision "\${{ inputs.software_revision }}" \
+            --software-revision "${{ inputs.software_revision }}" \
             --instance-revision "$INSTANCE_REVISION"
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
