@@ -43,6 +43,45 @@ class PagesWorkflowTests(unittest.TestCase):
         names = [step["name"] for step in steps]
         self.assertLess(names.index("Apply staged payloads to public main"), names.index("Build allowlisted Pages artifact"))
 
+    def test_a16_repository_and_artifact_gate_precedes_public_main_write(self):
+        steps = self.workflow["jobs"]["prepare"]["steps"]
+        names = [step["name"] for step in steps]
+        audit = names.index("Run A16 repository history and configuration audit")
+        dependencies = names.index("Audit every pinned Python dependency manifest")
+        artifact_scan = names.index("Scan exact staged publication bytes")
+        evidence = names.index("Record pre-main A16 evidence in canonical history")
+        intent = names.index("Persist publication intents before public writes")
+        race_check = names.index("Confirm audited public and inbox branches have not changed")
+        public_write = names.index("Apply staged payloads to public main")
+        self.assertLess(audit, dependencies)
+        self.assertLess(dependencies, artifact_scan)
+        self.assertLess(artifact_scan, evidence)
+        self.assertLess(evidence, intent)
+        self.assertLess(intent, race_check)
+        self.assertLess(race_check, public_write)
+        for index in (audit, dependencies, artifact_scan, evidence):
+            self.assertEqual(steps[index]["if"], "steps.prepare.outputs.has_publications == 'true'")
+
+    def test_final_pages_bytes_are_scanned_and_recorded_before_upload(self):
+        steps = self.workflow["jobs"]["prepare"]["steps"]
+        names = [step["name"] for step in steps]
+        scan = names.index("Scan exact final Pages artifact before deployment")
+        record = names.index("Record pre-deploy A16 evidence in canonical history")
+        upload = names.index("Upload Pages artifact")
+        self.assertLess(scan, record)
+        self.assertLess(record, upload)
+        self.assertIn("scan_publication_artifacts.py", steps[scan]["run"])
+        self.assertIn("pre_pages_deploy", steps[record]["run"])
+
+    def test_history_and_branch_race_are_part_of_a16_gate(self):
+        steps = self.workflow["jobs"]["prepare"]["steps"]
+        audit = next(step for step in steps if step["name"] == "Run A16 repository history and configuration audit")
+        self.assertIn("scan_public_repository.py", audit["run"])
+        self.assertIn("--report", audit["run"])
+        race = next(step for step in steps if step["name"] == "Confirm audited public and inbox branches have not changed")
+        self.assertIn("ls-remote", race["run"])
+        self.assertIn("a16-raportit-inbox-head", race["run"])
+
     def test_deployment_and_verification_are_separate_jobs(self):
         jobs = self.workflow["jobs"]
         self.assertEqual(jobs["deploy"]["needs"], "prepare")
