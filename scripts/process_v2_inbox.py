@@ -1,0 +1,193 @@
+"""Käsittele v2-inboxin toimitukset arkistoon ennen inboxin tyhjennystä.
+
+Skripti muokkaa vain sille annettuja paikallisia checkout-hakemistoja. Git-commitit
+ja CAS-pushit tehdään erillisessä GitHub Actions -työnkulussa, jotta arkisto voidaan
+julkaista ja varmentaa ennen inbox-toimitusten poistamista.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from scripts.v2_receiver import (
+    ReceiverError,
+    archive_delivery,
+    cleanup_inbox_after_archive,
+    receive_delivery,
+    safe_path,
+)
+
+SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ReceiverError(f"invalid_json:{path}") from error
+    if not isinstance(value, dict):
+        raise ReceiverError(f"json_object_required:{path}")
+    return value
+
+
+def read_events(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    events: list[dict[str, Any]] = []
+    try:
+        for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                raise ReceiverError(f"empty_event_line:{path}:{line_number}")
+            value = json.loads(line)
+            if not isinstance(value, dict):
+                raise ReceiverError(f"event_object_required:{path}:{line_number}")
+            events.append(value)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ReceiverError(f"invalid_event_history:{path}") from error
+    return events
+
+
+def git_show(repository: Path, revision: str, relative_path: str) -> dict[str, Any]:
+    if not SHA.fullmatch(revision):
+        raise ReceiverError("invalid_task_request_revision")
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(repository), "merge-base", "--is-ancestor", revision, "HEAD"],
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            raise ReceiverError("task_request_revision_not_in_archive_history")
+        content = subprocess.run(
+            ["git", "-C", str(repository), "show", f"{revision}:{relative_path}"],
+            check=True, capture_output=True,
+        ).stdout.decode("utf-8")
+        value = json.loads(content)
+    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ReceiverError("task_request_snapshot_unreadable") from error
+    if not isinstance(value, dict):
+        raise ReceiverError("task_request_snapshot_not_object")
+    return value
+
+
+def load_all_runs(archive_root: Path) -> list[dict[str, Any]]:
+    runs_root = archive_root / "runs"
+    if not runs_root.exists():
+        return []
+    runs: list[dict[str, Any]] = []
+    for path in sorted(runs_root.glob("*/run.json")):
+        safe_path(archive_root, path.relative_to(archive_root).as_posix())
+        runs.append(read_json(path))
+    return runs
+
+
+def process_inbox(
+    inbox_root: Path,
+    archive_root: Path,
+    inbox_revision: str,
+) -> dict[str, Any]:
+    """Käsittele jokainen inbox-paketti; älä poista lähdetiedostoja."""
+    if not SHA.fullmatch(inbox_revision):
+        raise ReceiverError("invalid_inbox_revision")
+    deliveries_root = inbox_root / "deliveries"
+    metadata_files = sorted(deliveries_root.glob("*/delivery.json")) if deliveries_root.exists() else []
+    cleanup_paths: list[str] = []
+    outcomes: list[dict[str, str]] = []
+
+    for metadata_path in metadata_files:
+        delivery_path = metadata_path.relative_to(inbox_root).as_posix()
+        safe_path(inbox_root, delivery_path)
+        delivery = read_json(metadata_path)
+        delivery_id = metadata_path.parent.name
+        if delivery.get("delivery_id") != delivery_id:
+            raise ReceiverError("delivery_directory_id_mismatch")
+        run_id = delivery.get("run_id")
+        if not isinstance(run_id, str) or not run_id:
+            raise ReceiverError("delivery_missing_run_id")
+
+        run_relative = f"runs/{run_id}/run.json"
+        run_path = safe_path(archive_root, run_relative)
+        run = read_json(run_path)
+        task_reference = run.get("task_request", {})
+        if task_reference.get("repository") != "instance":
+            raise ReceiverError("unsupported_task_request_repository")
+        task_path = task_reference.get("path")
+        expected_task_path = f"tasks/{run_id}/task.json"
+        if task_path != expected_task_path:
+            raise ReceiverError("task_request_path_mismatch")
+        task = git_show(archive_root, task_reference.get("revision", ""), task_path)
+        if task.get("run_id") != run_id:
+            raise ReceiverError("task_request_run_id_mismatch")
+
+        events_path = archive_root / "runs" / run_id / "events.jsonl"
+        prior_events = read_events(events_path)
+        all_runs = load_all_runs(archive_root)
+        result = receive_delivery(
+            delivery,
+            task,
+            run,
+            delivery_path=delivery_path,
+            delivery_revision=inbox_revision,
+            instance_root=inbox_root,
+            prior_events=prior_events,
+            all_runs=all_runs,
+        )
+        conflict_revision = inbox_revision if result["status"] == "conflict" else None
+        full_events = prior_events + result["events"]
+        verified = archive_delivery(
+            inbox_root,
+            archive_root,
+            delivery=delivery,
+            delivery_path=delivery_path,
+            run=result["run"],
+            events=full_events,
+            conflict_revision=conflict_revision,
+        )
+        cleanup_paths.extend(verified)
+        outcomes.append({"delivery_id": delivery_id, "run_id": run_id, "status": result["status"]})
+
+    return {"paths": sorted(set(cleanup_paths)), "outcomes": outcomes}
+
+
+def cleanup_from_manifest(inbox_root: Path, manifest_path: Path) -> None:
+    manifest = read_json(manifest_path)
+    paths = manifest.get("paths")
+    if not isinstance(paths, list) or any(not isinstance(path, str) for path in paths):
+        raise ReceiverError("invalid_cleanup_manifest")
+    cleanup_inbox_after_archive(inbox_root, paths)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Käsittele v2-inbox turvallisesti arkistoon.")
+    parser.add_argument("--inbox-root", type=Path, required=True)
+    parser.add_argument("--archive-root", type=Path)
+    parser.add_argument("--inbox-revision")
+    parser.add_argument("--manifest-output", type=Path)
+    parser.add_argument("--cleanup-manifest", type=Path)
+    args = parser.parse_args()
+    try:
+        if args.cleanup_manifest:
+            cleanup_from_manifest(args.inbox_root, args.cleanup_manifest)
+            print("Inboxin varmennetut toimitukset poistettiin.")
+            return 0
+        if not args.archive_root or not args.inbox_revision or not args.manifest_output:
+            parser.error("--archive-root, --inbox-revision ja --manifest-output vaaditaan käsittelyssä")
+        manifest = process_inbox(args.inbox_root, args.archive_root, args.inbox_revision)
+        args.manifest_output.parent.mkdir(parents=True, exist_ok=True)
+        args.manifest_output.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(json.dumps(manifest["outcomes"], ensure_ascii=False))
+        return 0
+    except (OSError, ReceiverError, ValueError) as error:
+        print(f"V2-vastaanotto pysäytettiin turvallisesti: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
