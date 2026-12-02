@@ -71,7 +71,7 @@ class V2DeliveryReferenceTests(unittest.TestCase):
             if "research-report" in request["artifact_ids"]
         ]
         self.assertEqual(len(report_uses), 2)
-        self.assertEqual(validate_delivery_references(delivery, expected_software_revision="a" * 40, expected_instance_revision="c" * 40), [])
+        self.assertEqual(validate_delivery_references(delivery), [])
 
     def test_derived_artifact_must_reference_another_artifact_in_same_delivery(self):
         delivery = self.example("delivery-production-v2-example.json")
