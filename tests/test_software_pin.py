@@ -27,8 +27,6 @@ jobs:
 
 VALID_QUEUE_WORKFLOW = f"""
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -149,6 +147,19 @@ class SoftwarePinTests(unittest.TestCase):
                 VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
             ),
             [],
+        )
+
+    def test_queue_workflow_rejects_github_actions_schedule(self) -> None:
+        workflow = VALID_QUEUE_WORKFLOW.replace(
+            "  workflow_dispatch:\\n", '  workflow_dispatch:\\n  schedule:\\n    - cron: "*/15 * * * *"\\n'
+        )
+        self.assertTrue(
+            any(
+                "schedule-triggeriä" in error
+                for error in validate_software_pin(
+                    VALID_CONFIG, VALID_WORKFLOW, SOFTWARE_SHA, workflow
+                )
+            )
         )
 
     def test_queue_workflow_requires_workflow_dispatch(self) -> None:
