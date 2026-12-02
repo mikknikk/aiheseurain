@@ -230,6 +230,58 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "production_task_id": production_id, "task_type": "research",
         }
 
+    def add_persistent_production_definition(self, task):
+        policy = json.loads((self.instance / "config/task-types/research.json").read_text(encoding="utf-8"))["execution_policy"]
+        production_id = task["production_task_id"]
+        target = {
+            "id": "lichen-html", "format": "html", "enabled": True,
+            "settings": {
+                "title": "Jäkälien käyttö ravintona",
+                "description": "Tutkimus jäkälien ravintokäytöstä.",
+                "language": "fi",
+            },
+        }
+        guide = "docs/production-tasks/lichen-nutrition-research.md"
+        self.write(self.instance / guide, "# Jäkälätutkimuksen tuotanto-ohje")
+        self.write(self.instance / "config/production-tasks/lichen-nutrition-research.json", {
+            "schema_version": "1.0.0",
+            "production_task_id": production_id,
+            "description": "Kertaluonteinen tutkimus jäkälien käytöstä ravintona.",
+            "enabled": True,
+            "task_type": "research",
+            "profiles": [],
+            "settings": {"question": "Tutki jäkälien käyttöä ihmisravintona.", "scope": "Kattava ajaton tutkimus."},
+            "inputs": [],
+            "publication_targets": [target],
+            "instruction": guide,
+            "execution": {"mode": "manual"},
+            "execution_policy": policy,
+        })
+        task["resolved_config"]["question"] = "Tutki jäkälien käyttöä ihmisravintona."
+        task["resolved_config"]["scope"] = "Kattava ajaton tutkimus."
+        task["resolved_config"]["publication_targets"] = [target]
+        task["instructions"].append({
+            "id": "production-guide", "repository": "instance",
+            "path": guide, "revision": self.instance_sha,
+        })
+
+    def test_production_publication_targets_are_in_locked_snapshot(self):
+        task = self.production_task_v2()
+        self.add_persistent_production_definition(task)
+        self.assertEqual(self.validate_task(task), [])
+
+    def test_production_publication_target_mismatch_is_rejected(self):
+        task = self.production_task_v2()
+        self.add_persistent_production_definition(task)
+        task["resolved_config"]["publication_targets"][0]["enabled"] = False
+        self.assertTrue(any("merge_mismatch" in error for error in self.validate_task(task)))
+
+    def test_production_publication_target_settings_mismatch_is_rejected(self):
+        task = self.production_task_v2()
+        self.add_persistent_production_definition(task)
+        task["resolved_config"]["publication_targets"][0]["settings"]["language"] = "en"
+        self.assertTrue(any("merge_mismatch" in error for error in self.validate_task(task)))
+
     def tracking_task_v2(self):
         policy = self.add_research_type()
         tracking_id = "5b2e4a77-1d80-4c1b-a7c2-9f4b11b6e111"
