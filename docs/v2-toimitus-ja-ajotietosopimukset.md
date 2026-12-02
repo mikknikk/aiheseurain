@@ -152,7 +152,7 @@ Jokainen julkaisu on oma tietueensa, jossa on vähintään publication_id, publi
 Julkaisun tila ei ole sama kuin toimituksen tai ajon tila. Yksi julkaisu voi epäonnistua muiden onnistumatta; ajo voi jäädä osittain onnistuneeksi. Julkaisun uudelleenyritys on idempotentti ja sidotaan samaan julkaisutunnisteeseen tai eksplisiittiseen uuteen yritykseen.
 
 
-## 4.1 Kanoninen v2-tilahaara ja säilytyspolut
+### 4.3 Kanoninen v2-tilahaara ja säilytyspolut
 
 V2:n operatiivinen tila tallennetaan instanssirepositorion `raportit-arkisto`-haaraan. Sama haara on kanoninen jo ennen ensimmäistä toimitusta: tehtäväpyyntö luodaan ensin omaan muuttumattomaan tiedostoonsa, minkä jälkeen alustava run-tietue ja tapahtumahistoria luodaan sinne ennen tuottajan käynnistymistä. Arkistohaaraan lisätään myöhemmin kaikki käsitellyt toimitukset, sekä hyväksytyt että hylätyt.
 
