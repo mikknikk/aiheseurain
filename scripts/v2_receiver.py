@@ -32,6 +32,7 @@ DEFAULT_LIMITS = {"max_files": 500, "max_file_bytes": 10_000_000, "max_total_byt
 SECRET_PATTERNS = (
     (re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), "critical", "private_key"),
     (re.compile(rb"(?i)gh[pousr]_[A-Za-z0-9]{20,}"), "critical", "github_token"),
+    (re.compile(rb"(?i)\\bhttp://"), "warning", "insecure_http_url"),
     (re.compile(rb"(?i)github_pat_[A-Za-z0-9_]{20,}"), "critical", "github_token"),
     (re.compile(rb"(?i)AKIA[0-9A-Z]{16}"), "high", "cloud_access_key"),
     (re.compile(rb"(?i)\b(?:javascript|vbscript)\s*:"), "high", "unsafe_url_scheme"),
@@ -131,8 +132,11 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
                 continue
             data = path.read_bytes()
             findings = _scan_bytes(data, path_text)
-            if findings:
-                errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in findings)
+            blocking = [item for item in findings if item["severity"] in ("critical", "high")]
+            warnings = [item for item in findings if item["severity"] == "warning"]
+            errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in blocking)
+            errors.extend(f"{path_text}:warning:{item['code']}" for item in warnings)
+            if blocking:
                 continue
             if artifact.get("media_type") in ("application/json", "application/ld+json"):
                 try:
@@ -159,8 +163,13 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
 
 
 def _event(run_id: str, sequence: int, event_type: str, occurred_at: str,
-           *, delivery_id: str | None = None, details: dict[str, Any] | None = None) -> dict[str, Any]:
-    references = {"delivery_id": delivery_id} if delivery_id else {}
+           *, delivery_id: str | None = None, proposal_id: str | None = None,
+           details: dict[str, Any] | None = None) -> dict[str, Any]:
+    references = {}
+    if delivery_id:
+        references["delivery_id"] = delivery_id
+    if proposal_id:
+        references["proposal_id"] = proposal_id
     return {
         "event_id": str(uuid.uuid4()), "run_id": run_id, "sequence": sequence,
         "event_type": event_type, "occurred_at": occurred_at,
@@ -253,18 +262,22 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
         expected_instance_revision=run.get("instance_revision"),
     ))
     artifact_checks, artifact_errors = verify_artifacts(delivery, instance_root, limits)
-    errors.extend(artifact_errors)
+    artifact_warnings = [item for item in artifact_errors if ":warning:" in item]
+    errors.extend(item for item in artifact_errors if ":warning:" not in item)
     serialized = json.dumps(delivery, ensure_ascii=False, sort_keys=True).encode("utf-8")
     findings = _scan_structured(delivery) + _scan_bytes(serialized, "delivery.json")
-    errors.extend(f"delivery:{item['code']}:{item['severity']}" for item in findings)
+    errors.extend(f"delivery:{item['code']}:{item['severity']}" for item in findings if item["severity"] in ("critical", "high"))
+    warnings = [f"delivery:{item['code']}:{item['severity']}" for item in findings if item["severity"] == "warning"]
+    warnings.extend(artifact_warnings)
     return {
         "status": "passed" if not errors else "failed",
         "checks": [
             {"check_id": "delivery-schema-and-task", "status": "passed" if not errors else "failed"},
-            {"check_id": "artifact-integrity-and-security", "status": "passed" if not artifact_errors and not findings else "failed"},
+            {"check_id": "artifact-integrity-and-security", "status": "passed" if not any(":warning:" not in item for item in artifact_errors) and not any(item["severity"] in ("critical", "high") for item in findings) else "failed"},
         ],
         "artifact_checks": artifact_checks,
         "errors": errors,
+        "warnings": warnings,
     }
 
 
