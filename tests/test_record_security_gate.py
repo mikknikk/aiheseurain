@@ -99,6 +99,22 @@ class RecordSecurityGateTests(unittest.TestCase):
             self.assertEqual(gate["status"], "passed")
             self.assertEqual(gate["artifact_sha256"], "b" * 64)
 
+    def test_new_archive_revision_creates_new_gate_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fixture = self.fixture(Path(temp))
+            self.assertEqual(self.call_gate(fixture), 1)
+            repository = fixture[3]
+            report = json.loads(repository.read_text(encoding="utf-8"))
+            report["branch_revisions"]["raportit-arkisto"] = "5" * 40
+            repository.write_text(json.dumps(report), encoding="utf-8")
+            self.assertEqual(self.call_gate(fixture), 1)
+            events = [json.loads(line) for line in (fixture[-1] / "events.jsonl").read_text().splitlines()]
+            self.assertEqual(len(events), 2)
+            self.assertNotEqual(
+                events[0]["details"]["security_gate"]["branch_revisions"],
+                events[1]["details"]["security_gate"]["branch_revisions"],
+            )
+
     def test_pages_deploy_gate_requires_matching_pre_main_gate(self):
         with tempfile.TemporaryDirectory() as temp:
             fixture = self.fixture(Path(temp))
