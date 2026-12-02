@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from dataclasses import dataclass
@@ -30,6 +32,19 @@ class FakePlan:
 
 
 class PrepareV2PublicationsTests(unittest.TestCase):
+    def test_cli_imports_when_started_outside_repository_root(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "prepare_v2_publications.py"
+        with tempfile.TemporaryDirectory() as working_directory:
+            result = subprocess.run(
+                [sys.executable, str(script), "--help"],
+                cwd=working_directory,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--archive-root", result.stdout)
+
     def fixture(self, root: Path):
         archive = root / "archive"
         public = root / "public"
