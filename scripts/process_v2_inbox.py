@@ -11,6 +11,8 @@ import json
 import re
 import subprocess
 import sys
+import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,10 @@ from scripts.v2_receiver import (
     cleanup_inbox_after_archive,
     DEFAULT_LIMITS,
     receive_delivery,
+    schedule_receiver_retry,
+    start_receiver_retry,
+    parse_time,
+    utc_now,
     safe_path,
 )
 
@@ -103,6 +109,83 @@ def load_all_runs(archive_root: Path) -> list[dict[str, Any]]:
         safe_path(archive_root, path.relative_to(archive_root).as_posix())
         runs.append(read_json(path))
     return runs
+
+
+def process_delivery_with_retry(
+    delivery: dict[str, Any],
+    task: dict[str, Any],
+    run: dict[str, Any],
+    *,
+    inbox_root: Path,
+    archive_root: Path,
+    delivery_path: str,
+    inbox_revision: str,
+    prior_events: list[dict[str, Any]],
+    all_runs: list[dict[str, Any]],
+    limits: dict[str, int],
+) -> tuple[dict[str, Any], list[str]]:
+    """Suorita idempotentti vastaanotto/arkistointi ja retry vain tilapäisille I/O-virheille."""
+    current_run = run
+    current_events = list(prior_events)
+    attempt_number = 1
+    while True:
+        try:
+            result = receive_delivery(
+                delivery, task, current_run,
+                delivery_path=delivery_path, delivery_revision=inbox_revision,
+                instance_root=inbox_root, prior_events=current_events,
+                all_runs=all_runs, limits=limits,
+            )
+            conflict_revision = inbox_revision if result["status"] in ("conflict", "conflict_duplicate") else None
+            full_events = current_events + result["events"]
+            verified = archive_delivery(
+                inbox_root, archive_root, delivery=delivery,
+                delivery_path=delivery_path, run=result["run"],
+                events=full_events, conflict_revision=conflict_revision,
+            )
+            return result, verified
+        except OSError as error:
+            now = utc_now()
+            attempt_id = str(uuid.uuid4())
+            next_attempt_id = str(uuid.uuid4())
+            try:
+                scheduled = schedule_receiver_retry(
+                    current_run, task, now=now, attempt_number=attempt_number,
+                    attempt_id=attempt_id, next_attempt_id=next_attempt_id,
+                    error_class="transient", idempotent=True,
+                    prior_events=current_events,
+                )
+            except (ReceiverError, ValueError) as retry_error:
+                raise ReceiverError(f"receiver_retry_unavailable:{retry_error}") from error
+            if scheduled.get("event") is None:
+                raise ReceiverError(
+                    "receiver_retry_not_permitted:" + str(scheduled.get("decision", {}).get("reason", "unknown"))
+                ) from error
+            current_run = scheduled["run"]
+            current_events.append(scheduled["event"])
+            retry_at = current_run["retry_state"]["next_attempt_at"]
+            delay = max(0.0, (parse_time(retry_at) - parse_time(utc_now())).total_seconds())
+            time.sleep(delay)
+            started = start_receiver_retry(
+                current_run, now=utc_now(), prior_events=current_events,
+            )
+            if started.get("event") is None:
+                raise ReceiverError("receiver_retry_start_missing_event") from error
+            current_run = started["run"]
+            current_events.append(started["event"])
+            if started["status"] == "timed_out":
+                # Määräajan ylittänyt tulos jätetään inboxiin myöhempää late-delivery-käsittelyä varten.
+                archived = archive_delivery(
+                    inbox_root, archive_root, delivery=delivery,
+                    delivery_path=delivery_path, run=current_run,
+                    events=current_events,
+                )
+                return {
+                    "status": "timed_out", "run": current_run,
+                    "events": current_events[len(prior_events):],
+                    "validation": current_run.get("validation", {}),
+                }, []
+            attempt_number = int(current_run["retry_state"]["attempt_number"])
 
 
 def process_inbox(
@@ -193,27 +276,11 @@ def process_inbox(
         prior_events = read_events(events_path)
         all_runs = load_all_runs(archive_root)
         limits = resolved_receiver_limits(task)
-        result = receive_delivery(
-            delivery,
-            task,
-            run,
-            delivery_path=delivery_path,
-            delivery_revision=inbox_revision,
-            instance_root=inbox_root,
-            prior_events=prior_events,
-            all_runs=all_runs,
-            limits=limits,
-        )
-        conflict_revision = inbox_revision if result["status"] in ("conflict", "conflict_duplicate") else None
-        full_events = prior_events + result["events"]
-        verified = archive_delivery(
-            inbox_root,
-            archive_root,
-            delivery=delivery,
-            delivery_path=delivery_path,
-            run=result["run"],
-            events=full_events,
-            conflict_revision=conflict_revision,
+        result, verified = process_delivery_with_retry(
+            delivery, task, run,
+            inbox_root=inbox_root, archive_root=archive_root,
+            delivery_path=delivery_path, inbox_revision=inbox_revision,
+            prior_events=prior_events, all_runs=all_runs, limits=limits,
         )
         cleanup_paths.extend(verified)
         outcomes.append({"delivery_id": delivery_id, "run_id": run_id, "status": result["status"]})
