@@ -13,7 +13,7 @@ from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, resol
 from scripts.v2_receiver import (
     ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
-    schedule_receiver_retry, start_receiver_retry,
+    schedule_receiver_retry, start_receiver_retry, decide_warning_review,
 )
 
 
@@ -267,6 +267,46 @@ class V2ReceiverTests(unittest.TestCase):
             cleanup_inbox_after_archive(inbox, paths)
             self.assertFalse(source.exists())
 
+
+    def test_warning_finding_requires_manual_approval_before_acceptance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            artifact = delivery["artifacts"][0]
+            target = root / artifact["path"]
+            data = b'{"source":"http://example.invalid/report"}'
+            target.write_bytes(data)
+            artifact["size_bytes"] = len(data)
+            artifact["sha256"] = hashlib.sha256(data).hexdigest()
+            metadata = root / "deliveries" / delivery["delivery_id"] / "delivery.json"
+            metadata.write_text(json.dumps(delivery), encoding="utf-8")
+
+            received = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            self.assertEqual(received["status"], "review_required")
+            self.assertEqual(received["run"]["receiver_status"], "received")
+            self.assertEqual(received["run"]["task_lifecycle"], "waiting_approval")
+            self.assertNotIn("accepted_delivery_id", received["run"])
+            self.assertTrue(received["run"]["validation"]["warnings"])
+            self.assertEqual(received["events"][-1]["event_type"], "approval_requested")
+            self.assertEqual(received["run"]["approval"][0]["status"], "pending")
+
+            decision = decide_warning_review(
+                received["run"], delivery, received["events"],
+                decision="approve", actor_id="test-maintainer",
+                archive_revision="c" * 40,
+                decided_at="2026-12-02T10:05:00+02:00",
+            )
+            self.assertEqual(decision["status"], "accepted")
+            self.assertEqual(decision["run"]["receiver_status"], "accepted")
+            self.assertEqual(decision["run"]["accepted_delivery_id"], delivery["delivery_id"])
+            self.assertEqual(decision["run"]["approval"][0]["status"], "approved")
+            self.assertEqual([event["event_type"] for event in decision["events"]],
+                             ["approval_granted", "delivery_accepted"])
 
     def test_receiver_retry_uses_snapshot_and_same_run_id(self):
         with tempfile.TemporaryDirectory() as temp:
