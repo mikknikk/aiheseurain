@@ -351,8 +351,14 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                         errors.append(f"{task_path} | resolved_config.{setting_path} | protected_override | kertapyynnön asetus ei ole tehtävätyypin sallittu ylikirjoitus")
                 expected_settings = merge(expected_settings, snapshot_settings)
             expected_snapshot = merge(expected_settings, {"timezone": timezone_name, "execution_policy": execution_policy})
+            if definition is not None:
+                # Julkaisukohteet ovat tuotantomäärityksen lukittua operatiivista
+                # asetusta, eivät tehtävätyypin vapaasti ylikirjoitettavaa asetusta.
+                expected_snapshot["publication_targets"] = copy.deepcopy(
+                    definition.get("publication_targets", [])
+                )
             if snapshot != expected_snapshot:
-                errors.append(f"{task_path} | resolved_config | merge_mismatch | production-snapshot ei vastaa tehtävätyypin, profiilien ja tuotantotehtävän asetuksia")
+                errors.append(f"{task_path} | resolved_config | merge_mismatch | production-snapshot ei vastaa tehtävätyypin, profiilien, tuotantotehtävän asetuksia ja julkaisukohteita")
             validate_instruction_order(instruction_paths)
 
         if task_class == "tracking" and topic is not None:
