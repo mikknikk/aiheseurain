@@ -99,7 +99,9 @@ Viimeisin varmennus 2.12.2026:
 - Instanssirepositorion lopullinen auditointi [46902024955](https://github.com/mikknikk/aiheseuranta/actions/runs/46902024955) tarkisti 679 committia, 17 949 puupolkua ja 335 yksilöllistä blobia; estäviä löydöksiä ei ollut. Molempien repositorioiden Actions- ja riippuvuusmääritykset läpäisivät, eikä pip-audit löytänyt tunnettuja haavoittuvuuksia kummastakaan Python-vaatimusmanifestista.
 - Instanssirepon `publish-pages.yml` ja `security-audit.yml` on kiinnitetty ohjelmistorevision `2cef5ef2fd200a2368a7ccd0fb362792717ed275` A16-porttiin ja tarkistustyökaluihin.
 
-Portin live-ajo aidolla V2-julkaisulla odottaa edelleen ensimmäistä hyväksyttyä toimitusta. Tyhjä jono ei suorita julkaisukohtaista porttia.
+Uuteen ohjelmistorevisioon `2cef5ef2fd200a2368a7ccd0fb362792717ed275` kiinnitetty instanssin Pages-työnkulku suoritettiin onnistuneesti [ajossa 46903296922](https://github.com/mikknikk/aiheseuranta/actions/runs/46903296922). Jonotarkistus [46903289577](https://github.com/mikknikk/aiheseuranta/actions/runs/46903289577) palautti `empty_queue` ja `created=false`; Pages-ajo oli onnistunut no-op ja julkaisukohtaiset A16-vaiheet ohitettiin odotetusti.
+
+Portin live-ajo aidolla V2-julkaisulla odottaa edelleen ensimmäistä hyväksyttyä toimitusta. Tyhjä jono ei suorita julkaisukohtaista porttia, joten tämä no-op-ajo ei ole vielä A16-portin päästä päähän -julkaisutesti.
 
 ## 6. Rajaukset ja käyttöönotto
 
