@@ -365,7 +365,6 @@ def prepare_publications(
                 target_id=target_id,
                 details={
                     "content_digest": digest,
-                    "payload_digest": payload_digest,
                     "path": path,
                     "media_type": payload.media_type,
                 },
