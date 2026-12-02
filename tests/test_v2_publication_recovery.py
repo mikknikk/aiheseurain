@@ -4,10 +4,9 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
-from unittest.mock import patch
-from urllib.parse import urlsplit
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 from scripts.build_pages import build_pages
 from scripts.record_pages_result import record_result
