@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
@@ -20,6 +22,7 @@ RESERVED_ROOTS = {
     "index.html", "publication-manifest.json",
 }
 ALLOWED_SUFFIXES = {".html", ".htm", ".xml"}
+SAFE_PATH_PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$")
 
 
 class PagesBuildError(ValueError):
@@ -33,7 +36,7 @@ def _safe_relative_path(value: Any) -> str:
     if candidate.is_absolute() or "\\" in value or "\x00" in value:
         raise PagesBuildError("unsafe_publication_path")
     parts = value.split("/")
-    if any(part in ("", ".", "..") for part in parts):
+    if any(part in ("", ".", "..") or not SAFE_PATH_PART.fullmatch(part) for part in parts):
         raise PagesBuildError("unsafe_publication_path")
     if parts[0].lower() in RESERVED_ROOTS:
         raise PagesBuildError("reserved_publication_path")
@@ -117,7 +120,7 @@ def build_pages(
             "size_bytes": str(len(content)),
         })
     links = "\n".join(
-        f'<li><a href="{entry["path"]}">{entry["path"]}</a></li>'
+        f'<li><a href="{html.escape(entry["path"], quote=True)}">{html.escape(entry["path"])}</a></li>'
         for entry in manifest
     )
     index_content = (
