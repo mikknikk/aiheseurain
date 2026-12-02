@@ -209,6 +209,24 @@ class V2PublicationTests(unittest.TestCase):
             self.assertEqual(second["plans"][0].content_digest, first["plans"][0].content_digest)
             self.assertNotEqual(second["plans"][0].payload_digest, first["plans"][0].payload_digest)
 
+    def test_same_delivery_target_and_artifact_set_cannot_be_published_twice(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            first = prepare_publications(
+                delivery, task, run, root, self.registry(), prior_events=events,
+            )
+            delivery["publication_requests"].append({
+                "publication_request_id": "publish-tracking-report-again",
+                "target_id": "html-public",
+                "artifact_ids": ["research-report"],
+            })
+            with self.assertRaisesRegex(PublicationError, "duplicate_delivery_publication"):
+                prepare_publications(
+                    delivery, task, first["run"], root, self.registry(),
+                    prior_events=events + first["events"],
+                )
+
     def test_retry_reuses_publication_id_and_does_not_duplicate_intent(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
