@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, resolved_receiver_limits
 from scripts.v2_receiver import (
@@ -444,6 +445,63 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             self.assertFalse(unreadable.exists())
             self.assertFalse(unlinked.exists())
             self.assertFalse(missing_manifest.exists())
+
+    def test_inbox_processing_executes_configured_retry_after_transient_archive_io(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            inbox.mkdir()
+            archive.mkdir()
+            delivery, task, run = self.fixture(inbox)
+            retry = task["resolved_config"]["execution_policy"]["receiver"]["retry"]
+            retry["max_attempts"] = 2
+            retry["initial_delay_seconds"] = 1
+            retry["multiplier"] = 1
+            retry["max_delay_seconds"] = 1
+            retry["jitter_percent"] = 0
+
+            self.git(archive, "init", "-b", "main")
+            self.git(archive, "config", "user.name", "Aiheseurain tests")
+            self.git(archive, "config", "user.email", "tests@example.invalid")
+            task_path = Path("tasks") / run["run_id"] / "task.json"
+            task_file = archive / task_path
+            task_file.parent.mkdir(parents=True)
+            task_file.write_text(json.dumps(task), encoding="utf-8")
+            self.git(archive, "add", "-A")
+            self.git(archive, "commit", "-m", "Create immutable task snapshot")
+            task_revision = self.git(archive, "rev-parse", "HEAD")
+            run["task_request"]["path"] = task_path.as_posix()
+            run["task_request"]["revision"] = task_revision
+            run_file = archive / "runs" / run["run_id"] / "run.json"
+            run_file.parent.mkdir(parents=True)
+            run_file.write_text(json.dumps(run), encoding="utf-8")
+            (run_file.parent / "events.jsonl").write_text("", encoding="utf-8")
+            self.git(archive, "add", "-A")
+            self.git(archive, "commit", "-m", "Create initial run state")
+
+            from scripts.v2_receiver import archive_delivery as real_archive_delivery
+            with patch(
+                "scripts.process_v2_inbox.archive_delivery",
+                side_effect=[OSError("temporary archive I/O failure"), real_archive_delivery],
+            ) as archive_mock:
+                manifest = process_inbox(inbox, archive, "e" * 40)
+
+            self.assertEqual(archive_mock.call_count, 2)
+            self.assertEqual(manifest["outcomes"][0]["status"], "accepted")
+            updated_run = json.loads(run_file.read_text(encoding="utf-8"))
+            self.assertEqual(updated_run["run_id"], run["run_id"])
+            self.assertNotIn("retry_state", updated_run)
+            events = [
+                json.loads(line)
+                for line in (run_file.parent / "events.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual(
+                [event["event_type"] for event in events[:2]],
+                ["retry_scheduled", "retry_started"],
+            )
+            self.assertEqual(events[-1]["event_type"], "delivery_accepted")
+            self.assertEqual(updated_run["last_event_sequence"], len(events))
 
     def test_inbox_processing_archives_before_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
