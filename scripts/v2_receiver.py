@@ -581,6 +581,17 @@ def start_receiver_retry(run: dict[str, Any], *, now: str,
     return {**result, "run": updated}
 
 
+def _atomic_write(path: Path, payload: bytes) -> None:
+    """Kirjoita samaan hakemistoon väliaikaistiedoston kautta ja vaihda atomisesti."""
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        temporary.write_bytes(payload)
+        temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+
 def archive_verified(source_root: Path, archive_root: Path, relative_paths: list[str]) -> list[str]:
     """Kopioi tiedostot arkistoon, lukee takaisin ja tarkistaa SHA-256:n.
 
@@ -596,7 +607,7 @@ def archive_verified(source_root: Path, archive_root: Path, relative_paths: list
             if hashlib.sha256(destination.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
                 raise ReceiverError(f"archive_conflict:{relative}")
         else:
-            shutil.copyfile(source, destination)
+            _atomic_write(destination, source.read_bytes())
         if hashlib.sha256(destination.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
             raise ReceiverError(f"archive_verification_failed:{relative}")
         verified.append(relative)
@@ -657,13 +668,13 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
             raise ReceiverError("archive_run_stale_update")
         if new_sequence == old_sequence and run_target.read_bytes() != run_bytes:
             raise ReceiverError("archive_run_same_sequence_conflict")
-    run_target.write_bytes(run_bytes)
+    _atomic_write(run_target, run_bytes)
 
     if events_target.exists():
         old_events = events_target.read_bytes()
         if not event_bytes.startswith(old_events):
             raise ReceiverError("archive_event_history_not_append_only")
-    events_target.write_bytes(event_bytes)
+    _atomic_write(events_target, event_bytes)
 
     for source_relative, archive_relative in copied:
         archived = safe_path(archive_root, archive_relative)
@@ -708,7 +719,7 @@ def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative
         if target.exists() and target.read_bytes() != payload:
             raise ReceiverError(f"quarantine_archive_conflict:{inside}")
         if not target.exists():
-            target.write_bytes(payload)
+            _atomic_write(target, payload)
         if target.read_bytes() != payload:
             raise ReceiverError(f"quarantine_readback_failed:{inside}")
         copied.append(source_relative)
@@ -727,7 +738,7 @@ def archive_quarantine(inbox_root: Path, archive_root: Path, *, package_relative
     if record_path.exists() and record_path.read_bytes() != record_bytes:
         raise ReceiverError("quarantine_record_conflict")
     if not record_path.exists():
-        record_path.write_bytes(record_bytes)
+        _atomic_write(record_path, record_bytes)
     if record_path.read_bytes() != record_bytes:
         raise ReceiverError("quarantine_record_readback_failed")
     return copied
