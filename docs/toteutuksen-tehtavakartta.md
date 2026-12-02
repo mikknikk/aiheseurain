@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.51  
+**Versio:** 0.1.52  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -265,19 +265,23 @@ Vaiheen GitHub-issuekokonaisuus:
 - `scripts/v2_receiver.py`: v2-toimituksen skeema- ja viittaustarkistus, lähtörevisioiden ja tehtäväluokan vastaavuus, paketin täydellisyyden tarkistus, artefaktien polku-/koko-/SHA-256-tarkistus, perustason salaisuus- ja yksityisten kenttien tunnistus, duplikaatti-/ristiriitatunnistus, run-/tapahtumapäivitysten muodostus, retry- ja myöhäisen toimituksen apufunktiot sekä arkistoon kopiointi ja takaisinluvun varmennus.
 - `scripts/process_v2_inbox.py`: inbox-pakettien yhdistäminen täsmälliseen arkistohaaran run- ja tehtäväpyyntösnapshotiin, käsittely, arkistointi ja erillinen varmennettujen inbox-polkujen tyhjennysvaihe.
 - `.github/workflows/receive-v2-instance.yml`: ohjelmistorepon uudelleenkäytettävä, CAS-suojattu vastaanottotyönkulku; arkisto pushataan ennen inboxin tyhjennystä.
-- `tests/test_v2_receiver.py`: positiiviset ja negatiiviset testit vastaanotolle, duplikaateille, ristiriidoille, arkistoinnille ja manuaalisen inbox-käsittelyn arkisto-ennen-tyhjennys-järjestykselle; testit on lisätty mutta CI-tulosta ei ole tässä tarkistuksessa vahvistettu. muutoksille, polkuhyökkäyksille, salaisuuksille, ylimääräisille pakettitiedostoille, arkistoinnille, retrylle ja myöhäisille toimituksille.
+- `tests/test_v2_receiver.py`: positiiviset ja negatiiviset testit vastaanotolle, duplikaateille, ristiriidoille, polkuhyökkäyksille, salaisuuksille, ylimääräisille pakettitiedostoille, arkistoinnille, retrylle, myöhäisille toimituksille sekä arkisto-ennen-inbox-tyhjennys-järjestykselle.
+- `tests/test_schemas.py`: v2:n konfiguroitavien vastaanottorajojen skeematestit.
+- `tests/test_run_event_v2.py`: tehtävätiedoston commit-revision ja instanssimääritysten lähderevision erottamisen testit.
+- `tests/test_reusable_workflow.py`: uudelleenkäytettävän vastaanottotyönkulun oikeuksien, revision-pinnauksen ja arkistointi-ennen-inbox-tyhjennystä-järjestyksen testit. Testit on lisätty, mutta CI-tulosta ei ole tässä tarkistuksessa vahvistettu.
 - V2-toimitusesimerkkien artefaktipolut yhdenmukaistettiin tuottajapromptin `deliveries/{delivery_id}/`-pakettirakenteen kanssa.
 
 **Toteutuksen rajat ja estävät täsmennykset:**
-- Nykyinen moduuli on tiedostojärjestelmäpohjainen käsittelyydin, ei vielä GitHub-haaroihin kirjoittava vastaanottajatyönkulku. Se ei tee Git-committeja, pushia tai CAS-kirjoituksia.
-- V2-sopimukset määrittelevät arkistohaaran käsiteltyjen toimitusten ja niiden run-/events-historian säilytyspaikaksi, mutta eivät määrittele ennen toimitusta syntyvän tehtäväpyynnön ja alustavan run-/events-tilan pysyvää haaraa ja polkua. Vastaanotto ei saa päätellä tai luoda puuttuvaa alkutilaa tuottajan toimituksesta. Tämä ratkaistaan tiketissä #322.
-- Instanssirepositoriossa on tällä hetkellä vain `main`-haara; `raportit-inbox`- ja `raportit-arkisto`-haaroja ei ole luotu. Niitä ei luoda ennen kuin #322 täsmentää operatiivisen tilan haaramallin.
+- GitHub-haaraintegraatio on toteutettu ohjelmistorepon uudelleenkäytettävänä työnkulkuna ja instanssirepon manuaalisena käynnistystiedostona. Työnkulku tekee arkistopushin ensin ja poistaa inbox-toimitukset vasta arkistoinnin ja takaisinluvun varmennuksen jälkeen. Molemmat pushit ovat odotettuun HEADiin sidottuja fast-forward/CAS-päivityksiä.
+- Vastaanottotyönkulku on tarkoituksella vain `workflow_dispatch`-käynnistettävä. Se ei sisällä push- eikä schedule-triggeriä. V2-tuottajaa tai automaattista vastaanottoa ei ole aktivoitu.
+- Instanssirepoon on luotu `raportit-inbox`- ja `raportit-arkisto`-haarat. Ne sisältävät tällä hetkellä vain Gitin vaatiman tyhjän `.gitkeep`-paikkamerkin; niihin ei ole vielä luotu tehtäväpyyntöä tai ajoa.
+- Tuntematon run, puuttuva tehtäväsnapshot tai lukukelvoton toimitus pysäyttää työnkulun turvallisesti. Inbox-pakettia ei poisteta; ihmiskäsittelyn/quarantine-polun kattavuus on vielä arvioitava.
 - A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien kattava tarkistus on pakollinen ennen julkaisua vaiheessa 11. Vaiheen 10 toimituspaketin tarkistus ei korvaa sitä.
-- V2-tuottajapromptia, v2-jonoa tai v2-tehtäviä ei aktivoida. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu pysyvät muuttumattomina.
+- V1:n nykyinen jono, ulkoinen cron, ajastus, v1-promptit ja kohdekeskustelu pysyvät muuttumattomina. Uusi v2-tuottajapromptin 2.0.1-versio on tallennettu, mutta sitä ei ole otettu käyttöön.
 
 **Testaus ja varmennus:** testitiedosto lisättiin, mutta testejä ei ole tässä työssä suoritettu eikä GitHub Actions -testiajon onnistumista ole vahvistettu. Tikettejä ei suljeta ennen muutoksen laajuisten testien todellista suoritusta ja haaraintegraation toteutusta.
 
-**Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). GitHub-haarojen ja kanonisen v2-tilan integraatio riippuu tiketistä #322.
+**Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). Kanonisen tilan säilytysmalli #322 on ratkaistu ja suljettu. Vaihetta ei suljeta ennen testitulosten vahvistusta sekä #319:n tietoturvaportin ja #321:n retry-handoffin valmistumista.
 ### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
 
 **Tavoite:** julkaista vain hyväksytyt artefaktit tehtävän julkaisupyyntöjen ja instanssin julkaisukohteiden mukaisesti. RSS on ensimmäinen adapteri; lisäksi huomioidaan HTML ja myöhemmin lisättävät formaatit.
@@ -451,6 +455,8 @@ Tämä tehtäväkartta ei:
 - muuta myöhempiin versioihin rajattuja ominaisuuksia ensimmäisen version vaatimuksiksi.
 
 ## 7. Muutoshistoria
+
+- **0.1.52 – 2.12.2026:** korjattiin vaiheen 10 toteutuksen rajat vastaamaan nykytilaa: manuaalinen uudelleenkäytettävä GitHub-vastaanottotyönkulku ja molemmat operatiiviset haarat on luotu. Täsmennettiin turvallisen pysäytyksen rajat, lisättiin vastaanottotyönkulun ja revision-erottelun testitiedostot sekä korjattiin testiluettelon ja #322-riippuvuuden vanhentuneet tiedot.
 
 - **0.1.51 – 2.12.2026:** lisättiin v2-tehtäväpyynnön skeemaan rajattu `resolved_config.receiver_limits`-objekti ja tuntemattomien raja-asetusten hylkäys. Vastaanoton oletusrajat voidaan nyt ylikirjoittaa tehtäväsnapshotissa. Lisättiin skeema- ja käsittelijätestit; CI-tulosta ei ole vahvistettu.
 
