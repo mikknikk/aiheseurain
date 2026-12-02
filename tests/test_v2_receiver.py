@@ -217,6 +217,8 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(json.loads(archived_events[-1])["event_type"], "delivery_accepted")
             cleanup_inbox_after_archive(inbox, paths)
             self.assertFalse((inbox / "deliveries" / delivery["delivery_id"]).exists())
+            self.assertTrue((inbox / ".git" / "HEAD").is_file())
+            self.assertTrue((inbox / ".git" / "objects").is_dir())
 
     def test_archive_is_read_back_before_inbox_cleanup(self):
         with tempfile.TemporaryDirectory() as temp:
