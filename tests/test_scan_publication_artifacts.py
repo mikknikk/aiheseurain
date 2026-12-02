@@ -36,6 +36,25 @@ class PublicationArtifactScanTests(unittest.TestCase):
             self.assertEqual(report["artifact_count"], 1)
             self.assertEqual(report["manifest_sha256"], hashlib.sha256(manifest.read_bytes()).hexdigest())
 
+    def test_blocks_synthetic_github_secret_in_final_payload(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            payload_root = root / "payloads"
+            payload_root.mkdir()
+            content = ("<p>token ghp_" + ("A" * 36) + "</p>").encode()
+            payload = payload_root / "one.payload"
+            payload.write_bytes(content)
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps([{
+                "publication_id": "11111111-1111-4111-8111-111111111111",
+                "path": "publications/one/index.html",
+                "payload_file": str(payload),
+                "payload_sha256": hashlib.sha256(content).hexdigest(),
+            }]), encoding="utf-8")
+            report = scan_payload_manifest(manifest, payload_root)
+            self.assertFalse(report["passed"])
+            self.assertTrue(any(item["code"] == "github_token" for item in report["findings"]))
+
     def test_blocks_synthetic_personal_phone_number(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
