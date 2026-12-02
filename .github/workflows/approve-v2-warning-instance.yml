@@ -1,0 +1,83 @@
+name: Approve or reject v2 warning findings
+
+on:
+  workflow_call:
+    inputs:
+      software_revision:
+        required: true
+        type: string
+      run_id:
+        required: true
+        type: string
+      delivery_id:
+        required: true
+        type: string
+      decision:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiheseurain-v2-approval-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Hae kanonisen ajotilan haara
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository }}
+          ref: raportit-arkisto
+          path: archive
+          fetch-depth: 0
+
+      - name: Hae hyväksyntäkomennon ohjelmistorevisio
+        uses: actions/checkout@v5
+        with:
+          repository: mikknikk/aiheseurain
+          ref: ${{ inputs.software_revision }}
+          path: software
+          persist-credentials: false
+
+      - name: Ota Python käyttöön
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Asenna ohjelmiston riippuvuudet
+        run: python -m pip install -r software/requirements.txt
+
+      - name: Kirjaa ihmispäätös
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          DELIVERY_ID: ${{ inputs.delivery_id }}
+          DECISION: ${{ inputs.decision }}
+          ACTOR_ID: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
+          python software/scripts/approve_v2_warning.py \
+            --archive-root archive \
+            --run-id "$RUN_ID" \
+            --delivery-id "$DELIVERY_ID" \
+            --decision "$DECISION" \
+            --actor-id "$ACTOR_ID" \
+            --archive-revision "$ARCHIVE_HEAD"
+
+      - name: Julkaise hyväksyntätilan muutos CAS-suojatusti
+        run: |
+          set -euo pipefail
+          git -C archive config user.name "github-actions[bot]"
+          git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C archive add -A
+          git -C archive commit -m "automation: record v2 warning review"
+          (cd archive && python ../software/scripts/git_cas_push.py \
+            --expected-head "$(git -C archive rev-parse HEAD^)" \
+            --remote origin --branch raportit-arkisto)
