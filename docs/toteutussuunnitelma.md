@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.186  
+**Versio:** 0.3.187  
 **Päiväys:** 2.12.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
+**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli ratkaistaan ennen julkaisukirjoitusten toteutusta issuen #324 mukaisesti; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 > Tämä dokumentti kokoaa hyväksytyt tekniset suunnitteluratkaisut. Se ei ole lupa muuttaa nykyisiä automaatioita tai niiden ajastuksia. V1 on kehityskäytössä koko elinkaarensa ajan, eikä sitä ole tarkoitettu vakavaan tuotantokäyttöön. V1:n nykyinen jono, ulkoinen cron, ajastus, promptit ja kohdekeskustelu säilytetään muuttumattomina varavaihtoehtona. V2 on ensisijainen ja pitkän aikavälin tavoitearkkitehtuuri. V1:n erillistä viimeistelyä ei tehdä rinnakkaisena kehityspolkuna ennen kuin V2 on valmis ja sen käyttöönotto on todennettu. V2:n käyttöönoton jälkeen arvioidaan erikseen, tarvitaanko V1:tä edelleen varalla ja onko sen viimeistely perusteltua. Haarasuojausta ei edellytetä V1:n kehitysvaiheessa, eikä sen puuttuminen estä kehittämistä. Soveltuvat testit, laaduntarkistukset ja julkaisukohtaiset validoinnit säilyvät. Muut toteutustiketit muodostetaan vasta, kun toteutussuunnitelma on kokonaisuutena tarkistettu ja hyväksytty.
@@ -987,7 +987,7 @@ runs/
 
 `run.json` sisältää kanonisen ajotietueen, `events.jsonl` tapahtumahistorian ja toimituskohtainen `metadata.json` tuottajan toimittamat metatiedot. RSS-item säilyy omassa RSS-syötetiedostossaan. Rakenne on hyväksytty tallennuksen periaatetasolla; tiedostojen tarkat kentät, tapahtumatyypit, viittausmuodot ja tekniset validointisäännöt täsmennetään myöhemmin ennen skeemojen viimeistelyä.
 
-RSS-julkaisu, kanonisen ajotietueen päivitys ja tarvittavat uudet tapahtumat tallennetaan samaan atomiseen Git-commitiin. Toimitusmetatiedot säilyvät erillisenä tuottajan toimittamana aineistona, ja niiden vastaanotto/hyväksyntä kirjataan vastaanottajan ajotietueeseen ja tapahtumahistoriaan.
+Aiempi suunnitteluoletus RSS-julkaisun, kanonisen ajotietueen ja tapahtumien tallentamisesta samaan atomiseen Git-commitiin ei ole toteuttamiskelpoinen nykyisessä haaramallissa: julkaisut tallennetaan main-haaraan ja kanoninen ajotila raportit-arkisto-haaraan. Näiden haarojen päivitykset eivät muodosta yhtä atomista Git-committia. Issue #324 määrittää ennen julkaisukirjoitusten toteutusta haarojen välisen johdonmukaisuus-, tilasiirtymä- ja palautumismallin. Toimitusmetatiedot säilyvät erillisenä tuottajan toimittamana aineistona, ja niiden vastaanotto/hyväksyntä kirjataan vastaanottajan kanoniseen ajotietueeseen ja tapahtumahistoriaan.
 
 #### 2.6.1.1 Vastaanottajan ajotietueen ja tapahtumahistorian tietomalli
 
@@ -1034,7 +1034,7 @@ Vastuut erotetaan seuraavasti:
 - **Julkaisutyönkulku** käsittelee vain hyväksytyn ja julkaisukelpoiseksi todetun toimituksen. Se tallentaa julkaisun ja varmentaa tallennuksen.
 - Vastaanottava järjestelmä ylläpitää ajon kanonista nykytilaa ja tapahtumahistoriaa. Tapahtumahistoriaan kirjataan toteutuneet vaiheet ja poikkeamat; aiempia tapahtumia ei poisteta tai ylikirjoiteta.
 
-Julkaisu tallennetaan yhtenä atomisena repositoriomuutoksena. Samaan Git-commitiin kuuluvat julkaistava RSS-item, kanonisen ajotietueen päivitys sekä kyseiseen julkaisuun liittyvät tapahtumahistorian lisäykset. Commitin syntyminen ja sen sisältö varmennetaan ennen kuin ajo merkitään julkaistuksi. Jos commitia ei synny, julkaisua ei ole tapahtunut. Jos commitin tulos jää teknisen virheen vuoksi epäselväksi, vastaanottaja tarkistaa repositorion todellisen tilan ennen uutta yritystä.
+Julkaisun kirjoitus ulottuu kahteen eri haaraan: julkinen julkaisu tallennetaan main-haaraan ja kanoninen ajotietue sekä tapahtumat raportit-arkisto-haaraan. Haarakohtaiset Git-kirjoitukset ovat kukin atomisia, mutta niiden yhdistelmä ei ole yksi atominen repositoriomuutos. Issue #324 määrittää näiden vaiheiden järjestyksen, pysyvät tilat, idempotenssin ja palautumisen. Ajoa ei merkitä julkisesti varmennetuksi ennen kuin sekä kanonisen tilan että julkaisuhaaran tila on tarkistettu sovitun tilamallin mukaisesti. Epäselvä commit-tulos ratkaistaan aina tarkistamalla repositorion todellinen tila ennen uutta yritystä.
 
 Määräajan umpeutuminen ei estä myöhäisen toimituksen vastaanottamista. Myöhäinen toimitus liitetään alkuperäiseen `run_id`-ajoon. Määräajan ylitys, myöhäinen vastaanotto, validointi, hyväksyntä tai hylkäys sekä mahdollinen julkaisu kirjataan erillisinä tapahtumina. Myöhempi onnistuminen ei poista aiempaa määräajan ylitystä eikä muuta tapahtumahistorian aikajärjestystä. Julkaisukelpoinen toimitus odottaa julkaisutyönkulkua; jos julkaisu epäonnistuu, tilanne kirjataan ja sitä käsitellään tilapäisenä tai pysyvänä virheenä virheluokituksen mukaisesti.
 
@@ -1052,14 +1052,9 @@ Tallennusmuoto ja hakemistorakenne määritellään teknisessä suunnittelussa. 
 
 #### 2.6.3 Julkaisun ja ajotietojen tallennuksen palautuminen
 
-RSS-syötteet, vastaanottajan kanoniset ajotietueet ja tapahtumahistoriat sekä tuottajan toimitusmetatiedot sijaitsevat erillisinä tiedostoina samassa instanssirepositoriossa. Yhteinen ohjelmistorepositorio säilyy erillisenä. Sijoittelu mahdollistaa RSS-syötteen ja sitä vastaavan ajotietueen päivittämisen samalla Git-commitilla.
+RSS-syötteet sijaitsevat instanssirepositorion main-haarassa. Vastaanottajan kanoniset ajotietueet, tapahtumahistoriat, tehtäväpyynnöt ja käsitellyt toimitukset sijaitsevat raportit-arkisto-haarassa; käsittelemättömät toimitukset sijaitsevat raportit-inbox-haarassa. Yhteinen ohjelmistorepositorio säilyy erillisenä. Main- ja raportit-arkisto-haaran muutoksia ei voi tallentaa samaan Git-commitiin, joten niiden välinen johdonmukaisuus ja palautuminen määritellään issueissa #324 ja #329.
 
-**Julkaisun tallennus muodostaa yhden atomisen repositoriomuutoksen.** Kun hyväksytty toimitus julkaistaan, samaan commitiin sisällytetään:
-- oikean aiheen RSS-syötteeseen lisättävä uusi item;
-- alkuperäisen ajon kanonisen ajotietueen päivitys;
-- julkaisuun ja käsittelyyn liittyvät uudet tapahtumat.
-
-Commit joko sisältää kaikki nämä muutokset tai ei yhtäkään niistä. RSS-itemiä ei katsota julkaistuksi eikä ajoa onnistuneeksi ennen kuin commitin syntyminen ja sen sisältö on varmennettu. Jos tallennus epäonnistuu ennen commitin syntymistä, kumpaakaan muutosta ei käsitellä onnistuneena. Näin samaan instanssirepositorioon sijoittaminen poistaa tarpeen yrittää sovittaa kahta erillistä repositoriocommittia yhteen transaktioon.
+**Julkaisun tallennus on monivaiheinen, haarojen yli koordinoitu prosessi.** Main-haaraan tallennetaan julkinen julkaisu. Raportit-arkisto-haaraan tallennetaan kanonisen ajotietueen julkaisutiedot ja tapahtumahistorian lisäykset. Kummankin haaran yksittäinen Git-commit on atominen, mutta haarojen välistä yhteistä transaktiota ei ole. Siksi julkaisu voidaan merkitä valmiiksi vasta, kun issue #324:ssä määritelty tilamalli osoittaa kaikkien vaadittujen vaiheiden onnistuneen ja niiden tulokset on varmennettu. Jos prosessi keskeytyy vaiheiden välissä, palautuminen jatkaa samasta pysyvästä julkaisupyynnöstä eikä luo uutta julkaisua.
 
 **Keskeytyneen työnkulun palautuminen perustuu repositorion todelliseen tilaan.** Jos commit on syntynyt mutta GitHub Actions -ajo keskeytyy tai ei saa onnistumisvastauksesta tietoa, seuraava käsittely ei luota pelkkään edellisen työnkulun tulokseen. Se tarkistaa instanssirepositorion nykyisen sisällön ja etsii alkuperäisen `run_id`-ajon, toimitustunnisteen sekä RSS-itemin GUIDin. Jos ajotietue ja RSS-item vastaavat samaa toimitusta ja commit voidaan todentaa, julkaisu katsotaan onnistuneeksi eikä sitä tehdä uudelleen. Jos commitia ei ole syntynyt, tallennusvaihe voidaan uusia.
 
@@ -2019,3 +2014,6 @@ Toteutussuunnitelman hyväksyminen, muiden toteutustikettien muodostaminen ja to
 - **0.3.121 (26.11.2026):** hyväksyttiin A12:n jonon ja uudelleenyritysten toimintamalli: vaihekohtaiset aikarajat ja yritysrajat, kasvava viive ja jitter, virheluokat, epäonnistuneen aiheen palautuminen normaaliin erääntymisvalintaan, idempotenssi, keskeytyksistä palautuminen, myöhäiset toimitukset, manuaalisen toiminnan rajat, arkistokaranteeni, Valvomon havaittavuus ja ensimmäisen version rajaukset. A11:n ja A12:n ratkaistut alatehtävät poistettiin avoimien tehtävien luettelosta; jäljelle jäävien tunnisteita ei muutettu. Synkronoitiin vaatimusmäärittely ja README. Toteutusta, skeemoja, testejä tai automaatioita ei muutettu.
 
 
+
+
+- **0.3.187 – 2.12.2026:** avattiin vaiheen 11 toteutustiketit #323–#329 ja kirjattiin suunnitteludokumenttiin aiemmin ristiriitaiseksi jäänyt oletus: `main`- ja `raportit-arkisto`-haarojen päivitykset eivät ole yksi atominen Git-transaktio. Haarojen välinen johdonmukaisuus- ja palautumismalli ratkaistaan issuen #324 mukaisesti ennen toteutusta.
