@@ -84,7 +84,7 @@ Yhteinen ulkokuori sisältää vähintään:
 - task_class ja tehtäväpyynnöstä kopioitu run_id;
 - uusi UUIDv4 delivery_id;
 - tehtäväpyynnöstä kopioidut software_revision ja instance_revision;
-- producer, jonka id on aiheseurain-general-producer ja version 2.0.0;
+- producer, jonka id on aiheseurain-general-producer ja version 2.0.1;
 - result, jossa ovat started_at, completed_at ja ei-tyhjä summary; lisää tarvittaessa limitations ja uncertainties;
 - artifacts-taulukko, joka voi olla tyhjä;
 - publication_requests-taulukko, joka voi olla tyhjä;
