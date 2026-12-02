@@ -32,7 +32,7 @@ jobs:
       main_revision: ${{ steps.result.outputs.main_revision }}
     steps:
       - name: Checkout public main branch
-        uses: actions/checkout@v5
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}
           ref: main
@@ -40,7 +40,7 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout canonical archive branch
-        uses: actions/checkout@v5
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}
           ref: raportit-arkisto
@@ -48,7 +48,7 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout pinned Aiheseurain software
-        uses: actions/checkout@v5
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
           ref: ${{ inputs.software_revision }}
@@ -56,7 +56,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
@@ -163,7 +163,7 @@ jobs:
 
       - name: Upload Pages artifact
         if: steps.prepare.outputs.has_publications == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ${{ runner.temp }}/pages-site
 
@@ -180,7 +180,7 @@ jobs:
 
       - name: Upload private verification manifest
         if: steps.prepare.outputs.has_publications == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pages-verification-manifest
           path: |
@@ -201,7 +201,7 @@ jobs:
       url: ${{ needs.prepare.outputs.base_url }}
     steps:
       - name: Deploy Pages artifact
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
   verify:
     name: Verify public Pages content and record result
@@ -213,7 +213,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout canonical archive branch
-        uses: actions/checkout@v5
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}
           ref: raportit-arkisto
@@ -221,7 +221,7 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout pinned Aiheseurain software
-        uses: actions/checkout@v5
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
           ref: ${{ inputs.software_revision }}
@@ -229,13 +229,13 @@ jobs:
           persist-credentials: false
 
       - name: Download private verification manifest
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: pages-verification-manifest
           path: ${{ runner.temp }}
 
       - name: Set up Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
