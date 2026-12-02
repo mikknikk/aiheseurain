@@ -1,0 +1,152 @@
+"""Tests for the archive-first V2 publication preparation workflow."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from dataclasses import dataclass
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.prepare_v2_publications import apply_payloads, prepare_all
+from scripts.v2_publication import PublicationPayload
+
+
+@dataclass
+class FakePlan:
+    publication_id: str = "11111111-1111-4111-8111-111111111111"
+    publication_request_id: str = "request-1"
+    delivery_id: str = "22222222-2222-4222-8222-222222222222"
+    target_id: str = "html-target"
+    format: str = "html"
+    payload: PublicationPayload = PublicationPayload(
+        path="publications/p1/index.html",
+        content=b"<html>safe</html>",
+        media_type="text/html",
+    )
+    content_digest: str = "a" * 64
+    payload_digest: str = "b" * 64
+    already_published: bool = False
+
+
+class PrepareV2PublicationsTests(unittest.TestCase):
+    def fixture(self, root: Path):
+        archive = root / "archive"
+        public = root / "public"
+        payloads = root / "payloads"
+        manifest = root / "manifest.json"
+        run_id = "run-1"
+        delivery_id = "22222222-2222-4222-8222-222222222222"
+        run_dir = archive / "runs" / run_id
+        run_dir.mkdir(parents=True)
+        (archive / "deliveries" / run_id / delivery_id).mkdir(parents=True)
+        (archive / "tasks" / run_id).mkdir(parents=True)
+        run = {
+            "run_id": run_id,
+            "accepted_delivery_id": delivery_id,
+            "task_request": {
+                "repository": "instance",
+                "path": f"tasks/{run_id}/task.json",
+            },
+            "deliveries": [{"delivery_id": delivery_id, "status": "accepted"}],
+            "publications": [],
+            "last_event_sequence": 0,
+        }
+        delivery = {
+            "delivery_id": delivery_id,
+            "publication_requests": [{"publication_request_id": "request-1"}],
+            "artifacts": [],
+        }
+        task = {"resolved_config": {"publication_targets": [{"id": "html-target", "format": "html"}]}}
+        (run_dir / "run.json").write_text(json.dumps(run), encoding="utf-8")
+        (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+        (archive / "deliveries" / run_id / delivery_id / "delivery.json").write_text(
+            json.dumps(delivery), encoding="utf-8"
+        )
+        (archive / "tasks" / run_id / "task.json").write_text(json.dumps(task), encoding="utf-8")
+        public.mkdir()
+        return archive, public, payloads, manifest, run_dir
+
+    def test_prepare_persists_intent_and_stages_payload(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, payloads, manifest, run_dir = self.fixture(Path(temp))
+            event = {
+                "event_id": "33333333-3333-4333-8333-333333333333",
+                "run_id": "run-1",
+                "sequence": 1,
+                "event_type": "publication_started",
+                "occurred_at": "2026-12-02T09:00:00+02:00",
+                "actor": {"type": "system"},
+                "references": {
+                    "publication_id": "11111111-1111-4111-8111-111111111111",
+                    "publication_request_id": "request-1",
+                    "delivery_id": "22222222-2222-4222-8222-222222222222",
+                    "target_id": "html-target",
+                },
+                "details": {"path": "publications/p1/index.html"},
+            }
+            updated = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+            updated["last_event_sequence"] = 1
+            updated["publications"] = [{
+                "publication_id": "11111111-1111-4111-8111-111111111111",
+                "publication_request_id": "request-1",
+                "delivery_id": "22222222-2222-4222-8222-222222222222",
+                "target_id": "html-target",
+                "artifact_ids": ["artifact-1"],
+                "status": "pending",
+                "published_path": "publications/p1/index.html",
+                "verification_status": "not_run",
+            }]
+            fake_result = {"run": updated, "events": [event], "plans": [FakePlan()]}
+            with patch("scripts.prepare_v2_publications.prepare_publications", return_value=fake_result):
+                result = prepare_all(archive, public, payloads, manifest)
+            self.assertEqual(len(result), 1)
+            self.assertTrue((payloads / "11111111-1111-4111-8111-111111111111.payload").exists())
+            saved_run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved_run["last_event_sequence"], 1)
+            saved_events = (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(json.loads(saved_events[0])["event_type"], "publication_started")
+            self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))[0]["path"], "publications/p1/index.html")
+
+    def test_apply_payloads_is_idempotent_and_writes_only_manifest_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            public = root / "public"
+            payloads = root / "payloads"
+            public.mkdir()
+            payloads.mkdir()
+            payload = b"<html>safe</html>"
+            payload_file = payloads / "one.payload"
+            payload_file.write_bytes(payload)
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps([{
+                "path": "publications/p1/index.html",
+                "payload_file": str(payload_file),
+                "payload_sha256": __import__("hashlib").sha256(payload).hexdigest(),
+            }]), encoding="utf-8")
+            self.assertEqual(apply_payloads(manifest, payloads, public), ["publications/p1/index.html"])
+            self.assertEqual(apply_payloads(manifest, payloads, public), [])
+            self.assertEqual((public / "publications/p1/index.html").read_bytes(), payload)
+            self.assertEqual(sorted(path.name for path in public.iterdir()), ["publications"])
+
+    def test_apply_payloads_rejects_payload_outside_staging(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            public = root / "public"
+            payloads = root / "payloads"
+            payloads.mkdir()
+            public.mkdir()
+            outside = root / "outside.payload"
+            outside.write_bytes(b"bad")
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps([{
+                "path": "publications/p1/index.html",
+                "payload_file": str(outside),
+                "payload_sha256": "0" * 64,
+            }]), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                apply_payloads(manifest, payloads, public)
+
+
+if __name__ == "__main__":
+    unittest.main()
