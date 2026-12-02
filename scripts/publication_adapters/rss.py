@@ -100,6 +100,8 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
 class RssPublicationAdapter:
     """Muodosta RSS-syöte yleisistä tehtävä- ja kohdemäärityksistä."""
 
+    accumulates_existing_content = True
+
     def prepare(
         self,
         *,
