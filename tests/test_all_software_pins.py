@@ -41,18 +41,19 @@ jobs:
 """,
         "publish-pages.yml": f"uses: mikknikk/aiheseurain/.github/workflows/publish-pages-instance.yml@{OLD}\nwith:\n  software_revision: {OLD}\n",
         "security-audit.yml": f"uses: mikknikk/aiheseurain/.github/workflows/security-audit-instance.yml@{OLD}\nwith:\n  software_revision: {OLD}\n",
+        "receive-v2.yml": f"on:\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n  receive:\n    uses: mikknikk/aiheseurain/.github/workflows/receive-v2-instance.yml@{OLD}\n    with:\n      software_revision: {OLD}\n    permissions:\n      contents: write\n",
     }
     for name, value in workflows.items():
         (root / ".github/workflows" / name).write_text(value, encoding="utf-8")
 
 
 class AllSoftwarePinsTests(unittest.TestCase):
-    def test_all_five_files_update_from_one_revision(self) -> None:
+    def test_all_six_files_update_from_one_revision(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture(root)
             updated = build_all_updates(root, NEW)
-            self.assertEqual(len(updated), 5)
+            self.assertEqual(len(updated), 6)
             self.assertEqual(json.loads(updated["config/software.json"])["software_revision"], NEW)
             for path, content in updated.items():
                 self.assertNotIn(OLD, content, path)
@@ -75,11 +76,28 @@ class AllSoftwarePinsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "puuttuu"):
                 build_all_updates(root, NEW)
 
+    def test_stale_receiver_pin_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture(root)
+            path = root / ".github/workflows/receive-v2.yml"
+            path.write_text(path.read_text().replace(OLD, "a" * 40, 1), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "ei vastaa"):
+                build_all_updates(root, NEW)
+
+    def test_missing_receiver_workflow_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture(root)
+            (root / ".github/workflows/receive-v2.yml").unlink()
+            with self.assertRaisesRegex(ValueError, "puuttuu"):
+                build_all_updates(root, NEW)
+
     def test_update_is_idempotent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             fixture(root)
-            self.assertEqual(len(update_all_pins(root, NEW)), 5)
+            self.assertEqual(len(update_all_pins(root, NEW)), 6)
             self.assertEqual(update_all_pins(root, NEW), [])
 
 
