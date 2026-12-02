@@ -233,6 +233,10 @@ def process_inbox(
     """Käsittele toimitukset; puutteelliset paketit arkistoidaan karanteeniin."""
     if not SHA.fullmatch(inbox_revision):
         raise ReceiverError("invalid_inbox_revision")
+    # GitHub Actions antaa checkout-juuret suhteellisina; safe_path palauttaa
+    # absoluuttisia polkuja. Normalisoi molemmat juuret ennen polkuvertailuja.
+    inbox_root = inbox_root.resolve()
+    archive_root = archive_root.resolve()
     deliveries_root = inbox_root / "deliveries"
     package_dirs = sorted(path for path in deliveries_root.iterdir() if path.is_dir()) if deliveries_root.exists() else []
     if len(package_dirs) > DEFAULT_LIMITS["max_files"]:
