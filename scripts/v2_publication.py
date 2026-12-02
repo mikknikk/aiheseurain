@@ -47,6 +47,9 @@ class PublicationPayload:
     path: str
     content: bytes
     media_type: str
+    # Stable digest of the logical publication unit. For RSS this is the item,
+    # not the aggregate feed file, which can change during concurrent appends.
+    content_digest: str | None = None
 
 
 @dataclass(frozen=True)
@@ -59,6 +62,7 @@ class PublicationPlan:
     artifact_ids: tuple[str, ...]
     payload: PublicationPayload
     content_digest: str
+    payload_digest: str
     is_retry: bool
     already_published: bool
     findings: tuple[dict[str, str], ...] = ()
@@ -72,6 +76,7 @@ class PublicationAdapter(Protocol):
         request: dict[str, Any],
         target: dict[str, Any],
         artifacts: dict[str, ArtifactInput],
+        existing_content: bytes | None = None,
     ) -> PublicationPayload:
         """Muodosta julkinen sisältö kirjoittamatta sitä repositorioon."""
 
@@ -206,6 +211,8 @@ def _validate_payload(payload: PublicationPayload) -> tuple[str, tuple[dict[str,
         raise PublicationError("invalid_publication_media_type")
     if not payload.content:
         raise PublicationError("empty_publication_payload")
+    if payload.content_digest is not None and not re.fullmatch(r"[0-9a-f]{64}", payload.content_digest):
+        raise PublicationError("invalid_publication_content_digest")
     path = _validate_public_path(payload.path)
     findings: list[dict[str, str]] = []
     for pattern, severity, code in SECRET_PATTERNS:
@@ -253,6 +260,7 @@ def prepare_publications(
     adapters: AdapterRegistry,
     *,
     prior_events: list[dict[str, Any]] | None = None,
+    existing_content_by_target: dict[str, bytes] | None = None,
     occurred_at: str | None = None,
 ) -> dict[str, Any]:
     """Validoi julkaisut ja muodosta arkistoon tallennettavat intentiot ja payloadit.
@@ -330,9 +338,11 @@ def prepare_publications(
             request=dict(request),
             target=copy.deepcopy(target),
             artifacts=selected,
+            existing_content=(existing_content_by_target or {}).get(target_id),
         )
         path, findings = _validate_payload(payload)
-        digest = hashlib.sha256(payload.content).hexdigest()
+        payload_digest = hashlib.sha256(payload.content).hexdigest()
+        digest = payload.content_digest or payload_digest
         prior_event = next((
             event for event in history
             if event.get("event_type") == "publication_started"
@@ -353,7 +363,12 @@ def prepare_publications(
                 publication_request_id=request_id,
                 delivery_id=delivery["delivery_id"],
                 target_id=target_id,
-                details={"content_digest": digest, "path": path, "media_type": payload.media_type},
+                details={
+                    "content_digest": digest,
+                    "payload_digest": payload_digest,
+                    "path": path,
+                    "media_type": payload.media_type,
+                },
             )
             catalog, catalog_errors = load_schema_catalog()
             if catalog_errors or validate_data(event, EVENT_SCHEMA, catalog, "publication_started"):
@@ -378,6 +393,7 @@ def prepare_publications(
             artifact_ids=tuple(artifact_ids),
             payload=PublicationPayload(path=path, content=payload.content, media_type=payload.media_type),
             content_digest=digest,
+            payload_digest=payload_digest,
             is_retry=is_retry,
             already_published=bool(prior and prior.get("status") == "published"),
             findings=findings,
