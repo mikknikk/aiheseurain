@@ -9,13 +9,16 @@ import re
 import uuid
 from pathlib import Path
 from typing import Any
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 from scripts.process_v2_inbox import read_events, read_json
 from scripts.validate_run import validate_event_stream, validate_run_references
 from scripts.validate_schemas import load_schema_catalog, validate_data
 from scripts.v2_receiver import utc_now
 
-ROOT = Path(__file__).resolve().parents[1]
 EVENT_SCHEMA = ROOT / "schemas/receiver/event-v2.schema.json"
 RUN_SCHEMA = ROOT / "schemas/receiver/run-v2.schema.json"
 SHA = re.compile(r"^[0-9a-f]{40}$")
