@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.60  
+**Versio:** 0.1.61  
 **Päiväys:** 2.12.2026  
 **Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2:n sopimukset, tuottajaprompti ja vastaanoton tekninen kokonaisuus (#312–#322) valmiit; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; vaihe 11 on avattu issueilla #323–#329 ja vaiheet 12–15 seuraavat sen jälkeen; A16:n julkisen repositorion, Git-historian, riippuvuuksien ja julkaisuartefaktien tarkistus tehdään ennen julkaisua; v1 säilytetään muuttumattomana varajärjestelmänä eikä sitä viimeistellä rinnakkaisena kehityspolkuna ennen v2:n valmistumista  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
@@ -310,7 +310,7 @@ Keskeiset tehtäväkokonaisuudet:
 - GitHub Pages -rakennuksen, julkaisun ja julkisen sisällön varmennus;
 - julkaisun epäonnistumisen, osittaisen onnistumisen ja uudelleenyrityksen käsittely.
 
-**Yleinen julkaisukerros (#325) käynnissä:** tehtäväpyynnön resolved_config sisältää julkaisukohteiden snapshotin ja artefaktityyppien inline-JSON-skeemat. Julkaisukerros validoi hyväksytyn toimituksen, kohteet ja artefaktiviittaukset, tarkistaa JSON-artefaktit tyypitettyä skeemaa vasten ja reitittää pyynnöt adapterirekisterin kautta. Adapteri muodostaa payloadin, mutta ei kirjoita Git-haaroihin; pysyvän julkaisuaieen tallennus ja haarojen orkestrointi pysyvät erillisinä. JSON-artefaktit eivät ole julkisia ilman eksplisiittistä julkaisupyyntöä.
+**Yleinen julkaisukerros (#325) käynnissä:** tehtäväpyynnön resolved_config sisältää julkaisukohteiden snapshotin ja artefaktityyppien inline-JSON-skeemat. Julkaisukerros validoi hyväksytyn toimituksen, kohteet ja artefaktiviittaukset, tarkistaa JSON-artefaktit tyypitettyä skeemaa vasten ja reitittää pyynnöt adapterirekisterin kautta. Adapteri saa vain rajatun julkisen kontekstin ja valittujen artefaktien sisällöt, ei run/task-objekteja tai toimituksen sisäisiä polkuja. Kohdeasetukset ja payload skannataan salaisuuksien varalta, sisäiset polut ja tyhjät payloadit hylätään. Adapteri muodostaa payloadin, mutta ei kirjoita Git-haaroihin; pysyvän julkaisuaieen tallennus ja haarojen orkestrointi pysyvät erillisinä. JSON-artefaktit eivät ole julkisia ilman eksplisiittistä julkaisupyyntöä.
 
 **Arkkitehtuurin ennakkoehto ratkaistu (#324):** kanoninen ajotila säilyy raportit-arkisto-haarassa, käsittelemättömät toimitukset raportit-inbox-haarassa ja julkiset julkaisut main-haarassa. Julkaisuaie, sisältötiiviste ja RSS:n UUIDv4-GUID kirjataan ensin arkistoon; sen jälkeen main-sisältö kirjoitetaan ja luetaan takaisin; lopuksi arkiston julkaisutietue viimeistellään main-commitin SHA:lla. Pagesin valmistuminen ja julkinen URL varmennetaan erikseen. Molempien haarojen kirjoitukset ovat atomisia vain haarakohtaisesti. CAS-konfliktit, epäselvät commit-vastaukset, osittainen onnistuminen ja saman julkaisun idempotentti palautuminen on määritelty toteutussuunnitelmassa ja v2-sopimuksessa.
 
@@ -548,5 +548,6 @@ Tämä tehtäväkartta ei:
 - **0.1.57 – 2.12.2026:** täsmennettiin GitHub Projects -synkronoinnin automaattinen `status:backlog`-oletus uusille ja muuten tilalabelittömille kehitystiketeille sekä ristiriitaisten tilalabelien hylkäys.
 
 - **0.1.59 – 2.12.2026:** ratkaistiin vaiheen 11 pakollinen julkaisun eri haarojen palautumismalli (#324). Julkaisuaie tallennetaan ensin arkistohaaraan; julkinen sisältö kirjoitetaan main-haaraan ja luetaan takaisin; arkiston julkaisutietue viimeistellään commit-SHA:lla; Pages-varmennus tehdään erikseen. Määriteltiin CAS-konfliktien, epäselvän commitin ja osittaisen onnistumisen idempotentti palautuminen.
+- **0.1.61 – 2.12.2026:** täsmennettiin issue #325:n tietoturvarajaus: formaattiadapterille ei anneta run/task-objekteja tai sisäisiä toimitusmetatietoja; payloadin salaisuustarkistus ja julkisen polun rajoitukset ovat osa yleistä kerrosta.
 - **0.1.60 – 2.12.2026:** kirjattiin issue #325:n toteutuksen rajaus: tehtäväkohtaiset julkaisukohteet ja inline-JSON-skeemat ovat tehtäväpyynnön snapshotissa; yleinen kerros validoi artefaktit ja reitittää julkaisut formaattiadaptereille ilman Git-kirjoituksia.
 - **0.1.59 – 2.12.2026:** täsmennettiin Projects-synkronoinnin issuekohtainen samanaikaisuuden hallinta, jotta eri tikettien tapahtumat käsitellään itsenäisesti.
