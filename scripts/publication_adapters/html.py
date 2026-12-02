@@ -282,7 +282,7 @@ class HtmlPublicationAdapter:
         ):
             raise PublicationError("html_supersedes_publication_id_invalid")
         supersedes_meta = (
-            f'<meta name="aiheseurain:supersedes-publication-id" content="{html.escape(supersedes_id, quote=True)}">\\n'
+            f'<meta name="aiheseurain:supersedes-publication-id" content="{html.escape(supersedes_id, quote=True)}">\n'
             if supersedes_id else ""
         )
         created_at = artifact.manifest.get("created_at")
