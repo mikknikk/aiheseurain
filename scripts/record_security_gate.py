@@ -146,8 +146,13 @@ def record_gate(
             if state is None or state.get("delivery_id") != entry["delivery_id"]:
                 raise SecurityGateError("publication_state_missing_or_mismatched")
             if phase == "pre_main":
-                scanned = by_publication.get(publication_id)
-                expected_artifact_sha = entry["payload_sha256"]
+                staged = by_publication.get(publication_id)
+                if not isinstance(staged, dict) or staged.get("sha256") != entry["payload_sha256"]:
+                    raise SecurityGateError("publication_staging_not_in_passed_scan")
+                # Multiple RSS publications can update one aggregate feed. The final
+                # path entry is the exact byte sequence that apply_payloads writes.
+                scanned = by_path.get(entry["path"])
+                expected_artifact_sha = scanned.get("sha256") if isinstance(scanned, dict) else None
             else:
                 prior_gate = next((
                     event for event in events
@@ -171,6 +176,8 @@ def record_gate(
                     raise SecurityGateError("pre_main_security_gate_revision_mismatch")
                 scanned = by_path.get(entry["path"])
                 expected_artifact_sha = scanned.get("sha256") if isinstance(scanned, dict) else None
+                if expected_artifact_sha != prior.get("artifact_sha256"):
+                    raise SecurityGateError("pages_artifact_differs_from_pre_main_payload")
             if not isinstance(scanned, dict) or scanned.get("sha256") != expected_artifact_sha:
                 raise SecurityGateError("publication_artifact_not_in_passed_scan")
             if not isinstance(expected_artifact_sha, str) or not DIGEST.fullmatch(expected_artifact_sha):
