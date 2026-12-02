@@ -1,26 +1,25 @@
-"""Build a minimal GitHub Pages site from explicitly registered publications.
+"""Build a GitHub Pages site from explicitly approved public publications.
 
-Only publication paths present in canonical archive run records are copied.
-Internal repository files and JSON artefacts are never included by default.
+The private manifest stays outside the Pages output. Only HTML and RSS/XML
+files referenced by canonical publication intents are copied.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import re
 import shutil
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
-from scripts.v2_receiver import SECRET_PATTERNS
+from scripts.v2_receiver import ReceiverError, SECRET_PATTERNS, safe_path
 
 RESERVED_ROOTS = {
     ".git", ".github", "config", "data", "deliveries", "delivery-conflicts",
     "docs", "runs", "schemas", "scripts", "tasks", "tests",
+    "index.html", "publication-manifest.json",
 }
 ALLOWED_SUFFIXES = {".html", ".htm", ".xml"}
-SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class PagesBuildError(ValueError):
@@ -28,16 +27,25 @@ class PagesBuildError(ValueError):
 
 
 def _safe_relative_path(value: Any) -> str:
-    if not isinstance(value, str) or not value or "\\" in value or "\x00" in value:
+    if not isinstance(value, str) or not value:
         raise PagesBuildError("invalid_publication_path")
-    path = PurePosixPath(value)
-    if path.is_absolute() or any(part in ("", ".", "..") for part in value.split("/")):
-        raise PagesBuildError("unsafe_publication_path")
-    if path.parts[0].lower() in RESERVED_ROOTS:
-        raise PagesBuildError("reserved_publication_path")
-    if path.suffix.lower() not in ALLOWED_SUFFIXES:
-        raise PagesBuildError("unsupported_publication_media")
-    return path.as_posix()
+    try:
+        # Reject directories, symlinks, traversal and paths outside the checkout.
+        candidate = Path(value)
+        if candidate.is_absolute() or "\\\\" in value or "\\x00" in value:
+            raise PagesBuildError("unsafe_publication_path")
+        parts = value.split("/")
+        if any(part in ("", ".", "..") for part in parts):
+            raise PagesBuildError("unsafe_publication_path")
+        if parts[0].lower() in RESERVED_ROOTS:
+            raise PagesBuildError("reserved_publication_path")
+        if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
+            raise PagesBuildError("unsupported_publication_media")
+        return candidate.as_posix()
+    except (TypeError, ValueError) as error:
+        if isinstance(error, PagesBuildError):
+            raise
+        raise PagesBuildError("invalid_publication_path") from error
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -65,7 +73,7 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
         if event_path.exists():
             for line in event_path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
-                    continue
+                    raise PagesBuildError(f"empty_event_line:{event_path}")
                 try:
                     event = json.loads(line)
                 except json.JSONDecodeError as error:
@@ -84,24 +92,26 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
                 raise PagesBuildError("publication_intent_missing_or_mismatched")
             if item.get("verification_status") == "failed":
                 raise PagesBuildError("previous_pages_verification_failed")
-            publications[path] = {
-                "path": path,
-                "publication_id": publication_id,
-                "run_id": run_id,
-            }
+            publications[path] = {"path": path, "publication_id": publication_id, "run_id": run_id}
     return [publications[path] for path in sorted(publications)]
 
 
-def build_pages(public_root: Path, archive_root: Path, output_root: Path) -> list[dict[str, str]]:
+def build_pages(
+    public_root: Path,
+    archive_root: Path,
+    output_root: Path,
+    manifest_path: Path | None = None,
+) -> list[dict[str, str]]:
     entries = collect_publications(archive_root)
     if output_root.exists():
         shutil.rmtree(output_root)
     output_root.mkdir(parents=True)
     manifest: list[dict[str, str]] = []
     for entry in entries:
-        source = public_root / entry["path"]
-        if not source.is_file() or source.is_symlink():
-            raise PagesBuildError(f"published_file_missing_or_unsafe:{entry['path']}")
+        try:
+            source = safe_path(public_root, entry["path"])
+        except (ReceiverError, OSError) as error:
+            raise PagesBuildError(f"published_file_missing_or_unsafe:{entry['path']}") from error
         content = source.read_bytes()
         for pattern, severity, code in SECRET_PATTERNS:
             if severity in {"critical", "high"} and pattern.search(content):
@@ -110,7 +120,7 @@ def build_pages(public_root: Path, archive_root: Path, output_root: Path) -> lis
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(content)
         manifest.append({
-            **entry,
+            "path": entry["path"],
             "sha256": hashlib.sha256(content).hexdigest(),
             "size_bytes": str(len(content)),
         })
@@ -118,18 +128,22 @@ def build_pages(public_root: Path, archive_root: Path, output_root: Path) -> lis
         f'<li><a href="{entry["path"]}">{entry["path"]}</a></li>'
         for entry in manifest
     )
-    (output_root / "index.html").write_text(
+    index_content = (
         "<!doctype html>\\n<html lang=\"fi\">\\n<head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         "<title>Aiheseurain – julkaisut</title></head>\\n<body>\\n"
         "<main><h1>Aiheseurain – julkaisut</h1><ul>" + links +
-        "</ul></main></body></html>\\n",
-        encoding="utf-8",
-    )
-    (output_root / "publication-manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
-        encoding="utf-8",
-    )
+        "</ul></main></body></html>\\n"
+    ).encode("utf-8")
+    (output_root / "index.html").write_bytes(index_content)
+    manifest.append({
+        "path": "index.html",
+        "sha256": hashlib.sha256(index_content).hexdigest(),
+        "size_bytes": str(len(index_content)),
+    })
+    if manifest_path is not None:
+        manifest_path.parent.mkdir(parents=True, exist_ok=True)
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     return manifest
 
 
@@ -138,8 +152,9 @@ def main() -> int:
     parser.add_argument("--public-root", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args()
-    build_pages(args.public_root, args.archive_root, args.output)
+    build_pages(args.public_root, args.archive_root, args.output, args.manifest)
     return 0
 
 
