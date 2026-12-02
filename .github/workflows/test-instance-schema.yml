@@ -1,6 +1,7 @@
 name: Test JSON and instance contracts
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "schemas/**"
