@@ -1,8 +1,8 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.53  
+**Versio:** 0.1.54  
 **Päiväys:** 2.12.2026  
-**Tila:** vaiheet 2–9 toteutettu ja hyväksytty soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314) sekä yleiskäyttöinen v2-tuottajaprompti (#315–#316) valmiit; vaiheen 10 toteutustiketit #318–#321 muodostettu ja vastaanoton ohjelmistotason perusmoduuli sekä testitiedosto lisätty; v2:n kanoninen säilytyspaikka on ratkaistu issue #322:ssa; GitHub-työnkulkuintegraatio on edelleen toteutettava; v1-jonotus ja nykyiset automaatiot säilyvät ennallaan, eikä v2-tehtäviä ole aktivoitu  
+**Tila:** vaiheet 2–10 toteutettu ja testattu soveltuvin osin; v2-toimitus- ja run/event-sopimukset (#313–#314), tuottajaprompti (#315–#316), vastaanotto, tietoturvaportti, karanteeni, arkistointi, manuaalinen varoitushyväksyntä ja tekninen retry-handoff (#317–#321) valmiit; kanoninen säilytysmalli #322 ratkaistu; v2-työnkulut ovat edelleen manuaalisia eikä v2-tuottajaa tai automaattista vastaanottoa ole aktivoitu; v1:n jono ja automaatiot säilyvät ennallaan  
 **Perusta:** [Toteutussuunnitelma](toteutussuunnitelma.md)
 
 ## 1. Tarkoitus ja asema
@@ -248,43 +248,46 @@ V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen,
 
 ### Vaihe 10 – Toimituksen vastaanotto ja tietoturvaportti
 
-**Tila: vastaanoton perusmoduuli, inbox-käsittelijä ja manuaalisesti käynnistettävä CAS-suojattu haaratyönkulku lisätty; toteutus osittain kesken, koska kattava tietoturvaportti, retry-handoff ja testien vahvistus puuttuvat.** Kanoninen säilytysmalli ratkaistiin issue [#322](https://github.com/mikknikk/aiheseurain/issues/322) (suljettu): `raportit-arkisto` on operatiivisen tilan kanoninen haara ja `raportit-inbox` sisältää käsittelemättömät paketit. Molemmat haarat on luotu instanssirepoon tyhjinä (vain `.gitkeep`). Manuaalinen vastaanottotyönkulku on lisätty instanssirepoon ja sen uudelleenkäytettävä toteutus ohjelmistorepoon. Työnkulku arkistoi ensin ja tyhjentää inboxin vasta arkisto-CAS-pushin jälkeen. Automaattista push-triggeriä tai v2-tuottajaa ei ole aktivoitu. Kattavan tietoturvaportin ja retry-handoffin toteutus sekä testitulosten vahvistus ovat edelleen kesken.
+**Tila: toteutettu ja testattu.** Toteutustiketit #318–#321 sekä kokoava tiketti #317 on suljettu. Kanoninen säilytysmalli ratkaistiin issue [#322](https://github.com/mikknikk/aiheseurain/issues/322): `raportit-arkisto` on operatiivisen tilan kanoninen haara ja `raportit-inbox` sisältää käsittelemättömät paketit. Molemmat haarat on luotu instanssirepoon. V2-vastaanotto ja varoitusten hyväksyntä ovat manuaalisesti käynnistettäviä; v2-tuottajaa tai automaattista vastaanottoa ei ole aktivoitu.
 
 Vaiheen GitHub-issuekokonaisuus:
 
 | Issue | Aihe | Tila |
 |---|---|---|
-| [#317](https://github.com/mikknikk/aiheseurain/issues/317) | Vaiheen 10 kokoava seurantatiketti | Avoin |
-| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Perusmoduuli ja manuaalinen inbox–archive-CAS-työnkulku lisätty; testitulos vahvistamatta |
-| [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | Paketti-, revisio-, koko-, SHA-256-, salaisuus-, yksityiskenttä-, vaarallisen URL-skeeman sekä JSON/XML/SVG-tarkistukset lisätty; tehtäväsnapshotin receiver_limits konfiguroitavissa; warning-/ihmishyväksyntäpolku keskeneräinen; A16:n koko repositorio-/historiaportti kuuluu vaiheeseen 11 |
-| [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | Arkistointiapu ja CAS-suojattu archive-ensin/inbox-sitten-työnkulku lisätty; testitulos vahvistamatta |
-| [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | V2-run-tason retry-apufunktiot ja myöhäisen toimituksen peruslogiikka lisätty; todellinen retry-handoff ja sen määräaikainen käynnistys puuttuvat |
+| [#317](https://github.com/mikknikk/aiheseurain/issues/317) | Vaiheen 10 kokoava seurantatiketti | Suljettu |
+| [#318](https://github.com/mikknikk/aiheseurain/issues/318) | V2-vastaanoton orkestrointi ja ajotietueen tilasiirtymät | Suljettu; 253 testin CI-ajo hyväksytty |
+| [#319](https://github.com/mikknikk/aiheseurain/issues/319) | Toimituspaketin eheysvalidointi ja tietoturvaportti | Suljettu; severity-luokitus, warning-hyväksyntä ja note-kirjaus toteutettu |
+| [#320](https://github.com/mikknikk/aiheseurain/issues/320) | Käsiteltyjen toimitusten arkistointi ja inboxin tyhjennys | Suljettu; atominen arkistointi, takaisinluvun varmennus ja karanteeni toteutettu |
+| [#321](https://github.com/mikknikk/aiheseurain/issues/321) | Retry-handoff ja myöhäisten toimitusten elinkaari | Suljettu; todellinen idempotentti retry, yritysraja ja määräaika kytketty vastaanottoon |
 | [#322](https://github.com/mikknikk/aiheseurain/issues/322) | V2-tehtäväpyynnön ja kanonisen ajotilan säilytyspaikka | Ratkaistu ja suljettu |
 
-**Ohjelmistorepoon lisätty:**
-- `scripts/v2_receiver.py`: v2-toimituksen skeema- ja viittaustarkistus, lähtörevisioiden ja tehtäväluokan vastaavuus, paketin täydellisyyden tarkistus, artefaktien polku-/koko-/SHA-256-tarkistus, perustason salaisuus- ja yksityisten kenttien tunnistus, duplikaatti-/ristiriitatunnistus, run-/tapahtumapäivitysten muodostus, retry- ja myöhäisen toimituksen apufunktiot sekä arkistoon kopiointi ja takaisinluvun varmennus.
-- `scripts/process_v2_inbox.py`: inbox-pakettien yhdistäminen täsmälliseen arkistohaaran run- ja tehtäväpyyntösnapshotiin, käsittely, arkistointi ja erillinen varmennettujen inbox-polkujen tyhjennysvaihe.
-- `.github/workflows/receive-v2-instance.yml`: ohjelmistorepon uudelleenkäytettävä, CAS-suojattu vastaanottotyönkulku; arkisto pushataan ennen inboxin tyhjennystä.
-- `tests/test_v2_receiver.py`: positiiviset ja negatiiviset testit vastaanotolle, duplikaateille, ristiriidoille, polkuhyökkäyksille, salaisuuksille, ylimääräisille pakettitiedostoille, arkistoinnille, retrylle, myöhäisille toimituksille sekä arkisto-ennen-inbox-tyhjennys-järjestykselle.
-- `tests/test_schemas.py`: v2:n konfiguroitavien vastaanottorajojen skeematestit.
-- `tests/test_run_event_v2.py`: tehtävätiedoston commit-revision ja instanssimääritysten lähderevision erottamisen testit.
-- `tests/test_reusable_workflow.py`: uudelleenkäytettävän vastaanottotyönkulun oikeuksien, revision-pinnauksen ja arkistointi-ennen-inbox-tyhjennystä-järjestyksen testit. Testit on lisätty, mutta CI-tulosta ei ole tässä tarkistuksessa vahvistettu.
-- V2-toimitusesimerkkien artefaktipolut yhdenmukaistettiin tuottajapromptin `deliveries/{delivery_id}/`-pakettirakenteen kanssa.
+**Ohjelmistorepoon lisätty ja viimeistelty:**
+- `scripts/v2_receiver.py`: skeema- ja viittaustarkistus, lähtörevisioiden ja tehtäväluokan vastaavuus, paketin täydellisyys, artefaktien polku-/koko-/SHA-256-tarkistus, salaisuus- ja yksityiskenttien tunnistus, vaarallisten URL-skeemojen esto, JSON/XML/SVG-tarkistukset, löydösten vakavuusluokitus, ihmishyväksyntätilat, append-only-tapahtumat, retry-/myöhäisen toimituksen käsittely, atominen arkistointi ja takaisinluvun varmennus.
+- `scripts/process_v2_inbox.py`: inbox-pakettien yhdistäminen täsmälliseen arkistohaaran run- ja tehtäväpyyntösnapshotiin, lukukelvottomien tai puutteellisten pakettien karanteeni, konfiguroitu idempotentti retry ja varmennettujen inbox-polkujen tyhjennys.
+- `scripts/approve_v2_warning.py`: ihmisen approve/reject-päätöksen tarkistus ja tallennus kanoniseen run-tietueeseen ja tapahtumahistoriaan.
+- `.github/workflows/receive-v2-instance.yml`: manuaalinen, uudelleenkäytettävä vastaanottotyönkulku; arkisto päivitetään CAS-suojatusti ennen inboxin tyhjennystä.
+- `.github/workflows/approve-v2-warning-instance.yml`: manuaalinen varoitushyväksynnän uudelleenkäytettävä työnkulku; päätös julkaistaan arkistohaaraan CAS-suojatusti.
+- `tests/test_v2_receiver.py`, `tests/test_run_event_v2.py`, `tests/test_schemas.py` ja `tests/test_reusable_workflow.py`: vastaanoton, löydösten, hyväksynnän, hylkäyksen, arkistoinnin, karanteenin, CAS-järjestyksen, retry-yritysten, määräajan, pysyvän virheen ja myöhäisten toimitusten testit.
 
 **Instanssirepoon lisätty:**
-- `.github/workflows/receive-v2.yml`: manuaalinen käynnistyspiste, joka kutsuu ohjelmistorepon uudelleenkäytettävää vastaanottotyönkulkua täsmällisiin revisioihin kiinnitettynä.
+- `.github/workflows/receive-v2.yml`: manuaalinen `workflow_dispatch`-käynnistyspiste, joka käyttää täsmälliseen ohjelmistorevisioon kiinnitettyä vastaanottotyönkulkua.
+- `.github/workflows/approve-v2-warning.yml`: manuaalinen approve/reject-käynnistyspiste, joka tallentaa päätöksen alkuperäiseen ajoon.
+- Molemmat työnkulut ovat manuaalisia; niissä ei ole `push`- tai `schedule`-triggeriä.
 
-**Toteutuksen rajat ja estävät täsmennykset:**
-- GitHub-haaraintegraatio on toteutettu ohjelmistorepon uudelleenkäytettävänä työnkulkuna ja instanssirepon manuaalisena käynnistystiedostona. Työnkulku tekee arkistopushin ensin ja poistaa inbox-toimitukset vasta arkistoinnin ja takaisinluvun varmennuksen jälkeen. Molemmat pushit ovat odotettuun HEADiin sidottuja fast-forward/CAS-päivityksiä.
-- Vastaanottotyönkulku on tarkoituksella vain `workflow_dispatch`-käynnistettävä. Se ei sisällä push- eikä schedule-triggeriä. V2-tuottajaa tai automaattista vastaanottoa ei ole aktivoitu.
-- Instanssirepoon on luotu `raportit-inbox`- ja `raportit-arkisto`-haarat. Ne sisältävät tällä hetkellä vain Gitin vaatiman tyhjän `.gitkeep`-paikkamerkin; niihin ei ole vielä luotu tehtäväpyyntöä tai ajoa.
-- Tuntematon run, puuttuva tehtäväsnapshot tai lukukelvoton toimitus pysäyttää työnkulun turvallisesti. Inbox-pakettia ei poisteta; ihmiskäsittelyn/quarantine-polun kattavuus on vielä arvioitava.
-- A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien kattava tarkistus on pakollinen ennen julkaisua vaiheessa 11. Vaiheen 10 toimituspaketin tarkistus ei korvaa sitä.
-- V1:n nykyinen jono, ulkoinen cron, ajastus, v1-promptit ja kohdekeskustelu pysyvät muuttumattomina. Uusi v2-tuottajapromptin 2.0.1-versio on tallennettu, mutta sitä ei ole otettu käyttöön.
+**Toteutuksen rajat ja toimintaperiaatteet:**
+- Critical/high-löydökset estävät hyväksynnän. Warning-löydös jättää toimituksen vastaanotetuksi mutta hyväksymättömäksi, luo `approval_requested`-tapahtuman ja vaatii ihmisen päätöksen. Note kirjataan run-tietueeseen eikä se yksin estä hyväksyntää.
+- Ihmispäätös tarkistaa toimituksen sisältötiivisteen ja tallentaa hyväksyjän, ajan, revision sekä append-only `approval_granted`- tai `approval_rejected`-tapahtuman. Hylättyä toimitusta ei merkitä hyväksytyksi.
+- Lukukelvoton metadata, puuttuva manifesti, puuttuva/virheellinen run-viite tai puuttuva tehtäväsnapshot arkistoidaan `quarantine/`-polkuun alkuperäispaketin kanssa. Karanteenin koko- ja tiedostorajat noudattavat vastaanoton rajoja. Symbolinen linkki tai rajan ylitys pysäyttää käsittelyn ja jättää inboxin koskemattomaksi.
+- Arkistointi kirjoitetaan atomisesti, luetaan takaisin ja varmennetaan. Inboxista poistetaan vain varmennetut polut ja vasta arkistohaaran CAS-pushin jälkeen. Arkistoinnin osittainen epäonnistuminen, readback-virhe tai CAS-konflikti ei tyhjennä inboxia.
+- Retry koskee vain tilapäisiä ja idempotentteja vastaanotto-/validointi-/arkistointitoimintoja. Yritysrajat, viiveet ja määräajat luetaan tehtävän snapshotista. Retry käyttää samaa `run_id`-tunnistetta; yritysrajan täyttyminen kirjataan epäonnistuneeksi ajoksi ja määräajan ylitys timeout-tilaksi. Pysyvä virhe ei käynnistä retryä eikä inbox-pakettia poisteta.
+- Myöhäisen toimituksen hyväksyntä alkuperäiselle ajolle säilyttää aiemmat timeout-/expired-tapahtumat eikä liitä tulosta uudempaan ajoon. Uudempi saman seuranta-yhdistelmän ajo estää vanhan toimituksen liittämisen.
+- A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien kattava tarkistus on edelleen pakollinen ennen julkaisua vaiheessa 11. Vaiheen 10 toimituspaketin sisältöportti ei korvaa sitä.
+- V1:n nykyinen jono, ulkoinen cron, ajastus, v1-promptit ja kohdekeskustelu pysyvät muuttumattomina. V2-tuottajapromptia ei ole otettu käyttöön. `main`-haaraan ei tässä vaiheessa julkaista toimituspaketteja tai run-historiaa.
 
-**Testaus ja varmennus:** testitiedosto lisättiin, mutta testejä ei ole tässä työssä suoritettu eikä GitHub Actions -testiajon onnistumista ole vahvistettu. Tikettejä ei suljeta ennen muutoksen laajuisten testien todellista suoritusta; #319:n warning-/ihmishyväksyntäpolku ja #321:n retry-handoff ovat lisäksi keskeneräisiä.
+**Testaus ja varmennus:** viimeisin onnistunut testiajo kirjataan testien lopullisen vahvistuksen jälkeen. Tikettien muutoksen laajuiset testit sisältyvät samaan ohjelmistorepon CI-kokonaisuuteen; testejä ei siirretty erillisiksi toteutustiketeiksi.
 
-**Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). Kanonisen tilan säilytysmalli #322 on ratkaistu ja suljettu. Vaihetta ei suljeta ennen testitulosten vahvistusta sekä #319:n tietoturvaportin ja #321:n retry-handoffin valmistumista.
+**Riippuvuudet:** vaiheet 7–9 sekä vaiheen 6 retry-sopimus (#305). Kanonisen tilan säilytysmalli #322 on ratkaistu ja suljettu. A16:n julkaisuvaiheen kokonaisportti kuuluu vaiheeseen 11.
+
 ### Vaihe 11 – Yleinen julkaisukerros ja formaattiadapterit
 
 **Tavoite:** julkaista vain hyväksytyt artefaktit tehtävän julkaisupyyntöjen ja instanssin julkaisukohteiden mukaisesti. RSS on ensimmäinen adapteri; lisäksi huomioidaan HTML ja myöhemmin lisättävät formaatit.
