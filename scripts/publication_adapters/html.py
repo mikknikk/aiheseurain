@@ -17,7 +17,7 @@ from scripts.v2_publication import ArtifactInput, PublicationError, PublicationP
 ALLOWED_TAGS = {
     "a", "abbr", "article", "aside", "blockquote", "br", "caption",
     "code", "dd", "del", "div", "dl", "dt", "em", "figcaption",
-    "figure", "footer", "h2", "h3", "h4", "h5", "h6", "header",
+    "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header",
     "hr", "kbd", "li", "main", "mark", "ol", "p", "pre", "q",
     "s", "section", "small", "span", "strong", "sub", "sup",
     "table", "tbody", "td", "tfoot", "th", "thead", "time", "tr", "ul",
@@ -25,7 +25,7 @@ ALLOWED_TAGS = {
 VOID_TAGS = {"br", "hr"}
 BLOCK_TAGS = {
     "article", "aside", "blockquote", "caption", "dd", "div", "dl", "dt",
-    "figcaption", "figure", "footer", "header", "hr", "li", "main", "ol",
+    "figcaption", "figure", "footer", "h1", "header", "hr", "li", "main", "ol",
     "p", "pre", "section", "table", "tbody", "td", "tfoot", "th",
     "thead", "tr", "ul",
 }
@@ -53,6 +53,7 @@ SAFE_ROLES = {
     "note", "region", "row", "rowheader", "status",
 }
 IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,127}$")
+PUBLICATION_UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 CLASS_LIST = re.compile(r"^[A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*$")
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 
@@ -260,7 +261,7 @@ class HtmlPublicationAdapter:
             raise PublicationError("html_publication_description_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("html_publication_language_invalid")
-        if not IDENTIFIER.fullmatch(publication_id):
+        if not PUBLICATION_UUID4.fullmatch(publication_id):
             raise PublicationError("html_publication_id_invalid")
 
         title_html = html.escape(title.strip(), quote=True)
