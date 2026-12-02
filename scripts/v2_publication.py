@@ -261,6 +261,7 @@ def prepare_publications(
     *,
     prior_events: list[dict[str, Any]] | None = None,
     existing_content_by_target: dict[str, bytes] | None = None,
+    existing_content_by_publication: dict[str, bytes] | None = None,
     superseded_publications_by_delivery: dict[str, dict[str, str]] | None = None,
     occurred_at: str | None = None,
 ) -> dict[str, Any]:
@@ -357,12 +358,18 @@ def prepare_publications(
             previous_publication_id = superseded_by_target.get(target_id)
             if previous_publication_id:
                 request_context["supersedes_publication_id"] = previous_publication_id
+        accumulates_target_content = bool(getattr(adapter, "accumulates_existing_content", False))
+        existing_content = (
+            working_content_by_target.get(target_id)
+            if accumulates_target_content
+            else (existing_content_by_publication or {}).get(publication_id)
+        )
         payload = adapter.prepare(
             publication_id=publication_id,
             request=request_context,
             target=copy.deepcopy(target),
             artifacts=selected,
-            existing_content=working_content_by_target.get(target_id),
+            existing_content=existing_content,
         )
         path, findings = _validate_payload(payload)
         payload_digest = hashlib.sha256(payload.content).hexdigest()
@@ -423,7 +430,8 @@ def prepare_publications(
             already_published=bool(prior and prior.get("status") == "published"),
             findings=findings,
         ))
-        working_content_by_target[target_id] = payload.content
+        if accumulates_target_content:
+            working_content_by_target[target_id] = payload.content
 
     updated_run["last_event_sequence"] = sequence
     if new_events:
