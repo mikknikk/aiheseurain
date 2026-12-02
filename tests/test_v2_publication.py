@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from scripts.v2_receiver import receive_delivery
+from scripts.publication_adapters.html import HtmlPublicationAdapter
 from scripts.v2_publication import (
     AdapterRegistry,
     PublicationError,
@@ -83,7 +84,7 @@ class V2PublicationTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             data = (b'{"records":[{"title":"Example"}]}'
                     if artifact["media_type"] == "application/json"
-                    else b"<html><body>Example report</body></html>")
+                    else b"<p>Example report</p>")
             target.write_bytes(data)
             artifact["size_bytes"] = len(data)
             artifact["sha256"] = hashlib.sha256(data).hexdigest()
@@ -105,6 +106,24 @@ class V2PublicationTests(unittest.TestCase):
         registry.register("html", FakeAdapter())
         registry.register("rss", FakeAdapter())
         return registry
+
+    def test_html_adapter_publishes_without_any_rss_dependency(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            registry = AdapterRegistry()
+            registry.register("html", HtmlPublicationAdapter())
+            result = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            plan = result["plans"][0]
+            document = plan.payload.content.decode("utf-8")
+            self.assertEqual(plan.format, "html")
+            self.assertEqual(plan.payload.media_type, "text/html")
+            self.assertTrue(plan.payload.path.endswith("/index.html"))
+            self.assertIn("<h1>", document)
+            self.assertNotIn("<rss", document.lower())
+            self.assertNotIn("<item", document.lower())
 
     def test_routes_multiple_requests_and_reuses_one_artifact(self):
         with tempfile.TemporaryDirectory() as temp:
