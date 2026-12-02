@@ -54,8 +54,8 @@ class SecurityConfigurationTests(unittest.TestCase):
             workflow_dir = root / ".github" / "workflows"
             workflow_dir.mkdir(parents=True)
             (workflow_dir / "test.yml").write_text(
-                "name: test\\non:\\n  workflow_dispatch:\\npermissions:\\n  contents: write\\njobs:\\n"
-                "  test:\\n    runs-on: ubuntu-latest\\n    steps: []\\n",
+                "name: test\non:\n  workflow_dispatch:\npermissions:\n  contents: write\njobs:\n"
+                "  test:\n    runs-on: ubuntu-latest\n    steps: []\n",
                 encoding="utf-8",
             )
             self.assertTrue(any("workflow_write_requires_job_permission_map" in error for error in check_workflows(root)))
