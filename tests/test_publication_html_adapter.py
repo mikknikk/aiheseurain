@@ -101,6 +101,10 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         self.assertIn('href="mailto:hello@example.com"', safe)
         self.assertIn('href="#section"', safe)
 
+    def test_rejects_empty_link_text(self):
+        with self.assertRaisesRegex(PublicationError, "html_link_text_required"):
+            validate_html_fragment(b'<p><a href="https://example.com"></a></p>')
+
     def test_rejects_malformed_html_duplicate_attributes_and_heading_skips(self):
         cases = [
             (b"<p>unclosed", "html_unclosed_element"),
