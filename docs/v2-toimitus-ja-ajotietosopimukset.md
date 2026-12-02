@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.18  
+**Versio:** 1.0.19  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti  
 **Päivitetty:** 2.12.2026
 
@@ -89,6 +89,10 @@ Tuottaja ei julkaise itse. Se voi toimittaa publication_requests-luettelon, joss
 Julkaisukohteet ratkaistaan tehtäväpyynnön muuttumattomaan resolved_config.publication_targets-snapshotiin. Jokaisella kohteella on id, format, enabled ja adapterikohtainen settings-objekti. Tuottaja viittaa vain target_id-tunnisteeseen; se ei saa valita formaattia tai ohittaa kohteen asetuksia toimituksessaan. Yksi julkaisu voi käyttää useita artefakteja; yksi artefakti voi olla usean julkaisupyynnön lähde.
 
 Julkaisukerros validoi, että toimitus on hyväksytty, jokainen pyydetty kohde löytyy ja on käytössä, jokainen artefakti kuuluu hyväksyttyyn toimitukseen ja sen polku, koko ja SHA-256 täsmäävät. Adapteri valitaan täsmälleen target.format-arvon perusteella rekisteristä. Puuttuva tai tuntematon adapteri, tuntematon kohde, käytöstä poistettu kohde, puuttuva artefakti tai ristiriitainen aiempi publication_request_id hylätään turvallisesti. Adapteri muodostaa payloadin kirjoittamatta Git-haaroihin; julkaisuaiheen pysyvä tallennus ja Git-kirjoitukset tehdään erillisessä orkestrointivaiheessa.
+
+Adapterin rajapinta saa vain publication_id:n, julkaisupyynnön, kohteen julkiset asetukset ja valittujen artefaktien sisällöt sekä rajatun julkisen metatiedon (artifact_id, artifact_type, media_type, title, description, created_at ja derived_from). Adapterille ei välitetä run- tai task-objektia, toimituksen sisäistä polkua, repositorioviitettä, tarkistussummaa eikä tiedostokokoa. Kohteen asetukset ja adapterin tuottama payload tarkistetaan salaisuuksien varalta; vaaralliset löydökset estävät julkaisun. Julkinen polku ei saa kohdistua instanssin sisäisiin hakemistoihin, kuten config, deliveries, runs, tasks tai schemas. Tyhjä payload hylätään.
+
+Artefaktiskeeman $schema-version on oltava täsmälleen JSON Schema Draft 2020-12. Formaatitarkistimet ovat käytössä. Ulkoiset $ref-viittaukset hylätään, joten skeeman validointi ei hae mitään verkosta.
 
 RSS, HTML ja myöhemmin lisättävät formaatit ovat julkaisukerroksen adaptereita. RSS-itemin olemassaoloa ei vaadita yleisessä toimituksessa. Trackingin no_report-tulos ei sisällä RSS-julkaisupyyntöä. Production voi julkaista HTML-sivun, RSS-itemin tai muun sallitun tuloksen; julkaisematon artefakti voidaan silti arkistoida.
 
@@ -277,6 +281,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 ## 8. Muutoshistoria
 
 - **1.0.17 – 2.12.2026:** ratkaistiin vaiheen 11 eri haarojen julkaisuprotokolla (#324): ensin pysyvä julkaisuaie ja GUID arkistohaaraan, sitten julkinen main-commit, sen takaisinlukutarkistus ja arkiston viimeistely, lopuksi erillinen Pages-varmennus. Määriteltiin CAS-konfliktit, epäselvän commitin tunnistus, osittaisen onnistumisen palautuminen ja julkaisun tilan sekä julkisen saatavuuden erottelu. Julkaisu on idempotentti ja jatkuu samasta publication_id:stä.
+- **1.0.19 – 2.12.2026:** täsmennettiin adapterin tietoturvaraja: adapteri ei saa run/task-objekteja tai sisäisiä toimituspolkuja, tarkistussummia ja repositorioviitteitä; vain rajattu julkinen artefaktimetatieto ja sisältö välitetään. Kohdeasetukset ja payload skannataan salaisuuksien varalta, sisäiset julkaisupolut ja tyhjät payloadit hylätään. JSON-skeemaversio lukitaan Draft 2020-12:een ja format-tarkistukset otetaan käyttöön.
 - **1.0.18 – 2.12.2026:** dokumentoitiin vaiheen 11 yleisen julkaisukerroksen toteutuksen tietosopimus: resolved_config.publication_targets määrittää adapterireitityksen ja resolved_config.artifact_schemas tyypitettyjen JSON-artefaktien inline-skeemat. Ulkoiset skeemaviittaukset estetään; JSON-artefaktit arkistoidaan mutta niitä ei julkaista ilman eksplisiittistä pyyntöä. Adapterin payload muodostetaan ennen erillistä Git-kirjoitusorkestrointia.
 - **1.0.11 – 2.12.2026:** yhdenmukaistettiin v2-toimituspaketin konkreettinen polkurakenne tuottajapromptin ja toimitusesimerkkien kanssa: delivery.json sekä manifestissa luetellut artefaktit saman delivery_id-hakemiston alla. Täsmennettiin, että paketin ylimääräiset tiedostot hylätään. Kirjattiin avoin v2-tehtäväpyynnön ja ennen toimitusta syntyvän kanonisen run-/events-tilan säilytyspaikka (#322), joka on ratkaistava ennen vastaanottotyönkulun Git-integraation viimeistelyä.
 - **1.0.10 – 1.12.2026:** täsmennettiin, ettei artefaktimanifesti sisällä oman toimituscommitinsa SHA:ta; toimituscommit yksilöi koko paketin run-tietueessa ja artefaktit varmennetaan polun, koon ja SHA-256-summan avulla.
