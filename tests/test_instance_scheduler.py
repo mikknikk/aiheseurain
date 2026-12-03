@@ -19,9 +19,6 @@ NOW = "2026-12-01T12:00:00+02:00"
 POLICY = {
     "task": {
         "deadline_seconds": 3600,
-        "claim_lease_seconds": 300,
-        "heartbeat_interval_seconds": 60,
-        "max_claim_attempts": 2,
         "retry": {"max_attempts": 2, "initial_delay_seconds": 60, "multiplier": 2,
                   "max_delay_seconds": 600, "jitter_percent": 10},
     },
@@ -96,6 +93,15 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def add_production_configuration(self, mode="manual"):
         production_id = "lichen-nutrition-research"
+        production_policy = {
+            "task": {
+                **POLICY["task"],
+                "claim_lease_seconds": 300,
+                "heartbeat_interval_seconds": 60,
+                "max_claim_attempts": 2,
+            },
+            "receiver": POLICY["receiver"],
+        }
         self.write("config/task-types/research.json", {
             "schema_version": "2.0.0", "id": "research",
             "description": "Research task type",
@@ -119,7 +125,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             "settings": {"question": "Test question", "scope": "Test scope"},
             "inputs": [], "publication_targets": [],
             "instruction": "docs/production-tasks/research.md",
-            "execution": execution, "execution_policy": POLICY,
+            "execution": execution, "execution_policy": production_policy,
         })
         return production_id
 
