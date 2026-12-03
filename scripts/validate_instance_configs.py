@@ -269,17 +269,25 @@ def validate_markdown_links(root: Path, errors: list[str]) -> None:
                 errors.append(f"{markdown.relative_to(root)}: rikkinäinen sisäinen linkki ({target})")
 
 
-def validate_execution_policy(value: object, location: str, errors: list[str]) -> None:
-    """Varmista, että tehtävän ja vastaanoton aikarajat sekä retry-rajat ovat eksplisiittisiä."""
+def validate_execution_policy(
+    value: object, location: str, errors: list[str], *, require_claim: bool = False,
+) -> None:
+    """Varmista tehtävä-/vastaanottopolitiikka ja tarvittaessa V2-tuottajan claim-rajat."""
     if not isinstance(value, dict) or set(value) != {"task", "receiver"}:
         errors.append(f"{location}: vaaditaan task- ja receiver-politiikat")
         return
     for phase in ("task", "receiver"):
         policy = value.get(phase)
         loc = f"{location}.{phase}"
-        if not isinstance(policy, dict) or set(policy) != {"deadline_seconds", "retry"}:
-            errors.append(f"{loc}: vaaditaan deadline_seconds ja retry")
+        base_fields = {"deadline_seconds", "retry"}
+        claim_fields = {"claim_lease_seconds", "heartbeat_interval_seconds", "max_claim_attempts"}
+        expected = base_fields | (claim_fields if phase == "task" and require_claim else set())
+        allowed = base_fields | (claim_fields if phase == "task" else set())
+        if not isinstance(policy, dict) or not expected.issubset(policy) or set(policy) - allowed:
+            errors.append(f"{loc}: vaaditut kentät ovat {sorted(expected)}; sallitut kentät {sorted(allowed)}")
             continue
+        if phase == "task" and bool(claim_fields.intersection(policy)) and not claim_fields.issubset(policy):
+            errors.append(f"{loc}: claim-lease-asetukset on annettava yhtenä kokonaisuutena")
         if type(policy.get("deadline_seconds")) is not int or policy["deadline_seconds"] < 1:
             errors.append(f"{loc}.deadline_seconds: arvon on oltava positiivinen kokonaisluku")
         retry = policy.get("retry")
@@ -294,6 +302,18 @@ def validate_execution_policy(value: object, location: str, errors: list[str]) -
             errors.append(f"{loc}.retry.multiplier: arvon on oltava vähintään 1")
         if type(retry.get("jitter_percent")) is not int or not 0 <= retry["jitter_percent"] <= 100:
             errors.append(f"{loc}.retry.jitter_percent: arvon on oltava kokonaisluku 0–100")
+        if phase == "task" and claim_fields.issubset(policy):
+            lease = policy["claim_lease_seconds"]
+            heartbeat = policy["heartbeat_interval_seconds"]
+            attempts = policy["max_claim_attempts"]
+            if type(lease) is not int or lease < 30:
+                errors.append(f"{loc}.claim_lease_seconds: arvon on oltava kokonaisluku vähintään 30")
+            if type(heartbeat) is not int or heartbeat < 10:
+                errors.append(f"{loc}.heartbeat_interval_seconds: arvon on oltava kokonaisluku vähintään 10")
+            elif type(lease) is int and heartbeat >= lease:
+                errors.append(f"{loc}.heartbeat_interval_seconds: arvon on oltava claim-leasea lyhyempi")
+            if type(attempts) is not int or attempts < 1:
+                errors.append(f"{loc}.max_claim_attempts: arvon on oltava positiivinen kokonaisluku")
 
 
 
@@ -744,7 +764,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                     if setting_path not in allowed:
                         errors.append(f"{loc}.settings: production-tehtävän ylikirjoitus ei ole sallittu ({setting_path})")
                 merged = merge(merged, settings)
-            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
+            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors, require_claim=True)
 
     maintenance_ids: set[str] = set()
     maintenance_dir = root / "config/maintenance-tasks"
