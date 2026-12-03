@@ -1,8 +1,8 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.10  
+**Versio:** 1.0.11  
 **Päiväys:** 3.12.2026  
-**Tila:** hyväksytty suunnittelun lähtökohta; #337–#338:n promptiviitteet ja promptit, #343:n manifestiskeema sekä #339:n claim/lease-tilasiirtymät ja push-triggeröity käsittely ovat kehitystoteutuksessa; #344:n main-tallennus, vastaanotto-, julkaisu- ja terminaaliarkistointiketju on osittain tehty; #340–#342 ja koko elinkaaren testaus ovat kesken; instanssin claim-workflowta tai ChatGPT-tuottajaa ei ole aktivoitu  
+**Tila:** hyväksytty suunnittelun lähtökohta; #337, #338 ja #340 on toteutettu ja suljettu ohjelmistorepossa; #339 on uudelleenavattu claim-asetusten konfiguroinnin ja määräajan yhteydessä tehtävän varauksen mitätöinnin viimeistelyyn; #343:n manifestiskeema ja validointi ovat kehityskoodissa, mutta instanssisiirtymä odottaa #344:ää; #344:n main-tallennus, vastaanotto, julkaisu ja terminaaliarkistointi ovat osittain tehty; #341–#342 ja koko elinkaaren integraatiotestaus ovat kesken; instanssin claim-workflowta tai ChatGPT-tuottajaa ei ole aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
 ## 1. Tavoite
@@ -46,7 +46,7 @@ Käynnistysprompti on lyhyt reititys- ja ohjauskerros. Varsinaiset tutkimus-, tu
 
 ## 4. Varaus ja elinkaaren tilat
 
-Tuottaja ei saa aloittaa tutkimustyötä pelkästään löydettyään tehtävän. Ensin se varaa tehtävän yksinoikeudella. Varaus on atominen ja kilpailutilanteet ratkaistaan `main`-haaran kanonisen operatiivisen tilan revision/CAS-suojauksen avulla. #339:n kehitystoteutus tallentaa claimin runiin `producer_claim`-kenttänä, lisää append-only-tapahtuman ja päivittää manifestin run-tiivisteen. Lease, heartbeat-väli ja enimmäisyritykset luetaan tehtäväsnapshotin `resolved_config.execution_policy.task`-asetuksista. Pelkkä ChatGPT-ajastuksen concurrency tai oletus siitä, ettei ajoja mene päällekkäin, ei riitä.
+Tuottaja ei saa aloittaa tutkimustyötä pelkästään löydettyään tehtävän. Ensin se varaa tehtävän yksinoikeudella. Varaus on atominen ja kilpailutilanteet ratkaistaan `main`-haaran kanonisen operatiivisen tilan revision/CAS-suojauksen avulla. #339:n kehitystoteutus tallentaa claimin runiin `producer_claim`-kenttänä, lisää append-only-tapahtuman ja päivittää manifestin run-tiivisteen. Lease, heartbeat-väli ja enimmäisyritykset luetaan tehtäväsnapshotin `resolved_config.execution_policy.task`-asetuksista. Uuden V2-production-tehtävän määritys vaatii nämä kolme arvoa; skeema ja instanssivalidointi pysäyttävät puutteellisen määrityksen ennen jonotusta. Vanhojen snapshotien lukuyhteensopivuuden vuoksi snapshot-skeeman kentät pysyvät valinnaisina. Tehtävän määräajan umpeutuessa scheduler mitätöi aktiivisen claimin, asettaa producer-tilan epäonnistuneeksi ja kirjaa `producer_lease_expired`- sekä `task_expired`-tapahtumat samassa CAS-päivityksessä. Pelkkä ChatGPT-ajastuksen concurrency tai oletus siitä, ettei ajoja mene päällekkäin, ei riitä.
 
 Elinkaari erottaa vähintään:
 - tehtävän elinkaaren (pending, running, completed, failed, expired, tarvittaessa cancelled);
@@ -129,3 +129,4 @@ Jos tehtäväsnapshotilta puuttuu producer-promptiviite, viite ei täsmää tai 
 - **1.0.2 – 3.12.2026:** hyväksyttiin V2:n keskeneräisten tehtävien ja jonotilan säilytys instanssin `main`-haarassa sekä terminaalitilan archive-first-siirto `raportit-arkisto`-haaraan (#344). Täsmennettiin manifesti osoittamaan main-haaran V2-operatiivisiin tietueisiin. Dokumenttiin kirjattiin erikseen #333:n nykyinen arkistoon jonottava toteutus ja tavoitemallin vielä toteuttamaton tila.
 - **1.0.1 – 3.12.2026:** lisättiin vakioitu aktiivisen tehtävän manifesti instanssin `main`-haaraan (`data/producer/active-task.json`), arkistoon osoittavat tarkat snapshot-viitteet, promptiviitteen pakollisuus, tyhjän jonon tila ja CAS-suojattu päivitys (#343).
 - **1.0.0 – 3.12.2026:** hyväksyttiin ChatGPT:n ajoitetun tehtävän rooli V2-tuottajan käynnistimenä, erotettiin käynnistysprompti olemassa olevasta yleiskäyttöisestä tuottajapromptista ja määriteltiin tehtäväpaketin, varauksen, toimituksen sekä päättymisen työpaketti.
+- **1.0.11 – 3.12.2026:** päivitettiin toteutustila ja täsmennettiin production-määrityksen pakolliset claim/lease-asetukset sekä tehtävän aikakatkaisussa tehtävä aktiivisen claimin mitätöinti. V1:n ja vanhojen V2-snapshotien yhteensopivuus säilyy.
