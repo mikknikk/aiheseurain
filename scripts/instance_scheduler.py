@@ -611,8 +611,11 @@ def build_task(
         profiles_in_order = [profiles[profile_id] for profile_id in profile_ids]
         execution_policy = definition["execution_policy"]
         period_requirement = task_type.get("processing", {}).get("period_requirement")
-        if period_requirement == "required":
-            raise ValueError(f"{production_id}: tehtävätyyppi edellyttää period-arvoa, jota production-määritys ei vielä tue.")
+        period = copy.deepcopy(definition.get("period"))
+        if period_requirement == "required" and period is None:
+            raise ValueError(f"{production_id}: tehtävätyyppi edellyttää production-määrityksen period-arvoa.")
+        if period_requirement == "not_used" and period is not None:
+            raise ValueError(f"{production_id}: tehtävätyyppi ei salli period-arvoa.")
         merged = copy.deepcopy(task_type.get("defaults", {}))
         for profile in profiles_in_order:
             merged = merge(merged, profile.get("settings", {}))
@@ -667,6 +670,8 @@ def build_task(
         }
         if topic_id:
             request["topic_id"] = topic_id
+        if period is not None:
+            request["period"] = period
         run_task_ref = {"production_task_id": production_id, "task_type": task_type_id}
         if topic_id:
             run_task_ref["topic_id"] = topic_id
