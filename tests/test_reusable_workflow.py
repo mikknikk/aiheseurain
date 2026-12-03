@@ -15,6 +15,7 @@ V2_RECEIVER_WORKFLOW_PATH = ROOT / ".github/workflows/receive-v2-instance.yml"
 V2_PUBLISH_WORKFLOW_PATH = ROOT / ".github/workflows/publish-pages-instance.yml"
 V2_ORCHESTRATOR_WORKFLOW_PATH = ROOT / ".github/workflows/orchestrate-v2-instance.yml"
 V2_APPROVAL_WORKFLOW_PATH = ROOT / ".github/workflows/approve-v2-warning-instance.yml"
+V2_TERMINAL_ARCHIVE_WORKFLOW_PATH = ROOT / ".github/workflows/archive-terminal-v2-instance.yml"
 
 
 class ReusableWorkflowTests(unittest.TestCase):
@@ -195,16 +196,16 @@ class ReusableWorkflowTests(unittest.TestCase):
             Loader=yaml.BaseLoader,
         )
         publish_names = [step.get("name") for step in publish_workflow["jobs"]["prepare"]["steps"]]
-        main_commit_index = publish_names.index("Record public commit in canonical archive")
+        main_commit_index = publish_names.index("Record public commit in canonical run history")
         cleanup_index = publish_names.index("Remove inbox deliveries only after exact main commit verification")
         build_index = publish_names.index("Build allowlisted Pages artifact")
         self.assertLess(main_commit_index, cleanup_index)
         self.assertLess(cleanup_index, build_index)
         self.assertIn("cleanup_published_inbox.py", publish_workflow["jobs"]["prepare"]["steps"][cleanup_index]["run"])
         verify_steps = publish_workflow["jobs"]["verify"]["steps"]
-        record_verify = next(step for step in verify_steps if step.get("name") == "Record verification result in canonical archive")
-        self.assertIn('$(git rev-parse origin/raportit-arkisto)', record_verify["run"])
-        self.assertNotIn('$(git -C archive rev-parse origin/raportit-arkisto)', record_verify["run"])
+        record_verify = next(step for step in verify_steps if step.get("name") == "Record verification result in canonical run history")
+        self.assertIn("--main-root main", record_verify["run"])
+        self.assertIn("--branch main", record_verify["run"])
         content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("ref: raportit-inbox", content)
         self.assertIn("ref: raportit-arkisto", content)
@@ -226,6 +227,8 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertEqual(jobs["receive"]["uses"], "./.github/workflows/receive-v2-instance.yml")
         self.assertEqual(jobs["publish"]["needs"], "receive")
         self.assertEqual(jobs["publish"]["uses"], "./.github/workflows/publish-pages-instance.yml")
+        self.assertEqual(jobs["archive_terminal"]["needs"], "publish")
+        self.assertEqual(jobs["archive_terminal"]["uses"], "./.github/workflows/archive-terminal-v2-instance.yml")
         for job in jobs.values():
             self.assertEqual(job["with"]["software_revision"], "${{ inputs.software_revision }}")
         self.assertEqual(workflow["concurrency"]["cancel-in-progress"], "false")
@@ -246,9 +249,24 @@ class ReusableWorkflowTests(unittest.TestCase):
         content = V2_APPROVAL_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("ref: raportit-arkisto", content)
         self.assertIn("approve_v2_warning.py", content)
-        self.assertIn("--expected-head \"$ARCHIVE_HEAD\"", content)
+        self.assertIn("--expected-head \"$MAIN_HEAD\"", content)
+        self.assertIn("--main-root main", content)
         self.assertNotIn("schedule:", content)
         self.assertNotIn("push:", content)
+
+    def test_terminal_archive_workflow_archives_before_main_cleanup(self) -> None:
+        workflow = yaml.load(V2_TERMINAL_ARCHIVE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertEqual(list(workflow["on"]), ["workflow_call"])
+        steps = workflow["jobs"]["archive"]["steps"]
+        names = [step.get("name") for step in steps]
+        prepare = names.index("Prepare archive copy without deleting main state")
+        archive_commit = names.index("Commit and publish terminal archive copy")
+        finalize = names.index("Verify archived bytes and remove operational main copy")
+        self.assertLess(prepare, archive_commit)
+        self.assertLess(archive_commit, finalize)
+        self.assertIn("archive_terminal_v2_run.py", steps[prepare]["run"])
+        self.assertIn("--phase finalize", steps[finalize]["run"])
+        self.assertIn("--branch main", steps[finalize]["run"])
 
     def test_revision_format_is_checked_before_checkout(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
