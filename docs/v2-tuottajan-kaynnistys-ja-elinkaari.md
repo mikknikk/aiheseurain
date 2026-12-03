@@ -1,6 +1,6 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.9  
+**Versio:** 1.0.10  
 **Päiväys:** 3.12.2026  
 **Tila:** hyväksytty suunnittelun lähtökohta; #337–#338:n promptiviitteet ja promptit, #343:n manifestiskeema sekä #339:n claim/lease-tilasiirtymät ja push-triggeröity käsittely ovat kehitystoteutuksessa; #344:n main-tallennus, vastaanotto-, julkaisu- ja terminaaliarkistointiketju on osittain tehty; #340–#342 ja koko elinkaaren testaus ovat kesken; instanssin claim-workflowta tai ChatGPT-tuottajaa ei ole aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
@@ -21,7 +21,7 @@ Aiheseuraimessa on jo yleiskäyttöinen tuottajaprompti:
 
 Tämä ei yksinään ole ChatGPT:n ajoitettuun tehtävään kopioitava käynnistysprompti. Se ei määritä turvallisesti, miten ajoitettu tehtävä löytää aktiivisen runin, varaa sen tai valitsee tehtävän käyttämän tuottajapromptin.
 
-Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.2`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.2.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Versio 1.0.1 käyttää main-haaran claim-pyyntö- ja vastaustiedostoja sekä erillistä push-triggeröityä claim-työnkulkua. Yleiskäyttöinen tuottajaprompti 2.0.7 määrittelee inbox-paketin atomisen Git Data API -commitin ja handoff-pyynnön, jossa claim-työnkulku varmentaa täsmällisen inbox-revision sekä artefaktit. Prompti ei ole käyttöönotettavissa ennen #340–#342:n handoff-, integraatio- ja palautumismekanismeja, instanssin workflow-mallin asentamista ja erillistä käyttöönottohyväksyntää.
+Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.2`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.2.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Versio 1.0.2 käyttää main-haaran claim-pyyntö- ja vastaustiedostoja sekä erillistä push-triggeröityä claim-työnkulkua. Yleiskäyttöinen tuottajaprompti 2.0.7 määrittelee inbox-paketin atomisen Git Data API -commitin ja handoff-pyynnön, jossa claim-työnkulku varmentaa täsmällisen inbox-revision sekä artefaktit. Prompti ei ole käyttöönotettavissa ennen #340–#342:n handoff-, integraatio- ja palautumismekanismeja, instanssin workflow-mallin asentamista ja erillistä käyttöönottohyväksyntää.
 
 Käynnistyspromptin tehtävä on:
 1. lukea tämän promptin ja ohjelmiston versionhallintaan sidotut yleiset ohjeet;
@@ -123,6 +123,8 @@ Manifesti on muuttuva osoitin, ei tehtävän kopio. Se sisältää tilan (`activ
 Jos tehtäväsnapshotilta puuttuu producer-promptiviite, viite ei täsmää tai manifesti/run/snapshot ovat ristiriidassa, käynnistys estetään. Nykyinen jäkälätehtävä on luotu ennen promptiviitteen käyttöönottoa ja tallennettu nykyisen toteutuksen mukaisesti arkistohaaraan; sen snapshotia ei muuteta takautuvasti. Nykyinen manifesti osoittaa tähän vanhaan arkistosnapshotiin estetyssä yhteensopivuustilassa, kunnes #337 ja #344 ratkaisevat sen turvallisen käsittelyn.
 
 ## 11. Muutoshistoria
+
+- **1.0.10 – 3.12.2026:** täsmennettiin startup-promptin kanoniseksi versioksi 1.0.2 ja yhdenmukaistettiin kuvaus sen rekisteröidyn tiedoston kanssa. Tuottajapromptien versionumerot tarkistetaan nyt myös regressiotestillä.
 
 - **1.0.2 – 3.12.2026:** hyväksyttiin V2:n keskeneräisten tehtävien ja jonotilan säilytys instanssin `main`-haarassa sekä terminaalitilan archive-first-siirto `raportit-arkisto`-haaraan (#344). Täsmennettiin manifesti osoittamaan main-haaran V2-operatiivisiin tietueisiin. Dokumenttiin kirjattiin erikseen #333:n nykyinen arkistoon jonottava toteutus ja tavoitemallin vielä toteuttamaton tila.
 - **1.0.1 – 3.12.2026:** lisättiin vakioitu aktiivisen tehtävän manifesti instanssin `main`-haaraan (`data/producer/active-task.json`), arkistoon osoittavat tarkat snapshot-viitteet, promptiviitteen pakollisuus, tyhjän jonon tila ja CAS-suojattu päivitys (#343).
