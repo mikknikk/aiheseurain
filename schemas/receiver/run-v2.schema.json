@@ -457,6 +457,7 @@
             "pending",
             "validating",
             "published",
+            "superseded",
             "failed",
             "not_required"
           ]
