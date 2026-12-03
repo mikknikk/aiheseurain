@@ -581,6 +581,7 @@ def validate_instance_configs(root: Path) -> list[str]:
 
 
     production_ids: set[str] = set()
+    production_definitions: dict[str, dict] = {}
     production_dir = root / "config/production-tasks"
     if production_dir.exists():
         for path in sorted(production_dir.glob("*.json")):
@@ -602,6 +603,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.production_task_id: tunnisteen on oltava yksilöllinen UUIDv4")
             else:
                 production_ids.add(production_id)
+                production_definitions[production_id] = data
             if data.get("schema_version") != "1.0.0":
                 errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if not isinstance(data.get("description"), str) or not data["description"].strip():
@@ -805,13 +807,8 @@ def validate_instance_configs(root: Path) -> list[str]:
             if production_id not in production_ids:
                 errors.append(f"{loc}.production_task_id: viittaus tuntemattomaan production-tehtävään")
             else:
-                definition_path = next(
-                    (path for path in production_dir.glob("*.json")
-                     if read_json(path, errors).get("production_task_id") == production_id),
-                    None,
-                )
-                if definition_path is not None:
-                    definition = read_json(definition_path, errors)
+                definition = production_definitions.get(production_id)
+                if definition is not None:
                     if definition.get("enabled") is not True:
                         errors.append(f"{loc}.production_task_id: production-tehtävä ei ole käytössä")
                     if definition.get("execution", {}).get("mode") != "manual":
