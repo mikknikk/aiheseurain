@@ -2,9 +2,9 @@
 
 ## Tarkoitus
 
-**Nykyinen sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
+**V1-sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
 
-Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä ja kieltäytyy käsittelemästä kanonista v2-pyyntöä v1-logiikalla. V2-production-pyyntöjen muodostus ja jonotus on toteutettu issueessa #333 erillään V1:n aktiivisen tehtävän polusta. V1:n sopimus ja `data/tehtava.json` säilyvät muuttumattomina.
+Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä ja kieltäytyy käsittelemästä kanonista v2-pyyntöä v1-logiikalla. V2-production-pyyntöjen muodostus ja jonotus on toteutettu issueessa #333 erillään V1:n aktiivisen tehtävän polusta. #333:n nykyinen tallennusmalli kirjoittaa V2-tehtävän ja runin `raportit-arkisto`-haaraan jo jonotuksessa; hyväksytty tavoitemalli #344 siirtää keskeneräisten tehtävien operatiivisen tilan `main`-haaraan. Muutos ei ole vielä toteutettu. V1:n sopimus ja `data/tehtava.json` säilyvät muuttumattomina.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
@@ -23,11 +23,13 @@ V2:n yhteiset juuritason kentät ovat `schema_version`, `task_class`, `run_id`, 
 
 ### V2:n muuttumaton tehtäväpyyntö ja operatiivinen säilytys
 
-V2-tehtäväpyynnön muodostus ei käytä v1:n aktiivisen tehtävän polkua. Kun v2-tehtävä muodostetaan, se tallennetaan instanssirepositorion `raportit-arkisto`-haaraan muuttumattomana tiedostona `tasks/{run_id}/task.json`. Ajon run-tietue ja tapahtumahistoria sijaitsevat samassa haarassa poluissa `runs/{run_id}/run.json` ja `runs/{run_id}/events.jsonl`. Run-tietueen `task_request`-viite osoittaa tehtävätiedoston täsmälliseen arkistohaaran commit-SHA:han.
+V2-tehtäväpyynnön muodostus ei käytä V1:n aktiivisen tehtävän polkua. **Nykyinen toteutus (#333):** tehtävä tallennetaan muuttumattomana instanssirepositorion `raportit-arkisto`-haaraan polkuun `tasks/{run_id}/task.json`; run ja tapahtumat sijaitsevat saman haaran poluissa `runs/{run_id}/run.json` ja `runs/{run_id}/events.jsonl`. Runin `task_request`-viite osoittaa tehtävätiedoston sisältävään täsmälliseen arkistocommit-SHA:han.
+
+**Hyväksytty tavoitemalli (#344, ei vielä toteutettu):** jonossa ja käsittelyssä oleva V2-tehtäväsnapshot, run ja tapahtumat sijaitsevat instanssin `main`-haarassa erillisessä V2-operatiivisessa polkuavaruudessa. Lähtökohtainen polkurakenne on `data/producer/tasks/{run_id}/task.json` sekä vastaavat `data/producer/runs/{run_id}/run.json` ja `events.jsonl`; lopullinen täsmällinen rakenne vahvistetaan toteutuksessa. Tehtävän `task_request.revision` viittaa tehtäväsnapshotin sisältävään main-commit-SHA:han. Kun tehtävä saavuttaa terminaalitilan, tehtäväsnapshot, lopullinen run ja tapahtumat kopioidaan `raportit-arkisto`-haaraan ja varmennetaan ennen main-kopion poistamista.
 
 V2:ssa `task_request.revision` on tehtävätiedoston sisältävän arkistocommitin SHA. `instance_revision` on erillinen instanssimääritysten lähderevisio, johon tehtävän `inputs`-, `instructions`- ja muut instanssiviittaukset sidotaan. Tehtäväpyynnön ja run-tietueen `instance_revision`-arvojen on vastattava toisiaan, mutta `task_request.revision` ei ole sama asia eikä sitä verrata siihen. Tämä erotus mahdollistaa tehtävätiedoston täsmällisen lukemisen ilman itseensä viittaavaa commitia.
 
-`raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit. Tuottaja kirjoittaa sinne, ei `raportit-arkisto`- tai `main`-haaraan. Vastaanottaja arkistoi paketit, run-tilan ja tapahtumat ensin `raportit-arkisto`-haaraan ja poistaa inbox-paketin vasta onnistuneen arkistoinnin ja takaisinluvun varmennuksen jälkeen. V2-tehtävien muodostus on erotettava tuottajan käynnistämisestä: jonotus voi luoda arkistoon tehtäväpyynnön ja runin, mutta se ei käynnistä raportintuottajaa. Tuottajan erillinen aktivointi säilyy erillisenä päätöksenä.
+`raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit. Tuottaja kirjoittaa sinne toimituspaketin, ei tehtävän operatiivista tilaa tai arkistoa. Nykyinen vastaanottototeutus arkistoi toimitukset ja päivittää run-tilaa `raportit-arkisto`-haarassa. Tavoitemallissa aktiivisen tehtävän operatiivinen run/event-tila säilyy `main`-haarassa vastaanoton ja julkaisun ajan; lopullinen run ja käsitellyt toimitukset kootaan arkistoon tehtävän päättyessä. Inbox-paketti poistetaan vasta onnistuneen arkistoinnin ja takaisinluvun varmennuksen jälkeen. V2-tehtävien muodostus on erotettava tuottajan käynnistämisestä: jonotus ei käynnistä raportintuottajaa. Tuottajan erillinen aktivointi säilyy erillisenä päätöksenä.
 
 ### V2:n revisioiden elinkaari vastaanotossa
 
@@ -72,7 +74,7 @@ Kaikissa luokissa on yksi yhteinen `trigger`-rakenne:
 
 Luokkakohtaiset ehdot ovat skeemassa: tracking sallii vain scheduled-triggerin, production kaikki kolme ja maintenance kaikki kolme. Eri käynnistystapojen kenttiä ei saa sekoittaa.
 
-V2-skeeman käyttöönotto ei muuta V1:n aktiivista tehtäväpyyntöä tai ajastuksia. Issue #333 lisää V2-production-pyyntöjen muodostuksen ja jonotuksen erilliseen arkistomalliin; se ei muuta V1:n tehtäväpyyntösopimusta eikä käynnistä raportintuottajaa.
+V2-skeeman käyttöönotto ei muuta V1:n aktiivista tehtäväpyyntöä tai ajastuksia. Issue #333 toteutti V2-production-pyyntöjen muodostuksen arkistomalliin. Hyväksytty muutos #344 siirtää tulevan operatiivisen jonotilan main-haaraan ja arkistoi tehtävän vasta terminaalitilassa; se ei muuta V1:n tehtäväpyyntösopimusta eikä itsessään käynnistä raportintuottajaa.
 ## V1-sopimuksen yhteiset juuritason kentät
 
 | Kenttä | Pakollinen | Merkitys |
