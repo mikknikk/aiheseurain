@@ -125,6 +125,19 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("data/queue-checks.jsonl", content)
         self.assertIn("record_queue_check_failure.py", content)
 
+    def test_queue_workflow_commits_v2_tasks_to_archive_in_two_cas_steps(self) -> None:
+        queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        steps = queue["jobs"]["queue"]["steps"]
+        archive_checkout = next(step for step in steps if step.get("name") == "Hae V2-arkistohaara kirjoitusoikeudella")
+        self.assertEqual(archive_checkout["with"]["ref"], "raportit-arkisto")
+        self.assertEqual(archive_checkout["with"]["path"], "archive")
+        content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("--archive-root ../archive", content)
+        self.assertIn("finalize_v2_queue.py", content)
+        self.assertIn("--branch raportit-arkisto", content)
+        self.assertIn("automation: archive queued production task snapshot", content)
+        self.assertIn("automation: finalize queued production task run", content)
+
     def test_queue_validation_receives_authenticated_repository_context(self) -> None:
         queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         steps = queue["jobs"]["queue"]["steps"]
