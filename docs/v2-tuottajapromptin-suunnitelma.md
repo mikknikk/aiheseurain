@@ -1,4 +1,4 @@
-**Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseurain käyttää yhtä raportintuottajaa. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti raportit-inbox-haaraan. Erillistä varausta, claimia, leasea tai heartbeatia ei ole. Tuottaja ei odota Actions-vastaanottoa, arkistointia tai julkaisua; inbox-push käynnistää vastaanoton itsenäisesti. Tämän päätöksen jälkeen vanhat claim-/lease-kuvaukset ovat historiallisia eivätkä kuvaa nykyistä toteutusta.
+**Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseurain käyttää yhtä raportintuottajaa. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Erillistä varausta, claimia, leasea tai heartbeatia ei ole. Tuottaja ei odota Actions-vastaanottoa, arkistointia tai julkaisua; inbox-push käynnistää vastaanoton itsenäisesti. Tämän päätöksen jälkeen vanhat claim-/lease-kuvaukset ovat historiallisia eivätkä kuvaa nykyistä toteutusta.
 
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
@@ -82,7 +82,7 @@ Saman toimituksen uudelleenlähetys käyttää samaa delivery_id-tunnistetta. Si
 
 ## 6. Toimituksen sijoitus ja vastuunjako
 
-Tuottajan toimituspaketti ja artefaktit toimitetaan vain instanssin vastaanottajan määrittelemään inbox-haaraan, jonka nykyinen nimi on raportit-inbox.
+Tuottajan toimituspaketti ja artefaktit toimitetaan vain instanssin vastaanottajan määrittelemään inbox-haaraan, jonka nykyinen nimi on inbox.
 
 Ehdotettu pakettipolku:
 - toimitusmetatieto: deliveries/{delivery_id}/delivery.json
@@ -90,7 +90,7 @@ Ehdotettu pakettipolku:
 
 Tuottaja ei:
 - kirjoita instanssin main-haaraan;
-- kirjoita arkistohaaraan raportit-arkisto;
+- kirjoita arkistohaaraan arkisto;
 - muuta tehtäväpyyntöä, run-tietuetta tai events.jsonl-tapahtumahistoriaa;
 - julkaise suoraan RSS:ää, HTML-sivuja tai muita julkisia tiedostoja;
 - muuta aikatauluja, aikavyöhykettä, promptien käyttöönottoa tai kohdekeskusteluja.
