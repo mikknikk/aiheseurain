@@ -111,6 +111,32 @@ class PublishedInboxCleanupTests(unittest.TestCase):
                 cleanup_published_inbox(archive, public, inbox, manifest, "0" * 40)
             self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
 
+    def test_later_main_commit_keeps_publication_ancestor_and_allows_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, original_revision, delivery_id = self.fixture(Path(temp))
+            (public / "unrelated.txt").write_text("later harmless commit", encoding="utf-8")
+            subprocess.run(["git", "-C", str(public), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(public), "commit", "-m", "unrelated later change"], check=True, capture_output=True)
+            later_revision = subprocess.run(
+                ["git", "-C", str(public), "rev-parse", "HEAD"],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            self.assertNotEqual(original_revision, later_revision)
+            removed = cleanup_published_inbox(archive, public, inbox, manifest, later_revision)
+            self.assertEqual(len(removed), 3)
+            self.assertFalse((inbox / "deliveries" / delivery_id).exists())
+
+    def test_non_ancestor_archive_revision_preserves_inbox(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
+            run_path = archive / "runs" / "run-1" / "run.json"
+            run = json.loads(run_path.read_text(encoding="utf-8"))
+            run["publications"][0]["revision"] = "f" * 40
+            run_path.write_text(json.dumps(run), encoding="utf-8")
+            with self.assertRaisesRegex(ReceiverError, "archive_main_revision_mismatch"):
+                cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
+
     def test_main_digest_mismatch_preserves_inbox(self):
         with tempfile.TemporaryDirectory() as temp:
             archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
