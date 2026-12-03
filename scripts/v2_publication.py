@@ -387,14 +387,26 @@ def prepare_publications(
             artifacts=selected,
             existing_content=existing_content,
         )
-        path, findings = _validate_payload(payload)
-        payload_digest = hashlib.sha256(payload.content).hexdigest()
-        digest = payload.content_digest or payload_digest
         prior_event = next((
             event for event in history
             if event.get("event_type") == "publication_started"
             and event.get("references", {}).get("publication_id") == publication_id
         ), None)
+        if prior_event:
+            prior_path = prior_event.get("details", {}).get("path")
+            legacy_html_path = f"publications/{publication_id}/index.html"
+            # Preserve the already committed path for an HTML publication
+            # whose intent predates the readable-slug path convention.
+            if format_id == "html" and prior_path == legacy_html_path and payload.path != prior_path:
+                payload = PublicationPayload(
+                    path=prior_path,
+                    content=payload.content,
+                    media_type=payload.media_type,
+                    content_digest=payload.content_digest,
+                )
+        path, findings = _validate_payload(payload)
+        payload_digest = hashlib.sha256(payload.content).hexdigest()
+        digest = payload.content_digest or payload_digest
         if prior_event:
             prior_digest = prior_event.get("details", {}).get("content_digest")
             prior_path = prior_event.get("details", {}).get("path")
