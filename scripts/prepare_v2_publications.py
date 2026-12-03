@@ -58,6 +58,7 @@ def prepare_all(
     public_root: Path,
     payload_root: Path,
     manifest_path: Path,
+    main_root: Path | None = None,
 ) -> list[dict[str, Any]]:
     registry = default_registry()
     payload_root.mkdir(parents=True, exist_ok=True)
@@ -65,7 +66,12 @@ def prepare_all(
     working_content_by_target: dict[str, bytes] = {}
     working_content_by_publication: dict[str, bytes] = {}
     superseded_by_delivery: dict[str, dict[str, str]] = {}
-    run_paths = sorted((archive_root / "runs").glob("*/run.json"))
+    archive_run_paths = sorted((archive_root / "runs").glob("*/run.json"))
+    main_run_paths = sorted((main_root / "data/producer/runs").glob("*/run.json")) if main_root else []
+    run_paths = archive_run_paths + main_run_paths
+    main_run_path_set = set(main_run_paths)
+    def run_root_for(path: Path) -> Path:
+        return main_root if main_root is not None and path in main_run_path_set else archive_root
     # Seed adapter state from all existing public publication records, not only
     # the current run. This is required for RSS feeds accumulated across runs.
     for historical_path in run_paths:
@@ -89,7 +95,8 @@ def prepare_all(
                 working_content_by_publication[publication_id] = current_content
 
     for run_path in run_paths:
-        safe_path(archive_root, run_path.relative_to(archive_root).as_posix())
+        run_root = run_root_for(run_path)
+        safe_path(run_root, run_path.relative_to(run_root).as_posix())
         run = read_json(run_path)
         run_id = run.get("run_id")
         delivery_id = run.get("accepted_delivery_id")
@@ -116,14 +123,21 @@ def prepare_all(
             continue
         task_ref = run.get("task_request", {})
         task_path = task_ref.get("path") if isinstance(task_ref, dict) else None
-        if not isinstance(task_ref, dict) or task_ref.get("repository") != "instance" or task_path != f"tasks/{run_id}/task.json":
+        expected_task_path = (
+            f"data/producer/tasks/{run_id}/task.json" if run_root is main_root
+            else f"tasks/{run_id}/task.json"
+        )
+        if not isinstance(task_ref, dict) or task_ref.get("repository") != "instance" or task_path != expected_task_path:
             raise PublicationError("task_snapshot_reference_invalid")
-        task_file = safe_path(archive_root, task_path)
+        task_file = safe_path(run_root, task_path)
         task = read_json(task_file)
         if task.get("run_id") != run_id:
             raise PublicationError("task_snapshot_run_id_mismatch")
-        event_relative = f"runs/{run_id}/events.jsonl"
-        event_path = safe_path(archive_root, event_relative, must_exist=False)
+        event_relative = (
+            f"data/producer/runs/{run_id}/events.jsonl" if run_root is main_root
+            else f"runs/{run_id}/events.jsonl"
+        )
+        event_path = safe_path(run_root, event_relative, must_exist=False)
         events = read_events(event_path)
         existing_by_target = dict(working_content_by_target)
         existing_by_publication = dict(working_content_by_publication)
@@ -200,6 +214,7 @@ def apply_payloads(manifest_path: Path, payload_root: Path, public_root: Path) -
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prepare and apply V2 public publication payloads.")
     parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--public-root", type=Path, required=True)
     parser.add_argument("--payload-root", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
@@ -209,7 +224,7 @@ def main() -> int:
         paths = apply_payloads(args.manifest, args.payload_root, args.public_root)
         print(json.dumps({"written_paths": paths}))
     else:
-        entries = prepare_all(args.archive_root, args.public_root, args.payload_root, args.manifest)
+        entries = prepare_all(args.archive_root, args.public_root, args.payload_root, args.manifest, main_root=args.main_root)
         print(json.dumps({"publication_count": len(entries)}))
     return 0
 
