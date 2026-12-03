@@ -1,11 +1,11 @@
 {
   "schema_version": "2.0.0",
   "task_class": "production",
-  "run_id": "20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "run_id": "20261202-091500-p0200-production-example-research",
   "task_request": {
     "schema_version": "2.0.0",
     "repository": "instance",
-    "path": "tasks/20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31/task.json",
+    "path": "tasks/20261202-091500-p0200-production-example-research/task.json",
     "revision": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
   },
   "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -25,7 +25,7 @@
   "producer_status": "success",
   "outcome": "success",
   "task_ref": {
-    "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+    "production_task_id": "example-research",
     "task_type": "research"
   },
   "deliveries": [
