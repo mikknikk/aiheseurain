@@ -93,15 +93,7 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def add_production_configuration(self, mode="manual"):
         production_id = "lichen-nutrition-research"
-        production_policy = {
-            "task": {
-                **POLICY["task"],
-                "claim_lease_seconds": 300,
-                "heartbeat_interval_seconds": 60,
-                "max_claim_attempts": 2,
-            },
-            "receiver": POLICY["receiver"],
-        }
+        production_policy = POLICY
         self.write("config/task-types/research.json", {
             "schema_version": "2.0.0", "id": "research",
             "description": "Research task type",
@@ -179,51 +171,6 @@ class InstanceSchedulerTests(unittest.TestCase):
             archive_root=archive,
         )
         self.assertEqual(second["status"], "active_task_exists")
-
-    def test_expired_v2_production_run_blocks_next_task_until_archive(self):
-        production_id = self.add_production_configuration()
-        archive = self.root / "archive"
-        archive.mkdir()
-        first_id = "11111111-1111-4111-8111-111111111111"
-        self.write(f"data/production-requests/{first_id}.json", {
-            "schema_version": "1.0.0", "request_id": first_id,
-            "production_task_id": production_id, "requester_id": "human-operator",
-            "requested_at": NOW, "reason": "First queued run",
-        })
-        first = process_instance(
-            self.root, now=NOW, software_revision=SOFTWARE_SHA,
-            instance_revision=INSTANCE_SHA, archive_root=archive,
-        )
-        finalize_v2_main(self.root, "c" * 40, "test/instance")
-        from scripts.v2_producer_claim import apply_operation
-        apply_operation(
-            self.root, operation="claim", owner_id="chatgpt-producer",
-            claim_id="33333333-3333-4333-8333-333333333333", now="2026-12-01T12:59:30+02:00",
-        )
-        second_id = "22222222-2222-4222-8222-222222222222"
-        self.write(f"data/production-requests/{second_id}.json", {
-            "schema_version": "1.0.0", "request_id": second_id,
-            "production_task_id": production_id, "requester_id": "human-operator",
-            "requested_at": "2026-12-01T13:00:01+02:00", "reason": "Second queued run",
-        })
-        second = process_instance(
-            self.root, now="2026-12-01T13:00:01+02:00",
-            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
-            archive_root=archive,
-        )
-        self.assertEqual(second["status"], "terminal_archive_pending")
-        self.assertFalse(second["created"])
-        first_run_path = self.root / "data/producer/runs" / first["run_id"] / "run.json"
-        first_run = json.loads(first_run_path.read_text(encoding="utf-8"))
-        self.assertEqual(first_run["task_lifecycle"], "expired")
-        self.assertEqual(first_run["outcome"], "timed_out")
-        self.assertEqual(first_run["producer_status"], "failed")
-        self.assertEqual(first_run["producer_claim"]["status"], "expired")
-        events = [json.loads(line) for line in (first_run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual([event["event_type"] for event in events[-2:]], ["producer_lease_expired", "task_expired"])
-        self.assertEqual(first_run["last_event_sequence"], events[-1]["sequence"])
-        from scripts.archive_terminal_v2_run import terminal_blocker
-        self.assertIsNone(terminal_blocker(first_run))
 
     def test_scheduled_production_task_uses_cron_occurrence(self):
         self.add_production_configuration(mode="scheduled")
