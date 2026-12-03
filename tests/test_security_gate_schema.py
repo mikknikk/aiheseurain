@@ -41,8 +41,8 @@ class SecurityGateSchemaTests(unittest.TestCase):
                     "instance_revision": "2" * 40,
                     "branch_revisions": {
                         "main": "2" * 40,
-                        "raportit-inbox": "3" * 40,
-                        "raportit-arkisto": "4" * 40,
+                        "inbox": "3" * 40,
+                        "arkisto": "4" * 40,
                     },
                     "repository_scan_sha256": "5" * 64,
                     "configuration_scan_sha256": "6" * 64,
@@ -66,9 +66,9 @@ class SecurityGateSchemaTests(unittest.TestCase):
 
     def test_gate_requires_exact_three_branch_revisions(self):
         event = self.event()
-        del event["details"]["security_gate"]["branch_revisions"]["raportit-inbox"]
+        del event["details"]["security_gate"]["branch_revisions"]["inbox"]
         errors = validate_data(event, EVENT_SCHEMA, self.catalog, "test")
-        self.assertTrue(any("raportit-inbox" in error or "required" in error for error in errors))
+        self.assertTrue(any("inbox" in error or "required" in error for error in errors))
 
 
 if __name__ == "__main__":

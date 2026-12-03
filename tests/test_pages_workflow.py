@@ -39,8 +39,8 @@ class PagesWorkflowTests(unittest.TestCase):
         apply_step = next(step for step in steps if step["name"] == "Apply staged payloads to public main")
         command = apply_step["run"]
         self.assertIn("verify_main_publications.py", command)
-        self.assertIn("git -C public ls-remote origin refs/heads/raportit-inbox", command)
-        self.assertIn("git -C public ls-remote origin refs/heads/raportit-arkisto", command)
+        self.assertIn("git -C public ls-remote origin refs/heads/inbox", command)
+        self.assertIn("git -C public ls-remote origin refs/heads/arkisto", command)
         self.assertIn("git -C public reset --hard origin/main", command)
         names = [step["name"] for step in steps]
         self.assertLess(names.index("Apply staged payloads to public main"), names.index("Build allowlisted Pages artifact"))
@@ -82,7 +82,7 @@ class PagesWorkflowTests(unittest.TestCase):
         self.assertIn("--report", audit["run"])
         race = next(step for step in steps if step["name"] == "Confirm audited public and inbox branches have not changed")
         self.assertIn("ls-remote", race["run"])
-        self.assertIn("a16-raportit-inbox-head", race["run"])
+        self.assertIn("a16-inbox-head", race["run"])
 
     def test_deployment_and_verification_are_separate_jobs(self):
         jobs = self.workflow["jobs"]

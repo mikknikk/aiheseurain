@@ -130,7 +130,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         steps = queue["jobs"]["queue"]["steps"]
         archive_checkout = next(step for step in steps if step.get("name") == "Hae V2-arkistohaara kirjoitusoikeudella")
-        self.assertEqual(archive_checkout["with"]["ref"], "raportit-arkisto")
+        self.assertEqual(archive_checkout["with"]["ref"], "arkisto")
         self.assertEqual(archive_checkout["with"]["path"], "archive")
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("--archive-root ../archive", content)
@@ -207,8 +207,8 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("--main-root main", record_verify["run"])
         self.assertIn("--branch main", record_verify["run"])
         content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("ref: raportit-inbox", content)
-        self.assertIn("ref: raportit-arkisto", content)
+        self.assertIn("ref: inbox", content)
+        self.assertIn("ref: arkisto", content)
         self.assertIn("ref: ${{ inputs.software_revision }}", content)
         self.assertIn("process_v2_inbox.py", content)
         self.assertIn("git_cas_push.py", content)
@@ -247,7 +247,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         names = [step.get("name") for step in steps]
         self.assertLess(names.index("Kirjaa ihmispäätös"), names.index("Julkaise hyväksyntätilan muutos CAS-suojatusti"))
         content = V2_APPROVAL_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("ref: raportit-arkisto", content)
+        self.assertIn("ref: arkisto", content)
         self.assertIn("approve_v2_warning.py", content)
         self.assertIn("--expected-head \"$MAIN_HEAD\"", content)
         self.assertIn("--main-root main", content)
