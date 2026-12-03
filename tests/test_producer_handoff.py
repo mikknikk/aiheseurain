@@ -31,7 +31,6 @@ class ProducerHandoffTests(unittest.TestCase):
             "instance_revision": "c" * 40,
             "issued_at": "2026-12-03T19:00:00+02:00",
             "deadline_at": "2026-12-03T23:00:00+02:00",
-            "topic_id": "example-topic-v2",
         })
         task["resolved_config"]["execution_policy"]["task"].update({
             "claim_lease_seconds": 1800,
@@ -109,6 +108,9 @@ class ProducerHandoffTests(unittest.TestCase):
         delivery["software_revision"] = "a" * 40
         delivery["instance_revision"] = "c" * 40
         delivery["class_result"]["result_status"] = "success"
+        delivery["producer"]["version"] = "2.0.6"
+        delivery["result"]["started_at"] = "2026-12-03T19:10:00+02:00"
+        delivery["result"]["completed_at"] = "2026-12-03T19:50:00+02:00"
         base = root / "deliveries" / delivery_id
         (base / "artifacts").mkdir(parents=True)
         for artifact, payload in zip(delivery["artifacts"], (b"R" * 4096, b"H" * 12288)):
