@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/v1.1.0.txt"
+PROMPT = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/v1.1.1.txt"
 REGISTRY = ROOT / "prompts/registry.json"
 
 
@@ -19,11 +19,11 @@ class StartupPromptTests(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         entry = entries[0]
         self.assertEqual(entry["prompt_type"], "startup")
-        self.assertEqual(entry["canonical_version"], "1.1.0")
+        self.assertEqual(entry["canonical_version"], "1.1.1")
         self.assertEqual(entry["status"], "planned")
         self.assertTrue(PROMPT.is_file())
         header = PROMPT.read_text(encoding="utf-8").splitlines()[:5]
-        self.assertIn("version: 1.1.0", header)
+        self.assertIn("version: 1.1.1", header)
 
     def test_canonical_general_producer_prompt_header_matches_registry(self):
         registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
@@ -45,6 +45,7 @@ class StartupPromptTests(unittest.TestCase):
             "main-haaran",
             "no-op-suorituksena",
             "atomisena commitina",
+            "repository-, branch-, path- ja revision-viitteistä",
             "Älä odota",
             "varsinaisen tutkimuksen ja raportoinnin",
         ):
