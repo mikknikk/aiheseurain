@@ -10,6 +10,7 @@ from scripts.task_queue import (
     latest_interval_due,
     deadline_state,
     maintenance_trigger_is_eligible,
+    production_trigger_is_eligible,
     retry_decision,
     retry_from_task_policy,
     select_candidate,
@@ -197,6 +198,39 @@ class MaintenanceTriggerTests(unittest.TestCase):
 
     def test_disabled_or_unknown_trigger_is_not_implicitly_eligible(self):
         self.assertFalse(maintenance_trigger_is_eligible({"mode": "unknown"})[0])
+
+
+    def test_production_is_a_first_class_queue_class_and_fairness_rotates_across_three_classes(self):
+        result = self.select([
+            candidate("track", "tracking", "2026-12-01T08:00:00+02:00"),
+            candidate("prod", "production", "2026-12-01T09:00:00+02:00"),
+            candidate("maint", "maintenance", "2026-12-01T10:00:00+02:00"),
+        ], last="tracking", count=2, maximum=2)
+        self.assertEqual(result["selected"]["task_class"], "production")
+
+    def test_production_manual_trigger_requires_explicit_request(self):
+        execution = {"mode": "manual"}
+        self.assertFalse(production_trigger_is_eligible(execution)[0])
+        request = {
+            "request_id": "11111111-1111-4111-8111-111111111111",
+            "production_task_id": "22222222-2222-4222-8222-222222222222",
+            "requester_id": "human-operator",
+        }
+        self.assertTrue(production_trigger_is_eligible(execution, manual_request=request)[0])
+
+    def test_production_event_trigger_is_consumed_once(self):
+        execution = {"mode": "event", "event_type": "run_failed"}
+        event = {"event_id": "event-1", "event_type": "run_failed"}
+        self.assertTrue(production_trigger_is_eligible(execution, event=event)[0])
+        self.assertEqual(
+            production_trigger_is_eligible(execution, event=event, consumed_event_ids={"event-1"})[1],
+            "duplicate_event",
+        )
+
+    def test_production_scheduled_trigger_requires_due_slot(self):
+        execution = {"mode": "scheduled", "schedule": "0 9 * * *"}
+        self.assertFalse(production_trigger_is_eligible(execution)[0])
+        self.assertTrue(production_trigger_is_eligible(execution, scheduled_due=True)[0])
 
 
 class DeadlineAndRetryTests(unittest.TestCase):
