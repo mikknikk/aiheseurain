@@ -25,6 +25,7 @@ try:
         latest_cron_occurrence,
         latest_interval_due,
         maintenance_trigger_is_eligible,
+        production_trigger_is_eligible,
         parse_time,
         select_candidate,
     )
@@ -351,6 +352,93 @@ def maintenance_candidates(
                         "payload": {"maintenance_task_id": maintenance_id, "request": request, "trigger": {
                             "mode": "manual", "requester_id": request["requester_id"],
                             "request_id": request["request_id"],
+                        }},
+                    })
+    return candidates
+
+
+
+def production_candidates(
+    production_tasks: dict[str, dict],
+    requests: list[dict[str, Any]],
+    events: list[dict[str, Any]],
+    consumed_requests: set[str],
+    consumed_events: set[str],
+    scheduled_slots: dict[str, str],
+    *,
+    now: str,
+    timezone_name: str,
+) -> list[dict[str, Any]]:
+    """Muodosta production-tehtävien manual-, scheduled- ja event-ehdokkaat."""
+    candidates: list[dict[str, Any]] = []
+    current = parse_time(now)
+    for production_id, definition in production_tasks.items():
+        if definition.get("enabled") is not True:
+            continue
+        execution = dict(definition.get("execution", {}))
+        mode = execution.get("mode")
+        if mode == "manual":
+            matching = [
+                request for request in requests
+                if request.get("production_task_id") == production_id
+                and request.get("request_id") not in consumed_requests
+                and parse_time(request["requested_at"]) <= current
+            ]
+            matching.sort(key=lambda item: (parse_time(item["requested_at"]), item["request_id"]))
+            if matching:
+                request = matching[0]
+                eligible, _ = production_trigger_is_eligible(execution, manual_request=request)
+                if eligible:
+                    candidates.append({
+                        "candidate_id": f"{production_id}:manual:{request['request_id']}",
+                        "task_class": "production",
+                        "due_at": request["requested_at"],
+                        "eligible": True,
+                        "payload": {"production_task_id": production_id, "trigger": {
+                            "mode": "manual", "request_id": request["request_id"],
+                            "requester_id": request["requester_id"],
+                        }},
+                    })
+        elif mode == "scheduled":
+            last_slot = scheduled_slots.get(production_id)
+            not_before = None
+            if last_slot:
+                not_before = local_stamp(parse_time(last_slot) + timedelta(minutes=1), ZoneInfo(timezone_name))
+            scheduled_at = latest_cron_occurrence(
+                execution.get("schedule", ""), now=now, timezone_name=timezone_name,
+                not_before=not_before,
+            )
+            if scheduled_at and production_trigger_is_eligible(execution, scheduled_due=True)[0]:
+                candidates.append({
+                    "candidate_id": f"{production_id}:scheduled:{scheduled_at}",
+                    "task_class": "production",
+                    "due_at": scheduled_at,
+                    "eligible": True,
+                    "payload": {"production_task_id": production_id, "trigger": {
+                        "mode": "scheduled", "schedule": execution["schedule"],
+                        "scheduled_at": scheduled_at,
+                    }},
+                })
+        elif mode == "event":
+            matching = [
+                event for event in events
+                if event.get("event_type") == execution.get("event_type")
+                and event.get("event_id") not in consumed_events
+                and isinstance(event.get("occurred_at"), str)
+                and parse_time(event["occurred_at"]) <= current
+            ]
+            matching.sort(key=lambda item: (parse_time(item["occurred_at"]), item["event_id"]))
+            if matching:
+                event = matching[0]
+                if production_trigger_is_eligible(execution, event=event, consumed_event_ids=consumed_events)[0]:
+                    candidates.append({
+                        "candidate_id": f"{production_id}:event:{event['event_id']}",
+                        "task_class": "production",
+                        "due_at": event["occurred_at"],
+                        "eligible": True,
+                        "payload": {"production_task_id": production_id, "trigger": {
+                            "mode": "event", "event_type": execution["event_type"],
+                            "event_id": event["event_id"], "source_run_id": event["run_id"],
                         }},
                     })
     return candidates
