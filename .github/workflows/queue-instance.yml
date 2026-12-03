@@ -133,6 +133,19 @@ jobs:
       - name: Asenna validoinnin riippuvuudet
         run: python -m pip install -r software/requirements.txt
 
+      - name: Viimeistele aiemmin arkistoon tallennettu V2-tehtäväpyyntö
+        working-directory: instance
+        run: |
+          git -C ../archive config user.name "github-actions[bot]"
+          git -C ../archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          archive_head=$(git -C ../archive rev-parse HEAD)
+          python ../software/scripts/finalize_v2_queue.py --archive-root ../archive --task-revision "$archive_head"
+          if [ -n "$(git -C ../archive status --porcelain)" ]; then
+            git -C ../archive add -A
+            git -C ../archive commit -m "automation: finalize pending production task run"
+            (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_head" --remote origin --branch raportit-arkisto)
+          fi
+
       - name: Muodosta seuraava tehtävä ja tee CAS-suojattu commit
         working-directory: instance
         env:
