@@ -60,7 +60,7 @@ def verify_handoff_package(
         check=True, capture_output=True,
     ).stdout
     tree_paths = {
-        path for path in (item.decode("utf-8") for item in listing.split(b"\\0") if item)
+        path for path in (item.decode("utf-8") for item in listing.split(b"\0") if item)
         if path == package_prefix or path.startswith(f"{package_prefix}/")
     }
     if delivery_path not in tree_paths:
