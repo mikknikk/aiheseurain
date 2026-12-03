@@ -854,17 +854,47 @@ def process_instance(
         if run.get("schema_version") == "2.0.0"
         and run.get("task_lifecycle") in {"pending", "running", "waiting_approval"}
     ]
-    if active_v2:
-        active_v2.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
-        active_run = active_v2[0]
-        append_queue_check(
-            root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
-            result="active_task_exists", software_revision=software_revision,
-            instance_revision=instance_revision, check_interval_minutes=check_interval,
-            run_id=active_run["run_id"], workflow_run_id=workflow_run_id,
-            rejected_candidates=rejected_candidates,
-        )
-        return {"status": "active_task_exists", "run_id": active_run["run_id"], "created": False}
+    active_v2.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
+    for active_run in active_v2:
+        deadline = active_run.get("deadline_at")
+        if not isinstance(deadline, str):
+            raise ValueError(f"{active_run.get('run_id')}: aktiiviselta V2-ajolta puuttuu määräaika.")
+        if deadline_state(now=now_stamp, deadline_at=deadline) == "timed_out":
+            if archive_root is None:
+                raise ValueError("Aktiivisen V2-ajon vapauttaminen edellyttää raportit-arkisto-haaran checkoutia.")
+            active_run["task_lifecycle"] = "expired"
+            active_run["outcome"] = "timed_out"
+            active_run["receiver_status"] = "timed_out"
+            active_run["completed_at"] = now_stamp
+            active_run["updated_at"] = now_stamp
+            run_path = archive_root / "runs" / active_run["run_id"] / "run.json"
+            write_json(run_path, active_run)
+            event_path = run_path.parent / "events.jsonl"
+            previous = [
+                json.loads(line) for line in event_path.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            ] if event_path.exists() else []
+            sequence = max((item.get("sequence", 0) for item in previous), default=0) + 1
+            expired_event = {
+                "event_id": str(uuid.uuid4()), "run_id": active_run["run_id"],
+                "sequence": sequence, "event_type": "task_expired",
+                "occurred_at": now_stamp, "actor": {"type": "system"},
+                "references": {}, "details": {
+                    "reason": "task_deadline_reached",
+                    "summary": "V2-tehtävän määräaika saavutettiin; aktiivinen ajo vapautettiin jonosta.",
+                },
+            }
+            with event_path.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(expired_event, ensure_ascii=False, separators=(",", ":")) + "\n")
+        else:
+            append_queue_check(
+                root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+                result="active_task_exists", software_revision=software_revision,
+                instance_revision=instance_revision, check_interval_minutes=check_interval,
+                run_id=active_run["run_id"], workflow_run_id=workflow_run_id,
+                rejected_candidates=rejected_candidates,
+            )
+            return {"status": "active_task_exists", "run_id": active_run["run_id"], "created": False}
 
     active_path = root / "data/tehtava.json"
     released_run_id = None
