@@ -114,7 +114,7 @@ def local_stamp(value: datetime, zone: ZoneInfo) -> str:
 
 
 def load_history(root: Path, archive_root: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Lue V1-ajohistoria main-haarasta ja V2-ajohistoria arkistohaarasta."""
+    """Lue V1-ajohistoria mainista sekä V2-ajot mainista ja vanhasta arkistosta."""
     runs: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
     roots = [root]
@@ -123,30 +123,33 @@ def load_history(root: Path, archive_root: Path | None = None) -> tuple[list[dic
     seen_runs: set[str] = set()
     seen_events: set[str] = set()
     for history_root in roots:
-        run_root = history_root / "runs"
-        if not run_root.exists():
-            continue
-        for run_path in sorted(run_root.glob("*/run.json")):
-            run = read_json(run_path)
-            if run.get("run_id") != run_path.parent.name:
-                raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
-            if run["run_id"] not in seen_runs:
-                runs.append(run)
-                seen_runs.add(run["run_id"])
-            event_path = run_path.parent / "events.jsonl"
-            if event_path.exists():
-                for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
-                    if not line.strip():
-                        continue
-                    try:
-                        event = json.loads(line)
-                    except json.JSONDecodeError as error:
-                        raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
-                    if not isinstance(event, dict) or not event.get("event_id") or not event.get("event_type"):
-                        raise ValueError(f"{event_path}:{line_number}: tapahtumalta puuttuu tunniste tai tyyppi.")
-                    if event["event_id"] not in seen_events:
-                        events.append(event)
-                        seen_events.add(event["event_id"])
+        run_roots = [history_root / "runs"]
+        if history_root.resolve() == root.resolve():
+            run_roots.append(history_root / "data/producer/runs")
+        for run_root in run_roots:
+            if not run_root.exists():
+                continue
+            for run_path in sorted(run_root.glob("*/run.json")):
+                run = read_json(run_path)
+                if run.get("run_id") != run_path.parent.name:
+                    raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
+                if run["run_id"] not in seen_runs:
+                    runs.append(run)
+                    seen_runs.add(run["run_id"])
+                event_path = run_path.parent / "events.jsonl"
+                if event_path.exists():
+                    for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
+                        if not line.strip():
+                            continue
+                        try:
+                            event = json.loads(line)
+                        except json.JSONDecodeError as error:
+                            raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
+                        if not isinstance(event, dict) or not event.get("event_id") or not event.get("event_type"):
+                            raise ValueError(f"{event_path}:{line_number}: tapahtumalta puuttuu tunniste tai tyyppi.")
+                        if event["event_id"] not in seen_events:
+                            events.append(event)
+                            seen_events.add(event["event_id"])
     return runs, events
 
 
@@ -717,7 +720,7 @@ def build_task(
             "schema_version": "2.0.0", "task_class": "production", "run_id": run_id,
             "task_request": {
                 "schema_version": "2.0.0", "repository": "instance",
-                "path": f"tasks/{run_id}/task.json", "revision": "0" * 40,
+                "path": f"data/producer/tasks/{run_id}/task.json", "revision": "0" * 40,
             },
             "software_revision": software_revision, "instance_revision": instance_revision,
             "issued_at": issued_at, "deadline_at": deadline_at, "trigger": trigger,
@@ -879,7 +882,7 @@ def process_instance(
     workflow_run_id: str | None = None,
     archive_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Valitse yksi tehtävä; V2-production kirjoitetaan arkistohaaran stagingiin."""
+    """Valitse yksi tehtävä; uusi V2-production snapshot valmistellaan main-haaraan."""
     if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
         raise ValueError("Ohjelmisto- ja instanssirevision on oltava 40-merkkisiä commit-SHA-tunnisteita.")
     instance = read_json(root / "config/instance.json")
@@ -917,7 +920,12 @@ def process_instance(
             active_run["receiver_status"] = "timed_out"
             active_run["completed_at"] = now_stamp
             active_run["updated_at"] = now_stamp
-            run_path = archive_root / "runs" / active_run["run_id"] / "run.json"
+            main_run_path = root / "data/producer/runs" / active_run["run_id"] / "run.json"
+            run_path = main_run_path if main_run_path.is_file() else (
+                archive_root / "runs" / active_run["run_id"] / "run.json" if archive_root is not None else main_run_path
+            )
+            if not run_path.is_file():
+                raise ValueError(f"{active_run['run_id']}: aktiivisen V2-ajon kanonista run-tiedostoa ei löydy.")
             event_path = run_path.parent / "events.jsonl"
             previous = [
                 json.loads(line) for line in event_path.read_text(encoding="utf-8").splitlines()
@@ -1045,9 +1053,7 @@ def process_instance(
         instance_revision=instance_revision, timezone_name=timezone_name,
     )
     if run["task_class"] == "production":
-        if archive_root is None:
-            raise ValueError("V2-production-tehtävän jonotus edellyttää raportit-arkisto-haaran checkoutia.")
-        task_path = archive_root / "tasks" / run["run_id"] / "task.json"
+        task_path = root / "data/producer/tasks" / run["run_id"] / "task.json"
         if task_path.exists():
             existing = read_json(task_path)
             if existing != request:
@@ -1060,7 +1066,7 @@ def process_instance(
             "events": new_events,
             "task_sha256": hashlib.sha256(task_path.read_bytes()).hexdigest(),
         }
-        write_json(archive_root / ".queue-staging" / f"{run['run_id']}.json", staging)
+        write_json(root / "data/producer/.queue-staging" / f"{run['run_id']}.json", staging)
     else:
         write_json(active_path, request)
         run_dir = root / "runs" / run["run_id"]
@@ -1095,7 +1101,7 @@ def main() -> int:
     parser.add_argument("--now", help="Offsetillinen ISO 8601 -aikaleima testaukseen.")
     parser.add_argument("--trigger", choices=("scheduled", "manual"), default="manual")
     parser.add_argument("--workflow-run-id")
-    parser.add_argument("--archive-root", type=Path, help="raportit-arkisto-haaran checkout V2-production-tehtäville.")
+    parser.add_argument("--archive-root", type=Path, help="Vanhojen V2-ajojen raportit-arkisto-haaran checkout.")
     args = parser.parse_args()
     now = args.now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
