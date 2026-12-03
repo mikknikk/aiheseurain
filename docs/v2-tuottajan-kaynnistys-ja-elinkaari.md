@@ -2,7 +2,7 @@
 
 **Versio:** 1.0.2  
 **Päiväys:** 3.12.2026  
-**Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit #336–#344 avattu; keskeneräisten V2-tehtävien main-haaran tallennusmalli hyväksytty mutta ei vielä toteutettu  
+**Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit #336–#344 avattu; kaksivaiheinen CAS-suojattu main-tallennusmalli hyväksytty  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
 ## 1. Tavoite
@@ -38,9 +38,9 @@ Käynnistysprompti on lyhyt reititys- ja ohjauskerros. Varsinaiset tutkimus-, tu
 ## 3. Tehtävän löytäminen ja muuttumattomat lähteet
 
 - **Nykyinen toteutus (#333):** V2-tehtävä ja run-tietue tallennetaan `raportit-arkisto`-haaraan jo jonotuksessa.
-- **Hyväksytty tavoitemalli (#344, ei vielä toteutettu):** jonossa ja käsittelyssä oleva V2-tehtävä, run ja tapahtumat ovat kanonisia instanssin `main`-haaran erillisessä `data/producer/`-polkuavaruudessa. `task_request`-viite määrää tehtäväsnapshotin tarkan repositorion, polun ja commit-revision.
+- **Hyväksytty tavoitemalli (#344):** jonossa ja käsittelyssä oleva V2-tehtävä, run ja tapahtumat ovat kanonisia instanssin `main`-haaran erillisessä `data/producer/`-polkuavaruudessa. `task_request`-viite määrää tehtäväsnapshotin tarkan repositorion, polun ja commit-revision.
 - Tuottaja ei etsi tehtävää main-haaran V1-tiedostosta data/tehtava.json, inboxistä eikä vanhoista manuaalipyyntötiedostoista.
-- Tehtäväkohtaiset ohjeet, profiilit, lähteet ja tuottajaprompti luetaan täsmälleen tehtäväsnapshotin ilmoittamista revisioista.
+- Tehtäväkohtaiset ohjeet, profiilit, lähteet ja tuottajaprompti luetaan täsmälleen tehtäväsnapshotin ilmoittamista revisioista. Tehtäväsnapshotin oma revision muodostetaan kaksivaiheisesti: snapshot ja valmistelutietue tallennetaan ensin CAS-commitissa, jonka SHA sidotaan `task_request.revision`-kenttään; toisessa CAS-commitissa tallennetaan run, tapahtumat ja aktiivisen tehtävän manifesti. Tuottaja voi varata tehtävän vasta jälkimmäisen vaiheen jälkeen.
 - Aktiivisen tehtävän löytämiseen käytetään `main`-haaran `data/producer/active-task.json`-manifestia; tehtäväjonon yksittäiset tietueet säilyvät myös main-haarassa. Jos manifestin tila on `none`, tuottaja jää odottamaan. Jos manifesti tai sen osoittamat tietueet ovat ristiriidassa, tuottaja pysähtyy.
 - Nykyinen aktiivinen jäkälätutkimuksen run on muodostettu ennen tämän käynnistyssopimuksen toteutusta. Sen snapshot on muuttumaton eikä siihen lisätä jälkikäteen puuttuvaa promptiviittausta. Sen käsittely edellyttää erikseen määriteltyä turvallista yhteensopivuusratkaisua tai uuden tehtäväpyynnön muodostamista nykyisen jonotusmallin kautta.
 
