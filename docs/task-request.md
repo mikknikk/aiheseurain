@@ -4,7 +4,7 @@
 
 **Nykyinen sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
 
-Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä ja kieltäytyy käsittelemästä kanonista v2-pyyntöä v1-logiikalla. V2-pyyntöjen muodostus ja production-suoritusohjaus kuuluvat myöhempään vaiheeseen.
+Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio `2.0.0` on lisätty rinnakkaiseksi skeemaksi `schemas/task/task-request-v2.schema.json`. Se tukee tracking-, production- ja maintenance-luokkia. V2-skeema, luokkakohtaiset esimerkit ja instanssin toiminnallinen validointi on toteutettu. Käynnistystyönkulku valitsee skeeman `schema_version`-arvon perusteella. Nykyinen jono muodostaa silti edelleen v1-pyyntöjä ja kieltäytyy käsittelemästä kanonista v2-pyyntöä v1-logiikalla. V2-production-pyyntöjen muodostus toteutetaan issueessa #333 erillään V1:n aktiivisen tehtävän polusta. V1:n sopimus ja `data/tehtava.json` säilyvät muuttumattomina.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
@@ -27,7 +27,7 @@ V2-tehtäväpyynnön muodostus ei käytä v1:n aktiivisen tehtävän polkua. Kun
 
 V2:ssa `task_request.revision` on tehtävätiedoston sisältävän arkistocommitin SHA. `instance_revision` on erillinen instanssimääritysten lähderevisio, johon tehtävän `inputs`-, `instructions`- ja muut instanssiviittaukset sidotaan. Tehtäväpyynnön ja run-tietueen `instance_revision`-arvojen on vastattava toisiaan, mutta `task_request.revision` ei ole sama asia eikä sitä verrata siihen. Tämä erotus mahdollistaa tehtävätiedoston täsmällisen lukemisen ilman itseensä viittaavaa commitia.
 
-`raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit. Tuottaja kirjoittaa sinne, ei `raportit-arkisto`- tai `main`-haaraan. Vastaanottaja arkistoi paketit, run-tilan ja tapahtumat ensin `raportit-arkisto`-haaraan ja poistaa inbox-paketin vasta onnistuneen arkistoinnin ja takaisinluvun varmennuksen jälkeen. V2-tehtävien muodostusta tai tuottajaa ei ole aktivoitu.
+`raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit. Tuottaja kirjoittaa sinne, ei `raportit-arkisto`- tai `main`-haaraan. Vastaanottaja arkistoi paketit, run-tilan ja tapahtumat ensin `raportit-arkisto`-haaraan ja poistaa inbox-paketin vasta onnistuneen arkistoinnin ja takaisinluvun varmennuksen jälkeen. V2-tehtävien muodostus on erotettava tuottajan käynnistämisestä: jonotus voi luoda arkistoon tehtäväpyynnön ja runin, mutta se ei käynnistä raportintuottajaa. Tuottajan erillinen aktivointi säilyy erillisenä päätöksenä.
 
 ### V2:n revisioiden elinkaari vastaanotossa
 
@@ -49,6 +49,12 @@ Production sisältää `production_task_id`, `task_type` ja `profiles`-luettelon
 
 Production-tehtävän julkaisukohteet määritellään instanssin pysyvän tehtävämäärityksen `publication_targets`-taulukossa. Sama taulukko kopioidaan sellaisenaan tehtäväpyynnön `resolved_config.publication_targets`-snapshotiin. Toiminnallinen validointi vertaa snapshotia määritykseen; raportintuottaja ei saa muuttaa julkaisumuotoa, kohteen tunnistetta, käytössäoloa tai kohdeasetuksia. Myös tyhjä taulukko sisällytetään snapshotiin, kun pysyvä production-määritys on käytössä. Näin julkaisuvalinnat pysyvät sidottuina tehtävän instanssirevisioon.
 
+#### Production-tehtävän manuaalinen jonopyyntö
+
+Ihmiskäyttäjän manuaalinen pyyntö on eri tietue kuin pysyvä `config/production-tasks/{id}.json`-määritys. Pyyntö tallennetaan instanssin `data/production-requests/{request_id}.json`-polkuun, ja sen vähimmäiskentät ovat `schema_version`, `request_id`, `production_task_id`, `requester_id`, `requested_at` ja `reason`. `request_id` on UUIDv4 ja tiedostonimen on vastattava sitä. Pyyntö ei sisällä tehtävän asetusten kopioita eikä voi muuttaa pysyvää määritystä; tehtäväpyynnön `resolved_config` ratkaistaan aina määritysten perusteella.
+
+Jonotus hyväksyy pyynnön vain, jos viitattu production-määritys on käytössä ja sen `execution.mode` on `manual`. Pyyntö säilytetään muuttumattomana, ja kulutus kirjataan run-tietueen triggeriin. Sama `request_id` ei voi muodostaa kahta ajoa. Käyttäjän käynnistys ei ohita aktiivisen tehtävän estettä, määritysten validointia, topic-/task_type-yhteensopivuutta eikä jonon reiluussääntöjä.
+
 ### V2 Maintenance
 
 Maintenance säilyttää `maintenance_task_id`, `maintenance_type_id` ja `scope`-kentät. Se ei sisällä aihetta, tehtävätyyppiä, profiileja eikä aikaväliä.
@@ -62,7 +68,7 @@ Kaikissa luokissa on yksi yhteinen `trigger`-rakenne:
 
 Luokkakohtaiset ehdot ovat skeemassa: tracking sallii vain scheduled-triggerin, production kaikki kolme ja maintenance kaikki kolme. Eri käynnistystapojen kenttiä ei saa sekoittaa.
 
-V2-skeeman ja validoinnin käyttöönotto ei muuta aktiivista tehtäväpyyntöä, jonotusta, ajastuksia tai suorittamista. Nykyinen jono tuottaa edelleen v1-pyyntöjä; v2-pyyntöjen muodostus ja production-suoritusohjaus kuuluvat myöhempään vaiheeseen 6.
+V2-skeeman käyttöönotto ei muuta V1:n aktiivista tehtäväpyyntöä tai ajastuksia. Issue #333 lisää V2-production-pyyntöjen muodostuksen ja jonotuksen erilliseen arkistomalliin; se ei muuta V1:n tehtäväpyyntösopimusta eikä käynnistä raportintuottajaa.
 ## V1-sopimuksen yhteiset juuritason kentät
 
 | Kenttä | Pakollinen | Merkitys |
