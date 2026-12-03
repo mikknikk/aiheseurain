@@ -47,7 +47,7 @@ class StartupPromptTests(unittest.TestCase):
             "atomisena commitina",
             "repository-, branch-, path- ja revision-viitteistä",
             "Älä odota",
-            "varsinaisen tutkimuksen ja raportoinnin",
+            "varsinaiseen tutkimukseen ja raportointiin",
         ):
             self.assertIn(required, text)
         for removed in (
