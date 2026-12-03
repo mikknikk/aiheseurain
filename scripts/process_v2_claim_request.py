@@ -3,11 +3,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import subprocess
 import sys
-import tarfile
 import tempfile
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -43,11 +41,12 @@ def verify_handoff_package(
     revision = request.get("inbox_revision")
     delivery_path = request.get("delivery_path")
     expected_digest = request.get("delivery_sha256")
+    package_prefix = f"deliveries/{delivery_id}"
     if (
         not isinstance(delivery_id, str)
         or not isinstance(revision, str)
         or not isinstance(delivery_path, str)
-        or delivery_path != f"deliveries/{delivery_id}/delivery.json"
+        or delivery_path != f"{package_prefix}/delivery.json"
     ):
         raise ProducerClaimError("delivery_handoff_reference_invalid")
     ancestor = subprocess.run(
@@ -56,52 +55,70 @@ def verify_handoff_package(
     )
     if ancestor.returncode != 0:
         raise ProducerClaimError("inbox_revision_not_in_branch_history")
+    listing = subprocess.run(
+        ["git", "-C", str(inbox_root), "ls-tree", "-r", "-z", revision, "--", package_prefix],
+        check=True, capture_output=True,
+    ).stdout
+    tree_entries: dict[str, tuple[str, str]] = {}
+    for record in listing.split(b"\\0"):
+        if not record:
+            continue
+        metadata, raw_path = record.split(b"\\t", 1)
+        mode, object_type, _ = metadata.decode("ascii").split()
+        tree_entries[raw_path.decode("utf-8")] = (mode, object_type)
+    if delivery_path not in tree_entries:
+        raise ProducerClaimError("inbox_delivery_metadata_missing")
+    metadata_mode, metadata_type = tree_entries[delivery_path]
+    if metadata_mode not in {"100644", "100755"} or metadata_type != "blob":
+        raise ProducerClaimError("inbox_delivery_metadata_not_regular_file")
+    metadata_bytes = subprocess.run(
+        ["git", "-C", str(inbox_root), "show", f"{revision}:{delivery_path}"],
+        check=True, capture_output=True,
+    ).stdout
     try:
-        archived = subprocess.run(
-            ["git", "-C", str(inbox_root), "archive", "--format=tar", revision, f"deliveries/{delivery_id}"],
-            check=True, capture_output=True,
-        ).stdout
-    except subprocess.CalledProcessError as error:
-        raise ProducerClaimError("inbox_delivery_archive_unavailable") from error
+        delivery = json.loads(metadata_bytes.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as error:
+        raise ProducerClaimError("inbox_delivery_metadata_unreadable") from error
+    if not isinstance(delivery, dict):
+        raise ProducerClaimError("inbox_delivery_metadata_invalid")
+    digest = hashlib.sha256(
+        json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if expected_digest is not None and digest != expected_digest:
+        raise ProducerClaimError("inbox_delivery_metadata_digest_mismatch")
+    manifest, task, (run, _) = load_active(main_root)
+    if delivery.get("delivery_id") != delivery_id or delivery.get("run_id") != manifest.get("run_id"):
+        raise ProducerClaimError("inbox_delivery_identity_mismatch")
+    class_result = delivery.get("class_result")
+    if not isinstance(class_result, dict) or class_result.get("result_status") != request.get("producer_result"):
+        raise ProducerClaimError("producer_result_delivery_mismatch")
+    artifacts = delivery.get("artifacts")
+    if not isinstance(artifacts, list):
+        raise ProducerClaimError("inbox_delivery_artifact_list_invalid")
+    expected_paths = {delivery_path}
+    for artifact in artifacts:
+        artifact_path = artifact.get("path") if isinstance(artifact, dict) else None
+        if not isinstance(artifact_path, str):
+            raise ProducerClaimError("inbox_delivery_artifact_path_invalid")
+        relative = PurePosixPath(artifact_path)
+        if relative.is_absolute() or ".." in relative.parts or not artifact_path.startswith(f"{package_prefix}/"):
+            raise ProducerClaimError("inbox_delivery_artifact_path_invalid")
+        expected_paths.add(artifact_path)
+    if set(tree_entries) != expected_paths:
+        raise ProducerClaimError("inbox_delivery_file_set_mismatch")
     with tempfile.TemporaryDirectory() as temp:
         extracted_root = Path(temp)
-        with tarfile.open(fileobj=io.BytesIO(archived), mode="r:") as archive:
-            for member in archive.getmembers():
-                relative = PurePosixPath(member.name)
-                if relative.is_absolute() or ".." in relative.parts or not (
-                    member.name == f"deliveries/{delivery_id}"
-                    or member.name.startswith(f"deliveries/{delivery_id}/")
-                ):
-                    raise ProducerClaimError("inbox_archive_path_invalid")
-                target = extracted_root.joinpath(*relative.parts)
-                if member.isdir():
-                    target.mkdir(parents=True, exist_ok=True)
-                elif member.isfile():
-                    source = archive.extractfile(member)
-                    if source is None:
-                        raise ProducerClaimError("inbox_archive_file_unreadable")
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(source.read())
-                else:
-                    raise ProducerClaimError("inbox_archive_unsupported_entry")
-        metadata_path = extracted_root / delivery_path
-        try:
-            delivery = json.loads(metadata_path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError) as error:
-            raise ProducerClaimError("inbox_delivery_metadata_unreadable") from error
-        if not isinstance(delivery, dict):
-            raise ProducerClaimError("inbox_delivery_metadata_invalid")
-        digest = hashlib.sha256(
-            json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        ).hexdigest()
-        if expected_digest is not None and digest != expected_digest:
-            raise ProducerClaimError("inbox_delivery_metadata_digest_mismatch")
-        manifest, task, (run, _) = load_active(main_root)
-        if delivery.get("delivery_id") != delivery_id or delivery.get("run_id") != manifest.get("run_id"):
-            raise ProducerClaimError("inbox_delivery_identity_mismatch")
-        class_result = delivery.get("class_result")
-        if not isinstance(class_result, dict) or class_result.get("result_status") != request.get("producer_result"):
-            raise ProducerClaimError("producer_result_delivery_mismatch")
+        for file_path in sorted(expected_paths):
+            mode, object_type = tree_entries[file_path]
+            if mode not in {"100644", "100755"} or object_type != "blob":
+                raise ProducerClaimError("inbox_delivery_file_not_regular")
+            payload = subprocess.run(
+                ["git", "-C", str(inbox_root), "show", f"{revision}:{file_path}"],
+                check=True, capture_output=True,
+            ).stdout
+            destination = extracted_root.joinpath(*PurePosixPath(file_path).parts)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(payload)
         try:
             package_errors = verify_delivery_package(delivery, extracted_root, delivery_path)
         except (OSError, ValueError) as error:
@@ -114,14 +131,13 @@ def verify_handoff_package(
             raise ProducerClaimError("inbox_delivery_preflight_failed") from error
         if validation.get("status") != "passed":
             raise ProducerClaimError("inbox_delivery_preflight_failed:" + ";".join(validation.get("errors", [])))
-        return {
-            "delivery_id": delivery_id,
-            "inbox_revision": revision,
-            "delivery_path": delivery_path,
-            "delivery_digest": digest,
-            "supersedes_delivery_id": delivery.get("supersedes_delivery_id"),
-        }
-
+    return {
+        "delivery_id": delivery_id,
+        "inbox_revision": revision,
+        "delivery_path": delivery_path,
+        "delivery_digest": digest,
+        "supersedes_delivery_id": delivery.get("supersedes_delivery_id"),
+    }
 
 def process_request(
     main_root: Path, request_id: str, processed_at: str | None = None,
