@@ -3,9 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urljoin
+
+# This script is invoked by path from the Pages workflow, whose working
+# directory is not guaranteed to be the software repository root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.process_v2_inbox import read_events, read_json
 from scripts.v2_publication import _event
