@@ -162,6 +162,7 @@ class ProducerHandoffTests(unittest.TestCase):
             )
             self.assertEqual(response["status"], "handed_off")
             self.assertEqual(response["delivery_id"], delivery["delivery_id"])
+            self.assertEqual(response["delivery_sha256"], digest)
             saved_run = json.loads((main_root / "data/producer/runs" / run_id / "run.json").read_text())
             self.assertEqual(saved_run["producer_status"], "success")
             self.assertEqual(saved_run["task_lifecycle"], "running")
