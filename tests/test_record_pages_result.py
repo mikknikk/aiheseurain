@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,6 +64,22 @@ class RecordPagesResultTests(unittest.TestCase):
 
     def read_events(self, run_dir):
         return [json.loads(line) for line in (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+
+    def test_script_can_be_invoked_from_an_unrelated_working_directory(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "record_pages_result.py"
+        with tempfile.TemporaryDirectory() as temp:
+            environment = os.environ.copy()
+            environment.pop("PYTHONPATH", None)
+            completed = subprocess.run(
+                [sys.executable, str(script), "--help"],
+                cwd=temp,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn("--main-revision", completed.stdout)
 
     def test_commit_is_recorded_as_pending_not_verified(self):
         with tempfile.TemporaryDirectory() as temp:
