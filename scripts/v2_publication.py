@@ -391,7 +391,7 @@ def prepare_publications(
                 supersedes_delivery_id, {}
             )
             previous_publication_id = superseded_by_target.get(target_id)
-            if previous_publication_id:
+            if previous_publication_id and previous_publication_id != publication_id:
                 request_context["supersedes_publication_id"] = previous_publication_id
         accumulates_target_content = bool(getattr(adapter, "accumulates_existing_content", False))
         existing_content = (
