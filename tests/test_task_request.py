@@ -257,6 +257,15 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "execution": {"mode": "manual"},
             "execution_policy": policy,
         })
+        request_id = task["trigger"]["request_id"]
+        self.write(self.instance / "data/production-requests" / f"{request_id}.json", {
+            "schema_version": "1.0.0",
+            "request_id": request_id,
+            "production_task_id": production_id,
+            "requester_id": task["trigger"]["requester_id"],
+            "requested_at": task["issued_at"],
+            "reason": "Testi manuaalisesta production-pyynnöstä",
+        })
         task["resolved_config"]["question"] = "Tutki jäkälien käyttöä ihmisravintona."
         task["resolved_config"]["scope"] = "Kattava ajaton tutkimus."
         task["resolved_config"]["publication_targets"] = [target]
