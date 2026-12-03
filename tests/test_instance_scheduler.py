@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from scripts.instance_scheduler import append_queue_check, process_instance
+from scripts.finalize_v2_queue import finalize as finalize_v2_queue
 from scripts.task_queue import schedule_retry, start_scheduled_retry
 from scripts.validate_schemas import load_schema_catalog, make_resolver, validate_data
 
@@ -35,8 +36,9 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         for folder in (
             "config/task-types", "config/profiles", "config/topics",
-            "config/maintenance-tasks", "data/sources", "data/maintenance-requests",
-            "docs/task-types", "docs/profiles", "docs/topics", "docs/maintenance",
+            "config/maintenance-tasks", "config/production-tasks", "data/sources",
+            "data/maintenance-requests", "data/production-requests",
+            "docs/task-types", "docs/profiles", "docs/topics", "docs/maintenance", "docs/production-tasks",
         ):
             (self.root / folder).mkdir(parents=True, exist_ok=True)
         self.write("config/instance.json", {
