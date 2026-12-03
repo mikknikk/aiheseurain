@@ -53,8 +53,29 @@ def append_event(
     attempt: int,
     lease_expires_at: str,
     message: str,
+    delivery_id: str | None = None,
+    revision: str | None = None,
+    delivery_path: str | None = None,
+    content_digest: str | None = None,
 ) -> dict[str, Any]:
     sequence = len(events) + 1
+    references: dict[str, Any] = {"attempt_id": claim_id}
+    if delivery_id:
+        references["delivery_id"] = delivery_id
+    if revision:
+        references["revision"] = revision
+    details: dict[str, Any] = {
+        "attempt_number": attempt,
+        "next_attempt_at": lease_expires_at,
+        "message": message,
+    }
+    if delivery_path:
+        details["path"] = delivery_path
+    if revision:
+        details["head_sha"] = revision
+    if content_digest:
+        details["content_digest"] = content_digest
+        details["status"] = "received"
     event = {
         "event_id": str(uuid.uuid4()),
         "run_id": run["run_id"],
@@ -62,12 +83,8 @@ def append_event(
         "event_type": event_type,
         "occurred_at": occurred_at,
         "actor": {"type": "producer", "id": owner_id},
-        "references": {"attempt_id": claim_id},
-        "details": {
-            "attempt_number": attempt,
-            "next_attempt_at": lease_expires_at,
-            "message": message,
-        },
+        "references": references,
+        "details": details,
     }
     events.append(event)
     run["last_event_sequence"] = sequence
@@ -138,9 +155,30 @@ def transition(
     lease_seconds: int,
     max_attempts: int,
     result: str | None = None,
+    delivery_id: str | None = None,
+    inbox_revision: str | None = None,
+    delivery_path: str | None = None,
+    delivery_digest: str | None = None,
+    supersedes_delivery_id: str | None = None,
 ) -> dict[str, Any]:
     current = run.get("producer_claim")
     producer_status = run.get("producer_status")
+    if operation == "handoff" and delivery_id:
+        prior_receipt = next((item for item in run.get("deliveries", []) if item.get("delivery_id") == delivery_id), None)
+        prior_event = next((event for event in events
+                            if event.get("event_type") == "producer_delivery_handoff"
+                            and event.get("references", {}).get("delivery_id") == delivery_id), None)
+        if prior_receipt and prior_event:
+            same = (
+                prior_event.get("details", {}).get("content_digest") == delivery_digest
+                and prior_event.get("references", {}).get("revision") == inbox_revision
+                and prior_event.get("details", {}).get("path") == delivery_path
+            )
+            if same:
+                return {"status": "already_handed_off", "run": run, "events": events}
+            raise ProducerClaimError("delivery_handoff_conflict")
+        if prior_receipt or prior_event:
+            raise ProducerClaimError("delivery_handoff_partial_record_conflict")
     if run.get("task_lifecycle") in {"completed", "failed", "cancelled", "expired"}:
         return {"status": "task_terminal", "run": run, "events": events}
     if producer_status in {"success", "partial", "failed"} or (
@@ -236,8 +274,50 @@ def transition(
         )
         return {"status": "heartbeat", "run": run, "events": events, "lease_expires_at": new_expiry}
 
+    if operation == "handoff":
+        if (
+            result not in {"success", "partial"}
+            or not delivery_id or not UUID4.fullmatch(delivery_id)
+            or not inbox_revision or not re.fullmatch(r"[0-9a-f]{40}", inbox_revision)
+            or not delivery_path or delivery_path != f"deliveries/{delivery_id}/delivery.json"
+            or not delivery_digest or not re.fullmatch(r"[0-9a-f]{64}", delivery_digest)
+        ):
+            raise ProducerClaimError("delivery_handoff_reference_invalid")
+        receipt = {
+            "delivery_id": delivery_id,
+            "path": delivery_path,
+            "revision": inbox_revision,
+            "received_at": now,
+            "status": "received",
+            "validation_status": "pending",
+        }
+        if supersedes_delivery_id:
+            if not UUID4.fullmatch(supersedes_delivery_id):
+                raise ProducerClaimError("supersedes_delivery_id_invalid")
+            receipt["supersedes_delivery_id"] = supersedes_delivery_id
+        run.setdefault("deliveries", []).append(receipt)
+        current["status"] = "completed"
+        current["completed_at"] = now
+        current["heartbeat_at"] = now
+        run["producer_status"] = result
+        run["task_lifecycle"] = "running"
+        run.pop("outcome", None)
+        run.pop("completed_at", None)
+        append_event(
+            run, events, event_type="producer_delivery_handoff", occurred_at=now,
+            owner_id=owner_id, claim_id=claim_id, attempt=current["attempt"],
+            lease_expires_at=current["lease_expires_at"],
+            message="Tuottajan toimituspaketti luovutettiin inbox-haaraan.",
+            delivery_id=delivery_id, revision=inbox_revision,
+            delivery_path=delivery_path, content_digest=delivery_digest,
+        )
+        return {
+            "status": "handed_off", "run": run, "events": events,
+            "delivery_id": delivery_id, "inbox_revision": inbox_revision,
+        }
+
     if operation == "complete":
-        if result not in {"success", "partial", "failed"}:
+        if result != "failed":
             raise ProducerClaimError("producer_result_invalid")
         current["status"] = "failed" if result == "failed" else "completed"
         current["completed_at"] = now
@@ -266,6 +346,11 @@ def apply_operation(
     claim_id: str | None = None,
     now: str | None = None,
     producer_result: str | None = None,
+    delivery_id: str | None = None,
+    inbox_revision: str | None = None,
+    delivery_path: str | None = None,
+    delivery_digest: str | None = None,
+    supersedes_delivery_id: str | None = None,
 ) -> dict[str, Any]:
     if not IDENTIFIER.fullmatch(owner_id):
         raise ProducerClaimError("owner_id_invalid")
@@ -278,9 +363,11 @@ def apply_operation(
     result = transition(
         run, events, operation=operation, owner_id=owner_id, claim_id=active_claim_id,
         now=timestamp, lease_seconds=lease_seconds, max_attempts=max_attempts,
-        result=producer_result,
+        result=producer_result, delivery_id=delivery_id, inbox_revision=inbox_revision,
+        delivery_path=delivery_path, delivery_digest=delivery_digest,
+        supersedes_delivery_id=supersedes_delivery_id,
     )
-    if result["status"] in {"claimed", "heartbeat", "completed", "failed", "lease_expired", "claim_attempt_limit_reached"}:
+    if result["status"] in {"claimed", "heartbeat", "completed", "failed", "handed_off", "lease_expired", "claim_attempt_limit_reached"}:
         validate_run_state(result["run"], result["events"])
         persist_main_run_state(main_root, result["run"], result["events"])
     result["run_id"] = manifest["run_id"]
@@ -310,7 +397,7 @@ def validate_run_state(run: dict[str, Any], events: list[dict[str, Any]]) -> Non
 def main() -> int:
     parser = argparse.ArgumentParser(description="Apply a V2 producer claim/lease transition to the main operational state.")
     parser.add_argument("--main-root", type=Path, required=True)
-    parser.add_argument("--operation", choices=("claim", "heartbeat", "complete"), required=True)
+    parser.add_argument("--operation", choices=("claim", "heartbeat", "handoff", "complete"), required=True)
     parser.add_argument("--owner-id", required=True)
     parser.add_argument("--claim-id")
     parser.add_argument("--producer-result", choices=("success", "partial", "failed"))
