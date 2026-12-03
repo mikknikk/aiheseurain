@@ -897,13 +897,19 @@ def process_instance(
         consumed_requests, consumed_events, scheduled_slots,
         now=now_stamp, timezone_name=timezone_name,
     )
+    production = production_candidates(
+        production_tasks, production_requests, events,
+        consumed_requests, consumed_events, scheduled_slots,
+        now=now_stamp, timezone_name=timezone_name,
+    )
+
     policy = instance.get("queue_policy", {}).get("fairness", {})
     maximum = policy.get("max_consecutive_same_class")
     if type(maximum) is not int or maximum < 1:
         raise ValueError("queue_policy.fairness.max_consecutive_same_class puuttuu tai on virheellinen.")
     last_class, consecutive = consecutive_class_state(runs)
     decision = select_candidate(
-        tracking + maintenance, now=now_stamp, last_task_class=last_class,
+        tracking + maintenance + production, now=now_stamp, last_task_class=last_class,
         consecutive_count=consecutive, max_consecutive_same_class=maximum,
     )
     selected = decision.get("selected")
@@ -922,7 +928,7 @@ def process_instance(
         return result
 
     request, run, new_events = build_task(
-        root, selected, task_types, profiles, topics, maintenance_tasks, runs,
+        root, selected, task_types, profiles, topics, maintenance_tasks, production_tasks, runs,
         now=now_dt, software_revision=software_revision,
         instance_revision=instance_revision, timezone_name=timezone_name,
     )
