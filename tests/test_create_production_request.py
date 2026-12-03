@@ -14,11 +14,18 @@ class CreateProductionRequestTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         (self.root / "config/production-tasks").mkdir(parents=True)
+        (self.root / "config/task-types").mkdir(parents=True)
+        (self.root / "config/topics").mkdir(parents=True)
+        (self.root / "config/profiles").mkdir(parents=True)
         (self.root / "config").mkdir(exist_ok=True)
         (self.root / "config/instance.json").write_text(json.dumps({
             "timezone": "Europe/Helsinki",
         }), encoding="utf-8")
         self.production_id = "3b1a2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+        (self.root / "config/task-types/research.json").write_text(json.dumps({
+            "schema_version": "2.0.0", "id": "research",
+            "processing": {"period_requirement": "optional"},
+        }), encoding="utf-8")
         self.definition_path = self.root / "config/production-tasks/research.json"
         self.definition_path.write_text(json.dumps({
             "production_task_id": self.production_id,
