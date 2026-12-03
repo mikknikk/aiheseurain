@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.24  
+**Versio:** 1.0.25  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 3.12.2026
 
@@ -263,7 +263,7 @@ Ihmispäätös käynnistetään instanssirepon manuaalisesta `approve-v2-warning
 
 Lukukelvottomat paketit, puuttuvat manifestit, virheelliset run-viitteet ja puuttuvat tehtäväsnapshotit siirretään alkuperäispaketteineen arkistohaaran `quarantine/`-polkuun. Karanteenin tiedostomäärä- ja kokorajat ovat samat tekniset vastaanottorajat. Symboliset linkit, erikoistiedostot ja rajojen ylitykset pysäyttävät käsittelyn ja säilyttävät inbox-paketin ihmiskäsittelyä varten.
 
-Tekninen retry koskee vain tilapäisiä ja idempotentteja vastaanotto-, validointi- ja arkistointitoimintoja. Yritysrajat, viiveet ja määräajat luetaan muuttumattomasta tehtäväsnapshotista. Retry käyttää samaa `run_id`-tunnistetta ja kirjaa `retry_scheduled`- sekä `retry_started`-tapahtumat. Pysyvä virhe tai täyttynyt yritysraja ei käynnistä uutta yritystä; yritysrajan täyttyminen kirjataan epäonnistuneeksi ajoksi. Jos seuraava yritys ei mahdu määräaikaan, ajo merkitään expired/timed_out-tilaan. Inbox-toimitusta ei poisteta vastaanottovaiheessa. Inboxin poistaminen on sallittua vasta, kun vastaavan julkaisun tiedosto on varmennettu arkistosta ja täsmälleen samana sisältönä main-commitista. Tähän asti inbox-toimitus säilytetään myös onnistuneen arkistoinnin jälkeen.
+Tekninen retry koskee vain tilapäisiä ja idempotentteja vastaanotto-, validointi- ja arkistointitoimintoja. Yritysrajat, viiveet ja määräajat luetaan muuttumattomasta tehtäväsnapshotista. Retry käyttää samaa `run_id`-tunnistetta ja kirjaa `retry_scheduled`- sekä `retry_started`-tapahtumat. Pysyvä virhe tai täyttynyt yritysraja ei käynnistä uutta yritystä; yritysrajan täyttyminen kirjataan epäonnistuneeksi ajoksi. Jos seuraava yritys ei mahdu määräaikaan, ajo merkitään expired/timed_out-tilaan. Inbox-toimitusta ei poisteta vastaanottovaiheessa. Julkaisuvaihe poistaa toimituksen inboxista vasta sen jälkeen, kun kanoninen run osoittaa toimituksen hyväksytyksi arkistossa, sama julkaisu on kirjattu main-commitille ja main-haaran tarkka sisältö on luettu takaisin sekä SHA-256-varmennettu. Työkalu `scripts/cleanup_published_inbox.py` tarkistaa lisäksi arkistoidun toimituspaketin ja inbox-kopion tavutasolla ennen poistamista. Jos yksikin tarkistus tai inbox-haaran CAS-kirjoitus epäonnistuu, inbox-kopio säilyy. Pages-julkaisun myöhempi epäonnistuminen ei palauta inbox-kopiota, koska arkisto ja main ovat jo varmennettuja ja julkaisu voidaan uusia niistä.
 
 
 ## 5. Tapahtumahistoria
@@ -309,6 +309,8 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.25 – 3.12.2026:** inboxin poisto siirrettiin vastaanotosta julkaisuvaiheeseen. Uusi `cleanup_published_inbox.py` tarkistaa arkiston hyväksytyn toimituksen, kanonisen julkaisutilan, main-haaran täsmällisen commitin ja julkaisutiedoston SHA-256:n sekä arkiston ja inboxin toimitustiedostojen tavutason yhtäpitävyyden. Inbox-commit tehdään CAS-suojatusti vasta kaikkien tarkistusten jälkeen; virheessä inbox säilyy.
 
 - **1.0.24 – 3.12.2026:** lisättiin toimitusskeema 2.1.0, jossa aiheeseen liittyvän tuotantotoimituksen `task_ref.topic_id` on pakollinen; 2.0.0 säilyy yhteensopivana. HTML-julkaisupolku palautettiin aihe- ja tehtävätyyppihierarkiaan `publications/{topic_id}/{task_type}/{publication_id}/index.html`. Julkaisija käyttää toimituspaketin aihe- ja tehtävätyyppitunnisteita eikä otsikkoslugia. Tuottajaprompti 2.0.4 ohjeistaa muodostamaan tunnisteen myös silloin, kun vanhasta tehtäväsnapshotista se puuttuu.
 
