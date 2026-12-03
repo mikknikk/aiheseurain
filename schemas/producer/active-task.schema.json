@@ -166,7 +166,60 @@
         "run",
         "producer_prompt"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "readiness": {
+                "const": "ready"
+              }
+            },
+            "required": [
+              "readiness"
+            ]
+          },
+          "then": {
+            "properties": {
+              "blockers": {
+                "maxItems": 0
+              },
+              "task_snapshot": {
+                "required": [
+                  "sha256"
+                ]
+              },
+              "run": {
+                "required": [
+                  "sha256"
+                ]
+              },
+              "producer_prompt": {
+                "$ref": "#/$defs/promptReference"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "readiness": {
+                "const": "blocked"
+              }
+            },
+            "required": [
+              "readiness"
+            ]
+          },
+          "then": {
+            "properties": {
+              "blockers": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     },
     "none": {
       "type": "object",
