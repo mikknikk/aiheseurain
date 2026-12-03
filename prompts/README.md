@@ -106,3 +106,10 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 - **1.2.0 – 2026-12-02:** lisättiin ensimmäinen yleiskäyttöinen v2-tuottajaprompti ja rekisteröitiin sen tehtäväpyyntö-, toimitus- ja run-yhteensopivuus. Promptin tallentaminen ei ota sitä käyttöön.
 - **1.1.0 – 2026-11-30:** yhdistetty käynnistys- ja tuottajapromptien versionhallinta yhteiseen rekisteriin. Säilytetty vanhan mallin `.txt`-tiedostomuoto, muuttumattomat versiot, semanttinen versionumerointi ja käyttöönoton tekstintäsmäytys. Erotettu käynnistyspromptien ChatGPT-käyttöönotto tuottajapromptien ohjelmistorevisioon sidotusta käytöstä.
 - **1.0.0 – 2026-11-20:** palautettu ajastettujen käynnistyskehotteiden tehtäväkohtainen versionhallinta ja määritelty tiedostorakenne, rekisteri, semanttinen versionumerointi, käyttöönoton vahvistus sekä ajon alun tarkistus.
+
+
+## ChatGPT startup prompt
+
+- `startup/aiheseurain-chatgpt-producer-startup/v1.0.0.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
+- Its registry status is `planned`; it is not operational until task storage, manifest, atomic claim and inbox handoff are implemented and separately approved for activation.
+- The startup prompt reads all task-specific instructions from pinned repository revisions. It does not contain topic-specific research instructions.
