@@ -111,13 +111,14 @@ class ProducerClaimTests(unittest.TestCase):
             completed = apply_operation(
                 root, operation="complete", owner_id="chatgpt-producer",
                 claim_id=claim_id, now="2026-12-03T20:06:00+02:00",
-                producer_result="success",
+                producer_result="failed",
             )
-            self.assertEqual(completed["status"], "completed")
+            self.assertEqual(completed["status"], "failed")
             saved_run = json.loads((root / "data/producer/runs" / run_id / "run.json").read_text())
             manifest = json.loads((root / "data/producer/active-task.json").read_text())
-            self.assertEqual(saved_run["producer_status"], "success")
-            self.assertEqual(saved_run["producer_claim"]["status"], "completed")
+            self.assertEqual(saved_run["producer_status"], "failed")
+            self.assertEqual(saved_run["producer_claim"]["status"], "failed")
+            self.assertEqual(saved_run["task_lifecycle"], "failed")
             self.assertEqual(saved_run["last_event_sequence"], 3)
             self.assertEqual(
                 manifest["run"]["sha256"],
