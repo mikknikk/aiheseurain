@@ -46,6 +46,17 @@ class V2DeliveryReferenceTests(unittest.TestCase):
         errors = validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "empty-publication")
         self.assertTrue(errors)
 
+    def test_delivery_2_2_requires_name_derived_publication_id(self):
+        delivery = self.example("delivery-production-v2-example.json")
+        delivery["schema_version"] = "2.2.0"
+        delivery["publication_requests"] = [delivery["publication_requests"][0]]
+        delivery["publication_requests"][0]["publication_id"] = "jakalien-kaytto-ravintona"
+        self.assertEqual(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "delivery-2.2"), [])
+        delivery["publication_requests"][0].pop("publication_id")
+        self.assertTrue(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "delivery-2.2-missing-publication-id"))
+        delivery["publication_requests"][0]["publication_id"] = "Not a slug"
+        self.assertTrue(validate_data(delivery, DELIVERY_SCHEMA, self.catalog, "delivery-2.2-invalid-publication-id"))
+
     def test_artifact_media_type_must_be_mime_type(self):
         delivery = self.example("delivery-production-v2-example.json")
         delivery["artifacts"][0]["media_type"] = "json"
