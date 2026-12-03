@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.0.txt"
+PROMPT = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt"
 REGISTRY = ROOT / "prompts/registry.json"
 
 
