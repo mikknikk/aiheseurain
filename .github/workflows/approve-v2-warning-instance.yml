@@ -38,6 +38,14 @@ jobs:
           path: archive
           fetch-depth: 0
 
+      - name: Hae V2:n operatiivinen main-haara
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository }}
+          ref: main
+          path: main
+          fetch-depth: 0
+
       - name: Hae hyväksyntäkomennon ohjelmistorevisio
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -65,6 +73,7 @@ jobs:
           ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
           python software/scripts/approve_v2_warning.py \
             --archive-root archive \
+            --main-root main \
             --run-id "$RUN_ID" \
             --delivery-id "$DELIVERY_ID" \
             --decision "$DECISION" \
@@ -74,11 +83,23 @@ jobs:
       - name: Julkaise hyväksyntätilan muutos CAS-suojatusti
         run: |
           set -euo pipefail
+          MAIN_HEAD=$(git -C main rev-parse HEAD)
+          git -C main config user.name "github-actions[bot]"
+          git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C main add data/producer/runs
+          if ! git -C main diff --cached --quiet; then
+            git -C main commit -m "automation: record v2 warning review"
+            (cd main && python ../software/scripts/git_cas_push.py \
+              --expected-head "$MAIN_HEAD" \
+              --remote origin --branch main)
+          else
+            echo "Legacy archive run was updated; main has no active V2 run to commit."
+          fi
           ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
-          git -C archive config user.name "github-actions[bot]"
-          git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C archive add -A
-          git -C archive commit -m "automation: record v2 warning review"
-          (cd archive && python ../software/scripts/git_cas_push.py \
-            --expected-head "$ARCHIVE_HEAD" \
-            --remote origin --branch raportit-arkisto)
+          if ! git -C archive diff --quiet; then
+            git -C archive add -A
+            git -C archive commit -m "automation: archive v2 warning review evidence"
+            (cd archive && python ../software/scripts/git_cas_push.py \
+              --expected-head "$ARCHIVE_HEAD" \
+              --remote origin --branch raportit-arkisto)
+          fi
