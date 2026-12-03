@@ -4,7 +4,7 @@
 
 V1:n tracking- ja maintenance-tehtävät säilyttävät nykyisen v1-jononsa. V2:n production-tehtävät liitetään saman valintaperiaatteen mukaiseen sarjalliseen jonoon; ne eivät kuitenkaan saa käyttää v1:n aktiivisen tehtävän tiedostoa. `scripts/task_queue.py` sisältää deterministiset valinta-, cron-, aikaväli-, määräaika- ja uudelleenyrityssäännöt. `scripts/instance_scheduler.py` lukee instanssin määritykset ja ajohistorian, muodostaa kelpoiset ehdokkaat, luo tehtäväpyynnön sekä kanonisen ajotietueen ja tapahtumahistorian. Skripti ei tee Git-kirjoituksia: ne tekee instanssirepon työnkulku atomisella commitilla. `scripts/git_cas_push.py` varmistaa fast-forward-edellytyksen ja toteuttaa odotettuun HEADiin sidotun compare-and-swap-pushin.
 
-Nykyinen v1-jono käyttää kanonisena aktiivisena tehtävänä instanssin `main`-haaran `data/tehtava.json`-tiedostoa. V1:n run- ja tapahtumatiedot säilyvät `main`-haaran `runs/{run_id}/run.json`- ja `runs/{run_id}/events.jsonl`-tiedostoissa. V2:n production-tehtäväpyynnöt tallennetaan muuttumattomina `raportit-arkisto`-haaran `tasks/{run_id}/task.json`-polkuun ja niiden run-/events-tila samaan haaraan. V2:n tehtäväpyyntöjen muodostuksen toteutus ja V1:n aktiivisen tehtävän erillisyys on määritelty issueessa #333. V2:n revision-ero on kuvattu [tehtäväpyynnön tietosopimuksessa](task-request.md).
+Nykyinen v1-jono käyttää kanonisena aktiivisena tehtävänä instanssin `main`-haaran `data/tehtava.json`-tiedostoa. V1:n run- ja tapahtumatiedot säilyvät `main`-haaran `runs/{run_id}/run.json`- ja `runs/{run_id}/events.jsonl`-tiedostoissa. V2:n production-tehtäväpyynnöt tallennetaan muuttumattomina `raportit-arkisto`-haaran `tasks/{run_id}/task.json`-polkuun ja niiden run-/events-tila samaan haaraan. V2:n production-tehtäväpyyntöjen muodostus ja V1:n aktiivisen tehtävän erillisyys on toteutettu issueessa #333. V2:n revision-ero on kuvattu [tehtäväpyynnön tietosopimuksessa](task-request.md).
 
 ## Hyväksytyt instanssi- ja käynnistystietosopimukset
 
@@ -13,7 +13,7 @@ Seuraavat sopimukset on hyväksytty 1.12.2026 ja niiden ensimmäinen instanssi-i
 - Tracking-määrityksen `initial_due_at` on ensimmäinen suunniteltu erääntymishetki, jonka UTC-offsetin on vastattava instanssin IANA-aikavyöhykettä. `interval` määrittää seuraavat erääntymiset ankkurista: minuutit ja tunnit ovat kuluneita aikoja, päivät, viikot ja kuukaudet paikallisen kalenterin välejä. Päivä- ja kuukausivälit säilyttävät paikallisen kellonajan kesä-/talviajan vaihtuessa; kuukauden viimeinen päivä rajataan tarvittaessa kohdekuukauden viimeiseen päivään. Ajon kesto ei siirrä aikataulua. Väliin jääneet erääntymiset tiivistetään yhdeksi viimeisimmäksi erääntymiseksi, eikä niitä ajeta takautuvana jonona.
 - `config/instance.json` sisältää jonon reiluusasetuksen `queue_policy.fairness.max_consecutive_same_class` sekä atomisen kirjoituksen konfliktirajan `queue_policy.atomic_write.max_conflict_retries`. Reiluusraja määrittää saman luokan peräkkäisten valintojen enimmäismäärän, kun molemmissa luokissa on kelpoisia ehdokkaita. Luokan sisällä järjestys on vanhin `due_at` ensin ja tasatilanteessa vakaa tunniste. Molemmat arvot ovat instanssin konfiguraatiossa.
 - Tehtävätyypin ja ylläpitotehtävän määrityksissä on suoritusvaiheittainen `execution_policy`, joka määrittää määräajat ja teknisten, idempotenttien uudelleenyritysten rajat sekä viiveet. Arvot ovat konfiguroitavia. Sovellettava politiikka tallennetaan tehtäväpyynnön `resolved_config`-snapshotiin.
-- Manuaalinen ylläpitopyyntö validoidaan skeemaa `schemas/receiver/maintenance-request.schema.json` vasten ja tallennetaan omaksi yksilölliseksi tiedostokseen `data/maintenance-requests/{request_id}.json`. Manuaalinen V2-production-pyyntö tallennetaan erilliseen `data/production-requests/{request_id}.json`-tiedostoon omalla skeemallaan; pyyntö viittaa olemassa olevaan `production_task_id`-määritykseen, sisältää pyytäjän, ajankohdan ja perustelun eikä muuta tehtävän `execution`-asetusta. Pyyntöä ei poisteta kulutuksen jälkeen; sen `request_id` kirjataan käsittelevän ajon `trigger_consumption`-tietoihin, jolloin samaa pyyntöä ei käsitellä kahdesti.
+- Manuaalinen ylläpitopyyntö validoidaan skeemaa `schemas/receiver/maintenance-request.schema.json` vasten ja tallennetaan omaksi yksilölliseksi tiedostokseen `data/maintenance-requests/{request_id}.json`. Manuaalinen V2-production-pyyntö tallennetaan erilliseen `data/production-requests/{request_id}.json`-tiedostoon skeemaa `schemas/queue/production-request.schema.json` vasten. Pyyntö viittaa käytössä olevaan `execution.mode=manual`-määritykseen, sisältää pyytäjän, ajankohdan ja perustelun eikä muuta tehtävän asetuksia. Pyyntöä ei poisteta kulutuksen jälkeen; sen `request_id` kirjataan V2-runin `trigger`-rakenteeseen, jolloin samaa pyyntöä ei käsitellä kahdesti.
 - Event-triggerit lukevat kanonista `runs/{run_id}/events.jsonl`-tapahtumahistoriaa. Kulutettu `event_id`, tapahtumatyyppi ja lähdeajon `source_run_id` tallennetaan käsittelevän ajon `trigger_consumption`-tietoihin ja deduplikoidaan myöhemmissä valinnoissa. Käynnistysvalidointi varmistaa, että lähdeajon tapahtumatiedosto on säilynyt muuttumattomana tehtäväpyynnön lähtörevision jälkeen.
 - Instanssirepon `queue-check.yml` käynnistetään ulkoisella cronilla 15 minuutin välein ja tarvittaessa manuaalisesti `workflow_dispatch`-tapahtumalla. Työnkulussa ei ole GitHub Actions `schedule`-käynnistystä. Ulkoisen cronin välin tulee vastata `queue_policy.check_interval_minutes`-asetusta. Työnkulku käyttää instanssikohtaista Actions concurrency -ryhmää (`cancel-in-progress: false`). Varsinainen tilanvaraus tehdään Git fast-forward/CAS -päivityksellä odotettua HEAD-revisiota vasten. Konfliktin jälkeen luetaan uusi tila ja lasketaan valinta uudelleen konfiguroitujen yritysrajojen puitteissa.
 
@@ -26,14 +26,14 @@ Ehdokas normalisoidaan ohjauskerroksessa seuraaviin kenttiin:
 | Kenttä | Merkitys |
 |---|---|
 | `candidate_id` | Vakaa tunniste valintaa ja testattavuutta varten |
-| `task_class` | `tracking` tai `maintenance` |
+| `task_class` | `tracking`, `production` tai `maintenance` |
 | `due_at` | Suunniteltu erääntymishetki offsetillisena ISO 8601 -aikana |
 | `expires_at` | Valinnainen viimeinen kelpoisuushetki |
 | `eligible` | Määritysten ja triggerin jälkeen laskettu kelpoisuus |
 
 Vanhentuneet ehdokkaat palautetaan erillään valittavasta tehtävästä eikä niitä käynnistetä. Tulevaisuudessa erääntyvät ja kelvottomat ehdokkaat ohitetaan. Yksittäisen aihe-, ylläpitotehtävä- tai manuaalipyyntötiedoston validointivirhe ohittaa vain kyseisen ehdokkaan; tiedostopolku ja virheen syy tallennetaan jonotarkistuksen `rejected_candidates`-kenttään. Yleiset virheet, kuten lähderekisterin, jonopolitiikan tai kanonisen ajohistorian eheysvirheet, pysäyttävät valinnan turvallisesti.
 
-Kun molemmissa luokissa on kelpoisia ehdokkaita, saman luokan peräkkäisten tehtävien enimmäismäärä on konfiguroitava. Kun raja täyttyy, valitaan toinen luokka. Jos toisessa luokassa ei ole kelpoisia ehdokkaita, käytettävissä olevan luokan tehtävät voivat jatkua. Luokan sisällä valitaan vanhin `due_at`; tasatilanne ratkaistaan vakaalla tunnisteella. Tehtävän määräaika ei ohita luokkien reiluussääntöä. Jos aktiivisen tehtävän määräaika saavutetaan, ajotietueen `task_lifecycle` merkitään `expired`, vastaanottajan `receiver_status` ja ajon `outcome` merkitään `timed_out`, `task_expired`-tapahtuma lisätään ja aktiivinen tehtävä vapautetaan.
+Kun useammassa kuin yhdessä tehtäväluokassa on kelpoisia ehdokkaita, saman luokan peräkkäisten tehtävien enimmäismäärä on konfiguroitava. Kun raja täyttyy, valitaan jokin muu käytettävissä oleva luokka vanhimman erääntymishetken perusteella. Jos toisessa luokassa ei ole kelpoisia ehdokkaita, käytettävissä olevan luokan tehtävät voivat jatkua. Luokan sisällä valitaan vanhin `due_at`; tasatilanne ratkaistaan vakaalla tunnisteella. Tehtävän määräaika ei ohita luokkien reiluussääntöä. Jos aktiivisen tehtävän määräaika saavutetaan, ajotietueen `task_lifecycle` merkitään `expired`, vastaanottajan `receiver_status` ja ajon `outcome` merkitään `timed_out`, `task_expired`-tapahtuma lisätään ja aktiivinen tehtävä vapautetaan.
 
 ## Production-triggerit (#333)
 
@@ -41,7 +41,19 @@ Production-määrityksen `execution.mode` määrää, millainen käynnistys on s
 
 Jos production-määrityksessä on `topic_id`, sen on viitattava olemassa olevaan aiheeseen ja aiheen tehtävätyypin on vastattava production-tehtävän `task_type`-arvoa. Kun tarkoituksena on laajentaa aiempaa tutkimusta, `topic_id` on annettava nimenomaisesti; aiempaa tutkimusta ei päätellä otsikon tai samankaltaisuuden perusteella. Aiheeton kertaluonteinen production-tehtävä on edelleen sallittu, kun se ei väitä laajentavansa aiempaa aihekohtaista tutkimusta.
 
-Manuaalinen production-pyyntö yksilöidään UUIDv4-`request_id`-tunnisteella. Pyyntö säilyy muuttumattomana myös kulutuksen jälkeen, ja sen tunniste tallennetaan runin triggeriin. Sama pyyntö tai tapahtuma voidaan kuluttaa vain kerran. Tehtäväpyyntö ja run luodaan V2:n `raportit-arkisto`-haaraan: tehtävätiedosto kirjoitetaan ensin omaan commitinsa, minkä jälkeen run ja aloitustapahtumat kirjoitetaan yhteen CAS-suojattuun commit-pakettiin, joka viittaa tehtävätiedoston täsmälliseen commit-SHA:han. Osittaisen epäonnistumisen palautumispolku ei saa luoda rinnakkaista ajoa.
+Ihmiskäyttäjä luo pyynnön ohjelmistorepon komentorivityökalulla:
+
+```bash
+python scripts/create_production_request.py \\
+  --instance-root /polku/aiheseuranta \\
+  --production-task-id 3b1a2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d \\
+  --requester-id oma-tunniste \\
+  --reason "Tutkimuksen uusi laajennus"
+```
+
+Työkalu hyväksyy vain käytössä olevan manuaalikäynnisteisen production-määrityksen, luo UUIDv4-pyynnön oikealla instanssin aikavyöhykkeellä ja validoi sen skeemaa vasten. Tämän jälkeen pyyntötiedosto lisätään ja commitoidaan instanssin `main`-haaraan. Seuraava normaali cron-käynnisteinen jonotarkistus voi valita pyynnön; työkalu ei käynnistä tuottajaa eikä muuta tehtävän määritystä.
+
+Manuaalinen production-pyyntö yksilöidään UUIDv4-`request_id`-tunnisteella. Pyyntö säilyy muuttumattomana myös kulutuksen jälkeen, ja sen tunniste tallennetaan runin triggeriin. Sama pyyntö tai tapahtuma voidaan kuluttaa vain kerran. Tehtäväpyyntö ja run luodaan V2:n `raportit-arkisto`-haaraan: tehtävätiedosto ja palautumisen staging-tietue kirjoitetaan ensin omaan CAS-suojattuun commitinsa, minkä jälkeen `scripts/finalize_v2_queue.py` kirjoittaa runin ja aloitustapahtumat toiseen CAS-suojattuun commit-pakettiin, joka viittaa tehtävätiedoston sisältävään täsmälliseen commit-SHA:han. Jos prosessi keskeytyy ensimmäisen commitin jälkeen, seuraava cron-ajo viimeistelee staging-tietueen ennen uutta valintaa. Näin osittainen epäonnistuminen ei luo rinnakkaista ajoa.
 
 ## Maintenance-triggerit
 
