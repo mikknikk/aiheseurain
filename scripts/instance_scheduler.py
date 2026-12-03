@@ -874,7 +874,6 @@ def process_instance(
             active_run["completed_at"] = now_stamp
             active_run["updated_at"] = now_stamp
             run_path = archive_root / "runs" / active_run["run_id"] / "run.json"
-            write_json(run_path, active_run)
             event_path = run_path.parent / "events.jsonl"
             previous = [
                 json.loads(line) for line in event_path.read_text(encoding="utf-8").splitlines()
