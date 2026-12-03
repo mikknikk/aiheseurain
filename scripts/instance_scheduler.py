@@ -374,7 +374,9 @@ def maintenance_candidates(
             matching.sort(key=lambda request: (parse_time(request["requested_at"]), request["request_id"]))
             if matching:
                 request = matching[0]
-                eligible, _ = maintenance_trigger_is_eligible(trigger, manual_request=request)
+                eligibility_trigger = dict(trigger)
+                eligibility_trigger["maintenance_task_id"] = request.get("maintenance_task_id")
+                eligible, _ = maintenance_trigger_is_eligible(eligibility_trigger, manual_request=request)
                 if eligible:
                     candidates.append({
                         "candidate_id": f"{maintenance_id}:manual:{request['request_id']}",
