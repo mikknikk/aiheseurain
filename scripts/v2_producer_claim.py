@@ -173,6 +173,8 @@ def transition(
                 prior_event.get("details", {}).get("content_digest") == delivery_digest
                 and prior_event.get("references", {}).get("revision") == inbox_revision
                 and prior_event.get("details", {}).get("path") == delivery_path
+                and prior_event.get("references", {}).get("attempt_id") == claim_id
+                and prior_event.get("actor", {}).get("id") == owner_id
             )
             if same:
                 return {
