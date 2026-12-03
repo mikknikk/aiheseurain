@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 import sys
+import subprocess
 from pathlib import Path
 
 
@@ -88,7 +89,7 @@ def finalize(archive_root: Path, task_revision: str) -> list[str]:
 
 
 
-def finalize_main(main_root: Path, task_revision: str, instance_repository: str) -> list[str]:
+def finalize_main(main_root: Path, task_revision: str | None, instance_repository: str) -> list[str]:
     """Finalize main-branch V2 task preparation after the snapshot CAS commit."""
     if not SHA.fullmatch(task_revision):
         raise ValueError("task_revision must be a 40-character lowercase commit SHA.")
@@ -109,6 +110,16 @@ def finalize_main(main_root: Path, task_revision: str, instance_repository: str)
         task_path = main_root / "data/producer/tasks" / run_id / "task.json"
         if not task_path.is_file():
             raise ValueError(f"{staging_path}: committed main task snapshot is missing.")
+        if task_revision is None:
+            result = subprocess.run(
+                ["git", "-C", str(main_root), "log", "-1", "--format=%H", "--", str(task_path.relative_to(main_root))],
+                check=True, capture_output=True, text=True,
+            )
+            current_task_revision = result.stdout.strip()
+        else:
+            current_task_revision = task_revision
+        if not SHA.fullmatch(current_task_revision):
+            raise ValueError(f"{task_path}: cannot determine exact snapshot commit SHA.")
         task_bytes = task_path.read_bytes()
         task_digest = hashlib.sha256(task_bytes).hexdigest()
         if task_digest != staging.get("task_sha256"):
@@ -121,7 +132,7 @@ def finalize_main(main_root: Path, task_revision: str, instance_repository: str)
             raise ValueError(f"{staging_path}: task_request path is not canonical.")
         if task_ref.get("repository") != "instance" or task_ref.get("schema_version") != "2.0.0":
             raise ValueError(f"{staging_path}: task_request repository or schema version is invalid.")
-        task_ref["revision"] = task_revision
+        task_ref["revision"] = current_task_revision
         for sequence, event in enumerate(events, 1):
             if not isinstance(event, dict) or event.get("run_id") != run_id or event.get("sequence") != sequence:
                 raise ValueError(f"{staging_path}: invalid event sequence or run reference.")
@@ -150,7 +161,7 @@ def finalize_main(main_root: Path, task_revision: str, instance_repository: str)
             "task_snapshot": {
                 "repository": instance_repository, "branch": "main",
                 "path": f"data/producer/tasks/{run_id}/task.json",
-                "revision": task_revision, "sha256": task_digest,
+                "revision": current_task_revision, "sha256": task_digest,
             },
             "run": {
                 "repository": instance_repository, "branch": "main",
@@ -170,15 +181,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Finalize V2 production task/run archive records.")
     parser.add_argument("--archive-root", type=Path)
     parser.add_argument("--main-root", type=Path)
-    parser.add_argument("--task-revision", required=True)
+    parser.add_argument("--task-revision")
     parser.add_argument("--instance-repository")
     args = parser.parse_args()
     try:
         if bool(args.archive_root) == bool(args.main_root):
             parser.error("exactly one of --archive-root or --main-root is required")
         if args.main_root:
+            if not args.instance_repository:
+                parser.error("--instance-repository is required with --main-root")
             finalized = finalize_main(args.main_root, args.task_revision, args.instance_repository)
         else:
+            if not args.task_revision:
+                parser.error("--task-revision is required with --archive-root")
             finalized = finalize(args.archive_root, args.task_revision)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"Error: V2 queue finalization stopped safely: {error}", file=sys.stderr)
