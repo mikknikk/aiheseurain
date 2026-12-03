@@ -361,6 +361,11 @@ def prepare_publications(
                 raise PublicationError("duplicate_delivery_publication")
             publication_id = str(uuid.uuid4())
         request_context = dict(request)
+        task_ref = delivery.get("task_ref", {})
+        if not isinstance(task_ref, dict):
+            raise PublicationError("delivery_task_ref_invalid")
+        request_context["topic_id"] = task_ref.get("topic_id")
+        request_context["task_type"] = task_ref.get("task_type")
         first_artifact = selected[artifact_ids[0]]
         request_context.setdefault(
             "published_at",
@@ -392,18 +397,6 @@ def prepare_publications(
             if event.get("event_type") == "publication_started"
             and event.get("references", {}).get("publication_id") == publication_id
         ), None)
-        if prior_event:
-            prior_path = prior_event.get("details", {}).get("path")
-            legacy_html_path = f"publications/{publication_id}/index.html"
-            # Preserve the already committed path for an HTML publication
-            # whose intent predates the readable-slug path convention.
-            if format_id == "html" and prior_path == legacy_html_path and payload.path != prior_path:
-                payload = PublicationPayload(
-                    path=prior_path,
-                    content=payload.content,
-                    media_type=payload.media_type,
-                    content_digest=payload.content_digest,
-                )
         path, findings = _validate_payload(payload)
         payload_digest = hashlib.sha256(payload.content).hexdigest()
         digest = payload.content_digest or payload_digest
