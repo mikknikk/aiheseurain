@@ -105,7 +105,7 @@ Valvomo on ensimmäisessä versiossa staattinen, julkinen ja vain luku -käyttö
 
 ### 3.2 Lukija – toissijainen käyttöliittymä
 
-Lukija kokoaa Aiheseuraimen tuottamat, julkisiksi ja luettaviksi määritellyt julkaisut yhteen käyttöliittymään. Se ei ole vain RSS-lukija, vaan sen on pystyttävä lukemaan Aiheseuraimen tukemia tiedostoformaatteja niiden omilla sisältöä vastaavilla esitystavoilla.
+Lukija kokoaa Aiheseuraimen tuottamat, julkisiksi ja luettaviksi määritellyt julkaisut yhteen käyttöliittymään. Se ei rajoitu RSS-syötteisiin, vaan sen on pystyttävä lukemaan Aiheseuraimen tukemia tiedostoformaatteja niiden omilla sisältöä vastaavilla esitystavoilla.
 
 Vähimmäisvaatimukset:
 
@@ -416,8 +416,8 @@ Vastaanottavan järjestelmän validointi on julkaisun portinvartija. Minkään t
 - Ohjelmistoversion julkaisu ei saa itsessään muuttaa instanssin käytössä olevaa versiota. Version päivittäminen edellyttää instanssin ylläpitäjän hallitsemaa muutosta.
 - Ensimmäisen version ei tarvitse tarjota keskitettyä monen instanssin palvelua tai monivuokraaja-arkkitehtuuria. Vaatimukset koskevat ohjelmiston ja yhden instanssin välistä selkeää erottelua.
 - Julkisen ohjelmiston jakelu ei tarkoita, että jokaisen instanssin tietojen pitäisi olla julkisia. Instanssin tietojen näkyvyys ja käyttöoikeudet ratkaistaan niiden sisältöä ja käyttötarkoitusta vastaavasti.
-- Valvomo ja RSS-lukija ovat instanssikohtaisia palvelunäkymiä. Niiden yhteinen käyttöliittymäkoodi kuuluu jaettavaan ohjelmistoon, mutta käyttöliittymät näyttävät vain kyseisen instanssin tietoja ja asetuksia.
-- Ensimmäisessä versiossa sekä Valvomo että RSS-lukija voivat olla julkisia. Valvomoon ei toteuteta kirjautumista tai käyttöoikeusjärjestelmää.
+- Valvomo ja Lukija ovat instanssikohtaisia palvelunäkymiä. Niiden yhteinen käyttöliittymäkoodi kuuluu jaettavaan ohjelmistoon, mutta käyttöliittymät näyttävät vain kyseisen instanssin tietoja ja asetuksia.
+- Ensimmäisessä versiossa sekä Valvomo että Lukija voivat olla julkisia. Valvomoon ei toteuteta kirjautumista tai käyttöoikeusjärjestelmää.
 - Julkisen Valvomon tietolähteisiin, rajapintoihin ja näkymiin ei saa päätyä salaisuuksia, käyttöoikeustunnuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä. Julkisuuteen soveltumattomia tietoja ei saa tehdä turvallisiksi pelkästään piilottamalla niitä käyttöliittymässä.
 - Jos myöhempi käyttötarve edellyttää luottamuksellisen tiedon käsittelyä, tietojen erottelu ja tarvittava käyttöoikeusratkaisu suunnitellaan erikseen; se ei kuulu ensimmäisen version toteutukseen.
 
@@ -465,7 +465,7 @@ Raportintuottajan ja vastaanottajan vastuunjako, arkiston append-only-periaate s
 
 ### 7.2.3 Instanssirepositorion RSS-syötteet ja Pages-julkaisun lähde
 
-RSS-syötteen identiteetti ja nimeäminen säilyvät aiheen ja tehtävätyypin yhdistelmän mukaisina. Jokaisella aihe–tehtävätyyppi-parilla on yksi erillinen RSS-tiedosto muodossa `feeds/{topic_id}/{task_type_id}.xml`; saman aiheen eri tehtävätyypit eivät päädy samaan syötteeseen. `tracking_id` ei muuta syötteen nimeä tai polkua. Jos samalla aiheella ja tehtävätyypillä on useita eri `tracking_id`-tunnisteisia seurattavia yhdistelmiä, niiden hyväksytyt RSS-itemit julkaistaan samaan yhteiseen syötteeseen. Yhdistelmät pysyvät erillisinä määritys-, ajoitus- ja Valvomo-kohteina, mutta RSS-lukija kokoaa niiden julkaisut saman aihe–tehtävätyyppi-syötteen alle. Esimerkiksi intialaisen elokuvan uutiset ja näytösseuranta ovat eri tehtävätyyppejä ja saavat eri syötetiedostot. Syöteluettelo muodostetaan instanssin määrityksistä tai niitä vastaavasta indeksistä, eikä aiheita tai syötteitä kovakoodata yhteiseen käyttöliittymään.
+RSS-syötteen identiteetti ja nimeäminen säilyvät aiheen ja tehtävätyypin yhdistelmän mukaisina. Jokaisella aihe–tehtävätyyppi-parilla on yksi erillinen RSS-tiedosto muodossa `feeds/{topic_id}/{task_type_id}.xml`; saman aiheen eri tehtävätyypit eivät päädy samaan syötteeseen. `tracking_id` ei muuta syötteen nimeä tai polkua. Jos samalla aiheella ja tehtävätyypillä on useita eri `tracking_id`-tunnisteisia seurattavia yhdistelmiä, niiden hyväksytyt RSS-itemit julkaistaan samaan yhteiseen syötteeseen. Yhdistelmät pysyvät erillisinä määritys-, ajoitus- ja Valvomo-kohteina, mutta Lukija kokoaa niiden RSS-julkaisut saman aihe–tehtävätyyppi-syötteen alle. Esimerkiksi intialaisen elokuvan uutiset ja näytösseuranta ovat eri tehtävätyyppejä ja saavat eri syötetiedostot. Syöteluettelo muodostetaan instanssin määrityksistä tai niitä vastaavasta indeksistä, eikä aiheita tai syötteitä kovakoodata yhteiseen käyttöliittymään.
 
 GitHub Pages -sivustoa ei julkaista suoraan instanssirepositorion raakasisällöstä. Erillinen rakennusvaihe muodostaa julkaisuartifactin vain hyväksytystä ja julkaistavaksi tarkoitetusta sisällöstä. Raaka toimituspaketti, vastaanottoaineisto ja sisäinen ajohistoria eivät päädy Pages-artifactiin vahingossa. Julkaistavan artifactin sisältö tarkistetaan ennen Pages-julkaisua.
 
@@ -769,7 +769,7 @@ Tässä vaiheessa ei:
 - rakentaa ensimmäiseen versioon erillistä HTTPS-vastaanottopalvelua tai käyttäjäkohtaista tunnistautumista; erillinen raportintuottajan GitHub App on mahdollinen myöhempien versioiden malli eikä kuulu ensimmäiseen versioon, ja vastaanottajan omaa GitHub Appia ei käytetä oletuksena, jos Actionsin rajatut oikeudet riittävät;
 - kopioida koko RSS-syötettä raporttituottajan käsiteltäväksi ja palautettavaksi;
 - muokata tai poistaa vanhoja RSS-itemeitä automaattisesti;
-- tehdä Valvomosta RSS-lukijan tai GitHub Projectsin korvaajaa.
+- tehdä Valvomosta Lukijan tai GitHub Projectsin korvaajaa.
 
 ## 13. Hyväksymiskriteerit
 
@@ -797,8 +797,8 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 20. Käytetyt määritysversiot voidaan jäljittää myös silloin, kun raporttituottaja ei itse tunne tai ilmoita niitä.
 21. Virheellinen tai hyväksymisehtoja täyttämätön raportti ei päädy RSS-julkaisuun.
 22. Julkiseen raporttiin, RSS-syötteeseen tai Valvomon julkiseen dataan ei päädy salaisuuksia tai tarpeettomia henkilötietoja.
-23. Valvomo ja RSS-lukija käyttävät yhteistä ohjelmistototeutusta mutta näyttävät vain oman instanssinsa tietoja, määrityksiä ja julkaisuja.
-24. Ensimmäisen version Valvomo ja RSS-lukija voivat olla julkisia ilman kirjautumista; julkisiin tietolähteisiin ei sisällytetä salaisuuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä.
+23. Valvomo ja Lukija käyttävät yhteistä ohjelmistototeutusta mutta näyttävät vain oman instanssinsa tietoja, määrityksiä ja julkaisuja.
+24. Ensimmäisen version Valvomo ja Lukija voivat olla julkisia ilman kirjautumista; julkisiin tietolähteisiin ei sisällytetä salaisuuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä.
 25. Testaus estää julkaistavan tai arkistoidun aineiston tahattoman muuttamisen.
 26. Toteutus ei edellytä tarpeettoman monimutkaista rinnakkaisarkkitehtuuria.
 27. Ulkoiset ilmoitukset ja batch-ajot eivät ole ensimmäisen version toteutusvaatimuksia.
