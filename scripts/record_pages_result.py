@@ -30,6 +30,7 @@ def record_result(
     public_base_url: str,
     main_revision: str,
     reason: str | None = None,
+    main_root: Path | None = None,
 ) -> int:
     if result not in {"committed", "passed", "failed"}:
         raise ValueError("invalid_pages_result")
@@ -55,8 +56,12 @@ def record_result(
         raise ValueError("pages_result_schema_catalog_invalid")
 
     for run_id, entries in grouped.items():
-        run_path = safe_path(archive_root, f"runs/{run_id}/run.json")
-        event_path = safe_path(archive_root, f"runs/{run_id}/events.jsonl")
+        main_run_path = main_root / "data/producer/runs" / run_id / "run.json" if main_root else None
+        is_main_run = main_run_path is not None and main_run_path.is_file()
+        run_root = main_root if is_main_run else archive_root
+        run_relative = f"data/producer/runs/{run_id}" if is_main_run else f"runs/{run_id}"
+        run_path = safe_path(run_root, f"{run_relative}/run.json")
+        event_path = safe_path(run_root, f"{run_relative}/events.jsonl")
         run = read_json(run_path)
         events = read_events(event_path)
         if len(events) != int(run.get("last_event_sequence", 0)):
@@ -156,6 +161,7 @@ def record_result(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Record Pages publication state in the canonical archive.")
     parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--result", choices=("committed", "passed", "failed"), required=True)
     parser.add_argument("--base-url", required=True)
@@ -165,7 +171,7 @@ def main() -> int:
     count = record_result(
         args.archive_root, args.manifest, result=args.result,
         public_base_url=args.base_url, main_revision=args.main_revision,
-        reason=args.reason,
+        reason=args.reason, main_root=args.main_root,
     )
     print(json.dumps({"events_recorded": count, "result": args.result}))
     return 0
