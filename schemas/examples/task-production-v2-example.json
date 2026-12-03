@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "task_class": "production",
-  "run_id": "20261202-091500-p0200-production-6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "run_id": "20261202-091500-p0200-production-example-research",
   "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "instance_revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "issued_at": "2026-12-02T09:15:00+02:00",
@@ -22,7 +22,7 @@
     }
   },
   "trigger": {"mode": "manual", "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012", "requester_id": "user-request", "observed_at": "2026-12-02T09:15:00+02:00"},
-  "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+  "production_task_id": "example-research",
   "task_type": "research",
   "profiles": []
 }
