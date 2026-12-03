@@ -178,11 +178,9 @@ Julkaisun uudelleenyritys käyttää aina samaa publication_id-tunnistetta ja sa
 - `data/producer/runs/{run_id}/events.jsonl`: append-only-tapahtumahistoria.
 - `data/producer/active-task.json`: vakioitu osoitin aktiiviseen tehtävään ja sen täsmällisiin snapshot-, run- ja promptiviitteisiin.
 - `data/producer/archive-receipts/{run_id}.json`: varmennetun terminaaliarkistoinnin kuitti main-haarassa.
-- `data/producer/claim-requests/{request_id}.json`: muuttumaton tuottajan claim-, heartbeat- tai complete-pyyntö.
-- `data/producer/claim-responses/{request_id}.json`: push-triggeröidyn claim-työnkulun vastaus. Handoff-vastauksen tilat ovat `handed_off` ja idempotentti `already_handed_off`; vastaus palauttaa lisäksi varmennetun toimitustiivisteen.
 - `data/producer/queue/`: mahdollinen apuindeksi vain, jos toteutus osoittaa sen tarpeelliseksi.
 
-Uuden tehtävän snapshot tallennetaan ensin omaan CAS-commitiinsa; sen SHA asetetaan `task_request.revision`-arvoksi. Toisessa CAS-commitissa tallennetaan run, aloitustapahtumat ja manifesti. Manifestin run-viitteen SHA-256 päivitetään aina, kun operatiivista run- tai tapahtumatilaa muutetaan. Tehtävä aktivoituu vasta jälkimmäisen vaiheen jälkeen. #339:n claim-käsittely vastaanottaa muuttumattoman pyynnön push-triggeröidyllä työnkululla ja tallentaa run-/event-/manifestimuutoksen sekä vastauksen samassa main-CAS-commitissa. #340:n handoff-pyyntö viittaa inbox-haaran täsmälliseen commit-revisioon ja `deliveries/{delivery_id}/delivery.json`-polkuun; työnkulku tarkistaa paketin ja artefaktit kyseisestä commitista, laskee metatiedon tiivisteen ja lisää runiin `received`-tilaisen toimituskuitin. `complete`-operaatiota käytetään vain ennen handoffia epäonnistuneen tuottajan sulkemiseen. Instanssin asennusmalli on ohjelmistorepon `templates/instance-workflows/producer-claim.yml`; sitä ei ole vielä asennettu instanssirepoon.
+Uuden tehtävän snapshot tallennetaan ensin omaan CAS-commitiinsa; sen SHA asetetaan `task_request.revision`-arvoksi. Toisessa CAS-commitissa tallennetaan run, aloitustapahtumat ja manifesti. Manifestin run-viitteen SHA-256 päivitetään aina, kun operatiivista run- tai tapahtumatilaa muutetaan. Tehtävä aktivoituu vasta jälkimmäisen vaiheen jälkeen. Tuottaja lukee aktiivisen tehtävän manifestista ja sen osoittamista täsmällisistä revisioista. Se toimittaa toimitusmetatiedon ja artefaktit yhtenä atomisena commitina inbox-haaraan. Vastaanottaja tarkistaa paketin kyseisestä inbox-commitista ja lisää runiin normaalin vastaanottotilan. Erillistä tuottajan claim- tai handoff-pyyntöä ei tehdä.
 
 **Osittain toteutetut elinkaarisiirtymät:** vastaanottaja lukee uuden mallin tehtävän, runin ja tapahtumat main-haarasta, arkistoi toimituspaketin erillisenä muuttumattomana aineistona ja kirjoittaa run-/tapahtumapäivityksen main-haaraan. Manuaalinen varoitushyväksyntä, A16-portin tulokset ja Pages-julkaisun tilat päivittävät samaa operatiivista runia. Aktiivisen tehtävän manifestin run-tiiviste pidetään näiden päivitysten yhteydessä ajan tasalla. Vanhojen arkistomallin runien käsittely säilyy taaksepäin yhteensopivana.
 
@@ -194,7 +192,7 @@ Hyväksytyt ja hylätyt toimituspaketit voidaan kopioida arkistoon käsittelyn a
 
 Haarojen välinen siirto ei ole atominen. Arkistokopiointi ja sen CAS-commit tehdään ensin; main-cleanup vasta arkistokopion takaisinluvun ja tiivisteiden varmennuksen jälkeen. Jos arkistocommit onnistuu mutta cleanup epäonnistuu, mainin operatiiviset tietueet säilyvät ja sama arkistointi voidaan varmentaa idempotentisti uudelleen. Jos cleanupin vastaus jää epäselväksi, seuraava ajo tarkistaa molemmat haarat. Vasta onnistunut cleanup vapauttaa jonon seuraavalle tehtävälle.
 
-**Käyttöönoton rajaus:** #339:n atominen tuottajavaraus, #340:n toimitustulos/handoff, #341:n koko vastaanotto–julkaisu–päättyminen-integraatio ja #342:n palautumis-/päästä päähän -pilotti ovat vielä kesken. ChatGPT:n ajoitettua tuottajatehtävää ei ole luotu eikä tuottajaa aktivoitu. Instanssin software pin, ulkoinen cron ja V1 pysyvät ennallaan, kunnes koko ketju ja sen testit on hyväksytty.
+**Käyttöönoton rajaus:** Tuottajan claim-/lease-/heartbeat-/handoff-vaiheet on poistettu yhden tuottajan mallista. Tuottajapromptit on päivitetty, mutta ChatGPT:n ajoitettua tehtävää ei ole luotu eikä tuottajaa aktivoitu. Instanssin ohjelmistokiinnityksen validointi ja koko vastaanotto–julkaisu–päättyminen-integraatio ovat vielä kesken. V1 ja ulkoinen cron pysyvät ennallaan.
 
 #### 4.3.1 Haarojen välinen julkaisuprotokolla
 
@@ -300,7 +298,7 @@ V2-tapahtumaskeema määrittelee yhteisen envelope-rakenteen ja ehdolliset viitt
 - muutoksen soveltaminen, palautus ja varmennus;
 - tekninen yritys ja uudelleenyritys.
 
-Tapahtumaryhmiin kuuluvat myös tuottajan claim/lease-siirtymät: producer_claimed, producer_heartbeat, producer_lease_expired, producer_claim_recovered, producer_claim_completed ja producer_failed. Inbox-luovutuksesta kirjataan producer_delivery_handoff, joka sisältää toimitustunnisteen, inbox-commitin SHA:n, paketin polun ja kanonisen toimitusmetadatan SHA-256-tiivisteen. Tapahtumat ovat append-only; runin nykyinen producer_claim-tila päivittyy samassa CAS-commitissa tapahtumahistorian ja aktiivisen manifestin run-tiivisteen kanssa. Tapahtumatyyppien täsmällinen luettelo ja details-kenttien skeemat määritellään toteutusskeemoissa. Tässä dokumentissa päätetään tapahtumaryhmät ja vastuunjako, ei ylläpidetä rinnakkaista yksityiskohtaista tapahtumaluetteloa.
+Tuottajan claim-, lease-, heartbeat- ja handoff-tapahtumia ei käytetä. Tuottajan toimituksesta kirjataan vastaanottajan tapahtumahistoriaan normaali toimituksen vastaanotto (`delivery_received`) ja sitä seuraavat validointi-, arkistointi- ja julkaisuvaiheet. Tapahtumat ovat append-only; tuottajan tutkimustyö ei päivitä vastaanottajan run- tai tapahtumatietoja.
 
 ## 6. Säilytys ja yhteensopivuus
 
