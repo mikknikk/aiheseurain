@@ -25,7 +25,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.6 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.6. Se käyttää main-haaran `data/producer/`-operatiivista tehtäväpolkuavaruutta, tehtäväsnapshotin erillistä `producer_prompt`-viitettä, aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnistetta sekä pysyvää `publication_id`-tunnistetta ja toimitusskeemaa 2.2.0.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.6 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.7. Se käyttää main-haaran `data/producer/`-operatiivista tehtäväpolkuavaruutta, tehtäväsnapshotin erillistä `producer_prompt`-viitettä, aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnistetta sekä pysyvää `publication_id`-tunnistetta ja toimitusskeemaa 2.2.0. Versio 2.0.7 määrittelee lisäksi inbox-paketin atomisen Git Data API -commitin, CAS-päivityksen ja handoff-pyynnön. Versio 2.0.6 säilyy muuttumattomana aiempien snapshotien viitteenä.
 
 ## Tekstitiedostojen säännöt
 
@@ -93,6 +93,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## Muutoshistoria
 
+- **1.8.0 – 3.12.2026:** yleiskäyttöinen tuottajaprompti päivitettiin versioon 2.0.7, jossa inbox-toimitus tehdään yhtenä CAS-suojattuna Git Data API -commitina ja sen jälkeen main-haaraan luodaan varmennettu handoff-pyyntö. Aiempi 2.0.6 säilytettiin muuttumattomana.
 - **1.7.0 – 3.12.2026:** yleiskäyttöisen tuottajapromptin kanoninen versio päivitettiin 2.0.6:een main-haaran tehtäväsnapshotin ja `producer_prompt`-viitteen mukaiseksi. Startup-prompti päivitettiin versioon 1.0.1 ja siihen lisättiin claim-pyyntöjen sekä heartbeatien push-triggeröity käsittely. Claim-työnkulun instance-malli lisättiin; prompti pysyy planned-tilassa.
 - **1.6.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.5 ja toimitusskeema 2.2.0. Julkaisupyynnön `publication_id` johdetaan julkaisun nimestä pysyväksi slugiksi; sama tutkimus jatkuu samalla tunnisteella myöhemmissä ajoissa.
 
