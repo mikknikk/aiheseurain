@@ -596,15 +596,25 @@ def validate_instance_configs(root: Path) -> list[str]:
                 "task_type", "settings", "inputs", "publication_targets",
                 "instruction", "execution", "execution_policy",
             }
-            optional = {"topic_id", "profiles", "source_registry", "source_selection", "period"}
+            optional = {"topic_id", "profiles", "source_registry", "source_selection", "period", "legacy_ids"}
             if not required.issubset(data) or set(data) - required - optional:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa production-tehtävän sopimusta")
             production_id = data.get("production_task_id")
-            if not is_uuid4(production_id) or production_id in production_ids:
-                errors.append(f"{loc}.production_task_id: tunnisteen on oltava yksilöllinen UUIDv4")
+            if not isinstance(production_id, str) or not SLUG.fullmatch(production_id) or production_id in production_ids:
+                errors.append(f"{loc}.production_task_id: tunnisteen on oltava yksilöllinen slug")
             else:
                 production_ids.add(production_id)
                 production_definitions[production_id] = data
+            legacy_ids = data.get("legacy_ids", [])
+            if not isinstance(legacy_ids, list) or any(not is_uuid4(value) for value in legacy_ids):
+                errors.append(f"{loc}.legacy_ids: vanhojen tunnisteiden on oltava UUIDv4-luettelo")
+            else:
+                for legacy_id in legacy_ids:
+                    if legacy_id in production_ids:
+                        errors.append(f"{loc}.legacy_ids: tunniste on jo käytössä ({legacy_id})")
+                    else:
+                        production_ids.add(legacy_id)
+                        production_definitions[legacy_id] = data
             if data.get("schema_version") != "1.0.0":
                 errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if not isinstance(data.get("description"), str) or not data["description"].strip():
@@ -749,13 +759,23 @@ def validate_instance_configs(root: Path) -> list[str]:
                 "schema_version", "maintenance_task_id", "maintenance_type_id",
                 "description", "enabled", "scope", "trigger", "settings", "instruction", "execution_policy",
             }
-            if set(data) != required:
+            optional = {"legacy_ids"}
+            if not required.issubset(data) or set(data) - required - optional:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa ylläpitotehtävän sopimusta")
             task_id = data.get("maintenance_task_id")
-            if not is_uuid4(task_id) or task_id in maintenance_ids:
-                errors.append(f"{loc}.maintenance_task_id: tunnisteen on oltava yksilöllinen UUIDv4")
+            if not isinstance(task_id, str) or not SLUG.fullmatch(task_id) or task_id in maintenance_ids:
+                errors.append(f"{loc}.maintenance_task_id: tunnisteen on oltava yksilöllinen slug")
             else:
                 maintenance_ids.add(task_id)
+            legacy_ids = data.get("legacy_ids", [])
+            if not isinstance(legacy_ids, list) or any(not is_uuid4(value) for value in legacy_ids):
+                errors.append(f"{loc}.legacy_ids: vanhojen tunnisteiden on oltava UUIDv4-luettelo")
+            else:
+                for legacy_id in legacy_ids:
+                    if legacy_id in maintenance_ids:
+                        errors.append(f"{loc}.legacy_ids: tunniste on jo käytössä ({legacy_id})")
+                    else:
+                        maintenance_ids.add(legacy_id)
             if data.get("schema_version") != "1.0.0":
                 errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if not isinstance(data.get("maintenance_type_id"), str) or not SLUG.fullmatch(data["maintenance_type_id"]):
