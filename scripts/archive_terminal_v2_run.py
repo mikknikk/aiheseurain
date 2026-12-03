@@ -74,6 +74,15 @@ def terminal_blocker(run: dict[str, Any]) -> str | None:
         return "retry_still_active"
     if any(item.get("status") == "pending" for item in run.get("approval", []) if isinstance(item, dict)):
         return "approval_pending"
+    for change in run.get("changes", []):
+        if not isinstance(change, dict):
+            return "invalid_change_state"
+        if change.get("status") == "applied":
+            return "change_verification_pending"
+        if change.get("status") == "verified" and change.get("verification_status") != "passed":
+            return "change_not_verified"
+        if change.get("status") == "failed" and lifecycle not in {"failed", "cancelled", "expired"}:
+            return "change_failed_without_terminal_run_failure"
     if run.get("receiver_status") in {"pending", "received", "validating"}:
         return "receiver_not_terminal"
     for publication in run.get("publications", []):
