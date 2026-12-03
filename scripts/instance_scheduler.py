@@ -301,7 +301,6 @@ def tracking_candidates(
 def maintenance_candidates(
     root: Path,
     maintenance_tasks: dict[str, dict],
-    production_tasks: dict[str, dict],
     runs: list[dict[str, Any]],
     events: list[dict[str, Any]],
     requests: list[dict[str, Any]],
