@@ -47,3 +47,12 @@ jobs:
       contents: write
       pages: write
       id-token: write
+
+  archive_terminal:
+    name: Archive terminal runs and release the next queue slot
+    needs: publish
+    uses: ./.github/workflows/archive-terminal-v2-instance.yml
+    with:
+      software_revision: ${{ inputs.software_revision }}
+    permissions:
+      contents: write
