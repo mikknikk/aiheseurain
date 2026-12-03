@@ -58,7 +58,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.write("docs/topics/example-topic.md", "# Esimerkkiaihe\n")
         self.write("config/maintenance-tasks/example-integrity-review.json", {
             "schema_version": "1.0.0",
-            "maintenance_task_id": str(uuid.uuid4()),
+            "maintenance_task_id": "example-integrity-review",
             "maintenance_type_id": "integrity-review",
             "description": "Esimerkinomainen ylläpitotehtävä.",
             "enabled": False,
@@ -102,7 +102,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         })
         self.write("docs/task-types/research.md", "# Tutkimustehtävä\n")
         self.write("config/production-tasks/example-research.json", {
-            "schema_version": "1.0.0", "production_task_id": str(uuid.uuid4()),
+            "schema_version": "1.0.0", "production_task_id": "example-research",
             "description": "Passiivinen tutkimusesimerkki.", "enabled": False, "task_type": "research",
             "profiles": [], "settings": {"question": "Tutkimuskysymys"}, "inputs": [],
             "publication_targets": [
