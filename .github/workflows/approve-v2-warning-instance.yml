@@ -86,7 +86,7 @@ jobs:
           MAIN_HEAD=$(git -C main rev-parse HEAD)
           git -C main config user.name "github-actions[bot]"
           git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C main add data/producer/runs data/producer/active-task.json
+          git -C main add -A -- data/producer
           if ! git -C main diff --cached --quiet; then
             git -C main commit -m "automation: record v2 warning review"
             (cd main && python ../software/scripts/git_cas_push.py \
