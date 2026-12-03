@@ -57,10 +57,13 @@ def verify_handoff_package(
     )
     if ancestor.returncode != 0:
         raise ProducerClaimError("inbox_revision_not_in_branch_history")
-    archived = subprocess.run(
-        ["git", "-C", str(inbox_root), "archive", "--format=tar", revision, f"deliveries/{delivery_id}"],
-        check=True, capture_output=True,
-    ).stdout
+    try:
+        archived = subprocess.run(
+            ["git", "-C", str(inbox_root), "archive", "--format=tar", revision, f"deliveries/{delivery_id}"],
+            check=True, capture_output=True,
+        ).stdout
+    except subprocess.CalledProcessError as error:
+        raise ProducerClaimError("inbox_delivery_archive_unavailable") from error
     with tempfile.TemporaryDirectory() as temp:
         extracted_root = Path(temp)
         with tarfile.open(fileobj=io.BytesIO(archived), mode="r:") as archive:
@@ -87,6 +90,8 @@ def verify_handoff_package(
             delivery = json.loads(metadata_path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
             raise ProducerClaimError("inbox_delivery_metadata_unreadable") from error
+        if not isinstance(delivery, dict):
+            raise ProducerClaimError("inbox_delivery_metadata_invalid")
         digest = hashlib.sha256(
             json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
@@ -95,12 +100,19 @@ def verify_handoff_package(
         manifest, task, (run, _) = load_active(main_root)
         if delivery.get("delivery_id") != delivery_id or delivery.get("run_id") != manifest.get("run_id"):
             raise ProducerClaimError("inbox_delivery_identity_mismatch")
-        if delivery.get("class_result", {}).get("result_status") != request.get("producer_result"):
+        class_result = delivery.get("class_result")
+        if not isinstance(class_result, dict) or class_result.get("result_status") != request.get("producer_result"):
             raise ProducerClaimError("producer_result_delivery_mismatch")
-        package_errors = verify_delivery_package(delivery, extracted_root, delivery_path)
+        try:
+            package_errors = verify_delivery_package(delivery, extracted_root, delivery_path)
+        except (OSError, ValueError) as error:
+            raise ProducerClaimError("inbox_delivery_package_invalid") from error
         if package_errors:
             raise ProducerClaimError("inbox_delivery_package_invalid:" + ";".join(package_errors))
-        validation = validate_delivery_packet(delivery, task, run, extracted_root)
+        try:
+            validation = validate_delivery_packet(delivery, task, run, extracted_root)
+        except (OSError, ValueError) as error:
+            raise ProducerClaimError("inbox_delivery_preflight_failed") from error
         if validation.get("status") != "passed":
             raise ProducerClaimError("inbox_delivery_preflight_failed:" + ";".join(validation.get("errors", [])))
         return {
