@@ -38,7 +38,10 @@ def cleanup_published_inbox(
     if _git_head(public_root) != main_revision:
         raise ReceiverError("main_revision_not_checked_out")
 
-    manifest = read_json(manifest_path)
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ReceiverError("publication_manifest_unreadable") from error
     if not isinstance(manifest, list):
         raise ReceiverError("invalid_publication_manifest")
 
