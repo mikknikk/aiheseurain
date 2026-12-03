@@ -171,7 +171,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         )
         self.assertEqual(second["status"], "active_task_exists")
 
-    def test_expired_v2_production_run_releases_shared_queue_slot(self):
+    def test_expired_v2_production_run_blocks_next_task_until_archive(self):
         production_id = self.add_production_configuration()
         archive = self.root / "archive"
         archive.mkdir()
@@ -197,7 +197,8 @@ class InstanceSchedulerTests(unittest.TestCase):
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
             archive_root=archive,
         )
-        self.assertEqual(second["task_class"], "production")
+        self.assertEqual(second["status"], "terminal_archive_pending")
+        self.assertFalse(second["created"])
         first_run_path = self.root / "data/producer/runs" / first["run_id"] / "run.json"
         first_run = json.loads(first_run_path.read_text(encoding="utf-8"))
         self.assertEqual(first_run["task_lifecycle"], "expired")
