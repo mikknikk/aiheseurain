@@ -127,8 +127,8 @@ def finalize_main(main_root: Path, task_revision: str, instance_repository: str)
                 raise ValueError(f"{staging_path}: invalid event sequence or run reference.")
         run_dir = main_root / "data/producer/runs" / run_id
         run_path, events_path = run_dir / "run.json", run_dir / "events.jsonl"
-        run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
-        events_bytes = "".join(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\\n" for item in events).encode("utf-8")
+        run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        events_bytes = "".join(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n" for item in events).encode("utf-8")
         if run_path.exists() or events_path.exists():
             if not run_path.is_file() or run_path.read_bytes() != run_bytes:
                 raise ValueError(f"{run_dir}: incompatible existing run record.")
