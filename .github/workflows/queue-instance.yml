@@ -330,6 +330,22 @@ jobs:
             fi
             echo "$scheduler_output"
 
+            # V2-tehtäväpyyntö ja ajohistoria tallennetaan raportit-arkisto-haaraan.
+            if [ -n "$(git -C ../archive status --porcelain)" ]; then
+              archive_expected_head=$(git -C ../archive rev-parse HEAD)
+              git -C ../archive add -A
+              git -C ../archive commit -m "automation: archive queued production task snapshot"
+              archive_task_head=$(git -C ../archive rev-parse HEAD)
+              (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_expected_head" --remote origin --branch raportit-arkisto)
+
+              if find ../archive/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
+                python ../software/scripts/finalize_v2_queue.py --archive-root ../archive --task-revision "$archive_task_head"
+                git -C ../archive add -A
+                git -C ../archive commit -m "automation: finalize queued production task run"
+                (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_task_head" --remote origin --branch raportit-arkisto)
+              fi
+            fi
+
             # Lisää myös uudet tiedostot (git diff ei näe niitä ennen stage-vaihetta).
             git add -A -- data
             # Tyhjässä instanssissa runs-hakemistoa ei vielä ole.
