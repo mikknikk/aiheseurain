@@ -17,6 +17,10 @@ ET.register_namespace("content", CONTENT_NS)
 
 IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9_-]{0,99}$")
 PUBLICATION_UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+PUBLICATION_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+def _valid_publication_id(value: str) -> bool:
+    return bool(PUBLICATION_UUID4.fullmatch(value) or (len(value) <= 120 and PUBLICATION_SLUG.fullmatch(value)))
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 CONTENT_ENCODED = f"{{{CONTENT_NS}}}encoded"
 ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language"}
@@ -87,7 +91,7 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
         if len(guids) != 1 or not guids[0].text:
             raise PublicationError("rss_existing_item_guid_missing")
         guid = guids[0].text.strip()
-        if not PUBLICATION_UUID4.fullmatch(guid):
+        if not _valid_publication_id(guid):
             raise PublicationError("rss_existing_item_guid_invalid")
         if guid in existing_items:
             raise PublicationError("rss_existing_duplicate_guid")
@@ -111,7 +115,7 @@ class RssPublicationAdapter:
         artifacts: dict[str, ArtifactInput],
         existing_content: bytes | None = None,
     ) -> PublicationPayload:
-        if not PUBLICATION_UUID4.fullmatch(publication_id):
+        if not _valid_publication_id(publication_id):
             raise PublicationError("rss_publication_id_invalid")
         if len(artifacts) != 1:
             raise PublicationError("rss_adapter_requires_single_artifact")
@@ -168,7 +172,7 @@ class RssPublicationAdapter:
         ET.SubElement(item, CONTENT_ENCODED).text = html_fragment
         supersedes_id = request.get("supersedes_publication_id")
         if supersedes_id is not None:
-            if not isinstance(supersedes_id, str) or not PUBLICATION_UUID4.fullmatch(supersedes_id):
+            if not isinstance(supersedes_id, str) or not _valid_publication_id(supersedes_id):
                 raise PublicationError("rss_supersedes_publication_id_invalid")
             ET.SubElement(
                 item,
