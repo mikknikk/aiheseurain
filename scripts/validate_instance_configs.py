@@ -771,6 +771,8 @@ def validate_instance_configs(root: Path) -> list[str]:
             if not isinstance(legacy_ids, list) or any(not is_uuid4(value) for value in legacy_ids):
                 errors.append(f"{loc}.legacy_ids: vanhojen tunnisteiden on oltava UUIDv4-luettelo")
             else:
+                if data.get("enabled") is True and not legacy_ids:
+                    errors.append(f"{loc}.legacy_ids: käytössä oleva V1-ylläpitotehtävä edellyttää UUIDv4-aliasta")
                 for legacy_id in legacy_ids:
                     if legacy_id in maintenance_ids:
                         errors.append(f"{loc}.legacy_ids: tunniste on jo käytössä ({legacy_id})")
