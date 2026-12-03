@@ -278,6 +278,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         commit = next(step for step in steps if step.get("name") == "Commit claim transitions and responses with CAS")
         self.assertIn("process_v2_claim_request.py", process["run"])
         self.assertIn("--all-pending", process["run"])
+        self.assertIn("--inbox-root inbox", process["run"])
         self.assertIn("git_cas_push.py", commit["run"])
         self.assertIn("--branch main", commit["run"])
 
