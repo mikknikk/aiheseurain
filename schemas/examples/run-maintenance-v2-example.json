@@ -1,11 +1,11 @@
 {
   "schema_version": "2.0.0",
   "task_class": "maintenance",
-  "run_id": "20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32",
+  "run_id": "20261202-100000-p0200-maintenance-source-registry-review",
   "task_request": {
     "schema_version": "2.0.0",
     "repository": "instance",
-    "path": "tasks/20261202-100000-p0200-maintenance-7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32/task.json",
+    "path": "tasks/20261202-100000-p0200-maintenance-source-registry-review/task.json",
     "revision": "ffffffffffffffffffffffffffffffffffffffff"
   },
   "software_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -23,7 +23,7 @@
   "receiver_status": "archived",
   "producer_status": "completed",
   "task_ref": {
-    "maintenance_task_id": "7a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f32",
+    "maintenance_task_id": "source-registry-review",
     "maintenance_type_id": "source-registry-review",
     "scope": {
       "kind": "instance",
