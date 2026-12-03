@@ -36,6 +36,7 @@ class StartupPromptTests(unittest.TestCase):
             "claim-responses",
             "producer-claim.yml",
             "heartbeat",
+            "heartbeat_interval_seconds",
             "pysähdy",
             "no_work",
             "blocked",
