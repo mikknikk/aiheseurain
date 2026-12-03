@@ -191,15 +191,20 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
                 artifacts={"one": self.artifact, "two": self.artifact},
             )
 
-    def test_html_publications_are_immutable_and_corrections_get_new_paths(self):
+    def test_stable_html_publication_id_reuses_path_for_later_expansion(self):
         first = self.prepare("123e4567-e89b-42d3-a456-426614174000")
         correction = self.prepare("223e4567-e89b-42d3-a456-426614174000")
         self.assertNotEqual(first.path, correction.path)
         self.assertNotEqual(first.content, correction.content)
         retry = self.prepare(existing_content=first.content)
         self.assertEqual(retry.content, first.content)
-        with self.assertRaisesRegex(PublicationError, "html_publication_content_conflict"):
-            self.prepare(existing_content=b"<html></html>")
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b"<p>Expanded research with new findings.</p>",
+        )
+        expanded = self.prepare(existing_content=first.content)
+        self.assertEqual(expanded.path, first.path)
+        self.assertNotEqual(expanded.content, first.content)
 
 
 if __name__ == "__main__":
