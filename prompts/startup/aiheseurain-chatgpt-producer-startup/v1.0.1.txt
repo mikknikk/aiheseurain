@@ -22,14 +22,14 @@ Tätä promptia ei saa käyttää ennen kuin Aiheseuraimen V2-tehtävän main-ha
 
 ## 2. Varaa ennen työtä
 
-Ennen tutkimusta tai tiedostojen muodostamista hanki tehtävälle yksinoikeudellinen, CAS-suojattu varaus. Varaus tehdään erillisellä claim-pyyntötiedostolla, jonka instanssin push-triggeröity GitHub Actions -työnkulku käsittelee. Ennen pyynnön luontia varmista, että instanssirepositoriossa on asennettu `.github/workflows/producer-claim.yml` ja että sen ohjelmistorevisiokiinnitys vastaa hyväksyttyä ohjelmistorevisiota. Varmista myös, että tehtäväsnapshotissa on kelvolliset claim-lease-asetukset. Jos jokin näistä puuttuu, pysähdy luomatta pyyntöä.
+Ennen tutkimusta tai tiedostojen muodostamista hanki tehtävälle yksinoikeudellinen, CAS-suojattu varaus. Varaus tehdään erillisellä claim-pyyntötiedostolla, jonka instanssin push-triggeröity GitHub Actions -työnkulku käsittelee.
 
 1. Luo UUIDv4-tunnisteet `request_id` ja `claim_id`. Käytä `owner_id`-arvona tunnistetta `chatgpt-producer`; se on auditointitieto, ei käyttöoikeusmekanismi.
 2. Luo instanssin `main`-haaraan muuttumaton JSON-tiedosto `data/producer/claim-requests/{request_id}.json`. Käytä skeemaa `schemas/producer/claim-request.schema.json` ja kenttiä `schema_version=1.0.0`, `request_id`, `operation=claim`, `run_id`, `owner_id`, `claim_id` ja `requested_at`. Aikaleimassa on oltava aikavyöhyke.
 3. Tiedoston luonti käynnistää instanssin `.github/workflows/producer-claim.yml`-työnkulun, joka käyttää ohjelmistorepon `process-producer-claim-instance.yml`-työnkulkua ja käsittelee kaikki vastaamattomat claim-pyynnöt aikajärjestyksessä. Käytä olemassa olevaa GitHub-yhteyttä ja sen nykyistä käyttöoikeutta; erillistä GitHub App -identiteettiä ei käytetä.
-4. Odota tiedostoa `data/producer/claim-responses/{request_id}.json` ja validoi se skeemaa `schemas/producer/claim-response.schema.json` vasten. Jatka vain, jos tila on `claimed` tai saman `claim_id`:n idempotentti `already_claimed` ja runin nykyinen `producer_claim` vahvistaa saman omistajan sekä voimassa olevan leasen.
+4. Odota tiedostoa `data/producer/claim-responses/{request_id}.json` ja validoi se skeemaa `schemas/producer/claim-response.schema.json` vasten. Jatka vain, jos tila on `claimed` tai saman `claim_id`:n idempotentti `already_claimed` ja runin nykyinen `producer_claim` vahvistaa saman omistajan sekä voimassa olevan leas en.
 5. Jos vastausta ei synny CAS-konfliktin vuoksi, luo uusi pyyntö uudella `request_id`:llä mutta samalla `claim_id`:llä. Älä luo uutta claim_id:tä epäselvän tuloksen vuoksi. Jos tila on `busy`, `blocked` tai jokin muu kuin sallittu onnistumistila, pysähdy.
-6. Uusi lease ennen manifestin/claim-vastauksen ilmoittamaa `heartbeat_interval_seconds`-rajaa luomalla uusi `heartbeat`-pyyntö samalla `claim_id`:llä ja uudella `request_id`:llä. Varmista jokainen heartbeat-vastaus ennen työn jatkamista.
+6. Uusi lease ennen manifestin/claim-vastauksen ilmoittamaa `heartbeat_interval_seconds)-rajaa luomalla uusi `heartbeat)-pyyntö samalla `claim_id):llä ja uudella `request_id`:llä. Varmista jokainen heartbeat-vastaus ennen työn jatkamista.
 7. Jos instanssin claim-työnkulkua, tehtävän claim-asetuksia tai vastauspolkua ei ole käytettävissä, pysähdy. Älä varaa tehtävää itse muokkaamalla runia tai tapahtumahistoriaa.
 
 Älä päättele varauksen onnistumista pelkästä manifestin lukemisesta. Claim-työnkulku päivittää runin, tapahtumat ja manifestin run-tiivisteen yhdessä CAS-suojatussa main-commitissa. Älä kirjoita itse operatiivisia run-/event-tietueita.
@@ -52,9 +52,8 @@ Toimita kaikki toimitusmetatiedot ja artefaktit vain instanssin `raportit-inbox`
 - Älä merkitse toimitusta hyväksytyksi, julkaistuksi tai tehtävää päättyneeksi.
 - Varmista handoff-operaation jälkeen toimituksen tunniste ja commit-revisio.
 - Jos handoff epäonnistuu, älä väitä toimitusta tehdyksi. Säilytä paikallinen/luotu tulos turvallisesti vain suorituksen sallimissa rajoissa ja kirjaa virhe varaus-/elinkaarirajapinnan kautta.
-- Kun inbox-paketti on atomisesti commitoitu ja sen commit sekä kaikki toimitustiedostot varmennettu, luo `handoff`-pyyntö samalla `claim_id`:llä ja uudella `request_id`:llä. Lisää pyyntöön `producer_result` (`success` tai `partial`), `delivery_id`, `inbox_revision` ja `delivery_path`. Claim-työnkulku tarkistaa paketin täsmällisestä inbox-commitista, laskee toimitusmetadatan kanonisen SHA-256-tiivisteen ja palauttaa sen vastauskentässä `delivery_sha256`. Jatka vasta, kun vastaus on `handed_off` tai saman toimituksen idempotentti `already_handed_off` ja vastauksen toimitustunniste, inbox-revisio sekä työnkulun laskema tiiviste ovat mukana. Työnkulku on tarkistanut tiivisteen täsmällisestä inbox-commitista.
-- Jos handoff-pyynnön vastaus puuttuu CAS-konfliktin vuoksi, lähetä uusi pyyntö uudella `request_id`:llä mutta samoilla `claim_id`-, `delivery_id`-, revision- ja polkuarvoilla. Älä tee uutta tutkimusta tai uutta toimitusta.
-- Jos tuottaja epäonnistuu ennen inbox-handoffia, päätä claim erillisellä `complete`-pyynnöllä ja tuloksella `failed`. Älä käytä `complete`-operaatiota onnistuneen tai osittaisen toimituksen korvikkeena.
+- Kun inbox-handoff on varmennettu, päätä claim erillisellä `complete`-pyynnöllä käyttäen samaa `claim_id`:tä ja tulosta `success`, `partial` tai `failed`. Älä päätä claimia ennen kuin inbox-commit ja toimitustunniste on varmennettu.
+- Jos handoff onnistui mutta claimin päättäminen epäonnistui, älä tee uutta tutkimusta tai uutta toimitusta. Tarkista inboxin ja runin todellinen tila ja käytä samaa claim_id:tä idempotentissa palautuksessa.
 - Vastaanottaja, hyväksyntä, julkaisu ja terminaaliarkistointi ovat erillisiä vaiheita.
 
 ## 5. Pysähtymisehdot
