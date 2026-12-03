@@ -564,6 +564,93 @@ def build_task(
             "publication": {"status": "not_required"},
             "created_at": issued_at, "updated_at": issued_at,
         }
+    elif task_class == "production":
+        payload = selected["payload"]
+        production_id = payload["production_task_id"]
+        definition = production_tasks[production_id]
+        task_type_id = definition["task_type"]
+        task_type = task_types[task_type_id]
+        topic_id = definition.get("topic_id")
+        topic = topics.get(topic_id) if topic_id else None
+        if topic_id and (topic is None or topic.get("task_type") != task_type_id):
+            raise ValueError(f"{production_id}: topic_id puuttuu tai sen task_type ei vastaa production-määritystä.")
+        profile_ids = definition.get("profiles", [])
+        profiles_in_order = [profiles[profile_id] for profile_id in profile_ids]
+        execution_policy = definition["execution_policy"]
+        period_requirement = task_type.get("processing", {}).get("period_requirement")
+        if period_requirement == "required":
+            raise ValueError(f"{production_id}: tehtävätyyppi edellyttää period-arvoa, jota production-määritys ei vielä tue.")
+        merged = copy.deepcopy(task_type.get("defaults", {}))
+        for profile in profiles_in_order:
+            merged = merge(merged, profile.get("settings", {}))
+        merged = merge(merged, definition.get("settings", {}))
+        resolved = merge(merged, {
+            "timezone": timezone_name,
+            "execution_policy": execution_policy,
+            "publication_targets": copy.deepcopy(definition.get("publication_targets", [])),
+        })
+        run_id = make_run_id(now, "production", production_id, {item["run_id"] for item in runs}, zone)
+        deadline = now.astimezone(timezone.utc) + timedelta(seconds=execution_policy["task"]["deadline_seconds"])
+        deadline_at = local_stamp(deadline, zone)
+        trigger = dict(payload["trigger"])
+        trigger["observed_at"] = issued_at
+        input_refs = []
+        for item in definition.get("inputs", []):
+            reference = copy.deepcopy(item)
+            reference["revision"] = software_revision if item["repository"] == "software" else instance_revision
+            input_refs.append(reference)
+        instructions = [{
+            "id": f"{task_type_id}-instructions", "repository": "instance",
+            "path": task_type["instruction"], "revision": instance_revision,
+        }]
+        profile_refs = []
+        for profile in profiles_in_order:
+            profile_id = profile["id"]
+            profile_refs.append({
+                "id": profile_id, "repository": "instance",
+                "path": profile["_path"], "revision": instance_revision,
+            })
+            instructions.append({
+                "id": f"{profile_id}-instructions", "repository": "instance",
+                "path": profile["instruction"], "revision": instance_revision,
+            })
+        if topic is not None:
+            instructions.append({
+                "id": f"{topic_id}-instructions", "repository": "instance",
+                "path": topic["instruction"], "revision": instance_revision,
+            })
+        instructions.append({
+            "id": f"production-{production_id}-instructions", "repository": "instance",
+            "path": definition["instruction"], "revision": instance_revision,
+        })
+        request = {
+            "schema_version": "2.0.0", "task_class": "production", "run_id": run_id,
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at,
+            "inputs": input_refs, "instructions": instructions,
+            "resolved_config": resolved, "trigger": trigger,
+            "production_task_id": production_id, "task_type": task_type_id,
+            "profiles": profile_refs,
+        }
+        if topic_id:
+            request["topic_id"] = topic_id
+        run_task_ref = {"production_task_id": production_id, "task_type": task_type_id}
+        if topic_id:
+            run_task_ref["topic_id"] = topic_id
+        run = {
+            "schema_version": "2.0.0", "task_class": "production", "run_id": run_id,
+            "task_request": {
+                "schema_version": "2.0.0", "repository": "instance",
+                "path": f"tasks/{run_id}/task.json", "revision": "0" * 40,
+            },
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at, "trigger": trigger,
+            "task_lifecycle": "pending", "receiver_status": "pending",
+            "deliveries": [], "validation": {"status": "not_run", "checks": [], "errors": []},
+            "artifacts": [], "approval": [], "changes": [], "publications": [],
+            "task_ref": run_task_ref, "producer_status": "not_started",
+            "created_at": issued_at, "updated_at": issued_at,
+        }
     else:
         payload = selected["payload"]
         maintenance_id = payload["maintenance_task_id"]
