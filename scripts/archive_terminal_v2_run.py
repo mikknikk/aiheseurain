@@ -87,10 +87,13 @@ def terminal_blocker(run: dict[str, Any]) -> str | None:
             return "change_not_verified"
         if change.get("status") == "failed" and lifecycle not in {"failed", "cancelled", "expired"}:
             return "change_failed_without_terminal_run_failure"
-    # A producer-side terminal failure may have no delivery for the receiver
-    # to process. Do not strand that run merely because receiver_status remains
-    # at its initial pending value.
-    if run.get("producer_status") != "failed" and run.get("receiver_status") in {"pending", "received", "validating"}:
+    # A terminal task failure/cancellation/expiry may have no delivery for the
+    # receiver to process. A merely pending receiver must not strand that run,
+    # while an already received or validating delivery still blocks archival.
+    receiver_status = run.get("receiver_status")
+    if receiver_status in {"received", "validating"}:
+        return "receiver_not_terminal"
+    if receiver_status == "pending" and lifecycle not in {"failed", "cancelled", "expired"}:
         return "receiver_not_terminal"
     for publication in run.get("publications", []):
         if not isinstance(publication, dict):
