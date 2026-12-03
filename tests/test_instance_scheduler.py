@@ -158,7 +158,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(manifest["run_id"], result["run_id"])
         self.assertEqual(manifest["readiness"], "ready")
         self.assertEqual(manifest["task_snapshot"]["revision"], "c" * 40)
-        self.assertEqual(manifest["producer_prompt"]["version"], "2.0.5")
+        self.assertEqual(manifest["producer_prompt"]["version"], "2.0.6")
         self.assertEqual(finalize_v2_main(self.root, "c" * 40, "test/instance"), [])
         self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():

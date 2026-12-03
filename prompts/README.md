@@ -26,7 +26,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.5 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.5, joka vaatii aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnisteen sekä julkaisupyynnön pysyvän, nimestä johdetun `publication_id`-tunnisteen ja käyttää toimitusskeemaa 2.2.0. Sen rekisteritietue on `registry.json`-tiedostossa.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.6 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.5, joka vaatii aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnisteen sekä julkaisupyynnön pysyvän, nimestä johdetun `publication_id`-tunnisteen ja käyttää toimitusskeemaa 2.2.0. Sen rekisteritietue on `registry.json`-tiedostossa.
 
 ## Tekstitiedostojen säännöt
 

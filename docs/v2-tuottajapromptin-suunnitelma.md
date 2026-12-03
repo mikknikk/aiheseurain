@@ -1,6 +1,6 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.5  
+**Versio:** 1.0.6  
 **Tila:** suunnitteluratkaisu valmis (#315); yleiskäyttöinen tuottajaprompti ja rekisteritietue toteutettu (#316); ChatGPT-käynnistysprompti suunnitellaan erillisenä työpakettina (#336–#344). Tuottajapromptia ei ole otettu käyttöön.  
 **Päivitetty:** 3.12.2026
 
@@ -17,8 +17,10 @@ Pysyvä tunniste ja tiedostopolku:
 - prompt_id: aiheseurain-general-producer
 - prompt_type: producer
 - nimi: Yleiskäyttöinen tuottaja
-- kanoninen versio: 2.0.5
-- tiedosto: prompts/producer/aiheseurain-general-producer/v2.0.5.txt
+- kanoninen versio: 2.0.6
+- tiedosto: prompts/producer/aiheseurain-general-producer/v2.0.6.txt
+
+Versio 2.0.6 lukee aktiivisen tehtävän ja runin main-haaran V2-operatiivisesta polkuavaruudesta sekä tarkistaa tehtäväsnapshotin erillisen `producer_prompt`-viitteen. Aiemmat promptiversiot säilyvät muuttumattomina arkistollisen tallennusmallin yhteensopivuutta varten.
 
 Promptin tunniste ei sisällä versiota. Uudet yhteensopimattomat muutokset saavat uuden MAJOR-version ja uuden tiedoston. Aiemmat promptitiedostot säilyvät muuttumattomina.
 
