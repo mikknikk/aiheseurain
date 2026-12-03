@@ -441,6 +441,23 @@ class V2PublicationTests(unittest.TestCase):
                     prior_events=events + first["events"],
                 )
 
+    def test_uses_producer_supplied_publication_id_and_reuses_it_on_retry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["schema_version"] = "2.2.0"
+            delivery["publication_requests"][0]["publication_id"] = "jakalien-kaytto-ravintona"
+            first = prepare_publications(
+                delivery, task, run, root, self.registry(), prior_events=events,
+            )
+            self.assertEqual(first["plans"][0].publication_id, "jakalien-kaytto-ravintona")
+            retry = prepare_publications(
+                delivery, task, first["run"], root, self.registry(),
+                prior_events=events + first["events"],
+            )
+            self.assertEqual(retry["plans"][0].publication_id, "jakalien-kaytto-ravintona")
+            self.assertTrue(retry["plans"][0].is_retry)
+
     def test_retry_reuses_publication_id_and_does_not_duplicate_intent(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
