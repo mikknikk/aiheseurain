@@ -65,8 +65,8 @@ class StartupPromptTests(unittest.TestCase):
     def test_producer_prompt_version_and_branch_contract_match_registry(self):
         entry, path = registered_prompt("aiheseurain-general-producer")
         text = path.read_text(encoding="utf-8")
-        self.assertIn(f"version {entry['canonical_version']}", text.splitlines()[0])
-        self.assertIn(f"version {entry['canonical_version']}", text)
+        self.assertIn(f"versio {entry['canonical_version']}", text.splitlines()[0])
+        self.assertIn(f"versio {entry['canonical_version']}", text)
         self.assertIn("inbox-haarasta", text)
         self.assertIn("inbox-haaraan", text)
         self.assertNotIn("raportit-inbox", text)
