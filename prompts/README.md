@@ -93,7 +93,7 @@ Tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmi
 
 Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönottona. Vanhaa tiedostoa ei muuteta eikä historiaa poisteta. Käynnistyspromptien rekisterissä kanoninen ja käyttöönotossa vahvistettu versio pidetään erillisinä. Tuottajapromptin palautus tapahtuu valitsemalla hyväksytty ohjelmistorevisio, jossa kyseinen promptiversio on mukana.
 
-- **1.11.0 – 4.12.2026:** lisättiin yleisprompti 2.1.0 ja käynnistysprompti 1.2.0. Molemmat käyttävät uusia operatiivisia haaranimiä `inbox` ja `arkisto`. Korjattiin yleispromptin tuottajaversion ristiriita sekä HTML-elementtien kirjoitusasut.
+- **1.12.0 – 4.12.2026:** lisättiin yleisprompti 2.1.1 ja käynnistysprompti 1.2.0. Molemmat käyttävät uusia operatiivisia haaranimiä `inbox` ja `arkisto`. Korjattiin yleispromptin tuottajaversion ristiriita sekä HTML-elementtien kirjoitusasut versiossa 2.1.1.
 
 ## Muutoshistoria
 
@@ -106,7 +106,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 - **1.6.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.5 ja toimitusskeema 2.2.0. Julkaisupyynnön `publication_id` johdetaan julkaisun nimestä pysyväksi slugiksi; sama tutkimus jatkuu samalla tunnisteella myöhemmissä ajoissa.
 
 
-- **1.5.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.4, joka vaatii aiheeseen liittyvissä tuotantotoimituksissa kanonisen `topic_id`-tunnisteen ja toimitusskeeman 2.1.0. Versio 2.0.3 säilytettiin muuttumattomana.
+- **1.5.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.4, joka vaatii aiheeseen liittyvissä tuotantotoimituksissa kanonisen `topic_id`-tunnisteen ja toimitusskeeman 2.1.1. Versio 2.0.3 säilytettiin muuttumattomana.
 
 - **1.4.0 – 3.12.2026:** lisättiin yleiskäyttöisen tuottajapromptin v2.0.3, joka vaatii HTML-julkaisukohteisiin HTML-fragmentin eikä kokonaista dokumenttia. Rekisterin kanoninen versio päivitettiin. Muutos ei muuta jo muodostettujen tehtäväpyyntöjen muuttumattomia prompti- tai ohjelmistorevisioita.
 

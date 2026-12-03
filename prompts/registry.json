@@ -6,7 +6,7 @@
       "prompt_id": "aiheseurain-general-producer",
       "prompt_type": "producer",
       "name": "Yleiskäyttöinen tuottaja",
-      "canonical_version": "2.1.0",
+      "canonical_version": "2.1.1",
       "purpose": "Käsittelee v2-tehtäväpyynnöt tracking-, production- ja maintenance-luokissa ja muodostaa v2-toimituspaketin.",
       "compatibility": {
         "task_request_schema_version": "2.0.0",
@@ -14,7 +14,7 @@
         "run_schema_version": "2.0.0"
       },
       "status": "available",
-      "notes": "Versio 2.1.0 käyttää manifestin täsmällisiä viitteitä ja toimittaa atomisesti inbox-haaraan. Yhden tuottajan mallissa ei ole varaus- tai odotusmekanismeja."
+      "notes": "Versio 2.1.1 käyttää inbox- ja arkisto-haaroja, kiinnittää tuottajaversion oikein ja sisältää korjatut HTML-elementtiohjeet."
     },
     {
       "prompt_id": "aiheseurain-chatgpt-producer-startup",
