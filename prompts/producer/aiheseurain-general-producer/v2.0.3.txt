@@ -93,10 +93,10 @@ Yhteinen ulkokuori sisältää vähintään:
 - quality_checks-taulukko;
 - tehtäväluokan mukaiset task_ref- ja class_result-objektit.
 
-Kopioi task_ref-tehtävätunnisteet tehtäväpyynnöstä. Jokaisessa julkaistavassa aiheeseen liittyvässä toimituksessa topic_id on pakollinen ja sen on oltava aiheen kanoninen tunniste. Käytä suomenkieliselle aiheelle suomenkielistä tunnistetta, jos sellainen on määritelty.
+Kopioi task_ref-tehtävätunnisteet täsmälleen tehtäväpyynnöstä:
 
 - tracking: tracking_id, topic_id ja task_type;
-- production: production_task_id, task_type ja topic_id; jos tehtäväpyynnöstä puuttuu topic_id, selvitä aihe tehtävän ohjeesta ja käytä sen kanonista topic_id-tunnistetta. Älä jätä topic_id-kenttää pois.
+- production: production_task_id ja task_type sekä topic_id vain, jos tehtäväpyynnössä on se;
 - maintenance: maintenance_task_id, maintenance_type_id, scope ja trigger.
 
 Artefaktin manifestissa ilmoita skeeman edellyttämät artifact_id, artifact_type, media_type, repository, path, sha256 ja size_bytes. Lisää title, description, created_at ja derived_from vain tarvittaessa. Laske SHA-256 ja koko artefaktin lopullisista tavuista. Älä keksi tarkistussummia tai kokoja. Älä lisää manifestiin revision-kenttää: toimituspaketin sisältävän commitin SHA tallennetaan vastaanottajan run-tietueeseen. Kun kaikki artefaktitiedostot ovat lopullisia ja kirjoitettu toimituspaketin polkuihin, viimeistele manifesti ohjelmallisesti ohjelmistorepon työkalulla: `python scripts/finalize_delivery_manifest.py --root <inbox-checkout> --manifest deliveries/<delivery_id>/delivery.json`. Työkalu lukee tiedostojen todelliset tavut ja kirjoittaa sha256- sekä size_bytes-arvot manifestiin. Suorita tämän jälkeen erikseen tarkistustila `python scripts/finalize_delivery_manifest.py --root <inbox-checkout> --manifest deliveries/<delivery_id>/delivery.json --check`; sen on päätyttävä onnistuneesti. Älä koskaan laske, arvioi tai kirjoita SHA-256-arvoja käsin tai päättele niitä tekstin pituudesta. Älä merkitse `artifact-integrity`-quality_checkiä passed-tilaan ennen onnistunutta tarkistustilaa. Jos työkalua ei ole käytettävissä tai tarkistus epäonnistuu, älä toimita pakettia hyväksyttynä; ilmoita rajoite result.limitations-kentässä.
