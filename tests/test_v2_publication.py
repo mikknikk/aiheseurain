@@ -189,7 +189,7 @@ class V2PublicationTests(unittest.TestCase):
                 delivery, task, run, root, registry, prior_events=events,
             )
             publication_id = first["plans"][0].publication_id
-            expected_path = f"publications/example-topic-v2/news-report/{publication_id}/index.html"
+            expected_path = f"publications/example-topic-v2/research/{publication_id}/index.html"
             self.assertEqual(first["plans"][0].payload.path, expected_path)
             retry = prepare_publications(
                 delivery,
