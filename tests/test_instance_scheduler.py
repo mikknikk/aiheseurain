@@ -198,16 +198,16 @@ class InstanceSchedulerTests(unittest.TestCase):
         from scripts.v2_producer_claim import apply_operation
         apply_operation(
             self.root, operation="claim", owner_id="chatgpt-producer",
-            claim_id="33333333-3333-4333-8333-333333333333", now=NOW,
+            claim_id="33333333-3333-4333-8333-333333333333", now="2026-12-01T12:59:30+02:00",
         )
         second_id = "22222222-2222-4222-8222-222222222222"
         self.write(f"data/production-requests/{second_id}.json", {
             "schema_version": "1.0.0", "request_id": second_id,
             "production_task_id": production_id, "requester_id": "human-operator",
-            "requested_at": "2026-12-03T12:00:00+02:00", "reason": "Second queued run",
+            "requested_at": "2026-12-01T13:00:01+02:00", "reason": "Second queued run",
         })
         second = process_instance(
-            self.root, now="2026-12-03T12:00:00+02:00",
+            self.root, now="2026-12-01T13:00:01+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
             archive_root=archive,
         )
