@@ -350,6 +350,9 @@ def prepare_publications(
                     or prior.get("artifact_ids") != artifact_ids):
                 raise PublicationError("publication_request_conflict")
             publication_id = prior["publication_id"]
+            requested_publication_id = request.get("publication_id")
+            if requested_publication_id is not None and requested_publication_id != publication_id:
+                raise PublicationError("publication_request_id_conflict")
         else:
             duplicate_delivery_publication = next((
                 item for item in updated_run.get("publications", [])
@@ -359,7 +362,18 @@ def prepare_publications(
             ), None)
             if duplicate_delivery_publication:
                 raise PublicationError("duplicate_delivery_publication")
-            publication_id = str(uuid.uuid4())
+            requested_publication_id = request.get("publication_id")
+            if requested_publication_id is not None:
+                if (not isinstance(requested_publication_id, str)
+                        or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", requested_publication_id)
+                        or len(requested_publication_id) > 120):
+                    raise PublicationError("invalid_publication_id")
+                if any(item.get("publication_id") == requested_publication_id
+                       for item in updated_run.get("publications", [])):
+                    raise PublicationError("duplicate_publication_id")
+                publication_id = requested_publication_id
+            else:
+                publication_id = str(uuid.uuid4())
         request_context = dict(request)
         task_ref = delivery.get("task_ref", {})
         if not isinstance(task_ref, dict):
