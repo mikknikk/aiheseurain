@@ -6,6 +6,10 @@
 
 ## 1. Tavoite
 
+### Pysyvien määritystunnisteiden muoto
+
+Toimitusten `task_ref`-rakenteessa välitetään määrityksen kanoninen tunniste sellaisenaan. Uudet `production_task_id`- ja `maintenance_task_id`-arvot ovat ihmisluettavia, vakaita slug-tunnisteita, eivät UUID-arvoja. Ne kuvaavat pysyvää tehtävämääritystä; yksittäinen ajo, toimitus ja tapahtuma yksilöidään edelleen UUID-tunnisteilla. Aiemmissa arkistoiduissa tehtävissä ja toimituksissa esiintyvät UUID-muotoiset määritystunnisteet hyväksytään edelleen taaksepäin yhteensopivuuden vuoksi, eikä historiallista aineistoa muokata. `tracking_id` säilyy nykyisessä muodossaan.
+
 Tämä dokumentti määrittelee yleiskäyttöisen tiedonkeruu- ja julkaisualustan v2-toimituksen, tulosartefaktit, julkaisupyynnöt, kanonisen ajotietueen ja tapahtumahistorian.
 
 Tehtäväpyynnön v2 (#310–#311) erottaa jo tracking-, production- ja maintenance-tehtäväluokat. Nykyiset toimitus- ja ajotietosopimukset ovat kuitenkin v1-mallia, jossa tracking ja maintenance ovat erikseen kuvattuja mutta production-luokkaa ei voida esittää täydellisesti.
