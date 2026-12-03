@@ -48,6 +48,7 @@
     "task_class": {
       "enum": [
         "tracking",
+        "production",
         "maintenance"
       ]
     },
