@@ -6,6 +6,10 @@ V1:n tracking- ja maintenance-tehtävät säilyttävät nykyisen v1-jononsa. V2:
 
 Nykyinen v1-jono käyttää kanonisena aktiivisena tehtävänä instanssin `main`-haaran `data/tehtava.json`-tiedostoa. V1:n run- ja tapahtumatiedot säilyvät `main`-haaran `runs/{run_id}/run.json`- ja `runs/{run_id}/events.jsonl`-tiedostoissa. V2:n production-tehtäväpyynnöt tallennetaan muuttumattomina `raportit-arkisto`-haaran `tasks/{run_id}/task.json`-polkuun ja niiden run-/events-tila samaan haaraan. V2:n production-tehtäväpyyntöjen muodostus ja V1:n aktiivisen tehtävän erillisyys on toteutettu issueessa #333. V2:n revision-ero on kuvattu [tehtäväpyynnön tietosopimuksessa](task-request.md).
 
+## Tunnistekäytäntö
+
+Jonon pysyviin määrityksiin viitataan ihmisluettavilla slug-tunnisteilla: `production_task_id` ja `maintenance_task_id` ilmaisevat tehtävän tarkoituksen ja vastaavat määritystiedoston nimeä. Tunniste pysyy vakaana tehtävän asetusten ja ohjeiden muuttuessa. Yksittäisten pyyntöjen ja suoritusten (`request_id`, `run_id`, `delivery_id`, `event_id`, yritystunnisteet) yksilöinti säilyy UUIDv4-tunnisteilla. `tracking_id` ei muutu tässä uudistuksessa. Historiallisten arkistojen UUID-muotoiset määritystunnisteet säilytetään yhteensopivuuden vuoksi; niitä ei kirjoiteta uudelleen.
+
 ## Hyväksytyt instanssi- ja käynnistystietosopimukset
 
 Seuraavat sopimukset on hyväksytty 1.12.2026 ja niiden ensimmäinen instanssi-integraatio on toteutettu:
