@@ -179,6 +179,33 @@ class V2PublicationTests(unittest.TestCase):
                 first["plans"][0].payload.content,
             )
 
+    def test_html_retry_preserves_pre_slug_uuid_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            registry = AdapterRegistry()
+            registry.register("html", HtmlPublicationAdapter())
+            first = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            publication_id = first["plans"][0].publication_id
+            legacy_path = f"publications/{publication_id}/index.html"
+            first["events"][0]["details"]["path"] = legacy_path
+            first["run"]["publications"][0]["published_path"] = legacy_path
+            retry = prepare_publications(
+                delivery,
+                task,
+                first["run"],
+                root,
+                registry,
+                prior_events=events + first["events"],
+                existing_content_by_publication={
+                    publication_id: first["plans"][0].payload.content
+                },
+            )
+            self.assertTrue(retry["plans"][0].is_retry)
+            self.assertEqual(retry["plans"][0].payload.path, legacy_path)
+
     def test_multiple_publication_requests_to_same_target_are_accumulated(self):
         class AccumulatingAdapter:
             accumulates_existing_content = True
