@@ -48,7 +48,6 @@ def verify_handoff_package(
         or not isinstance(revision, str)
         or not isinstance(delivery_path, str)
         or delivery_path != f"deliveries/{delivery_id}/delivery.json"
-        or not isinstance(expected_digest, str)
     ):
         raise ProducerClaimError("delivery_handoff_reference_invalid")
     ancestor = subprocess.run(
@@ -95,7 +94,7 @@ def verify_handoff_package(
         digest = hashlib.sha256(
             json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
-        if digest != expected_digest:
+        if expected_digest is not None and digest != expected_digest:
             raise ProducerClaimError("inbox_delivery_metadata_digest_mismatch")
         manifest, task, (run, _) = load_active(main_root)
         if delivery.get("delivery_id") != delivery_id or delivery.get("run_id") != manifest.get("run_id"):
@@ -197,6 +196,8 @@ def process_request(
         response["attempt"] = result["attempt"]
     if result.get("delivery_id"):
         response["delivery_id"] = result["delivery_id"]
+    if result.get("delivery_sha256"):
+        response["delivery_sha256"] = result["delivery_sha256"]
     if result.get("inbox_revision"):
         response["inbox_revision"] = result["inbox_revision"]
     if message:
