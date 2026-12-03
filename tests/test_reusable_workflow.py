@@ -12,6 +12,7 @@ WORKFLOW_PATH = ROOT / ".github/workflows/instance-start.yml"
 QUEUE_WORKFLOW_PATH = ROOT / ".github/workflows/queue-instance.yml"
 CAS_HELPER_PATH = ROOT / "scripts/git_cas_push.py"
 V2_RECEIVER_WORKFLOW_PATH = ROOT / ".github/workflows/receive-v2-instance.yml"
+V2_PUBLISH_WORKFLOW_PATH = ROOT / ".github/workflows/publish-pages-instance.yml"
 V2_ORCHESTRATOR_WORKFLOW_PATH = ROOT / ".github/workflows/orchestrate-v2-instance.yml"
 V2_APPROVAL_WORKFLOW_PATH = ROOT / ".github/workflows/approve-v2-warning-instance.yml"
 
@@ -170,8 +171,19 @@ class ReusableWorkflowTests(unittest.TestCase):
         steps = workflow["jobs"]["receive"]["steps"]
         names = [step.get("name") for step in steps]
         archive_index = names.index("Julkaise arkistopäivitys CAS-suojatusti")
-        cleanup_index = names.index("Poista inboxista vain arkistoidut ja varmennetut toimitukset")
-        self.assertLess(archive_index, cleanup_index)
+        self.assertNotIn("Poista inboxista vain arkistoidut ja varmennetut toimitukset", names)
+        self.assertNotIn("--cleanup-manifest", V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8"))
+        publish_workflow = yaml.load(
+            V2_PUBLISH_WORKFLOW_PATH.read_text(encoding="utf-8"),
+            Loader=yaml.BaseLoader,
+        )
+        publish_names = [step.get("name") for step in publish_workflow["jobs"]["prepare"]["steps"]]
+        main_commit_index = publish_names.index("Record public commit in canonical archive")
+        cleanup_index = publish_names.index("Remove inbox deliveries only after exact main commit verification")
+        build_index = publish_names.index("Build allowlisted Pages artifact")
+        self.assertLess(main_commit_index, cleanup_index)
+        self.assertLess(cleanup_index, build_index)
+        self.assertIn("cleanup_published_inbox.py", publish_workflow["jobs"]["prepare"]["steps"][cleanup_index]["run"])
         content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("ref: raportit-inbox", content)
         self.assertIn("ref: raportit-arkisto", content)
