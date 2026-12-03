@@ -435,7 +435,7 @@
       "type": "object",
       "properties": {
         "publication_id": {
-          "oneOf": [
+          "anyOf": [
             {
               "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
             },
