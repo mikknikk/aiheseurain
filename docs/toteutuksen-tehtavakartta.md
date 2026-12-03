@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.118  
+**Versio:** 0.1.119  
 **Päiväys:** 3.12.2026
 
 **Uusin tunnistekäytäntö:** pysyvien production- ja maintenance-määritysten tunnisteet ovat ihmisluettavia slugeja; tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa. Toteutus #335 on valmis ja testattu; production- ja maintenance-määritykset käyttävät ihmisluettavia slugeja, tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa.  
@@ -75,9 +75,10 @@ Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvit
 - **Vaihe 6:** jonotus ja käynnistystavat laajennetaan tukemaan `production`-tehtävän manuaalista, ajastettua ja tapahtumaperusteista käynnistystä; V1:n aktiivisen tehtävän polku säilyy muuttumattomana ja V2-tehtävä tallennetaan `raportit-arkisto`-haaraan. Toteutustiketti #333 on toteutettu ja suljettu.
 - **Vaiheet 7–10:** yleinen toimitus- ja tulossopimus, tyypitetyt aineistot, useat julkaisut sekä niiden vastaanoton, validoinnin ja tietoturvan hallinta.
 - **Vaihe 11:** RSS säilyy yhtenä adapterina; sen rinnalle toteutetaan itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
-- **Vaihe 13:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
-- **Vaihe 14:** Lukija lukee RSS:n lisäksi Aiheseuraimen tuottamia HTML- ja muita julkisiksi lukuaineistoiksi määriteltyjä tiedostomuotoja.
-- **Vaihe 15:** integraatiotestit kattavat vähintään kertaluonteisen tutkimustehtävän, rakenteisen aineiston, HTML-julkaisun, RSS-adapterin ja useita julkaisuja tuottavan ajon.
+- **Vaihe 12:** ChatGPT:n ajoitetusta tehtävästä käynnistyvä V2-tuottaja, versionhallittu startup-prompti, tehtävän atominen varaus ja koko tehtäväelinkaari.
+- **Vaihe 14:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
+- **Vaihe 15:** Lukija lukee RSS:n lisäksi Aiheseuraimen tuottamia HTML- ja muita julkisiksi lukuaineistoiksi määriteltyjä tiedostomuotoja.
+- **Vaihe 16:** integraatiotestit kattavat vähintään kertaluonteisen tutkimustehtävän, rakenteisen aineiston, HTML-julkaisun, RSS-adapterin ja useita julkaisuja tuottavan ajon.
 
 Vaiheiden 4 ja 5 alkuperäiset toteutukset ovat valmiita nykyiselle sopimusversiolle. Yleiskäyttöisyyden edellyttämät laajennukset ovat erillistä toteutustyötä, eivät peruste merkitä aiempia valmiita töitä keskeneräisiksi tai muuttaa niiden alkuperäisiä hyväksymistuloksia. Kunkin laajennuksen testit kuuluvat kyseiseen toteutustikettiin. Uusia GitHub-tikettejä ei luoda ennen kuin laajennusten tarkka rajaus, riippuvuudet ja hyväksymiskriteerit on tarkistettu.
 
@@ -370,7 +371,29 @@ Keskeiset tehtäväkokonaisuudet:
 
 **Riippuvuudet:** vaiheet 7, 8 ja 10. A16:n laaja julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus on erillinen ennen julkaisua suoritettava portti.
 
-### Vaihe 12 – Älykäs ylläpito ja ihmisen hyväksyntä
+### Vaihe 12 – ChatGPT-tuottajan käynnistys ja tehtävän elinkaari
+
+**Tila: suunniteltu ja tiketoitu; toteutus ei ole vielä aloitettu.** Kokoava issue [#336](https://github.com/mikknikk/aiheseurain/issues/336) ja toteutustiketit [#337–#342](https://github.com/mikknikk/aiheseurain/issues/337)–[#342](https://github.com/mikknikk/aiheseurain/issues/342) muodostavat tämän vaiheen työpaketin. Suunnitteluperusta on dokumentissa [V2-tuottajan käynnistys ja elinkaari](v2-tuottajan-kaynnistys-ja-elinkaari.md).
+
+**Tavoite:** käynnistää V2-tuottaja ChatGPT:n ajoitetusta tehtävästä ja viedä yksittäisen tehtävän elinkaari turvallisesti tehtävän löytämisestä varaukseen, tuotantotyöhön, inbox-toimitukseen, vastaanottoon, arkistointiin, julkaisuun ja kanoniseen päättymiseen.
+
+Keskeiset tehtäväkokonaisuudet:
+- tehtäväsnapshotin muuttumaton, versiosidonnainen tuottajapromptiviite;
+- ChatGPT:n ajoitetulle tehtävälle tarkoitettu versionhallittu startup-prompti, joka hakee jatko-ohjeet ohjelmistorepositoriosta;
+- aktiivisen V2-runin yksiselitteinen löytäminen ja atominen yksinoikeudellinen varaus;
+- tuottajan, inbox-toimituksen, vastaanoton, arkistoinnin ja julkaisun erilliset tilat ja append-only-tapahtumat;
+- keskeytysten, rinnakkaisajojen, duplikaattien, aikakatkaisujen, hylkäysten ja teknisten retryjen turvallinen käsittely;
+- yksi todellinen päästä päähän -pilotti julkisen sisällön SHA-256-varmennukseen ja tehtävän kanoniseen päättymiseen asti.
+
+**Tärkeä toimintaraja:** tuottajan käynnistää ChatGPT:n ajoitettu tehtävä, jota ei ole vielä luotu. Tämä vaihe ei luo ajastettua tehtävää eikä muuta minkään olemassa olevan ajastuksen aikataulua, aikavyöhykettä, asetuksia tai kohdekeskustelua. Käynnistysprompti ja varsinainen yleiskäyttöinen tuottajaprompti ovat eri tiedostoja ja eri vastuita. Käynnistysprompti ohjaa lukemaan tehtäväkohtaiset jatko-ohjeet repositoriosta; se ei sisällä tutkimuskohtaisia ohjeita.
+
+Nykyistä aktiivista jäkälätehtäväsnapshotia ei muuteta jälkikäteen. Sen käsittelylle määritellään yhteensopivuusratkaisu ennen tuottajan käynnistämistä.
+
+**Tuotokset:** versionhallittu ChatGPT-käynnistysprompti, tehtäväkohtaisesti kiinnitetty tuottajaprompti, turvallinen tuottajan tilakone, kanoninen toimituksen ja päättymisen elinkaari sekä varmennettu tuotantopilotti.
+
+**Riippuvuudet:** vaiheet 5–11, erityisesti tehtäväpyyntö-, run/event-, toimitus-, vastaanotto- ja julkaisusopimukset. Vaihe on edellytys älykkään ylläpidon vaiheelle 13.
+
+### Vaihe 13 – Älykäs ylläpito ja ihmisen hyväksyntä
 
 **Tavoite:** toteuttaa ylläpitotehtävien ehdotus-, hyväksyntä-, toteutus- ja varmennusketju.
 
@@ -387,7 +410,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Riippuvuudet:** vaiheet 6–10. Ensimmäisessä versiossa PR on vapaaehtoinen katselmointiväline; haarasuojausta tai teknisesti pakotettua hyväksyntäporttia ei toteuteta. Codexin GitHub-identiteetin erillinen tarkistus ei kuulu ensimmäiseen versioon.
 
-### Vaihe 13 – Etusivu ja Valvomo
+### Vaihe 14 – Etusivu ja Valvomo
 
 **Tavoite:** toteuttaa yhteinen käyttöliittymärunko, instanssiriippumaton Etusivu ja Valvomon näkymät.
 
@@ -404,9 +427,9 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** dokumentoitua tietoa käyttävä Etusivu ja Valvomo.
 
-**Riippuvuudet:** käyttöliittymän tietotarpeiden osalta vaiheet 3, 8, 10 ja 12. Toteutus voidaan jakaa näkymäkohtaisiin tiketteihin, mutta yhteinen runko ja tietosopimukset on sovittava ensin.
+**Riippuvuudet:** käyttöliittymän tietotarpeiden osalta vaiheet 3, 8, 10 ja 13. Toteutus voidaan jakaa näkymäkohtaisiin tiketteihin, mutta yhteinen runko ja tietosopimukset on sovittava ensin.
 
-### Vaihe 14 – Lukija ja saavutettavuus
+### Vaihe 15 – Lukija ja saavutettavuus
 
 **Tavoite:** toteuttaa Lukija, joka pystyy lukemaan Aiheseuraimen tuottamat ja julkisiksi lukuaineistoiksi määritellyt julkaisut tiedostomuodosta riippumatta, sekä varmistaa käyttöliittymien saavutettavuus.
 
@@ -426,9 +449,9 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** toimiva monimuotoinen Lukija ja dokumentoidut saavutettavuustarkistukset.
 
-**Riippuvuudet:** julkaisumuotojen osalta vaihe 11; käyttöliittymien osalta vaihe 13. WCAG-tasoa ei väitetä saavutetuksi ilman asianmukaista testausta.
+**Riippuvuudet:** julkaisumuotojen osalta vaihe 11; käyttöliittymien osalta vaihe 14. WCAG-tasoa ei väitetä saavutetuksi ilman asianmukaista testausta.
 
-### Vaihe 15 – Integraatio-, palautumis- ja kokonaisuustestit
+### Vaihe 16 – Integraatio-, palautumis- ja kokonaisuustestit
 
 **Tavoite:** todentaa koko ohjelmiston toiminta yhdessä ohjelmisto- ja instanssirepositorion kanssa.
 
@@ -445,9 +468,9 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** dokumentoitu näyttö ensimmäisen version hyväksyttyjen toimintojen yhteentoimivuudesta ja palautumisesta.
 
-**Riippuvuudet:** vaiheet 2–14. Yksittäisten toteutusten yksikkö-, muutoksen laajuiset integraatio-, negatiiviset ja regressiotestit tehdään niiden omien toteutustikettien yhteydessä. Vaiheen 15 erilliset tiketit kattavat järjestelmätason testikokonaisuudet, kuten päästä päähän -testauksen, laajan palautumis- ja tietoturvavarmennuksen sekä kokonaisuuden integraatiotestauksen. Tässä vaiheessa ei paikata aiemmista toteutustiketeistä puuttuvia perustason testejä.
+**Riippuvuudet:** vaiheet 2–15. Yksittäisten toteutusten yksikkö-, muutoksen laajuiset integraatio-, negatiiviset ja regressiotestit tehdään niiden omien toteutustikettien yhteydessä. Vaiheen 15 erilliset tiketit kattavat järjestelmätason testikokonaisuudet, kuten päästä päähän -testauksen, laajan palautumis- ja tietoturvavarmennuksen sekä kokonaisuuden integraatiotestauksen. Tässä vaiheessa ei paikata aiemmista toteutustiketeistä puuttuvia perustason testejä.
 
-### Vaihe 16 – V1:n jatkon arviointi V2:n käyttöönoton jälkeen
+### Vaihe 17 – V1:n jatkon arviointi V2:n käyttöönoton jälkeen
 
 **Tavoite:** tehdä vasta V2:n kokonaisvaltaisen testauksen ja todellisen instanssikäyttöönoton jälkeen perusteltu päätös V1:n varalla pitämisestä, mahdollisesta viimeistelystä tai käytöstä poistamisesta.
 
@@ -460,7 +483,7 @@ Mahdolliset tehtäväkokonaisuudet:
 
 **Tuotokset:** dokumentoitu päätös V1:n jatkosta. Siirtymäsuunnitelma tai V1:n viimeistelytyöt laaditaan vain, jos niille on erillinen hyväksyntä.
 
-**Riippuvuudet:** V2:n vaihe 15, A16:n julkaisua edeltävä tarkistus sekä V2:n todellinen instanssikäyttöönotto ja sen toiminnan seuranta. Tämä vaihe ei ole lupa muuttaa V1:n automaatioita, ajastuksia, ohjeita tai kohdekeskusteluja.
+**Riippuvuudet:** V2:n vaihe 16, A16:n julkaisua edeltävä tarkistus sekä V2:n todellinen instanssikäyttöönotto ja sen toiminnan seuranta. Tämä vaihe ei ole lupa muuttaa V1:n automaatioita, ajastuksia, ohjeita tai kohdekeskusteluja.
 
 ## 3. Vaiheiden väliset riippuvuudet ja rinnakkaisuus
 
@@ -476,12 +499,13 @@ Pääasiallinen etenemispolku on:
 8. Ajotiedot ja tapahtumahistoria.
 9. Raportintekijän perusprompti ja ohjeviittaukset.
 10. Vastaanotto ja tietoturvaportti.
-11. RSS-julkaisu.
-12. Älykäs ylläpito.
-13. Etusivu ja Valvomo.
-14. Lukija ja saavutettavuus.
-15. Integraatio- ja kokonaisuustestit.
-16. V1:n jatkon arviointi V2:n käyttöönoton jälkeen.
+11. Yleinen julkaisukerros ja formaattiadapterit.
+12. ChatGPT-tuottajan käynnistys ja tehtävän elinkaari.
+13. Älykäs ylläpito.
+14. Etusivu ja Valvomo.
+15. Lukija ja saavutettavuus.
+16. Integraatio-, palautumis- ja kokonaisuustestit.
+17. V1:n jatkon arviointi V2:n käyttöönoton jälkeen.
 
 Luettelo kuvaa riippuvuuksien päälinjaa, ei sitä, että kaikki vaiheet olisivat täysin peräkkäisiä. Esimerkiksi promptien valmistelua voidaan tehdä rinnakkain muiden tietosopimuksiin perustuvien töiden kanssa, ja käyttöliittymän runkoa voidaan valmistella ennen kaikkien näkymien taustatietojen valmistumista. Rinnakkaisuus sallitaan vain, kun työn tarvitsemat tietosopimukset ja riippuvuudet ovat riittävän vakaat.
 
@@ -535,6 +559,8 @@ Tämä tehtäväkartta ei:
 - **0.1.93 – 3.12.2026:** korjattiin jäkälätutkimuksen hyväksytyn toimituksen HTML-esitysmuoto. Alkuperäinen arkistoitu toimitus säilytettiin muuttumattomana; uusi toimitus `7e6a4b91-2d38-4f75-9c10-8a2b6d4e5f70` sisältää saman raporttisisällön HTML-fragmenttina sekä alkuperäisen lähde- ja väiteaineiston. Uusi toimitus viittaa korvaamaansa toimitukseen `a4f0e2d1-7b6c-4a9e-8d3f-5c1b2a7e9f40` ja odottaa automaattisen vastaanotto- ja julkaisuketjun käsittelyä. Yleiskäyttöisen tuottajapromptin v2.0.3 lisäsi HTML-julkaisujen fragmenttimuodon ja turvalliset elementtirajat; rekisterin kanoninen versio päivitettiin. Aiemman tehtävän muuttumatonta promptisnapshotia tai V1:n ajastusta ei muutettu.
 
 ## 8. Muutoshistoria
+
+- **0.1.119 – 3.12.2026:** lisättiin vaihe 12 V2-tuottajan ChatGPT-käynnistykselle ja koko tehtäväelinkaarelle (#336–#342); erotettiin ajoitetun tehtävän startup-prompti varsinaisesta tuottajapromptista; siirrettiin älykäs ylläpito vaiheeseen 13 ja myöhemmät vaiheet yhdellä eteenpäin. Dokumentoitiin, ettei ChatGPT:n ajoitettua tehtävää ole vielä luotu eikä olemassa olevia ajastuksia muuteta.
 
 - **0.1.85 – 2.12.2026:** keskitettiin myöhemmän kehityksen ominaisuusluettelo jatkokehitysrekisteriin ja poistettiin tehtäväkartasta rinnakkainen yksittäisen ominaisuuden kuvaus.
 
