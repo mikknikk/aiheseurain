@@ -360,6 +360,13 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
                 later_runs.append(candidate)
     package_errors = verify_delivery_package(delivery, instance_root, delivery_path, limits)
     validation = validate_delivery_packet(delivery, task, run, instance_root, limits=limits)
+    supersedes_delivery_id = delivery.get("supersedes_delivery_id")
+    if supersedes_delivery_id and not any(
+        item.get("delivery_id") == supersedes_delivery_id and item.get("status") == "accepted"
+        for item in run.get("deliveries", [])
+    ):
+        validation["status"] = "failed"
+        validation["errors"].append("supersedes_delivery_not_accepted")
     validation["errors"].extend(package_errors)
     if package_errors:
         validation["status"] = "failed"
@@ -385,6 +392,7 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         "received_at": received_at,
         "status": "received" if needs_warning_review else ("accepted" if accepted else "rejected"),
         "validation_status": "passed" if accepted else "failed",
+        **({"supersedes_delivery_id": supersedes_delivery_id} if supersedes_delivery_id else {}),
     }
     updated.setdefault("deliveries", []).append(receipt)
     updated["validation"] = {
@@ -415,6 +423,15 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
                 updated.pop("outcome", None)
                 updated.pop("completed_at", None)
         else:
+            if supersedes_delivery_id:
+                prior_receipt = next(
+                    item for item in updated["deliveries"]
+                    if item.get("delivery_id") == supersedes_delivery_id
+                )
+                prior_receipt["status"] = "superseded"
+                for publication in updated.get("publications", []):
+                    if publication.get("delivery_id") == supersedes_delivery_id:
+                        publication["status"] = "superseded"
             updated["accepted_delivery_id"] = delivery_id
             updated["artifacts"] = [
                 {"delivery_id": delivery_id, "artifact_id": item["artifact_id"]}
