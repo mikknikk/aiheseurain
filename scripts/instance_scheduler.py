@@ -956,6 +956,24 @@ def process_instance(
             )
             return {"status": "active_task_exists", "run_id": active_run["run_id"], "created": False}
 
+    terminal_main_runs = [
+        run for run in runs
+        if run.get("schema_version") == "2.0.0"
+        and run.get("task_lifecycle") in {"completed", "failed", "expired", "rejected", "cancelled"}
+        and (root / "data/producer/runs" / str(run.get("run_id")) / "run.json").is_file()
+    ]
+    if terminal_main_runs:
+        terminal_main_runs.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
+        terminal = terminal_main_runs[0]
+        append_queue_check(
+            root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+            result="terminal_archive_pending", software_revision=software_revision,
+            instance_revision=instance_revision, check_interval_minutes=check_interval,
+            run_id=terminal["run_id"], workflow_run_id=workflow_run_id,
+            rejected_candidates=rejected_candidates,
+        )
+        return {"status": "terminal_archive_pending", "run_id": terminal["run_id"], "created": False}
+
     active_path = root / "data/tehtava.json"
     released_run_id = None
     if active_path.exists():
