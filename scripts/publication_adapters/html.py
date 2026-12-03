@@ -346,9 +346,10 @@ class HtmlPublicationAdapter:
             "</body>\n"
             "</html>\n"
         )
+        # A stable publication_id identifies the continuing research page.
+        # A later run may expand that page in place; same-run retries are guarded
+        # by the canonical publication_started event digest in v2_publication.
         document_bytes = document.encode("utf-8")
-        if existing_content is not None and existing_content != document_bytes:
-            raise PublicationError("html_publication_content_conflict")
         return PublicationPayload(
             path=f"publications/{topic_id}/{task_type}/{publication_id}/index.html",
             content=document_bytes,
