@@ -46,8 +46,8 @@ def cleanup_published_inbox(
     archive_root = archive_root.resolve()
     public_root = public_root.resolve()
     inbox_root = inbox_root.resolve()
-    if _git_head(public_root) != main_revision:
-        raise ReceiverError("main_revision_not_checked_out")
+    if not _is_ancestor(public_root, main_revision):
+        raise ReceiverError("main_revision_not_in_checked_out_history")
 
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -97,8 +97,15 @@ def cleanup_published_inbox(
         for path, entry in final_entry_by_path.items():
             if not isinstance(path, str) or not isinstance(entry.get("payload_sha256"), str):
                 raise ReceiverError("publication_manifest_path_or_digest_missing")
-            published = safe_path(public_root, path)
-            if hashlib.sha256(published.read_bytes()).hexdigest() != entry["payload_sha256"]:
+            safe_path(public_root, path)  # Validate the relative path before passing it to git.
+            try:
+                published = subprocess.run(
+                    ["git", "-C", str(public_root), "show", f"{main_revision}:{path}"],
+                    check=True, capture_output=True,
+                ).stdout
+            except (OSError, subprocess.CalledProcessError) as error:
+                raise ReceiverError("main_publication_missing_at_verified_revision") from error
+            if hashlib.sha256(published).hexdigest() != entry["payload_sha256"]:
                 raise ReceiverError("main_publication_digest_mismatch")
 
         for entry in entries:
