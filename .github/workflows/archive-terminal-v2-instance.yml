@@ -75,6 +75,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p archive/tasks archive/runs archive/run-archives
           git -C archive add tasks runs run-archives
           if ! git -C archive diff --cached --quiet; then
             git -C archive config user.name "github-actions[bot]"
