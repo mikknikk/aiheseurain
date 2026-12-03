@@ -12,7 +12,7 @@
       "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
     },
     "production_task_id": {
-      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/taskDefinitionId"
     },
     "requester_id": {
       "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
