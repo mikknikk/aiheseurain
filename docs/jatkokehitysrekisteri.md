@@ -134,7 +134,7 @@ Keskeiset periaatteet:
 - Poistaminen kohdistetaan täsmällisesti yksilöityyn julkaisuun. Poistopyyntö sisältää vähintään aiheen, tehtävätyypin, julkaisun tunnisteen ja polun, perustelun sekä pyynnön ajankohdan ja tekijän.
 - Poistaminen ei perustu pelkkään otsikkoon tai epätarkkaan hakuehtoon. Ennen toteutusta tarkistetaan, että kohde vastaa pyyntöä, ettei kyseessä ole uudempi tai korvaava julkaisu ja ettei pyyntöä ole jo käsitelty.
 - Poistaminen edellyttää erillistä hyväksyntää. Epäselvä, ristiriitainen tai vanhentunut poistopyyntö keskeytetään turvallisesti.
-- Hyväksytty poistopäätös ja sen perustelut kirjataan jäljitettävästi raportit-arkisto-haaraan ennen julkisen sisällön muuttamista.
+- Hyväksytty poistopäätös ja sen perustelut kirjataan jäljitettävästi arkisto-haaraan ennen julkisen sisällön muuttamista.
 - Julkinen julkaisutiedosto poistetaan main-haarasta normaalin julkaisu- ja Pages-ketjun kautta. Pages-sivuston uudelleenjulkaisun jälkeen poistettu URL tarkistetaan julkisesti; onnistuminen merkitään vasta varmennuksen jälkeen.
 - Epäonnistunut tai osittain toteutunut poisto jää turvallisesti uudelleen käsiteltäväksi. Sama poistopyyntö on idempotentti eikä saa johtaa eri lopputuloksiin uusintayrityksissä.
 - Poistaminen koskee julkista julkaisuversiota, ei alkuperäisiä toimituksia, ajotietoja, tapahtumahistoriaa, hyväksyntäpäätöksiä eikä Git-historiaa. Arkisto säilyttää tiedon siitä, mitä julkaistiin ja miksi se myöhemmin poistettiin.
@@ -155,7 +155,7 @@ Keskeiset periaatteet:
 - Uudelleennimeämispyyntö yksilöi vähintään aiheen, tehtävätyypin, nykyisen julkaisu-ID:n ja polun, tavoitellun uuden ID:n ja polun, perustelun sekä pyynnön tekijän ja ajankohdan.
 - Kohde varmennetaan ennen muutosta: nykyisen ID:n on vastattava täsmälleen pyydettyä julkaisua, uuden ID:n ja polun on oltava kelvollisia eikä niillä saa olla toista julkaisua tai muuta ristiriitaista varausta.
 - Uudelleennimeäminen edellyttää erillistä hyväksyntää. Epäselvä, ristiriitainen tai vanhentunut pyyntö keskeytetään turvallisesti.
-- Uudelleennimeämispäätös, vanha ja uusi tunniste sekä perustelu kirjataan jäljitettävästi raportit-arkisto-haaraan ennen julkisen polun muuttamista.
+- Uudelleennimeämispäätös, vanha ja uusi tunniste sekä perustelu kirjataan jäljitettävästi arkisto-haaraan ennen julkisen polun muuttamista.
 - Julkinen sisältö siirretään tai julkaistaan uudelleen normaalin julkaisu- ja Pages-ketjun kautta. Vanhan URL:n käsittely suunnitellaan erikseen: mahdollisuuksien mukaan siihen tuotetaan pysyvä uudelleenohjaus tai muu yhteensopivuusratkaisu, jotta vanhat linkit eivät katkea huomaamatta.
 - Kaikki järjestelmän ylläpitämät aktiiviset viittaukset päivitetään tai niihin lisätään yksiselitteinen vanha–uusi-ID-kytkentä. Historiallisia toimituksia, ajoja, tapahtumia, RSS-itemeitä tai arkistomerkintöjä ei kirjoiteta jälkikäteen uudelleen; niiden yhteys uuteen julkaisuun säilytetään erillisellä uudelleennimeämistapahtumalla.
 - Uudelleennimeäminen ei saa ylikirjoittaa olemassa olevaa kohdetta, muuttaa tutkimuksen sisältöä eikä käynnistää uutta tutkimusta. Se on tunnisteen ja julkaisupaikan hallinnollinen korjaus.
