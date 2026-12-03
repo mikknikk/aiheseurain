@@ -37,6 +37,7 @@ except ImportError:  # Suora suoritus GitHub Actionsissa.
         latest_cron_occurrence,
         latest_interval_due,
         maintenance_trigger_is_eligible,
+        production_trigger_is_eligible,
         parse_time,
         select_candidate,
     )
