@@ -20,7 +20,7 @@ class StartupPromptTests(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         entry = entries[0]
         self.assertEqual(entry["prompt_type"], "startup")
-        self.assertEqual(entry["canonical_version"], "1.0.0")
+        self.assertEqual(entry["canonical_version"], "1.0.1")
         self.assertEqual(entry["status"], "planned")
         self.assertTrue(PROMPT.is_file())
 
@@ -32,6 +32,10 @@ class StartupPromptTests(unittest.TestCase):
             "producer_prompt",
             "SHA-256",
             "CAS-suojattu",
+            "claim-requests",
+            "claim-responses",
+            "producer-claim.yml",
+            "heartbeat",
             "pysähdy",
             "no_work",
             "blocked",
