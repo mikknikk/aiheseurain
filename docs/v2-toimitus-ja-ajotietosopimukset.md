@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.25  
+**Versio:** 1.0.26  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 3.12.2026
 
@@ -311,6 +311,7 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 ## 8. Muutoshistoria
 
 - **1.0.25 – 3.12.2026:** inboxin poisto siirrettiin vastaanotosta julkaisuvaiheeseen. Uusi `cleanup_published_inbox.py` tarkistaa arkiston hyväksytyn toimituksen, kanonisen julkaisutilan, main-haaran täsmällisen commitin ja julkaisutiedoston SHA-256:n sekä arkiston ja inboxin toimitustiedostojen tavutason yhtäpitävyyden. Inbox-commit tehdään CAS-suojatusti vasta kaikkien tarkistusten jälkeen; virheessä inbox säilyy.
+- **1.0.26 – 3.12.2026:** korvaavan toimituksen vastaanotto merkitsee aiemmat hyväksytyt toimitukset superseded-tilaan ja niiden keskeneräiset julkaisut superseded-tilaan. Run-viittausten tarkistus sallii nämä arkistoidut historialliset julkaisuviitteet mutta vaatii aktiivisen julkaisun viittaavan nykyiseen hyväksyttyyn toimitukseen. Superseded-tilan skeema ja vastaanottotestit lisättiin.
 
 - **1.0.24 – 3.12.2026:** lisättiin toimitusskeema 2.1.0, jossa aiheeseen liittyvän tuotantotoimituksen `task_ref.topic_id` on pakollinen; 2.0.0 säilyy yhteensopivana. HTML-julkaisupolku palautettiin aihe- ja tehtävätyyppihierarkiaan `publications/{topic_id}/{task_type}/{publication_id}/index.html`. Julkaisija käyttää toimituspaketin aihe- ja tehtävätyyppitunnisteita eikä otsikkoslugia. Tuottajaprompti 2.0.4 ohjeistaa muodostamaan tunnisteen myös silloin, kun vanhasta tehtäväsnapshotista se puuttuu.
 
