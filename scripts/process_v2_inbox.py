@@ -20,6 +20,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from typing import Any
 
+from scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import (
     ReceiverError,
     archive_delivery,
@@ -340,12 +341,7 @@ def process_inbox(
             persist_run=not is_main_run,
         )
         if is_main_run:
-            run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            events_path.parent.mkdir(parents=True, exist_ok=True)
-            events_path.write_text(
-                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in full_events),
-                encoding="utf-8",
-            )
+            persist_main_run_state(main_root, result["run"], full_events)
         cleanup_paths.extend(verified)
         outcomes.append({"delivery_id": delivery_id, "run_id": run_id, "status": result["status"]})
 
