@@ -28,11 +28,11 @@ class ActiveTaskManifestSchemaTests(unittest.TestCase):
             "task_class": "production",
             "run_id": "legacy-production-run",
             "task_snapshot": {
-                "repository": "mikknikk/aiheseuranta", "branch": "raportit-arkisto",
+                "repository": "instance", "branch": "raportit-arkisto",
                 "path": "tasks/legacy-production-run/task.json", "revision": "a" * 40,
             },
             "run": {
-                "repository": "mikknikk/aiheseuranta", "branch": "raportit-arkisto",
+                "repository": "instance", "branch": "raportit-arkisto",
                 "path": "runs/legacy-production-run/run.json",
             },
             "producer_prompt": None,
@@ -46,12 +46,12 @@ class ActiveTaskManifestSchemaTests(unittest.TestCase):
             "instance_repository": "mikknikk/aiheseuranta",
             "task_class": "production", "run_id": "new-production-run",
             "task_snapshot": {
-                "repository": "mikknikk/aiheseuranta", "branch": "main",
+                "repository": "instance", "branch": "main",
                 "path": "data/producer/tasks/new-production-run/task.json",
                 "revision": "b" * 40, "sha256": "c" * 64,
             },
             "run": {
-                "repository": "mikknikk/aiheseuranta", "branch": "main",
+                "repository": "instance", "branch": "main",
                 "path": "data/producer/runs/new-production-run/run.json", "sha256": "d" * 64,
             },
             "producer_prompt": {
