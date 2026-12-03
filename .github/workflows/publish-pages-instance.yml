@@ -38,6 +38,14 @@ jobs:
           ref: main
           path: public
           fetch-depth: 0
+ 
+      - name: Checkout inbox branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository }}
+          ref: raportit-inbox
+          path: inbox
+          fetch-depth: 0
 
       - name: Checkout canonical archive branch
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -73,6 +81,7 @@ jobs:
             git -C public rev-parse "refs/remotes/origin/$branch" > "$RUNNER_TEMP/a16-$branch-head"
           done
           git -C public rev-parse HEAD > "$RUNNER_TEMP/public-head"
+          git -C inbox rev-parse HEAD > "$RUNNER_TEMP/inbox-head"
           git -C archive rev-parse HEAD > "$RUNNER_TEMP/archive-head"
           test "$(cat "$RUNNER_TEMP/public-head")" = "$(cat "$RUNNER_TEMP/a16-main-head")"
           test "$(git -C archive rev-parse HEAD)" = "$(cat "$RUNNER_TEMP/a16-raportit-arkisto-head")"
@@ -248,6 +257,31 @@ jobs:
               --expected-head "$(cat "$RUNNER_TEMP/archive-head")" \
               --remote origin --branch raportit-arkisto)
             git -C archive rev-parse HEAD > "$RUNNER_TEMP/archive-head"
+          fi
+
+      - name: Remove inbox deliveries only after exact main commit verification
+        if: steps.prepare.outputs.has_publications == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python software/scripts/cleanup_published_inbox.py \
+            --archive-root archive \
+            --public-root public \
+            --inbox-root inbox \
+            --manifest "$RUNNER_TEMP/publication-manifest.json" \
+            --main-revision "$(cat "$RUNNER_TEMP/public-commit")" \
+            --output-manifest "$RUNNER_TEMP/inbox-cleanup-manifest.json"
+          COUNT=$(python -c 'import json,sys; print(len(json.load(open(sys.argv[1], encoding="utf-8"))["paths"]))' "$RUNNER_TEMP/inbox-cleanup-manifest.json")
+          if [[ "$COUNT" -gt 0 ]]; then
+            git -C inbox config user.name "github-actions[bot]"
+            git -C inbox config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C inbox add -A
+            git -C inbox commit -m "automation: remove main-verified v2 deliveries"
+            (cd inbox && python ../software/scripts/git_cas_push.py \
+              --expected-head "$(cat "$RUNNER_TEMP/inbox-head")" \
+              --remote origin --branch raportit-inbox)
+          else
+            echo "No verified publication deliveries required inbox cleanup."
           fi
 
       - name: Build allowlisted Pages artifact
