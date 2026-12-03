@@ -179,7 +179,7 @@ class V2PublicationTests(unittest.TestCase):
                 first["plans"][0].payload.content,
             )
 
-    def test_html_retry_preserves_pre_slug_uuid_path(self):
+    def test_html_retry_keeps_topic_task_publication_hierarchy(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             delivery, task, run, events = self.fixture(root)
@@ -189,9 +189,8 @@ class V2PublicationTests(unittest.TestCase):
                 delivery, task, run, root, registry, prior_events=events,
             )
             publication_id = first["plans"][0].publication_id
-            legacy_path = f"publications/{publication_id}/index.html"
-            first["events"][0]["details"]["path"] = legacy_path
-            first["run"]["publications"][0]["published_path"] = legacy_path
+            expected_path = f"publications/example-topic-v2/news-report/{publication_id}/index.html"
+            self.assertEqual(first["plans"][0].payload.path, expected_path)
             retry = prepare_publications(
                 delivery,
                 task,
@@ -204,7 +203,7 @@ class V2PublicationTests(unittest.TestCase):
                 },
             )
             self.assertTrue(retry["plans"][0].is_retry)
-            self.assertEqual(retry["plans"][0].payload.path, legacy_path)
+            self.assertEqual(retry["plans"][0].payload.path, expected_path)
 
     def test_multiple_publication_requests_to_same_target_are_accumulated(self):
         class AccumulatingAdapter:
@@ -302,17 +301,17 @@ class V2PublicationTests(unittest.TestCase):
         )
         payload = HtmlPublicationAdapter().prepare(
             publication_id=publication_id,
-            request={},
+            request={"topic_id": "jakalat", "task_type": "research"},
             target={"settings": {"language": "fi"}},
             artifacts={"lichen-report": artifact},
         )
         self.assertEqual(
             payload.path,
-            "publications/jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena-2026-12-02-63c898ec/index.html",
+            f"publications/jakalat/research/{publication_id}/index.html",
         )
         other = HtmlPublicationAdapter().prepare(
             publication_id="73c898ec-5626-4c99-9f15-af5bc67245c8",
-            request={},
+            request={"topic_id": "jakalat", "task_type": "research"},
             target={"settings": {"language": "fi"}},
             artifacts={"lichen-report": artifact},
         )
