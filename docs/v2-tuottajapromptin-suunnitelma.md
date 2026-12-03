@@ -2,15 +2,15 @@
 
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.11  
-**Tila:** yleiskäyttöinen tuottajaprompti 2.0.7 ja startup-prompti 1.0.2 on rekisteröity. #337, #338 ja #340 on toteutettu ohjelmistorepossa; #339 on avattu uudelleen claim-asetusten lähteen ja aikakatkaisun varausmitätöinnin viimeistelyyn. #341–#342 ja #343–#344:n instanssisiirtymä ovat kesken. Startup-prompti pysyy planned-tilassa eikä tuottajaa tai ajoitettua tehtävää ole aktivoitu.  
-**Päivitetty:** 3.12.2026
+**Versio:** 1.0.12  
+**Tila:** yleiskäyttöinen tuottajaprompti 2.0.9 ja startup-prompti 1.1.1 on rekisteröity. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Startup-prompti pysyy planned-tilassa eikä tuottajaa tai ajoitettua tehtävää ole aktivoitu.  
+**Päivitetty:** 4.12.2026
 
 ## 1. Tavoite
 
 Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.2.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
 
-Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa prompts/producer/aiheseurain-general-producer/v2.0.7.txt.
+Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa `prompts/producer/aiheseurain-general-producer/v2.0.9.txt`.
 
 ## 2. Promptin identiteetti ja versio
 
@@ -19,10 +19,10 @@ Pysyvä tunniste ja tiedostopolku:
 - prompt_id: aiheseurain-general-producer
 - prompt_type: producer
 - nimi: Yleiskäyttöinen tuottaja
-- kanoninen versio: 2.0.7
-- tiedosto: prompts/producer/aiheseurain-general-producer/v2.0.7.txt
+- kanoninen versio: 2.0.9
+- tiedosto: `prompts/producer/aiheseurain-general-producer/v2.0.9.txt`
 
-Versio 2.0.7 lukee aktiivisen tehtävän ja runin main-haaran V2-operatiivisesta polkuavaruudesta sekä tarkistaa tehtäväsnapshotin erillisen `producer_prompt`-viitteen. Aiemmat promptiversiot säilyvät muuttumattomina arkistollisen tallennusmallin yhteensopivuutta varten.
+Versio 2.0.9 lukee aktiivisen tehtävän manifestin osoittamista täsmällisistä repository-, branch-, path- ja revision-viitteistä. Se ei oleta tehtäväsnapshotin ja runin sijaitsevan samassa haarassa. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 Promptin tunniste ei sisällä versiota. Uudet yhteensopimattomat muutokset saavat uuden MAJOR-version ja uuden tiedoston. Aiemmat promptitiedostot säilyvät muuttumattomina.
 
@@ -37,8 +37,8 @@ Run-skeema on tuottajalle taustatieto; tuottaja ei kirjoita run-tietuetta eikä 
 
 Tuottaja:
 
-1. lukee nykyisen toteutuksen mukaisesti ajon kanonisen run-tietueen instanssin ilmoittamasta arkistopolusta; tavoitemallissa käynnistysprompti lukee ensin `main`-haaran `data/producer/active-task.json`-manifestin ja sen osoittaman operatiivisen run-tietueen;
-2. lukee tehtäväpyynnön täsmälleen run-tietueen `task_request`-viitteen mukaisesta repositoriosta, polusta ja commit-revisiosta; nykyisessä v2.0.5-promptissa viite osoittaa arkistohaaraan, kun taas #344:n jälkeinen uusi promptiversio lukee keskeneräisen tehtävän snapshotin main-haarasta;
+1. lukee `main`-haaran `data/producer/active-task.json`-manifestin ja hakee tehtäväsnapshotin sekä run-tietueen manifestin omista repository-, branch-, path- ja revision-viitteistä;
+2. lukee tehtäväpyynnön täsmälleen run-tietueen `task_request`-viitteen mukaisesta repositoriosta, haarasta, polusta ja commit-revisiosta;
 3. tarkistaa schema_version-arvon ja validoi tehtäväpyynnön sitä vastaavalla skeemalla;
 4. käyttää vain tehtäväpyynnön ilmoittamia software_revision- ja instance_revision-arvoja;
 5. lukee kaikki inputs- ja instructions-viittaukset täsmälleen ilmoitetuista revisioista;
@@ -109,14 +109,9 @@ Vastaanottaja validoi ja arkistoi toimituksen. Julkaisukerros käsittelee hyväk
 
 ## 8. Käyttöönoton riippuvuudet
 
-Yleiskäyttöinen tuottajaprompti on luotu ja rekisteröity ohjelmistorepoon, mutta sitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää lisäksi:
-1. V2-tuottajan käynnistys- ja elinkaarisopimusta, mukaan lukien ChatGPT:n ajoitetun tehtävän käynnistysprompti ja tehtäväkohtaisen promptiversion kiinnitys;
-2. turvallista tehtävän varausta ja tuottajan tilasiirtymiä;
-3. inbox-toimituksen ja vastaanoton kanonista elinkaarta;
-4. julkaisuadaptereita ja niiden varmennusta;
-5. päästä päähän -testejä koko ketjulle.
+Yleiskäyttöinen tuottajaprompti ja käynnistysprompti on luotu ja rekisteröity ohjelmistorepoon, mutta niitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää tehtäväpyynnön ja manifestin viitteiden toimivuuden validointia, turvallisen inbox-kirjoituksen testaamista, vastaanoton ja julkaisun integraatiotestejä sekä erillistä käyttäjän hyväksyntää ajoitetun tehtävän luomiselle.
 
-Yleiskäyttöisen promptin luonti ja rekisteröinti toteutettiin tiketin #316 yhteydessä. ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.0.2 on versionhallinnassa; yleiskäyttöinen prompti 2.0.7 ohjaa inbox-paketin atomiseen Git Data API -committiin ja startup-prompti luo sen jälkeen varmennetun handoff-claim-pyynnön `data/producer/claim-requests/{request_id}.json`-polkuun ja odottaa push-triggeröidyn claim-workflown vastausta `data/producer/claim-responses/{request_id}.json`-polussa. Instanssin workflow-malli on `templates/instance-workflows/producer-claim.yml`, eikä sitä ole vielä asennettu instanssirepoon. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
+ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.1.1 lukee manifestin, tarkistaa inbox-duplikaatin, käynnistää varsinaisen tutkimustyön ja lopettaa varmennetun inbox-commitin jälkeen. Se ei tee claim-/handoff-pyyntöä eikä odota Actions-työnkulkua. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
 
 ## 10. Erottelu käynnistyspromptista
 
@@ -129,18 +124,17 @@ Startup-promptin tulee lukea tehtäväkohtaiset jatko-ohjeet repositoriosta. Sil
 
 ## 9. Aktiivisen tehtävän manifesti
 
-ChatGPT-käynnistysprompti lukee instanssirepon `main`-haarasta aina samasta polusta `data/producer/active-task.json`. Manifesti on muuttuva osoitin; se ei ole tehtäväsnapshotin kopio eikä arkistohistorian lähde. Kaikki jonossa ja käsittelyssä olevat V2-tehtävät säilytetään omissa operatiivisissa tietueissaan main-haarassa; manifesti ei korvaa niitä.
+ChatGPT-käynnistysprompti lukee instanssirepon `main`-haarasta aina samasta polusta `data/producer/active-task.json`. Manifesti on muuttuva osoitin; se ei ole tehtäväsnapshotin kopio eikä arkistohistorian lähde. Kaikki jonossa ja käsittelyssä olevat V2-tehtävät säilytetään omissa operatiivisissa tietueissaan; manifesti ei korvaa niitä.
 
 Manifestin vastuut:
 - `status` ilmaisee, onko aktiivinen tehtävä (`active`) vai onko jono tyhjä (`none`). Mahdollinen `readiness`/`blockers` estää käynnistymisen, jos tehtävän turvallinen suoritus ei ole vielä mahdollinen.
-- `task` osoittaa main-haaran muuttumattomaan V2-operatiiviseen tehtäväsnapshotiin ja täsmälliseen commit-revisioon sekä sisältää snapshotin SHA-256-tiivisteen.
-- `run` osoittaa saman ajon ajantasaiseen V2-operatiiviseen run-tietueeseen ja tapahtumahistoriaan main-haarassa.
+- `task_snapshot` osoittaa muuttumattomaan tehtäväsnapshotiin ja täsmälliseen commit-revisioon; `run` osoittaa ajon run-tietueeseen. Kummankin viitteen repository, branch, path ja revision ratkaistaan erikseen.
 - `producer_prompt` tulee tehtäväsnapshotin eksplisiittisestä, revision-pinned promptiviitteestä. Jos viite puuttuu, on ristiriitainen tai ei vastaa rekisteröityä promptiversiota, käynnistysprompti pysähtyy. Oletusversiota ei saa arvata.
 - Jono tyhjänä manifesti säilyy samassa polussa tilassa `none`; tiedostoa ei poisteta.
 
 Jonotus päivittää tehtäväsnapshotin, run-tietueen, tapahtumat ja osoittimen yhdessä CAS-suojatussa `main`-commitissa. Terminaalitilan jälkeen archive-first-siirto kopioi lopulliset tietueet arkistoon, varmentaa ne ja poistaa vasta sen jälkeen main-kopiot. Keskeneräinen arkistointi ei saa vaihtaa osoitinta, eikä CAS-konflikti saa ylikirjoittaa uudempaa osoitinta. Vanha aktiivinen tehtävä pysyy osoitettuna, kunnes sen elinkaari päättyy ja seuraava tehtävä on valittu tai jono todetaan tyhjäksi. Startup-prompti ei etsi tehtäviä selaamalla arkiston hakemistoja.
 
-Nykyinen aktiivinen jäkälätutkimuksen tehtävä luotiin ennen tehtäväsnapshotin promptiviitteen käyttöönottoa ja nykyinen #333-toteutus säilyttää sen arkistohaarassa. Sitä ei siirretä takautuvasti main-haaraan eikä muuteta. Manifesti osoittaa siihen estetyssä yhteensopivuustilassa, kunnes #337 ja #344 ratkaisevat turvallisen siirtymän.
+Nykyinen aktiivinen jäkälätutkimuksen tehtävä luotiin ennen tehtäväsnapshotin promptiviitteen käyttöönottoa ja nykyinen instanssi säilyttää sen arkistohaarassa. Sitä ei siirretä takautuvasti eikä muuteta. Manifesti osoittaa siihen estetyssä yhteensopivuustilassa; tuottaja ilmoittaa esteen eikä jää odottamaan.
 
 ## 11. Muutoshistoria
 
@@ -152,4 +146,4 @@ Nykyinen aktiivinen jäkälätutkimuksen tehtävä luotiin ennen tehtäväsnapsh
 - **1.0.2 – 2.12.2026:** toteutettiin prompti ja rekisteritietue tiketin #316 mukaisesti. Lisättiin tehtäväluokkien toimintamalli, revisioiden tarkka lukeminen, v2-toimituspaketin muodostus, laadunvarmistus ja vastaanottajan sekä tuottajan vastuunjako. Promptia ei aktivoitu.
 - **1.0.1 – 1.12.2026:** kirjattiin suunnittelutiketin #315 valmistuminen ja erillinen hyväksyntää odottava toteutustiketti #316.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen v2-tuottajapromptin identiteetti, tehtäväluokat, toimituspaketti, inbox-vastuunjako, revisioiden käsittely ja käyttöönoton riippuvuudet.
-- **1.0.11 – 3.12.2026:** päivitettiin tilanne vastaamaan #337, #338 ja #340 sulkemista sekä #339:n uudelleenavausta. Täsmennettiin, että uuden V2-production-tehtävän claim/lease-arvot vaaditaan production-määrityksessä ja kopioidaan snapshotiin; vanhojen snapshotien skeemayhteensopivuus säilyy. Startup-prompti pysyy planned-tilassa.
+- **1.0.12 – 4.12.2026:** päivitettiin promptiversiot arvoihin 2.0.9 ja 1.1.1. Poistettiin yhden tuottajan mallista claim-/lease-/heartbeat-/handoff-vaiheet ja täsmennettiin, että tuottaja käyttää manifestin erillisiä haaraviitteitä eikä odota vastaanottoa tai julkaisua.
