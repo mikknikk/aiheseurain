@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/producer/active-task.schema.json",
+  "title": "V2-tuottajan aktiivisen tehtävän manifesti 1.0.0",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/active"
+    },
+    {
+      "$ref": "#/$defs/none"
+    }
+  ],
+  "$defs": {
+    "promptReference": {
+      "type": "object",
+      "properties": {
+        "prompt_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "version": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/semver"
+        },
+        "repository": {
+          "const": "software"
+        },
+        "path": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "prompt_id",
+        "version",
+        "repository",
+        "path",
+        "revision",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "taskReference": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
+        },
+        "branch": {
+          "enum": [
+            "main",
+            "raportit-arkisto"
+          ]
+        },
+        "path": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "repository",
+        "branch",
+        "path",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "runReference": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
+        },
+        "branch": {
+          "enum": [
+            "main",
+            "raportit-arkisto"
+          ]
+        },
+        "path": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "repository",
+        "branch",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "active": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "status": {
+          "const": "active"
+        },
+        "readiness": {
+          "enum": [
+            "ready",
+            "blocked"
+          ]
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "updated_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "instance_repository": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
+        },
+        "task_class": {
+          "const": "production"
+        },
+        "run_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "task_snapshot": {
+          "$ref": "#/$defs/taskReference"
+        },
+        "run": {
+          "$ref": "#/$defs/runReference"
+        },
+        "producer_prompt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/promptReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "readiness",
+        "blockers",
+        "updated_at",
+        "instance_repository",
+        "task_class",
+        "run_id",
+        "task_snapshot",
+        "run",
+        "producer_prompt"
+      ],
+      "additionalProperties": false
+    },
+    "none": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "status": {
+          "const": "none"
+        },
+        "readiness": {
+          "const": "none"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "updated_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "instance_repository": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
+        }
+      },
+      "required": [
+        "schema_version",
+        "status",
+        "readiness",
+        "blockers",
+        "updated_at",
+        "instance_repository"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

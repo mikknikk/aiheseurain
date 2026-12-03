@@ -192,6 +192,9 @@ jobs:
                 fi
               done
 
+              if [ -f data/producer/active-task.json ]; then
+                python ../software/scripts/validate_schemas.py --schema ../software/schemas/producer/active-task.schema.json data/producer/active-task.json || return 1
+              fi
               for task_file in data/producer/tasks/*/task.json; do
                 python ../software/scripts/validate_schemas.py \
                   --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1

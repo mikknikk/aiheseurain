@@ -135,6 +135,13 @@ jobs:
           INSTANCE_REVISION=$(cat "$RUNNER_TEMP/aiheseurain-instance-revision.txt")
           printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
+      - name: Validoi V2 aktiivisen tehtävän manifesti
+        working-directory: software
+        run: |
+          if [ -f ../instance/data/producer/active-task.json ]; then
+            python scripts/validate_schemas.py --schema schemas/producer/active-task.schema.json ../instance/data/producer/active-task.json
+          fi
+
       - name: Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista
         working-directory: software
         run: |
