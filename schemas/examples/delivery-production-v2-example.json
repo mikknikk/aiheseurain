@@ -67,7 +67,8 @@
   ],
   "task_ref": {
     "production_task_id": "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
-    "task_type": "research"
+    "task_type": "research",
+    "topic_id": "example-topic-v2"
   },
   "class_result": {
     "result_status": "success",
