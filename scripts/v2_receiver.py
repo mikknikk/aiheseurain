@@ -515,6 +515,16 @@ def decide_warning_review(run: dict[str, Any], delivery: dict[str, Any],
     updated_receipt = next(item for item in updated["deliveries"] if item["delivery_id"] == delivery_id)
     updated_receipt["status"] = "accepted" if decision == "approve" else "rejected"
     if decision == "approve":
+        supersedes_delivery_id = delivery.get("supersedes_delivery_id")
+        if supersedes_delivery_id:
+            prior_receipt = next(
+                item for item in updated["deliveries"]
+                if item.get("delivery_id") == supersedes_delivery_id
+            )
+            prior_receipt["status"] = "superseded"
+            for publication in updated.get("publications", []):
+                if publication.get("delivery_id") == supersedes_delivery_id:
+                    publication["status"] = "superseded"
         updated["accepted_delivery_id"] = delivery_id
         updated["artifacts"] = [
             {"delivery_id": delivery_id, "artifact_id": item["artifact_id"]}
