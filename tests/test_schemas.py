@@ -47,7 +47,7 @@ EXAMPLES = {
         "settings":{"question":"Example question"},"inputs":[],
         "publication_targets":[{"id":"research-html","format":"html","enabled":False,"settings":{}}],
         "instruction":"docs/production-tasks/example-research.md","execution":{"mode":"manual"},
-        "execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
+        "execution_policy":{"task":{"deadline_seconds":86400,"claim_lease_seconds":300,"heartbeat_interval_seconds":60,"max_claim_attempts":2,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
     "configuration/task-type-config/research.schema.json": {
         "question":"A research question","scope":"Optional scope"},
     "configuration/profile.schema.json": {
