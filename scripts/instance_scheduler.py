@@ -173,8 +173,8 @@ def load_manual_requests(root: Path, invalid_paths: set[str] | None = None) -> l
     return requests
 
 
-def load_configurations(root: Path, invalid_paths: set[str] | None = None) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
-    """Lue tehtävätyypit, profiilit, aiheet ja ylläpitotehtävät."""
+def load_configurations(root: Path, invalid_paths: set[str] | None = None) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
+    """Lue tehtävätyypit, profiilit, aiheet sekä production- ja ylläpitotehtävät."""
     invalid_paths = invalid_paths or set()
     def collect(folder: str, key: str) -> dict[str, dict]:
         result: dict[str, dict] = {}
@@ -196,6 +196,7 @@ def load_configurations(root: Path, invalid_paths: set[str] | None = None) -> tu
         collect("config/profiles", "id"),
         collect("config/topics", "topic_id"),
         collect("config/maintenance-tasks", "maintenance_task_id"),
+        collect("config/production-tasks", "production_task_id"),
     )
 
 
