@@ -126,6 +126,75 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             saved_events = (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()
             self.assertEqual(json.loads(saved_events[0])["event_type"], "publication_started")
             self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))[0]["path"], "publications/p1/index.html")
+            intent_path = archive / "publication-intents" / "11111111-1111-4111-8111-111111111111.json"
+            self.assertTrue(intent_path.is_file())
+            self.assertEqual(json.loads(intent_path.read_text(encoding="utf-8"))["payload_sha256"],
+                             result[0]["payload_sha256"])
+
+    def test_main_active_run_is_updated_without_archiving_run_history(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, payloads, manifest, archive_run_dir = self.fixture(Path(temp))
+            run_id = "run-1"
+            archived_run = archive_run_dir / "run.json"
+            archived_run.unlink()
+            (archive_run_dir / "events.jsonl").unlink()
+            (archive_run_dir / "task.json").unlink()
+            main_run_dir = public / "data/producer/runs" / run_id
+            main_task_dir = public / "data/producer/tasks" / run_id
+            main_run_dir.mkdir(parents=True)
+            main_task_dir.mkdir(parents=True)
+            run = {
+                "run_id": run_id,
+                "accepted_delivery_id": "22222222-2222-4222-8222-222222222222",
+                "task_request": {
+                    "repository": "instance",
+                    "path": f"data/producer/tasks/{run_id}/task.json",
+                },
+                "deliveries": [{"delivery_id": "22222222-2222-4222-8222-222222222222", "status": "accepted"}],
+                "publications": [],
+                "last_event_sequence": 0,
+            }
+            task = {
+                "run_id": run_id,
+                "resolved_config": {"publication_targets": [{"id": "html-target", "format": "html"}]},
+            }
+            (main_run_dir / "run.json").write_text(json.dumps(run), encoding="utf-8")
+            (main_run_dir / "events.jsonl").write_text("", encoding="utf-8")
+            (main_task_dir / "task.json").write_text(json.dumps(task), encoding="utf-8")
+            event = {
+                "event_id": "33333333-3333-4333-8333-333333333333",
+                "run_id": run_id,
+                "sequence": 1,
+                "event_type": "publication_started",
+                "occurred_at": "2026-12-02T09:00:00+02:00",
+                "actor": {"type": "system"},
+                "references": {
+                    "publication_id": "11111111-1111-4111-8111-111111111111",
+                    "publication_request_id": "request-1",
+                    "delivery_id": "22222222-2222-4222-8222-222222222222",
+                    "target_id": "html-target",
+                },
+                "details": {"path": "publications/p1/index.html"},
+            }
+            updated = dict(run)
+            updated["last_event_sequence"] = 1
+            updated["publications"] = [{
+                "publication_id": "11111111-1111-4111-8111-111111111111",
+                "publication_request_id": "request-1",
+                "delivery_id": "22222222-2222-4222-8222-222222222222",
+                "target_id": "html-target",
+                "artifact_ids": ["artifact-1"],
+                "status": "pending",
+                "published_path": "publications/p1/index.html",
+                "verification_status": "not_run",
+            }]
+            with patch("scripts.prepare_v2_publications.prepare_publications",
+                       return_value={"run": updated, "events": [event], "plans": [FakePlan()]}):
+                result = prepare_all(archive, public, payloads, manifest, main_root=public)
+            self.assertEqual(len(result), 1)
+            self.assertTrue((main_run_dir / "run.json").is_file())
+            self.assertFalse((archive / "runs" / run_id / "run.json").exists())
+            self.assertTrue((archive / "publication-intents" / "11111111-1111-4111-8111-111111111111.json").is_file())
 
     def test_apply_payloads_is_idempotent_and_writes_only_manifest_paths(self):
         with tempfile.TemporaryDirectory() as temp:
