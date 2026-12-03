@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.publication_adapters import register_html_adapter, register_rss_adapter
 from scripts.v2_publication import AdapterRegistry, PublicationError, prepare_publications
 from scripts.process_v2_inbox import read_events, read_json
+from scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import ReceiverError, safe_path, utc_now
 
 
@@ -184,12 +185,16 @@ def prepare_all(
                 occurred_at=utc_now(),
             )
         if result["events"]:
-            run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            event_path.write_text(
-                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
-                        for event in events + result["events"]),
-                encoding="utf-8",
-            )
+            full_events = events + result["events"]
+            if run_root is main_root:
+                persist_main_run_state(main_root, result["run"], full_events)
+            else:
+                run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                event_path.write_text(
+                    "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
+                            for event in full_events),
+                    encoding="utf-8",
+                )
         for plan in result["plans"]:
             payload_file = payload_root / f"{plan.publication_id}.payload"
             payload_file.write_bytes(plan.payload.content)
