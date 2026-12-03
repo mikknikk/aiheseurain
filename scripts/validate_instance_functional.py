@@ -302,6 +302,24 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                     errors.append(f"{task_path} | trigger.schedule | trigger_mismatch | ajastus ei vastaa production-määritystä")
                 if trigger_mode == "event" and trigger.get("event_type") != execution.get("event_type"):
                     errors.append(f"{task_path} | trigger.event_type | trigger_mismatch | tapahtumatyyppi ei vastaa production-määritystä")
+                if trigger_mode == "manual":
+                    request_id = trigger.get("request_id")
+                    requester_id = trigger.get("requester_id")
+                    request_path = instance_root / "data/production-requests" / f"{request_id}.json"
+                    try:
+                        manual_request = read(request_path)
+                        request_time = local_stamp(manual_request.get("requested_at"), timezone_name) if zone else None
+                        if (
+                            manual_request.get("request_id") != request_id
+                            or manual_request.get("production_task_id") != task_id
+                            or manual_request.get("requester_id") != requester_id
+                            or request_time is None
+                            or observed is None
+                            or request_time > observed
+                        ):
+                            errors.append(f"{task_path} | trigger.request_id | request_mismatch | manuaalipyyntö ei vastaa tehtäväpyynnön tunnisteita tai havaintoaikaa")
+                    except (OSError, ValueError, AttributeError):
+                        errors.append(f"{task_path} | trigger.request_id | missing_request | manuaalista production-pyyntöä ei löydy instanssirevisiosta")
                 configured_inputs = [
                     (item.get("id"), item.get("kind"), item.get("repository"), item.get("path"))
                     for item in definition.get("inputs", []) if isinstance(item, dict)
