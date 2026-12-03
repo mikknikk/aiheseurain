@@ -287,8 +287,13 @@ def validate_run_state(run: dict[str, Any], events: list[dict[str, Any]]) -> Non
         error for event in events
         for error in validate_data(event, ROOT / "schemas/receiver/event-v2.schema.json", catalog, "producer_claim_event")
     ]
-    if run_errors or event_errors or validate_event_stream(events, run["run_id"], last_event_sequence=len(events)) or validate_run_references(run):
-        raise ProducerClaimError("producer_claim_state_validation_failed")
+    event_stream_errors = validate_event_stream(events, run["run_id"], last_event_sequence=len(events))
+    reference_errors = validate_run_references(run)
+    if run_errors or event_errors or event_stream_errors or reference_errors:
+        raise ProducerClaimError(
+            "producer_claim_state_validation_failed:"
+            f"run={run_errors};events={event_errors};stream={event_stream_errors};references={reference_errors}"
+        )
 
 
 def main() -> int:
