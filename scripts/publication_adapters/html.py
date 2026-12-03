@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from datetime import date, datetime
 from html.parser import HTMLParser
 from typing import Any
@@ -72,6 +73,21 @@ def _safe_url(value: str) -> bool:
         return False
     parts = value.split("/")
     return bool(value) and all(part not in ("", ".", "..") for part in parts)
+
+
+def _publication_directory_name(title: str, created_at: str | None, publication_id: str) -> str:
+    """Return a readable, deterministic and collision-resistant public directory."""
+    normalized = unicodedata.normalize("NFKD", title.strip())
+    ascii_title = normalized.encode("ascii", "ignore").decode("ascii").lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_title).strip("-")[:72].rstrip("-")
+    if not slug:
+        slug = "julkaisu"
+    if created_at:
+        parsed = datetime.fromisoformat(created_at.replace("Z", "+00:00")) if ("T" in created_at or " " in created_at) else date.fromisoformat(created_at)
+        published_date = parsed.date().isoformat() if isinstance(parsed, datetime) else parsed.isoformat()
+    else:
+        published_date = "paivays-tuntematon"
+    return f"{slug}-{published_date}-{publication_id[:8]}"
 
 
 def _valid_datetime(value: str) -> bool:
@@ -343,7 +359,7 @@ class HtmlPublicationAdapter:
         if existing_content is not None and existing_content != document_bytes:
             raise PublicationError("html_publication_content_conflict")
         return PublicationPayload(
-            path=f"publications/{publication_id}/index.html",
+            path=f"publications/{_publication_directory_name(title, created_at, publication_id)}/index.html",
             content=document_bytes,
             media_type="text/html",
         )
