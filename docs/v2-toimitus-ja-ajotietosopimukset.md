@@ -1,8 +1,8 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.23  
+**Versio:** 1.0.24  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
-**Päivitetty:** 2.12.2026
+**Päivitetty:** 3.12.2026
 
 ## 1. Tavoite
 
@@ -112,7 +112,7 @@ Maintenance-tehtävän julkaisupyyntöjen oletusarvo on tyhjä. Mahdollinen julk
 
 **Production**
 
-- task_ref: production_task_id, task_type sekä valinnainen topic_id.
+- task_ref: production_task_id, task_type ja toimitusskeemasta 2.1.0 alkaen pakollinen topic_id. Toimitusskeema 2.0.0 säilyy taaksepäin yhteensopivana.
 - Periodi, lähdetarkistukset, havainnot tai RSS-historia eivät ole yleisesti pakollisia.
 - Tulokset kuvataan artefakteina ja tehtävätyypin mahdollisina lisätuloksina.
 - Tulostilat: success, partial ja failed. Tyhjä artefaktiluettelo hyväksytään vain, jos tehtävätyypin tulossopimus sallii sen.
@@ -217,7 +217,7 @@ Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-
 
 ### 4.3.2 Itsenäinen HTML-julkaisuadapteri
 
-HTML-adapteri muodostaa yhdestä hyväksytystä text/html-artefaktista itsenäisen HTML5-julkaisun. Se ei tarvitse RSS-itemiä tai syötetiedostoa. Julkaisupolku on muuttumaton ja publication_id-kohtainen, mutta hakemiston nimi on ihmiselle luettava: `publications/{otsikko-slug}-{YYYY-MM-DD}-{publication_id:n-8-ensimmäistä-merkkiä}/index.html`. Otsikko valitaan julkaisukohteen asetuksista tai artefaktin otsikosta; slug normalisoidaan pieniksi ASCII-kirjaimiksi ja väliviivoiksi. Päiväys otetaan artefaktin `created_at`-arvosta; jos sitä ei ole, käytetään tunnistetta `paivays-tuntematon`. UUID:n lyhyt loppuosa erottaa samannimiset ja samana päivänä julkaistut raportit. Täysi publication_id säilyy kanonisessa run-tietueessa ja HTML-metatiedoissa. Uusi korjaus tai täydennys saa uuden publication_id:n ja uuden polun; aiempaa tiedostoa ei muuteta. Saman julkaisun uudelleenyritys tuottaa aina saman polun. Ennen nimeämiskäytännön muutosta luodun julkaisuaikeen alkuperäinen UUID-polku säilytetään uudelleenyrityksissä, jotta jo kirjattua intentiota tai main-haaraan kirjoitettua tiedostoa ei siirretä.
+HTML-adapteri muodostaa yhdestä hyväksytystä text/html-artefaktista itsenäisen HTML5-julkaisun. Se ei tarvitse RSS-itemiä tai syötetiedostoa. Julkaisupolku on aina `publications/{topic_id}/{task_type}/{publication_id}/index.html`. Aihe- ja tehtävätyyppitunnisteet tulevat toimituspaketin `task_ref`-objektista; tuotantotoimituksen `topic_id` on pakollinen toimitusskeemassa 2.1.0. Tunnisteet validoidaan turvallisiksi hakemistokomponenteiksi. Täysi publication_id säilyy kanonisessa run-tietueessa ja HTML-metatiedoissa. Uusi korjaus tai täydennys saa uuden publication_id:n ja uuden polun; aiempaa tiedostoa ei muuteta. Saman julkaisun uudelleenyritys tuottaa aina saman polun.
 
 Tuottajan HTML-artefakti on fragmentti, ei kokonainen HTML-dokumentti. Adapteri hyväksyy vain koodissa ja testeissä määritellyn semanttisten elementtien ja attribuuttien allowlistin. Scriptit, tyylit, kuvat, SVG, iframe-kehykset, lomakkeet, tapahtumankäsittelijät, tuntemattomat attribuutit ja ulkoiset resurssit hylätään. Linkeissä sallitaan HTTPS, mailto, sivunsisäiset ankkurit ja turvalliset suhteelliset polut; HTTP-, javascript-, data- ja traversal-polut hylätään. Linkillä on oltava näkyvä tekstisisältö. Otsikkotasoja ei saa hypätä, fragmentissa ei sallita h1-elementtiä, ja virheellinen sisäkkäisyys tai sulkematon elementti hylätään.
 
@@ -309,6 +309,8 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.24 – 3.12.2026:** lisättiin toimitusskeema 2.1.0, jossa aiheeseen liittyvän tuotantotoimituksen `task_ref.topic_id` on pakollinen; 2.0.0 säilyy yhteensopivana. HTML-julkaisupolku palautettiin aihe- ja tehtävätyyppihierarkiaan `publications/{topic_id}/{task_type}/{publication_id}/index.html`. Julkaisija käyttää toimituspaketin aihe- ja tehtävätyyppitunnisteita eikä otsikkoslugia. Tuottajaprompti 2.0.4 ohjeistaa muodostamaan tunnisteen myös silloin, kun vanhasta tehtäväsnapshotista se puuttuu.
 
 - **1.0.17 – 2.12.2026:** ratkaistiin vaiheen 11 eri haarojen julkaisuprotokolla (#324): ensin pysyvä julkaisuaie ja GUID arkistohaaraan, sitten julkinen main-commit, sen takaisinlukutarkistus ja arkiston viimeistely, lopuksi erillinen Pages-varmennus. Määriteltiin CAS-konfliktit, epäselvän commitin tunnistus, osittaisen onnistumisen palautuminen ja julkaisun tilan sekä julkisen saatavuuden erottelu. Julkaisu on idempotentti ja jatkuu samasta publication_id:stä.
 - **1.0.23 – 2.12.2026:** valmistui yleiskäyttöinen RSS 2.0 -adapteri (#327): asetuspohjainen aihe–tehtävätyyppi-syötepolku, UUIDv4-GUID, pubDate lähteen aikavyöhykkeellä, content:encoded ilman item-linkkiä, immutable-item-append, GUID-/delivery-duplikaattien esto, korjaussuhteen metatieto ja RSS-aggregaatin idempotentti rebase. Saman syötteen useat julkaisupyynnöt ketjutetaan. 316 yksikkö- ja sopimustestiä sekä instanssin validointi onnistuivat.
