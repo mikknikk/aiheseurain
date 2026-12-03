@@ -9,7 +9,9 @@ import uuid
 from pathlib import Path
 
 from scripts.process_v2_claim_request import process_request
+from scripts.process_v2_inbox import process_delivery_with_retry
 from scripts.v2_producer_claim import apply_operation
+from scripts.v2_receiver import receive_delivery
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -175,6 +177,84 @@ class ProducerHandoffTests(unittest.TestCase):
             self.assertEqual(saved_run["deliveries"][0]["status"], "received")
             events = (main_root / "data/producer/runs" / run_id / "events.jsonl").read_text().splitlines()
             self.assertEqual(json.loads(events[-1])["event_type"], "producer_delivery_handoff")
+
+    def test_main_run_delivery_waits_until_producer_handoff_is_committed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            main_root = root / "main"
+            inbox_root = root / "inbox"
+            archive_root = root / "archive"
+            main_root.mkdir()
+            inbox_root.mkdir()
+            archive_root.mkdir()
+            run_id, task, run = self.make_main(main_root)
+            delivery, revision, _ = self.make_inbox(inbox_root, run_id)
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision=revision, instance_root=inbox_root,
+                prior_events=[], require_handoff=True,
+                received_at="2026-12-03T20:10:00+02:00",
+            )
+            self.assertEqual(result["status"], "handoff_pending")
+            self.assertEqual(result["events"], [])
+            self.assertEqual(result["run"], run)
+            processed, verified, full_events = process_delivery_with_retry(
+                delivery, task, run,
+                inbox_root=inbox_root, archive_root=archive_root,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                inbox_revision=revision, prior_events=[], all_runs=[],
+                limits={}, persist_run=False, include_full_events=True,
+                require_handoff=True,
+            )
+            self.assertEqual(processed["status"], "handoff_pending")
+            self.assertEqual(verified, [])
+            self.assertEqual(full_events, [])
+            self.assertEqual(list(archive_root.iterdir()), [])
+
+    def test_receiver_updates_existing_handoff_receipt_instead_of_adding_duplicate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            main_root = root / "main"
+            inbox_root = root / "inbox"
+            main_root.mkdir()
+            inbox_root.mkdir()
+            run_id, task, _ = self.make_main(main_root)
+            delivery, revision, digest = self.make_inbox(inbox_root, run_id)
+            claim_id = str(uuid.uuid4())
+            apply_operation(
+                main_root, operation="claim", owner_id="chatgpt-producer",
+                claim_id=claim_id, now="2026-12-03T20:00:00+02:00",
+            )
+            request_id = str(uuid.uuid4())
+            request = {
+                "schema_version": "1.0.0", "request_id": request_id, "operation": "handoff",
+                "run_id": run_id, "owner_id": "chatgpt-producer", "claim_id": claim_id,
+                "requested_at": "2026-12-03T20:10:00+02:00", "producer_result": "success",
+                "delivery_id": delivery["delivery_id"], "inbox_revision": revision,
+                "delivery_path": f"deliveries/{delivery['delivery_id']}/delivery.json",
+                "delivery_sha256": digest,
+            }
+            requests = main_root / "data/producer/claim-requests"
+            requests.mkdir(parents=True)
+            (requests / f"{request_id}.json").write_text(json.dumps(request), encoding="utf-8")
+            process_request(main_root, request_id, "2026-12-03T20:10:00+02:00", inbox_root)
+            saved_run = json.loads((main_root / "data/producer/runs" / run_id / "run.json").read_text())
+            events = [json.loads(line) for line in (main_root / "data/producer/runs" / run_id / "events.jsonl").read_text().splitlines()]
+            received = receive_delivery(
+                delivery, task, saved_run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision=revision, instance_root=inbox_root,
+                prior_events=events, require_handoff=True,
+                received_at="2026-12-03T20:11:00+02:00",
+            )
+            self.assertEqual(received["status"], "accepted")
+            self.assertEqual(len(received["run"]["deliveries"]), 1)
+            receipt = received["run"]["deliveries"][0]
+            self.assertEqual(receipt["path"], f"deliveries/{run_id}/{delivery['delivery_id']}/delivery.json")
+            self.assertEqual(receipt["status"], "accepted")
+            self.assertEqual(receipt["received_at"], "2026-12-03T20:10:00+02:00")
+            self.assertIn("delivery_received", [event["event_type"] for event in received["events"]])
 
     def test_handoff_retry_with_same_delivery_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temp:
