@@ -30,8 +30,10 @@ try:
         parse_time,
         select_candidate,
     )
+    from .v2_operational_store import persist_main_run_state
 except ImportError:  # Suora suoritus GitHub Actionsissa.
     from validate_instance_configs import validate_instance_configs
+    from v2_operational_store import persist_main_run_state
     from task_queue import (
         deadline_state,
         latest_cron_occurrence,
@@ -934,7 +936,6 @@ def process_instance(
             ] if event_path.exists() else []
             sequence = max((item.get("sequence", 0) for item in previous), default=0) + 1
             active_run["last_event_sequence"] = sequence
-            write_json(run_path, active_run)
             expired_event = {
                 "event_id": str(uuid.uuid4()), "run_id": active_run["run_id"],
                 "sequence": sequence, "event_type": "task_expired",
@@ -944,8 +945,12 @@ def process_instance(
                     "summary": "V2-tehtävän määräaika saavutettiin; aktiivinen ajo vapautettiin jonosta.",
                 },
             }
-            with event_path.open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps(expired_event, ensure_ascii=False, separators=(",", ":")) + "\n")
+            if run_path == main_run_path:
+                persist_main_run_state(root, active_run, previous + [expired_event])
+            else:
+                write_json(run_path, active_run)
+                with event_path.open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps(expired_event, ensure_ascii=False, separators=(",", ":")) + "\n")
         else:
             append_queue_check(
                 root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
