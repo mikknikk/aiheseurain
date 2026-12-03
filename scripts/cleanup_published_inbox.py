@@ -40,6 +40,7 @@ def cleanup_published_inbox(
     inbox_root: Path,
     manifest_path: Path,
     main_revision: str,
+    main_root: Path | None = None,
 ) -> list[str]:
     """Verify every publication and archived package before deleting inbox bytes."""
     archive_root = archive_root.resolve()
@@ -67,8 +68,11 @@ def cleanup_published_inbox(
 
     cleanup_paths: list[str] = []
     for (run_id, delivery_id), entries in by_delivery.items():
-        run_path = f"runs/{run_id}/run.json"
-        run = read_json(safe_path(archive_root, run_path))
+        main_run_path = main_root / "data/producer/runs" / run_id / "run.json" if main_root else None
+        if main_run_path is not None and main_run_path.is_file():
+            run = read_json(safe_path(main_root, f"data/producer/runs/{run_id}/run.json"))
+        else:
+            run = read_json(safe_path(archive_root, f"runs/{run_id}/run.json"))
         accepted = any(
             item.get("delivery_id") == delivery_id
             and item.get("status") == "accepted"
@@ -160,6 +164,7 @@ def main() -> int:
     )
     parser.add_argument("--archive-root", type=Path, required=True)
     parser.add_argument("--public-root", type=Path, required=True)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--inbox-root", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--main-revision", required=True)
@@ -168,7 +173,7 @@ def main() -> int:
     try:
         paths = cleanup_published_inbox(
             args.archive_root, args.public_root, args.inbox_root,
-            args.manifest, args.main_revision,
+            args.manifest, args.main_revision, main_root=args.main_root,
         )
         args.output_manifest.parent.mkdir(parents=True, exist_ok=True)
         args.output_manifest.write_text(
