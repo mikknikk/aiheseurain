@@ -1,7 +1,7 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.10  
-**Tila:** yleiskäyttöinen tuottajaprompti on rekisteröity; ChatGPT-käynnistysprompti 1.0.2 ja #339:n claim/lease-pyyntömalli ovat kehitystoteutuksessa. Startup-prompti on edelleen planned-tilassa, koska #340–#342, instanssin claim-workflow-asennus ja erillinen käyttöönottohyväksyntä puuttuvat.  
+**Versio:** 1.0.11  
+**Tila:** yleiskäyttöinen tuottajaprompti 2.0.7 ja startup-prompti 1.0.2 on rekisteröity. #337, #338 ja #340 on toteutettu ohjelmistorepossa; #339 on avattu uudelleen claim-asetusten lähteen ja aikakatkaisun varausmitätöinnin viimeistelyyn. #341–#342 ja #343–#344:n instanssisiirtymä ovat kesken. Startup-prompti pysyy planned-tilassa eikä tuottajaa tai ajoitettua tehtävää ole aktivoitu.  
 **Päivitetty:** 3.12.2026
 
 ## 1. Tavoite
@@ -150,3 +150,4 @@ Nykyinen aktiivinen jäkälätutkimuksen tehtävä luotiin ennen tehtäväsnapsh
 - **1.0.2 – 2.12.2026:** toteutettiin prompti ja rekisteritietue tiketin #316 mukaisesti. Lisättiin tehtäväluokkien toimintamalli, revisioiden tarkka lukeminen, v2-toimituspaketin muodostus, laadunvarmistus ja vastaanottajan sekä tuottajan vastuunjako. Promptia ei aktivoitu.
 - **1.0.1 – 1.12.2026:** kirjattiin suunnittelutiketin #315 valmistuminen ja erillinen hyväksyntää odottava toteutustiketti #316.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen v2-tuottajapromptin identiteetti, tehtäväluokat, toimituspaketti, inbox-vastuunjako, revisioiden käsittely ja käyttöönoton riippuvuudet.
+- **1.0.11 – 3.12.2026:** päivitettiin tilanne vastaamaan #337, #338 ja #340 sulkemista sekä #339:n uudelleenavausta. Täsmennettiin, että uuden V2-production-tehtävän claim/lease-arvot vaaditaan production-määrityksessä ja kopioidaan snapshotiin; vanhojen snapshotien skeemayhteensopivuus säilyy. Startup-prompti pysyy planned-tilassa.
