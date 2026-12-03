@@ -453,7 +453,7 @@ jobs:
           if ! git -C archive diff --cached --quiet; then
             git -C archive commit -m "automation: record Pages verification result"
             (cd archive && python ../software/scripts/git_cas_push.py \
-              --expected-head "$(git -C archive rev-parse origin/raportit-arkisto)" \
+              --expected-head "$(git rev-parse origin/raportit-arkisto)" \
               --remote origin --branch raportit-arkisto)
           fi
 
