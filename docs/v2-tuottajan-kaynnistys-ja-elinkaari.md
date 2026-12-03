@@ -1,6 +1,6 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.0  
+**Versio:** 1.0.1  
 **Päiväys:** 3.12.2026  
 **Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit avattu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
@@ -101,6 +101,17 @@ Jokaisen toteutustiketin yhteydessä tehdään ja dokumentoidaan sen muutoksen t
 - Yksi todellinen tuotantopilotti päättyy julkisen julkaisun sisältötiivisteen varmennukseen ja kanoniseen päättymistilaan.
 - ChatGPT-ajastettu tehtävä luodaan vasta erillisellä käyttäjän hyväksynnällä; tämän työpaketin dokumentointi ja toteutus eivät muuta ajastusta.
 
-## 9. Muutoshistoria
+## 9. Vakioitu aktiivisen tehtävän manifesti
 
+Käynnistysprompti ei etsi aktiivista tehtävää arkiston run-historiasta. Se lukee aina instanssirepon `main`-haarasta tiedoston `data/producer/active-task.json`.
+
+Manifesti on muuttuva osoitin, ei tehtävän kopio. Se sisältää tilan (`active` tai `none`), tehtäväluokan ja `run_id`:n, muuttumattoman tehtäväsnapshotin tarkan arkistorevision ja polun sekä snapshotin SHA-256-tiivisteen. Se sisältää myös arkistohaaran run-polun ja snapshotin ilmoittaman muuttumattoman producer-promptiviitteen. Manifestin päivitys tapahtuu vasta arkistotietueiden commitoinnin jälkeen ja CAS-suojatusti `main`-haaraan.
+
+Jos tehtäväsnapshotilta puuttuu producer-promptiviite, viite ei täsmää tai manifesti/run/snapshot ovat ristiriidassa, käynnistys estetään. Nykyinen jäkälätehtävä on luotu ennen promptiviitteen käyttöönottoa; sen snapshotia ei muuteta takautuvasti. Manifesti voi osoittaa tehtävään mutta merkitä sen käynnistysvalmiuden estetyksi. Tyhjä jono ilmaistaan saman tiedoston `none`-tilalla; tiedostoa ei poisteta.
+
+Manifesti sijaitsee instanssin `main`-haarassa, kun taas tehtäväsnapshot ja kanoninen run säilyvät `raportit-arkisto`-haarassa. Tämä erottaa muuttuvan löydettävyysosoittimen muuttumattomasta tehtävälähteestä.
+
+## 10. Muutoshistoria
+
+- **1.0.1 – 3.12.2026:** lisättiin vakioitu aktiivisen tehtävän manifesti instanssin `main`-haaraan (`data/producer/active-task.json`), arkistoon osoittavat tarkat snapshot-viitteet, promptiviitteen pakollisuus, tyhjän jonon tila ja CAS-suojattu päivitys (#343).
 - **1.0.0 – 3.12.2026:** hyväksyttiin ChatGPT:n ajoitetun tehtävän rooli V2-tuottajan käynnistimenä, erotettiin käynnistysprompti olemassa olevasta yleiskäyttöisestä tuottajapromptista ja määriteltiin tehtäväpaketin, varauksen, toimituksen sekä päättymisen työpaketti.
