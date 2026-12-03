@@ -23,6 +23,19 @@ class StartupPromptTests(unittest.TestCase):
         self.assertEqual(entry["canonical_version"], "1.0.2")
         self.assertEqual(entry["status"], "planned")
         self.assertTrue(PROMPT.is_file())
+        header = PROMPT.read_text(encoding="utf-8").splitlines()[:4]
+        self.assertIn("version: 1.0.2", header)
+
+    def test_canonical_general_producer_prompt_header_matches_registry(self):
+        registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        entry = next(
+            item for item in registry["prompts"]
+            if item.get("prompt_id") == "aiheseurain-general-producer"
+        )
+        version = entry["canonical_version"]
+        prompt = ROOT / f"prompts/producer/aiheseurain-general-producer/v{version}.txt"
+        self.assertTrue(prompt.is_file())
+        self.assertIn(f"versio {version}", prompt.read_text(encoding="utf-8").splitlines()[0])
 
     def test_startup_prompt_requires_manifest_pinned_task_and_claim(self):
         text = PROMPT.read_text(encoding="utf-8")
