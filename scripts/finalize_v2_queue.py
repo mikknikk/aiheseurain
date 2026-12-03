@@ -87,13 +87,99 @@ def finalize(archive_root: Path, task_revision: str) -> list[str]:
     return finalized
 
 
+
+def finalize_main(main_root: Path, task_revision: str, instance_repository: str) -> list[str]:
+    """Finalize main-branch V2 task preparation after the snapshot CAS commit."""
+    if not SHA.fullmatch(task_revision):
+        raise ValueError("task_revision must be a 40-character lowercase commit SHA.")
+    if not isinstance(instance_repository, str) or "/" not in instance_repository:
+        raise ValueError("instance_repository must be owner/name.")
+    staging_root = main_root / "data/producer/.queue-staging"
+    if not staging_root.exists():
+        return []
+    finalized: list[str] = []
+    for staging_path in sorted(staging_root.glob("*.json")):
+        staging = read_json(staging_path)
+        run, events = staging.get("run"), staging.get("events")
+        if staging.get("schema_version") != "1.0.0" or not isinstance(run, dict) or not isinstance(events, list) or not events:
+            raise ValueError(f"{staging_path}: invalid V2 main queue staging record.")
+        run_id = run.get("run_id")
+        if not isinstance(run_id, str) or staging_path.stem != run_id:
+            raise ValueError(f"{staging_path}: run_id does not match staging filename.")
+        task_path = main_root / "data/producer/tasks" / run_id / "task.json"
+        if not task_path.is_file():
+            raise ValueError(f"{staging_path}: committed main task snapshot is missing.")
+        task_bytes = task_path.read_bytes()
+        task_digest = hashlib.sha256(task_bytes).hexdigest()
+        if task_digest != staging.get("task_sha256"):
+            raise ValueError(f"{task_path}: task snapshot SHA-256 does not match staging record.")
+        task = read_json(task_path)
+        if task.get("run_id") != run_id or task.get("task_class") != "production":
+            raise ValueError(f"{task_path}: task identity does not match production run.")
+        task_ref = run.get("task_request")
+        if not isinstance(task_ref, dict) or task_ref.get("path") != f"data/producer/tasks/{run_id}/task.json":
+            raise ValueError(f"{staging_path}: task_request path is not canonical.")
+        if task_ref.get("repository") != "instance" or task_ref.get("schema_version") != "2.0.0":
+            raise ValueError(f"{staging_path}: task_request repository or schema version is invalid.")
+        task_ref["revision"] = task_revision
+        for sequence, event in enumerate(events, 1):
+            if not isinstance(event, dict) or event.get("run_id") != run_id or event.get("sequence") != sequence:
+                raise ValueError(f"{staging_path}: invalid event sequence or run reference.")
+        run_dir = main_root / "data/producer/runs" / run_id
+        run_path, events_path = run_dir / "run.json", run_dir / "events.jsonl"
+        run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+        events_bytes = "".join(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\\n" for item in events).encode("utf-8")
+        if run_path.exists() or events_path.exists():
+            if not run_path.is_file() or run_path.read_bytes() != run_bytes:
+                raise ValueError(f"{run_dir}: incompatible existing run record.")
+            if not events_path.is_file() or events_path.read_bytes() != events_bytes:
+                raise ValueError(f"{run_dir}: incompatible existing event history.")
+        else:
+            run_path.parent.mkdir(parents=True, exist_ok=True)
+            run_path.write_bytes(run_bytes)
+            events_path.write_bytes(events_bytes)
+        manifest = {
+            "schema_version": "1.0.0",
+            "status": "active",
+            "readiness": "ready",
+            "blockers": [],
+            "updated_at": run.get("issued_at"),
+            "instance_repository": instance_repository,
+            "task_class": "production",
+            "run_id": run_id,
+            "task_snapshot": {
+                "repository": instance_repository, "branch": "main",
+                "path": f"data/producer/tasks/{run_id}/task.json",
+                "revision": task_revision, "sha256": task_digest,
+            },
+            "run": {
+                "repository": instance_repository, "branch": "main",
+                "path": f"data/producer/runs/{run_id}/run.json",
+                "sha256": hashlib.sha256(run_bytes).hexdigest(),
+            },
+            "producer_prompt": task.get("producer_prompt"),
+        }
+        write_json(main_root / "data/producer/active-task.json", manifest)
+        staging_path.unlink()
+        finalized.append(run_id)
+    if staging_root.exists() and not any(staging_root.iterdir()):
+        staging_root.rmdir()
+    return finalized
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Finalize V2 production task/run archive records.")
-    parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--archive-root", type=Path)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--task-revision", required=True)
+    parser.add_argument("--instance-repository")
     args = parser.parse_args()
     try:
-        finalized = finalize(args.archive_root, args.task_revision)
+        if bool(args.archive_root) == bool(args.main_root):
+            parser.error("exactly one of --archive-root or --main-root is required")
+        if args.main_root:
+            finalized = finalize_main(args.main_root, args.task_revision, args.instance_repository)
+        else:
+            finalized = finalize(args.archive_root, args.task_revision)
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"Error: V2 queue finalization stopped safely: {error}", file=sys.stderr)
         return 1
