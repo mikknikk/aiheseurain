@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.31  
+**Versio:** 1.0.32  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 3.12.2026
 
@@ -166,27 +166,33 @@ Julkaisun tilan ja julkisen saatavuuden varmennus ovat eri asioita. status=pendi
 Julkaisun uudelleenyritys käyttää aina samaa publication_id-tunnistetta ja samaa sisältötiivistettä. Uusi publication_id luodaan vain aidolle uudelle julkaisulle, kuten korjaukselle tai täydennykselle.
 
 
-### 4.3 Kanoninen v2-tilahaara ja säilytyspolut
+### 4.3 V2-tehtävän operatiivinen säilytys ja arkistointi
 
-V2:n operatiivinen tila tallennetaan instanssirepositorion `raportit-arkisto`-haaraan. Sama haara on kanoninen jo ennen ensimmäistä toimitusta: tehtäväpyyntö luodaan ensin omaan muuttumattomaan tiedostoonsa, minkä jälkeen alustava run-tietue ja tapahtumahistoria luodaan sinne ennen tuottajan käynnistymistä. Arkistohaaraan lisätään myöhemmin kaikki käsitellyt toimitukset, sekä hyväksytyt että hylätyt.
+**Nykyinen toteutus (#333):** V2:n tehtäväsnapshot, run-tietue ja tapahtumahistoria tallennetaan `raportit-arkisto`-haaraan jo jonotuksessa. Arkistohaara toimii nykyisessä toteutuksessa operatiivisena tilalähteenä ennen tuottajan käynnistymistä ja koko käsittelyn ajan. Tämä on toteutunut koodikäyttäytyminen, ei enää hyväksytty tavoitemalli.
 
-- `tasks/{run_id}/task.json`: kyseisen ajon muuttumaton v2-tehtäväpyyntö; tiedostoa ei korvata seuraavan ajon tehtävällä.
-- `runs/{run_id}/run.json`: ajon kanoninen nykytila.
-- `runs/{run_id}/events.jsonl`: ajon append-only-tapahtumahistoria, alkaen tehtävän luonnista ja käynnistyksestä.
-- `deliveries/{run_id}/{delivery_id}/delivery.json`: käsitellyn toimituksen muuttumaton metadata.
-- `deliveries/{run_id}/{delivery_id}/artifacts/{filename}`: toimituksen muuttumattomat artefaktit.
+**Hyväksytty tavoitemalli (#344, ei vielä toteutettu):** `main` on V2:n jonossa olevien ja käsittelyssä olevien tehtävien operatiivinen tietovarasto. V2 käyttää V1:n `data/tehtava.json`- ja `runs/`-rakenteista erillistä polkuavaruutta. Toteutuksen lähtökohtainen rakenne on:
 
-Run-tietueen `task_request.repository` on `instance`, `path` on `tasks/{run_id}/task.json` ja `revision` on täsmälleen se arkistohaaran commit-SHA, jossa tehtäväpyyntötiedosto luotiin. Tehtäväpyyntö luodaan ensin omassa commitissaan; sitä seuraava commit lisää alustavan run-tietueen ja tapahtumahistorian, jotka viittaavat tehtäväpyynnön commit-SHA:han. `instance_revision` puolestaan kiinnittää tehtävän käyttämät instanssimääritykset niiden lähderevisioon. Tehtäväpyynnön, run-tietueen ja toimituksen `instance_revision`-arvojen on vastattava toisiaan, mutta tehtäväpyynnön tiedostorevisio on tarkoituksella eri tunniste. Tuottaja ei saa päätellä tehtävää inbox-toimituksesta.
+- `data/producer/tasks/{run_id}/task.json`: tehtävän muodostamishetkellä muuttumaton V2-tehtäväsnapshot.
+- `data/producer/runs/{run_id}/run.json`: tehtävän ajantasainen operatiivinen tila.
+- `data/producer/runs/{run_id}/events.jsonl`: append-only-tapahtumahistoria.
+- `data/producer/active-task.json`: vakioitu osoitin seuraavaan tuottajalle tarjottavaan tehtävään; ei tehtäväsnapshotin kopio eikä jonotietueiden korvike.
+- `data/producer/queue/`: mahdollinen erillinen jonon apuindeksi vain, jos toteutus osoittaa sen tarpeelliseksi; yksittäiset tehtävät ja runit ovat joka tapauksessa kanonisia tietueita omissa poluissaan.
 
-`raportit-inbox` sisältää vain käsittelemättömät paketit polussa `deliveries/{delivery_id}/delivery.json` ja niiden artefaktit. Vastaanottaja validoi paketin inbox-revisiosta, kopioi sen arkistohaaraan edellä kuvattuun run-kohtaiseen polkuun, päivittää run-tietueen ja lisää tapahtumat. Inbox-paketti poistetaan vasta, kun arkistokirjoitus on julkaistu fast-forward/CAS-kirjoituksena ja arkiston sisältö on luettu takaisin ja varmennettu.
+Jonotuksen tehtävävalinta, tehtäväsnapshot, runin aloitustila, aloitustapahtumat ja aktiivisen tehtävän manifesti tallennetaan yhdessä CAS-suojatussa `main`-commitissa. Tehtävän `task_request.revision` viittaa siihen täsmälliseen main-commit-SHA:han, jossa muuttumaton tehtäväsnapshot luotiin. Myöhemmät run- ja tapahtumapäivitykset eivät muuta tehtäväsnapshotia tai sen lähderevisiota.
 
-`main`-haaraan ei kirjoiteta toimituspaketteja, run-tietueita eikä tapahtumahistoriaa. Sinne kirjoitetaan vain erikseen validoidut ja hyväksytyt julkaisuartefaktit. Molempien operatiivisten haarojen ensimmäinen commit perustetaan nykyisestä `main`-haarasta; niiden sisältö ja myöhemmät muutokset eivät synkronoidu automaattisesti keskenään.
+Tehtävän elinkaaren ajan operatiivinen run- ja tapahtumatila säilyy main-haarassa. Inbox-toimitukset, validointi, hyväksyntä, hylkäys, mahdolliset ihmishyväksynnät ja julkaisut päivittävät tätä operatiivista tilaa määriteltyjen CAS-suojattujen siirtymien mukaisesti. Tehtävä saavuttaa terminaalitilan vasta, kun kaikki sen tehtävätyypin edellyttämät käsittelyvaiheet ovat päättyneet; esimerkiksi hyväksyntää tai pakollista julkaisua odottava tehtävä ei ole vielä arkistointivalmis.
 
-Kaikki arkistohaaran muutokset tehdään ei-pakottavalla fast-forward/CAS-menettelyllä. Kilpailevan HEAD-muutoksen jälkeen vastaanottaja lukee uusimman tilan ja laskee muutoksen uudelleen. Voimakasta pushia tai historian uudelleenkirjoitusta ei sallita. Uudelleenajo on idempotentti: sama delivery_id ja sama sisältö ei lisää uusia tapahtumia eikä muuta run-tilaa; sama delivery_id eri sisällöllä kirjataan konfliktiksi.
+**Terminaalitilan arkistointi:** kun tehtävä saavuttaa sopimuksen mukaisen terminaalitilan (esimerkiksi `completed`, `failed`, `expired`, `cancelled` tai lopullisesti hylätty), arkistointikerros kopioi `raportit-arkisto`-haaraan tehtäväsnapshotin, lopullisen run-tietueen, koko tapahtumahistorian sekä käsitellyt toimitukset ja tarvittavat validointi-/julkaisutiedot. Arkistokopio luetaan takaisin ja tarkistetaan SHA-256-tiivisteiden, polkujen ja viittausten avulla. Vasta onnistuneen varmennuksen jälkeen V2:n operatiiviset kopiot poistetaan `main`-haarasta ja aktiivisen tehtävän manifesti siirtyy seuraavaan tehtävään tai `none`-tilaan.
+
+Haarojen välinen siirto ei ole atominen. Arkistokopiointi tehdään ensin ja main-cleanup vasta sen jälkeen. Jos arkistocommit onnistuu mutta cleanup epäonnistuu, mainin operatiiviset tietueet säilyvät ja sama arkistointi voidaan varmentaa idempotentisti uudelleen; arkistokopiota ei poisteta. Jos cleanupin vastaus jää epäselväksi, seuraava ajo lukee molemmat haarat ja jatkaa todellisen sisällön perusteella. Aiemmin #333:n nykyisellä mallilla arkistoidut tehtävät säilyvät muuttumattomina; niitä ei siirretä takautuvasti.
+
+`raportit-inbox` sisältää vain tuottajan toimittamat käsittelemättömät paketit poluissa `deliveries/{delivery_id}/delivery.json` ja niiden artefaktit. Tuottaja kirjoittaa inboxiin, ei tehtävän operatiivisiin tietueisiin eikä arkistohaaraan. Vastaanottaja validoi paketin ja päivittää aktiivisen ajon tilan main-haarassa tavoitemallin mukaisesti. Inbox-paketti poistetaan vasta, kun toimituksen säilytys ja takaisinluvun varmennus ovat onnistuneet.
+
+**Julkaisuketjun yhteensovitus on osa #344:ää.** Nykyinen julkaisuvalmistelu lukee hyväksytyt toimitukset ja kanoniset runit arkistohaarasta. Tavoitemallissa tehtävä/run ei saa siirtyä arkistoon ennen kuin tehtävä on terminaalitilassa. Siksi julkaisuvalmistelun on voitava käsitellä main-haaran operatiivista runia ja toimitusaineistoa ilman, että koko tehtävä arkistoidaan ennenaikaisesti. Julkaisuaikeiden pysyvä arkistointi ja Pages-varmennus sovitetaan tähän järjestykseen; terminaaliarkistointi viimeistelee lopullisen tehtävähistorian. #344:n toteutus ratkaisee täsmällisen väliaikaisen julkaisuaineiston ja arkistointirajan.
 
 #### 4.3.1 Haarojen välinen julkaisuprotokolla
 
-Julkaisu toteutetaan pysyvään intentioon perustuvana, eteenpäin palautuvana monivaiheisena protokollana. Kahden haaran välille ei väitetä muodostuvan atomista transaktiota. Kanoninen tila pysyy aina `raportit-arkisto`-haarassa; `main` sisältää vain julkisen sisällön.
+Julkaisu toteutetaan pysyvään intentioon perustuvana, eteenpäin palautuvana monivaiheisena protokollana. Kahden haaran välille ei väitetä muodostuvan atomista transaktiota. Nykyisessä julkaisuprotokollassa kanoninen run-tila pysyy `raportit-arkisto`-haarassa. #344:n tavoitemallissa keskeneräisen tehtävän operatiivinen tila pysyy `main`-haarassa; julkaisuvalmistelu sovitetaan lukemaan sitä ja arkistoimaan koko tehtävä vasta terminaalitilassa.
 
 1. **Valmistele ja kirjaa julkaisuaie arkistoon.** Vastaanottaja tarkistaa hyväksynnän, julkaisukohteen, artefaktiviittaukset, julkisuusrajat ja adapterin. Se muodostaa julkaisuyksikön käyttäen tehtävän software_revision- ja instance_revision-revisioita sekä tallentaa sen SHA-256-content_digest-tiivisteen. HTML-julkaisussa yksikkö on koko muuttumaton tiedosto; RSS-julkaisussa se on yksittäinen GUIDilla yksilöity item, ei koko muuttuva syötetiedosto. Adapteri voi lisäksi palauttaa payload_digest-tiivisteen juuri sillä hetkellä muodostetulle aggregaattitiedostolle. Yhdessä arkistohaaran CAS-commitissa run-tietueeseen lisätään pysyvä publication_id, toimitus- ja artefaktiviitteet, kohde, status=pending ja verification_status=not_run; tapahtumahistoriaan lisätään publication_started, jonka details.content_digest ja details.path yksilöivät sisällön ja tavoitepolun. Commitin on oltava luettavissa takaisin ennen kuin julkista haaraa muutetaan. RSS-adapterissa publication_id luodaan satunnaisena UUIDv4-tunnisteena ja sitä käytetään myös RSS-itemin GUIDina; sama GUID on siten tallessa kanonisessa arkistossa ennen RSS-itemin kirjoittamista. HTML-julkaisu käyttää muuttumatonta, publication_id:n yksilöimää polkua.
 
@@ -313,6 +319,9 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.32 – 3.12.2026:** erotettiin nykyinen #333:n arkistohaaraan jonottava V2-toteutus hyväksytystä tavoitemallista (#344), jossa kaikki keskeneräiset tehtävät ja niiden operatiivinen run-/event-tila säilyvät main-haarassa ja siirretään arkistoon vasta terminaalitilassa. Täsmennettiin archive-first-siirron palautuminen sekä julkaisuvalmistelun yhteensovitus, jotta tehtävää ei arkistoida ennen pakollisen julkaisu- ja varmennusketjun päättymistä.
+
 
 - **1.0.30 – 3.12.2026:** HTML-adapteri tarkistaa, että nimestä johdettu slug vastaa näkyvää julkaisun otsikkoa, ja estää eri otsikoiden slug-törmäyksen ennen olemassa olevan tutkimussivun päivittämistä. Sama otsikko voi silti laajentua myöhemmässä ajossa samaan polkuun.
 
