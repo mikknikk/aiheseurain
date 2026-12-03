@@ -302,7 +302,8 @@ jobs:
                 --software-revision "$SOFTWARE_REVISION" \
                 --instance-revision "$expected_head" \
                 --trigger "$TRIGGER_TYPE" \
-                --workflow-run-id "$GITHUB_RUN_ID" 2>&1)
+                --workflow-run-id "$GITHUB_RUN_ID" \
+                --archive-root ../archive 2>&1)
               scheduler_status=$?
             fi
             set -e
