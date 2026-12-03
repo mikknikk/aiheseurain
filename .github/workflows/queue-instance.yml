@@ -192,9 +192,23 @@ jobs:
                 fi
               done
 
+              for task_file in data/producer/tasks/*/task.json; do
+                python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
+              done
               for task_file in ../archive/tasks/*/task.json; do
                 python ../software/scripts/validate_schemas.py \
                   --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
+              done
+              for run_file in data/producer/runs/*/run.json; do
+                python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || return 1
+                event_file="$(dirname "$run_file")/events.jsonl"
+                if [ -f "$event_file" ]; then
+                  python ../software/scripts/validate_schemas.py \
+                    --events-jsonl "$event_file" \
+                    --events-schema ../software/schemas/receiver/event-v2.schema.json || return 1
+                fi
               done
               for run_file in ../archive/runs/*/run.json; do
                 python ../software/scripts/validate_schemas.py \
@@ -278,6 +292,7 @@ jobs:
             }
 
             set +e
+            scheduler_status=0
             validation_output=$(validate_current_snapshot "$expected_head" 2>&1)
             validation_status=$?
             if [ "$validation_status" -ne 0 ]; then
