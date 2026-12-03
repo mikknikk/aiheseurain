@@ -203,7 +203,7 @@ def _task_reference_matches(delivery: dict[str, Any], task: dict[str, Any]) -> b
     # Older immutable task snapshots may not yet contain topic_id; all fields
     # present in the snapshot must still match exactly.
     expected_keys = set(expected)
-    if task_class == "production":
+    if task_class == "production" and delivery.get("schema_version") == "2.1.0":
         expected_keys.add("topic_id")
     return set(actual) == expected_keys and all(actual.get(key) == value for key, value in expected.items())
 
