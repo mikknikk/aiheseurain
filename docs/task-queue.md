@@ -95,7 +95,7 @@ Testit kattavat luokkien peräkkäisrajan, luokan sisäisen ikäjärjestyksen, t
 
 ## V2-production-jonon rajaukset
 
-**Toteutuksen ja tavoitetilan ero:** #333:n nykyinen koodi säilyttää V2-tehtävän ja runin arkistohaarassa jo jonotuksesta lähtien. Käyttäjän 3.12.2026 hyväksymä tavoitemalli #344 muuttaa tämän: kaikki jonossa olevat ja keskeneräiset V2-tehtävät säilytetään `main`-haarassa; arkistoon siirretään vasta terminaalitilaan päättyneet tehtävät. Muutos ei ole vielä toteutettu. Toteutuksen etenemistä seurataan issueissa #343–#344.
+**Toteutuksen ja instanssin runtime-tilan ero:** instanssi käyttää edelleen #333:n arkistomallia, koska sen software pin on ennallaan. #344:n kehitystoteutuksessa uusi V2-tehtävä tallennetaan main-haaraan; vastaanotto, hyväksynnät, A16 ja Pages päivittävät main-runia ja manifestin tiivistettä. Toimituspaketit ja julkaisuintentiot arkistoidaan erikseen. Terminaaliarkistoinnin archive-first-skripti ja orkestrointivaihe on lisätty, mutta koko testaus ja instanssiin käyttöönotto ovat vielä kesken.
 
 - V1:n `data/tehtava.json`-tiedosto, V1-ajohistoria ja niiden validointisäännöt säilyvät ennallaan.
 - V2-production-tehtävä ei koskaan kirjoitu `main`-haaran `data/tehtava.json`-tiedostoon.
