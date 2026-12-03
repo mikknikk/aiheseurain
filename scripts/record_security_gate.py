@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from scripts.process_v2_inbox import read_events, read_json
 from scripts.validate_run import validate_event_stream, validate_run_references
 from scripts.validate_schemas import load_schema_catalog, validate_data
+from scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import utc_now
 
 EVENT_SCHEMA = ROOT / "schemas/receiver/event-v2.schema.json"
@@ -271,11 +272,14 @@ def record_gate(
             raise SecurityGateError("security_gate_run_references_invalid")
         if validate_event_stream(events, run_id, last_event_sequence=len(events)):
             raise SecurityGateError("security_gate_event_history_invalid")
-        run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        event_path.write_text(
-            "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in events),
-            encoding="utf-8",
-        )
+        if is_main_run:
+            persist_main_run_state(main_root, run, events)
+        else:
+            run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            event_path.write_text(
+                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in events),
+                encoding="utf-8",
+            )
     return changed
 
 
