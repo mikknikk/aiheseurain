@@ -2,7 +2,7 @@
 
 **Versio:** 1.0.6  
 **Päiväys:** 3.12.2026  
-**Tila:** määritys- ja tehtäväpyyntösopimukset toteutettu; tunnisteiden ihmisluettava muoto ja historiallisten UUID-viittausten yhteensopivuus toteutetaan issueessa #335  
+**Tila:** määritys- ja tehtäväpyyntösopimukset sekä ihmisluettavat määritystunnisteet toteutettu issueessa #335; V1:n muuttumaton ylläpitopyyntösopimus säilyttää UUIDv4-aliassillan  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
 **Suunnittelutiketti:** [#308](https://github.com/mikknikk/aiheseurain/issues/308)
 
