@@ -93,7 +93,7 @@ class PagesWorkflowTests(unittest.TestCase):
         verify_names = [step["name"] for step in verify_steps]
         self.assertLess(
             verify_names.index("Verify deployed content"),
-            verify_names.index("Record verification result in canonical archive"),
+            verify_names.index("Record verification result in canonical run history"),
         )
 
 
