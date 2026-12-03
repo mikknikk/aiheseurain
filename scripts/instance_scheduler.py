@@ -983,6 +983,7 @@ def main() -> int:
     parser.add_argument("--now", help="Offsetillinen ISO 8601 -aikaleima testaukseen.")
     parser.add_argument("--trigger", choices=("scheduled", "manual"), default="manual")
     parser.add_argument("--workflow-run-id")
+    parser.add_argument("--archive-root", type=Path, help="raportit-arkisto-haaran checkout V2-production-tehtäville.")
     args = parser.parse_args()
     now = args.now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -992,6 +993,7 @@ def main() -> int:
             instance_revision=args.instance_revision,
             trigger_type=args.trigger,
             workflow_run_id=args.workflow_run_id,
+            archive_root=args.archive_root,
         )
     except (KeyError, OSError, TypeError, ValueError) as error:
         print(f"Virhe: jonotarkistus keskeytettiin turvallisesti: {error}", file=sys.stderr)
