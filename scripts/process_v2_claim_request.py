@@ -97,14 +97,44 @@ def process_request(main_root: Path, request_id: str, processed_at: str | None =
     return response
 
 
+def process_pending_requests(main_root: Path, processed_at: str | None = None) -> list[dict[str, Any]]:
+    main_root = main_root.resolve()
+    requests_root = safe_path(main_root, "data/producer/claim-requests")
+    if not requests_root.exists():
+        return []
+    requests: list[tuple[str, str]] = []
+    for path in sorted(requests_root.glob("*.json")):
+        try:
+            request = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise ClaimRequestError(f"claim_request_unreadable:{path.name}") from error
+        request_id = request.get("request_id") if isinstance(request, dict) else None
+        requested_at = request.get("requested_at", "") if isinstance(request, dict) else ""
+        if not isinstance(request_id, str) or path.name != f"{request_id}.json":
+            raise ClaimRequestError(f"claim_request_filename_mismatch:{path.name}")
+        response_path = safe_path(main_root, f"data/producer/claim-responses/{request_id}.json", must_exist=False)
+        if not response_path.is_file():
+            requests.append((requested_at, request_id))
+    results = []
+    for _, request_id in sorted(requests):
+        results.append(process_request(main_root, request_id, processed_at))
+    return results
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Process one V2 producer claim request.")
     parser.add_argument("--main-root", type=Path, required=True)
-    parser.add_argument("--request-id", required=True)
+    parser.add_argument("--request-id")
+    parser.add_argument("--all-pending", action="store_true")
     parser.add_argument("--processed-at")
     args = parser.parse_args()
     try:
-        result = process_request(args.main_root, args.request_id, args.processed_at)
+        if args.all_pending:
+            result = process_pending_requests(args.main_root, args.processed_at)
+        elif args.request_id:
+            result = process_request(args.main_root, args.request_id, args.processed_at)
+        else:
+            parser.error("provide --request-id or --all-pending")
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except (OSError, ValueError) as error:
