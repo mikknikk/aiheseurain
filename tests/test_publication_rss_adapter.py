@@ -197,9 +197,9 @@ class RssPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "html_element_not_allowed"):
             self.prepare()
 
-    def test_rejects_multiple_artifacts_and_non_uuid_publication_ids(self):
+    def test_rejects_multiple_artifacts_and_invalid_publication_ids(self):
         with self.assertRaisesRegex(PublicationError, "rss_publication_id_invalid"):
-            self.prepare("not-a-uuid")
+            self.prepare("Not a valid ID")
         with self.assertRaisesRegex(PublicationError, "rss_adapter_requires_single_artifact"):
             self.adapter.prepare(
                 publication_id="123e4567-e89b-42d3-a456-426614174000",
