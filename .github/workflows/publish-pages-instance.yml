@@ -254,7 +254,7 @@ jobs:
           MAIN_HEAD=$(git -C public rev-parse HEAD)
           git -C public config user.name "github-actions[bot]"
           git -C public config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C public add data/producer/runs
+          git -C public add data/producer/runs data/producer/active-task.json
           if ! git -C public diff --cached --quiet; then
             git -C public commit -m "automation: record public publication commit"
             (cd public && python ../software/scripts/git_cas_push.py \
@@ -336,7 +336,7 @@ jobs:
           MAIN_HEAD=$(git -C public rev-parse HEAD)
           git -C public config user.name "github-actions[bot]"
           git -C public config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C public add data/producer/runs
+          git -C public add data/producer/runs data/producer/active-task.json
           if ! git -C public diff --cached --quiet; then
             git -C public commit -m "security: record pre-deploy A16 verification"
             (cd public && python ../software/scripts/git_cas_push.py \
@@ -482,7 +482,7 @@ jobs:
             --main-revision "${{ needs.prepare.outputs.main_revision }}"
           git -C main config user.name "github-actions[bot]"
           git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C main add data/producer/runs
+          git -C main add data/producer/runs data/producer/active-task.json
           if ! git -C main diff --cached --quiet; then
             git -C main commit -m "automation: record Pages verification result"
             (cd main && python ../software/scripts/git_cas_push.py \
