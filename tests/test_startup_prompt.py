@@ -17,7 +17,7 @@ def registered_prompt(prompt_id: str) -> tuple[dict, Path]:
     entry = entries[0]
     folder = "startup" if entry["prompt_type"] == "startup" else "producer"
     version = entry["canonical_version"]
-    filename = f"v{version}.txt" if folder == "startup" else f"v{version}.txt"
+    filename = f"v{version}.txt"
     path = ROOT / "prompts" / folder / prompt_id / filename
     return entry, path
 
@@ -32,9 +32,12 @@ class StartupPromptTests(unittest.TestCase):
                 entry, path = registered_prompt(prompt_id)
                 self.assertTrue(path.is_file(), f"Rekisteröidyn promptin tiedosto puuttuu: {path}")
                 text = path.read_text(encoding="utf-8")
-                self.assertIn(f"version: {entry['canonical_version']}", text.splitlines()[:5]) if entry["prompt_type"] == "startup" else self.assertIn(
-                    f"versio {entry['canonical_version']}", text.splitlines()[0]
+                expected_header = (
+                    f"version: {entry['canonical_version']}"
+                    if entry["prompt_type"] == "startup"
+                    else f"versio {entry['canonical_version']}"
                 )
+                self.assertIn(expected_header, text.splitlines()[:5])
 
     def test_startup_prompt_uses_direct_manifest_and_finishes_after_inbox_commit(self):
         entry, path = registered_prompt("aiheseurain-chatgpt-producer-startup")
