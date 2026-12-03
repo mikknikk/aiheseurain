@@ -66,7 +66,10 @@ def verify_handoff_package(
         with tarfile.open(fileobj=io.BytesIO(archived), mode="r:") as archive:
             for member in archive.getmembers():
                 relative = PurePosixPath(member.name)
-                if relative.is_absolute() or ".." in relative.parts or not member.name.startswith(f"deliveries/{delivery_id}/"):
+                if relative.is_absolute() or ".." in relative.parts or not (
+                    member.name == f"deliveries/{delivery_id}"
+                    or member.name.startswith(f"deliveries/{delivery_id}/")
+                ):
                     raise ProducerClaimError("inbox_archive_path_invalid")
                 target = extracted_root.joinpath(*relative.parts)
                 if member.isdir():
