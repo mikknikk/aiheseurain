@@ -160,7 +160,7 @@
       "type": "object",
       "properties": {
         "schema_version": {
-          "const": "2.0.0"
+          "enum": ["2.0.0", "2.1.0"]
         },
         "task_class": {
           "enum": [
@@ -326,8 +326,7 @@
               },
               "required": [
                 "production_task_id",
-                "task_type",
-                "topic_id"
+                "task_type"
               ],
               "additionalProperties": false
             },
@@ -359,6 +358,19 @@
             "task_ref",
             "class_result"
           ]
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {"const": "2.1.0"}
+            },
+            "required": ["schema_version"]
+          },
+          "then": {
+            "properties": {
+              "task_ref": {"required": ["topic_id"]}
+            }
+          }
         }
       ],
       "unevaluatedProperties": false
