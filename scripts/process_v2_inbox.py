@@ -131,7 +131,8 @@ def process_delivery_with_retry(
     all_runs: list[dict[str, Any]],
     limits: dict[str, int],
     persist_run: bool = True,
-) -> tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
+    include_full_events: bool = False,
+) -> tuple[dict[str, Any], list[str]] | tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
     """Suorita idempotentti vastaanotto/arkistointi ja retry vain tilapäisille I/O-virheille."""
     current_run = run
     current_events = list(prior_events)
@@ -154,7 +155,7 @@ def process_delivery_with_retry(
                 events=full_events, conflict_revision=conflict_revision,
                 persist_run=persist_run,
             )
-            return result, verified, full_events
+            return (result, verified, full_events) if include_full_events else (result, verified)
         except OSError as error:
             now = utc_now()
             attempt_id = str(uuid.uuid4())
@@ -181,11 +182,12 @@ def process_delivery_with_retry(
                         delivery_path=delivery_path, run=expired["run"],
                         events=full_events, persist_run=persist_run,
                     )
-                    return {
+                    result = {
                         "status": "timed_out", "run": expired["run"],
                         "events": [expired["event"]],
                         "validation": expired["run"].get("validation", {}),
-                    }, [], full_events
+                    }
+                    return (result, [], full_events) if include_full_events else (result, [])
                 failed = fail_receiver_retry(
                     current_run, now=utc_now(), reason=reason,
                     prior_events=current_events,
@@ -196,11 +198,12 @@ def process_delivery_with_retry(
                     delivery_path=delivery_path, run=failed["run"],
                     events=full_events, persist_run=persist_run,
                 )
-                return {
+                result = {
                     "status": "retry_exhausted", "run": failed["run"],
                     "events": [failed["event"]],
                     "validation": failed["run"].get("validation", {}),
-                }, [], full_events
+                }
+                return (result, [], full_events) if include_full_events else (result, [])
             current_run = scheduled["run"]
             current_events.append(scheduled["event"])
             retry_at = current_run["retry_state"]["next_attempt_at"]
@@ -220,11 +223,12 @@ def process_delivery_with_retry(
                     delivery_path=delivery_path, run=current_run,
                     events=current_events, persist_run=persist_run,
                 )
-                return {
+                result = {
                     "status": "timed_out", "run": current_run,
                     "events": current_events[len(prior_events):],
                     "validation": current_run.get("validation", {}),
-                }, [], current_events
+                }
+                return (result, [], current_events) if include_full_events else (result, [])
             attempt_number = int(current_run["retry_state"]["attempt_number"])
 
 
@@ -338,7 +342,7 @@ def process_inbox(
             inbox_root=inbox_root, archive_root=archive_root,
             delivery_path=delivery_path, inbox_revision=inbox_revision,
             prior_events=prior_events, all_runs=all_runs, limits=limits,
-            persist_run=not is_main_run,
+            persist_run=not is_main_run, include_full_events=True,
         )
         if is_main_run:
             persist_main_run_state(main_root, result["run"], full_events)
