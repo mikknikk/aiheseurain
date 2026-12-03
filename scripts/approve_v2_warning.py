@@ -38,6 +38,7 @@ def write_atomic(path: Path, content: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Hyväksy tai hylkää v2-toimituksen varoituslöydökset.")
     parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--delivery-id", required=True)
     parser.add_argument("--decision", choices=("approve", "reject"), required=True)
@@ -46,9 +47,13 @@ def main() -> int:
     parser.add_argument("--now", default=utc_now())
     args = parser.parse_args()
     try:
-        run_path = safe_path(args.archive_root, f"runs/{args.run_id}/run.json")
+        main_run_path = args.main_root / "data/producer/runs" / args.run_id / "run.json" if args.main_root else None
+        is_main_run = main_run_path is not None and main_run_path.is_file()
+        run_root = args.main_root if is_main_run else args.archive_root
+        run_relative = f"data/producer/runs/{args.run_id}" if is_main_run else f"runs/{args.run_id}"
+        run_path = safe_path(run_root, f"{run_relative}/run.json")
         delivery_path = safe_path(args.archive_root, f"deliveries/{args.run_id}/{args.delivery_id}/delivery.json")
-        events_path = safe_path(args.archive_root, f"runs/{args.run_id}/events.jsonl")
+        events_path = safe_path(run_root, f"{run_relative}/events.jsonl")
         run = json.loads(run_path.read_text(encoding="utf-8"))
         delivery = json.loads(delivery_path.read_text(encoding="utf-8"))
         events = read_events(events_path)
