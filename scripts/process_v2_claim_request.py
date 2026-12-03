@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.validate_schemas import load_schema_catalog, validate_data
-from scripts.v2_producer_claim import ProducerClaimError, apply_operation, now_stamp
+from scripts.v2_producer_claim import ProducerClaimError, apply_operation, now_stamp, parse_timestamp
 from scripts.v2_receiver import safe_path
 
 
@@ -102,7 +102,7 @@ def process_pending_requests(main_root: Path, processed_at: str | None = None) -
     requests_root = safe_path(main_root, "data/producer/claim-requests", must_exist=False)
     if not requests_root.exists():
         return []
-    requests: list[tuple[str, str]] = []
+    requests: list[tuple[datetime, str]] = []
     for path in sorted(requests_root.glob("*.json")):
         try:
             request = json.loads(path.read_text(encoding="utf-8"))
@@ -114,7 +114,7 @@ def process_pending_requests(main_root: Path, processed_at: str | None = None) -
             raise ClaimRequestError(f"claim_request_filename_mismatch:{path.name}")
         response_path = safe_path(main_root, f"data/producer/claim-responses/{request_id}.json", must_exist=False)
         if not response_path.is_file():
-            requests.append((requested_at, request_id))
+            requests.append((parse_timestamp(requested_at), request_id))
     results = []
     for _, request_id in sorted(requests):
         results.append(process_request(main_root, request_id, processed_at))
