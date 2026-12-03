@@ -196,7 +196,16 @@ def _task_reference_matches(delivery: dict[str, Any], task: dict[str, Any]) -> b
     else:
         return False
     expected = {key: value for key, value in expected.items() if value is not None}
-    return delivery.get("task_ref") == expected
+    actual = delivery.get("task_ref")
+    if not isinstance(actual, dict):
+        return False
+    # The delivery carries the canonical topic identifier for publication.
+    # Older immutable task snapshots may not yet contain topic_id; all fields
+    # present in the snapshot must still match exactly.
+    expected_keys = set(expected)
+    if task_class == "production":
+        expected_keys.add("topic_id")
+    return set(actual) == expected_keys and all(actual.get(key) == value for key, value in expected.items())
 
 
 def verify_delivery_package(delivery: dict[str, Any], inbox_root: Path,
