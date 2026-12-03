@@ -60,10 +60,10 @@ def verify_handoff_package(
         check=True, capture_output=True,
     ).stdout
     tree_entries: dict[str, tuple[str, str]] = {}
-    for record in listing.split(b"\\0"):
+    for record in listing.split(b"\0"):
         if not record:
             continue
-        metadata, raw_path = record.split(b"\\t", 1)
+        metadata, raw_path = record.split(b"\t", 1)
         mode, object_type, _ = metadata.decode("ascii").split()
         tree_entries[raw_path.decode("utf-8")] = (mode, object_type)
     if delivery_path not in tree_entries:
