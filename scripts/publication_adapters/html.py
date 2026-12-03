@@ -7,8 +7,7 @@ from __future__ import annotations
 
 import html
 import re
-import unicodedata
-from datetime import date, datetime
+from datetime import datetime
 from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urlsplit
@@ -55,6 +54,7 @@ SAFE_ROLES = {
 }
 IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,127}$")
 PUBLICATION_UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+PUBLICATION_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CLASS_LIST = re.compile(r"^[A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*$")
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 
@@ -73,21 +73,6 @@ def _safe_url(value: str) -> bool:
         return False
     parts = value.split("/")
     return bool(value) and all(part not in ("", ".", "..") for part in parts)
-
-
-def _publication_directory_name(title: str, created_at: str | None, publication_id: str) -> str:
-    """Return a readable, deterministic and collision-resistant public directory."""
-    normalized = unicodedata.normalize("NFKD", title.strip())
-    ascii_title = normalized.encode("ascii", "ignore").decode("ascii").lower()
-    slug = re.sub(r"[^a-z0-9]+", "-", ascii_title).strip("-")[:72].rstrip("-")
-    if not slug:
-        slug = "julkaisu"
-    if created_at:
-        parsed = datetime.fromisoformat(created_at.replace("Z", "+00:00")) if ("T" in created_at or " " in created_at) else date.fromisoformat(created_at)
-        published_date = parsed.date().isoformat() if isinstance(parsed, datetime) else parsed.isoformat()
-    else:
-        published_date = "paivays-tuntematon"
-    return f"{slug}-{published_date}-{publication_id[:8]}"
 
 
 def _valid_datetime(value: str) -> bool:
@@ -292,7 +277,7 @@ class HtmlPublicationAdapter:
             raise PublicationError("html_publication_description_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("html_publication_language_invalid")
-        if not PUBLICATION_UUID4.fullmatch(publication_id):
+        if not (PUBLICATION_UUID4.fullmatch(publication_id) or (len(publication_id) <= 120 and PUBLICATION_SLUG.fullmatch(publication_id))):
             raise PublicationError("html_publication_id_invalid")
 
         title_html = html.escape(title.strip(), quote=True)
@@ -302,7 +287,7 @@ class HtmlPublicationAdapter:
         supersedes_id = request.get("supersedes_publication_id")
         if supersedes_id is not None and (
             not isinstance(supersedes_id, str)
-            or not PUBLICATION_UUID4.fullmatch(supersedes_id)
+            or not (PUBLICATION_UUID4.fullmatch(supersedes_id) or (len(supersedes_id) <= 120 and PUBLICATION_SLUG.fullmatch(supersedes_id)))
         ):
             raise PublicationError("html_supersedes_publication_id_invalid")
         supersedes_meta = (
