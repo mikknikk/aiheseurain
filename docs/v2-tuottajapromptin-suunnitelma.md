@@ -1,6 +1,6 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.8  
+**Versio:** 1.0.9  
 **Tila:** yleiskäyttöinen tuottajaprompti on rekisteröity; ChatGPT-käynnistysprompti 1.0.1 ja #339:n claim/lease-pyyntömalli ovat kehitystoteutuksessa. Startup-prompti on edelleen planned-tilassa, koska #340–#342, instanssin claim-workflow-asennus ja erillinen käyttöönottohyväksyntä puuttuvat.  
 **Päivitetty:** 3.12.2026
 
