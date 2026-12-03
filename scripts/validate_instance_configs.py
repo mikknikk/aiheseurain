@@ -470,6 +470,32 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if data.get("task_type") not in task_types:
                 errors.append(f"{loc}.task_type: tuntematon tehtävätyyppi")
+            period = data.get("period")
+            period_requirement = task_type.get("processing", {}).get("period_requirement") if isinstance(task_type, dict) else None
+            if period_requirement == "required" and period is None:
+                errors.append(f"{loc}.period: tehtävätyyppi edellyttää aikaväliä")
+            if period_requirement == "not_used" and period is not None:
+                errors.append(f"{loc}.period: tehtävätyyppi ei käytä aikaväliä")
+            if period is not None:
+                if not isinstance(period, dict) or set(period) != {"from", "to"}:
+                    errors.append(f"{loc}.period: kenttäjoukon on oltava from ja to")
+                else:
+                    try:
+                        period_from = datetime.fromisoformat(period["from"])
+                        if period_from.tzinfo is None or period_from.utcoffset() is None:
+                            raise ValueError("UTC-offset puuttuu")
+                        if timezone_name and period_from.utcoffset() != period_from.astimezone(ZoneInfo(timezone_name)).utcoffset():
+                            errors.append(f"{loc}.period.from: UTC-offset ei vastaa instanssin aikavyöhykettä")
+                        if period["to"] is not None:
+                            period_to = datetime.fromisoformat(period["to"])
+                            if period_to.tzinfo is None or period_to.utcoffset() is None:
+                                raise ValueError("UTC-offset puuttuu")
+                            if timezone_name and period_to.utcoffset() != period_to.astimezone(ZoneInfo(timezone_name)).utcoffset():
+                                errors.append(f"{loc}.period.to: UTC-offset ei vastaa instanssin aikavyöhykettä")
+                            if period_to <= period_from:
+                                errors.append(f"{loc}.period.to: loppuajan on oltava alkuaikaa myöhempi")
+                    except (TypeError, ValueError, ZoneInfoNotFoundError):
+                        errors.append(f"{loc}.period: from/to-arvojen on oltava offsetillisia ISO 8601 -aikaleimoja tai to=null")
             if not isinstance(data.get("settings"), dict):
                 errors.append(f"{loc}.settings: arvon on oltava objekti")
             check_protected_keys(data.get("settings"), f"{loc}.settings", errors)
@@ -595,7 +621,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 "task_type", "settings", "inputs", "publication_targets",
                 "instruction", "execution", "execution_policy",
             }
-            optional = {"topic_id", "profiles", "source_registry", "source_selection"}
+            optional = {"topic_id", "profiles", "source_registry", "source_selection", "period"}
             if not required.issubset(data) or set(data) - required - optional:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa production-tehtävän sopimusta")
             production_id = data.get("production_task_id")
