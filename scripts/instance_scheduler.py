@@ -63,6 +63,40 @@ def write_json(path: Path, value: dict[str, Any]) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+
+
+def load_producer_prompt_reference(software_root: Path, software_revision: str) -> dict[str, str]:
+    """Kiinnitä uusi production-tehtävä rekisterin kanoniseen promptiversioon."""
+    registry_path = software_root / "prompts/registry.json"
+    registry = read_json(registry_path)
+    matches = [
+        item for item in registry.get("prompts", [])
+        if item.get("prompt_id") == "aiheseurain-general-producer"
+        and item.get("prompt_type") == "producer"
+    ]
+    if len(matches) != 1:
+        raise ValueError("Yleiskäyttöisen tuottajapromptin rekisteritietue puuttuu tai ei ole yksikäsitteinen.")
+    entry = matches[0]
+    version = entry.get("canonical_version")
+    if not isinstance(version, str) or not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", version):
+        raise ValueError("Tuottajapromptin rekisterin canonical_version on virheellinen.")
+    path = f"prompts/producer/aiheseurain-general-producer/v{version}.txt"
+    prompt_path = software_root / path
+    if not prompt_path.is_file() or prompt_path.is_symlink():
+        raise ValueError(f"Rekisterin kanonista tuottajapromptia ei löydy: {path}")
+    compatibility = entry.get("compatibility", {})
+    if compatibility.get("task_request_schema_version") != "2.0.0":
+        raise ValueError("Tuottajapromptin tehtäväpyyntöskeemayhteensopivuus ei vastaa V2-skeemaa.")
+    return {
+        "prompt_id": entry["prompt_id"],
+        "version": version,
+        "repository": "software",
+        "path": path,
+        "revision": software_revision,
+        "sha256": hashlib.sha256(prompt_path.read_bytes()).hexdigest(),
+    }
+
+
 def merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     """Yhdistä sisäkkäiset asetukset hyväksytyssä järjestyksessä."""
     result = copy.deepcopy(base)
@@ -661,8 +695,10 @@ def build_task(
             "id": f"production-{production_id}-instructions", "repository": "instance",
             "path": definition["instruction"], "revision": instance_revision,
         })
+        producer_prompt = load_producer_prompt_reference(Path(__file__).resolve().parents[1], software_revision)
         request = {
             "schema_version": "2.0.0", "task_class": "production", "run_id": run_id,
+            "producer_prompt": producer_prompt,
             "software_revision": software_revision, "instance_revision": instance_revision,
             "issued_at": issued_at, "deadline_at": deadline_at,
             "inputs": input_refs, "instructions": instructions,
