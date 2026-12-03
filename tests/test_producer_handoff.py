@@ -160,7 +160,7 @@ class ProducerHandoffTests(unittest.TestCase):
             response = process_request(
                 main_root, request_id, "2026-12-03T20:10:00+02:00", inbox_root
             )
-            self.assertEqual(response["status"], "handed_off")
+            self.assertEqual(response["status"], "handed_off", response)
             self.assertEqual(response["delivery_id"], delivery["delivery_id"])
             self.assertEqual(response["delivery_sha256"], digest)
             saved_run = json.loads((main_root / "data/producer/runs" / run_id / "run.json").read_text())
@@ -200,7 +200,7 @@ class ProducerHandoffTests(unittest.TestCase):
                 return process_request(main_root, request_id, "2026-12-03T20:10:00+02:00", inbox_root)
             first = submit(str(uuid.uuid4()))
             second = submit(str(uuid.uuid4()))
-            self.assertEqual(first["status"], "handed_off")
+            self.assertEqual(first["status"], "handed_off", first)
             self.assertEqual(second["status"], "already_handed_off")
             saved_run = json.loads((main_root / "data/producer/runs" / run_id / "run.json").read_text())
             self.assertEqual(len(saved_run["deliveries"]), 1)
