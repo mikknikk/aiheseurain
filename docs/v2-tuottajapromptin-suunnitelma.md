@@ -1,6 +1,6 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.7  
+**Versio:** 1.0.8  
 **Tila:** yleiskäyttöinen tuottajaprompti on rekisteröity; ChatGPT-käynnistysprompti 1.0.1 ja #339:n claim/lease-pyyntömalli ovat kehitystoteutuksessa. Startup-prompti on edelleen planned-tilassa, koska #340–#342, instanssin claim-workflow-asennus ja erillinen käyttöönottohyväksyntä puuttuvat.  
 **Päivitetty:** 3.12.2026
 
@@ -17,10 +17,10 @@ Pysyvä tunniste ja tiedostopolku:
 - prompt_id: aiheseurain-general-producer
 - prompt_type: producer
 - nimi: Yleiskäyttöinen tuottaja
-- kanoninen versio: 2.0.6
-- tiedosto: prompts/producer/aiheseurain-general-producer/v2.0.6.txt
+- kanoninen versio: 2.0.7
+- tiedosto: prompts/producer/aiheseurain-general-producer/v2.0.7.txt
 
-Versio 2.0.6 lukee aktiivisen tehtävän ja runin main-haaran V2-operatiivisesta polkuavaruudesta sekä tarkistaa tehtäväsnapshotin erillisen `producer_prompt`-viitteen. Aiemmat promptiversiot säilyvät muuttumattomina arkistollisen tallennusmallin yhteensopivuutta varten.
+Versio 2.0.7 lukee aktiivisen tehtävän ja runin main-haaran V2-operatiivisesta polkuavaruudesta sekä tarkistaa tehtäväsnapshotin erillisen `producer_prompt`-viitteen. Aiemmat promptiversiot säilyvät muuttumattomina arkistollisen tallennusmallin yhteensopivuutta varten.
 
 Promptin tunniste ei sisällä versiota. Uudet yhteensopimattomat muutokset saavat uuden MAJOR-version ja uuden tiedoston. Aiemmat promptitiedostot säilyvät muuttumattomina.
 
@@ -114,7 +114,7 @@ Yleiskäyttöinen tuottajaprompti on luotu ja rekisteröity ohjelmistorepoon, mu
 4. julkaisuadaptereita ja niiden varmennusta;
 5. päästä päähän -testejä koko ketjulle.
 
-Yleiskäyttöisen promptin luonti ja rekisteröinti toteutettiin tiketin #316 yhteydessä. ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.0.1 on versionhallinnassa; se luo claim-pyynnön `data/producer/claim-requests/{request_id}.json`-polkuun ja odottaa push-triggeröidyn claim-workflown vastausta `data/producer/claim-responses/{request_id}.json`-polussa. Instanssin workflow-malli on `templates/instance-workflows/producer-claim.yml`, eikä sitä ole vielä asennettu instanssirepoon. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
+Yleiskäyttöisen promptin luonti ja rekisteröinti toteutettiin tiketin #316 yhteydessä. ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.0.1 on versionhallinnassa; yleiskäyttöinen prompti 2.0.7 ohjaa inbox-paketin atomiseen Git Data API -committiin ja startup-prompti luo sen jälkeen varmennetun handoff-claim-pyynnön `data/producer/claim-requests/{request_id}.json`-polkuun ja odottaa push-triggeröidyn claim-workflown vastausta `data/producer/claim-responses/{request_id}.json`-polussa. Instanssin workflow-malli on `templates/instance-workflows/producer-claim.yml`, eikä sitä ole vielä asennettu instanssirepoon. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
 
 ## 10. Erottelu käynnistyspromptista
 
