@@ -143,7 +143,9 @@ def transition(
     producer_status = run.get("producer_status")
     if run.get("task_lifecycle") in {"completed", "failed", "cancelled", "expired"}:
         return {"status": "task_terminal", "run": run, "events": events}
-    if producer_status in {"success", "partial", "failed"}:
+    if producer_status in {"success", "partial", "failed"} or (
+        isinstance(current, dict) and current.get("status") in {"completed", "failed"}
+    ):
         return {"status": "producer_already_finished", "run": run, "events": events}
 
     if operation == "claim":
