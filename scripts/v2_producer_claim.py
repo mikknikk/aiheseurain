@@ -175,7 +175,10 @@ def transition(
                 and prior_event.get("details", {}).get("path") == delivery_path
             )
             if same:
-                return {"status": "already_handed_off", "run": run, "events": events}
+                return {
+                    "status": "already_handed_off", "run": run, "events": events,
+                    "delivery_id": delivery_id, "inbox_revision": inbox_revision,
+                }
             raise ProducerClaimError("delivery_handoff_conflict")
         if prior_receipt or prior_event:
             raise ProducerClaimError("delivery_handoff_partial_record_conflict")
