@@ -91,7 +91,7 @@ def finalize(archive_root: Path, task_revision: str) -> list[str]:
 
 def finalize_main(main_root: Path, task_revision: str | None, instance_repository: str) -> list[str]:
     """Finalize main-branch V2 task preparation after the snapshot CAS commit."""
-    if not SHA.fullmatch(task_revision):
+    if task_revision is not None and not SHA.fullmatch(task_revision):
         raise ValueError("task_revision must be a 40-character lowercase commit SHA.")
     if not isinstance(instance_repository, str) or "/" not in instance_repository:
         raise ValueError("instance_repository must be owner/name.")
