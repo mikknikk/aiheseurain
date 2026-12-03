@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.35  
+**Versio:** 1.0.36  
 **Tila:** hyväksytty suunnitteluratkaisu; vaiheet 10–11 toteutettu ja aito V2-julkaisu varmennettu; #344:n main-haaran operatiivisen tilan, vastaanoton, julkaisun ja terminaaliarkistoinnin kehitystoteutus on osittain tehty ohjelmistorepon main-haarassa; koko tehtäväelinkaaren testaus ja instanssin käyttöönotto ovat vielä kesken  
 **Päivitetty:** 3.12.2026
 
@@ -179,10 +179,10 @@ Julkaisun uudelleenyritys käyttää aina samaa publication_id-tunnistetta ja sa
 - `data/producer/active-task.json`: vakioitu osoitin aktiiviseen tehtävään ja sen täsmällisiin snapshot-, run- ja promptiviitteisiin.
 - `data/producer/archive-receipts/{run_id}.json`: varmennetun terminaaliarkistoinnin kuitti main-haarassa.
 - `data/producer/claim-requests/{request_id}.json`: muuttumaton tuottajan claim-, heartbeat- tai complete-pyyntö.
-- `data/producer/claim-responses/{request_id}.json`: push-triggeröidyn claim-työnkulun vastaus.
+- `data/producer/claim-responses/{request_id}.json`: push-triggeröidyn claim-työnkulun vastaus. Handoff-vastauksen tilat ovat `handed_off` ja idempotentti `already_handed_off`; vastaus palauttaa lisäksi varmennetun toimitustiivisteen.
 - `data/producer/queue/`: mahdollinen apuindeksi vain, jos toteutus osoittaa sen tarpeelliseksi.
 
-Uuden tehtävän snapshot tallennetaan ensin omaan CAS-commitiinsa; sen SHA asetetaan `task_request.revision`-arvoksi. Toisessa CAS-commitissa tallennetaan run, aloitustapahtumat ja manifesti. Manifestin run-viitteen SHA-256 päivitetään aina, kun operatiivista run- tai tapahtumatilaa muutetaan. Tehtävä aktivoituu vasta jälkimmäisen vaiheen jälkeen. #339:n claim-käsittely vastaanottaa muuttumattoman pyynnön push-triggeröidyllä työnkululla ja tallentaa run-/event-/manifestimuutoksen sekä vastauksen samassa main-CAS-commitissa. Instanssin asennusmalli on ohjelmistorepon `templates/instance-workflows/producer-claim.yml`; sitä ei ole vielä asennettu instanssirepoon.
+Uuden tehtävän snapshot tallennetaan ensin omaan CAS-commitiinsa; sen SHA asetetaan `task_request.revision`-arvoksi. Toisessa CAS-commitissa tallennetaan run, aloitustapahtumat ja manifesti. Manifestin run-viitteen SHA-256 päivitetään aina, kun operatiivista run- tai tapahtumatilaa muutetaan. Tehtävä aktivoituu vasta jälkimmäisen vaiheen jälkeen. #339:n claim-käsittely vastaanottaa muuttumattoman pyynnön push-triggeröidyllä työnkululla ja tallentaa run-/event-/manifestimuutoksen sekä vastauksen samassa main-CAS-commitissa. #340:n handoff-pyyntö viittaa inbox-haaran täsmälliseen commit-revisioon ja `deliveries/{delivery_id}/delivery.json`-polkuun; työnkulku tarkistaa paketin ja artefaktit kyseisestä commitista, laskee metatiedon tiivisteen ja lisää runiin `received`-tilaisen toimituskuitin. `complete`-operaatiota käytetään vain ennen handoffia epäonnistuneen tuottajan sulkemiseen. Instanssin asennusmalli on ohjelmistorepon `templates/instance-workflows/producer-claim.yml`; sitä ei ole vielä asennettu instanssirepoon.
 
 **Osittain toteutetut elinkaarisiirtymät:** vastaanottaja lukee uuden mallin tehtävän, runin ja tapahtumat main-haarasta, arkistoi toimituspaketin erillisenä muuttumattomana aineistona ja kirjoittaa run-/tapahtumapäivityksen main-haaraan. Manuaalinen varoitushyväksyntä, A16-portin tulokset ja Pages-julkaisun tilat päivittävät samaa operatiivista runia. Aktiivisen tehtävän manifestin run-tiiviste pidetään näiden päivitysten yhteydessä ajan tasalla. Vanhojen arkistomallin runien käsittely säilyy taaksepäin yhteensopivana.
 
@@ -300,7 +300,7 @@ V2-tapahtumaskeema määrittelee yhteisen envelope-rakenteen ja ehdolliset viitt
 - muutoksen soveltaminen, palautus ja varmennus;
 - tekninen yritys ja uudelleenyritys.
 
-Tapahtumaryhmiin kuuluvat myös tuottajan claim/lease-siirtymät: producer_claimed, producer_heartbeat, producer_lease_expired, producer_claim_recovered, producer_claim_completed ja producer_failed. Tapahtumat ovat append-only; runin nykyinen producer_claim-tila päivittyy samassa CAS-commitissa tapahtumahistorian ja aktiivisen manifestin run-tiivisteen kanssa. Tapahtumatyyppien täsmällinen luettelo ja details-kenttien skeemat määritellään toteutusskeemoissa. Tässä dokumentissa päätetään tapahtumaryhmät ja vastuunjako, ei ylläpidetä rinnakkaista yksityiskohtaista tapahtumaluetteloa.
+Tapahtumaryhmiin kuuluvat myös tuottajan claim/lease-siirtymät: producer_claimed, producer_heartbeat, producer_lease_expired, producer_claim_recovered, producer_claim_completed ja producer_failed. Inbox-luovutuksesta kirjataan producer_delivery_handoff, joka sisältää toimitustunnisteen, inbox-commitin SHA:n, paketin polun ja kanonisen toimitusmetadatan SHA-256-tiivisteen. Tapahtumat ovat append-only; runin nykyinen producer_claim-tila päivittyy samassa CAS-commitissa tapahtumahistorian ja aktiivisen manifestin run-tiivisteen kanssa. Tapahtumatyyppien täsmällinen luettelo ja details-kenttien skeemat määritellään toteutusskeemoissa. Tässä dokumentissa päätetään tapahtumaryhmät ja vastuunjako, ei ylläpidetä rinnakkaista yksityiskohtaista tapahtumaluetteloa.
 
 ## 6. Säilytys ja yhteensopivuus
 
