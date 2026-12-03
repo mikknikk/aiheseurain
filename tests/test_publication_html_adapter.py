@@ -60,6 +60,18 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         self.assertNotIn("<rss", document.lower())
         self.assertNotIn("<script", document.lower())
 
+    def test_uses_name_derived_publication_slug_without_date_or_uuid(self):
+        result = self.adapter.prepare(
+            publication_id="jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena",
+            request={"topic_id": "jakalat", "task_type": "research"},
+            target=self.target,
+            artifacts={"research-report": self.artifact},
+        )
+        self.assertEqual(
+            result.path,
+            "publications/jakalat/research/jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena/index.html",
+        )
+
     def test_escapes_title_and_description(self):
         self.target["settings"] = {"title": "A & B <C>", "description": "D & E"}
         document = self.prepare().content.decode("utf-8")
