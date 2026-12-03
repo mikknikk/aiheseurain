@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import re
 import sys
@@ -795,8 +796,9 @@ def process_instance(
     instance_revision: str,
     trigger_type: str = "manual",
     workflow_run_id: str | None = None,
+    archive_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Valitse ja kirjoita enintään yksi tehtäväpyyntö tai vapauta ratkaistu tehtävä."""
+    """Valitse yksi tehtävä; V2-production kirjoitetaan arkistohaaran stagingiin."""
     if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
         raise ValueError("Ohjelmisto- ja instanssirevision on oltava 40-merkkisiä commit-SHA-tunnisteita.")
     instance = read_json(root / "config/instance.json")
@@ -810,9 +812,10 @@ def process_instance(
     invalid = candidate_validation_errors(root)
     invalid_paths = set(invalid)
     rejected_candidates = invalid_candidate_records(invalid)
-    task_types, profiles, topics, maintenance_tasks = load_configurations(root, invalid_paths)
-    runs, events = load_history(root)
+    task_types, profiles, topics, maintenance_tasks, production_tasks = load_configurations(root, invalid_paths)
+    runs, events = load_history(root, archive_root)
     requests = load_manual_requests(root, invalid_paths)
+    production_requests = load_manual_production_requests(root, invalid_paths)
     consumed_requests, consumed_events, scheduled_slots = consumed_trigger_ids(runs)
 
     active_path = root / "data/tehtava.json"
