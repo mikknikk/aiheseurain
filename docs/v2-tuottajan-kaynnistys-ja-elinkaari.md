@@ -1,6 +1,6 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.2  
+**Versio:** 1.0.4  
 **Päiväys:** 3.12.2026  
 **Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit #336–#344 avattu; kaksivaiheinen CAS-suojattu main-tallennusmalli hyväksytty  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
@@ -21,7 +21,7 @@ Aiheseuraimessa on jo yleiskäyttöinen tuottajaprompti:
 
 Tämä ei yksinään ole ChatGPT:n ajoitettuun tehtävään kopioitava käynnistysprompti. Se ei määritä turvallisesti, miten ajoitettu tehtävä löytää aktiivisen runin, varaa sen tai valitsee tehtävän käyttämän tuottajapromptin.
 
-Uusi erillinen käynnistysprompti suunnitellaan promptityypille startup, esimerkiksi tunnisteella aiheseurain-chatgpt-producer-startup. Sen versionhallittu teksti tallennetaan prompts/startup/-hakemistoon ja rekisteröidään prompts/registry.json-tiedostoon. Tarkka tunniste ja versio vahvistetaan toteutustiketissä.
+Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.0`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.0.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Prompti ei ole käyttöönotettavissa ennen varaus-, tallennus- ja handoff-mekanismien toteutusta sekä erillistä käyttöönottohyväksyntää.
 
 Käynnistyspromptin tehtävä on:
 1. lukea tämän promptin ja ohjelmiston versionhallintaan sidotut yleiset ohjeet;
