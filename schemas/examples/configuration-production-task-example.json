@@ -11,17 +11,26 @@
   },
   "inputs": [],
   "publication_targets": [
-    {"id": "research-html", "format": "html", "enabled": false, "settings": {}},
-    {"id": "research-rss", "format": "rss", "enabled": false, "settings": {}}
+    {
+      "id": "research-html",
+      "format": "html",
+      "enabled": false,
+      "settings": {}
+    },
+    {
+      "id": "research-rss",
+      "format": "rss",
+      "enabled": false,
+      "settings": {}
+    }
   ],
   "instruction": "docs/production-tasks/example-research.md",
-  "execution": {"mode": "manual"},
+  "execution": {
+    "mode": "manual"
+  },
   "execution_policy": {
     "task": {
       "deadline_seconds": 86400,
-      "claim_lease_seconds": 300,
-      "heartbeat_interval_seconds": 60,
-      "max_claim_attempts": 2,
       "retry": {
         "max_attempts": 1,
         "initial_delay_seconds": 60,
