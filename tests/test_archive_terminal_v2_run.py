@@ -143,19 +143,24 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             repeated = finalize_archive(main, archive, archive_revision, now="2026-12-03T21:02:00+02:00")
             self.assertEqual(repeated["status"], "already_finalized")
 
-    def test_failed_producer_does_not_wait_for_missing_receiver_handoff(self):
+    def test_terminal_failure_cancellation_and_expiry_do_not_wait_for_missing_receiver(self):
         from scripts.archive_terminal_v2_run import terminal_blocker
 
-        run = {
-            "task_lifecycle": "failed",
-            "producer_status": "failed",
-            "producer_claim": {"status": "failed"},
-            "receiver_status": "pending",
-            "approval": [],
-            "changes": [],
-            "publications": [],
-        }
-        self.assertIsNone(terminal_blocker(run))
+        for lifecycle, producer_status in (
+            ("failed", "failed"),
+            ("cancelled", "not_started"),
+            ("expired", "not_started"),
+        ):
+            with self.subTest(lifecycle=lifecycle):
+                run = {
+                    "task_lifecycle": lifecycle,
+                    "producer_status": producer_status,
+                    "receiver_status": "pending",
+                    "approval": [],
+                    "changes": [],
+                    "publications": [],
+                }
+                self.assertIsNone(terminal_blocker(run))
 
     def test_pending_publication_blocks_terminal_archive(self):
         with tempfile.TemporaryDirectory() as temp:
