@@ -12,6 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import ReceiverError, decide_warning_review, safe_path, utc_now
 
 
@@ -61,13 +62,16 @@ def main() -> int:
             run, delivery, events, decision=args.decision, actor_id=args.actor_id,
             archive_revision=args.archive_revision, decided_at=args.now,
         )
-        run_text = json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n"
-        events_text = "".join(
-            json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
-            for event in events + result["events"]
-        )
-        write_atomic(run_path, run_text)
-        write_atomic(events_path, events_text)
+        if is_main_run:
+            persist_main_run_state(args.main_root, result["run"], events + result["events"])
+        else:
+            run_text = json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n"
+            events_text = "".join(
+                json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
+                for event in events + result["events"]
+            )
+            write_atomic(run_path, run_text)
+            write_atomic(events_path, events_text)
         print(json.dumps({"run_id": args.run_id, "delivery_id": args.delivery_id, "status": result["status"]}))
         return 0
     except (OSError, ValueError, ReceiverError) as error:
