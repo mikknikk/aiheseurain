@@ -91,6 +91,35 @@ class InstanceSchedulerTests(unittest.TestCase):
         ):
             (self.root / path).write_text("# Test instruction\n", encoding="utf-8")
 
+    def add_production_configuration(self, mode="manual"):
+        production_id = "3b1a2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+        self.write("config/task-types/research.json", {
+            "schema_version": "2.0.0", "id": "research",
+            "description": "Research task type",
+            "config_schema": {"repository": "software", "path": "schemas/configuration/task-type-config/research.schema.json"},
+            "defaults": {}, "overridable_paths": ["/question", "/scope"],
+            "processing": {"purpose": "structured_research_and_synthesis", "period_requirement": "optional"},
+            "default_sources": [], "required_sources": [],
+            "instruction": "docs/task-types/research.md", "execution_policy": POLICY,
+        })
+        (self.root / "docs/task-types/research.md").write_text("# Research instructions\n", encoding="utf-8")
+        (self.root / "docs/production-tasks/research.md").write_text("# Production instructions\n", encoding="utf-8")
+        execution = {"mode": mode}
+        if mode == "scheduled":
+            execution["schedule"] = "0 9 * * *"
+        elif mode == "event":
+            execution["event_type"] = "run_failed"
+        self.write("config/production-tasks/research.json", {
+            "schema_version": "1.0.0", "production_task_id": production_id,
+            "description": "Test production research", "enabled": True,
+            "task_type": "research", "profiles": [],
+            "settings": {"question": "Test question", "scope": "Test scope"},
+            "inputs": [], "publication_targets": [],
+            "instruction": "docs/production-tasks/research.md",
+            "execution": execution, "execution_policy": POLICY,
+        })
+        return production_id
+
     def assert_schema_valid(self, value, schema_relative):
         schema_path = ROOT / "schemas" / schema_relative
         errors = validate_data(value, schema_path, self.catalog, schema_relative)
