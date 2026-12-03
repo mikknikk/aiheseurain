@@ -94,6 +94,7 @@ jobs:
           set -euo pipefail
           python software/scripts/prepare_v2_publications.py \
             --archive-root archive \
+            --main-root public \
             --public-root public \
             --payload-root "$RUNNER_TEMP/publication-payloads" \
             --manifest "$RUNNER_TEMP/publication-manifest.json"
@@ -165,6 +166,7 @@ jobs:
           INSTANCE_REVISION=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["branch_revisions"]["main"])' "$RUNNER_TEMP/a16-repository.json")
           python software/scripts/record_security_gate.py \
             --archive-root archive \
+            --main-root public \
             --publication-manifest "$RUNNER_TEMP/publication-manifest.json" \
             --artifact-report "$RUNNER_TEMP/a16-publication-artifacts.json" \
             --repository-report "$RUNNER_TEMP/a16-repository.json" \
@@ -236,7 +238,7 @@ jobs:
           git -C public reset --hard origin/main
           printf '%s\n' "$MAIN_REMOTE_SHA" > "$RUNNER_TEMP/public-commit"
 
-      - name: Record public commit in canonical archive
+      - name: Record public commit in canonical run history
         if: steps.prepare.outputs.has_publications == 'true'
         run: |
           set -euo pipefail
@@ -244,15 +246,25 @@ jobs:
           BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
           python software/scripts/record_pages_result.py \
             --archive-root archive \
+            --main-root public \
             --manifest "$RUNNER_TEMP/publication-manifest.json" \
             --result committed \
             --base-url "$BASE_URL" \
             --main-revision "$(cat "$RUNNER_TEMP/public-commit")"
+          MAIN_HEAD=$(git -C public rev-parse HEAD)
+          git -C public config user.name "github-actions[bot]"
+          git -C public config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C public add data/producer/runs
+          if ! git -C public diff --cached --quiet; then
+            git -C public commit -m "automation: record public publication commit"
+            (cd public && python ../software/scripts/git_cas_push.py \
+              --expected-head "$MAIN_HEAD" --remote origin --branch main)
+          fi
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C archive add runs/
           if ! git -C archive diff --cached --quiet; then
-            git -C archive commit -m "automation: record public publication commit"
+            git -C archive commit -m "automation: record legacy public publication state"
             (cd archive && python ../software/scripts/git_cas_push.py \
               --expected-head "$(cat "$RUNNER_TEMP/archive-head")" \
               --remote origin --branch raportit-arkisto)
@@ -267,6 +279,7 @@ jobs:
           python software/scripts/cleanup_published_inbox.py \
             --archive-root archive \
             --public-root public \
+            --main-root public \
             --inbox-root inbox \
             --manifest "$RUNNER_TEMP/publication-manifest.json" \
             --main-revision "$(cat "$RUNNER_TEMP/public-commit")" \
@@ -310,6 +323,7 @@ jobs:
           INSTANCE_REVISION=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["branch_revisions"]["main"])' "$RUNNER_TEMP/a16-repository.json")
           python software/scripts/record_security_gate.py \
             --archive-root archive \
+            --main-root public \
             --publication-manifest "$RUNNER_TEMP/publication-manifest.json" \
             --artifact-report "$RUNNER_TEMP/a16-pages-artifacts.json" \
             --repository-report "$RUNNER_TEMP/a16-repository.json" \
@@ -318,11 +332,20 @@ jobs:
             --phase pre_pages_deploy \
             --software-revision "${{ inputs.software_revision }}" \
             --instance-revision "$INSTANCE_REVISION"
+          MAIN_HEAD=$(git -C public rev-parse HEAD)
+          git -C public config user.name "github-actions[bot]"
+          git -C public config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C public add data/producer/runs
+          if ! git -C public diff --cached --quiet; then
+            git -C public commit -m "security: record pre-deploy A16 verification"
+            (cd public && python ../software/scripts/git_cas_push.py \
+              --expected-head "$MAIN_HEAD" --remote origin --branch main)
+          fi
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C archive add runs/
           if ! git -C archive diff --cached --quiet; then
-            git -C archive commit -m "security: record pre-deploy A16 verification"
+            git -C archive commit -m "security: record legacy pre-deploy A16 verification"
             (cd archive && python ../software/scripts/git_cas_push.py \
               --expected-head "$(cat "$RUNNER_TEMP/archive-head")" \
               --remote origin --branch raportit-arkisto)
