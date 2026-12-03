@@ -10,6 +10,7 @@ from pathlib import Path
 from scripts.v2_receiver import receive_delivery
 from scripts.publication_adapters.html import HtmlPublicationAdapter
 from scripts.v2_publication import ArtifactInput
+from scripts.v2_publication import ArtifactInput
 from scripts.publication_adapters.rss import RssPublicationAdapter
 from scripts.v2_publication import (
     AdapterRegistry,
@@ -261,6 +262,34 @@ class V2PublicationTests(unittest.TestCase):
                 'name="aiheseurain:supersedes-publication-id" content="323e4567-e89b-42d3-a456-426614174000"',
                 document,
             )
+
+    def test_html_publication_path_is_readable_date_scoped_and_unique(self):
+        publication_id = "63c898ec-5626-4c99-9f15-af5bc67245c8"
+        artifact = ArtifactInput(
+            manifest={
+                "media_type": "text/html",
+                "title": "Jäkälien käyttö ravintona ja ravintoaineiden lähteenä",
+                "created_at": "2026-12-02T20:43:58+02:00",
+            },
+            content=b"<p>Raportin sisalto.</p>",
+        )
+        payload = HtmlPublicationAdapter().prepare(
+            publication_id=publication_id,
+            request={},
+            target={"settings": {"language": "fi"}},
+            artifacts={"lichen-report": artifact},
+        )
+        self.assertEqual(
+            payload.path,
+            "publications/jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena-2026-12-02-63c898ec/index.html",
+        )
+        other = HtmlPublicationAdapter().prepare(
+            publication_id="73c898ec-5626-4c99-9f15-af5bc67245c8",
+            request={},
+            target={"settings": {"language": "fi"}},
+            artifacts={"lichen-report": artifact},
+        )
+        self.assertNotEqual(payload.path, other.path)
 
     def test_html_publication_path_is_readable_date_scoped_and_unique(self):
         publication_id = "63c898ec-5626-4c99-9f15-af5bc67245c8"
