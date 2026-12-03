@@ -192,7 +192,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             main, archive, run_id, _ = self.fixture(Path(temp))
             prepared = prepare_archive(main, archive, now="2026-12-03T21:00:00+02:00")
-            self.commit(archive, "archive terminal V2 run")
+            archive_revision = self.commit(archive, "archive terminal V2 run")
             record_file = archive / prepared["archive_record"]
             record = json.loads(record_file.read_text())
             receipt = main / "data/producer/archive-receipts" / f"{run_id}.json"
@@ -205,7 +205,6 @@ class TerminalV2ArchiveTests(unittest.TestCase):
                 "source": record["source"], "archive": record["archive"],
                 "archived_at": record["archived_at"],
             }), encoding="utf-8")
-            archive_revision = self.commit(archive, "record archive fixture")
             with self.assertRaises(TerminalArchiveError):
                 finalize_archive(main, archive, archive_revision)
 
