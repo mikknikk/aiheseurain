@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 from scripts.instance_scheduler import append_queue_check, process_instance
-from scripts.finalize_v2_queue import finalize as finalize_v2_queue
+from scripts.finalize_v2_queue import finalize_main as finalize_v2_main
 from scripts.task_queue import schedule_retry, start_scheduled_retry
 from scripts.validate_schemas import load_schema_catalog, make_resolver, validate_data
 
@@ -125,7 +125,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         errors = validate_data(value, schema_path, self.catalog, schema_relative)
         self.assertEqual(errors, [])
 
-    def test_manual_production_request_creates_v2_task_in_archive_and_consumes_once(self):
+    def test_manual_production_request_creates_v2_task_in_main_and_consumes_once(self):
         production_id = self.add_production_configuration()
         request_id = "11111111-1111-4111-8111-111111111111"
         request = {
@@ -141,15 +141,15 @@ class InstanceSchedulerTests(unittest.TestCase):
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
         self.assertEqual(result["task_class"], "production")
-        task_path = archive / "tasks" / result["run_id"] / "task.json"
+        task_path = self.root / "data/producer/tasks" / result["run_id"] / "task.json"
         task = json.loads(task_path.read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["request_id"], request_id)
         self.assertEqual(task["production_task_id"], production_id)
         self.assertFalse((self.root / "data/tehtava.json").exists())
         self.assert_schema_valid(task, "task/task-request-v2.schema.json")
-        finalized = finalize_v2_queue(archive, "c" * 40)
+        finalized = finalize_v2_main(self.root, "c" * 40, "test/instance")
         self.assertEqual(finalized, [result["run_id"]])
-        run_path = archive / "runs" / result["run_id"] / "run.json"
+        run_path = self.root / "data/producer/runs" / result["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         self.assertEqual(run["task_request"]["revision"], "c" * 40)
         self.assertEqual(run["trigger"]["request_id"], request_id)
@@ -191,7 +191,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             archive_root=archive,
         )
         self.assertEqual(second["task_class"], "production")
-        first_run_path = archive / "runs" / first["run_id"] / "run.json"
+        first_run_path = self.root / "data/producer/runs" / first["run_id"] / "run.json"
         first_run = json.loads(first_run_path.read_text(encoding="utf-8"))
         self.assertEqual(first_run["task_lifecycle"], "expired")
         self.assertEqual(first_run["outcome"], "timed_out")
