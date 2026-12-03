@@ -1,6 +1,6 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.5  
+**Versio:** 1.0.6  
 **Päiväys:** 3.12.2026  
 **Tila:** määritys- ja tehtäväpyyntösopimukset toteutettu; tunnisteiden ihmisluettava muoto ja historiallisten UUID-viittausten yhteensopivuus toteutetaan issueessa #335  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
@@ -18,7 +18,7 @@ Tavoitteena ei ole muuttaa kaikkea yhdeksi yleiseksi, heikosti validoiduksi JSON
 
 ### Pysyvien määritystunnisteiden muoto
 
-`production_task_id` ja `maintenance_task_id` ovat pysyvien tehtävämääritysten ihmisluettavia slug-tunnisteita. Ne vastaavat määritystiedoston nimeä ilman `.json`-päätettä ja säilyvät vakaina, vaikka asetuksia tai ohjeita päivitetään. Historiallinen UUIDv4 voidaan säilyttää määrityksen `legacy_ids`-kentässä, jotta aiemmat arkistoidut pyynnöt, ajot ja toimitukset voidaan edelleen yhdistää oikeaan määritykseen. Uudet pyynnöt ja tehtävät käyttävät aina kanonista slug-tunnistetta. Yksittäisten pyyntöjen, ajojen, toimitusten ja tapahtumien tunnisteet pysyvät UUIDv4-muodossa. `tracking_id` säilyy tässä muutoksessa nykyisessä UUIDv4-muodossaan.
+`production_task_id` ja `maintenance_task_id` ovat pysyvien tehtävämääritysten ihmisluettavia slug-tunnisteita. Ne vastaavat määritystiedoston nimeä ilman `.json`-päätettä ja säilyvät vakaina, vaikka asetuksia tai ohjeita päivitetään. Historiallinen UUIDv4 voidaan säilyttää määrityksen `legacy_ids`-kentässä, jotta aiemmat arkistoidut pyynnöt, ajot ja toimitukset voidaan edelleen yhdistää oikeaan määritykseen. V2-pyynnöt ja tehtävät käyttävät aina kanonista slug-tunnistetta. V1:n muuttumattomassa ylläpitotehtäväpyyntösopimuksessa käytetään tarvittaessa ensimmäistä UUIDv4-aliasta. Yksittäisten pyyntöjen, ajojen, toimitusten ja tapahtumien tunnisteet pysyvät UUIDv4-muodossa. `tracking_id` säilyy tässä muutoksessa nykyisessä UUIDv4-muodossaan.
 
 
 1. **Tehtäväluokka, tehtävätyyppi ja suoritustapa ovat eri asioita.**
