@@ -195,6 +195,30 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
                 artifacts={"one": self.artifact, "two": self.artifact},
             )
 
+    def test_rejects_different_titles_that_collapse_to_same_slug(self):
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "title": "Foo Bar"},
+            content=b"<p>First</p>",
+        )
+        first = self.adapter.prepare(
+            publication_id="foo-bar",
+            request={"topic_id": "testiaihe", "task_type": "research"},
+            target=self.target,
+            artifacts={"research-report": self.artifact},
+        )
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "title": "Foo-Bar"},
+            content=b"<p>Different research</p>",
+        )
+        with self.assertRaisesRegex(PublicationError, "html_publication_slug_collision"):
+            self.adapter.prepare(
+                publication_id="foo-bar",
+                request={"topic_id": "testiaihe", "task_type": "research"},
+                target=self.target,
+                artifacts={"research-report": self.artifact},
+                existing_content=first.content,
+            )
+
     def test_stable_html_publication_id_reuses_path_for_later_expansion(self):
         first = self.prepare("123e4567-e89b-42d3-a456-426614174000")
         correction = self.prepare("223e4567-e89b-42d3-a456-426614174000")
