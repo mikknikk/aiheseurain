@@ -177,6 +177,18 @@
                 },
                 "retry": {
                   "$ref": "../configuration/task-type-v2.schema.json#/$defs/retryPolicy"
+                },
+                "claim_lease_seconds": {
+                  "type": "integer",
+                  "minimum": 30
+                },
+                "heartbeat_interval_seconds": {
+                  "type": "integer",
+                  "minimum": 10
+                },
+                "max_claim_attempts": {
+                  "type": "integer",
+                  "minimum": 1
                 }
               }
             },
