@@ -114,16 +114,26 @@ def load_manifest(main_root: Path) -> dict[str, Any]:
 
 
 def validate_archive_record(archive_root: Path, record: dict[str, Any]) -> None:
+    run_id = record.get("run_id")
+    if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", run_id):
+        raise TerminalArchiveError("archive_record_run_id_invalid")
     files = record.get("archive", {})
     if not isinstance(files, dict):
         raise TerminalArchiveError("archive_file_manifest_missing")
-    for kind in ("task_snapshot", "run", "events"):
+    expected_paths = {
+        "task_snapshot": f"tasks/{run_id}/task.json",
+        "run": f"runs/{run_id}/run.json",
+        "events": f"runs/{run_id}/events.jsonl",
+    }
+    for kind, expected_path in expected_paths.items():
         item = files.get(kind)
         if not isinstance(item, dict):
             raise TerminalArchiveError(f"archive_reference_missing:{kind}")
         relative = item.get("path")
         digest = item.get("sha256")
-        if not isinstance(relative, str) or not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+        if relative != expected_path:
+            raise TerminalArchiveError(f"archive_reference_path_invalid:{kind}")
+        if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
             raise TerminalArchiveError(f"archive_reference_invalid:{kind}")
         target = safe_path(archive_root, relative)
         if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
@@ -302,8 +312,25 @@ def finalize_archive(
 
     task_ref = manifest.get("task_snapshot", {})
     run_ref = manifest.get("run", {})
-    task_path = safe_path(main_root, task_ref.get("path", ""))
-    run_path = safe_path(main_root, run_ref.get("path", ""))
+    if (
+        not isinstance(task_ref, dict) or task_ref.get("repository") != "instance"
+        or task_ref.get("branch") != "main"
+        or task_ref.get("path") != f"data/producer/tasks/{run_id}/task.json"
+        or not isinstance(run_ref, dict) or run_ref.get("repository") != "instance"
+        or run_ref.get("branch") != "main"
+        or run_ref.get("path") != f"data/producer/runs/{run_id}/run.json"
+    ):
+        raise TerminalArchiveError("active_manifest_reference_invalid_during_finalize")
+    source_main_revision = record.get("source_main_revision")
+    if not isinstance(source_main_revision, str) or not SHA.fullmatch(source_main_revision):
+        raise TerminalArchiveError("archive_source_main_revision_invalid")
+    if subprocess.run(
+        ["git", "-C", str(main_root), "merge-base", "--is-ancestor", source_main_revision, "HEAD"],
+        check=False, capture_output=True,
+    ).returncode != 0:
+        raise TerminalArchiveError("archive_source_main_revision_not_in_history")
+    task_path = safe_path(main_root, task_ref["path"])
+    run_path = safe_path(main_root, run_ref["path"])
     events_path = safe_path(main_root, f"data/producer/runs/{run_id}/events.jsonl")
     source = record.get("source", {})
     current_source = {
@@ -326,9 +353,8 @@ def finalize_archive(
     }
     receipt_path = main_root / "data/producer/archive-receipts" / f"{run_id}.json"
     receipt_bytes = json_bytes(receipt)
-    if receipt_path.exists() and receipt_path.read_bytes() != receipt_bytes:
-        existing = read_json(receipt_path)
-        if existing.get("run_id") != run_id or existing.get("archive_record_sha256") != receipt["archive_record_sha256"]:
+    if receipt_path.exists():
+        if receipt_path.read_bytes() != receipt_bytes:
             raise TerminalArchiveError("main_archive_receipt_conflict")
     else:
         atomic_write(receipt_path, receipt_bytes)
