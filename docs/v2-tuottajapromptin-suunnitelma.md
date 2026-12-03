@@ -1,14 +1,14 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.9  
-**Tila:** yleiskäyttöinen tuottajaprompti on rekisteröity; ChatGPT-käynnistysprompti 1.0.1 ja #339:n claim/lease-pyyntömalli ovat kehitystoteutuksessa. Startup-prompti on edelleen planned-tilassa, koska #340–#342, instanssin claim-workflow-asennus ja erillinen käyttöönottohyväksyntä puuttuvat.  
+**Versio:** 1.0.10  
+**Tila:** yleiskäyttöinen tuottajaprompti on rekisteröity; ChatGPT-käynnistysprompti 1.0.2 ja #339:n claim/lease-pyyntömalli ovat kehitystoteutuksessa. Startup-prompti on edelleen planned-tilassa, koska #340–#342, instanssin claim-workflow-asennus ja erillinen käyttöönottohyväksyntä puuttuvat.  
 **Päivitetty:** 3.12.2026
 
 ## 1. Tavoite
 
-Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.0.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
+Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.2.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
 
-Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa prompts/producer/aiheseurain-general-producer/v2.0.0.txt.
+Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa prompts/producer/aiheseurain-general-producer/v2.0.7.txt.
 
 ## 2. Promptin identiteetti ja versio
 
@@ -114,7 +114,7 @@ Yleiskäyttöinen tuottajaprompti on luotu ja rekisteröity ohjelmistorepoon, mu
 4. julkaisuadaptereita ja niiden varmennusta;
 5. päästä päähän -testejä koko ketjulle.
 
-Yleiskäyttöisen promptin luonti ja rekisteröinti toteutettiin tiketin #316 yhteydessä. ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.0.1 on versionhallinnassa; yleiskäyttöinen prompti 2.0.7 ohjaa inbox-paketin atomiseen Git Data API -committiin ja startup-prompti luo sen jälkeen varmennetun handoff-claim-pyynnön `data/producer/claim-requests/{request_id}.json`-polkuun ja odottaa push-triggeröidyn claim-workflown vastausta `data/producer/claim-responses/{request_id}.json`-polussa. Instanssin workflow-malli on `templates/instance-workflows/producer-claim.yml`, eikä sitä ole vielä asennettu instanssirepoon. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
+Yleiskäyttöisen promptin luonti ja rekisteröinti toteutettiin tiketin #316 yhteydessä. ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.0.2 on versionhallinnassa; yleiskäyttöinen prompti 2.0.7 ohjaa inbox-paketin atomiseen Git Data API -committiin ja startup-prompti luo sen jälkeen varmennetun handoff-claim-pyynnön `data/producer/claim-requests/{request_id}.json`-polkuun ja odottaa push-triggeröidyn claim-workflown vastausta `data/producer/claim-responses/{request_id}.json`-polussa. Instanssin workflow-malli on `templates/instance-workflows/producer-claim.yml`, eikä sitä ole vielä asennettu instanssirepoon. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
 
 ## 10. Erottelu käynnistyspromptista
 
@@ -141,6 +141,8 @@ Jonotus päivittää tehtäväsnapshotin, run-tietueen, tapahtumat ja osoittimen
 Nykyinen aktiivinen jäkälätutkimuksen tehtävä luotiin ennen tehtäväsnapshotin promptiviitteen käyttöönottoa ja nykyinen #333-toteutus säilyttää sen arkistohaarassa. Sitä ei siirretä takautuvasti main-haaraan eikä muuteta. Manifesti osoittaa siihen estetyssä yhteensopivuustilassa, kunnes #337 ja #344 ratkaisevat turvallisen siirtymän.
 
 ## 11. Muutoshistoria
+
+- **1.0.10 – 3.12.2026:** yhdenmukaistettiin käynnistys- ja yleispromptien tiedosto-otsakkeet rekisterin kanonisten versioiden kanssa (startup 1.0.2 ja yleisprompti 2.0.7). Lisättiin regressiotesti, joka varmistaa rekisterin ja promptitiedostojen versionumerot. Täsmennettiin toimitusskeeman nykyinen versio 2.2.0.
 
 - **1.0.5 – 3.12.2026:** päivitettiin tuottajapromptin suunnitelma vastaamaan hyväksyttyä säilytysmallia: kaikki keskeneräiset V2-tehtävät ja niiden ajotila ovat `main`-haarassa, manifesti osoittaa main-haaran tietueisiin ja terminaalitilan aineisto arkistoidaan vasta tehtävän päätyttyä (#344). Nykyisen v2.0.5-promptin arkistopolut kirjattiin nykyiseksi toteutukseksi, joka on päivitettävä ennen käyttöönottoa.
 - **1.0.4 – 3.12.2026:** määriteltiin ChatGPT-käynnistyspromptin vakioitu aktiivisen tehtävän manifesti instanssirepon `main`-haaraan (`data/producer/active-task.json`), arkistoon osoittavat revision-pinned tehtäväviitteet, tyhjän jonon tila sekä CAS-suojattu päivitys. Käynnistyminen estetään puuttuvan promptiviitteen tai muun ristiriidan yhteydessä; startup-prompti ei selaa arkistoa tehtävän löytämiseksi.
