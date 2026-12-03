@@ -56,10 +56,13 @@ def verify_handoff_package(
     if ancestor.returncode != 0:
         raise ProducerClaimError("inbox_revision_not_in_branch_history")
     listing = subprocess.run(
-        ["git", "-C", str(inbox_root), "ls-tree", "-r", "--name-only", "-z", revision, "--", package_prefix],
+        ["git", "-C", str(inbox_root), "ls-tree", "-r", "--name-only", "-z", revision],
         check=True, capture_output=True,
     ).stdout
-    tree_paths = {item.decode("utf-8") for item in listing.split(b"\\0") if item}
+    tree_paths = {
+        path for path in (item.decode("utf-8") for item in listing.split(b"\\0") if item)
+        if path == package_prefix or path.startswith(f"{package_prefix}/")
+    }
     if delivery_path not in tree_paths:
         raise ProducerClaimError("inbox_delivery_metadata_missing")
     metadata_bytes = None
