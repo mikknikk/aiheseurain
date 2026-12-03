@@ -140,6 +140,20 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             receipt = main / "data/producer/archive-receipts" / f"{run_id}.json"
             self.assertEqual(json.loads(receipt.read_text())["archive_revision"], archive_revision)
 
+    def test_failed_producer_does_not_wait_for_missing_receiver_handoff(self):
+        from scripts.archive_terminal_v2_run import terminal_blocker
+
+        run = {
+            "task_lifecycle": "failed",
+            "producer_status": "failed",
+            "producer_claim": {"status": "failed"},
+            "receiver_status": "pending",
+            "approval": [],
+            "changes": [],
+            "publications": [],
+        }
+        self.assertIsNone(terminal_blocker(run))
+
     def test_pending_publication_blocks_terminal_archive(self):
         with tempfile.TemporaryDirectory() as temp:
             main, archive, run_id, _ = self.fixture(Path(temp))
