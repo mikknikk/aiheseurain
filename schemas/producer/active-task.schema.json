@@ -48,8 +48,7 @@
       "type": "object",
       "properties": {
         "repository": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
         },
         "branch": {
           "enum": [
@@ -80,8 +79,7 @@
       "type": "object",
       "properties": {
         "repository": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/repository"
         },
         "branch": {
           "enum": [
