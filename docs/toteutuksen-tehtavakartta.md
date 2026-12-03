@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.124  
+**Versio:** 0.1.125  
 **Päiväys:** 3.12.2026
 
 **Uusin tunnistekäytäntö:** pysyvien production- ja maintenance-määritysten tunnisteet ovat ihmisluettavia slugeja; tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa. Toteutus #335 on valmis ja testattu; production- ja maintenance-määritykset käyttävät ihmisluettavia slugeja, tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa.  
@@ -392,7 +392,7 @@ Keskeiset tehtäväkokonaisuudet:
 
 Nykyistä aktiivista jäkälätehtäväsnapshotia ei muuteta jälkikäteen. Se pysyy legacy-arkistomanifestissa estettynä, kunnes sen elinkaari on käsitelty erikseen; uusi käynnistysprompti ei saa arvata sille puuttuvaa promptiviitettä.
 
-**Toteutuksen eteneminen 3.12.2026:** uusi V2-tehtävä muodostaa promptiviitteen ohjelmistorevision `prompts/registry.json`-rekisteristä. Startup-prompti 1.0.1 ja yleiskäyttöisen tuottajapromptin 2.0.7 main-haaraan sopiva versio on tallennettu ja rekisteröity. #339:n claim/lease-mekanismi, claim-pyyntöjen skeemat, vastaustiedostojen käsittely ja instanssin push-triggeröidyn workflow'n malli on lisätty ohjelmistorepoon. Schedulerin kehityskoodi tallentaa tehtäväsnapshotin ensin `main`-haaran `data/producer/tasks/`-polkuun ja viimeistelee runin, tapahtumat sekä manifestin toisessa CAS-commitissa. Vastaanottaja käsittelee main-runin ja arkistoi toimituspaketin erikseen; julkaisun intentio tallennetaan erillisenä arkistotietueena ja julkaisu-/Pages-tilat main-runissa. Terminaaliarkistoinnin archive-first-skripti ja orkestrointivaihe on lisätty. #341–#342 ja koko elinkaaren testaus ovat vielä kesken, joten kehitystoteutusta ei ole hyväksytty tai kiinnitetty instanssiin. Instanssin ohjelmistorevisiokiinnitystä, cron-käynnistystä tai V1-ajastusta ei ole muutettu.
+**Toteutuksen eteneminen 3.12.2026:** uusi V2-tehtävä muodostaa promptiviitteen ohjelmistorevision `prompts/registry.json`-rekisteristä. Startup-prompti 1.0.2 ja yleiskäyttöisen tuottajapromptin 2.0.7 main-haaraan sopiva versio on tallennettu ja rekisteröity. #339:n claim/lease-mekanismi, claim-pyyntöjen skeemat, vastaustiedostojen käsittely ja instanssin push-triggeröidyn workflow'n malli on lisätty ohjelmistorepoon. Schedulerin kehityskoodi tallentaa tehtäväsnapshotin ensin `main`-haaran `data/producer/tasks/`-polkuun ja viimeistelee runin, tapahtumat sekä manifestin toisessa CAS-commitissa. Vastaanottaja käsittelee main-runin ja arkistoi toimituspaketin erikseen; julkaisun intentio tallennetaan erillisenä arkistotietueena ja julkaisu-/Pages-tilat main-runissa. Terminaaliarkistoinnin archive-first-skripti ja orkestrointivaihe on lisätty. #341–#342 ja koko elinkaaren testaus ovat vielä kesken, joten kehitystoteutusta ei ole hyväksytty tai kiinnitetty instanssiin. Instanssin ohjelmistorevisiokiinnitystä, cron-käynnistystä tai V1-ajastusta ei ole muutettu.
 
 **Tuotokset:** versionhallittu ChatGPT-käynnistysprompti, tehtäväkohtaisesti kiinnitetty tuottajaprompti, turvallinen tuottajan tilakone, kanoninen toimituksen ja päättymisen elinkaari sekä varmennettu tuotantopilotti.
 
