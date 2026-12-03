@@ -158,6 +158,9 @@
         },
         "updated_at": {
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "producer_claim": {
+          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/producerClaim"
         }
       },
       "required": [
@@ -711,6 +714,55 @@
         }
       ],
       "unevaluatedProperties": false
+    },
+    "producerClaim": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "claimed",
+            "completed",
+            "failed",
+            "expired"
+          ]
+        },
+        "claim_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+        },
+        "owner_id": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "claimed_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "heartbeat_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "lease_expires_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "completed_at": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "failure_reason": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "status",
+        "claim_id",
+        "owner_id",
+        "attempt",
+        "claimed_at",
+        "heartbeat_at",
+        "lease_expires_at"
+      ],
+      "additionalProperties": false
     }
   }
 }
