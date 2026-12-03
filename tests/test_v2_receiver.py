@@ -353,6 +353,28 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertTrue((inbox / ".git" / "HEAD").is_file())
             self.assertTrue((inbox / ".git" / "objects").is_dir())
 
+    def test_main_storage_archives_delivery_without_archiving_operational_run(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            delivery, task, run = self.fixture(inbox)
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=inbox,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            paths = archive_delivery(
+                inbox, archive, delivery=delivery,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                run=result["run"], events=result["events"], persist_run=False,
+            )
+            self.assertTrue((archive / "deliveries" / run["run_id"] / delivery["delivery_id"] / "delivery.json").is_file())
+            self.assertFalse((archive / "runs" / run["run_id"] / "run.json").exists())
+            self.assertFalse((archive / "runs" / run["run_id"] / "events.jsonl").exists())
+            self.assertTrue(paths)
+
     def test_rejected_delivery_is_archived_with_full_validation_history(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
