@@ -146,6 +146,8 @@ Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmä
 
 ## 9. Muutoshistoria
 
+- **1.0.7 – 3.12.2026:** nimettiin RSS-lukija uudelleen Lukijaksi ja laajennettiin se lukemaan Aiheseuraimen tuottamat julkisiksi lukuaineistoiksi määritellyt tiedostomuodot. Vähimmäistueksi kirjattiin RSS, itsenäinen HTML ja erikseen julkiseksi lukuaineistoksi määritelty rakenteinen JSON; sisäiset toimituspaketit ja arkistoaineistot rajattiin pois.
+
 - **1.0.6 – 2.12.2026:** linkitettiin production-tuotosten vaiheittaisen laajentamisen yksityiskohtainen periaate keskitettyyn jatkokehitysrekisteriin.
 
 - **1.0.5 – 2.12.2026:** kirjattiin jatkokehitykseen production-tuotosten vaiheittainen laajentaminen myöhemmissä ajoissa, aiempien aineistojen eksplisiittinen syöttäminen, alkuperäketju ja muuttumattomien julkaisujen versiointi.
