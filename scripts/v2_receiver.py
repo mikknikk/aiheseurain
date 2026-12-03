@@ -341,7 +341,10 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         prior_event = next((event for event in history if event.get("event_type") == "delivery_received"
                             and event.get("references", {}).get("delivery_id") == delivery_id), None)
         prior_digest = (prior_event or {}).get("details", {}).get("content_digest")
-        if prior_event and prior_digest == digest:
+        if (
+            prior_event and prior_digest == digest
+            and (not require_handoff or prior_event.get("details", {}).get("head_sha") == delivery_revision)
+        ):
             return {"status": "duplicate", "run": run, "events": [], "validation": run.get("validation", {})}
         if not handoff_matches:
             prior_conflict = next((event for event in history
@@ -419,7 +422,14 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         "validation_status": "passed" if accepted else "failed",
         **({"supersedes_delivery_id": supersedes_delivery_id} if supersedes_delivery_id else {}),
     }
-    updated.setdefault("deliveries", []).append(receipt)
+    if prior:
+        receipt["received_at"] = prior.get("received_at", received_at)
+        updated["deliveries"] = [
+            receipt if item.get("delivery_id") == delivery_id else item
+            for item in updated.get("deliveries", [])
+        ]
+    else:
+        updated.setdefault("deliveries", []).append(receipt)
     updated["validation"] = {
         "status": validation["status"],
         "checks": validation["checks"],
