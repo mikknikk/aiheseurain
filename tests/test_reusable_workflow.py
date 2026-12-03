@@ -99,12 +99,14 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertEqual(queue["jobs"]["validate"]["uses"], "./.github/workflows/instance-start.yml")
 
 
-    def test_queue_refuses_v2_task_requests_until_queue_generation_supports_them(self) -> None:
+    def test_queue_keeps_v2_task_requests_out_of_v1_active_task_file(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn('task_schema_version=$(python -c', content)
         self.assertIn('if [ "$task_schema_version" = "2.0.0" ]; then', content)
-        self.assertIn("V2-tehtäväpyyntö on validoitavissa", content)
-        self.assertIn("V2-jonotustuki kuuluu vaiheeseen 6", content)
+        self.assertIn("V2-tehtäväpyyntöä ei voi sijoittaa V1:n data/tehtava.json-tiedostoon", content)
+        self.assertIn("V2-tehtävät tallennetaan raportit-arkisto-haaraan", content)
+        self.assertIn("--archive-root ../archive", content)
+        self.assertIn("finalize_v2_queue.py", content)
         self.assertIn('if [ "$task_schema_version" != "1.0.0" ]; then', content)
 
     def test_queue_workflow_serializes_and_uses_git_compare_and_swap(self) -> None:
