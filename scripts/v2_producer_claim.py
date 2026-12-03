@@ -178,6 +178,7 @@ def transition(
                 return {
                     "status": "already_handed_off", "run": run, "events": events,
                     "delivery_id": delivery_id, "inbox_revision": inbox_revision,
+                    "delivery_sha256": delivery_digest,
                 }
             raise ProducerClaimError("delivery_handoff_conflict")
         if prior_receipt or prior_event:
@@ -317,6 +318,7 @@ def transition(
         return {
             "status": "handed_off", "run": run, "events": events,
             "delivery_id": delivery_id, "inbox_revision": inbox_revision,
+            "delivery_sha256": delivery_digest,
         }
 
     if operation == "complete":
