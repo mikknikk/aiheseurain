@@ -277,6 +277,12 @@ class HtmlPublicationAdapter:
         unknown = set(settings) - {"title", "description", "language"}
         if unknown:
             raise PublicationError("html_target_setting_not_supported")
+        topic_id = request.get("topic_id")
+        task_type = request.get("task_type")
+        if not isinstance(topic_id, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", topic_id):
+            raise PublicationError("html_publication_topic_id_required")
+        if not isinstance(task_type, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,99}", task_type):
+            raise PublicationError("html_publication_task_type_required")
         title = settings.get("title") or artifact.manifest.get("title")
         description = settings.get("description", artifact.manifest.get("description", ""))
         language = settings.get("language", "fi")
@@ -359,7 +365,7 @@ class HtmlPublicationAdapter:
         if existing_content is not None and existing_content != document_bytes:
             raise PublicationError("html_publication_content_conflict")
         return PublicationPayload(
-            path=f"publications/{_publication_directory_name(title, created_at, publication_id)}/index.html",
+            path=f"publications/{topic_id}/{task_type}/{publication_id}/index.html",
             content=document_bytes,
             media_type="text/html",
         )
