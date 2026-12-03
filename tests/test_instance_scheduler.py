@@ -125,6 +125,80 @@ class InstanceSchedulerTests(unittest.TestCase):
         errors = validate_data(value, schema_path, self.catalog, schema_relative)
         self.assertEqual(errors, [])
 
+    def test_manual_production_request_creates_v2_task_in_archive_and_consumes_once(self):
+        production_id = self.add_production_configuration()
+        request_id = "11111111-1111-4111-8111-111111111111"
+        request = {
+            "schema_version": "1.0.0", "request_id": request_id,
+            "production_task_id": production_id, "requester_id": "human-operator",
+            "requested_at": NOW, "reason": "User requested a new research run",
+        }
+        request_path = self.write(f"data/production-requests/{request_id}.json", request)
+        archive = self.root / "archive"
+        archive.mkdir()
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, archive_root=archive,
+        )
+        self.assertEqual(result["task_class"], "production")
+        task_path = archive / "tasks" / result["run_id"] / "task.json"
+        task = json.loads(task_path.read_text(encoding="utf-8"))
+        self.assertEqual(task["trigger"]["request_id"], request_id)
+        self.assertEqual(task["production_task_id"], production_id)
+        self.assertFalse((self.root / "data/tehtava.json").exists())
+        self.assert_schema_valid(task, "task/task-request-v2.schema.json")
+        finalized = finalize_v2_queue(archive, "c" * 40)
+        self.assertEqual(finalized, [result["run_id"]])
+        run_path = archive / "runs" / result["run_id"] / "run.json"
+        run = json.loads(run_path.read_text(encoding="utf-8"))
+        self.assertEqual(run["task_request"]["revision"], "c" * 40)
+        self.assertEqual(run["trigger"]["request_id"], request_id)
+        self.assert_schema_valid(run, "receiver/run-v2.schema.json")
+        for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
+            self.assert_schema_valid(json.loads(line), "receiver/event-v2.schema.json")
+        self.assertTrue(request_path.exists())
+        second = process_instance(
+            self.root, now="2026-12-01T12:15:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+            archive_root=archive,
+        )
+        self.assertEqual(second["status"], "active_task_exists")
+
+    def test_scheduled_production_task_uses_cron_occurrence(self):
+        self.add_production_configuration(mode="scheduled")
+        archive = self.root / "archive"
+        archive.mkdir()
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, archive_root=archive,
+        )
+        task = json.loads((archive / "tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["task_class"], "production")
+        self.assertEqual(task["trigger"]["scheduled_at"], "2026-12-01T09:00:00+02:00")
+
+    def test_event_production_task_uses_unconsumed_archive_event(self):
+        self.add_production_configuration(mode="event")
+        archive = self.root / "archive"
+        source_run_id = "20261201-080000-p0200-production-source"
+        source_dir = archive / "runs" / source_run_id
+        source_dir.mkdir(parents=True)
+        (source_dir / "run.json").write_text(json.dumps({
+            "schema_version": "2.0.0", "run_id": source_run_id,
+            "task_lifecycle": "completed", "issued_at": "2026-12-01T08:00:00+02:00",
+        }), encoding="utf-8")
+        (source_dir / "events.jsonl").write_text(json.dumps({
+            "event_id": "22222222-2222-4222-8222-222222222222",
+            "run_id": source_run_id, "event_type": "run_failed",
+            "occurred_at": "2026-12-01T08:30:00+02:00",
+        }) + "\n", encoding="utf-8")
+        result = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, archive_root=archive,
+        )
+        task = json.loads((archive / "tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["task_class"], "production")
+        self.assertEqual(task["trigger"]["event_id"], "22222222-2222-4222-8222-222222222222")
+
     def test_queue_check_history_is_separate_and_detects_a_missed_interval(self):
         first = process_instance(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
