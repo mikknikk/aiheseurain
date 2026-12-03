@@ -39,6 +39,14 @@ jobs:
           path: archive
           fetch-depth: 0
 
+      - name: Hae V2:n operatiivinen main-haara
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository }}
+          ref: main
+          path: main
+          fetch-depth: 0
+
       - name: Hae vastaanoton ohjelmistorevisio
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -60,11 +68,14 @@ jobs:
           set -euo pipefail
           INBOX_HEAD=$(git -C inbox rev-parse HEAD)
           ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
+          MAIN_HEAD=$(git -C main rev-parse HEAD)
           echo "$INBOX_HEAD" > "$RUNNER_TEMP/inbox-head"
           echo "$ARCHIVE_HEAD" > "$RUNNER_TEMP/archive-head"
+          echo "$MAIN_HEAD" > "$RUNNER_TEMP/main-head"
           python software/scripts/process_v2_inbox.py \
             --inbox-root inbox \
             --archive-root archive \
+            --main-root main \
             --inbox-revision "$INBOX_HEAD" \
             --manifest-output "$RUNNER_TEMP/v2-cleanup-manifest.json"
 
@@ -81,6 +92,22 @@ jobs:
             (cd archive && python ../software/scripts/git_cas_push.py \
               --expected-head "$(cat "$RUNNER_TEMP/archive-head")" \
               --remote origin --branch raportit-arkisto)
+          fi
+
+
+      - name: Tallenna V2:n operatiivinen run- ja tapahtumatila main-haaraan
+        run: |
+          set -euo pipefail
+          git -C main config user.name "github-actions[bot]"
+          git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C main add data/producer/runs
+          if git -C main diff --cached --quiet; then
+            echo "Main-haaran operatiivinen ajotila ei muuttunut."
+          else
+            git -C main commit -m "automation: update V2 operational run state"
+            (cd main && python ../software/scripts/git_cas_push.py \
+              --expected-head "$(cat "$RUNNER_TEMP/main-head")" \
+              --remote origin --branch main)
           fi
 
       - name: Säilytä inbox-toimitukset julkaisuvarmennukseen asti
