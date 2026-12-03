@@ -83,20 +83,6 @@ jobs:
               --remote origin --branch raportit-arkisto)
           fi
 
-      - name: Poista inboxista vain arkistoidut ja varmennetut toimitukset
+      - name: Säilytä inbox-toimitukset julkaisuvarmennukseen asti
         run: |
-          set -euo pipefail
-          python software/scripts/process_v2_inbox.py \
-            --inbox-root inbox \
-            --cleanup-manifest "$RUNNER_TEMP/v2-cleanup-manifest.json"
-          git -C inbox config user.name "github-actions[bot]"
-          git -C inbox config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C inbox add -A
-          if git -C inbox diff --cached --quiet; then
-            echo "Inbox ei vaatinut muutoksia."
-          else
-            git -C inbox commit -m "automation: remove archived v2 deliveries"
-            (cd inbox && python ../software/scripts/git_cas_push.py \
-              --expected-head "$(cat "$RUNNER_TEMP/inbox-head")" \
-              --remote origin --branch raportit-inbox)
-          fi
+          echo "Inbox-toimituksia ei poisteta vastaanoton jälkeen. Poisto tehdään vasta, kun arkistoitu julkaisu on varmennettu main-haarassa."
