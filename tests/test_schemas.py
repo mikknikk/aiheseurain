@@ -42,7 +42,7 @@ EXAMPLES = {
         "source_selection":{"mode":"inherit","entries":[]},"instruction":"docs/topics/example-topic-v2.md",
         "initial_due_at":"2026-12-02T09:00:00+02:00","publication_targets":[]},
     "configuration/production-task.schema.json": {
-        "schema_version":"1.0.0","production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+        "schema_version":"1.0.0","production_task_id":"example-research",
         "description":"Example production task","enabled":False,"task_type":"research","profiles":[],
         "settings":{"question":"Example question"},"inputs":[],
         "publication_targets":[{"id":"research-html","format":"html","enabled":False,"settings":{}}],
@@ -58,7 +58,7 @@ EXAMPLES = {
         "source_registry":{"repository":"instance","path":"data/sources/registry.json"},
         "source_selection":{"mode":"inherit","entries":[]},"instruction":"docs/topics/example-topic.md"},
     "configuration/maintenance-task.schema.json": {
-        "schema_version":"1.0.0","maintenance_task_id":UUID,"maintenance_type_id":"integrity-review","description":"Example maintenance task",
+        "schema_version":"1.0.0","maintenance_task_id":"integrity-review","maintenance_type_id":"integrity-review","description":"Example maintenance task",
         "enabled":False,"scope":{"kind":"instance","targets":[]},"trigger":{"mode":"manual"},
         "settings":{"activity_level":"advisory","allowed_actions":[]},"instruction":"docs/maintenance/integrity-review.md","execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},"receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
     "configuration/source-registry.schema.json":{"schema_version":"1.0.0","sources":[]},
@@ -88,7 +88,7 @@ EXAMPLES = {
             "execution_policy":{"task":{"deadline_seconds":86400,"retry":{"max_attempts":1,"initial_delay_seconds":60,"multiplier":2,"max_delay_seconds":3600,"jitter_percent":10}},
                 "receiver":{"deadline_seconds":3600,"retry":{"max_attempts":1,"initial_delay_seconds":30,"multiplier":2,"max_delay_seconds":1800,"jitter_percent":10}}}},
         "trigger":{"mode":"manual","request_id":"4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012","requester_id":"user-request","observed_at":"2026-12-02T09:15:00+02:00"},
-        "production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31","task_type":"research"},
+        "production_task_id":"example-research","task_type":"research"},
     "delivery/delivery-metadata.schema.json":{
         "schema_version":"1.0.0","task_class":"tracking","run_id":"run-1","delivery_id":"delivery-1",
         "software_revision":SHA,"instance_revision":SHA,"producer":{"id":"chatgpt","version":"1.0.0"},
