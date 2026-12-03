@@ -913,8 +913,9 @@ def process_instance(
         if not isinstance(deadline, str):
             raise ValueError(f"{active_run.get('run_id')}: aktiiviselta V2-ajolta puuttuu määräaika.")
         if deadline_state(now=now_stamp, deadline_at=deadline) == "timed_out":
-            if archive_root is None:
-                raise ValueError("Aktiivisen V2-ajon vapauttaminen edellyttää raportit-arkisto-haaran checkoutia.")
+            main_run_path = root / "data/producer/runs" / active_run["run_id"] / "run.json"
+            if archive_root is None and not main_run_path.is_file():
+                raise ValueError("Vanhan arkistohaaran V2-ajon vapauttaminen edellyttää raportit-arkisto-haaran checkoutia.")
             active_run["task_lifecycle"] = "expired"
             active_run["outcome"] = "timed_out"
             active_run["receiver_status"] = "timed_out"
