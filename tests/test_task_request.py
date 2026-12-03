@@ -226,7 +226,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
                 {"id": "research-guide", "repository": "instance", "path": "docs/task-types/research.md", "revision": self.instance_sha},
             ],
             "resolved_config": {"timezone": "Europe/Helsinki", "question": "Tutki valittua aihetta.", "execution_policy": policy},
-            "trigger": {"mode": "manual", "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012", "requester_id": "user-request", "observed_at": issued},
+            "trigger": {"mode": "manual", "request_id": "4b5c6d7e-8f90-4a12-8b34-5c6d7e8f9012", "requester_id": "user-request", "request_reason": "Testi manuaalisesta production-pyynnöstä", "observed_at": issued},
             "production_task_id": production_id, "task_type": "research",
         }
 
