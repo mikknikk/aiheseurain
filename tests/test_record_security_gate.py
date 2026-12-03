@@ -58,11 +58,11 @@ class RecordSecurityGateTests(unittest.TestCase):
         repo_report = root / "repository.json"
         repo_report.write_text(json.dumps({
             "passed": True, "blocking_findings": 0,
-            "branches": ["main", "raportit-inbox", "raportit-arkisto"],
+            "branches": ["main", "inbox", "arkisto"],
             "branch_revisions": {
                 "main": "1" * 40,
-                "raportit-inbox": "2" * 40,
-                "raportit-arkisto": "3" * 40,
+                "inbox": "2" * 40,
+                "arkisto": "3" * 40,
             },
         }), encoding="utf-8")
         config_report = root / "configuration.json"
@@ -161,7 +161,7 @@ class RecordSecurityGateTests(unittest.TestCase):
             self.assertEqual(self.call_gate(fixture), 1)
             repository = fixture[3]
             report = json.loads(repository.read_text(encoding="utf-8"))
-            report["branch_revisions"]["raportit-arkisto"] = "5" * 40
+            report["branch_revisions"]["arkisto"] = "5" * 40
             repository.write_text(json.dumps(report), encoding="utf-8")
             self.assertEqual(self.call_gate(fixture), 1)
             events = [json.loads(line) for line in (fixture[-1] / "events.jsonl").read_text().splitlines()]
@@ -202,11 +202,11 @@ class RecordSecurityGateTests(unittest.TestCase):
             fixture = self.fixture(Path(temp))
             fixture[3].write_text(json.dumps({
                 "passed": True, "blocking_findings": 0,
-                "branches": ["main", "raportit-inbox", "raportit-arkisto"],
+                "branches": ["main", "inbox", "arkisto"],
                 "branch_revisions": {
                     "main": "9" * 40,
-                    "raportit-inbox": "2" * 40,
-                    "raportit-arkisto": "3" * 40,
+                    "inbox": "2" * 40,
+                    "arkisto": "3" * 40,
                 },
             }), encoding="utf-8")
             with self.assertRaisesRegex(SecurityGateError, "main_revision_mismatch"):

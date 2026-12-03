@@ -20,20 +20,20 @@ class PublicRepositoryScanTests(unittest.TestCase):
         self._git("config", "user.email", "security-test@example.invalid")
         self._write("README.md", "Public instance test repository\n")
         self._commit("initial")
-        self._git("branch", "raportit-inbox")
-        self._git("branch", "raportit-arkisto")
+        self._git("branch", "inbox")
+        self._git("branch", "arkisto")
         self._git("remote", "add", "origin", str(self.root))
         self._git("update-ref", "refs/remotes/origin/main", "HEAD")
-        self._git("update-ref", "refs/remotes/origin/raportit-inbox", "refs/heads/raportit-inbox")
-        self._git("update-ref", "refs/remotes/origin/raportit-arkisto", "refs/heads/raportit-arkisto")
+        self._git("update-ref", "refs/remotes/origin/inbox", "refs/heads/inbox")
+        self._git("update-ref", "refs/remotes/origin/arkisto", "refs/heads/arkisto")
         self.policy = Path(self.temp.name) / "policy.json"
         self.policy.write_text(json.dumps({
             "schema_version": "1.0.0",
             "repository": "example/instance",
             "branches": {
                 "main": ["README.md", ".gitkeep"],
-                "raportit-inbox": ["README.md", ".gitkeep"],
-                "raportit-arkisto": ["README.md", ".gitkeep"],
+                "inbox": ["README.md", ".gitkeep"],
+                "arkisto": ["README.md", ".gitkeep"],
             },
         }), encoding="utf-8")
 
@@ -80,12 +80,12 @@ class PublicRepositoryScanTests(unittest.TestCase):
     def test_clean_all_branches_and_history_pass(self):
         result = self._scan()
         self.assertTrue(result["passed"])
-        self.assertEqual(result["branches"], ["main", "raportit-arkisto", "raportit-inbox"])
+        self.assertEqual(result["branches"], ["main", "arkisto", "inbox"])
         self.assertGreaterEqual(result["commits_checked"], 3)
 
     def test_report_contains_exact_tip_revision_for_every_required_branch(self):
         result = self._scan()
-        self.assertEqual(set(result["branch_revisions"]), {"main", "raportit-inbox", "raportit-arkisto"})
+        self.assertEqual(set(result["branch_revisions"]), {"main", "inbox", "arkisto"})
         self.assertEqual(result["branch_revisions"]["main"], self._git("rev-parse", "refs/remotes/origin/main").stdout.decode().strip())
 
     def test_secret_removed_from_tip_is_still_found_in_history(self):
@@ -108,7 +108,7 @@ class PublicRepositoryScanTests(unittest.TestCase):
         self.assertTrue(any(item["code"] == "path_not_allowlisted" for item in result["findings"]))
 
     def test_missing_required_branch_fails_closed(self):
-        self._git("update-ref", "-d", "refs/remotes/origin/raportit-inbox")
+        self._git("update-ref", "-d", "refs/remotes/origin/inbox")
         with self.assertRaises(ScanError):
             self._scan()
 

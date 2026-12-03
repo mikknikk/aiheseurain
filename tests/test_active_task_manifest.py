@@ -28,11 +28,11 @@ class ActiveTaskManifestSchemaTests(unittest.TestCase):
             "task_class": "production",
             "run_id": "legacy-production-run",
             "task_snapshot": {
-                "repository": "instance", "branch": "raportit-arkisto",
+                "repository": "instance", "branch": "arkisto",
                 "path": "tasks/legacy-production-run/task.json", "revision": "a" * 40,
             },
             "run": {
-                "repository": "instance", "branch": "raportit-arkisto",
+                "repository": "instance", "branch": "arkisto",
                 "path": "runs/legacy-production-run/run.json",
             },
             "producer_prompt": None,
