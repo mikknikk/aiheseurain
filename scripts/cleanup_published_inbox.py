@@ -1,0 +1,161 @@
+"""Remove inbox copies only after archive and exact main-commit verification."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.process_v2_inbox import read_json
+from scripts.v2_receiver import ReceiverError, cleanup_inbox_after_archive, safe_path
+
+
+def _git_head(root: Path) -> str:
+    result = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    )
+    return result.stdout.strip()
+
+
+def cleanup_published_inbox(
+    archive_root: Path,
+    public_root: Path,
+    inbox_root: Path,
+    manifest_path: Path,
+    main_revision: str,
+) -> list[str]:
+    """Verify every publication and archived package before deleting inbox bytes."""
+    archive_root = archive_root.resolve()
+    public_root = public_root.resolve()
+    inbox_root = inbox_root.resolve()
+    if _git_head(public_root) != main_revision:
+        raise ReceiverError("main_revision_not_checked_out")
+
+    manifest = read_json(manifest_path)
+    if not isinstance(manifest, list):
+        raise ReceiverError("invalid_publication_manifest")
+
+    by_delivery: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for entry in manifest:
+        if not isinstance(entry, dict):
+            raise ReceiverError("invalid_publication_manifest_entry")
+        run_id = entry.get("run_id")
+        delivery_id = entry.get("delivery_id")
+        if not isinstance(run_id, str) or not isinstance(delivery_id, str):
+            raise ReceiverError("publication_manifest_delivery_reference_missing")
+        by_delivery.setdefault((run_id, delivery_id), []).append(entry)
+
+    cleanup_paths: list[str] = []
+    for (run_id, delivery_id), entries in by_delivery.items():
+        run_path = f"runs/{run_id}/run.json"
+        run = read_json(safe_path(archive_root, run_path))
+        accepted = any(
+            item.get("delivery_id") == delivery_id
+            and item.get("status") == "accepted"
+            for item in run.get("deliveries", [])
+        )
+        if not accepted:
+            raise ReceiverError("delivery_not_accepted_in_archive")
+
+        states = {
+            item.get("publication_id"): item
+            for item in run.get("publications", [])
+            if item.get("delivery_id") == delivery_id
+        }
+        if not states:
+            raise ReceiverError("archived_publication_state_missing")
+
+        # For an accumulated feed, only the last staged payload for a shared
+        # path represents the final bytes written to main.
+        final_entry_by_path: dict[str, dict[str, Any]] = {}
+        for entry in entries:
+            final_entry_by_path[entry.get("path")] = entry
+        for path, entry in final_entry_by_path.items():
+            if not isinstance(path, str) or not isinstance(entry.get("payload_sha256"), str):
+                raise ReceiverError("publication_manifest_path_or_digest_missing")
+            published = safe_path(public_root, path)
+            if hashlib.sha256(published.read_bytes()).hexdigest() != entry["payload_sha256"]:
+                raise ReceiverError("main_publication_digest_mismatch")
+
+        for entry in entries:
+            state = states.get(entry.get("publication_id"))
+            if not state or state.get("published_path") != entry.get("path"):
+                raise ReceiverError("archive_publication_reference_mismatch")
+            if state.get("status") == "pending":
+                if state.get("revision") != main_revision:
+                    raise ReceiverError("archive_main_revision_mismatch")
+            elif state.get("status") != "published":
+                raise ReceiverError("publication_not_committed_to_main")
+
+        archived_package = safe_path(
+            archive_root, f"deliveries/{run_id}/{delivery_id}"
+        )
+        inbox_package = safe_path(
+            inbox_root, f"deliveries/{delivery_id}", must_exist=False
+        )
+        if not archived_package.is_dir() or archived_package.is_symlink():
+            raise ReceiverError("archived_delivery_package_missing")
+        if not inbox_package.is_dir() or inbox_package.is_symlink():
+            # Already cleaned by a prior successful attempt.
+            continue
+
+        archived_files = sorted(p for p in archived_package.rglob("*") if p.is_file())
+        if not archived_files:
+            raise ReceiverError("archived_delivery_package_empty")
+        for archived_file in archived_files:
+            if archived_file.is_symlink():
+                raise ReceiverError("archived_delivery_symlink")
+            suffix = archived_file.relative_to(archived_package).as_posix()
+            inbox_file = safe_path(
+                inbox_root, f"deliveries/{delivery_id}/{suffix}"
+            )
+            if inbox_file.read_bytes() != archived_file.read_bytes():
+                raise ReceiverError("inbox_archive_content_mismatch")
+            cleanup_paths.append(inbox_file.relative_to(inbox_root).as_posix())
+
+        inbox_files = sorted(p for p in inbox_package.rglob("*") if p.is_file())
+        if len(inbox_files) != len(archived_files):
+            raise ReceiverError("inbox_archive_file_set_mismatch")
+
+    if cleanup_paths:
+        cleanup_inbox_after_archive(inbox_root, sorted(set(cleanup_paths)))
+    return sorted(set(cleanup_paths))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Clean inbox deliveries only after exact main publication verification."
+    )
+    parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--public-root", type=Path, required=True)
+    parser.add_argument("--inbox-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--main-revision", required=True)
+    parser.add_argument("--output-manifest", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        paths = cleanup_published_inbox(
+            args.archive_root, args.public_root, args.inbox_root,
+            args.manifest, args.main_revision,
+        )
+        args.output_manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.output_manifest.write_text(
+            json.dumps({"paths": paths}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(json.dumps({"removed_paths": paths}, ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, ReceiverError, subprocess.CalledProcessError) as error:
+        print(f"Inbox cleanup stopped safely: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
