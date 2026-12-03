@@ -1,6 +1,6 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.7  
+**Versio:** 1.0.8  
 **Päiväys:** 3.12.2026  
 **Tila:** hyväksytty suunnittelun lähtökohta; #337–#338:n promptiviitteet ja promptit, #343:n manifestiskeema sekä #339:n claim/lease-tilasiirtymät ja push-triggeröity käsittely ovat kehitystoteutuksessa; #344:n main-tallennus, vastaanotto-, julkaisu- ja terminaaliarkistointiketju on osittain tehty; #340–#342 ja koko elinkaaren testaus ovat kesken; instanssin claim-workflowta tai ChatGPT-tuottajaa ei ole aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
@@ -21,7 +21,7 @@ Aiheseuraimessa on jo yleiskäyttöinen tuottajaprompti:
 
 Tämä ei yksinään ole ChatGPT:n ajoitettuun tehtävään kopioitava käynnistysprompti. Se ei määritä turvallisesti, miten ajoitettu tehtävä löytää aktiivisen runin, varaa sen tai valitsee tehtävän käyttämän tuottajapromptin.
 
-Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.1`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Versio 1.0.1 käyttää main-haaran claim-pyyntö- ja vastaustiedostoja sekä erillistä push-triggeröityä claim-työnkulkua. Prompti ei ole käyttöönotettavissa ennen #340–#342:n handoff-, integraatio- ja palautumismekanismeja, instanssin workflow-mallin asentamista ja erillistä käyttöönottohyväksyntää.
+Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.1`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Versio 1.0.1 käyttää main-haaran claim-pyyntö- ja vastaustiedostoja sekä erillistä push-triggeröityä claim-työnkulkua. Yleiskäyttöinen tuottajaprompti 2.0.7 määrittelee inbox-paketin atomisen Git Data API -commitin ja handoff-pyynnön, jossa claim-työnkulku varmentaa täsmällisen inbox-revision sekä artefaktit. Prompti ei ole käyttöönotettavissa ennen #340–#342:n handoff-, integraatio- ja palautumismekanismeja, instanssin workflow-mallin asentamista ja erillistä käyttöönottohyväksyntää.
 
 Käynnistyspromptin tehtävä on:
 1. lukea tämän promptin ja ohjelmiston versionhallintaan sidotut yleiset ohjeet;
