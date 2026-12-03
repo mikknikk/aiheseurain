@@ -95,6 +95,8 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## Muutoshistoria
 
+- **1.10.0 – 4.12.2026:** päivitettiin kanoniset promptiversiot yleispromptiin 2.0.9 ja startup-promptiin 1.1.1. Yhden tuottajan mallissa tuottaja lukee manifestin täsmälliset viitteet, tarkistaa inbox-duplikaatin, toimittaa atomisesti ja lopettaa odottamatta vastaanottotyönkulkua. Claim-/lease-/heartbeat-/handoff-toteutukset ja niitä koskevat testit poistettiin.
+
 - **1.9.0 – 3.12.2026:** startup-prompti päivitettiin versioon 1.0.2. Se käyttää yleiskäyttöisen promptin 2.0.7 atomista inbox-handoffia, odottaa handoff-vastausta ja käyttää complete-operaatiota vain epäonnistuneen tuottajan sulkemiseen. Versio 1.0.1 säilytettiin muuttumattomana.
 
 - **1.8.0 – 3.12.2026:** yleiskäyttöinen tuottajaprompti päivitettiin versioon 2.0.7, jossa inbox-toimitus tehdään yhtenä CAS-suojattuna Git Data API -commitina ja sen jälkeen main-haaraan luodaan varmennettu handoff-pyyntö. Aiempi 2.0.6 säilytettiin muuttumattomana.
