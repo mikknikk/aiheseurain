@@ -7,7 +7,7 @@ Aiheseuraimen ulkoinen Linux-cron käynnistää jokaisella ajastuskerralla täsm
 Tämä instanssin käynnistystyönkulku kutsuu ohjelmistorepositorion uudelleenkäytettävää orkestroijaa. Orkestroija suorittaa saman ajon sisällä seuraavat vaiheet järjestyksessä:
 
 1. **Jonotarkistus** – tarkistaa tehtäväjonon ja muodostaa enintään yhden tehtävän.
-2. **Vastaanotto** – validoi `raportit-inbox`-haaran toimitukset, arkistoi ne kanoniseen `raportit-arkisto`-haaraan ja poistaa inboxista vain onnistuneesti arkistoidut toimitukset.
+2. **Vastaanotto** – validoi `inbox`-haaran toimitukset, arkistoi ne kanoniseen `arkisto`-haaraan ja poistaa inboxista vain onnistuneesti arkistoidut toimitukset.
 3. **Julkaisu** – valmistelee arkistossa hyväksytyt julkaisut, suorittaa A16-tietoturvaportin, julkaisee sisällön `main`-haaraan ja GitHub Pagesiin sekä varmentaa julkisen sisällön.
 
 Vaiheet on ketjutettu GitHub Actionsin `needs`-riippuvuuksilla. Vastaanotto käynnistyy vain jonotuksen onnistuttua, ja julkaisu vain vastaanoton onnistuttua. Epäonnistuminen pysäyttää seuraavat vaiheet; seuraava cron-kerta voi yrittää uudelleen idempotenttien käsittely- ja julkaisusopimusten mukaisesti. Samanaikaiset orkestrointiajot sarjallistetaan, eikä käynnissä olevaa kirjoitusajoa peruta.

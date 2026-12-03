@@ -9,8 +9,8 @@ A16 kattaa ohjelmistorepositorion `mikknikk/aiheseurain`, julkisen instanssirepo
 Instanssirepositorion historiatarkistus kattaa kaikki kolme haaraa:
 
 - `main`
-- `raportit-inbox`
-- `raportit-arkisto`
+- `inbox`
+- `arkisto`
 
 Kaikkien haarojen on oltava mukana. Puuttuva tai ylimääräinen haara, allowlistin ulkopuolinen nykyinen polku tai tarkistamaton Git-objektityyppi estää läpäisyn.
 
@@ -45,7 +45,7 @@ Pakollinen portti on toteutettu ohjelmistorepositorion uudelleenkäytettäväss�
 
 ### Ennen julkista main-kirjoitusta
 
-1. Julkaisutyönkulku hakee täsmälliset `main`-, `raportit-inbox`- ja `raportit-arkisto`-haarojen kärjet.
+1. Julkaisutyönkulku hakee täsmälliset `main`-, `inbox`- ja `arkisto`-haarojen kärjet.
 2. Se skannaa koko instanssirepositorion saavutettavan Git-historian ja nykyiset julkiset polut.
 3. Se tarkistaa molempien repositorioiden riippuvuus- ja Actions-määritykset sekä suorittaa `pip-audit`-tarkistukset.
 4. Se skannaa jokaisen lopullisen staging-payloadin täsmälliset tavut, tarkistaa payloadin SHA-256-tiivisteen ja varmistaa, että tiedosto on sallitussa julkaisupolussa ja muodossa.
