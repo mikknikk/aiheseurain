@@ -424,13 +424,20 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
                 updated.pop("completed_at", None)
         else:
             if supersedes_delivery_id:
-                prior_receipt = next(
-                    item for item in updated["deliveries"]
-                    if item.get("delivery_id") == supersedes_delivery_id
-                )
-                prior_receipt["status"] = "superseded"
+                # A run has one current accepted delivery. Preserve all prior
+                # accepted receipts as superseded history when a correction
+                # becomes the new accepted delivery.
+                prior_ids = {
+                    item.get("delivery_id")
+                    for item in updated["deliveries"]
+                    if item.get("delivery_id") != delivery_id
+                    and item.get("status") == "accepted"
+                }
+                for prior_receipt in updated["deliveries"]:
+                    if prior_receipt.get("delivery_id") in prior_ids:
+                        prior_receipt["status"] = "superseded"
                 for publication in updated.get("publications", []):
-                    if publication.get("delivery_id") == supersedes_delivery_id:
+                    if publication.get("delivery_id") in prior_ids:
                         publication["status"] = "superseded"
             updated["accepted_delivery_id"] = delivery_id
             updated["artifacts"] = [
@@ -517,13 +524,17 @@ def decide_warning_review(run: dict[str, Any], delivery: dict[str, Any],
     if decision == "approve":
         supersedes_delivery_id = delivery.get("supersedes_delivery_id")
         if supersedes_delivery_id:
-            prior_receipt = next(
-                item for item in updated["deliveries"]
-                if item.get("delivery_id") == supersedes_delivery_id
-            )
-            prior_receipt["status"] = "superseded"
+            prior_ids = {
+                item.get("delivery_id")
+                for item in updated["deliveries"]
+                if item.get("delivery_id") != delivery_id
+                and item.get("status") == "accepted"
+            }
+            for prior_receipt in updated["deliveries"]:
+                if prior_receipt.get("delivery_id") in prior_ids:
+                    prior_receipt["status"] = "superseded"
             for publication in updated.get("publications", []):
-                if publication.get("delivery_id") == supersedes_delivery_id:
+                if publication.get("delivery_id") in prior_ids:
                     publication["status"] = "superseded"
         updated["accepted_delivery_id"] = delivery_id
         updated["artifacts"] = [
