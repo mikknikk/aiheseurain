@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 
-CLASSES = ("tracking", "maintenance")
+CLASSES = ("tracking", "production", "maintenance")
 
 
 def parse_time(value: str) -> datetime:
@@ -67,6 +67,38 @@ def maintenance_trigger_is_eligible(
         if manual_request.get("maintenance_task_id") != trigger.get("maintenance_task_id"):
             return False, "manual_task_mismatch"
         if not manual_request.get("requester_id") or not manual_request.get("request_id"):
+            return False, "manual_request_invalid"
+        return True, "manual_request_match"
+    return False, "unknown_trigger"
+
+
+
+def production_trigger_is_eligible(
+    execution: dict[str, Any],
+    *,
+    scheduled_due: bool = False,
+    event: dict[str, Any] | None = None,
+    manual_request: dict[str, Any] | None = None,
+    consumed_event_ids: set[str] | None = None,
+) -> tuple[bool, str]:
+    """Tarkista production-määrityksen triggeri ja sen eksplisiittinen syöte."""
+    mode = execution.get("mode")
+    consumed = consumed_event_ids or set()
+    if mode == "scheduled":
+        return (scheduled_due, "scheduled_due" if scheduled_due else "not_due")
+    if mode == "event":
+        if not execution.get("event_type") or not event:
+            return False, "event_missing"
+        event_id = event.get("event_id")
+        if event.get("event_type") != execution["event_type"] or not event_id:
+            return False, "event_mismatch"
+        if event_id in consumed:
+            return False, "duplicate_event"
+        return True, "event_match"
+    if mode == "manual":
+        if not manual_request:
+            return False, "manual_request_missing"
+        if manual_request.get("production_task_id") is None or not manual_request.get("request_id"):
             return False, "manual_request_invalid"
         return True, "manual_request_match"
     return False, "unknown_trigger"
@@ -127,15 +159,12 @@ def select_candidate(
     if not available:
         return {"selected": None, "expired": sorted(expired), "rejected": rejected}
 
-    if len(available) == 2 and last_task_class in CLASSES:
-        other = "maintenance" if last_task_class == "tracking" else "tracking"
-        if consecutive_count >= max_consecutive_same_class:
-            selected_class = other
-        else:
-            selected_class = min(
-                available,
-                key=lambda name: (eligible[name][0]["_due"], name),
-            )
+    if len(available) > 1 and last_task_class in available and consecutive_count >= max_consecutive_same_class:
+        alternatives = [name for name in available if name != last_task_class]
+        selected_class = min(
+            alternatives,
+            key=lambda name: (eligible[name][0]["_due"], name),
+        )
     else:
         selected_class = min(
             available,
