@@ -67,7 +67,8 @@
         "producer_lease_expired",
         "producer_claim_recovered",
         "producer_claim_completed",
-        "producer_failed"
+        "producer_failed",
+        "producer_delivery_handoff"
       ]
     },
     "occurred_at": {
