@@ -239,7 +239,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
         self.assertEqual(result.get("status"), "task_created", result)
-        task = json.loads((archive / "tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
         self.assertEqual(result["task_class"], "production")
         self.assertEqual(task["trigger"]["event_id"], "22222222-2222-4222-8222-222222222222")
 
