@@ -50,6 +50,39 @@ class V2RunEventTests(unittest.TestCase):
         self.assertNotEqual(run["task_request"]["revision"], run["instance_revision"])
         self.assertEqual(validate_run_references(run), [])
 
+    def test_superseded_publication_can_reference_previous_delivery(self):
+        run = self.example("run-production-v2-example.json")
+        old_delivery_id = run["accepted_delivery_id"]
+        old_receipt = next(item for item in run["deliveries"] if item["delivery_id"] == old_delivery_id)
+        old_receipt["status"] = "superseded"
+        new_delivery_id = "9a2c4e6f-8b10-4d2a-9c4e-6f8b10d2a9c4"
+        run["deliveries"].append({
+            "delivery_id": new_delivery_id,
+            "path": f"deliveries/{run['run_id']}/{new_delivery_id}/delivery.json",
+            "revision": "a" * 40,
+            "received_at": "2026-12-03T10:00:00+02:00",
+            "status": "accepted",
+            "validation_status": "passed",
+            "supersedes_delivery_id": old_delivery_id,
+        })
+        run["accepted_delivery_id"] = new_delivery_id
+        run["artifacts"] = [
+            {"delivery_id": new_delivery_id, "artifact_id": item["artifact_id"]}
+            for item in run["artifacts"]
+        ]
+        for publication in run["publications"]:
+            publication["status"] = "superseded"
+        run["publications"].append({
+            "publication_id": "8b10d2a9-c4e6-4f8b-9a2c-4e6f8b10d2a9",
+            "publication_request_id": "corrected-publication",
+            "delivery_id": new_delivery_id,
+            "target_id": "research-html",
+            "artifact_ids": [run["artifacts"][0]["artifact_id"]],
+            "status": "pending",
+        })
+        self.assertEqual(validate_run_references(run), [])
+        self.assertEqual(validate_data(run, RUN_SCHEMA, self.catalog, "superseded-publication-run"), [])
+
     def test_run_rejects_missing_accepted_delivery(self):
         run = self.example("run-production-v2-example.json")
         run["accepted_delivery_id"] = "11111111-1111-4111-8111-111111111111"
