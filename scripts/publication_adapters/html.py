@@ -359,6 +359,10 @@ class HtmlPublicationAdapter:
         # A stable publication_id identifies the continuing research page.
         # A later run may expand that page in place; same-run retries are guarded
         # by the canonical publication_started event digest in v2_publication.
+        if existing_content is not None:
+            expected_heading = f"<h1>{html.escape(title)}</h1>".encode("utf-8")
+            if expected_heading not in existing_content:
+                raise PublicationError("html_publication_slug_collision")
         document_bytes = document.encode("utf-8")
         return PublicationPayload(
             path=f"publications/{topic_id}/{task_type}/{publication_id}/index.html",
