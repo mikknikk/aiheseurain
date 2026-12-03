@@ -131,6 +131,7 @@
         "mode": {"enum": ["manual", "scheduled", "event"]},
         "requester_id": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
         "request_id": {"$ref": "../common/primitives.schema.json#/$defs/uuidv4"},
+        "request_reason": {"type": "string", "minLength": 1, "maxLength": 2000},
         "schedule": {"type": "string", "minLength": 1, "maxLength": 100},
         "scheduled_at": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
         "event_type": {"$ref": "../common/primitives.schema.json#/$defs/identifier"},
@@ -144,7 +145,7 @@
         {
           "if": {"properties": {"mode": {"const": "manual"}}, "required": ["mode"]},
           "then": {
-            "required": ["request_id", "requester_id"],
+            "required": ["request_id", "requester_id", "request_reason"],
             "not": {"anyOf": [
               {"required": ["schedule"]}, {"required": ["scheduled_at"]},
               {"required": ["event_type"]}, {"required": ["event_id"]},
@@ -157,7 +158,7 @@
           "then": {
             "required": ["schedule", "scheduled_at"],
             "not": {"anyOf": [
-              {"required": ["request_id"]}, {"required": ["requester_id"]},
+              {"required": ["request_id"]}, {"required": ["requester_id"]}, {"required": ["request_reason"]},
               {"required": ["event_type"]}, {"required": ["event_id"]},
               {"required": ["source_run_id"]}
             ]}
