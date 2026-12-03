@@ -376,8 +376,9 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_scheduled_maintenance_trigger_uses_local_cron_slot_once(self):
         maintenance_id = "daily-review"
+        legacy_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
         self.write("config/maintenance-tasks/daily-review.json", {
-            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "daily-review",
+            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "legacy_ids": [legacy_id], "maintenance_type_id": "daily-review",
             "enabled": True, "description": "Scheduled test",
             "scope": {"kind": "instance", "targets": []},
             "trigger": {"mode": "scheduled", "schedule": "0 9 * * *"},
@@ -419,8 +420,9 @@ class InstanceSchedulerTests(unittest.TestCase):
         }
         (source_dir / "events.jsonl").write_text(json.dumps(source_event) + "\n", encoding="utf-8")
         maintenance_id = "integrity-review"
+        legacy_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
         self.write("config/maintenance-tasks/failure-review.json", {
-            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "failure-review",
+            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "legacy_ids": [legacy_id], "maintenance_type_id": "failure-review",
             "enabled": True, "description": "Event test",
             "scope": {"kind": "instance", "targets": []},
             "trigger": {"mode": "event", "event_type": "run_failed"},
@@ -467,9 +469,10 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_manual_request_is_consumed_and_preserved(self):
         maintenance_id = "integrity-review"
+        legacy_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
         request_id = "11111111-1111-4111-8111-111111111111"
         self.write("config/maintenance-tasks/integrity-review.json", {
-            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "integrity-review",
+            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "legacy_ids": [legacy_id], "maintenance_type_id": "integrity-review",
             "enabled": True, "description": "Manual test",
             "scope": {"kind": "instance", "targets": []},
             "trigger": {"mode": "manual"},
@@ -479,7 +482,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         (self.root / "docs/maintenance/integrity-review.md").write_text("# Ylläpito\n", encoding="utf-8")
         request = {
             "schema_version": "1.0.0", "request_id": request_id,
-            "maintenance_task_id": maintenance_id, "requester_id": "maintainer",
+            "maintenance_task_id": legacy_id, "requester_id": "maintainer",
             "requested_at": NOW, "reason": "Pyydetty tarkistus",
         }
         request_path = self.write(f"data/maintenance-requests/{request_id}.json", request)
