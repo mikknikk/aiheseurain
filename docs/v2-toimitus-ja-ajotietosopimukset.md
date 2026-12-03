@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.28  
+**Versio:** 1.0.30  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 3.12.2026
 
@@ -309,6 +309,9 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.30 – 3.12.2026:** HTML-adapteri tarkistaa, että nimestä johdettu slug vastaa näkyvää julkaisun otsikkoa, ja estää eri otsikoiden slug-törmäyksen ennen olemassa olevan tutkimussivun päivittämistä. Sama otsikko voi silti laajentua myöhemmässä ajossa samaan polkuun.
+
 
 - **1.0.29 – 3.12.2026:** toimitusskeema 2.2.0 lisää julkaisupyyntöön pakollisen, julkaisun nimestä johdetun `publication_id`-slugin. Tuottaja muodostaa saman tunnisteen saman aihe–tehtävätyyppi-kokonaisuuden samannimiselle tutkimukselle kaikissa ajoissa. HTML käyttää sitä pysyvänä hakemistona ja RSS GUIDina; vanhat UUID-tunnisteet säilyvät yhteensopivina.
 
