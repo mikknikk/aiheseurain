@@ -75,7 +75,7 @@ Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvit
 - **Vaihe 6:** jonotus ja käynnistystavat laajennetaan tukemaan `production`-tehtävän manuaalista, ajastettua ja tapahtumaperusteista käynnistystä; V1:n aktiivisen tehtävän polku säilyy muuttumattomana. #333:n nykyinen toteutus tallentaa V2-tehtävän `raportit-arkisto`-haaraan jo jonotuksessa; hyväksytty tavoitemalli #344 siirtää jonossa ja käsittelyssä olevat V2-tehtävät main-haaraan ja arkistoi ne vasta terminaalitilassa. #333 on toteutettu ja suljettu, #344 on avoin toteutustiketti.
 - **Vaiheet 7–10:** yleinen toimitus- ja tulossopimus, tyypitetyt aineistot, useat julkaisut sekä niiden vastaanoton, validoinnin ja tietoturvan hallinta.
 - **Vaihe 11:** yleinen julkaisukerros ja formaattiadapterit; RSS, itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
-- **Vaihe 12:** ChatGPT:n ajoitetusta tehtävästä käynnistyvä V2-tuottaja, versionhallittu startup-prompti, tehtävän atominen varaus ja koko tehtäväelinkaari.
+- **Vaihe 12:** ChatGPT:n ajoitetusta tehtävästä käynnistyvä V2-tuottaja, versionhallittu startup-prompti, main-haaran jonossa olevat tehtävät, atominen varaus, terminaalitilan arkistointi ja koko tehtäväelinkaari (#336–#344).
 - **Vaihe 13:** älykkään ylläpidon ehdotus-, hyväksyntä-, toteutus- ja varmennusketju.
 - **Vaihe 14:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
 - **Vaihe 15:** Lukija lukee RSS:n lisäksi Aiheseuraimen tuottamia HTML- ja muita julkisiksi lukuaineistoiksi määriteltyjä tiedostomuotoja.
