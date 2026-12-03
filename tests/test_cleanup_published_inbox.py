@@ -1,0 +1,121 @@
+"""Tests for archive + exact main commit gated inbox cleanup."""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.cleanup_published_inbox import cleanup_published_inbox
+from scripts.v2_receiver import ReceiverError
+
+
+class PublishedInboxCleanupTests(unittest.TestCase):
+    def fixture(self, root: Path):
+        archive = root / "archive"
+        public = root / "public"
+        inbox = root / "inbox"
+        archive.mkdir()
+        public.mkdir()
+        inbox.mkdir()
+        delivery_id = "123e4567-e89b-42d3-a456-426614174000"
+        run_id = "run-1"
+        publication_id = "223e4567-e89b-42d3-a456-426614174000"
+        delivery = {
+            "delivery_id": delivery_id,
+            "run_id": run_id,
+            "artifacts": [{
+                "artifact_id": "report",
+                "path": f"deliveries/{delivery_id}/artifacts/report.html",
+            }],
+        }
+        files = {
+            "delivery.json": json.dumps(delivery, indent=2) + "\n",
+            "artifacts/report.html": "<p>report</p>",
+        }
+        archived_package = archive / "deliveries" / run_id / delivery_id
+        inbox_package = inbox / "deliveries" / delivery_id
+        for relative, value in files.items():
+            for package in (archived_package, inbox_package):
+                path = package / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(value, encoding="utf-8")
+
+        public_path = "publications/topic-a/research/" + publication_id + "/index.html"
+        public_file = public / public_path
+        public_file.parent.mkdir(parents=True, exist_ok=True)
+        payload = b"<!doctype html><p>report</p>"
+        public_file.write_bytes(payload)
+        subprocess.run(["git", "-C", str(public), "init"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(public), "config", "user.name", "Test"], check=True)
+        subprocess.run(["git", "-C", str(public), "config", "user.email", "test@example.com"], check=True)
+        subprocess.run(["git", "-C", str(public), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(public), "commit", "-m", "publish"], check=True, capture_output=True)
+        main_revision = subprocess.run(
+            ["git", "-C", str(public), "rev-parse", "HEAD"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+
+        run = {
+            "run_id": run_id,
+            "deliveries": [{"delivery_id": delivery_id, "status": "accepted"}],
+            "publications": [{
+                "publication_id": publication_id,
+                "delivery_id": delivery_id,
+                "status": "pending",
+                "revision": main_revision,
+                "published_path": public_path,
+                "verification_status": "not_run",
+            }],
+        }
+        run_path = archive / "runs" / run_id / "run.json"
+        run_path.parent.mkdir(parents=True, exist_ok=True)
+        run_path.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
+        manifest = [{
+            "run_id": run_id,
+            "delivery_id": delivery_id,
+            "publication_id": publication_id,
+            "path": public_path,
+            "payload_sha256": hashlib.sha256(payload).hexdigest(),
+        }]
+        manifest_path = root / "publication-manifest.json"
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        return archive, public, inbox, manifest_path, main_revision, delivery_id
+
+    def test_removes_inbox_only_after_archive_and_main_match(self):
+        with tempfile.TemporaryDirectory() as temp:
+            values = self.fixture(Path(temp))
+            archive, public, inbox, manifest, revision, delivery_id = values
+            removed = cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertEqual(len(removed), 2)
+            self.assertFalse((inbox / "deliveries" / delivery_id).exists())
+
+    def test_wrong_main_revision_preserves_inbox(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
+            with self.assertRaisesRegex(ReceiverError, "main_revision_not_checked_out"):
+                cleanup_published_inbox(archive, public, inbox, manifest, "0" * 40)
+            self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
+
+    def test_main_digest_mismatch_preserves_inbox(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
+            public_file = next((public / "publications").rglob("index.html"))
+            public_file.write_text("tampered", encoding="utf-8")
+            with self.assertRaisesRegex(ReceiverError, "main_publication_digest_mismatch"):
+                cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
+
+    def test_archive_inbox_mismatch_preserves_inbox(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
+            (inbox / "deliveries" / delivery_id / "artifacts" / "report.html").write_text("tampered")
+            with self.assertRaisesRegex(ReceiverError, "inbox_archive_content_mismatch"):
+                cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
