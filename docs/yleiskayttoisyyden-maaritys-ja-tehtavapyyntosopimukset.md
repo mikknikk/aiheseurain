@@ -1,6 +1,6 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.6  
+**Versio:** 1.0.7  
 **Päiväys:** 3.12.2026  
 **Tila:** määritys- ja tehtäväpyyntösopimukset sekä ihmisluettavat määritystunnisteet toteutettu issueessa #335; V1:n muuttumaton ylläpitopyyntösopimus säilyttää UUIDv4-aliassillan  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
@@ -272,7 +272,7 @@ Vaiheen 3 toteutuksessa lisättiin rinnakkaiset v2-tehtävätyyppi- ja tracking-
 
 Vaiheen 4 toteutuksessa lisättiin tehtäväpyynnön rinnakkainen 2.0.0-skeema ja tracking-, production- ja maintenance-luokkien esimerkit. Skeema erottaa tehtäväluokat toisistaan, yhdenmukaistaa trigger-rakenteen, tekee trackingin aikavälistä pakollisen, sallii productionin valinnaisen aikavälin ja poistaa yleisen RSS-historiakentän. Productionin aihe- ja profiiliviittaukset ovat valinnaisia. V1-skeema ja sen esimerkit säilyivät muuttumattomina. Skeema- ja yksikkötestit onnistuivat.
 
-Vaiheen 5 toteutuksessa instanssin toiminnallinen validointi tarkistaa v2:n tracking-, production- ja maintenance-pyynnöt, niiden revisioidut viittaukset, profiilit, syötteet, aikavälit, triggerit ja asetussnapshotit. Käynnistystyönkulku valitsee v1- tai v2-skeeman schema_version-arvon perusteella. Jonotustyönkulku torjuu v2-pyynnön selkeällä ilmoituksella, koska jono muodostaa edelleen vain v1-pyyntöjä; v2-jonotus ja production-suoritus kuuluvat vaiheeseen 6. Instanssin v1-käyttö ja ajastukset säilyivät ennallaan. Ohjelmisto- ja instanssivalidoinnit onnistuivat.
+Vaiheen 5 toteutuksessa instanssin toiminnallinen validointi tarkistaa v2:n tracking-, production- ja maintenance-pyynnöt, niiden revisioidut viittaukset, profiilit, syötteet, aikavälit, triggerit ja asetussnapshotit. Käynnistystyönkulku valitsee v1- tai v2-skeeman schema_version-arvon perusteella. V2-production-tehtävien manuaalinen, ajastettu ja tapahtumaperusteinen jonotus toteutettiin myöhemmin issueessa #333; nykyinen toteutus kirjoittaa V2-tehtävän ja runin arkistohaaraan jonotuksen yhteydessä. Käyttäjä hyväksyi 3.12.2026 tavoitemallin (#344), jossa kaikki jonossa ja käsittelyssä olevat V2-tehtävät sekä niiden operatiivinen run/event-tila säilytetään main-haarassa ja arkistoidaan vasta terminaalitilassa. Tämä säilytysmallin muutos ei kuulu vaiheiden 3–5 alkuperäiseen toteutukseen, eikä sitä ole vielä toteutettu. Instanssin V1-käyttö ja ajastukset säilyivät ennallaan. Ohjelmisto- ja instanssivalidoinnit onnistuivat.
 
 ## 9. Myöhemmässä julkaisukerroksessa täsmennettävät asiat
 
@@ -282,9 +282,11 @@ Vaiheiden 3–5 sopimukset ja instanssivalidointi ovat valmiit. Seuraavat yksity
 - Manuaalisen production-pyynnön yksilöi `trigger.request_id`; pyyntökohtainen sisältö ja ratkaistut asetukset ovat tehtäväpyynnön `resolved_config`-snapshotissa. Erillistä pysyvää ajastusmääritystä ei tarvita kertapyynnölle. Mahdollinen laajempi pyyntöjen auditointihistoria voidaan lisätä myöhemmin ajotapahtumiin.
 - RSS-adapterin aiempi tila välitetään tarvittaessa tyypitettynä `inputs`-viittauksena, esimerkiksi `kind: rss_adapter_state`. Adapterikohtainen polku ja säilytysmuoto vahvistetaan julkaisukerroksen toteutuksessa.
 
-V2-tehtäväpyynnön muodostus ja jonotus eivät vielä ole käytössä. Nykyinen jono tuottaa v1-pyyntöjä ja torjuu v2-pyynnön, kunnes vaihe 6 toteutetaan.
+V2-tehtäväpyynnön muodostus ja jonotus on toteutettu production-luokalle issueessa #333. Nykyinen tallennusmalli säilyttää tehtävän arkistohaarassa jo jonotuksessa; keskeneräisten tehtävien main-haaran operatiivinen säilytys ja terminaalitilan arkistointi toteutetaan erikseen issueessa #344. V1:n tehtäväpyyntösopimus säilyy muuttumattomana.
 
 ## 10. Muutoshistoria
+
+- **1.0.7 – 3.12.2026:** päivitettiin vaiheen 5 ja V2-jonotuksen nykytilakuvaus #333:n toteutuksen mukaiseksi sekä erotettiin siitä käyttäjän hyväksymä mutta vielä toteuttamaton main-haaran operatiivisen säilytyksen tavoitemalli (#344).
 
 - **1.0.4 – 1.12.2026:** kirjattiin vaiheen 5 instanssivalidointi, v1/v2-skeeman valinta, jonotuksen v2-suojaraja sekä vaiheiden 3–5 valmistuminen.
 - **1.0.3 – 1.12.2026:** kirjattiin tehtäväpyynnön 2.0.0 skeeman ja kolmen tehtäväluokan esimerkkien toteutus sekä vaiheiden 3–4 valmistuminen.
