@@ -46,7 +46,7 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         second = self.prepare()
         self.assertEqual(first, second)
         self.assertEqual(first.media_type, "text/html")
-        self.assertEqual(first.path, "publications/123e4567-e89b-42d3-a456-426614174000/index.html")
+        self.assertEqual(first.path, "publications/testiraportti-2026-12-02-123e4567/index.html")
         document = first.content.decode("utf-8")
         self.assertIn("<!doctype html>", document)
         self.assertIn('<html lang="fi">', document)
