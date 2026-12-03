@@ -35,7 +35,7 @@ class FunctionalTests(unittest.TestCase):
   self.put(self.i/"docs/task-types/research.md","# Research")
   self.put(self.i/"docs/production-tasks/example-research.md","# Production")
   self.put(self.i/"config/production-tasks/example-research.json",{
-   "schema_version":"1.0.0","production_task_id":"6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31",
+   "schema_version":"1.0.0","production_task_id":"example-research",
    "description":"Example production task","enabled":False,"task_type":"research",
    "profiles":[],"settings":{"question":"A research question"},"inputs":[],
    "publication_targets":[{"id":"research-html","format":"html","enabled":False,"settings":{}},{"id":"research-rss","format":"rss","enabled":False,"settings":{}}],
