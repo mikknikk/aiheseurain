@@ -54,6 +54,10 @@ def process_request(main_root: Path, request_id: str, processed_at: str | None =
 
     timestamp = processed_at or now_stamp(None)
     try:
+        manifest_path = safe_path(main_root, "data/producer/active-task.json")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("status") != "active" or manifest.get("run_id") != request["run_id"]:
+            raise ProducerClaimError("claim_request_run_mismatch")
         result = apply_operation(
             main_root,
             operation=request["operation"],
@@ -62,10 +66,6 @@ def process_request(main_root: Path, request_id: str, processed_at: str | None =
             now=timestamp,
             producer_result=request.get("producer_result"),
         )
-        manifest_path = safe_path(main_root, "data/producer/active-task.json")
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if manifest.get("run_id") != request["run_id"]:
-            raise ProducerClaimError("claim_request_run_mismatch")
         status = result["status"]
         message = None
     except ProducerClaimError as error:
