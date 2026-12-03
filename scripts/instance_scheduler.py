@@ -320,7 +320,7 @@ def maintenance_candidates(
         trigger["maintenance_task_id"] = maintenance_id
         mode = trigger.get("mode")
         if mode == "scheduled":
-            last_slot = scheduled_slots.get(maintenance_id)
+            last_slot = max((scheduled_slots[key] for key in [maintenance_id, *definition.get("legacy_ids", [])] if key in scheduled_slots), default=None)
             not_before = None
             if last_slot:
                 not_before = local_stamp(parse_time(last_slot) + timedelta(minutes=1), ZoneInfo(timezone_name))
@@ -367,7 +367,7 @@ def maintenance_candidates(
         elif mode == "manual":
             matching = [
                 request for request in requests
-                if request.get("maintenance_task_id") == maintenance_id
+                if request.get("maintenance_task_id") in {maintenance_id, *definition.get("legacy_ids", [])}
                 and request.get("request_id") not in consumed_requests
                 and parse_time(request["requested_at"]) <= parse_time(now)
             ]
@@ -412,7 +412,7 @@ def production_candidates(
         if mode == "manual":
             matching = [
                 request for request in requests
-                if request.get("production_task_id") == production_id
+                if request.get("production_task_id") in {production_id, *definition.get("legacy_ids", [])}
                 and request.get("request_id") not in consumed_requests
                 and parse_time(request["requested_at"]) <= current
             ]
@@ -433,7 +433,7 @@ def production_candidates(
                         }},
                     })
         elif mode == "scheduled":
-            last_slot = scheduled_slots.get(production_id)
+            last_slot = max((scheduled_slots[key] for key in [production_id, *definition.get("legacy_ids", [])] if key in scheduled_slots), default=None)
             not_before = None
             if last_slot:
                 not_before = local_stamp(parse_time(last_slot) + timedelta(minutes=1), ZoneInfo(timezone_name))
