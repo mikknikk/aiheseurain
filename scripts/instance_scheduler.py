@@ -932,13 +932,31 @@ def process_instance(
         now=now_dt, software_revision=software_revision,
         instance_revision=instance_revision, timezone_name=timezone_name,
     )
-    write_json(active_path, request)
-    run_dir = root / "runs" / run["run_id"]
-    write_json(run_dir / "run.json", run)
-    (run_dir / "events.jsonl").write_text(
-        "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in new_events),
-        encoding="utf-8",
-    )
+    if run["task_class"] == "production":
+        if archive_root is None:
+            raise ValueError("V2-production-tehtävän jonotus edellyttää raportit-arkisto-haaran checkoutia.")
+        task_path = archive_root / "tasks" / run["run_id"] / "task.json"
+        if task_path.exists():
+            existing = read_json(task_path)
+            if existing != request:
+                raise ValueError(f"{task_path}: saman run_id-tunnisteen tehtäväpyyntö on jo olemassa eri sisällöllä.")
+        else:
+            write_json(task_path, request)
+        staging = {
+            "schema_version": "1.0.0",
+            "run": run,
+            "events": new_events,
+            "task_sha256": hashlib.sha256(task_path.read_bytes()).hexdigest(),
+        }
+        write_json(archive_root / ".queue-staging" / f"{run['run_id']}.json", staging)
+    else:
+        write_json(active_path, request)
+        run_dir = root / "runs" / run["run_id"]
+        write_json(run_dir / "run.json", run)
+        (run_dir / "events.jsonl").write_text(
+            "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in new_events),
+            encoding="utf-8",
+        )
     result = {
         "status": "task_created", "created": True, "run_id": run["run_id"],
         "task_class": run["task_class"], "candidate_id": selected["candidate_id"],
