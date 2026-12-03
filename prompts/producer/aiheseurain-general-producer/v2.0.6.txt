@@ -116,6 +116,19 @@ Pakettirakenne:
 
 Toimitusmetatieto ja kaikki sen artefaktit kuuluvat samaan inbox-commit-pakettiin. Käytä artefaktien poluissa turvallisia, yksilöllisiä tiedostonimiä ja tehtävän sallimia tiedostopäätteitä.
 
+Tee inbox-handoff yhtenä Git Data API -commitina, älä yksittäisinä tiedostocommitteina:
+
+1. Lue instanssirepositorion `raportit-inbox`-haaran nykyinen ref, commit-SHA ja puun SHA.
+2. Luo jokaiselle toimituspaketin tiedostolle blob (tekstille UTF-8, binäärille base64). Käytä täsmälleen lopullisia artefaktitavuja, joiden SHA-256 ja koko on jo tarkistettu.
+3. Luo uusi puu nykyisen puun pohjalta ja lisää siihen `deliveries/{delivery_id}/delivery.json` sekä kaikki saman toimituksen artefaktit.
+4. Luo commit, jonka ainoa parent on vaiheessa 1 luettu inbox-HEAD.
+5. Päivitä `raportit-inbox`-haaran ref CAS-suojatusti: anna odotetuksi nykyiseksi SHA:ksi vaiheessa 1 luettu commit ja käytä force-with-lease-tyyppistä päivitystä (`force=true`, `expected_sha=current_head`). Älä koskaan tee ehdotonta force-pushia.
+6. Varmista commitin jälkeen, että delivery.json ja kaikki artefaktit ovat kyseisessä commitissa ja että sisältö vastaa valmisteltua pakettia. Palauta startup-promptille täsmällinen `inbox_revision`, `delivery_id` ja `delivery_path`.
+
+Jos CAS-päivitys hylätään, lue uusi inbox-HEAD. Jos sama `delivery_id` ja paketti löytyvät jo historiasta identtisinä, käytä olemassa olevaa commitia. Muussa tapauksessa rakenna uusi puu uusimman HEADin pohjalta ja yritä uudelleen samoilla toimitustunnisteilla ja samoilla tiedostotavuilla. Älä luo uutta `delivery_id`:tä pelkän CAS-konfliktin vuoksi äläkä ylikirjoita samassa polussa olevaa erisisältöistä pakettia.
+
+Kun inbox-commit on varmennettu, startup-prompti luo main-haaraan `handoff`-claim-pyynnön. Claim-työnkulku lukee toimituspaketin täsmällisestä inbox-revisiosta, tarkistaa metatiedon ja artefaktien eheyden sekä kirjaa runiin vastaanottokuitin. Älä muuta itse main-haaran runia tai tapahtumahistoriaa. Käytä nykyistä GitHub-yhteyttä; erillistä GitHub App -identiteettiä ei tarvita.
+
 Älä kirjoita instanssin main-haaraan tai raportit-arkisto-haaraan. Älä arkistoi, hyväksy tai julkaise itse. Älä kirjoita RSS:ää, HTML-julkaisuja tai muita julkisia tiedostoja. Vastaanottaja validoi, hyväksyy/hylkää ja arkistoi paketin; julkaisukerros käsittelee sallitut julkaisupyynnöt.
 
 Jos toimituksen inboxiin kirjoittamiseen ei ole tehtävässä ja ympäristössä tarvittavaa valtuutta, älä kierrä rajoitetta toista reittiä käyttäen. Palauta toimituspaketin sisältö ja ilmoita täsmällisesti, mikä vastaanottotoimi jäi tekemättä.
