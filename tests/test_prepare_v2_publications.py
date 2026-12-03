@@ -158,9 +158,41 @@ class PrepareV2PublicationsTests(unittest.TestCase):
                 "run_id": run_id,
                 "resolved_config": {"publication_targets": [{"id": "html-target", "format": "html"}]},
             }
-            (main_run_dir / "run.json").write_text(json.dumps(run), encoding="utf-8")
-            (main_run_dir / "events.jsonl").write_text("", encoding="utf-8")
-            (main_task_dir / "task.json").write_text(json.dumps(task), encoding="utf-8")
+            run_path = main_run_dir / "run.json"
+            events_path = main_run_dir / "events.jsonl"
+            task_path = main_task_dir / "task.json"
+            run_path.write_text(json.dumps(run), encoding="utf-8")
+            events_path.write_text("", encoding="utf-8")
+            task["producer_prompt"] = {
+                "prompt_id": "aiheseurain-general-producer",
+                "version": "2.0.6",
+                "repository": "software",
+                "path": "prompts/producer/aiheseurain-general-producer/v2.0.6.txt",
+                "revision": "a" * 40,
+                "sha256": "b" * 64,
+            }
+            task_path.write_text(json.dumps(task), encoding="utf-8")
+            (public / "data/producer").mkdir(parents=True, exist_ok=True)
+            active_manifest = {
+                "status": "active",
+                "run_id": run_id,
+                "updated_at": "2026-12-02T09:00:00+02:00",
+                "instance_repository": "mikknikk/aiheseuranta",
+                "run": {
+                    "repository": "instance",
+                    "branch": "main",
+                    "path": f"data/producer/runs/{run_id}/run.json",
+                    "sha256": __import__("hashlib").sha256(run_path.read_bytes()).hexdigest(),
+                },
+                "task_snapshot": {
+                    "repository": "instance",
+                    "branch": "main",
+                    "path": f"data/producer/tasks/{run_id}/task.json",
+                    "revision": "c" * 40,
+                    "sha256": __import__("hashlib").sha256(task_path.read_bytes()).hexdigest(),
+                },
+            }
+            (public / "data/producer/active-task.json").write_text(json.dumps(active_manifest), encoding="utf-8")
             event = {
                 "event_id": "33333333-3333-4333-8333-333333333333",
                 "run_id": run_id,
