@@ -363,6 +363,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Käsittele v2-inbox turvallisesti arkistoon.")
     parser.add_argument("--inbox-root", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--inbox-revision")
     parser.add_argument("--manifest-output", type=Path)
     parser.add_argument("--cleanup-manifest", type=Path)
@@ -374,7 +375,7 @@ def main() -> int:
             return 0
         if not args.archive_root or not args.inbox_revision or not args.manifest_output:
             parser.error("--archive-root, --inbox-revision ja --manifest-output vaaditaan käsittelyssä")
-        manifest = process_inbox(args.inbox_root, args.archive_root, args.inbox_revision)
+        manifest = process_inbox(args.inbox_root, args.archive_root, args.inbox_revision, main_root=args.main_root)
         args.manifest_output.parent.mkdir(parents=True, exist_ok=True)
         args.manifest_output.write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
