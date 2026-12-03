@@ -1,7 +1,7 @@
 # Aiheseurain V2 ChatGPT -tuottajan käynnistysprompti
 
 prompt_id: aiheseurain-chatgpt-producer-startup
-version: 1.0.1
+version: 1.0.2
 
 ## Rooli
 
