@@ -1,31 +1,31 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.2  
-**Tila:** suunnitteluratkaisu valmis (#315); prompti ja rekisteritietue toteutettu (#316). Promptia ei ole otettu käyttöön  
-**Päivitetty:** 2.12.2026
+**Versio:** 1.0.3  
+**Tila:** suunnitteluratkaisu valmis (#315); yleiskäyttöinen tuottajaprompti ja rekisteritietue toteutettu (#316); ChatGPT-käynnistysprompti suunnitellaan erillisenä työpakettina (#336–#342). Tuottajapromptia ei ole otettu käyttöön.  
+**Päivitetty:** 3.12.2026
 
 ## 1. Tavoite
 
 Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.0.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
 
-Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa `prompts/producer/aiheseurain-general-producer/v2.0.0.txt`.
+Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa prompts/producer/aiheseurain-general-producer/v2.0.0.txt.
 
 ## 2. Promptin identiteetti ja versio
 
 Pysyvä tunniste ja tiedostopolku:
 
-- prompt_id: `aiheseurain-general-producer`
-- prompt_type: `producer`
+- prompt_id: aiheseurain-general-producer
+- prompt_type: producer
 - nimi: Yleiskäyttöinen tuottaja
-- kanoninen versio: `2.0.0`
-- tiedosto: `prompts/producer/aiheseurain-general-producer/v2.0.0.txt`
+- kanoninen versio: 2.0.5
+- tiedosto: prompts/producer/aiheseurain-general-producer/v2.0.5.txt
 
 Promptin tunniste ei sisällä versiota. Uudet yhteensopimattomat muutokset saavat uuden MAJOR-version ja uuden tiedoston. Aiemmat promptitiedostot säilyvät muuttumattomina.
 
 Promptin rekisteritietueen yhteensopivuus:
-- task_request_schema_version: `2.0.0`
-- delivery_schema_version: `2.0.0`
-- run_schema_version: `2.0.0`
+- task_request_schema_version: 2.0.0
+- delivery_schema_version: 2.2.0
+- run_schema_version: 2.0.0
 
 Run-skeema on tuottajalle taustatieto; tuottaja ei kirjoita run-tietuetta eikä tapahtumahistoriaa.
 
@@ -33,14 +33,15 @@ Run-skeema on tuottajalle taustatieto; tuottaja ei kirjoita run-tietuetta eikä 
 
 Tuottaja:
 
-1. lukee ainoan kanonisen tehtäväpyynnön instanssin ilmoittamasta polusta;
-2. tarkistaa schema_version-arvon ja validoi tehtäväpyynnön sitä vastaavalla skeemalla;
-3. käyttää vain tehtäväpyynnön ilmoittamia software_revision- ja instance_revision-arvoja;
-4. lukee kaikki inputs- ja instructions-viittaukset täsmälleen ilmoitetuista revisioista;
-5. käyttää resolved_config-snapshotia sellaisenaan eikä rakenna määrityksiä uudelleen muuttuvasta main-haarasta;
-6. pysäyttää suorituksen, jos tehtäväpyyntö, viittaus, revisio tai pakollinen määritys puuttuu tai on ristiriidassa.
+1. lukee ajon kanonisen run-tietueen instanssin ilmoittamasta arkistopolusta;
+2. lukee tehtäväpyynnön täsmälleen run-tietueen task_request-viitteen mukaisesta repositoriosta, polusta ja commit-revisiosta;
+3. tarkistaa schema_version-arvon ja validoi tehtäväpyynnön sitä vastaavalla skeemalla;
+4. käyttää vain tehtäväpyynnön ilmoittamia software_revision- ja instance_revision-arvoja;
+5. lukee kaikki inputs- ja instructions-viittaukset täsmälleen ilmoitetuista revisioista;
+6. käyttää resolved_config-snapshotia sellaisenaan eikä rakenna määrityksiä uudelleen muuttuvasta main-haarasta;
+7. pysäyttää suorituksen, jos tehtäväpyyntö, viittaus, revisio tai pakollinen määritys puuttuu tai on ristiriidassa.
 
-Tehtäväpyynnön instructions-viittaus käyttää nykyistä rakennetta: id, repository, path ja revision. Tuottajapromptin id on aiheseurain-general-producer; versio ja tiedostopolku sidotaan muuttumattomaan ohjelmistorevisioon.
+Tehtäväpyynnön instructions-viittaus käyttää rakennetta id, repository, path ja revision. Tuottajapromptin id on aiheseurain-general-producer; versio ja tiedostopolku sidotaan muuttumattomaan ohjelmistorevisioon. Tehtäväsnapshotin tarkka tuottajapromptiviite määritellään erillisessä V2-tuottajan käynnistys- ja elinkaarityössä.
 
 ## 4. Tehtäväluokkien toimintamalli
 
@@ -57,7 +58,7 @@ Tehtävätyypin määritys ratkaisee, mitkä artefaktit ja laadunvarmistustarkis
 Tuottaja muodostaa yhden delivery-paketin yhtä run_id-arvoa kohti.
 
 Toimituksen yhteinen ulkokuori sisältää:
-- schema_version 2.0.0 ja task_class;
+- schema_version 2.2.0 ja task_class;
 - run_id ja uusi delivery_id;
 - alkuperäiset software_revision- ja instance_revision-lähtörevisiot;
 - producer-tunnisteen ja version;
@@ -71,21 +72,21 @@ Artefaktimanifestissa on artifact_id, artifact_type, media_type, repository, pat
 
 Julkaisupyyntö sisältää publication_request_id-, target_id- ja artifact_ids-kentät. Julkaisukohteen formaatti ja asetukset luetaan tehtävän määrityksestä. Tuottaja ei tee julkaisua itse.
 
-Artefaktien lopullisten tiedostojen kirjoittamisen jälkeen tuottaja käyttää `scripts/finalize_delivery_manifest.py`-työkalua `sha256`- ja `size_bytes`-arvojen laskemiseen ja suorittaa sen `--check`-tilassa. Vasta onnistunut tarkistus oikeuttaa merkitsemään `artifact-integrity`-quality_checkin passed-tilaan. Käsin arvioituja tiivisteitä ei hyväksytä.
+Artefaktien lopullisten tiedostojen kirjoittamisen jälkeen tuottaja käyttää scripts/finalize_delivery_manifest.py-työkalua sha256- ja size_bytes-arvojen laskemiseen ja suorittaa sen --check-tilassa. Vasta onnistunut tarkistus oikeuttaa merkitsemään artifact-integrity-quality_checkin passed-tilaan. Käsin arvioituja tiivisteitä ei hyväksytä.
 
 Saman toimituksen uudelleenlähetys käyttää samaa delivery_id-tunnistetta. Sisällöllinen korjaus muodostaa uuden delivery_id-tunnisteen ja viittaa aiempaan supersedes_delivery_id-kentässä.
 
 ## 6. Toimituksen sijoitus ja vastuunjako
 
-Tuottajan toimituspaketti ja artefaktit toimitetaan vain instanssin vastaanottajan määrittelemään inbox-haaraan, jonka nykyinen nimi on `raportit-inbox`.
+Tuottajan toimituspaketti ja artefaktit toimitetaan vain instanssin vastaanottajan määrittelemään inbox-haaraan, jonka nykyinen nimi on raportit-inbox.
 
 Ehdotettu pakettipolku:
-- toimitusmetatieto: `deliveries/{delivery_id}/delivery.json`
-- artefaktit: `deliveries/{delivery_id}/artifacts/{artifact_id}.{ext}`
+- toimitusmetatieto: deliveries/{delivery_id}/delivery.json
+- artefaktit: deliveries/{delivery_id}/artifacts/{artifact_id}.{ext}
 
 Tuottaja ei:
 - kirjoita instanssin main-haaraan;
-- kirjoita arkistohaaraan `raportit-arkisto`;
+- kirjoita arkistohaaraan raportit-arkisto;
 - muuta tehtäväpyyntöä, run-tietuetta tai events.jsonl-tapahtumahistoriaa;
 - julkaise suoraan RSS:ää, HTML-sivuja tai muita julkisia tiedostoja;
 - muuta aikatauluja, aikavyöhykettä, promptien käyttöönottoa tai kohdekeskusteluja.
@@ -104,16 +105,27 @@ Vastaanottaja validoi ja arkistoi toimituksen. Julkaisukerros käsittelee hyväk
 
 ## 8. Käyttöönoton riippuvuudet
 
-Promptitiedosto on luotu ja rekisteröity ohjelmistorepoon, mutta sitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää lisäksi:
-1. v2-vastaanottoa, joka lukee inbox-paketin, tarkistaa revisiot ja arkistoi toimituksen;
-2. julkaisuadaptereita ja niiden varmennusta;
-3. v2-jonotusta ja tuotantotehtävien suoritusohjausta;
-4. päästä päähän -testejä koko ketjulle.
+Yleiskäyttöinen tuottajaprompti on luotu ja rekisteröity ohjelmistorepoon, mutta sitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää lisäksi:
+1. V2-tuottajan käynnistys- ja elinkaarisopimusta, mukaan lukien ChatGPT:n ajoitetun tehtävän käynnistysprompti ja tehtäväkohtaisen promptiversion kiinnitys;
+2. turvallista tehtävän varausta ja tuottajan tilasiirtymiä;
+3. inbox-toimituksen ja vastaanoton kanonista elinkaarta;
+4. julkaisuadaptereita ja niiden varmennusta;
+5. päästä päähän -testejä koko ketjulle.
 
-Promptin luonti ja rekisteröinti on toteutettu tiketin #316 yhteydessä. ChatGPT:n ajastettua tehtävää, käynnistyspromptia tai kohdekeskustelua ei muuteta tämän työn yhteydessä.
+Promptin luonti ja rekisteröinti on toteutettu tiketin #316 yhteydessä. ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Käynnistysprompti suunnitellaan erillisenä versionhallittuna startup-promptina työpaketissa #336–#342. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
 
-## 9. Muutoshistoria
+## 9. Erottelu käynnistyspromptista
 
+Käynnistysprompti ja yleiskäyttöinen tuottajaprompti ovat eri asioita:
+
+- **startup-prompti** käynnistää ChatGPT-ajon, etsii aktiivisen tehtävän, lukee tehtäväsnapshotin ja reitittää suorituksen täsmälliseen tuottajapromptin versioon;
+- **producer-prompti** ohjaa varsinaisen tutkimus-/tuotantotyön, toimituspaketin muodostamisen ja inbox-toimituksen.
+
+Startup-promptin tulee lukea tehtäväkohtaiset jatko-ohjeet repositoriosta. Sille ei kopioida aihekohtaisia tutkimusohjeita eikä producer-promptin sisältöä. Tuottajaprompti haetaan tehtäväsnapshotin ilmoittamasta muuttumattomasta ohjelmistorevisiosta.
+
+## 10. Muutoshistoria
+
+- **1.0.3 – 3.12.2026:** täsmennettiin yleiskäyttöisen tuottajapromptin ja erillisen ChatGPT-käynnistyspromptin vastuunjako sekä linkitettiin käynnistys- ja elinkaarityöhön #336–#342.
 - **1.0.2 – 2.12.2026:** toteutettiin prompti ja rekisteritietue tiketin #316 mukaisesti. Lisättiin tehtäväluokkien toimintamalli, revisioiden tarkka lukeminen, v2-toimituspaketin muodostus, laadunvarmistus ja vastaanottajan sekä tuottajan vastuunjako. Promptia ei aktivoitu.
 - **1.0.1 – 1.12.2026:** kirjattiin suunnittelutiketin #315 valmistuminen ja erillinen hyväksyntää odottava toteutustiketti #316.
 - **1.0.0 – 1.12.2026:** määriteltiin yleiskäyttöisen v2-tuottajapromptin identiteetti, tehtäväluokat, toimituspaketti, inbox-vastuunjako, revisioiden käsittely ja käyttöönoton riippuvuudet.
