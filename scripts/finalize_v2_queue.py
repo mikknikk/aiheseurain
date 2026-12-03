@@ -159,12 +159,12 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
             "task_class": "production",
             "run_id": run_id,
             "task_snapshot": {
-                "repository": instance_repository, "branch": "main",
+                "repository": "instance", "branch": "main",
                 "path": f"data/producer/tasks/{run_id}/task.json",
                 "revision": current_task_revision, "sha256": task_digest,
             },
             "run": {
-                "repository": instance_repository, "branch": "main",
+                "repository": "instance", "branch": "main",
                 "path": f"data/producer/runs/{run_id}/run.json",
                 "sha256": hashlib.sha256(run_bytes).hexdigest(),
             },
