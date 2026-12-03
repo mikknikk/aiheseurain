@@ -32,7 +32,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         self.instance_sha = "b" * 40
         self.history_sha = "c" * 40
         self.tracking_id = "77cf6e4d-c78e-40b7-9031-c269aca1e1e0"
-        self.maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        self.maintenance_id = "integrity-review"
         self.revisions = {"software": self.software_sha, "instance": self.instance_sha}
 
         self.write(self.instance / "config/instance.json", {
@@ -214,7 +214,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
 
     def production_task_v2(self):
         policy = self.add_research_type()
-        production_id = "6a4e7e7c-6e25-4b2d-8a2c-2a7d6a5e9f31"
+        production_id = "example-research"
         issued = "2026-12-01T14:00:00+02:00"
         return {
             "schema_version": "2.0.0", "task_class": "production",
