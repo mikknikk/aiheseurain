@@ -20,7 +20,7 @@
       "prompt_id": "aiheseurain-chatgpt-producer-startup",
       "prompt_type": "startup",
       "name": "ChatGPT-tuottajan käynnistysprompti",
-      "canonical_version": "1.0.1",
+      "canonical_version": "1.0.2",
       "purpose": "Reitittää ChatGPT:n ajoitetun tehtävän Aiheseuraimen aktiiviseen V2-tehtävään, tarkistaa revisiosidonnaiset jatko-ohjeet ja vaatia atomisen varauksen sekä inbox-handoffin.",
       "compatibility": {
         "task_request_schema_version": "2.0.0",
@@ -28,7 +28,7 @@
         "run_schema_version": "2.0.0"
       },
       "status": "planned",
-      "notes": "Versio 1.0.1 käyttää main-haaran data/producer/claim-requests- ja claim-responses-polkuja sekä CAS-suojattua push-triggeröityä claim-työnkulkua. Instanssin työnkulkumalli on ohjelmistorepon templates/instance-workflows/producer-claim.yml-tiedostossa. Prompti pysyy planned-tilassa, kunnes #340–#342, koko elinkaaren testit, instanssin workflow-asennus ja käyttäjän erillinen hyväksyntä ovat valmiit."
+      "notes": "Versio 1.0.2 sisältää claim/heartbeat-pyyntöjen lisäksi varmennetun inbox-handoffin: tuottaja toimittaa paketin atomisella inbox-commitilla ja luo handoff-pyynnön; claim-työnkulku tarkistaa paketin täsmällisestä inbox-revisiosta ja palauttaa digestin. Prompti pysyy planned-tilassa, kunnes #341–#342, instanssin workflow-asennus, päästä päähän -testit ja käyttäjän erillinen käyttöönottohyväksyntä ovat valmiit."
     }
   ]
 }
