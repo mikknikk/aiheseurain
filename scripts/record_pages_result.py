@@ -16,6 +16,7 @@ from scripts.process_v2_inbox import read_events, read_json
 from scripts.v2_publication import _event
 from scripts.validate_run import validate_event_stream, validate_run_references
 from scripts.validate_schemas import load_schema_catalog, validate_data
+from scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import safe_path, utc_now
 
 RUN_SCHEMA = Path(__file__).resolve().parents[1] / "schemas/receiver/run-v2.schema.json"
@@ -150,11 +151,14 @@ def record_result(
             raise ValueError("pages_result_run_references_invalid")
         if validate_event_stream(events, run_id, last_event_sequence=len(events)):
             raise ValueError("pages_result_event_history_invalid")
-        run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        event_path.write_text(
-            "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in events),
-            encoding="utf-8",
-        )
+        if is_main_run:
+            persist_main_run_state(main_root, run, events)
+        else:
+            run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            event_path.write_text(
+                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in events),
+                encoding="utf-8",
+            )
     return changed
 
 
