@@ -8,7 +8,7 @@ Nykyinen v1-jono käyttää kanonisena aktiivisena tehtävänä instanssin `main
 
 ## Tunnistekäytäntö
 
-Jonon pysyviin määrityksiin viitataan ihmisluettavilla slug-tunnisteilla: `production_task_id` ja `maintenance_task_id` ilmaisevat tehtävän tarkoituksen ja vastaavat määritystiedoston nimeä. Tunniste pysyy vakaana tehtävän asetusten ja ohjeiden muuttuessa. Yksittäisten pyyntöjen ja suoritusten (`request_id`, `run_id`, `delivery_id`, `event_id`, yritystunnisteet) yksilöinti säilyy UUIDv4-tunnisteilla. `tracking_id` ei muutu tässä uudistuksessa. Historiallisten arkistojen UUID-muotoiset määritystunnisteet säilytetään yhteensopivuuden vuoksi; niitä ei kirjoiteta uudelleen.
+Jonon pysyviin määrityksiin viitataan ihmisluettavilla slug-tunnisteilla: `production_task_id` ja `maintenance_task_id` ilmaisevat tehtävän tarkoituksen ja vastaavat määritystiedoston nimeä. Tunniste pysyy vakaana tehtävän asetusten ja ohjeiden muuttuessa. Yksittäisten pyyntöjen ja suoritusten (`request_id`, `run_id`, `delivery_id`, `event_id`, yritystunnisteet) yksilöinti säilyy UUIDv4-tunnisteilla. `tracking_id` ei muutu tässä uudistuksessa. Historiallisten arkistojen UUID-muotoiset määritystunnisteet säilytetään yhteensopivuuden vuoksi; niitä ei kirjoiteta uudelleen. V1:n ylläpitotehtäväpyyntöjen UUID-sopimus säilyy ennallaan: V1 käyttää määrityksen ensimmäistä `legacy_ids`-UUID-aliasta, kun taas V2 käyttää kanonista slug-tunnistetta.
 
 ## Hyväksytyt instanssi- ja käynnistystietosopimukset
 
