@@ -100,6 +100,15 @@ class V2ReceiverTests(unittest.TestCase):
                 received_at="2026-12-02T10:00:00+02:00",
             )
             previous_id = delivery["delivery_id"]
+            intermediate_id = "aabbccdd-eeff-4a11-8b22-334455667788"
+            first["run"]["deliveries"].append({
+                "delivery_id": intermediate_id,
+                "path": f"deliveries/{run['run_id']}/{intermediate_id}/delivery.json",
+                "revision": "d" * 40,
+                "received_at": "2026-12-02T10:02:00+02:00",
+                "status": "accepted",
+                "validation_status": "passed",
+            })
             first_artifact_id = delivery["artifacts"][0]["artifact_id"]
             first["run"]["publications"] = [{
                 "publication_id": "223e4567-e89b-42d3-a456-426614174000",
@@ -134,6 +143,7 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(result["status"], "accepted")
             receipts = {item["delivery_id"]: item for item in result["run"]["deliveries"]}
             self.assertEqual(receipts[previous_id]["status"], "superseded")
+            self.assertEqual(receipts[intermediate_id]["status"], "superseded")
             self.assertEqual(receipts[corrected_id]["supersedes_delivery_id"], previous_id)
             self.assertEqual(result["run"]["publications"][0]["status"], "superseded")
             self.assertEqual(result["run"]["accepted_delivery_id"], corrected_id)
