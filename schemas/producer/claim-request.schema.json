@@ -4,25 +4,160 @@
   "title": "V2-tuottajan varauspyyntö",
   "type": "object",
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "request_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4" },
-    "operation": { "enum": ["claim", "heartbeat", "complete"] },
-    "run_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier" },
-    "owner_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier" },
-    "claim_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4" },
-    "requested_at": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp" },
-    "producer_result": { "enum": ["success", "partial", "failed"] }
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "request_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "operation": {
+      "enum": [
+        "claim",
+        "heartbeat",
+        "handoff",
+        "complete"
+      ]
+    },
+    "run_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+    },
+    "owner_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+    },
+    "claim_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "requested_at": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+    },
+    "producer_result": {
+      "enum": [
+        "success",
+        "partial",
+        "failed"
+      ]
+    },
+    "delivery_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "inbox_revision": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+    },
+    "delivery_path": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/path"
+    },
+    "delivery_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
   },
-  "required": ["schema_version", "request_id", "operation", "run_id", "owner_id", "claim_id", "requested_at"],
+  "required": [
+    "schema_version",
+    "request_id",
+    "operation",
+    "run_id",
+    "owner_id",
+    "claim_id",
+    "requested_at"
+  ],
   "additionalProperties": false,
   "allOf": [
     {
-      "if": { "properties": { "operation": { "const": "complete" } }, "required": ["operation"] },
-      "then": { "required": ["producer_result"] }
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "producer_result"
+        ],
+        "properties": {
+          "producer_result": {
+            "const": "failed"
+          }
+        }
+      }
     },
     {
-      "if": { "properties": { "operation": { "enum": ["claim", "heartbeat"] } }, "required": ["operation"] },
-      "then": { "not": { "required": ["producer_result"] } }
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "handoff"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "producer_result",
+          "delivery_id",
+          "inbox_revision",
+          "delivery_path",
+          "delivery_sha256"
+        ],
+        "properties": {
+          "producer_result": {
+            "enum": [
+              "success",
+              "partial"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "claim",
+              "heartbeat"
+            ]
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "producer_result"
+              ]
+            },
+            {
+              "required": [
+                "delivery_id"
+              ]
+            },
+            {
+              "required": [
+                "inbox_revision"
+              ]
+            },
+            {
+              "required": [
+                "delivery_path"
+              ]
+            },
+            {
+              "required": [
+                "delivery_sha256"
+              ]
+            }
+          ]
+        }
+      }
     }
   ]
 }
