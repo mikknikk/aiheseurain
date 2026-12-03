@@ -74,12 +74,13 @@ Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvit
 - **Vaihe 5:** tehtäväpyynnön laajennus `production`-tehtäväluokalle sekä ehdollisille aikaväli- ja historiaviittauksille. Nykyiset tracking- ja maintenance-sopimukset säilytetään yhteensopivina.
 - **Vaihe 6:** jonotus ja käynnistystavat laajennetaan tukemaan `production`-tehtävän manuaalista, ajastettua ja tapahtumaperusteista käynnistystä; V1:n aktiivisen tehtävän polku säilyy muuttumattomana ja V2-tehtävä tallennetaan `raportit-arkisto`-haaraan. Toteutustiketti #333 on toteutettu ja suljettu.
 - **Vaiheet 7–10:** yleinen toimitus- ja tulossopimus, tyypitetyt aineistot, useat julkaisut sekä niiden vastaanoton, validoinnin ja tietoturvan hallinta.
-- **Vaihe 11:** RSS säilyy yhtenä adapterina; sen rinnalle toteutetaan itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
+- **Vaihe 11:** yleinen julkaisukerros ja formaattiadapterit; RSS, itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
 - **Vaihe 12:** ChatGPT:n ajoitetusta tehtävästä käynnistyvä V2-tuottaja, versionhallittu startup-prompti, tehtävän atominen varaus ja koko tehtäväelinkaari.
 - **Vaihe 13:** älykkään ylläpidon ehdotus-, hyväksyntä-, toteutus- ja varmennusketju.
 - **Vaihe 14:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
 - **Vaihe 15:** Lukija lukee RSS:n lisäksi Aiheseuraimen tuottamia HTML- ja muita julkisiksi lukuaineistoiksi määriteltyjä tiedostomuotoja.
 - **Vaihe 16:** integraatiotestit kattavat vähintään kertaluonteisen tutkimustehtävän, rakenteisen aineiston, HTML-julkaisun, RSS-adapterin ja useita julkaisuja tuottavan ajon.
+- **Vaihe 17:** arvioidaan V1:n jatko vasta V2:n käyttöönoton ja seurannan jälkeen.
 
 Vaiheiden 4 ja 5 alkuperäiset toteutukset ovat valmiita nykyiselle sopimusversiolle. Yleiskäyttöisyyden edellyttämät laajennukset ovat erillistä toteutustyötä, eivät peruste merkitä aiempia valmiita töitä keskeneräisiksi tai muuttaa niiden alkuperäisiä hyväksymistuloksia. Kunkin laajennuksen testit kuuluvat kyseiseen toteutustikettiin. Uusia GitHub-tikettejä ei luoda ennen kuin laajennusten tarkka rajaus, riippuvuudet ja hyväksymiskriteerit on tarkistettu.
 
