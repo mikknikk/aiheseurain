@@ -516,6 +516,7 @@ def build_task(
     profiles: dict[str, dict],
     topics: dict[str, dict],
     maintenance_tasks: dict[str, dict],
+    production_tasks: dict[str, dict],
     runs: list[dict[str, Any]],
     *,
     now: datetime,
