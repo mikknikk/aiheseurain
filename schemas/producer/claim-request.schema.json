@@ -100,8 +100,7 @@
           "producer_result",
           "delivery_id",
           "inbox_revision",
-          "delivery_path",
-          "delivery_sha256"
+          "delivery_path"
         ],
         "properties": {
           "producer_result": {
@@ -148,11 +147,6 @@
             {
               "required": [
                 "delivery_path"
-              ]
-            },
-            {
-              "required": [
-                "delivery_sha256"
               ]
             }
           ]
