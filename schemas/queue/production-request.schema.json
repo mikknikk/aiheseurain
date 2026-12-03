@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/queue/production-request.schema.json",
+  "title": "Manuaalinen production-tehtävän jonopyyntö",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "request_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "production_task_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "requester_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
+    },
+    "requested_at": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "production_task_id",
+    "requester_id",
+    "requested_at",
+    "reason"
+  ]
+}
