@@ -45,9 +45,9 @@ Ihmiskäyttäjä luo pyynnön ohjelmistorepon komentorivityökalulla:
 
 ```bash
 python scripts/create_production_request.py \
-  --instance-root /polku/aiheseuranta \\
-  --production-task-id 3b1a2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d \\
-  --requester-id oma-tunniste \\
+  --instance-root /polku/aiheseuranta \
+  --production-task-id 3b1a2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d \
+  --requester-id oma-tunniste \
   --reason "Tutkimuksen uusi laajennus"
 ```
 
