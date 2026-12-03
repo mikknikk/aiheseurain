@@ -304,6 +304,7 @@ jobs:
           python software/scripts/build_pages.py \
             --public-root public \
             --archive-root archive \
+            --main-root public \
             --output "$RUNNER_TEMP/pages-site" \
             --manifest "$RUNNER_TEMP/pages-manifest.json"
 
