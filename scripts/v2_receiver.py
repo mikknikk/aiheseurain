@@ -736,8 +736,9 @@ def archive_verified(source_root: Path, archive_root: Path, relative_paths: list
 def archive_delivery(inbox_root: Path, archive_root: Path, *,
                     delivery: dict[str, Any], delivery_path: str,
                     run: dict[str, Any], events: list[dict[str, Any]],
-                    conflict_revision: str | None = None) -> list[str]:
-    """Arkistoi paketin, run-tietueen ja koko tapahtumahistorian ja varmista takaisinluvun."""
+                    conflict_revision: str | None = None,
+                    persist_run: bool = True) -> list[str]:
+    """Arkistoi toimituspaketin ja valinnaisesti legacy-mallin run/event-kopion."""
     delivery_id = delivery["delivery_id"]
     run_id = run["run_id"]
     metadata_file = safe_path(inbox_root, delivery_path)
@@ -767,43 +768,46 @@ def archive_delivery(inbox_root: Path, archive_root: Path, *,
             raise ReceiverError(f"archive_verification_failed:{archive_relative}")
         copied.append((source_relative, archive_relative))
 
-    run_relative = f"runs/{run_id}/run.json"
-    events_relative = f"runs/{run_id}/events.jsonl"
-    run_target = safe_path(archive_root, run_relative, must_exist=False)
-    events_target = safe_path(archive_root, events_relative, must_exist=False)
-    run_target.parent.mkdir(parents=True, exist_ok=True)
-    run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    event_bytes = "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
-                          for event in events).encode("utf-8")
-
-    if run_target.exists():
-        try:
-            old_run = json.loads(run_target.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as error:
-            raise ReceiverError("archive_run_unreadable") from error
-        old_sequence = int(old_run.get("last_event_sequence", 0))
-        new_sequence = int(run.get("last_event_sequence", 0))
-        if new_sequence < old_sequence:
-            raise ReceiverError("archive_run_stale_update")
-        if new_sequence == old_sequence and run_target.read_bytes() != run_bytes:
-            raise ReceiverError("archive_run_same_sequence_conflict")
-    _atomic_write(run_target, run_bytes)
-
-    if events_target.exists():
-        old_events = events_target.read_bytes()
-        if not event_bytes.startswith(old_events):
-            raise ReceiverError("archive_event_history_not_append_only")
-    _atomic_write(events_target, event_bytes)
-
+    if persist_run:
+        run_relative = f"runs/{run_id}/run.json"
+        events_relative = f"runs/{run_id}/events.jsonl"
+        run_target = safe_path(archive_root, run_relative, must_exist=False)
+        events_target = safe_path(archive_root, events_relative, must_exist=False)
+        run_target.parent.mkdir(parents=True, exist_ok=True)
+        run_bytes = (json.dumps(run, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        event_bytes = "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
+                              for event in events).encode("utf-8")
+    
+        if run_target.exists():
+            try:
+                old_run = json.loads(run_target.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as error:
+                raise ReceiverError("archive_run_unreadable") from error
+            old_sequence = int(old_run.get("last_event_sequence", 0))
+            new_sequence = int(run.get("last_event_sequence", 0))
+            if new_sequence < old_sequence:
+                raise ReceiverError("archive_run_stale_update")
+            if new_sequence == old_sequence and run_target.read_bytes() != run_bytes:
+                raise ReceiverError("archive_run_same_sequence_conflict")
+        _atomic_write(run_target, run_bytes)
+    
+        if events_target.exists():
+            old_events = events_target.read_bytes()
+            if not event_bytes.startswith(old_events):
+                raise ReceiverError("archive_event_history_not_append_only")
+        _atomic_write(events_target, event_bytes)
+    
+    
     for source_relative, archive_relative in copied:
         archived = safe_path(archive_root, archive_relative)
         source = safe_path(inbox_root, source_relative)
         if hashlib.sha256(archived.read_bytes()).digest() != hashlib.sha256(source.read_bytes()).digest():
             raise ReceiverError(f"archive_readback_mismatch:{source_relative}")
-    if not run_target.is_file() or run_target.read_bytes() != run_bytes:
-        raise ReceiverError("archive_run_readback_mismatch")
-    if not events_target.is_file() or events_target.read_bytes() != event_bytes:
-        raise ReceiverError("archive_events_readback_mismatch")
+    if persist_run:
+        if not run_target.is_file() or run_target.read_bytes() != run_bytes:
+            raise ReceiverError("archive_run_readback_mismatch")
+        if not events_target.is_file() or events_target.read_bytes() != event_bytes:
+            raise ReceiverError("archive_events_readback_mismatch")
     return [source_relative for source_relative, _ in copied]
 
 
