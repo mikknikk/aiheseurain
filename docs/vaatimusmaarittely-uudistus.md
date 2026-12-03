@@ -1,8 +1,8 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.121  
+**Versio:** 0.12.122  
 **Tila:** vaatimusmäärittelyn tavoitetila; yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate hyväksytty 1.12.2026; yksityiskohtaiset tietosopimusmuutokset toteutetaan vaiheistetusti  
-**Päiväys:** 2.12.2026  
+**Päiväys:** 3.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`  
@@ -27,7 +27,7 @@ Nykyisen toteutusvaiheen toimintamalli perustuu kahteen tehtäväluokkaan: seura
 
 Aiheiden määritykset, lähderekisterit, tehtävätyypit, profiilit, aineistojen skeemat ja julkaisut voidaan hallita GitHubissa. RSS on yksi tuettu julkaisumuoto. Ajotietojen tallennukseen valitaan toteutussuunnittelussa yksinkertaisin turvallinen ratkaisu. Erillistä tietokantaa tai muuta tietovarastoa ei oteta käyttöön ilman perusteltua tarvetta.
 
-Tulosaineistot, julkaisut ja ajon hallintaan tarvittavat tiedot ovat erillisiä mutta samaan ajoon sidottuja tietoja. Valvomo näyttää ajotilanteen ja tulosten sekä julkaisujen tilan; RSS-lukija näyttää RSS-muotoiset julkaisut. Kehitystehtäviä hallitaan GitHub Projectsissa.
+Tulosaineistot, julkaisut ja ajon hallintaan tarvittavat tiedot ovat erillisiä mutta samaan ajoon sidottuja tietoja. Valvomo näyttää ajotilanteen ja tulosten sekä julkaisujen tilan; Lukija näyttää Aiheseuraimen tuottamat ja lukemiseen tarkoitetut julkaisut niiden tiedostomuodosta riippumatta, mukaan lukien RSS- ja HTML-julkaisut sekä julkisiksi lukuaineistoiksi määritellyt rakenteiset tiedostot. Kehitystehtäviä hallitaan GitHub Projectsissa.
 
 Tämä on vaatimusmäärittely, ei tekninen toteutussuunnitelma. Se ei lukitse tiedonsiirtomekanismia, tietokantaa, käyttöliittymäkirjastoa tai muuta yksityiskohtaista teknologiaa, ellei vaatimus sitä edellytä.
 
@@ -103,16 +103,23 @@ Valvomon päänavigaatiossa ovat Yleiskatsaus, Aiheet, Ajohistoria ja Ylläpito.
 
 Valvomo on ensimmäisessä versiossa staattinen, julkinen ja vain luku -käyttöliittymä. Se lukee käyttöliittymälle valmisteltuja julkisia instanssitietoja. GitHub Pagesiin julkaistaan vain käyttöliittymän tarvitsemat hyväksytyt tiedot; raakoja toimituspaketteja tai sisäisiä arkistotiedostoja ei julkaista sellaisinaan. Tietoja päivitetään sivun latautuessa tai käyttäjän käynnistämällä päivityksellä. Jatkuvaa kyselyä tai reaaliaikaista yhteyttä ei toteuteta ensimmäisessä versiossa. Näkymä kertoo tietojen muodostamis- tai päivitysajan. Puuttuvat, vanhentuneet, ristiriitaiset, latautuvat ja virheelliset tiedot esitetään erikseen ja ymmärrettävästi. Käyttöliittymässä ei ole GitHub-kirjoitustunnuksia eikä toimintoja, joilla voisi muuttaa aiheita, määrityksiä, aikatauluja tai automaatioita.
 
-### 3.2 RSS-lukija – toissijainen käyttöliittymä
+### 3.2 Lukija – toissijainen käyttöliittymä
 
-RSS-lukija kokoaa julkaistut raportit luettavaksi. Sen tehtävä on:
+Lukija kokoaa Aiheseuraimen tuottamat, julkisiksi ja luettaviksi määritellyt julkaisut yhteen käyttöliittymään. Se ei ole vain RSS-lukija, vaan sen on pystyttävä lukemaan Aiheseuraimen tukemia tiedostoformaatteja niiden omilla sisältöä vastaavilla esitystavoilla.
 
-- näyttää eri aiheiden julkaistut RSS-itemit;
-- tarjota syötekohtainen suodatus ja yhteinen aikajärjestys;
-- mahdollistaa raportin lukeminen ja lähteiden avaaminen;
-- käsitellä tyhjät syötteet ja virheelliset yksittäiset itemit hallitusti.
+Vähimmäisvaatimukset:
 
-RSS-lukija ei ole ajotilanteen tai lähdekattavuuden ensisijainen tietolähde.
+- näyttää eri aiheiden julkaisut tiedostomuodosta riippumatta;
+- lukea RSS-syötteitä ja esittää niiden itemit sekä lähdelinkit;
+- avata ja esittää itsenäiset HTML-julkaisut Lukijan sisällä;
+- esittää rakenteiset JSON-tiedostot luettavassa muodossa silloin, kun ne on erikseen määritelty julkisiksi lukuaineistoiksi;
+- tunnistaa julkaisun tiedostomuoto ja valita sille sopiva lukija tai esitystapa;
+- käsitellä tyhjät syötteet, virheelliset yksittäiset julkaisut ja tuntemattomat tiedostomuodot hallitusti;
+- mahdollistaa julkaisujen selaaminen, suodattaminen ja lähteiden avaaminen.
+
+Lukijan formaattituki perustuu laajennettavaan formaattikohtaisten lukijoiden malliin. Aiheseuraimen myöhemmin tuottama uusi tiedostomuoto voidaan lisätä Lukijan tuettuihin formaatteihin ilman, että muiden formaattien käsittely sidotaan siihen. Sisäisiä toimituspaketteja, arkistotiedostoja tai muita ei-julkisiksi määriteltyjä tiedostoja ei näytetä Lukijassa.
+
+Lukija ei ole ajotilanteen tai lähdekattavuuden ensisijainen tietolähde; nämä kuuluvat Valvomoon.
 
 ### 3.3 Kehitystehtävien hallinta – GitHub Projects
 
@@ -122,11 +129,11 @@ Aiheseurainissa ei ylläpidetä erillistä omaa Kanban-käyttöliittymää, JSON
 
 ### 3.4 Yhteinen sivusto
 
-Saman GitHub Pages -sivuston osana toteutetaan myös yhteinen etusivu, joka toimii sivuston aloitusnäkymänä ja ohjaa käyttäjän Valvomoon, RSS-lukijaan sekä projektin keskeisiin tietoihin. Etusivu kuuluu yhteiseen ohjelmistoon, eikä siihen kovakoodata yhden instanssin aiheita tai raportteja.
+Saman GitHub Pages -sivuston osana toteutetaan myös yhteinen etusivu, joka toimii sivuston aloitusnäkymänä ja ohjaa käyttäjän Valvomoon, Lukijaan sekä projektin keskeisiin tietoihin. Etusivu kuuluu yhteiseen ohjelmistoon, eikä siihen kovakoodata yhden instanssin aiheita tai raportteja.
 
-Valvomo ja RSS-lukija voivat olla saman GitHub Pages -sivuston osia. Ne ovat silti instanssikohtaisia palvelunäkymiä: yhteinen käyttöliittymäkoodi kuuluu jaettavaan ohjelmistoon, mutta kukin instanssi tarjoaa näkymille vain omat määrityksensä, tietonsa ja julkaisunsa. Kehitystehtäviä hallitaan GitHub Projectsissa, joka ei ole osa Pages-sivustoa.
+Valvomo ja Lukija voivat olla saman GitHub Pages -sivuston osia. Ne ovat silti instanssikohtaisia palvelunäkymiä: yhteinen käyttöliittymäkoodi kuuluu jaettavaan ohjelmistoon, mutta kukin instanssi tarjoaa näkymille vain omat määrityksensä, tietonsa ja julkaisunsa. Kehitystehtäviä hallitaan GitHub Projectsissa, joka ei ole osa Pages-sivustoa.
 
-Ensimmäisessä versiossa sekä Valvomo että RSS-lukija voivat olla julkisia. Valvomoon ei siten toteuteta ensimmäisessä versiossa kirjautumista tai käyttöoikeusjärjestelmää. Tämä edellyttää, ettei julkiseen käyttöliittymään tai sen lukemiin tietoihin sisälly salaisuuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä. Jos tällaiselle tiedolle syntyy myöhemmin tarve, tietojen erottelu ja käyttöoikeudet suunnitellaan erikseen.
+Ensimmäisessä versiossa sekä Valvomo että Lukija voivat olla julkisia. Valvomoon ei siten toteuteta ensimmäisessä versiossa kirjautumista tai käyttöoikeusjärjestelmää. Tämä edellyttää, ettei julkiseen käyttöliittymään tai sen lukemiin tietoihin sisälly salaisuuksia, yksityisiä tietoja tai muuta luottamuksellista sisältöä. Jos tällaiselle tiedolle syntyy myöhemmin tarve, tietojen erottelu ja käyttöoikeudet suunnitellaan erikseen.
 
 ## 4. Aiheiden ja seurantatyyppien hallinta
 
@@ -354,7 +361,7 @@ Rakenteinen tulosaineisto ei ole julkaisumuoto. JSON-aineisto voi toimia validoi
 
 ### 5.3 Nykyisen RSS-toteutuksen rajaus
 
-Nykyiset RSS-kohtaiset vaatimukset, kuten itemin rakenne, GUID, syötepolku ja korjauspäivitys, koskevat RSS-adapteria. Ne eivät määrittele yleistä aineisto- tai julkaisusopimusta. RSS-lukija pysyy RSS:ään erikoistuneena käyttöliittymänä.
+RSS-kohtaiset vaatimukset, kuten itemin rakenne, GUID, syötepolku ja korjauspäivitys, koskevat vain RSS-adapteria. Ne eivät määrittele yleistä aineisto- tai julkaisusopimusta eivätkä rajoita Lukijaa RSS:ään. Lukija tukee Aiheseuraimen tuottamia ja lukemiseen tarkoitettuja tiedostomuotoja formaattikohtaisilla lukijoilla; vähintään RSS, itsenäinen HTML ja erikseen julkiseksi lukuaineistoksi määritelty JSON kuuluvat suunniteltuun formaattitukeen.
 
 ## 6. Valvomon tietotarpeet
 
