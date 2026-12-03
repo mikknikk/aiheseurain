@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import hashlib
 import tempfile
 import unittest
 import uuid
@@ -146,14 +145,6 @@ class InstanceSchedulerTests(unittest.TestCase):
         task = json.loads(task_path.read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["request_id"], request_id)
         self.assertEqual(task["production_task_id"], production_id)
-        prompt_ref = task["producer_prompt"]
-        self.assertEqual(prompt_ref["prompt_id"], "aiheseurain-general-producer")
-        self.assertEqual(prompt_ref["version"], "2.0.5")
-        self.assertEqual(prompt_ref["repository"], "software")
-        self.assertEqual(prompt_ref["revision"], SOFTWARE_SHA)
-        self.assertEqual(prompt_ref["path"], "prompts/producer/aiheseurain-general-producer/v2.0.5.txt")
-        expected_digest = hashlib.sha256((ROOT / prompt_ref["path"]).read_bytes()).hexdigest()
-        self.assertEqual(prompt_ref["sha256"], expected_digest)
         self.assertFalse((self.root / "data/tehtava.json").exists())
         self.assert_schema_valid(task, "task/task-request-v2.schema.json")
         finalized = finalize_v2_queue(archive, "c" * 40)

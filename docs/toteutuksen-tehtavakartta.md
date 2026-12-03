@@ -1,6 +1,6 @@
 # Aiheseuraimen koko toteutuksen tehtäväkartta
 
-**Versio:** 0.1.122  
+**Versio:** 0.1.121  
 **Päiväys:** 3.12.2026
 
 **Uusin tunnistekäytäntö:** pysyvien production- ja maintenance-määritysten tunnisteet ovat ihmisluettavia slugeja; tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa. Toteutus #335 on valmis ja testattu; production- ja maintenance-määritykset käyttävät ihmisluettavia slugeja, tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa.  
@@ -375,7 +375,7 @@ Keskeiset tehtäväkokonaisuudet:
 
 ### Vaihe 12 – ChatGPT-tuottajan käynnistys ja tehtävän elinkaari
 
-**Tila: toteutus etenee; #337:n tehtäväsnapshotin promptiviite on toteutettu.** Toteutettu [#337 – tehtäväsnapshotin tuottajapromptiviite](https://github.com/mikknikk/aiheseurain/issues/337). Kokoava issue [#336](https://github.com/mikknikk/aiheseurain/issues/336) ja toteutustiketit [#337–#344](https://github.com/mikknikk/aiheseurain/issues/337)–[#344](https://github.com/mikknikk/aiheseurain/issues/344) muodostavat tämän vaiheen työpaketin. Suunnitteluperusta on dokumentissa [V2-tuottajan käynnistys ja elinkaari](v2-tuottajan-kaynnistys-ja-elinkaari.md). Käynnistyspromptin vakioitu tehtäväosoitin on määritelty instanssin `main`-haaran tiedostoon `data/producer/active-task.json`; sen muodostus, CAS-päivitys ja validointi toteutetaan issueissa #337–#343.
+**Tila: suunniteltu ja tiketoitu; toteutus etenee.** Kokoava issue [#336](https://github.com/mikknikk/aiheseurain/issues/336) ja toteutustiketit [#337–#344](https://github.com/mikknikk/aiheseurain/issues/337)–[#344](https://github.com/mikknikk/aiheseurain/issues/344) muodostavat tämän vaiheen työpaketin. Suunnitteluperusta on dokumentissa [V2-tuottajan käynnistys ja elinkaari](v2-tuottajan-kaynnistys-ja-elinkaari.md). Käynnistyspromptin vakioitu tehtäväosoitin on määritelty instanssin `main`-haaran tiedostoon `data/producer/active-task.json`; sen muodostus, CAS-päivitys ja validointi toteutetaan issueissa #337–#343.
 
 **Tavoite:** käynnistää V2-tuottaja ChatGPT:n ajoitetusta tehtävästä ja viedä yksittäisen tehtävän elinkaari turvallisesti tehtävän löytämisestä varaukseen, tuotantotyöhön, inbox-toimitukseen, vastaanottoon, arkistointiin, julkaisuun ja kanoniseen päättymiseen.
 
