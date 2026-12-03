@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/producer/claim-response.schema.json",
+  "title": "V2-tuottajan varausvastaus",
+  "type": "object",
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "request_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4" },
+    "run_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier" },
+    "claim_id": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4" },
+    "status": {
+      "enum": [
+        "claimed", "already_claimed", "busy", "heartbeat", "completed", "failed",
+        "lease_expired", "claim_attempt_limit_reached", "claim_not_active",
+        "claim_owner_mismatch", "producer_already_finished", "task_terminal"
+      ]
+    },
+    "processed_at": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp" },
+    "lease_expires_at": { "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp" },
+    "heartbeat_interval_seconds": { "type": "integer", "minimum": 10 },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "message": { "type": "string", "maxLength": 1000 }
+  },
+  "required": ["schema_version", "request_id", "run_id", "claim_id", "status", "processed_at"],
+  "additionalProperties": false
+}
