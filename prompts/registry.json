@@ -6,7 +6,7 @@
       "prompt_id": "aiheseurain-general-producer",
       "prompt_type": "producer",
       "name": "Yleiskäyttöinen tuottaja",
-      "canonical_version": "2.0.8",
+      "canonical_version": "2.0.9",
       "purpose": "Käsittelee v2-tehtäväpyynnöt tracking-, production- ja maintenance-luokissa ja muodostaa v2-toimituspaketin.",
       "compatibility": {
         "task_request_schema_version": "2.0.0",
@@ -14,13 +14,13 @@
         "run_schema_version": "2.0.0"
       },
       "status": "available",
-      "notes": "Versio 2.0.8 poistaa tuottajan claim/lease/heartbeat- ja handoff-koordinoinnin. Tuottaja tarkistaa inboxista run_id-duplikaatit, toimittaa atomisesti raportit-inbox-haaraan ja päättää työn odottamatta vastaanottoa tai julkaisua."
+      "notes": "Versio 2.0.9 käyttää manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä. Yhden tuottajan malli ei sisällä claim/lease/heartbeat- tai handoff-koordinointia."
     },
     {
       "prompt_id": "aiheseurain-chatgpt-producer-startup",
       "prompt_type": "startup",
       "name": "ChatGPT-tuottajan käynnistysprompti",
-      "canonical_version": "1.1.0",
+      "canonical_version": "1.1.1",
       "purpose": "Käynnistää yhden ChatGPT-tuottajan aktiivisen V2-tehtävän käsittelyyn ilman varausmekanismeja tai Actions-ajoja odottavaa koordinointia.",
       "compatibility": {
         "task_request_schema_version": "2.0.0",
@@ -28,7 +28,7 @@
         "run_schema_version": "2.0.0"
       },
       "status": "planned",
-      "notes": "Versio 1.1.0 lukee aktiivisen tehtävän suoraan main-haarasta, ohittaa jo inboxiin toimitetun run_id:n ja lopettaa heti atomisen inbox-toimituksen jälkeen. Ei claim-, lease- tai heartbeat-mekanismeja."
+      "notes": "Versio 1.1.1 lukee aktiivisen tehtävän suoraan main-manifestista, ratkaisee snapshotin ja runin niiden omista tarkasti ilmoitetuista haaroista ja revisioista, ohittaa jo inboxiin toimitetun run_id:n ja lopettaa heti atomisen inbox-toimituksen jälkeen."
     }
   ]
 }
