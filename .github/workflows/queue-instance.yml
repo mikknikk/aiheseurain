@@ -333,6 +333,9 @@ jobs:
             # V2-tehtäväpyyntö ja ajohistoria tallennetaan raportit-arkisto-haaraan.
             if [ -n "$(git -C ../archive status --porcelain)" ]; then
               archive_expected_head=$(git -C ../archive rev-parse HEAD)
+              for task_file in ../archive/tasks/*/task.json; do
+                python ../software/scripts/validate_schemas.py --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || exit 1
+              done
               git -C ../archive add -A
               git -C ../archive commit -m "automation: archive queued production task snapshot"
               archive_task_head=$(git -C ../archive rev-parse HEAD)
@@ -340,6 +343,13 @@ jobs:
 
               if find ../archive/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
                 python ../software/scripts/finalize_v2_queue.py --archive-root ../archive --task-revision "$archive_task_head"
+                for run_file in ../archive/runs/*/run.json; do
+                  python ../software/scripts/validate_schemas.py --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || exit 1
+                  event_file="$(dirname "$run_file")/events.jsonl"
+                  if [ -f "$event_file" ]; then
+                    python ../software/scripts/validate_schemas.py --events-jsonl "$event_file" --events-schema ../software/schemas/receiver/event-v2.schema.json || exit 1
+                  fi
+                done
                 git -C ../archive add -A
                 git -C ../archive commit -m "automation: finalize queued production task run"
                 (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_task_head" --remote origin --branch raportit-arkisto)
