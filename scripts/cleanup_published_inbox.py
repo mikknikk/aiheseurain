@@ -97,39 +97,48 @@ def cleanup_published_inbox(
             elif state.get("status") != "published":
                 raise ReceiverError("publication_not_committed_to_main")
 
-        archived_metadata = safe_path(
-            archive_root, f"deliveries/{run_id}/{delivery_id}/delivery.json"
-        )
-        archived_package = archived_metadata.parent
-        inbox_metadata = safe_path(
-            inbox_root, f"deliveries/{delivery_id}/delivery.json", must_exist=False
-        )
-        inbox_package = inbox_metadata.parent
-        if not archived_metadata.is_file() or archived_metadata.is_symlink():
-            raise ReceiverError("archived_delivery_package_missing")
-        if not inbox_metadata.is_file():
-            # Already cleaned by a prior successful attempt.
-            continue
-        if inbox_package.is_symlink():
-            raise ReceiverError("inbox_delivery_package_symlink")
-
-        archived_files = sorted(p for p in archived_package.rglob("*") if p.is_file())
-        if not archived_files:
-            raise ReceiverError("archived_delivery_package_empty")
-        for archived_file in archived_files:
-            if archived_file.is_symlink():
-                raise ReceiverError("archived_delivery_symlink")
-            suffix = archived_file.relative_to(archived_package).as_posix()
-            inbox_file = safe_path(
-                inbox_root, f"deliveries/{delivery_id}/{suffix}"
+        cleanup_delivery_ids = {delivery_id} | {
+            item.get("delivery_id")
+            for item in run.get("deliveries", [])
+            if item.get("status") == "superseded"
+        }
+        for cleanup_delivery_id in sorted(cleanup_delivery_ids):
+            archived_metadata = safe_path(
+                archive_root,
+                f"deliveries/{run_id}/{cleanup_delivery_id}/delivery.json",
             )
-            if inbox_file.read_bytes() != archived_file.read_bytes():
-                raise ReceiverError("inbox_archive_content_mismatch")
-            cleanup_paths.append(inbox_file.relative_to(inbox_root).as_posix())
+            archived_package = archived_metadata.parent
+            inbox_metadata = safe_path(
+                inbox_root,
+                f"deliveries/{cleanup_delivery_id}/delivery.json",
+                must_exist=False,
+            )
+            inbox_package = inbox_metadata.parent
+            if not archived_metadata.is_file() or archived_metadata.is_symlink():
+                raise ReceiverError("archived_delivery_package_missing")
+            if not inbox_metadata.is_file():
+                # Already cleaned by a prior successful attempt.
+                continue
+            if inbox_package.is_symlink():
+                raise ReceiverError("inbox_delivery_package_symlink")
 
-        inbox_files = sorted(p for p in inbox_package.rglob("*") if p.is_file())
-        if len(inbox_files) != len(archived_files):
-            raise ReceiverError("inbox_archive_file_set_mismatch")
+            archived_files = sorted(p for p in archived_package.rglob("*") if p.is_file())
+            if not archived_files:
+                raise ReceiverError("archived_delivery_package_empty")
+            for archived_file in archived_files:
+                if archived_file.is_symlink():
+                    raise ReceiverError("archived_delivery_symlink")
+                suffix = archived_file.relative_to(archived_package).as_posix()
+                inbox_file = safe_path(
+                    inbox_root, f"deliveries/{cleanup_delivery_id}/{suffix}"
+                )
+                if inbox_file.read_bytes() != archived_file.read_bytes():
+                    raise ReceiverError("inbox_archive_content_mismatch")
+                cleanup_paths.append(inbox_file.relative_to(inbox_root).as_posix())
+
+            inbox_files = sorted(p for p in inbox_package.rglob("*") if p.is_file())
+            if len(inbox_files) != len(archived_files):
+                raise ReceiverError("inbox_archive_file_set_mismatch")
 
     if cleanup_paths:
         cleanup_inbox_after_archive(inbox_root, sorted(set(cleanup_paths)))
