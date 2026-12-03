@@ -1,8 +1,8 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.1  
+**Versio:** 1.0.2  
 **Päiväys:** 3.12.2026  
-**Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit avattu  
+**Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit #336–#344 avattu; keskeneräisten V2-tehtävien main-haaran tallennusmalli hyväksytty mutta ei vielä toteutettu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
 ## 1. Tavoite
@@ -25,27 +25,28 @@ Uusi erillinen käynnistysprompti suunnitellaan promptityypille startup, esimerk
 
 Käynnistyspromptin tehtävä on:
 1. lukea tämän promptin ja ohjelmiston versionhallintaan sidotut yleiset ohjeet;
-2. löytää instanssin raportit-arkisto-haarasta yksiselitteinen käsiteltävä V2-run;
-3. lukea runin viittaama muuttumaton tehtäväsnapshot ja kaikki sen revision-sidonnaiset jatko-ohjeet;
-4. tarkistaa, että tehtäväsnapshot nimeää yksiselitteisen tuottajapromptin tunnisteen, version, tiedoston ja ohjelmistorevision;
-5. hakea ja noudattaa juuri tätä tuottajapromptin versiota, ei liikkuvan main-haaran uusinta versiota;
-6. varata tehtävä ennen varsinaisen työn aloittamista ja kirjata elinkaaritapahtumat sovitulla tavalla;
-7. pysähtyä turvallisesti, jos tehtävä, ohje, käyttöoikeus, revisio tai elinkaaritila on epäselvä.
+2. lukea instanssirepon `main`-haarasta vakioitu manifesti `data/producer/active-task.json`;
+3. jos manifesti osoittaa aktiiviseen tehtävään, lukea tehtäväsnapshot ja run-tietue niiden täsmällisistä main-haaran operatiivisista poluista ja revisioista;
+4. lukea kaikki tehtävän revision-sidonnaiset jatko-ohjeet;
+5. tarkistaa, että tehtäväsnapshot nimeää yksiselitteisen tuottajapromptin tunnisteen, version, tiedoston ja ohjelmistorevision;
+6. hakea ja noudattaa juuri tätä tuottajapromptin versiota, ei liikkuvan ohjelmistorevision uusinta versiota;
+7. varata tehtävä ennen varsinaisen työn aloittamista ja kirjata elinkaaritapahtumat `main`-haaran operatiiviseen tilaan sovitulla tavalla;
+8. pysähtyä turvallisesti, jos tehtävä, ohje, käyttöoikeus, revisio tai elinkaaritila on epäselvä.
 
 Käynnistysprompti on lyhyt reititys- ja ohjauskerros. Varsinaiset tutkimus-, tuotanto-, toimitus- ja laatukriteerit pysyvät repositoriossa versioituina jatko-ohjeina. Promptiin ei kopioida tehtäväkohtaisia tutkimusohjeita.
 
 ## 3. Tehtävän löytäminen ja muuttumattomat lähteet
 
-- Jonotuksen muodostama V2-tehtävä ja sen run-tietue ovat kanonisia raportit-arkisto-haarassa.
-- Run-tietueen task_request-viite määrää tehtäväsnapshotin tarkan repositorion, polun ja commit-revision.
+- **Nykyinen toteutus (#333):** V2-tehtävä ja run-tietue tallennetaan `raportit-arkisto`-haaraan jo jonotuksessa.
+- **Hyväksytty tavoitemalli (#344, ei vielä toteutettu):** jonossa ja käsittelyssä oleva V2-tehtävä, run ja tapahtumat ovat kanonisia instanssin `main`-haaran erillisessä `data/producer/`-polkuavaruudessa. `task_request`-viite määrää tehtäväsnapshotin tarkan repositorion, polun ja commit-revision.
 - Tuottaja ei etsi tehtävää main-haaran V1-tiedostosta data/tehtava.json, inboxistä eikä vanhoista manuaalipyyntötiedostoista.
 - Tehtäväkohtaiset ohjeet, profiilit, lähteet ja tuottajaprompti luetaan täsmälleen tehtäväsnapshotin ilmoittamista revisioista.
-- Aktiivisen tehtävän löytämiseen käytetään kanonista run-/event-historiaa ja yhtä yksiselitteistä aktiivista varausta. Jos aktiivisia ehdokkaita on nolla, tuottaja jää odottamaan. Jos niitä on useita tai historia on ristiriitainen, tuottaja ei valitse itse vaan pysähtyy ja raportoi virheen.
+- Aktiivisen tehtävän löytämiseen käytetään `main`-haaran `data/producer/active-task.json`-manifestia; tehtäväjonon yksittäiset tietueet säilyvät myös main-haarassa. Jos manifestin tila on `none`, tuottaja jää odottamaan. Jos manifesti tai sen osoittamat tietueet ovat ristiriidassa, tuottaja pysähtyy.
 - Nykyinen aktiivinen jäkälätutkimuksen run on muodostettu ennen tämän käynnistyssopimuksen toteutusta. Sen snapshot on muuttumaton eikä siihen lisätä jälkikäteen puuttuvaa promptiviittausta. Sen käsittely edellyttää erikseen määriteltyä turvallista yhteensopivuusratkaisua tai uuden tehtäväpyynnön muodostamista nykyisen jonotusmallin kautta.
 
 ## 4. Varaus ja elinkaaren tilat
 
-Tuottaja ei saa aloittaa tutkimustyötä pelkästään löydettyään tehtävän. Ensin se varaa tehtävän yksinoikeudella. Varaus on atominen ja kilpailutilanteet ratkaistaan kanonisen arkistotilan revision/CAS-suojauksen avulla. Pelkkä ChatGPT-ajastuksen concurrency tai oletus siitä, ettei ajoja mene päällekkäin, ei riitä.
+Tuottaja ei saa aloittaa tutkimustyötä pelkästään löydettyään tehtävän. Ensin se varaa tehtävän yksinoikeudella. Varaus on atominen ja kilpailutilanteet ratkaistaan `main`-haaran kanonisen operatiivisen tilan revision/CAS-suojauksen avulla. Pelkkä ChatGPT-ajastuksen concurrency tai oletus siitä, ettei ajoja mene päällekkäin, ei riitä.
 
 Elinkaari erottaa vähintään:
 - tehtävän elinkaaren (pending, running, completed, failed, expired, tarvittaessa cancelled);
@@ -64,7 +65,7 @@ ChatGPT:n ajoitettu tehtävä on tuottajan käynnistin ja suoritusympäristö. S
 - Ajoitetun tehtävän tarkkaa aikataulua, aikavyöhykettä, toistoväliä tai kohdekeskustelua ei päätetä tässä dokumentissa.
 - Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ennen erillistä käyttäjän nimenomaista käyttöönottohyväksyntää.
 - Käynnistysprompti on versionhallittu .txt-tiedosto. Rekisterin kanoninen versio ja ChatGPT-tehtävän asetuksiin tosiasiassa kopioitu versio pidetään erillään ja täsmäytetään ennen käyttöönottoa.
-- Tuottaja tarvitsee lukuoikeuden ohjelmisto- ja instanssirepositorion täsmällisiin revisioihin sekä kirjoitusoikeuden vain raportit-inbox-haaraan ja erikseen määritellyn elinkaaren kirjausmekanismin. Käyttöoikeutta ei saa päätellä promptitekstistä.
+- Tuottaja tarvitsee lukuoikeuden ohjelmisto- ja instanssirepositorion täsmällisiin revisioihin, kirjoitusoikeuden `raportit-inbox`-haaraan sekä rajatun, CAS-suojatun elinkaaren kirjausmekanismin `main`-haaran V2-operatiiviseen polkuavaruuteen. Tuottaja ei saa muokata tehtäväsnapshotia eikä kirjoittaa arkistohaaraan; terminaaliarkistoinnin suorittaa ohjaus-/vastaanottokerros. Käyttöoikeutta ei saa päätellä promptitekstistä.
 - Jos käytettävissä oleva GitHub-yhteys ei tue turvallista, atomista varausta tai inbox-kirjoitusta, tuottaja pysähtyy. Oikeusrajaa ei kierretä kirjoittamalla main- tai arkistohaaraan.
 
 Ennen käyttöönottoa testataan nimenomaisesti, mitä GitHub-toimintoja ChatGPT:n ajoitettu tehtävä voi käyttää ja millä identiteetillä. Jos suora turvallinen CAS-kirjaus ei ole mahdollinen, voidaan toteuttaa rajattu GitHub Actions -apuoperaatio varausta tai inbox-toimitusta varten. Tällainen apuoperaatio ei käynnistä tuottajaa eikä muuta ChatGPT-ajastuksen roolia.
@@ -101,17 +102,26 @@ Jokaisen toteutustiketin yhteydessä tehdään ja dokumentoidaan sen muutoksen t
 - Yksi todellinen tuotantopilotti päättyy julkisen julkaisun sisältötiivisteen varmennukseen ja kanoniseen päättymistilaan.
 - ChatGPT-ajastettu tehtävä luodaan vasta erillisellä käyttäjän hyväksynnällä; tämän työpaketin dokumentointi ja toteutus eivät muuta ajastusta.
 
-## 9. Vakioitu aktiivisen tehtävän manifesti
+## 9. V2-tehtävien operatiivinen säilytys ja arkistointi
 
-Käynnistysprompti ei etsi aktiivista tehtävää arkiston run-historiasta. Se lukee aina instanssirepon `main`-haarasta tiedoston `data/producer/active-task.json`.
+Jonossa olevat ja käsittelyssä olevat V2-tehtävät säilytetään instanssirepon `main`-haarassa. Ne käyttävät V1:n `data/tehtava.json`- ja `runs/`-poluista erillistä V2-operatiivista polkuavaruutta. Jokaisella tehtävällä on muuttumaton tehtäväsnapshot sekä ajantasainen run- ja append-only-tapahtumahistoria. Jonotuksen tehtävävalinta, snapshot, run, aloitustapahtumat ja aktiivisen tehtävän manifesti päivitetään CAS-suojatusti `main`-haarassa.
 
-Manifesti on muuttuva osoitin, ei tehtävän kopio. Se sisältää tilan (`active` tai `none`), tehtäväluokan ja `run_id`:n, muuttumattoman tehtäväsnapshotin tarkan arkistorevision ja polun sekä snapshotin SHA-256-tiivisteen. Se sisältää myös arkistohaaran run-polun ja snapshotin ilmoittaman muuttumattoman producer-promptiviitteen. Manifestin päivitys tapahtuu vasta arkistotietueiden commitoinnin jälkeen ja CAS-suojatusti `main`-haaraan.
+`data/producer/active-task.json` on vakioitu osoitin seuraavaan tuottajalle tarjottavaan tehtävään; se ei ole jonon tietueiden ainoa säilytyspaikka. Kaikki jonossa olevat tehtävät ja niiden tila säilyvät omissa V2-operatiivisissa tietueissaan `main`-haarassa. Manifesti osoittaa aktiivisen tehtävän täsmälliseen snapshotiin ja run-tietueeseen.
 
-Jos tehtäväsnapshotilta puuttuu producer-promptiviite, viite ei täsmää tai manifesti/run/snapshot ovat ristiriidassa, käynnistys estetään. Nykyinen jäkälätehtävä on luotu ennen promptiviitteen käyttöönottoa; sen snapshotia ei muuteta takautuvasti. Manifesti voi osoittaa tehtävään mutta merkitä sen käynnistysvalmiuden estetyksi. Tyhjä jono ilmaistaan saman tiedoston `none`-tilalla; tiedostoa ei poisteta.
+Tehtävä siirretään `raportit-arkisto`-haaraan vasta, kun sen koko elinkaari on terminaalitilassa. Arkistointi tehdään ensin: tehtäväsnapshot, lopullinen run, tapahtumahistoria ja käsitellyt toimitukset kopioidaan arkistoon, luetaan takaisin ja tarkistetaan tiivisteiden sekä viittausten avulla. Vasta onnistuneen varmennuksen jälkeen operatiiviset kopiot poistetaan `main`-haarasta ja manifesti päivitetään. Haarojen välinen siirto ei ole atominen; jokainen keskeytyskohta on palautettava idempotentisti.
 
-Manifesti sijaitsee instanssin `main`-haarassa, kun taas tehtäväsnapshot ja kanoninen run säilyvät `raportit-arkisto`-haarassa. Tämä erottaa muuttuvan löydettävyysosoittimen muuttumattomasta tehtävälähteestä.
+**Nykyinen toteutus:** #333 tallentaa V2-tehtävän, runin ja tapahtumat arkistohaaraan jo jonotuksessa. Tämä on nykyisen koodin toiminta, ei hyväksytty tavoitemalli. #344 toteuttaa siirtymän main-haaran operatiiviseen säilytykseen ja terminaalitilan arkistointiin. Aiemmin arkistoidut ajot säilyvät muuttumattomina; nykyistä jäkälätehtävää ei siirretä takautuvasti tämän dokumentaatiomuutoksen yhteydessä.
 
-## 10. Muutoshistoria
+## 10. Vakioitu aktiivisen tehtävän manifesti
 
+Käynnistysprompti lukee aina instanssirepon `main`-haarasta tiedoston `data/producer/active-task.json`. Se ei etsi aktiivista tehtävää arkiston run-historiasta eikä selaa tehtävähakemistoja manifestin ohittamiseksi.
+
+Manifesti on muuttuva osoitin, ei tehtävän kopio. Se sisältää tilan (`active` tai `none`), tehtäväluokan ja `run_id`:n, muuttumattoman tehtäväsnapshotin tarkan main-haaran revision ja polun sekä snapshotin SHA-256-tiivisteen. Se sisältää myös main-haaran run-polun ja snapshotin ilmoittaman muuttumattoman producer-promptiviitteen. Manifestin päivitys tehdään samassa CAS-suojatussa main-commitissa kuin jonotuksen tehtävä- ja run-tilan päivitys. Tyhjä jono ilmaistaan saman tiedoston `none`-tilalla; tiedostoa ei poisteta.
+
+Jos tehtäväsnapshotilta puuttuu producer-promptiviite, viite ei täsmää tai manifesti/run/snapshot ovat ristiriidassa, käynnistys estetään. Nykyinen jäkälätehtävä on luotu ennen promptiviitteen käyttöönottoa ja tallennettu nykyisen toteutuksen mukaisesti arkistohaaraan; sen snapshotia ei muuteta takautuvasti. Nykyinen manifesti osoittaa tähän vanhaan arkistosnapshotiin estetyssä yhteensopivuustilassa, kunnes #337 ja #344 ratkaisevat sen turvallisen käsittelyn.
+
+## 11. Muutoshistoria
+
+- **1.0.2 – 3.12.2026:** hyväksyttiin V2:n keskeneräisten tehtävien ja jonotilan säilytys instanssin `main`-haarassa sekä terminaalitilan archive-first-siirto `raportit-arkisto`-haaraan (#344). Täsmennettiin manifesti osoittamaan main-haaran V2-operatiivisiin tietueisiin. Dokumenttiin kirjattiin erikseen #333:n nykyinen arkistoon jonottava toteutus ja tavoitemallin vielä toteuttamaton tila.
 - **1.0.1 – 3.12.2026:** lisättiin vakioitu aktiivisen tehtävän manifesti instanssin `main`-haaraan (`data/producer/active-task.json`), arkistoon osoittavat tarkat snapshot-viitteet, promptiviitteen pakollisuus, tyhjän jonon tila ja CAS-suojattu päivitys (#343).
 - **1.0.0 – 3.12.2026:** hyväksyttiin ChatGPT:n ajoitetun tehtävän rooli V2-tuottajan käynnistimenä, erotettiin käynnistysprompti olemassa olevasta yleiskäyttöisestä tuottajapromptista ja määriteltiin tehtäväpaketin, varauksen, toimituksen sekä päättymisen työpaketti.
