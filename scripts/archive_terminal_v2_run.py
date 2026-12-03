@@ -169,8 +169,17 @@ def prepare_archive(main_root: Path, archive_root: Path, now: str | None = None)
     }
     if existing_record_path.is_file():
         record = read_json(existing_record_path)
-        if record.get("run_id") != run_id or record.get("source_main_revision") != source_main_revision:
+        if record.get("run_id") != run_id:
             raise TerminalArchiveError("existing_archive_record_source_conflict")
+        recorded_main_revision = record.get("source_main_revision")
+        if not isinstance(recorded_main_revision, str) or not SHA.fullmatch(recorded_main_revision):
+            raise TerminalArchiveError("existing_archive_record_source_revision_invalid")
+        ancestor = subprocess.run(
+            ["git", "-C", str(main_root), "merge-base", "--is-ancestor", recorded_main_revision, "HEAD"],
+            check=False, capture_output=True,
+        )
+        if ancestor.returncode != 0:
+            raise TerminalArchiveError("existing_archive_source_revision_not_in_main_history")
         if record.get("source") != source_digests:
             raise TerminalArchiveError("existing_archive_record_source_digest_conflict")
         validate_archive_record(archive_root, record)
