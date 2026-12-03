@@ -80,7 +80,7 @@ class PublicRepositoryScanTests(unittest.TestCase):
     def test_clean_all_branches_and_history_pass(self):
         result = self._scan()
         self.assertTrue(result["passed"])
-        self.assertEqual(result["branches"], ["main", "arkisto", "inbox"])
+        self.assertEqual(result["branches"], ["arkisto", "inbox", "main"])
         self.assertGreaterEqual(result["commits_checked"], 3)
 
     def test_report_contains_exact_tip_revision_for_every_required_branch(self):
