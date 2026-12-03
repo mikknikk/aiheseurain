@@ -106,8 +106,8 @@ def resolved_receiver_limits(task: dict[str, Any]) -> dict[str, int]:
     return limits
 
 
-def load_all_runs(archive_root: Path) -> list[dict[str, Any]]:
-    runs_root = archive_root / "runs"
+def load_all_runs(archive_root: Path, *, main_storage: bool = False) -> list[dict[str, Any]]:
+    runs_root = archive_root / ("data/producer/runs" if main_storage else "runs")
     if not runs_root.exists():
         return []
     runs: list[dict[str, Any]] = []
@@ -287,7 +287,7 @@ def process_inbox(
 
         main_run_relative = f"data/producer/runs/{run_id}/run.json"
         archive_run_relative = f"runs/{run_id}/run.json"
-        main_run_path = safe_path(main_root, main_run_relative) if main_root is not None else None
+        main_run_path = safe_path(main_root, main_run_relative, must_exist=False) if main_root is not None else None
         is_main_run = main_run_path is not None and main_run_path.is_file()
         operational_root = main_root if is_main_run else archive_root
         run_relative = main_run_relative if is_main_run else archive_run_relative
@@ -330,7 +330,7 @@ def process_inbox(
         if events_path.exists():
             events_path = safe_path(operational_root, events_relative)
         prior_events = read_events(events_path)
-        all_runs = load_all_runs(operational_root)
+        all_runs = load_all_runs(operational_root, main_storage=is_main_run)
         limits = resolved_receiver_limits(task)
         result, verified, full_events = process_delivery_with_retry(
             delivery, task, run,
@@ -340,10 +340,10 @@ def process_inbox(
             persist_run=not is_main_run,
         )
         if is_main_run:
-            run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             events_path.parent.mkdir(parents=True, exist_ok=True)
             events_path.write_text(
-                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n" for event in full_events),
+                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in full_events),
                 encoding="utf-8",
             )
         cleanup_paths.extend(verified)
