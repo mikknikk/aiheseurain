@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.26  
+**Versio:** 1.0.27  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 3.12.2026
 
@@ -309,6 +309,8 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.27 – 3.12.2026:** Pages-varmennustyön arkisto-CAS-kirjoituksen odotettu HEAD luetaan nyt arkistorepositorion työhakemistossa (`git rev-parse origin/raportit-arkisto`), ei virheellisesti alihakemiston polulla. Näin julkisen sisällön onnistuneen SHA-256-varmennuksen tulos saadaan kirjattua kanoniseen run- ja tapahtumahistoriaan.
 
 - **1.0.25 – 3.12.2026:** inboxin poisto siirrettiin vastaanotosta julkaisuvaiheeseen. Uusi `cleanup_published_inbox.py` tarkistaa arkiston hyväksytyn toimituksen, kanonisen julkaisutilan, main-haaran täsmällisen commitin ja julkaisutiedoston SHA-256:n sekä arkiston ja inboxin toimitustiedostojen tavutason yhtäpitävyyden. Inbox-commit tehdään CAS-suojatusti vasta kaikkien tarkistusten jälkeen; virheessä inbox säilyy.
 - **1.0.26 – 3.12.2026:** korvaavan toimituksen vastaanotto merkitsee aiemmat hyväksytyt toimitukset superseded-tilaan ja niiden keskeneräiset julkaisut superseded-tilaan. Run-viittausten tarkistus sallii nämä arkistoidut historialliset julkaisuviitteet mutta vaatii aktiivisen julkaisun viittaavan nykyiseen hyväksyttyyn toimitukseen. Superseded-tilan skeema ja vastaanottotestit lisättiin.
