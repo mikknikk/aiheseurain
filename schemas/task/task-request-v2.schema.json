@@ -145,7 +145,7 @@
         {
           "if": {"properties": {"mode": {"const": "manual"}}, "required": ["mode"]},
           "then": {
-            "required": ["request_id", "requester_id", "request_reason"],
+            "required": ["request_id", "requester_id"],
             "not": {"anyOf": [
               {"required": ["schedule"]}, {"required": ["scheduled_at"]},
               {"required": ["event_type"]}, {"required": ["event_id"]},
