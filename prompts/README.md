@@ -10,7 +10,7 @@ prompts/
   registry.json
   startup/
     <prompt_id>/
-      v1.0.1.txt
+      v1.0.2.txt
   producer/
     <prompt_id>/
       v2.0.0.txt
@@ -93,6 +93,8 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## Muutoshistoria
 
+- **1.9.0 – 3.12.2026:** startup-prompti päivitettiin versioon 1.0.2. Se käyttää yleiskäyttöisen promptin 2.0.7 atomista inbox-handoffia, odottaa handoff-vastausta ja käyttää complete-operaatiota vain epäonnistuneen tuottajan sulkemiseen. Versio 1.0.1 säilytettiin muuttumattomana.
+
 - **1.8.0 – 3.12.2026:** yleiskäyttöinen tuottajaprompti päivitettiin versioon 2.0.7, jossa inbox-toimitus tehdään yhtenä CAS-suojattuna Git Data API -commitina ja sen jälkeen main-haaraan luodaan varmennettu handoff-pyyntö. Aiempi 2.0.6 säilytettiin muuttumattomana.
 - **1.7.0 – 3.12.2026:** yleiskäyttöisen tuottajapromptin kanoninen versio päivitettiin 2.0.6:een main-haaran tehtäväsnapshotin ja `producer_prompt`-viitteen mukaiseksi. Startup-prompti päivitettiin versioon 1.0.1 ja siihen lisättiin claim-pyyntöjen sekä heartbeatien push-triggeröity käsittely. Claim-työnkulun instance-malli lisättiin; prompti pysyy planned-tilassa.
 - **1.6.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.5 ja toimitusskeema 2.2.0. Julkaisupyynnön `publication_id` johdetaan julkaisun nimestä pysyväksi slugiksi; sama tutkimus jatkuu samalla tunnisteella myöhemmissä ajoissa.
@@ -111,6 +113,6 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## ChatGPT startup prompt
 
-- `startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
+- `startup/aiheseurain-chatgpt-producer-startup/v1.0.2.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
 - Its registry status is `planned`. Claim/lease state transitions and the reusable push-triggered claim workflow are implemented in the software repository, and the instance workflow template is available at `templates/instance-workflows/producer-claim.yml`. It is not operational until the instance template is installed, inbox handoff and recovery (#340–#342) are implemented and tested, and the user separately approves activation.
 - The startup prompt reads all task-specific instructions from pinned repository revisions. It does not contain topic-specific research instructions.
