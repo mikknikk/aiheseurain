@@ -16,6 +16,8 @@ V2_PUBLISH_WORKFLOW_PATH = ROOT / ".github/workflows/publish-pages-instance.yml"
 V2_ORCHESTRATOR_WORKFLOW_PATH = ROOT / ".github/workflows/orchestrate-v2-instance.yml"
 V2_APPROVAL_WORKFLOW_PATH = ROOT / ".github/workflows/approve-v2-warning-instance.yml"
 V2_TERMINAL_ARCHIVE_WORKFLOW_PATH = ROOT / ".github/workflows/archive-terminal-v2-instance.yml"
+V2_PRODUCER_CLAIM_WORKFLOW_PATH = ROOT / ".github/workflows/process-producer-claim-instance.yml"
+V2_PRODUCER_CLAIM_TEMPLATE_PATH = ROOT / "templates/instance-workflows/producer-claim.yml"
 
 
 class ReusableWorkflowTests(unittest.TestCase):
@@ -267,6 +269,25 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("archive_terminal_v2_run.py", steps[prepare]["run"])
         self.assertIn("--phase finalize", steps[finalize]["run"])
         self.assertIn("--branch main", steps[finalize]["run"])
+
+    def test_producer_claim_workflow_is_reusable_and_cas_protected(self) -> None:
+        workflow = yaml.load(V2_PRODUCER_CLAIM_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertEqual(list(workflow["on"]), ["workflow_call"])
+        steps = workflow["jobs"]["claim"]["steps"]
+        process = next(step for step in steps if step.get("name") == "Process all pending requests")
+        commit = next(step for step in steps if step.get("name") == "Commit claim transitions and responses with CAS")
+        self.assertIn("process_v2_claim_request.py", process["run"])
+        self.assertIn("--all-pending", process["run"])
+        self.assertIn("git_cas_push.py", commit["run"])
+        self.assertIn("--branch main", commit["run"])
+
+    def test_instance_claim_template_is_push_triggered_not_scheduled(self) -> None:
+        workflow = yaml.load(V2_PRODUCER_CLAIM_TEMPLATE_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertEqual(list(workflow["on"]), ["push"])
+        self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
+        self.assertIn("data/producer/claim-requests/**", workflow["on"]["push"]["paths"])
+        self.assertNotIn("schedule", workflow["on"])
+        self.assertIn("<PINNED_SOFTWARE_REVISION>", workflow["jobs"]["claim"]["uses"])
 
     def test_revision_format_is_checked_before_checkout(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
