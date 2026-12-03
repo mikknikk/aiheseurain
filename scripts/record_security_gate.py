@@ -64,6 +64,7 @@ def record_gate(
     phase: str,
     software_revision: str,
     instance_revision: str,
+    main_root: Path | None = None,
 ) -> int:
     if phase not in {"pre_main", "pre_pages_deploy"}:
         raise SecurityGateError("invalid_security_gate_phase")
@@ -133,8 +134,12 @@ def record_gate(
         grouped.setdefault(entry["run_id"], []).append(entry)
 
     for run_id, entries in grouped.items():
-        run_path = archive_root / "runs" / run_id / "run.json"
-        event_path = archive_root / "runs" / run_id / "events.jsonl"
+        main_run_path = main_root / "data/producer/runs" / run_id / "run.json" if main_root else None
+        is_main_run = main_run_path is not None and main_run_path.is_file()
+        run_root = main_root if is_main_run else archive_root
+        run_relative = f"data/producer/runs/{run_id}" if is_main_run else f"runs/{run_id}"
+        run_path = run_root / run_relative / "run.json"
+        event_path = run_root / run_relative / "events.jsonl"
         run = read_json(run_path)
         events = read_events(event_path)
         if run.get("run_id") != run_id or run.get("last_event_sequence") != len(events):
@@ -277,6 +282,7 @@ def record_gate(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Persist successful A16 gate evidence in canonical V2 history.")
     parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--publication-manifest", type=Path, required=True)
     parser.add_argument("--artifact-report", type=Path, required=True)
     parser.add_argument("--repository-report", type=Path, required=True)
@@ -290,7 +296,7 @@ def main() -> int:
         args.archive_root, args.publication_manifest, args.artifact_report,
         args.repository_report, args.configuration_report, args.dependency_report,
         phase=args.phase, software_revision=args.software_revision,
-        instance_revision=args.instance_revision,
+        instance_revision=args.instance_revision, main_root=args.main_root,
     )
     print(json.dumps({"events_recorded": count, "phase": args.phase}))
     return 0
