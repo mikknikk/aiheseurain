@@ -35,7 +35,7 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
     def prepare(self, publication_id="123e4567-e89b-42d3-a456-426614174000", **kwargs):
         return self.adapter.prepare(
             publication_id=publication_id,
-            request={"publication_request_id": "html-report", "target_id": "html-public", "artifact_ids": ["research-report"]},
+            request={"publication_request_id": "html-report", "target_id": "html-public", "artifact_ids": ["research-report"], "topic_id": "testiaihe", "task_type": "research"},
             target=self.target,
             artifacts={"research-report": self.artifact},
             **kwargs,
@@ -46,7 +46,7 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         second = self.prepare()
         self.assertEqual(first, second)
         self.assertEqual(first.media_type, "text/html")
-        self.assertEqual(first.path, "publications/testiraportti-2026-12-02-123e4567/index.html")
+        self.assertEqual(first.path, "publications/testiaihe/research/123e4567-e89b-42d3-a456-426614174000/index.html")
         document = first.content.decode("utf-8")
         self.assertIn("<!doctype html>", document)
         self.assertIn('<html lang="fi">', document)
