@@ -133,19 +133,6 @@ jobs:
       - name: Asenna validoinnin riippuvuudet
         run: python -m pip install -r software/requirements.txt
 
-      - name: Viimeistele aiemmin arkistoon tallennettu V2-tehtäväpyyntö
-        working-directory: instance
-        run: |
-          git -C ../archive config user.name "github-actions[bot]"
-          git -C ../archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          archive_head=$(git -C ../archive rev-parse HEAD)
-          python ../software/scripts/finalize_v2_queue.py --archive-root ../archive --task-revision "$archive_head"
-          if [ -n "$(git -C ../archive status --porcelain)" ]; then
-            git -C ../archive add -A
-            git -C ../archive commit -m "automation: finalize pending production task run"
-            (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_head" --remote origin --branch raportit-arkisto)
-          fi
-
       - name: Muodosta seuraava tehtävä ja tee CAS-suojattu commit
         working-directory: instance
         env:
@@ -297,14 +284,38 @@ jobs:
               scheduler_status=$validation_status
               scheduler_output="Uusimman instanssirevision validointi epäonnistui: $validation_output"
             else
-              scheduler_output=$(python ../software/scripts/instance_scheduler.py \
-                --instance-root . \
-                --software-revision "$SOFTWARE_REVISION" \
-                --instance-revision "$expected_head" \
-                --trigger "$TRIGGER_TYPE" \
-                --workflow-run-id "$GITHUB_RUN_ID" \
-                --archive-root ../archive 2>&1)
-              scheduler_status=$?
+              # Palauta keskeytynyt kaksivaiheinen V2-jonotus ennen uutta valintaa.
+              if find data/producer/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
+                python ../software/scripts/finalize_v2_queue.py \
+                  --main-root . --instance-repository "$EXPECTED_REPOSITORY" || {
+                    scheduler_status=$?
+                    scheduler_output="V2-jonotuksen keskeytyneen valmistelun palautus epäonnistui."
+                  }
+                if [ "$scheduler_status" -eq 0 ]; then
+                  git add -A -- data/producer
+                  git commit -m "automation: recover V2 main task queue preparation"
+                  if python ../software/scripts/git_cas_push.py --expected-head "$expected_head" --remote origin --branch main; then
+                    expected_head=$(git rev-parse HEAD)
+                    validate_current_snapshot "$expected_head" || {
+                      scheduler_status=$?
+                      scheduler_output="Palautetun V2-tehtävän validointi epäonnistui."
+                    }
+                  else
+                    scheduler_status=75
+                    scheduler_output="main-haaran HEAD muuttui V2-valmistelun palautuksen aikana."
+                  fi
+                fi
+              fi
+              if [ "$scheduler_status" -eq 0 ]; then
+                scheduler_output=$(python ../software/scripts/instance_scheduler.py \
+                  --instance-root . \
+                  --software-revision "$SOFTWARE_REVISION" \
+                  --instance-revision "$expected_head" \
+                  --trigger "$TRIGGER_TYPE" \
+                  --workflow-run-id "$GITHUB_RUN_ID" \
+                  --archive-root ../archive 2>&1)
+                scheduler_status=$?
+              fi
             fi
             set -e
 
@@ -330,30 +341,34 @@ jobs:
             fi
             echo "$scheduler_output"
 
-            # V2-tehtäväpyyntö ja ajohistoria tallennetaan raportit-arkisto-haaraan.
-            if [ -n "$(git -C ../archive status --porcelain)" ]; then
-              archive_expected_head=$(git -C ../archive rev-parse HEAD)
-              for task_file in ../archive/tasks/*/task.json; do
-                python ../software/scripts/validate_schemas.py --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || exit 1
-              done
-              git -C ../archive add -A
-              git -C ../archive commit -m "automation: archive queued production task snapshot"
-              archive_task_head=$(git -C ../archive rev-parse HEAD)
-              (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_expected_head" --remote origin --branch raportit-arkisto)
-
-              if find ../archive/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
-                python ../software/scripts/finalize_v2_queue.py --archive-root ../archive --task-revision "$archive_task_head"
-                for run_file in ../archive/runs/*/run.json; do
-                  python ../software/scripts/validate_schemas.py --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || exit 1
-                  event_file="$(dirname "$run_file")/events.jsonl"
-                  if [ -f "$event_file" ]; then
-                    python ../software/scripts/validate_schemas.py --events-jsonl "$event_file" --events-schema ../software/schemas/receiver/event-v2.schema.json || exit 1
-                  fi
-                done
-                git -C ../archive add -A
-                git -C ../archive commit -m "automation: finalize queued production task run"
-                (cd ../archive && python ../software/scripts/git_cas_push.py --expected-head "$archive_task_head" --remote origin --branch raportit-arkisto)
+            # Uusi V2-production-tehtävä tallennetaan kahdessa CAS-commitissa.
+            if find data/producer/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
+              git add -A -- data
+              git commit -m "automation: stage V2 task snapshot in main"
+              snapshot_commit=$(git rev-parse HEAD)
+              if ! python ../software/scripts/git_cas_push.py --expected-head "$expected_head" --remote origin --branch main; then
+                echo "main-haaran HEAD muuttui snapshotin tallennuksen aikana; valinta lasketaan uudelleen."
+                continue
               fi
+
+              python ../software/scripts/finalize_v2_queue.py \
+                --main-root . --task-revision "$snapshot_commit" \
+                --instance-repository "$EXPECTED_REPOSITORY"
+              for run_file in data/producer/runs/*/run.json; do
+                python ../software/scripts/validate_schemas.py --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || exit 1
+                event_file="$(dirname "$run_file")/events.jsonl"
+                if [ -f "$event_file" ]; then
+                  python ../software/scripts/validate_schemas.py --events-jsonl "$event_file" --events-schema ../software/schemas/receiver/event-v2.schema.json || exit 1
+                fi
+              done
+              git add -A -- data/producer
+              git commit -m "automation: finalize V2 task activation in main"
+              if python ../software/scripts/git_cas_push.py --expected-head "$snapshot_commit" --remote origin --branch main; then
+                echo "V2-tehtäväsnapshot, run, tapahtumat ja manifesti tallennettiin kaksivaiheisesti."
+                exit 0
+              fi
+              echo "main-haaran HEAD muuttui aktivointivaiheessa; valmistelu palautetaan seuraavassa cron-ajossa."
+              exit 1
             fi
 
             # Lisää myös uudet tiedostot (git diff ei näe niitä ennen stage-vaihetta).
