@@ -101,7 +101,11 @@ def verify_handoff_package(
         if not isinstance(artifact_path, str):
             raise ProducerClaimError("inbox_delivery_artifact_path_invalid")
         relative = PurePosixPath(artifact_path)
-        if relative.is_absolute() or ".." in relative.parts or not artifact_path.startswith(f"{package_prefix}/"):
+        if (
+            relative.is_absolute() or ".." in relative.parts
+            or not artifact_path.startswith(f"{package_prefix}/artifacts/")
+            or artifact_path in expected_paths
+        ):
             raise ProducerClaimError("inbox_delivery_artifact_path_invalid")
         expected_paths.add(artifact_path)
     if set(tree_entries) != expected_paths:
