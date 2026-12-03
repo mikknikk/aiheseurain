@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PROMPT = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt"
+PROMPT = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.2.txt"
 REGISTRY = ROOT / "prompts/registry.json"
 
 
@@ -20,7 +20,7 @@ class StartupPromptTests(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         entry = entries[0]
         self.assertEqual(entry["prompt_type"], "startup")
-        self.assertEqual(entry["canonical_version"], "1.0.1")
+        self.assertEqual(entry["canonical_version"], "1.0.2")
         self.assertEqual(entry["status"], "planned")
         self.assertTrue(PROMPT.is_file())
 
