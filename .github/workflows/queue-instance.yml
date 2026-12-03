@@ -197,6 +197,29 @@ jobs:
                 fi
               done
 
+              for request in data/production-requests/*.json; do
+                if ! python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/queue/production-request.schema.json "$request"; then
+                  echo "Varoitus: virheellinen production-pyyntö ohitetaan jonotuksessa: $request"
+                fi
+              done
+
+              shopt -s nullglob
+              for task_file in ../archive/tasks/*/task.json; do
+                python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
+              done
+              for run_file in ../archive/runs/*/run.json; do
+                python ../software/scripts/validate_schemas.py \
+                  --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || return 1
+                event_file="$(dirname "$run_file")/events.jsonl"
+                if [ -f "$event_file" ]; then
+                  python ../software/scripts/validate_schemas.py \
+                    --events-jsonl "$event_file" \
+                    --events-schema ../software/schemas/receiver/event-v2.schema.json || return 1
+                fi
+              done
+
               if [ -f data/tehtava.json ]; then
                 local task_instance_revision
                 task_instance_revision=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
