@@ -97,7 +97,17 @@
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
         },
         "publication_id": {
-          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+          "oneOf": [
+            {
+              "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          ]
         },
         "publication_request_id": {
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
