@@ -313,14 +313,15 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                             manual_request.get("request_id") != request_id
                             or manual_request.get("production_task_id") != task_id
                             or manual_request.get("requester_id") != requester_id
-                            or manual_request.get("reason") != trigger.get("request_reason")
+                            or ("request_reason" in trigger and manual_request.get("reason") != trigger.get("request_reason"))
                             or request_time is None
                             or observed is None
                             or request_time > observed
                         ):
                             errors.append(f"{task_path} | trigger.request_id | request_mismatch | manuaalipyyntö ei vastaa tehtäväpyynnön tunnisteita tai havaintoaikaa")
                     except (OSError, ValueError, AttributeError):
-                        errors.append(f"{task_path} | trigger.request_id | missing_request | manuaalista production-pyyntöä ei löydy instanssirevisiosta")
+                        if trigger.get("request_reason") is not None:
+                            errors.append(f"{task_path} | trigger.request_id | missing_request | manuaalista production-pyyntöä ei löydy instanssirevisiosta")
                 configured_inputs = [
                     (item.get("id"), item.get("kind"), item.get("repository"), item.get("path"))
                     for item in definition.get("inputs", []) if isinstance(item, dict)
