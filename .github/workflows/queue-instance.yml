@@ -190,6 +190,7 @@ jobs:
                 --instance-root . --allow-candidate-errors || return 1
 
               shopt -s nullglob
+              shopt -s nullglob
               for request in data/maintenance-requests/*.json; do
                 if ! python ../software/scripts/validate_schemas.py \
                   --schema ../software/schemas/receiver/maintenance-request.schema.json "$request"; then
@@ -204,7 +205,6 @@ jobs:
                 fi
               done
 
-              shopt -s nullglob
               for task_file in ../archive/tasks/*/task.json; do
                 python ../software/scripts/validate_schemas.py \
                   --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
