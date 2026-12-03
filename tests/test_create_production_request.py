@@ -29,6 +29,7 @@ class CreateProductionRequestTests(unittest.TestCase):
         self.definition_path = self.root / "config/production-tasks/research.json"
         self.definition_path.write_text(json.dumps({
             "production_task_id": self.production_id,
+            "task_type": "research",
             "enabled": True,
             "execution": {"mode": "manual"},
         }), encoding="utf-8")
