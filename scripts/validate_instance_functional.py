@@ -313,6 +313,7 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                             manual_request.get("request_id") != request_id
                             or manual_request.get("production_task_id") != task_id
                             or manual_request.get("requester_id") != requester_id
+                            or manual_request.get("reason") != trigger.get("request_reason")
                             or request_time is None
                             or observed is None
                             or request_time > observed
