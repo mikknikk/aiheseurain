@@ -21,6 +21,10 @@ def validate_run_references(run: dict[str, Any]) -> list[str]:
             delivery_by_id[delivery_id] = delivery
 
     accepted_id = run.get("accepted_delivery_id")
+    superseded_delivery_ids = {
+        item.get("delivery_id") for item in delivery_by_id.values()
+        if item.get("status") == "superseded"
+    }
     if accepted_id is not None:
         accepted = delivery_by_id.get(accepted_id)
         if accepted is None:
@@ -36,8 +40,8 @@ def validate_run_references(run: dict[str, Any]) -> list[str]:
         artifact_id = artifact.get("artifact_id")
         if delivery_id not in delivery_by_id:
             errors.append(f"artifacts[{index}].delivery_id | missing_reference | artefaktin toimitusta ei löydy")
-        if delivery_id != accepted_id:
-            errors.append(f"artifacts[{index}] | delivery_mismatch | run-tietueen artefaktien on viitattava hyväksyttyyn toimitukseen")
+        if delivery_id != accepted_id and delivery_id not in superseded_delivery_ids:
+            errors.append(f"artifacts[{index}] | delivery_mismatch | artefaktin on viitattava hyväksyttyyn tai korvatuksi merkittyyn toimitukseen")
         key = (delivery_id, artifact_id)
         if key in artifact_refs:
             errors.append(f"artifacts[{index}] | duplicate_reference | sama artefaktiviittaus esiintyy useammin kuin kerran")
@@ -61,11 +65,13 @@ def validate_run_references(run: dict[str, Any]) -> list[str]:
         delivery_id = publication.get("delivery_id")
         if delivery_id not in delivery_by_id:
             errors.append(f"publications[{index}].delivery_id | missing_reference | julkaisun toimitusta ei löydy")
-        if delivery_id != accepted_id:
-            errors.append(f"publications[{index}].delivery_id | delivery_mismatch | julkaisun on viitattava hyväksyttyyn toimitukseen")
-        for artifact_id in publication.get("artifact_ids", []):
-            if (delivery_id, artifact_id) not in artifact_refs:
-                errors.append(f"publications[{index}].artifact_ids | missing_reference | julkaisu viittaa run-tietueesta puuttuvaan artefaktiin '{artifact_id}'")
+        is_superseded = publication.get("status") == "superseded"
+        if delivery_id != accepted_id and not (is_superseded and delivery_id in superseded_delivery_ids):
+            errors.append(f"publications[{index}].delivery_id | delivery_mismatch | julkaisun on viitattava hyväksyttyyn tai korvatuksi merkittyyn toimitukseen")
+        if not is_superseded:
+            for artifact_id in publication.get("artifact_ids", []):
+                if (delivery_id, artifact_id) not in artifact_refs:
+                    errors.append(f"publications[{index}].artifact_ids | missing_reference | julkaisu viittaa run-tietueesta puuttuvaan artefaktiin '{artifact_id}'")
 
     return errors
 
