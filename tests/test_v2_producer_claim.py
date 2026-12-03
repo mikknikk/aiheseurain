@@ -31,6 +31,9 @@ class ProducerClaimTests(unittest.TestCase):
         run["task_request"]["path"] = f"data/producer/tasks/{run_id}/task.json"
         run["task_request"]["revision"] = "a" * 40
         run["task_lifecycle"] = "pending"
+        run.pop("completed_at", None)
+        run.pop("outcome", None)
+        run.pop("accepted_delivery_id", None)
         run["producer_status"] = "not_started"
         run["receiver_status"] = "pending"
         run["last_event_sequence"] = 0
