@@ -92,7 +92,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             (self.root / path).write_text("# Test instruction\n", encoding="utf-8")
 
     def add_production_configuration(self, mode="manual"):
-        production_id = "3b1a2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+        production_id = "lichen-nutrition-research"
         self.write("config/task-types/research.json", {
             "schema_version": "2.0.0", "id": "research",
             "description": "Research task type",
@@ -375,7 +375,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertFalse((self.root / "data/tehtava.json").exists())
 
     def test_scheduled_maintenance_trigger_uses_local_cron_slot_once(self):
-        maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        maintenance_id = "daily-review"
         self.write("config/maintenance-tasks/daily-review.json", {
             "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "daily-review",
             "enabled": True, "description": "Scheduled test",
