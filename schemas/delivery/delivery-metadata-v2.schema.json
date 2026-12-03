@@ -357,7 +357,7 @@
               "type": "object",
               "properties": {
                 "production_task_id": {
-                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/taskDefinitionId"
                 },
                 "task_type": {
                   "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
@@ -440,7 +440,7 @@
               "type": "object",
               "properties": {
                 "maintenance_task_id": {
-                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+                  "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/taskDefinitionId"
                 },
                 "maintenance_type_id": {
                   "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
