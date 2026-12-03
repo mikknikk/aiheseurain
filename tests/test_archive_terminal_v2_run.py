@@ -37,6 +37,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
         archive.mkdir()
         self.git_init(main)
         self.git_init(archive)
+        (archive / "README.md").write_text("archive fixture\\n", encoding="utf-8")
         run_id = "terminal-production-run"
         task = json.loads((Path(__file__).resolve().parents[1] / "schemas/examples/task-production-v2-example.json").read_text())
         run = json.loads((Path(__file__).resolve().parents[1] / "schemas/examples/run-production-v2-example.json").read_text())
