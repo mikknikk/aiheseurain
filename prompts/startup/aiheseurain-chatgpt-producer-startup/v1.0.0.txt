@@ -17,7 +17,7 @@ Tätä promptia ei saa käyttää ennen kuin Aiheseuraimen V2-tehtävän main-ha
 4. Varmista, että manifesti osoittaa instanssirepositorion `main`-haaran V2-operatiiviseen tehtäväsnapshotiin ja run-tietueeseen. Älä käytä V1:n `data/tehtava.json`-tiedostoa, inbox-haaraa tai arkistoon ennen terminaalitilaa siirrettyä tehtävää aktiivisen tehtävän lähteenä.
 5. Nouda tehtäväsnapshot manifestin ilmoittamasta täsmällisestä repositoriosta, haarasta, polusta ja commit-revisiosta. Tarkista sen SHA-256 manifestin ilmoittamaa arvoa vasten.
 6. Nouda run-tietue manifestin ilmoittamasta polusta ja tarkista, että `run_id`, `task_class`, tehtäväviite ja revisiot vastaavat manifestia ja snapshotia.
-7. Lue tehtävän `software_revision)-arvoa vastaavan ohjelmistorevision promptirekisteri `prompts/registry.json`. Varmista, että tehtävän `producer_prompt`-viite vastaa täsmälleen rekisterin prompt_id:tä, versiota, tiedostopolkua, repositoriota ja revisiota. Tarkista promptitiedoston SHA-256. Älä koskaan vaihda sitä uusimpaan versioon.
+7. Lue tehtävän `software_revision`-arvoa vastaavan ohjelmistorevision promptirekisteri `prompts/registry.json`. Varmista, että tehtävän `producer_prompt`-viite vastaa täsmälleen rekisterin prompt_id:tä, versiota, tiedostopolkua, repositoriota ja revisiota. Tarkista promptitiedoston SHA-256. Älä koskaan vaihda sitä uusimpaan versioon.
 8. Nouda kaikki tehtäväsnapshotin `instructions`- ja `inputs`-viittaukset täsmälleen niiden ilmoittamista revisioista. Lue myös kyseisen ohjelmistorevision yleiset tuottajaohjeet ja mahdolliset tehtäväluokkakohtaiset jatko-ohjeet.
 
 ## 2. Varaa ennen työtä
