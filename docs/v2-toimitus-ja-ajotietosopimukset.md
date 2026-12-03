@@ -357,3 +357,10 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 - **1.0.2 – 1.12.2026:** kirjattiin v2-toimitusskeeman #313 valmistuminen ja seuraavaksi riippuvaksi työksi run-/tapahtumaskeema #314.
 - **1.0.1 – 1.12.2026:** täsmennettiin yhteisen result-objektin vähimmäiskentät ja tyhjän artefaktiluettelon merkitys; toteutustiketit #313–#314 luotiin.
 - **1.0.0 – 1.12.2026:** määriteltiin yleinen v2-toimitus, 0..N-artefaktit ja julkaisut, luokkakohtaiset tulokset, kanoninen run-tietue, tapahtumahistoria sekä v1/v2-yhteensopivuus ja toteutusjärjestys.
+
+
+## 13. Main-haaran operatiivisen tallennuksen toteutustilanne
+
+#344:n kaksivaiheinen tallennusratkaisu on hyväksytty. Ohjelmistorepon kehityshaaraan on toteutettu V2-production-tehtävän snapshotin valmistelu `data/producer/tasks/`-polkuun, promptiviitteen muodostus, main-haaran run/event-historian luku ja kaksivaiheisen viimeistelyn perusta. Jonotuksen työnkulku on muutettu tekemään snapshot-commit ja sen jälkeen run/event/manifest-commit sekä palauttamaan keskeytynyt valmistelu seuraavalla ajolla. Terminaalitilaan päättynyt main-tehtävä estää uuden tehtävän valinnan, kunnes arkistointi on valmis.
+
+Tämä on keskeneräinen ohjelmistorepon kehitystoteutus, ei vielä instanssin käytössä oleva toimintamalli. Vastaanotto kirjoittaa edelleen run-/event-tietoja arkistoon, julkaisuketju lukee arkisto-runia ja terminaaliarkistoinnin archive-first/verify/cleanup-mekanismi puuttuu. Instanssin ohjelmistorevisiokiinnitystä ei ole muutettu. Uutta toteutusta ei saa ottaa käyttöön ennen näiden osien mukautusta, regressio- ja palautumistestejä sekä instanssin käynnistysvalidointia.
