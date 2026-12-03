@@ -45,7 +45,7 @@ def _validate_revisions(software_revision: str, instance_revision: str,
                         branch_revisions: dict[str, Any]) -> None:
     if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
         raise SecurityGateError("invalid_security_gate_revision")
-    required = {"main", "raportit-inbox", "raportit-arkisto"}
+    required = {"main", "inbox", "arkisto"}
     if not isinstance(branch_revisions, dict) or set(branch_revisions) != required:
         raise SecurityGateError("security_gate_branch_revision_set_invalid")
     if any(not isinstance(value, str) or not SHA.fullmatch(value) for value in branch_revisions.values()):

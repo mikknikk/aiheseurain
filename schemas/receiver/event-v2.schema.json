@@ -237,17 +237,17 @@
                 "main": {
                   "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
                 },
-                "raportit-inbox": {
+                "inbox": {
                   "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
                 },
-                "raportit-arkisto": {
+                "arkisto": {
                   "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
                 }
               },
               "required": [
                 "main",
-                "raportit-inbox",
-                "raportit-arkisto"
+                "inbox",
+                "arkisto"
               ],
               "additionalProperties": false
             },

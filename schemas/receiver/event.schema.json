@@ -237,17 +237,17 @@
                 "main": {
                   "$ref": "../common/primitives.schema.json#/$defs/gitSha"
                 },
-                "raportit-inbox": {
+                "inbox": {
                   "$ref": "../common/primitives.schema.json#/$defs/gitSha"
                 },
-                "raportit-arkisto": {
+                "arkisto": {
                   "$ref": "../common/primitives.schema.json#/$defs/gitSha"
                 }
               },
               "required": [
                 "main",
-                "raportit-inbox",
-                "raportit-arkisto"
+                "inbox",
+                "arkisto"
               ],
               "additionalProperties": false
             },
