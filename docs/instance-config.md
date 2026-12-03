@@ -56,7 +56,7 @@ Määritysten kanoniset sijainnit ovat:
 - `config/topics/{topic_id}.json`: aihe ja seurattava aihe–profiili–tehtävätyyppi-yhdistelmä. Pysyvä `tracking_id` yksilöi yhdistelmän; suoritusväli kuuluu tähän samaan tiedostoon. V2-määritys sisältää lisäksi erilliset julkaisukohteet.
 - `config/production-tasks/{id}.json`: erillinen production-tehtävän määritys, jonka aihe ja profiilit ovat valinnaisia ja joka sisältää suoritustavan sekä nolla tai useita julkaisukohteita.
 - `config/maintenance-tasks/{id}.json`: pysyvä UUIDv4-`maintenance_task_id`, `maintenance_type_id`, eksplisiittinen scope, trigger, toimintataso ja sallittujen toimien allowlist.
-- `data/production-requests/{request_id}.json`: ihmiskäyttäjän pysyvä manuaalinen pyyntö jonottaa käytössä oleva `manual`-production-määritys; pyyntö on erillinen määrityksestä eikä muuta sen asetuksia.
+- `data/production-requests/{request_id}.json`: ihmiskäyttäjän pysyvä manuaalinen pyyntö jonottaa käytössä oleva `manual`-production-määritys; pyyntö on erillinen määrityksestä eikä muuta sen asetuksia. `scripts/create_production_request.py` luo ja validoi pyynnön.
 - `data/sources/registry.json`: yksi yhteinen lähderekisteri lähteineen ja sisältökanavineen.
 
 Ihmiselle tarkoitetut pitkät tehtävä-, profiili- ja aiheohjeet ovat erillisissä Markdown-tiedostoissa, joihin JSON-määritykset viittaavat. Koneelliset asetukset eivät kopioidu ohjetiedostoihin.
