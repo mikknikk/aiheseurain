@@ -129,7 +129,8 @@ def process_delivery_with_retry(
     prior_events: list[dict[str, Any]],
     all_runs: list[dict[str, Any]],
     limits: dict[str, int],
-) -> tuple[dict[str, Any], list[str]]:
+    persist_run: bool = True,
+) -> tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
     """Suorita idempotentti vastaanotto/arkistointi ja retry vain tilapäisille I/O-virheille."""
     current_run = run
     current_events = list(prior_events)
@@ -150,8 +151,9 @@ def process_delivery_with_retry(
                 inbox_root, archive_root, delivery=delivery,
                 delivery_path=delivery_path, run=result["run"],
                 events=full_events, conflict_revision=conflict_revision,
+                persist_run=persist_run,
             )
-            return result, verified
+            return result, verified, full_events
         except OSError as error:
             now = utc_now()
             attempt_id = str(uuid.uuid4())
@@ -176,13 +178,13 @@ def process_delivery_with_retry(
                     archive_delivery(
                         inbox_root, archive_root, delivery=delivery,
                         delivery_path=delivery_path, run=expired["run"],
-                        events=full_events,
+                        events=full_events, persist_run=persist_run,
                     )
                     return {
                         "status": "timed_out", "run": expired["run"],
                         "events": [expired["event"]],
                         "validation": expired["run"].get("validation", {}),
-                    }, []
+                    }, [], full_events
                 failed = fail_receiver_retry(
                     current_run, now=utc_now(), reason=reason,
                     prior_events=current_events,
@@ -191,13 +193,13 @@ def process_delivery_with_retry(
                 archive_delivery(
                     inbox_root, archive_root, delivery=delivery,
                     delivery_path=delivery_path, run=failed["run"],
-                    events=full_events,
+                    events=full_events, persist_run=persist_run,
                 )
                 return {
                     "status": "retry_exhausted", "run": failed["run"],
                     "events": [failed["event"]],
                     "validation": failed["run"].get("validation", {}),
-                }, []
+                }, [], full_events
             current_run = scheduled["run"]
             current_events.append(scheduled["event"])
             retry_at = current_run["retry_state"]["next_attempt_at"]
@@ -215,13 +217,13 @@ def process_delivery_with_retry(
                 archived = archive_delivery(
                     inbox_root, archive_root, delivery=delivery,
                     delivery_path=delivery_path, run=current_run,
-                    events=current_events,
+                    events=current_events, persist_run=persist_run,
                 )
                 return {
                     "status": "timed_out", "run": current_run,
                     "events": current_events[len(prior_events):],
                     "validation": current_run.get("validation", {}),
-                }, []
+                }, [], current_events
             attempt_number = int(current_run["retry_state"]["attempt_number"])
 
 
@@ -229,6 +231,7 @@ def process_inbox(
     inbox_root: Path,
     archive_root: Path,
     inbox_revision: str,
+    main_root: Path | None = None,
 ) -> dict[str, Any]:
     """Käsittele toimitukset; puutteelliset paketit arkistoidaan karanteeniin."""
     if not SHA.fullmatch(inbox_revision):
@@ -237,6 +240,7 @@ def process_inbox(
     # absoluuttisia polkuja. Normalisoi molemmat juuret ennen polkuvertailuja.
     inbox_root = inbox_root.resolve()
     archive_root = archive_root.resolve()
+    main_root = main_root.resolve() if main_root is not None else None
     deliveries_root = inbox_root / "deliveries"
     package_dirs = sorted(path for path in deliveries_root.iterdir() if path.is_dir()) if deliveries_root.exists() else []
     if len(package_dirs) > DEFAULT_LIMITS["max_files"]:
@@ -281,9 +285,14 @@ def process_inbox(
             quarantine(metadata_path, "delivery_invalid_or_missing_run_id")
             continue
 
+        main_run_relative = f"data/producer/runs/{run_id}/run.json"
+        archive_run_relative = f"runs/{run_id}/run.json"
+        main_run_path = safe_path(main_root, main_run_relative) if main_root is not None else None
+        is_main_run = main_run_path is not None and main_run_path.is_file()
+        operational_root = main_root if is_main_run else archive_root
+        run_relative = main_run_relative if is_main_run else archive_run_relative
         try:
-            run_relative = f"runs/{run_id}/run.json"
-            run_path = safe_path(archive_root, run_relative)
+            run_path = safe_path(operational_root, run_relative)
             run = read_json(run_path)
         except (ReceiverError, OSError) as error:
             quarantine(metadata_path, f"run_snapshot_unavailable:{error}")
@@ -297,12 +306,15 @@ def process_inbox(
             quarantine(metadata_path, "unsupported_task_request_repository")
             continue
         task_path = task_reference.get("path")
-        expected_task_path = f"tasks/{run_id}/task.json"
+        expected_task_path = (
+            f"data/producer/tasks/{run_id}/task.json" if is_main_run
+            else f"tasks/{run_id}/task.json"
+        )
         if task_path != expected_task_path:
             quarantine(metadata_path, "task_request_path_mismatch")
             continue
         try:
-            task = git_show(archive_root, task_reference.get("revision", ""), task_path)
+            task = git_show(operational_root, task_reference.get("revision", ""), task_path)
         except ReceiverError as error:
             quarantine(metadata_path, f"task_request_snapshot_unavailable:{error}")
             continue
@@ -310,19 +322,30 @@ def process_inbox(
             quarantine(metadata_path, "task_request_run_id_mismatch")
             continue
 
-        events_relative = f"runs/{run_id}/events.jsonl"
-        events_path = archive_root / events_relative
+        events_relative = (
+            f"data/producer/runs/{run_id}/events.jsonl" if is_main_run
+            else f"runs/{run_id}/events.jsonl"
+        )
+        events_path = operational_root / events_relative
         if events_path.exists():
-            events_path = safe_path(archive_root, events_relative)
+            events_path = safe_path(operational_root, events_relative)
         prior_events = read_events(events_path)
-        all_runs = load_all_runs(archive_root)
+        all_runs = load_all_runs(operational_root)
         limits = resolved_receiver_limits(task)
-        result, verified = process_delivery_with_retry(
+        result, verified, full_events = process_delivery_with_retry(
             delivery, task, run,
             inbox_root=inbox_root, archive_root=archive_root,
             delivery_path=delivery_path, inbox_revision=inbox_revision,
             prior_events=prior_events, all_runs=all_runs, limits=limits,
+            persist_run=not is_main_run,
         )
+        if is_main_run:
+            run_path.write_text(json.dumps(result["run"], ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            events_path.parent.mkdir(parents=True, exist_ok=True)
+            events_path.write_text(
+                "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n" for event in full_events),
+                encoding="utf-8",
+            )
         cleanup_paths.extend(verified)
         outcomes.append({"delivery_id": delivery_id, "run_id": run_id, "status": result["status"]})
 
