@@ -31,6 +31,14 @@ jobs:
           path: main
           fetch-depth: 0
 
+      - name: Checkout inbox branch for delivery handoff verification
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository }}
+          ref: raportit-inbox
+          path: inbox
+          fetch-depth: 0
+
       - name: Checkout pinned Aiheseurain software
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -56,7 +64,7 @@ jobs:
           echo "$MAIN_HEAD" > "$RUNNER_TEMP/main-head"
           mkdir -p main/data/producer/claim-requests main/data/producer/claim-responses
           RESULT=$(python software/scripts/process_v2_claim_request.py \
-            --main-root main --all-pending)
+            --main-root main --inbox-root inbox --all-pending)
           echo "$RESULT"
           echo "processed=true" >> "$GITHUB_OUTPUT"
 
