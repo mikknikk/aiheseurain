@@ -58,6 +58,7 @@
         "run_failed",
         "run_cancelled",
         "run_expired",
+        "run_archived",
         "retention_exception_set",
         "retention_exception_released",
         "managed_artifact_deleted"
