@@ -115,7 +115,15 @@ Tehtäväpyynnön `trigger` tallentaa toteutuneen käynnistyksen:
 - scheduled: `schedule`, `scheduled_at`, `observed_at`;
 - event: `event_type`, `event_id`, `source_run_id`, `observed_at`.
 
-Ajastuksen toteutustapa, aikataulujen tarkkuus ja tapahtumalähteiden rekisteröinti kuuluvat myöhempään suoritusohjauksen vaiheeseen. Tässä vaiheessa määritellään vain määrityksen ja tehtäväpyynnön tietomalli. Nykyisiä GitHub Actions -ajastuksia ei muuteta.
+Ajastuksen toteutus kuuluu yhteiseen jonotarkistukseen: ulkoinen cron käynnistää jonotarkistuksen, joka laskee `scheduled`-määritysten erääntymiset. GitHub Actions `schedule`-triggeriä tai ulkoisen cronin aikataulua ei muuteta. Tapahtumalähteenä käytetään kanonista V2-ajohistoriaa. Toteutus ja palautumissäännöt määritellään issueessa #333.
+
+### 3.5 Ihmiskäyttäjän manuaalinen production-pyyntö
+
+Manuaalinen käynnistys tehdään erillisellä pyyntötietueella, ei muuttamalla pysyvää production-määritystä eikä asettamalla `execution.mode`-arvoa automaattisesti. Instanssirepositorion `data/production-requests/{request_id}.json` sisältää `schema_version`, UUIDv4-`request_id`, `production_task_id`, `requester_id`, offsetillisen `requested_at`-aikaleiman ja perustelun `reason`.
+
+Jonotarkistus varmistaa, että tehtävämääritys on käytössä ja sen `execution.mode` on `manual`. Pyyntö on muuttumaton, se voidaan kuluttaa vain kerran, ja sen tunniste sekä pyytäjä kirjataan tehtäväpyynnön `trigger`-rakenteeseen. Pyyntö ei kopioi eikä ylikirjoita tehtävän `settings`-arvoja. Tehtäväpyynnön snapshot muodostetaan aina kiinnitetyistä tehtävätyyppi-, profiili-, aihe- ja production-määrityksistä.
+
+Jos production-tehtävä viittaa aiheeseen, `topic_id` tarkistetaan olemassa olevaksi ja tehtävätyypin kanssa yhteensopivaksi. Kun tehtävän tarkoitus on laajentaa aiempaa aihekohtaista tutkimusta, aiheviittaus annetaan eksplisiittisesti. Pelkkä samankaltainen otsikko ei luo tai valitse aiempaa tutkimusidentiteettiä.
 
 ## 4. Tehtäväpyyntö 2.0.0 -tavoitemalli
 
