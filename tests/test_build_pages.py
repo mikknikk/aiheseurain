@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,22 @@ from scripts.build_pages import PagesBuildError, build_pages, collect_publicatio
 
 
 class PagesBuildTests(unittest.TestCase):
+    def test_cli_imports_when_invoked_outside_repository_root(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "build_pages.py"
+        with tempfile.TemporaryDirectory() as temp:
+            environment = os.environ.copy()
+            environment.pop("PYTHONPATH", None)
+            result = subprocess.run(
+                [sys.executable, str(script), "--help"],
+                cwd=temp,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--archive-root", result.stdout)
+
     def fixture(self, root: Path):
         public = root / "public"
         archive = root / "archive"
