@@ -16,6 +16,18 @@
       "uniqueItems": true,
       "items": {"$ref": "../common/primitives.schema.json#/$defs/identifier"}
     },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+        "to": {"oneOf": [
+          {"$ref": "../common/primitives.schema.json#/$defs/timestamp"},
+          {"type": "null"}
+        ]}
+      }
+    },
     "settings": {"type": "object"},
     "inputs": {
       "type": "array",
