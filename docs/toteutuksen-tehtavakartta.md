@@ -375,14 +375,14 @@ Keskeiset tehtäväkokonaisuudet:
 
 ### Vaihe 12 – ChatGPT-tuottajan käynnistys ja tehtävän elinkaari
 
-**Tila: suunniteltu ja tiketoitu; toteutus etenee.** Kokoava issue [#336](https://github.com/mikknikk/aiheseurain/issues/336) ja toteutustiketit [#337–#344](https://github.com/mikknikk/aiheseurain/issues/337)–[#344](https://github.com/mikknikk/aiheseurain/issues/344) muodostavat tämän vaiheen työpaketin. Suunnitteluperusta on dokumentissa [V2-tuottajan käynnistys ja elinkaari](v2-tuottajan-kaynnistys-ja-elinkaari.md). Käynnistyspromptin vakioitu tehtäväosoitin on määritelty instanssin `main`-haaran tiedostoon `data/producer/active-task.json`; sen muodostus, CAS-päivitys ja validointi toteutetaan issueissa #337–#343.
+**Tila: toteutus etenee.** #337:n promptiviite, #338:n startup-prompti ja #344:n kaksivaiheisen main-jonotuksen kehitystoteutus on aloitettu. Vastaanotto-, julkaisu- ja terminaaliarkistointiketju on vielä siirtämättä; instanssin software pin on ennallaan. Kokoava issue [#336](https://github.com/mikknikk/aiheseurain/issues/336) ja toteutustiketit [#337–#344](https://github.com/mikknikk/aiheseurain/issues/337)–[#344](https://github.com/mikknikk/aiheseurain/issues/344) muodostavat tämän vaiheen työpaketin. Suunnitteluperusta on dokumentissa [V2-tuottajan käynnistys ja elinkaari](v2-tuottajan-kaynnistys-ja-elinkaari.md). Käynnistyspromptin vakioitu tehtäväosoitin on määritelty instanssin `main`-haaran tiedostoon `data/producer/active-task.json`; sen skeema ja käynnistysvalidointi ovat aloitettu #343:ssa. Tehtäväsnapshotin ja manifestin kaksivaiheinen CAS-järjestys määritellään #344:ssa.
 
 **Tavoite:** käynnistää V2-tuottaja ChatGPT:n ajoitetusta tehtävästä ja viedä yksittäisen tehtävän elinkaari turvallisesti tehtävän löytämisestä varaukseen, tuotantotyöhön, inbox-toimitukseen, vastaanottoon, arkistointiin, julkaisuun ja kanoniseen päättymiseen.
 
 Keskeiset tehtäväkokonaisuudet:
 - tehtäväsnapshotin muuttumaton, versiosidonnainen tuottajapromptiviite;
 - ChatGPT:n ajoitetulle tehtävälle tarkoitettu versionhallittu startup-prompti, joka lukee aktiivisen tehtävän aina instanssin `main`-haaran vakiopolusta `data/producer/active-task.json` ja hakee jatko-ohjeet täsmällisistä repositoriorevisioista;
-- aktiivisen tehtävän manifestin skeema, CAS-suojattu päivitys, arkistoon osoittavat snapshot-viitteet ja tyhjän jonon tila (#343);
+- aktiivisen tehtävän manifestin skeema, CAS-suojattu päivitys, main-haaran snapshot-viitteet ja tyhjän jonon tila (#343);
 - aktiivisen V2-runin yksiselitteinen löytäminen ja atominen yksinoikeudellinen varaus;
 - tuottajan, inbox-toimituksen, vastaanoton, arkistoinnin ja julkaisun erilliset tilat ja append-only-tapahtumat;
 - keskeytysten, rinnakkaisajojen, duplikaattien, aikakatkaisujen, hylkäysten ja teknisten retryjen turvallinen käsittely;
@@ -390,7 +390,9 @@ Keskeiset tehtäväkokonaisuudet:
 
 **Tärkeä toimintaraja:** tuottajan käynnistää ChatGPT:n ajoitettu tehtävä, jota ei ole vielä luotu. Tämä vaihe ei luo ajastettua tehtävää eikä muuta minkään olemassa olevan ajastuksen aikataulua, aikavyöhykettä, asetuksia tai kohdekeskustelua. Käynnistysprompti ja varsinainen yleiskäyttöinen tuottajaprompti ovat eri tiedostoja ja eri vastuita. Käynnistysprompti ohjaa lukemaan tehtäväkohtaiset jatko-ohjeet repositoriosta; se ei sisällä tutkimuskohtaisia ohjeita.
 
-Nykyistä aktiivista jäkälätehtäväsnapshotia ei muuteta jälkikäteen. Sen käsittelylle määritellään yhteensopivuusratkaisu ennen tuottajan käynnistämistä.
+Nykyistä aktiivista jäkälätehtäväsnapshotia ei muuteta jälkikäteen. Se pysyy legacy-arkistomanifestissa estettynä, kunnes sen elinkaari on käsitelty erikseen; uusi käynnistysprompti ei saa arvata sille puuttuvaa promptiviitettä.
+
+**Toteutuksen eteneminen 3.12.2026:** uusi V2-tehtävä muodostaa promptiviitteen ohjelmistorevision `prompts/registry.json`-rekisteristä. Startup-prompti 1.0.0 ja yleiskäyttöisen tuottajapromptin 2.0.6 main-haaraan sopiva versio on tallennettu ja rekisteröity. Schedulerin kehityskoodi tallentaa uuden tehtäväsnapshotin ensin `main`-haaran `data/producer/tasks/`-polkuun ja viimeistelee runin, tapahtumat sekä manifestin toisessa CAS-commitissa. Manifestin skeema ja käynnistysvalidointi on lisätty. Testit ovat käynnissä; vastaanoton, julkaisun ja terminaaliarkistoinnin siirto on vielä kesken. Instanssin ohjelmistorevisiokiinnitystä, cron-käynnistystä tai V1-ajastusta ei ole muutettu.
 
 **Tuotokset:** versionhallittu ChatGPT-käynnistysprompti, tehtäväkohtaisesti kiinnitetty tuottajaprompti, turvallinen tuottajan tilakone, kanoninen toimituksen ja päättymisen elinkaari sekä varmennettu tuotantopilotti.
 
