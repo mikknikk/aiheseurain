@@ -283,7 +283,13 @@ def validate_execution_policy(
         claim_fields = {"claim_lease_seconds", "heartbeat_interval_seconds", "max_claim_attempts"}
         expected = base_fields | (claim_fields if phase == "task" and require_claim else set())
         allowed = base_fields | (claim_fields if phase == "task" else set())
-        if not isinstance(policy, dict) or not expected.issubset(policy) or set(policy) - allowed:
+        if not isinstance(policy, dict):
+            errors.append(f"{loc}: politiikan on oltava olio")
+            continue
+        if phase == "task" and require_claim and not claim_fields.issubset(policy):
+            errors.append(f"{loc}: claim-lease-asetukset on annettava yhtenä kokonaisuutena ({sorted(claim_fields)})")
+            continue
+        if not expected.issubset(policy) or set(policy) - allowed:
             errors.append(f"{loc}: vaaditut kentät ovat {sorted(expected)}; sallitut kentät {sorted(allowed)}")
             continue
         if phase == "task" and bool(claim_fields.intersection(policy)) and not claim_fields.issubset(policy):
