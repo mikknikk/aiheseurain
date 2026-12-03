@@ -1,7 +1,7 @@
 # Aiheseuraimen jatkokehitysrekisteri
 
-**Versio:** 0.1.1  
-**Päiväys:** 2.12.2026  
+**Versio:** 0.1.2  
+**Päiväys:** 3.12.2026  
 **Tila:** keskitetty luettelo ensimmäisen version ulkopuolelle tai myöhempään kehitykseen rajatuista ominaisuuksista  
 **Ylläpito:** ohjelmistorepositorio `mikknikk/aiheseurain`
 
@@ -123,6 +123,27 @@ Ensimmäisessä versiossa Valvomo on vain luku -käyttöliittymä ja muutosehdot
 
 Jos RSS-historian koko tai lukemisen kustannus kasvaa ongelmaksi, voidaan arvioida indeksointia, hakupalvelua tai tiivistelmä-/välimuistiratkaisua. Alkuperäinen RSS-historia säilyy tällöinkin vertailun lähteenä; optimointi ei saa muuttaa historiallisia itemeitä.
 
+### 2.16 Hallittu julkaisujen poistaminen
+
+**Tila:** kirjattu tarve; yleinen poistotoiminto ja sen tietosopimukset suunniteltava ennen toteutusta.
+
+Aiheseurainiin tarvitaan hallittu, yleiskäyttöinen toiminto julkisten julkaisujen poistamiseen. Toimintoa ei toteuteta yksittäiseen aiheeseen tai vanhaan hakemistonimeämiseen sidottuna siivousskriptinä.
+
+Keskeiset periaatteet:
+
+- Poistaminen kohdistetaan täsmällisesti yksilöityyn julkaisuun. Poistopyyntö sisältää vähintään aiheen, tehtävätyypin, julkaisun tunnisteen ja polun, perustelun sekä pyynnön ajankohdan ja tekijän.
+- Poistaminen ei perustu pelkkään otsikkoon tai epätarkkaan hakuehtoon. Ennen toteutusta tarkistetaan, että kohde vastaa pyyntöä, ettei kyseessä ole uudempi tai korvaava julkaisu ja ettei pyyntöä ole jo käsitelty.
+- Poistaminen edellyttää erillistä hyväksyntää. Epäselvä, ristiriitainen tai vanhentunut poistopyyntö keskeytetään turvallisesti.
+- Hyväksytty poistopäätös ja sen perustelut kirjataan jäljitettävästi raportit-arkisto-haaraan ennen julkisen sisällön muuttamista.
+- Julkinen julkaisutiedosto poistetaan main-haarasta normaalin julkaisu- ja Pages-ketjun kautta. Pages-sivuston uudelleenjulkaisun jälkeen poistettu URL tarkistetaan julkisesti; onnistuminen merkitään vasta varmennuksen jälkeen.
+- Epäonnistunut tai osittain toteutunut poisto jää turvallisesti uudelleen käsiteltäväksi. Sama poistopyyntö on idempotentti eikä saa johtaa eri lopputuloksiin uusintayrityksissä.
+- Poistaminen koskee julkista julkaisuversiota, ei alkuperäisiä toimituksia, ajotietoja, tapahtumahistoriaa, hyväksyntäpäätöksiä eikä Git-historiaa. Arkisto säilyttää tiedon siitä, mitä julkaistiin ja miksi se myöhemmin poistettiin.
+- Uuden tai korvaavan julkaisun syntyminen ei automaattisesti poista vanhaa julkaisua. Korvaaminen ja poistaminen ovat erillisiä päätöksiä.
+
+Ensimmäinen käyttötapaus on vanhalla UUID-pohjaisella hakemistorakenteella julkaistujen jäkälätutkimusten poistaminen sen jälkeen, kun uusi nimestä johdettu julkaisu on erikseen tuotettu ja varmennettu. Ennen poistopyyntöjen hyväksymistä vanhat polut luetteloidaan ja tarkistetaan suhteessa uuteen julkaisuun sekä mahdollisiin vanhoihin linkkeihin. Uutta julkaisua ei saa poistaa vanhojen polkujen siivouksen yhteydessä.
+
+Ominaisuuden toteutuksen yhteydessä suunnitellaan poistopyynnön tietomalli ja tilakone, hyväksyntävaltuudet, arkistoinnin ja main-haaran välisen kirjoitusjärjestyksen palautuminen, Pagesin 404-/poistovarmennus, lokitus sekä testit kaksoispyynnöille, virheille ja samanaikaisille muutoksille. Poistotoiminto käyttää olemassa olevaa julkaisuketjua eikä muuta V1:n toimintaa tai ajastuksia.
+
 ### 2.15 Toimitusten kryptografiset allekirjoitukset ja erilliset tarkistussummat
 
 **Tila:** kirjattu tarve; ehdollinen suunnittelukohde.
@@ -139,5 +160,6 @@ Nykyisen toimitusmallin tiedosto-, rakenne-, tunniste- ja tehtäväkohtaiset ehe
 
 ## 4. Muutoshistoria
 
+- **0.1.2 – 3.12.2026:** lisättiin yleiskäyttöinen, hyväksyntää ja jäljitettävää arkistointia edellyttävä julkaisujen poistotoiminto. Ensimmäiseksi käyttötapaukseksi kirjattiin vanhojen UUID-pohjaisten jäkälätutkimuspolkujen hallittu poistaminen uuden julkaisun varmennuksen jälkeen.
 - **0.1.1 – 2.12.2026:** täydennettiin rekisteriä toteutussuunnitelmasta kootuilla RSS-historian optimoinnin, toimitusten kryptografisen varmennuksen ja ehdollisten käyttöoikeus-/haarasuojaratkaisujen kohteilla sekä A19:n Valvomo-hyväksynnällä.
 - **0.1.0 – 2.12.2026:** koottiin myöhempään kehitykseen siirretyt ominaisuudet yhteen rekisteriin. Täsmennettiin ulkoisten ilmoitusten Discord-webhook- ja sähköpostikanavat sekä ilmoituksen suhde onnistuneeseen julkaisuun; siirrettiin tuotosten vaiheittaisen laajentamisen periaate keskitetyn rekisterin alle.
