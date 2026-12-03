@@ -2,7 +2,7 @@
 
 Moduuli muodostaa pysyvän julkaisuaikeen tiedot ja deterministisen payloadin.
 Se ei tee Git-kirjoituksia: kutsuvan työnkulun on tallennettava palautettu run
-ja tapahtumat samaan raportit-arkisto-haaran CAS-commitiin ennen main-haaran
+ja tapahtumat samaan arkisto-haaran CAS-commitiin ennen main-haaran
 muuttamista.
 """
 from __future__ import annotations

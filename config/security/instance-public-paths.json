@@ -15,11 +15,11 @@
       "topics/**",
       "index.html"
     ],
-    "raportit-inbox": [
+    "inbox": [
       ".gitkeep",
       "deliveries/**"
     ],
-    "raportit-arkisto": [
+    "arkisto": [
       ".gitkeep",
       "runs/**",
       "deliveries/**",

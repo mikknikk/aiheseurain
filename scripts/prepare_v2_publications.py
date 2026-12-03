@@ -1,6 +1,6 @@
 """Prepare immutable publication intents and payloads before any public write.
 
-The workflow commits the updated run/event state to raportit-arkisto first.
+The workflow commits the updated run/event state to arkisto first.
 Only after that CAS commit succeeds may it apply the staged payloads to main.
 """
 from __future__ import annotations
