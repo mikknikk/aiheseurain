@@ -412,6 +412,14 @@ jobs:
           path: archive
           fetch-depth: 0
 
+      - name: Checkout main operational branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository }}
+          ref: main
+          path: main
+          fetch-depth: 0
+
       - name: Checkout pinned Aiheseurain software
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -456,29 +464,38 @@ jobs:
           echo "result=$RESULT" >> "$GITHUB_OUTPUT"
           echo "reason=$REASON" >> "$GITHUB_OUTPUT"
 
-      - name: Record verification result in canonical archive
+      - name: Record verification result in canonical run history
         if: always()
         shell: bash
         run: |
           set -euo pipefail
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           BASE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
-          MAIN_REVISION="${{ needs.prepare.outputs.main_revision }}"
+          MAIN_HEAD=$(git -C main rev-parse HEAD)
           python software/scripts/record_pages_result.py \
             --archive-root archive \
+            --main-root main \
             --manifest "$RUNNER_TEMP/publication-manifest.json" \
             --result "${{ steps.verify.outputs.result || 'failed' }}" \
             --reason "${{ steps.verify.outputs.reason || 'verification_job_incomplete' }}" \
             --base-url "$BASE_URL" \
-            --main-revision "$MAIN_REVISION"
+            --main-revision "${{ needs.prepare.outputs.main_revision }}"
+          git -C main config user.name "github-actions[bot]"
+          git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C main add data/producer/runs
+          if ! git -C main diff --cached --quiet; then
+            git -C main commit -m "automation: record Pages verification result"
+            (cd main && python ../software/scripts/git_cas_push.py \
+              --expected-head "$MAIN_HEAD" --remote origin --branch main)
+          fi
+          ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C archive add runs/
           if ! git -C archive diff --cached --quiet; then
-            git -C archive commit -m "automation: record Pages verification result"
+            git -C archive commit -m "automation: record legacy Pages verification result"
             (cd archive && python ../software/scripts/git_cas_push.py \
-              --expected-head "$(git rev-parse origin/raportit-arkisto)" \
-              --remote origin --branch raportit-arkisto)
+              --expected-head "$ARCHIVE_HEAD" --remote origin --branch raportit-arkisto)
           fi
 
       - name: Fail workflow if Pages deployment or verification failed
