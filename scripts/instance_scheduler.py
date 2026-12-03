@@ -429,6 +429,7 @@ def production_candidates(
                         "payload": {"production_task_id": production_id, "trigger": {
                             "mode": "manual", "request_id": request["request_id"],
                             "requester_id": request["requester_id"],
+                            "request_reason": request["reason"],
                         }},
                     })
         elif mode == "scheduled":
