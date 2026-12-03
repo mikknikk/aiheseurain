@@ -888,7 +888,8 @@ def main():
         except Exception as e: print(f"Virhe: revisiotiedoston lukeminen epäonnistui: {e}",file=sys.stderr); return 1
     errors=validate(args.instance_root,args.software_root,revisions,args.task,args.delivery,args.run)
     candidate_prefixes = (
-        "config/topics/", "config/maintenance-tasks/", "data/maintenance-requests/"
+        "config/topics/", "config/maintenance-tasks/", "config/production-tasks/",
+        "data/maintenance-requests/", "data/production-requests/"
     )
     def is_candidate_error(error):
         source_path = error.split(" | ", 1)[0].replace("\\\\", "/")
