@@ -47,7 +47,7 @@ def cleanup_published_inbox(
     public_root = public_root.resolve()
     inbox_root = inbox_root.resolve()
     if not _is_ancestor(public_root, main_revision):
-        raise ReceiverError("main_revision_not_in_checked_out_history")
+        raise ReceiverError("main_revision_not_checked_out")
 
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -106,6 +106,9 @@ def cleanup_published_inbox(
             except (OSError, subprocess.CalledProcessError) as error:
                 raise ReceiverError("main_publication_missing_at_verified_revision") from error
             if hashlib.sha256(published).hexdigest() != entry["payload_sha256"]:
+                raise ReceiverError("main_publication_digest_mismatch")
+            current_file = safe_path(public_root, path)
+            if hashlib.sha256(current_file.read_bytes()).hexdigest() != entry["payload_sha256"]:
                 raise ReceiverError("main_publication_digest_mismatch")
 
         for entry in entries:
