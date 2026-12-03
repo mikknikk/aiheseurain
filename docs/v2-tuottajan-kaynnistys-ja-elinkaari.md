@@ -1,8 +1,8 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.5  
+**Versio:** 1.0.6  
 **Päiväys:** 3.12.2026  
-**Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit #336–#344 avattu; kaksivaiheinen CAS-suojattu main-tallennusmalli hyväksytty  
+**Tila:** hyväksytty suunnittelun lähtökohta; #337–#338:n promptiviitteet ja startup-prompti sekä #343:n manifestiskeema on toteutettu; #344:n main-tallennus, vastaanotto-, julkaisu- ja terminaaliarkistointiketjun kehitystoteutus on osittain tehty; #339–#342 ja koko elinkaaren testaus ovat kesken; instanssia tai ChatGPT-tuottajaa ei ole aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
 ## 1. Tavoite
@@ -108,9 +108,9 @@ Jonossa olevat ja käsittelyssä olevat V2-tehtävät säilytetään instanssire
 
 `data/producer/active-task.json` on vakioitu osoitin seuraavaan tuottajalle tarjottavaan tehtävään; se ei ole jonon tietueiden ainoa säilytyspaikka. Kaikki jonossa olevat tehtävät ja niiden tila säilyvät omissa V2-operatiivisissa tietueissaan `main`-haarassa. Manifesti osoittaa aktiivisen tehtävän täsmälliseen snapshotiin ja run-tietueeseen.
 
-Tehtävä siirretään `raportit-arkisto`-haaraan vasta, kun sen koko elinkaari on terminaalitilassa. Arkistointi tehdään ensin: tehtäväsnapshot, lopullinen run, tapahtumahistoria ja käsitellyt toimitukset kopioidaan arkistoon, luetaan takaisin ja tarkistetaan tiivisteiden sekä viittausten avulla. Vasta onnistuneen varmennuksen jälkeen operatiiviset kopiot poistetaan `main`-haarasta ja manifesti päivitetään. Haarojen välinen siirto ei ole atominen; jokainen keskeytyskohta on palautettava idempotentisti.
+Tehtävä siirretään `raportit-arkisto`-haaraan vasta, kun sen koko elinkaari on terminaalitilassa. Kehitystoteutuksen arkistointiskripti kopioi tehtäväsnapshotin, lopullisen runin ja tapahtumahistorian, lisää arkistoituun tapahtumavirtaan `run_archived`-tapahtuman ja tallentaa lähde- sekä arkistotiedostojen SHA-256-tiivisteet arkistotietueeseen. Arkistocommit varmennetaan ennen main-kopioiden poistoa. Main-haaraan jätetään arkistointikuitti ja manifesti asetetaan `none`-tilaan. Haarojen välinen siirto ei ole atominen; jokainen keskeytyskohta palautetaan idempotentisti.
 
-**Nykyinen toteutus:** #333 tallentaa V2-tehtävän, runin ja tapahtumat arkistohaaraan jo jonotuksessa. Tämä on nykyisen koodin toiminta, ei hyväksytty tavoitemalli. #344 toteuttaa siirtymän main-haaran operatiiviseen säilytykseen ja terminaalitilan arkistointiin. Aiemmin arkistoidut ajot säilyvät muuttumattomina; nykyistä jäkälätehtävää ei siirretä takautuvasti tämän dokumentaatiomuutoksen yhteydessä.
+**Instanssin nykyinen runtime:** #333 tallentaa V2-tehtävän, runin ja tapahtumat arkistohaaraan jo jonotuksessa, koska instanssin software pin on ennallaan. **Ohjelmistorepon #344-kehitystoteutus:** uusi tehtävä tallentuu main-haaran V2-polkuavaruuteen; vastaanotto, hyväksynnät ja julkaisut päivittävät main-runia ja manifestin tiivistettä; toimituspaketit ja julkaisuintentiot arkistoidaan erikseen. Terminaaliarkistoinnin archive-first-skripti ja orkestrointivaihe on lisätty, mutta testit ovat kesken eikä toteutusta ole kiinnitetty instanssiin. Aiemmin arkistoidut ajot säilyvät muuttumattomina; nykyistä jäkälätehtävää ei siirretä takautuvasti.
 
 ## 10. Vakioitu aktiivisen tehtävän manifesti
 
