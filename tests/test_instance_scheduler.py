@@ -164,6 +164,41 @@ class InstanceSchedulerTests(unittest.TestCase):
         )
         self.assertEqual(second["status"], "active_task_exists")
 
+    def test_expired_v2_production_run_releases_shared_queue_slot(self):
+        production_id = self.add_production_configuration()
+        archive = self.root / "archive"
+        archive.mkdir()
+        first_id = "11111111-1111-4111-8111-111111111111"
+        self.write(f"data/production-requests/{first_id}.json", {
+            "schema_version": "1.0.0", "request_id": first_id,
+            "production_task_id": production_id, "requester_id": "human-operator",
+            "requested_at": NOW, "reason": "First queued run",
+        })
+        first = process_instance(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA, archive_root=archive,
+        )
+        finalize_v2_queue(archive, "c" * 40)
+        second_id = "22222222-2222-4222-8222-222222222222"
+        self.write(f"data/production-requests/{second_id}.json", {
+            "schema_version": "1.0.0", "request_id": second_id,
+            "production_task_id": production_id, "requester_id": "human-operator",
+            "requested_at": "2026-12-03T12:00:00+02:00", "reason": "Second queued run",
+        })
+        second = process_instance(
+            self.root, now="2026-12-03T12:00:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+            archive_root=archive,
+        )
+        self.assertEqual(second["task_class"], "production")
+        first_run_path = archive / "runs" / first["run_id"] / "run.json"
+        first_run = json.loads(first_run_path.read_text(encoding="utf-8"))
+        self.assertEqual(first_run["task_lifecycle"], "expired")
+        self.assertEqual(first_run["outcome"], "timed_out")
+        events = [json.loads(line) for line in (first_run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(events[-1]["event_type"], "task_expired")
+        self.assertEqual(first_run["last_event_sequence"], events[-1]["sequence"])
+
     def test_scheduled_production_task_uses_cron_occurrence(self):
         self.add_production_configuration(mode="scheduled")
         archive = self.root / "archive"
