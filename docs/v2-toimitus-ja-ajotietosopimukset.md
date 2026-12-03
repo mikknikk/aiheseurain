@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.27  
+**Versio:** 1.0.28  
 **Tila:** hyväksytty suunnitteluratkaisu; v2-toimitus-, run- ja tapahtumaskeemat sekä niiden esimerkit ja viittaustarkistimet #313–#314 valmiit; vaiheen 10 vastaanoton tietoturvaportti, karanteeni, manuaalinen varoitushyväksyntä ja tekninen retry-handoff toteutettu ja testattu; vaiheen 11 eri haarojen julkaisuprotokolla ratkaistu issuen #324 mukaisesti ja yleinen julkaisukerros #325 sekä HTML- ja RSS-adapterit #326–#327 toteutettu ja testattu  
 **Päivitetty:** 3.12.2026
 
@@ -263,7 +263,7 @@ Ihmispäätös käynnistetään instanssirepon manuaalisesta `approve-v2-warning
 
 Lukukelvottomat paketit, puuttuvat manifestit, virheelliset run-viitteet ja puuttuvat tehtäväsnapshotit siirretään alkuperäispaketteineen arkistohaaran `quarantine/`-polkuun. Karanteenin tiedostomäärä- ja kokorajat ovat samat tekniset vastaanottorajat. Symboliset linkit, erikoistiedostot ja rajojen ylitykset pysäyttävät käsittelyn ja säilyttävät inbox-paketin ihmiskäsittelyä varten.
 
-Tekninen retry koskee vain tilapäisiä ja idempotentteja vastaanotto-, validointi- ja arkistointitoimintoja. Yritysrajat, viiveet ja määräajat luetaan muuttumattomasta tehtäväsnapshotista. Retry käyttää samaa `run_id`-tunnistetta ja kirjaa `retry_scheduled`- sekä `retry_started`-tapahtumat. Pysyvä virhe tai täyttynyt yritysraja ei käynnistä uutta yritystä; yritysrajan täyttyminen kirjataan epäonnistuneeksi ajoksi. Jos seuraava yritys ei mahdu määräaikaan, ajo merkitään expired/timed_out-tilaan. Inbox-toimitusta ei poisteta vastaanottovaiheessa. Julkaisuvaihe poistaa toimituksen inboxista vasta sen jälkeen, kun kanoninen run osoittaa toimituksen hyväksytyksi arkistossa, sama julkaisu on kirjattu main-commitille ja main-haaran tarkka sisältö on luettu takaisin sekä SHA-256-varmennettu. Työkalu `scripts/cleanup_published_inbox.py` tarkistaa lisäksi arkistoidun toimituspaketin ja inbox-kopion tavutasolla ennen poistamista. Jos yksikin tarkistus tai inbox-haaran CAS-kirjoitus epäonnistuu, inbox-kopio säilyy. Pages-julkaisun myöhempi epäonnistuminen ei palauta inbox-kopiota, koska arkisto ja main ovat jo varmennettuja ja julkaisu voidaan uusia niistä.
+Tekninen retry koskee vain tilapäisiä ja idempotentteja vastaanotto-, validointi- ja arkistointitoimintoja. Yritysrajat, viiveet ja määräajat luetaan muuttumattomasta tehtäväsnapshotista. Retry käyttää samaa `run_id`-tunnistetta ja kirjaa `retry_scheduled`- sekä `retry_started`-tapahtumat. Pysyvä virhe tai täyttynyt yritysraja ei käynnistä uutta yritystä; yritysrajan täyttyminen kirjataan epäonnistuneeksi ajoksi. Jos seuraava yritys ei mahdu määräaikaan, ajo merkitään expired/timed_out-tilaan. Inbox-toimitusta ei poisteta vastaanottovaiheessa. Julkaisuvaihe poistaa toimituksen inboxista vasta sen jälkeen, kun kanoninen run osoittaa toimituksen hyväksytyksi arkistossa, julkaisun commit on nykyisen main-haaran historian esi-isä ja main-haaran tarkka sisältö on luettu takaisin sekä SHA-256-varmennettu. Nykyisen main-HEADin ei tarvitse olla sama commit, jos julkaisutiedosto on edelleen täsmälleen sama. Työkalu `scripts/cleanup_published_inbox.py` tarkistaa lisäksi arkistoidun toimituspaketin ja inbox-kopion tavutasolla ennen poistamista. Jos yksikin tarkistus tai inbox-haaran CAS-kirjoitus epäonnistuu, inbox-kopio säilyy. Pages-julkaisun myöhempi epäonnistuminen ei palauta inbox-kopiota, koska arkisto ja main ovat jo varmennettuja ja julkaisu voidaan uusia niistä.
 
 
 ## 5. Tapahtumahistoria
@@ -309,6 +309,8 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.28 – 3.12.2026:** inboxin siivous tarkistaa julkaisun main-commitin olevan nykyisen main-HEADin esi-isä (`git merge-base --is-ancestor`) ja varmentaa julkaisutiedoston SHA-256:n. Myöhemmät, julkaisua muuttamattomat main-commitit eivät estä turvallista siivousta.
 
 - **1.0.27 – 3.12.2026:** Pages-varmennustyön arkisto-CAS-kirjoituksen odotettu HEAD luetaan nyt arkistorepositorion työhakemistossa (`git rev-parse origin/raportit-arkisto`), ei virheellisesti alihakemiston polulla. Näin julkisen sisällön onnistuneen SHA-256-varmennuksen tulos saadaan kirjattua kanoniseen run- ja tapahtumahistoriaan.
 
