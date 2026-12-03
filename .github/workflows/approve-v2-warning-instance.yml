@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: ${{ github.repository }}
-          ref: raportit-arkisto
+          ref: arkisto
           path: archive
           fetch-depth: 0
 
@@ -101,5 +101,5 @@ jobs:
             git -C archive commit -m "automation: archive v2 warning review evidence"
             (cd archive && python ../software/scripts/git_cas_push.py \
               --expected-head "$ARCHIVE_HEAD" \
-              --remote origin --branch raportit-arkisto)
+              --remote origin --branch arkisto)
           fi
