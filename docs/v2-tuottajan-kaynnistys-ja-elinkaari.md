@@ -21,7 +21,7 @@ Aiheseuraimessa on jo yleiskäyttöinen tuottajaprompti:
 
 Tämä ei yksinään ole ChatGPT:n ajoitettuun tehtävään kopioitava käynnistysprompti. Se ei määritä turvallisesti, miten ajoitettu tehtävä löytää aktiivisen runin, varaa sen tai valitsee tehtävän käyttämän tuottajapromptin.
 
-Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.0`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Prompti ei ole käyttöönotettavissa ennen varaus-, tallennus- ja handoff-mekanismien toteutusta sekä erillistä käyttöönottohyväksyntää.
+Uusi erillinen käynnistysprompti on luotu promptityypille startup: `aiheseurain-chatgpt-producer-startup`, versio `1.0.1`, tiedosto `prompts/startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt`. Se on rekisteröity `prompts/registry.json`-tiedostoon tilalla `planned`. Versio 1.0.1 käyttää main-haaran claim-pyyntö- ja vastaustiedostoja sekä erillistä push-triggeröityä claim-työnkulkua. Prompti ei ole käyttöönotettavissa ennen #340–#342:n handoff-, integraatio- ja palautumismekanismeja, instanssin workflow-mallin asentamista ja erillistä käyttöönottohyväksyntää.
 
 Käynnistyspromptin tehtävä on:
 1. lukea tämän promptin ja ohjelmiston versionhallintaan sidotut yleiset ohjeet;
