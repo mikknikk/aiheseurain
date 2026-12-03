@@ -4,8 +4,23 @@ Tämä dokumentti määrittää repositorion dokumentaation, skriptien ja muun y
 
 ## Muutoshistoria
 
+- **4.12.2026:** lisättiin periaate vähentää käsin ylläpidettäviä versionumeroriippuvuuksia ja varmistaa osien yhteensopivuus automaattisilla testeillä.
 - **30.11.2026:** päivitettiin ensimmäisen version kehitysvaiheen ja haarasuojauksen rajaus; poistettiin vanhentuneet automaatiokäsikirjaesimerkit ja kuvattiin promptien nykyinen versionhallintamalli. Korvattiin viittaus poistuneeseen esimerkkiskriptiin yleisellä kommentointiperiaatteella. Täsmennettiin Markdown-laaduntarkistuksen kattamaan README.md, docs/ ja prompts/ alihakemistoineen.
 
+## Yhteensopivuus ja versionumerot
+
+Suosi yhtä kanonista tietolähdettä ja automaattista yhteensopivuuden testausta. Älä rakenna järjestelmää niin, että toiminta rikkoutuu yhden versionumeron unohtuessa päivittää johonkin useista tiedostoista.
+
+- Älä kopioi samaa ohjelmisto-, prompti- tai sopimusversionumeroa käsin useisiin paikkoihin, jos tieto voidaan johtaa yhdestä lähteestä tai tarkistaa automaattisesti.
+- Poista tarpeettomat versionumerot ja rinnakkaiset rekisteritiedot. Säilytä versiotunniste vain, kun se on aidosti tarpeen muuttumattoman sopimuksen, alkuperän, toistettavuuden tai yhteensopimattoman muutoksen tunnistamiseen.
+- Käytä muuttumattomia commit-SHA-tunnisteita silloin, kun tehtävän tai toimituksen täsmällinen lähderevisio on tärkeä. Älä lisää niiden rinnalle tarpeettomia käsin synkronoitavia versionumeroita.
+- Jos GitHub Actions tai muu alusta vaatii saman arvon toistamista useassa staattisessa kohdassa, pidä yksi kanoninen arvo ja automatisoi kaikkien esiintymien päivitys sekä tarkistus.
+- Lisää automaattiset yhteensopivuustestit järjestelmän osien välille: skeemat, tehtäväpyynnöt, promptit, toimitukset, vastaanottaja ja julkaisu. Testien tulee havaita puuttuva, vanhentunut tai ristiriitainen viite ennen käyttöönottoa.
+- Testaa myös negatiiviset tapaukset: yksittäisen viitteen unohtaminen, vanhentunut arvo, puuttuva tiedosto ja yhteensopimaton sopimusrakenne.
+- Älä ratkaise ylläpidettävyyttä lisäämällä uutta versionumeroa tai manuaalista päivitysvaihetta, jos automaattinen testi tai yksi kanoninen lähde riittää.
+
+Sopimusversioita ei poisteta vain numeron välttämiseksi: jos ulkoinen tai historiallinen tietosopimus tarvitsee version tunnistamista, säilytä se ja varmista automaattisesti, että kaikki sitä käyttävät osat ovat yhteensopivia. Tavoitteena on poistaa käsin synkronoinnin tarve, ei heikentää tietojen jäljitettävyyttä.
+ 
 ## Dokumentaation luokat ja kirjoitustavat
 
 Dokumentin rakenne valitaan ensisijaisesti sen käyttötarkoituksen mukaan. Kaikkia tiedostoja ei pidä muotoilla samalla tavalla.
