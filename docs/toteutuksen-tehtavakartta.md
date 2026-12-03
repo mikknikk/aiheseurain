@@ -74,7 +74,7 @@ Ennen vaiheen 7 toimitussopimusten toteutusta muodostetaan ja toteutetaan tarvit
 - **Vaiheet 7–10:** yleinen toimitus- ja tulossopimus, tyypitetyt aineistot, useat julkaisut sekä niiden vastaanoton, validoinnin ja tietoturvan hallinta.
 - **Vaihe 11:** RSS säilyy yhtenä adapterina; sen rinnalle toteutetaan itsenäinen HTML-julkaisu ja rakenteisen JSON-aineiston käsittely.
 - **Vaihe 13:** Valvomo ja Etusivu esittävät eri tehtävä- ja julkaisutyypit ilman RSS-oletusta.
-- **Vaihe 14:** RSS-lukija pysyy RSS:ään erikoistuneena; Etusivulta avataan myös muut julkaisut.
+- **Vaihe 14:** Lukija lukee RSS:n lisäksi Aiheseuraimen tuottamia HTML- ja muita julkisiksi lukuaineistoiksi määriteltyjä tiedostomuotoja.
 - **Vaihe 15:** integraatiotestit kattavat vähintään kertaluonteisen tutkimustehtävän, rakenteisen aineiston, HTML-julkaisun, RSS-adapterin ja useita julkaisuja tuottavan ajon.
 
 Vaiheiden 4 ja 5 alkuperäiset toteutukset ovat valmiita nykyiselle sopimusversiolle. Yleiskäyttöisyyden edellyttämät laajennukset ovat erillistä toteutustyötä, eivät peruste merkitä aiempia valmiita töitä keskeneräisiksi tai muuttaa niiden alkuperäisiä hyväksymistuloksia. Kunkin laajennuksen testit kuuluvat kyseiseen toteutustikettiin. Uusia GitHub-tikettejä ei luoda ennen kuin laajennusten tarkka rajaus, riippuvuudet ja hyväksymiskriteerit on tarkistettu.
@@ -477,7 +477,7 @@ Pääasiallinen etenemispolku on:
 11. RSS-julkaisu.
 12. Älykäs ylläpito.
 13. Etusivu ja Valvomo.
-14. RSS-lukija ja saavutettavuus.
+14. Lukija ja saavutettavuus.
 15. Integraatio- ja kokonaisuustestit.
 16. V1:n jatkon arviointi V2:n käyttöönoton jälkeen.
 
