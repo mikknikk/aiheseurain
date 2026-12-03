@@ -13,6 +13,7 @@ from scripts.archive_terminal_v2_run import (
     TerminalArchiveError,
     finalize_archive,
     prepare_archive,
+    validate_archive_record,
 )
 
 
@@ -139,6 +140,8 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             self.assertEqual(manifest["status"], "none")
             receipt = main / "data/producer/archive-receipts" / f"{run_id}.json"
             self.assertEqual(json.loads(receipt.read_text())["archive_revision"], archive_revision)
+            repeated = finalize_archive(main, archive, archive_revision, now="2026-12-03T21:02:00+02:00")
+            self.assertEqual(repeated["status"], "already_finalized")
 
     def test_failed_producer_does_not_wait_for_missing_receiver_handoff(self):
         from scripts.archive_terminal_v2_run import terminal_blocker
@@ -170,6 +173,36 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             self.assertEqual(result["status"], "waiting")
             self.assertEqual(result["reason"], "publication_not_terminal")
             self.assertFalse((archive / "run-archives" / run_id / "archive.json").exists())
+
+    def test_archive_record_rejects_noncanonical_file_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            main, archive, _, _ = self.fixture(Path(temp))
+            prepared = prepare_archive(main, archive, now="2026-12-03T21:00:00+02:00")
+            record = json.loads((archive / prepared["archive_record"]).read_text())
+            record["archive"]["task_snapshot"]["path"] = "tasks/another-run/task.json"
+            with self.assertRaises(TerminalArchiveError):
+                validate_archive_record(archive, record)
+
+    def test_finalize_rejects_conflicting_existing_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            main, archive, run_id, _ = self.fixture(Path(temp))
+            prepared = prepare_archive(main, archive, now="2026-12-03T21:00:00+02:00")
+            self.commit(archive, "archive terminal V2 run")
+            record_file = archive / prepared["archive_record"]
+            record = json.loads(record_file.read_text())
+            receipt = main / "data/producer/archive-receipts" / f"{run_id}.json"
+            receipt.parent.mkdir(parents=True)
+            receipt.write_text(json.dumps({
+                "schema_version": "1.0.0", "run_id": run_id,
+                "archive_revision": "f" * 40,
+                "archive_record_path": prepared["archive_record"],
+                "archive_record_sha256": hashlib.sha256(record_file.read_bytes()).hexdigest(),
+                "source": record["source"], "archive": record["archive"],
+                "archived_at": record["archived_at"],
+            }), encoding="utf-8")
+            archive_revision = self.commit(archive, "record archive fixture")
+            with self.assertRaises(TerminalArchiveError):
+                finalize_archive(main, archive, archive_revision)
 
     def test_archive_prepare_is_idempotent_after_archive_commit(self):
         with tempfile.TemporaryDirectory() as temp:
