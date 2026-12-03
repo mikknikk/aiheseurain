@@ -335,7 +335,10 @@ def process_inbox(
         if events_path.exists():
             events_path = safe_path(operational_root, events_relative)
         prior_events = read_events(events_path)
-        all_runs = load_all_runs(operational_root, main_storage=is_main_run)
+        all_runs = (
+            load_all_runs(archive_root) + load_all_runs(main_root, main_storage=True)
+            if is_main_run else load_all_runs(archive_root)
+        )
         limits = resolved_receiver_limits(task)
         result, verified, full_events = process_delivery_with_retry(
             delivery, task, run,
