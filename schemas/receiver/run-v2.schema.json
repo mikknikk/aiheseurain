@@ -160,7 +160,7 @@
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
         },
         "producer_claim": {
-          "$ref": "https://schemas.aiheseurain/receiver/run-v2.schema.json#/$defs/producerClaim"
+          "$ref": "#/$defs/producerClaim"
         }
       },
       "required": [
