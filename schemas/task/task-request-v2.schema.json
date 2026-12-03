@@ -168,7 +168,10 @@
               "additionalProperties": false,
               "required": [
                 "deadline_seconds",
-                "retry"
+                "retry",
+                "claim_lease_seconds",
+                "heartbeat_interval_seconds",
+                "max_claim_attempts"
               ],
               "properties": {
                 "deadline_seconds": {
