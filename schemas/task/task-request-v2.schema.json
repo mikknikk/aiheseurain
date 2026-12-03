@@ -169,7 +169,7 @@
           "then": {
             "required": ["event_type", "event_id", "source_run_id"],
             "not": {"anyOf": [
-              {"required": ["request_id"]}, {"required": ["requester_id"]},
+              {"required": ["request_id"]}, {"required": ["requester_id"]}, {"required": ["request_reason"]},
               {"required": ["schedule"]}, {"required": ["scheduled_at"]}
             ]}
           }
