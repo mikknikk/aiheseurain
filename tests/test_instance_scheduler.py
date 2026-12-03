@@ -418,7 +418,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             "actor": {"type": "system"}, "references": {}, "details": {},
         }
         (source_dir / "events.jsonl").write_text(json.dumps(source_event) + "\n", encoding="utf-8")
-        maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        maintenance_id = "integrity-review"
         self.write("config/maintenance-tasks/failure-review.json", {
             "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "failure-review",
             "enabled": True, "description": "Event test",
@@ -466,7 +466,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(json.loads(event_lines[-1])["event_type"], "task_expired")
 
     def test_manual_request_is_consumed_and_preserved(self):
-        maintenance_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
+        maintenance_id = "integrity-review"
         request_id = "11111111-1111-4111-8111-111111111111"
         self.write("config/maintenance-tasks/integrity-review.json", {
             "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "integrity-review",
