@@ -1,8 +1,8 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.6  
+**Versio:** 1.0.7  
 **Päiväys:** 3.12.2026  
-**Tila:** hyväksytty suunnittelun lähtökohta; #337–#338:n promptiviitteet ja startup-prompti sekä #343:n manifestiskeema on toteutettu; #344:n main-tallennus, vastaanotto-, julkaisu- ja terminaaliarkistointiketjun kehitystoteutus on osittain tehty; #339–#342 ja koko elinkaaren testaus ovat kesken; instanssia tai ChatGPT-tuottajaa ei ole aktivoitu  
+**Tila:** hyväksytty suunnittelun lähtökohta; #337–#338:n promptiviitteet ja promptit, #343:n manifestiskeema sekä #339:n claim/lease-tilasiirtymät ja push-triggeröity käsittely ovat kehitystoteutuksessa; #344:n main-tallennus, vastaanotto-, julkaisu- ja terminaaliarkistointiketju on osittain tehty; #340–#342 ja koko elinkaaren testaus ovat kesken; instanssin claim-workflowta tai ChatGPT-tuottajaa ei ole aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
 ## 1. Tavoite
@@ -37,8 +37,8 @@ Käynnistysprompti on lyhyt reititys- ja ohjauskerros. Varsinaiset tutkimus-, tu
 
 ## 3. Tehtävän löytäminen ja muuttumattomat lähteet
 
-- **Nykyinen toteutus (#333):** V2-tehtävä ja run-tietue tallennetaan `raportit-arkisto`-haaraan jo jonotuksessa.
-- **Hyväksytty tavoitemalli (#344):** jonossa ja käsittelyssä oleva V2-tehtävä, run ja tapahtumat ovat kanonisia instanssin `main`-haaran erillisessä `data/producer/`-polkuavaruudessa. `task_request`-viite määrää tehtäväsnapshotin tarkan repositorion, polun ja commit-revision.
+- **Instanssin nykyinen runtime (#333):** V2-tehtävä ja run-tietue tallennetaan edelleen `raportit-arkisto`-haaraan, koska software pin on ennallaan.
+- **Ohjelmistorepon kehitystoteutus (#344):** uusi tehtävä, run ja tapahtumat tallennetaan instanssin `main`-haaran erilliseen `data/producer/`-polkuavaruuteen. Vastaanotto, hyväksynnät ja julkaisut päivittävät main-runia; toimituspaketit ja julkaisuintentiot arkistoidaan erikseen. Terminaalitilassa tehtäväsnapshot, lopullinen run ja tapahtumat kopioidaan archive-first-periaatteella arkistoon ja main-kopiot poistetaan vasta varmennuksen jälkeen.
 - Tuottaja ei etsi tehtävää main-haaran V1-tiedostosta data/tehtava.json, inboxistä eikä vanhoista manuaalipyyntötiedostoista.
 - Tehtäväkohtaiset ohjeet, profiilit, lähteet ja tuottajaprompti luetaan täsmälleen tehtäväsnapshotin ilmoittamista revisioista. Tehtäväsnapshotin oma revision muodostetaan kaksivaiheisesti: snapshot ja valmistelutietue tallennetaan ensin CAS-commitissa, jonka SHA sidotaan `task_request.revision`-kenttään; toisessa CAS-commitissa tallennetaan run, tapahtumat ja aktiivisen tehtävän manifesti. Tuottaja voi varata tehtävän vasta jälkimmäisen vaiheen jälkeen.
 - Aktiivisen tehtävän löytämiseen käytetään `main`-haaran `data/producer/active-task.json`-manifestia; tehtäväjonon yksittäiset tietueet säilyvät myös main-haarassa. Jos manifestin tila on `none`, tuottaja jää odottamaan. Jos manifesti tai sen osoittamat tietueet ovat ristiriidassa, tuottaja pysähtyy.
@@ -46,7 +46,7 @@ Käynnistysprompti on lyhyt reititys- ja ohjauskerros. Varsinaiset tutkimus-, tu
 
 ## 4. Varaus ja elinkaaren tilat
 
-Tuottaja ei saa aloittaa tutkimustyötä pelkästään löydettyään tehtävän. Ensin se varaa tehtävän yksinoikeudella. Varaus on atominen ja kilpailutilanteet ratkaistaan `main`-haaran kanonisen operatiivisen tilan revision/CAS-suojauksen avulla. Pelkkä ChatGPT-ajastuksen concurrency tai oletus siitä, ettei ajoja mene päällekkäin, ei riitä.
+Tuottaja ei saa aloittaa tutkimustyötä pelkästään löydettyään tehtävän. Ensin se varaa tehtävän yksinoikeudella. Varaus on atominen ja kilpailutilanteet ratkaistaan `main`-haaran kanonisen operatiivisen tilan revision/CAS-suojauksen avulla. #339:n kehitystoteutus tallentaa claimin runiin `producer_claim`-kenttänä, lisää append-only-tapahtuman ja päivittää manifestin run-tiivisteen. Lease, heartbeat-väli ja enimmäisyritykset luetaan tehtäväsnapshotin `resolved_config.execution_policy.task`-asetuksista. Pelkkä ChatGPT-ajastuksen concurrency tai oletus siitä, ettei ajoja mene päällekkäin, ei riitä.
 
 Elinkaari erottaa vähintään:
 - tehtävän elinkaaren (pending, running, completed, failed, expired, tarvittaessa cancelled);
@@ -62,11 +62,13 @@ Tehtävä vapautuu seuraavan tehtävän jonotukselle vasta, kun kanoninen elinka
 ChatGPT:n ajoitettu tehtävä on tuottajan käynnistin ja suoritusympäristö. Se ei korvaa Aiheseuraimen kanonisia tietueita eikä saa toimia niiden rinnakkaisena totuuslähteenä.
 
 - Ajoitettu tehtävä tarkistaa, onko käsiteltävää työtä; tyhjä jono on normaali no-op.
+- Claim-pyyntö luodaan instanssin `main`-haaraan tiedostona `data/producer/claim-requests/{request_id}.json`. Instanssin `producer-claim.yml`-malli käynnistää ohjelmistorepon uudelleenkäytettävän työnkulun, joka käsittelee vastaamattomat pyynnöt sarjallisesti ja tallentaa vastauksen `data/producer/claim-responses/{request_id}.json`-polkuun. Malli sijaitsee `templates/instance-workflows/producer-claim.yml`; sitä ei ole vielä asennettu instanssirepoon.
+- Claim-pyynnön `owner_id` on auditointitieto, ei käyttöoikeusmekanismi. Käytössä on nykyisen GitHub-yhteyden käyttöoikeus; erillistä GitHub App -identiteettiä ei tarvita.
 - Ajoitetun tehtävän tarkkaa aikataulua, aikavyöhykettä, toistoväliä tai kohdekeskustelua ei päätetä tässä dokumentissa.
 - Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ennen erillistä käyttäjän nimenomaista käyttöönottohyväksyntää.
 - Käynnistysprompti on versionhallittu .txt-tiedosto. Rekisterin kanoninen versio ja ChatGPT-tehtävän asetuksiin tosiasiassa kopioitu versio pidetään erillään ja täsmäytetään ennen käyttöönottoa.
 - Tuottaja tarvitsee lukuoikeuden ohjelmisto- ja instanssirepositorion täsmällisiin revisioihin, kirjoitusoikeuden `raportit-inbox`-haaraan sekä rajatun, CAS-suojatun elinkaaren kirjausmekanismin `main`-haaran V2-operatiiviseen polkuavaruuteen. Tuottaja ei saa muokata tehtäväsnapshotia eikä kirjoittaa arkistohaaraan; terminaaliarkistoinnin suorittaa ohjaus-/vastaanottokerros. Käyttöoikeutta ei saa päätellä promptitekstistä.
-- Jos käytettävissä oleva GitHub-yhteys ei tue turvallista, atomista varausta tai inbox-kirjoitusta, tuottaja pysähtyy. Oikeusrajaa ei kierretä kirjoittamalla main- tai arkistohaaraan.
+- Jos käytettävissä oleva GitHub-yhteys ei tue turvallista claim-pyynnön luontia, claim-vastauksen lukua tai inbox-kirjoitusta, tuottaja pysähtyy. Oikeusrajaa ei kierretä kirjoittamalla suoraan mainin run-/event-tietueita tai arkistohaaraa.
 
 Ennen käyttöönottoa testataan nimenomaisesti, mitä GitHub-toimintoja ChatGPT:n ajoitettu tehtävä voi käyttää ja millä identiteetillä. Jos suora turvallinen CAS-kirjaus ei ole mahdollinen, voidaan toteuttaa rajattu GitHub Actions -apuoperaatio varausta tai inbox-toimitusta varten. Tällainen apuoperaatio ei käynnistä tuottajaa eikä muuta ChatGPT-ajastuksen roolia.
 
