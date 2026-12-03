@@ -1,6 +1,6 @@
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.0.4  
+**Versio:** 1.0.5  
 **Päiväys:** 3.12.2026  
 **Tila:** hyväksytty suunnittelun lähtökohta; toteutustiketit #336–#344 avattu; kaksivaiheinen CAS-suojattu main-tallennusmalli hyväksytty  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
