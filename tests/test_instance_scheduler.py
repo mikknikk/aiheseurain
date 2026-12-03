@@ -108,7 +108,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         if mode == "scheduled":
             execution["schedule"] = "0 9 * * *"
         elif mode == "event":
-            execution["event_type"] = "run-failed"
+            execution["event_type"] = "run_failed"
         self.write("config/production-tasks/research.json", {
             "schema_version": "1.0.0", "production_task_id": production_id,
             "description": "Test production research", "enabled": True,
@@ -223,7 +223,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         }), encoding="utf-8")
         (source_dir / "events.jsonl").write_text(json.dumps({
             "event_id": "22222222-2222-4222-8222-222222222222",
-            "run_id": source_run_id, "event_type": "run-failed",
+            "run_id": source_run_id, "event_type": "run_failed",
             "occurred_at": "2026-12-01T08:30:00+02:00",
         }) + "\n", encoding="utf-8")
         result = process_instance(
