@@ -26,6 +26,7 @@ except ImportError:  # Suora suoritus GitHub Actionsissa.
 
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 PROTECTED_KEYS = {
     "timezone", "topic_id", "task_type", "run_id", "tracking_id",
@@ -715,7 +716,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.execution: manual ei salli schedule- tai event_type-kenttiä")
             elif execution.get("mode") == "scheduled" and (set(execution) != {"mode", "schedule"} or not isinstance(execution.get("schedule"), str) or not execution["schedule"].strip()):
                 errors.append(f"{loc}.execution: scheduled edellyttää vain ei-tyhjää schedule-kenttää")
-            elif execution.get("mode") == "event" and (set(execution) != {"mode", "event_type"} or not isinstance(execution.get("event_type"), str) or not SLUG.fullmatch(execution["event_type"])):
+            elif execution.get("mode") == "event" and (set(execution) != {"mode", "event_type"} or not isinstance(execution.get("event_type"), str) or not IDENTIFIER.fullmatch(execution["event_type"])):
                 errors.append(f"{loc}.execution: event edellyttää vain kelvollista event_type-kenttää")
             if task_type is not None:
                 check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
