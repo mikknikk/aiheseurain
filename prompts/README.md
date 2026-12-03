@@ -1,4 +1,4 @@
-> **Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseuraimessa on yksi raportintuottaja. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti raportit-inbox-haaraan. Tuottaja ei varaa tehtävää, käytä claim/lease/heartbeat-mekanismeja eikä odota Actions-vastaanottoa, arkistointia tai julkaisua. Inbox-push käynnistää vastaanoton itsenäisesti. Alla olevat aiemmat claim-/lease-kuvaukset ovat historiallista suunnittelua, eivät nykyinen toimintamalli.
+> **Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseuraimessa on yksi raportintuottaja. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Tuottaja ei varaa tehtävää, käytä claim/lease/heartbeat-mekanismeja eikä odota Actions-vastaanottoa, arkistointia tai julkaisua. Inbox-push käynnistää vastaanoton itsenäisesti. Alla olevat aiemmat claim-/lease-kuvaukset ovat historiallista suunnittelua, eivät nykyinen toimintamalli.
 
 # Promptien versionhallinta
 
@@ -12,7 +12,7 @@ prompts/
   registry.json
   startup/
     <prompt_id>/
-      v1.1.1.txt
+      v1.2.0.txt
   producer/
     <prompt_id>/
       v2.0.0.txt
@@ -27,7 +27,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.9 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.9. Se käyttää aktiivisen tehtävän manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `raportit-inbox`-haaraan. Se ei käytä tuottajan claim-, lease-, heartbeat- tai handoff-mekanismeja. Aiemmat promptiversiot säilyvät muuttumattomina.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.9 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.9. Se käyttää aktiivisen tehtävän manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Se ei käytä tuottajan claim-, lease-, heartbeat- tai handoff-mekanismeja. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 ## Tekstitiedostojen säännöt
 
@@ -93,9 +93,11 @@ Tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmi
 
 Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönottona. Vanhaa tiedostoa ei muuteta eikä historiaa poisteta. Käynnistyspromptien rekisterissä kanoninen ja käyttöönotossa vahvistettu versio pidetään erillisinä. Tuottajapromptin palautus tapahtuu valitsemalla hyväksytty ohjelmistorevisio, jossa kyseinen promptiversio on mukana.
 
+- **1.11.0 – 4.12.2026:** lisättiin yleisprompti 2.1.0 ja käynnistysprompti 1.2.0. Molemmat käyttävät uusia operatiivisia haaranimiä `inbox` ja `arkisto`. Korjattiin yleispromptin tuottajaversion ristiriita sekä HTML-elementtien kirjoitusasut.
+
 ## Muutoshistoria
 
-- **1.10.0 – 4.12.2026:** päivitettiin kanoniset promptiversiot yleispromptiin 2.0.9 ja startup-promptiin 1.1.1. Yhden tuottajan mallissa tuottaja lukee manifestin täsmälliset viitteet, tarkistaa inbox-duplikaatin, toimittaa atomisesti ja lopettaa odottamatta vastaanottotyönkulkua. Claim-/lease-/heartbeat-/handoff-toteutukset ja niitä koskevat testit poistettiin.
+- **1.10.0 – 4.12.2026:** päivitettiin kanoniset promptiversiot yleispromptiin 2.0.9 ja startup-promptiin 1.2.0. Yhden tuottajan mallissa tuottaja lukee manifestin täsmälliset viitteet, tarkistaa inbox-duplikaatin, toimittaa atomisesti ja lopettaa odottamatta vastaanottotyönkulkua. Claim-/lease-/heartbeat-/handoff-toteutukset ja niitä koskevat testit poistettiin.
 
 - **1.9.0 – 3.12.2026:** startup-prompti päivitettiin versioon 1.0.2. Se käyttää yleiskäyttöisen promptin 2.0.7 atomista inbox-handoffia, odottaa handoff-vastausta ja käyttää complete-operaatiota vain epäonnistuneen tuottajan sulkemiseen. Versio 1.0.1 säilytettiin muuttumattomana.
 
@@ -108,7 +110,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 - **1.4.0 – 3.12.2026:** lisättiin yleiskäyttöisen tuottajapromptin v2.0.3, joka vaatii HTML-julkaisukohteisiin HTML-fragmentin eikä kokonaista dokumenttia. Rekisterin kanoninen versio päivitettiin. Muutos ei muuta jo muodostettujen tehtäväpyyntöjen muuttumattomia prompti- tai ohjelmistorevisioita.
 
-- **1.3.0 – 2.12.2026:** lisättiin yleiskäyttöisen tuottajapromptin v2.0.1-versio. Täsmennettiin run-tietueen haku `raportit-arkisto`-haarasta, tehtäväpyynnön muuttumaton run-kohtainen polku sekä tehtävätiedoston commit-revision ja instanssimääritysten lähderevision ero. Promptia ei ole otettu käyttöön aktiivisessa tehtävässä.
+- **1.3.0 – 2.12.2026:** lisättiin yleiskäyttöisen tuottajapromptin v2.0.1-versio. Täsmennettiin run-tietueen haku `arkisto`-haarasta, tehtäväpyynnön muuttumaton run-kohtainen polku sekä tehtävätiedoston commit-revision ja instanssimääritysten lähderevision ero. Promptia ei ole otettu käyttöön aktiivisessa tehtävässä.
 
 - **1.2.0 – 2026-12-02:** lisättiin ensimmäinen yleiskäyttöinen v2-tuottajaprompti ja rekisteröitiin sen tehtäväpyyntö-, toimitus- ja run-yhteensopivuus. Promptin tallentaminen ei ota sitä käyttöön.
 - **1.1.0 – 2026-11-30:** yhdistetty käynnistys- ja tuottajapromptien versionhallinta yhteiseen rekisteriin. Säilytetty vanhan mallin `.txt`-tiedostomuoto, muuttumattomat versiot, semanttinen versionumerointi ja käyttöönoton tekstintäsmäytys. Erotettu käynnistyspromptien ChatGPT-käyttöönotto tuottajapromptien ohjelmistorevisioon sidotusta käytöstä.
@@ -117,7 +119,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## ChatGPT startup prompt
 
-- `startup/aiheseurain-chatgpt-producer-startup/v1.1.1.txt` is the simplified startup prompt for the future ChatGPT Scheduled Task.
+- `startup/aiheseurain-chatgpt-producer-startup/v1.2.0.txt` is the simplified startup prompt for the future ChatGPT Scheduled Task.
 - Its registry status is `planned`; the user must separately approve creating or changing the scheduled task. The prompt does not use a reservation service or wait for Actions.
-- The producer reads the active task and its exact referenced revisions, checks for an existing inbox delivery, performs the research and writes one atomic delivery commit. A push to `raportit-inbox` starts the receiver independently. The producer does not wait for the receiver.
+- The producer reads the active task and its exact referenced revisions, checks for an existing inbox delivery, performs the research and writes one atomic delivery commit. A push to `inbox` starts the receiver independently. The producer does not wait for the receiver.
 - Claim/lease/heartbeat request schemas, scripts, tests, reusable workflow and instance template were removed because they served only multi-producer coordination, which is not needed with one producer.
