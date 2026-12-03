@@ -12,7 +12,7 @@ prompts/
   registry.json
   startup/
     <prompt_id>/
-      v1.0.2.txt
+      v1.1.1.txt
   producer/
     <prompt_id>/
       v2.0.0.txt
@@ -27,7 +27,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.7 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.7. Se käyttää main-haaran `data/producer/`-operatiivista tehtäväpolkuavaruutta, tehtäväsnapshotin erillistä `producer_prompt`-viitettä, aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnistetta sekä pysyvää `publication_id`-tunnistetta ja toimitusskeemaa 2.2.0. Versio 2.0.7 määrittelee lisäksi inbox-paketin atomisen Git Data API -commitin, CAS-päivityksen ja handoff-pyynnön. Versio 2.0.6 säilyy muuttumattomana aiempien snapshotien viitteenä.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.9 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.9. Se käyttää aktiivisen tehtävän manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `raportit-inbox`-haaraan. Se ei käytä tuottajan claim-, lease-, heartbeat- tai handoff-mekanismeja. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 ## Tekstitiedostojen säännöt
 
@@ -115,7 +115,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## ChatGPT startup prompt
 
-- `startup/aiheseurain-chatgpt-producer-startup/v1.1.0.txt` is the simplified startup prompt for the future ChatGPT Scheduled Task.
+- `startup/aiheseurain-chatgpt-producer-startup/v1.1.1.txt` is the simplified startup prompt for the future ChatGPT Scheduled Task.
 - Its registry status is `planned`; the user must separately approve creating or changing the scheduled task. The prompt does not use a reservation service or wait for Actions.
-- The producer reads the active task, checks for an existing inbox delivery, performs the research and writes one atomic delivery commit. A push to `raportit-inbox` starts the receiver independently.
+- The producer reads the active task and its exact referenced revisions, checks for an existing inbox delivery, performs the research and writes one atomic delivery commit. A push to `raportit-inbox` starts the receiver independently. The producer does not wait for the receiver.
 - Claim/lease/heartbeat request schemas, scripts, tests, reusable workflow and instance template were removed because they served only multi-producer coordination, which is not needed with one producer.
