@@ -269,6 +269,7 @@ def tracking_candidates(
 def maintenance_candidates(
     root: Path,
     maintenance_tasks: dict[str, dict],
+    production_tasks: dict[str, dict],
     runs: list[dict[str, Any]],
     events: list[dict[str, Any]],
     requests: list[dict[str, Any]],
@@ -470,7 +471,7 @@ def make_run_id(now: datetime, task_class: str, identifier: str, existing: set[s
         absolute = abs(offset_minutes)
         offset = f"{sign}{absolute // 60:02d}{absolute % 60:02d}"
         prefix = local.strftime("%Y%m%d-%H%M%S") + f"-{offset}"
-        suffix = f"{identifier}" if task_class == "tracking" else f"maintenance-{identifier}"
+        suffix = f"{identifier}" if task_class == "tracking" else f"{task_class}-{identifier}"
         run_id = f"{prefix}-{suffix}"
         if run_id not in existing:
             return run_id
