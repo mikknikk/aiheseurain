@@ -43,6 +43,10 @@ Tracking-tehtävän julkaisukohteet määritellään aihemäärityksen `publicat
 
 V2:ssa ei ole yleistä `history`-kenttää. RSS-adapterin tarvitsema aiempi tila välitetään tarvittaessa `inputs`-luettelon tyypitettynä viittauksena (esimerkiksi `kind: rss_adapter_state`). Näin RSS-historia ei ole muiden julkaisumuotojen eikä production-tehtävien pakollinen riippuvuus.
 
+### Määritystunnisteiden käytäntö
+
+Pysyvät määritykset käyttävät ihmisluettavia, vakaita slug-tunnisteita. `production_task_id` ja `maintenance_task_id` ovat määritystunnisteita, eivät yksittäisten suoritusten tunnisteita; niiden tulee kuvata tehtävän tarkoitusta ja pysyä samoina, vaikka tehtävän asetuksia tai ohjeita päivitetään. Uudet tunnisteet ovat pienaakkosista, numeroista ja yhdysmerkeistä muodostuvia slug-arvoja. Vanhoissa arkistoiduissa tehtäväpyynnöissä, ajoissa ja toimituksissa esiintyvät UUID-muotoiset tunnisteet säilytetään luettavina muuttumattomina historiatietoina. `request_id`, `run_id`, `delivery_id`, `event_id` ja yritystunnisteet yksilöivät yksittäisiä tapahtumia tai suorituksia ja säilyvät UUID-tunnisteina. `tracking_id` jätetään tässä käytännössä UUID-muotoiseksi.
+
 ### V2 Production
 
 Production sisältää `production_task_id`, `task_type` ja `profiles`-luettelon. `topic_id` ja `profiles` ovat valinnaisia; jos profiileja ei valita, `profiles` voidaan jättää pois. `period` on valinnainen; tehtävätyypin `period_requirement`-arvon mukainen pakollisuus tarkistetaan toiminnallisessa validoinnissa vaiheessa 5. Production ei käytä `tracking_id`- eikä RSS-`history`-kenttää.
