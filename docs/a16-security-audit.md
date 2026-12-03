@@ -1,6 +1,6 @@
 # A16 – julkisen repositorion ja julkaisuartefaktien tietoturvatarkistus
 
-**Tila:** issueet #330–#332 toteutettu ja suljettu. Pakollinen A16-portti on kytketty V2:n Pages-julkaisutyönkulkuun. Porttia ei ole vielä ajettu aidolla V2-julkaisulla, koska instanssissa ei ole hyväksyttyä julkaisutoimitusta.
+**Tila:** issueet #330–#332 toteutettu ja suljettu. Pakollinen A16-portti on kytketty V2:n Pages-julkaisutyönkulkuun ja se läpäistiin aidon hyväksytyn V2-julkaisun yhteydessä 3.12.2026. #344:n uudet arkiston polut (`publication-intents/` ja `run-archives/`) on lisätty haarakohtaiseen allowlistiin; ne on tarkistettava uudelleen ennen uuden ohjelmistorevision käyttöönottoa instanssissa.
 
 ## 1. Tarkistuksen kohteet
 
@@ -19,6 +19,8 @@ Kaikkien haarojen on oltava mukana. Puuttuva tai ylimääräinen haara, allowlis
 `scripts/scan_public_repository.py` tarkistaa kaikkien kolmen haaran saavutettavan commit-historian ja blob-objektit. Myös nykyisestä haaran kärjestä poistettu sisältö tarkistetaan, jos se on säilynyt historiassa. Nykyisten haarakärkien tiedostopolut tarkistetaan haarakohtaista allowlistiä vasten:
 
 `config/security/instance-public-paths.json`
+
+Arkistohaaran allowlist sisältää muuttumattomat toimituspaketit, tehtävä-/run-arkistot, karanteenin sekä #344:n erilliset `publication-intents/**`- ja `run-archives/**`-tietueet. Main-haaran `data/**` sisältää operatiivista V2-tilaa ja arkistointikuitteja; Pages-rakentaja julkaisee siitä riippumatta vain eksplisiittisesti varmennetut julkaisupolut.
 
 Skannaus tunnistaa muun muassa salaisuuksia, JSON- ja JSONL-aineistojen yksityisiä kenttiä, tarkistussummalla validoitavia suomalaisia henkilötunnuksia, puhelinnumeroita, sähköpostiosoitteita ja yksityisverkon URL-osoitteita. Se estää myös symboliset linkit, alirepositorion viitteet, suoritettavat tiedostot, Git LFS -sisällöt sekä liian suuret tai binääriset tarkistamattomat tiedostot.
 
