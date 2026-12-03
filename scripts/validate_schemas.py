@@ -133,9 +133,10 @@ def validate_json_file(path: Path, schema_path: Path, catalog: dict[str, dict[st
     return validate_data(data, schema_path, catalog, str(path))
 
 
-def validate_jsonl(path: Path, catalog: dict[str, dict[str, Any]]) -> list[str]:
-    """Validoi tapahtumahistorian jokainen JSON-rivi erikseen."""
+def validate_jsonl(path: Path, catalog: dict[str, dict[str, Any]], schema_path: Path | None = None) -> list[str]:
+    """Validoi tapahtumahistorian jokainen JSON-rivi valitulla sopimuksella."""
     errors: list[str] = []
+    event_schema_path = schema_path or EVENT_SCHEMA
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError as error:
@@ -149,7 +150,7 @@ def validate_jsonl(path: Path, catalog: dict[str, dict[str, Any]]) -> list[str]:
         except json.JSONDecodeError as error:
             errors.append(f"{path}:{number} | <juuri> | json | virheellinen JSON: {error.msg}")
             continue
-        errors.extend(validate_data(data, EVENT_SCHEMA, catalog, f"{path}:{number}"))
+        errors.extend(validate_data(data, event_schema_path, catalog, f"{path}:{number}"))
     return errors
 
 
@@ -187,6 +188,7 @@ def main() -> int:
     parser.add_argument("--check-schemas", action="store_true", help="Tarkista kaikki skeemat ja niiden $ref-viittaukset.")
     parser.add_argument("--schema", type=Path, help="Validoitavan JSON-tiedoston pääskeema.")
     parser.add_argument("--events-jsonl", type=Path, help="Validoi tapahtumatiedosto rivi kerrallaan.")
+    parser.add_argument("--events-schema", type=Path, help="Tapahtumien pääskeema; oletuksena V1-tapahtumaskeema.")
     parser.add_argument("--queue-checks-jsonl", type=Path, help="Validoi tehtäväjonon tarkistushistorian rivi kerrallaan.")
     parser.add_argument("files", nargs="*", type=Path, help="Validoitavat JSON-tiedostot --schema-valitsimen kanssa.")
     args = parser.parse_args()
@@ -195,7 +197,7 @@ def main() -> int:
     if args.check_schemas:
         errors.extend(check_references(catalog))
     if args.events_jsonl:
-        errors.extend(validate_jsonl(args.events_jsonl, catalog))
+        errors.extend(validate_jsonl(args.events_jsonl, catalog, args.events_schema))
     if args.queue_checks_jsonl:
         errors.extend(validate_queue_checks_jsonl(args.queue_checks_jsonl, catalog))
     if args.files and not args.schema:
