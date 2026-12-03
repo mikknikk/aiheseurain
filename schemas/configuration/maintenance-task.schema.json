@@ -9,7 +9,7 @@
       "const": "1.0.0"
     },
     "maintenance_task_id": {
-      "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+      "$ref": "../common/primitives.schema.json#/$defs/slug"
     },
     "maintenance_type_id": {
       "$ref": "../common/primitives.schema.json#/$defs/identifier"
@@ -214,6 +214,13 @@
             }
           }
         }
+      }
+    },
+    "legacy_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
       }
     }
   },
