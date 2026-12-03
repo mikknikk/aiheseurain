@@ -61,14 +61,7 @@
         "run_archived",
         "retention_exception_set",
         "retention_exception_released",
-        "managed_artifact_deleted",
-        "producer_claimed",
-        "producer_heartbeat",
-        "producer_lease_expired",
-        "producer_claim_recovered",
-        "producer_claim_completed",
-        "producer_failed",
-        "producer_delivery_handoff"
+        "managed_artifact_deleted"
       ]
     },
     "occurred_at": {
