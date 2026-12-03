@@ -24,6 +24,7 @@
       "runs/**",
       "deliveries/**",
       "delivery-conflicts/**",
+      "quarantine/**",
       "tasks/**",
       "feeds/**",
       "publications/**"
