@@ -100,7 +100,7 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         )
 
     def test_rejects_invalid_correction_relation_identifier(self):
-        request = {"supersedes_publication_id": "not-a-uuid", "topic_id": "testiaihe", "task_type": "research"}
+        request = {"supersedes_publication_id": "NOT A VALID ID", "topic_id": "testiaihe", "task_type": "research"}
         with self.assertRaisesRegex(PublicationError, "html_supersedes_publication_id_invalid"):
             self.adapter.prepare(
                 publication_id="123e4567-e89b-42d3-a456-426614174000",
