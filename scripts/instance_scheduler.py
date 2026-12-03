@@ -693,11 +693,17 @@ def build_task(
         payload = selected["payload"]
         maintenance_id = payload["maintenance_task_id"]
         definition = maintenance_tasks[maintenance_id]
+        # V1 maintenance task snapshots retain their UUIDv4 contract. The canonical
+        # configuration ID is a slug; its first legacy UUID alias bridges V1 history.
+        legacy_ids = definition.get("legacy_ids", [])
+        if not legacy_ids:
+            raise ValueError(f"{maintenance_id}: V1 maintenance requires a legacy UUIDv4 alias.")
+        task_maintenance_id = legacy_ids[0]
         execution_policy = definition["execution_policy"]
         resolved = merge(definition.get("settings", {}), {
             "timezone": timezone_name, "execution_policy": execution_policy,
         })
-        run_id = make_run_id(now, "maintenance", maintenance_id, {run["run_id"] for run in runs}, zone)
+        run_id = make_run_id(now, "maintenance", task_maintenance_id, {run["run_id"] for run in runs}, zone)
         deadline = now.astimezone(timezone.utc) + timedelta(seconds=execution_policy["task"]["deadline_seconds"])
         deadline_at = local_stamp(deadline, zone)
         trigger = dict(payload["trigger"])
@@ -712,11 +718,11 @@ def build_task(
                 "path": definition["instruction"], "revision": instance_revision,
             }],
             "resolved_config": resolved,
-            "maintenance_task_id": maintenance_id, "maintenance_type_id": definition["maintenance_type_id"],
+            "maintenance_task_id": task_maintenance_id, "maintenance_type_id": definition["maintenance_type_id"],
             "scope": definition["scope"], "trigger": trigger,
         }
         run_task = {
-            "maintenance_task_id": maintenance_id,
+            "maintenance_task_id": task_maintenance_id,
             "maintenance_type_id": definition["maintenance_type_id"],
             "scope": definition["scope"],
         }
