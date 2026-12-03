@@ -108,7 +108,7 @@ class ProducerHandoffTests(unittest.TestCase):
         delivery["software_revision"] = "a" * 40
         delivery["instance_revision"] = "c" * 40
         delivery["class_result"]["result_status"] = "success"
-        delivery["producer"]["version"] = "2.0.6"
+        delivery["producer"]["version"] = "2.0.7"
         delivery["result"]["started_at"] = "2026-12-03T19:10:00+02:00"
         delivery["result"]["completed_at"] = "2026-12-03T19:50:00+02:00"
         base = root / "deliveries" / delivery_id
