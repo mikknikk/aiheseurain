@@ -86,8 +86,17 @@ def load_active(main_root: Path) -> tuple[dict[str, Any], dict[str, Any], list[d
     task_ref, run_ref = manifest.get("task_snapshot"), manifest.get("run")
     if not isinstance(task_ref, dict) or not isinstance(run_ref, dict):
         raise ProducerClaimError("active_task_references_missing")
-    task_path = safe_path(main_root, task_ref.get("path", ""))
-    run_path = safe_path(main_root, run_ref.get("path", ""))
+    if (
+        task_ref.get("repository") != "instance"
+        or task_ref.get("branch") != "main"
+        or task_ref.get("path") != f"data/producer/tasks/{run_id}/task.json"
+        or run_ref.get("repository") != "instance"
+        or run_ref.get("branch") != "main"
+        or run_ref.get("path") != f"data/producer/runs/{run_id}/run.json"
+    ):
+        raise ProducerClaimError("active_task_reference_invalid")
+    task_path = safe_path(main_root, task_ref["path"])
+    run_path = safe_path(main_root, run_ref["path"])
     events_path = safe_path(main_root, f"data/producer/runs/{run_id}/events.jsonl")
     task_bytes, run_bytes = task_path.read_bytes(), run_path.read_bytes()
     if hashlib.sha256(task_bytes).hexdigest() != task_ref.get("sha256"):
