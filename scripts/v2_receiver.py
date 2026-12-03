@@ -317,8 +317,11 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     handoff_event = next((event for event in history
                           if event.get("event_type") == "producer_delivery_handoff"
                           and event.get("references", {}).get("delivery_id") == delivery_id), None)
+    claim = run.get("producer_claim", {})
     handoff_matches = bool(
         handoff_event
+        and handoff_event.get("references", {}).get("attempt_id") == claim.get("claim_id")
+        and handoff_event.get("actor", {}).get("id") == claim.get("owner_id")
         and handoff_event.get("references", {}).get("revision") == delivery_revision
         and handoff_event.get("details", {}).get("head_sha") == delivery_revision
         and handoff_event.get("details", {}).get("path") == delivery_path
@@ -326,13 +329,14 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
         and prior
         and prior.get("revision") == delivery_revision
         and prior.get("path") == delivery_path
+        and prior.get("status") == "received"
+        and prior.get("validation_status") == "pending"
     )
     if require_handoff:
         if not handoff_event and not prior:
             return {"status": "handoff_pending", "run": run, "events": [], "validation": run.get("validation", {})}
         if not handoff_event or not prior:
             raise ReceiverError("producer_handoff_receipt_inconsistent")
-        claim = run.get("producer_claim", {})
         if claim.get("status") != "completed" or run.get("producer_status") not in {"success", "partial"}:
             raise ReceiverError("producer_handoff_not_completed")
         if not handoff_matches or run.get("producer_status") != delivery.get("class_result", {}).get("result_status"):
