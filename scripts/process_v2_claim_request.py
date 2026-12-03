@@ -56,28 +56,20 @@ def verify_handoff_package(
     if ancestor.returncode != 0:
         raise ProducerClaimError("inbox_revision_not_in_branch_history")
     listing = subprocess.run(
-        ["git", "-C", str(inbox_root), "ls-tree", "-r", "-z", revision, "--", package_prefix],
+        ["git", "-C", str(inbox_root), "ls-tree", "-r", "--name-only", "-z", revision, "--", package_prefix],
         check=True, capture_output=True,
     ).stdout
-    tree_entries: dict[str, tuple[str, str]] = {}
-    for record in listing.split(b"\0"):
-        if not record:
-            continue
-        metadata, raw_path = record.split(b"\t", 1)
-        mode, object_type, _ = metadata.decode("ascii").split()
-        tree_entries[raw_path.decode("utf-8")] = (mode, object_type)
-    if delivery_path not in tree_entries:
+    tree_paths = {item.decode("utf-8") for item in listing.split(b"\\0") if item}
+    if delivery_path not in tree_paths:
         raise ProducerClaimError("inbox_delivery_metadata_missing")
-    metadata_mode, metadata_type = tree_entries[delivery_path]
-    if metadata_mode not in {"100644", "100755"} or metadata_type != "blob":
-        raise ProducerClaimError("inbox_delivery_metadata_not_regular_file")
-    metadata_bytes = subprocess.run(
-        ["git", "-C", str(inbox_root), "show", f"{revision}:{delivery_path}"],
-        check=True, capture_output=True,
-    ).stdout
+    metadata_bytes = None
     try:
+        metadata_bytes = subprocess.run(
+            ["git", "-C", str(inbox_root), "show", f"{revision}:{delivery_path}"],
+            check=True, capture_output=True,
+        ).stdout
         delivery = json.loads(metadata_bytes.decode("utf-8"))
-    except (UnicodeError, json.JSONDecodeError) as error:
+    except (subprocess.CalledProcessError, UnicodeError, json.JSONDecodeError) as error:
         raise ProducerClaimError("inbox_delivery_metadata_unreadable") from error
     if not isinstance(delivery, dict):
         raise ProducerClaimError("inbox_delivery_metadata_invalid")
@@ -108,13 +100,16 @@ def verify_handoff_package(
         ):
             raise ProducerClaimError("inbox_delivery_artifact_path_invalid")
         expected_paths.add(artifact_path)
-    if set(tree_entries) != expected_paths:
+    if tree_paths != expected_paths:
         raise ProducerClaimError("inbox_delivery_file_set_mismatch")
     with tempfile.TemporaryDirectory() as temp:
         extracted_root = Path(temp)
         for file_path in sorted(expected_paths):
-            mode, object_type = tree_entries[file_path]
-            if mode not in {"100644", "100755"} or object_type != "blob":
+            mode_type = subprocess.run(
+                ["git", "-C", str(inbox_root), "ls-tree", "--format=%(objectmode):%(objecttype)", revision, "--", file_path],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()
+            if mode_type not in {"100644:blob", "100755:blob"}:
                 raise ProducerClaimError("inbox_delivery_file_not_regular")
             payload = subprocess.run(
                 ["git", "-C", str(inbox_root), "show", f"{revision}:{file_path}"],
