@@ -22,7 +22,7 @@ Tätä promptia ei saa käyttää ennen kuin Aiheseuraimen V2-tehtävän main-ha
 
 ## 2. Varaa ennen työtä
 
-Ennen tutkimusta tai tiedostojen muodostamista hanki tehtävälle yksinoikeudellinen, CAS-suojattu varaus. Varaus tehdään erillisellä claim-pyyntötiedostolla, jonka instanssin push-triggeröity GitHub Actions -työnkulku käsittelee.
+Ennen tutkimusta tai tiedostojen muodostamista hanki tehtävälle yksinoikeudellinen, CAS-suojattu varaus. Varaus tehdään erillisellä claim-pyyntötiedostolla, jonka instanssin push-triggeröity GitHub Actions -työnkulku käsittelee. Ennen pyynnön luontia varmista, että instanssirepositoriossa on asennettu `.github/workflows/producer-claim.yml` ja että sen ohjelmistorevisiokiinnitys vastaa hyväksyttyä ohjelmistorevisiota. Varmista myös, että tehtäväsnapshotissa on kelvolliset claim-lease-asetukset. Jos jokin näistä puuttuu, pysähdy luomatta pyyntöä.
 
 1. Luo UUIDv4-tunnisteet `request_id` ja `claim_id`. Käytä `owner_id`-arvona tunnistetta `chatgpt-producer`; se on auditointitieto, ei käyttöoikeusmekanismi.
 2. Luo instanssin `main`-haaraan muuttumaton JSON-tiedosto `data/producer/claim-requests/{request_id}.json`. Käytä skeemaa `schemas/producer/claim-request.schema.json` ja kenttiä `schema_version=1.0.0`, `request_id`, `operation=claim`, `run_id`, `owner_id`, `claim_id` ja `requested_at`. Aikaleimassa on oltava aikavyöhyke.
