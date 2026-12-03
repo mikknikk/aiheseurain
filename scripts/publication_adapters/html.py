@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 from datetime import datetime
 from html.parser import HTMLParser
 from typing import Any
@@ -73,6 +74,13 @@ def _safe_url(value: str) -> bool:
         return False
     parts = value.split("/")
     return bool(value) and all(part not in ("", ".", "..") for part in parts)
+
+
+def _publication_slug(title: str) -> str:
+    normalized = unicodedata.normalize("NFKD", title.strip())
+    ascii_title = normalized.encode("ascii", "ignore").decode("ascii").lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_title).strip("-")[:120].rstrip("-")
+    return slug or "julkaisu"
 
 
 def _valid_datetime(value: str) -> bool:
@@ -279,6 +287,8 @@ class HtmlPublicationAdapter:
             raise PublicationError("html_publication_language_invalid")
         if not isinstance(publication_id, str) or not (PUBLICATION_UUID4.fullmatch(publication_id) or (len(publication_id) <= 120 and PUBLICATION_SLUG.fullmatch(publication_id))):
             raise PublicationError("html_publication_id_invalid")
+        if not PUBLICATION_UUID4.fullmatch(publication_id) and publication_id != _publication_slug(title):
+            raise PublicationError("html_publication_id_title_mismatch")
 
         title_html = html.escape(title.strip(), quote=True)
         description_html = html.escape(description.strip(), quote=True)
