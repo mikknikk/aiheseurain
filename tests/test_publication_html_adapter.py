@@ -61,6 +61,10 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         self.assertNotIn("<script", document.lower())
 
     def test_uses_name_derived_publication_slug_without_date_or_uuid(self):
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "title": "Jäkälien käyttö ravintona ja ravintoaineiden lähteenä"},
+            content=self.artifact.content,
+        )
         result = self.adapter.prepare(
             publication_id="jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena",
             request={"topic_id": "jakalat", "task_type": "research"},
