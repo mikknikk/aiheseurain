@@ -26,7 +26,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.4 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.4, joka vaatii aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnisteen ja käyttää toimitusskeemaa 2.1.0. Sen rekisteritietue on `registry.json`-tiedostossa.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.5 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.5, joka vaatii aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnisteen sekä julkaisupyynnön pysyvän, nimestä johdetun `publication_id`-tunnisteen ja käyttää toimitusskeemaa 2.2.0. Sen rekisteritietue on `registry.json`-tiedostossa.
 
 ## Tekstitiedostojen säännöt
 
@@ -93,6 +93,9 @@ Tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmi
 Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönottona. Vanhaa tiedostoa ei muuteta eikä historiaa poisteta. Käynnistyspromptien rekisterissä kanoninen ja käyttöönotossa vahvistettu versio pidetään erillisinä. Tuottajapromptin palautus tapahtuu valitsemalla hyväksytty ohjelmistorevisio, jossa kyseinen promptiversio on mukana.
 
 ## Muutoshistoria
+
+- **1.6.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.5 ja toimitusskeema 2.2.0. Julkaisupyynnön `publication_id` johdetaan julkaisun nimestä pysyväksi slugiksi; sama tutkimus jatkuu samalla tunnisteella myöhemmissä ajoissa.
+
 
 - **1.5.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.4, joka vaatii aiheeseen liittyvissä tuotantotoimituksissa kanonisen `topic_id`-tunnisteen ja toimitusskeeman 2.1.0. Versio 2.0.3 säilytettiin muuttumattomana.
 
