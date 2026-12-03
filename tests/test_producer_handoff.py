@@ -113,7 +113,12 @@ class ProducerHandoffTests(unittest.TestCase):
         delivery["result"]["completed_at"] = "2026-12-03T19:50:00+02:00"
         base = root / "deliveries" / delivery_id
         (base / "artifacts").mkdir(parents=True)
-        for artifact, payload in zip(delivery["artifacts"], (b"R" * 4096, b"H" * 12288)):
+        json_prefix, json_suffix = b'{"payload":"', b'"}'
+        json_payload = json_prefix + (b"A" * (4096 - len(json_prefix) - len(json_suffix))) + json_suffix
+        html_prefix = b"<!doctype html><html><head><title>Report</title></head><body><p>"
+        html_suffix = b"</p></body></html>"
+        html_payload = html_prefix + (b"A" * (12288 - len(html_prefix) - len(html_suffix))) + html_suffix
+        for artifact, payload in zip(delivery["artifacts"], (json_payload, html_payload)):
             artifact["sha256"] = hashlib.sha256(payload).hexdigest()
             artifact["size_bytes"] = len(payload)
             (root / artifact["path"]).write_bytes(payload)
