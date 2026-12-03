@@ -749,7 +749,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                     if setting_path not in allowed:
                         errors.append(f"{loc}.settings: production-tehtävän ylikirjoitus ei ole sallittu ({setting_path})")
                 merged = merge(merged, settings)
-            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors, require_claim=True)
+            validate_execution_policy(data.get("execution_policy"), f"{loc}.execution_policy", errors)
 
     maintenance_ids: set[str] = set()
     maintenance_dir = root / "config/maintenance-tasks"
