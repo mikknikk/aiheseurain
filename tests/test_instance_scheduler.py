@@ -152,7 +152,14 @@ class InstanceSchedulerTests(unittest.TestCase):
         run_path = self.root / "data/producer/runs" / result["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         self.assertEqual(run["task_request"]["revision"], "c" * 40)
+        self.assertEqual(run["task_request"]["path"], "data/producer/tasks/" + result["run_id"] + "/task.json")
         self.assertEqual(run["trigger"]["request_id"], request_id)
+        manifest = json.loads((self.root / "data/producer/active-task.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["run_id"], result["run_id"])
+        self.assertEqual(manifest["readiness"], "ready")
+        self.assertEqual(manifest["task_snapshot"]["revision"], "c" * 40)
+        self.assertEqual(manifest["producer_prompt"]["version"], "2.0.5")
+        self.assertEqual(finalize_v2_main(self.root, "c" * 40, "test/instance"), [])
         self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
             self.assert_schema_valid(json.loads(line), "receiver/event-v2.schema.json")
@@ -178,7 +185,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
-        finalize_v2_queue(archive, "c" * 40)
+        finalize_v2_main(self.root, "c" * 40, "test/instance")
         second_id = "22222222-2222-4222-8222-222222222222"
         self.write(f"data/production-requests/{second_id}.json", {
             "schema_version": "1.0.0", "request_id": second_id,
@@ -207,7 +214,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
-        task = json.loads((archive / "tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
         self.assertEqual(result["task_class"], "production")
         self.assertEqual(task["trigger"]["scheduled_at"], "2026-12-01T09:00:00+02:00")
 
