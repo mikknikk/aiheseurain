@@ -88,9 +88,18 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
 
     def add_research_production_example(self) -> None:
         """Lisää v2-tehtävätyypin ja passiivisen, aiheettoman production-määrityksen."""
-        policy = {
+        task_type_policy = {
             "task": {"deadline_seconds": 86400, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 3600, "jitter_percent": 10}},
             "receiver": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 1800, "jitter_percent": 10}},
+        }
+        production_policy = {
+            "task": {
+                **task_type_policy["task"],
+                "claim_lease_seconds": 300,
+                "heartbeat_interval_seconds": 60,
+                "max_claim_attempts": 2,
+            },
+            "receiver": task_type_policy["receiver"],
         }
         self.write("config/task-types/research.json", {
             "schema_version": "2.0.0", "id": "research", "description": "Yleinen tutkimustehtävä.",
@@ -98,7 +107,7 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             "defaults": {}, "overridable_paths": ["/question", "/scope"],
             "processing": {"purpose": "research", "period_requirement": "optional"},
             "default_sources": [], "required_sources": [],
-            "instruction": "docs/task-types/research.md", "execution_policy": policy,
+            "instruction": "docs/task-types/research.md", "execution_policy": task_type_policy,
         })
         self.write("docs/task-types/research.md", "# Tutkimustehtävä\n")
         self.write("config/production-tasks/example-research.json", {
@@ -110,13 +119,21 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
                 {"id": "research-rss", "format": "rss", "enabled": False, "settings": {}},
             ],
             "instruction": "docs/production-tasks/example-research.md", "execution": {"mode": "manual"},
-            "execution_policy": policy,
+            "execution_policy": production_policy,
         })
         self.write("docs/production-tasks/example-research.md", "# Production-esimerkki\n")
 
     def test_production_task_can_be_one_off_without_topic_profile_or_period(self) -> None:
         self.add_research_production_example()
         self.assertEqual(self.errors(), [])
+
+    def test_production_task_requires_complete_claim_policy(self) -> None:
+        self.add_research_production_example()
+        path = self.root / "config/production-tasks/example-research.json"
+        task = json.loads(path.read_text(encoding="utf-8"))
+        task["execution_policy"]["task"].pop("claim_lease_seconds")
+        self.write("config/production-tasks/example-research.json", task)
+        self.assertTrue(any("claim-lease-asetukset" in error for error in self.errors()))
 
     def test_production_task_requires_v2_task_type(self) -> None:
         self.add_research_production_example()
