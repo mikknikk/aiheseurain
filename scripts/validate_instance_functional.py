@@ -33,6 +33,11 @@ def files(root: Path, folder: str, errors: list[str], key: str) -> dict[str, tup
             errors.append(f"{p} | {key} | required | määrityksen tunniste puuttuu"); continue
         if d[key] in found: errors.append(f"{p} | {key} | duplicate | tunniste esiintyy useammin kuin kerran")
         else: found[d[key]]=(p,d)
+        for alias in d.get("legacy_ids", []):
+            if not isinstance(alias, str) or alias in found:
+                errors.append(f"{p} | legacy_ids | duplicate | vanha tunniste on virheellinen tai jo käytössä")
+            else:
+                found[alias]=(p,d)
     return found
 
 def leaves(value: Any, prefix="") -> list[str]:
