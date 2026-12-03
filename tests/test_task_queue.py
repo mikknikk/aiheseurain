@@ -98,6 +98,15 @@ class QueueSelectionTests(unittest.TestCase):
         self.assertEqual(result["rejected"][0]["reason"], "invalid_time")
 
 
+    def test_production_is_a_first_class_queue_class_and_fairness_rotates_across_three_classes(self):
+        result = self.select([
+            candidate("track", "tracking", "2026-12-01T08:00:00+02:00"),
+            candidate("prod", "production", "2026-12-01T09:00:00+02:00"),
+            candidate("maint", "maintenance", "2026-12-01T10:00:00+02:00"),
+        ], last="tracking", count=2, maximum=2)
+        self.assertEqual(result["selected"]["task_class"], "production")
+
+
 class SchedulingRuleTests(unittest.TestCase):
     def test_interval_due_is_anchored_and_skips_missed_slots(self):
         due = latest_interval_due(
@@ -199,14 +208,6 @@ class MaintenanceTriggerTests(unittest.TestCase):
     def test_disabled_or_unknown_trigger_is_not_implicitly_eligible(self):
         self.assertFalse(maintenance_trigger_is_eligible({"mode": "unknown"})[0])
 
-
-    def test_production_is_a_first_class_queue_class_and_fairness_rotates_across_three_classes(self):
-        result = self.select([
-            candidate("track", "tracking", "2026-12-01T08:00:00+02:00"),
-            candidate("prod", "production", "2026-12-01T09:00:00+02:00"),
-            candidate("maint", "maintenance", "2026-12-01T10:00:00+02:00"),
-        ], last="tracking", count=2, maximum=2)
-        self.assertEqual(result["selected"]["task_class"], "production")
 
     def test_production_manual_trigger_requires_explicit_request(self):
         execution = {"mode": "manual"}
