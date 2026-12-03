@@ -78,7 +78,7 @@ def load_producer_prompt_reference(software_root: Path, software_revision: str) 
         raise ValueError("Yleiskäyttöisen tuottajapromptin rekisteritietue puuttuu tai ei ole yksikäsitteinen.")
     entry = matches[0]
     version = entry.get("canonical_version")
-    if not isinstance(version, str) or not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", version):
+    if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Tuottajapromptin rekisterin canonical_version on virheellinen.")
     path = f"prompts/producer/aiheseurain-general-producer/v{version}.txt"
     prompt_path = software_root / path

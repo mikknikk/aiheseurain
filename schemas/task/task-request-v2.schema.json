@@ -577,40 +577,6 @@
             },
             "period": {
               "$ref": "https://schemas.aiheseurain/task/task-request-v2.schema.json#/$defs/period"
-            },
-            "producer_prompt": {
-              "type": "object",
-              "properties": {
-                "prompt_id": {
-                  "$ref": "../common/primitives.schema.json#/$defs/identifier"
-                },
-                "version": {
-                  "type": "string",
-                  "pattern": "^\\d+\\.\\d+\\.\\d+$"
-                },
-                "repository": {
-                  "const": "software"
-                },
-                "path": {
-                  "$ref": "../common/primitives.schema.json#/$defs/path"
-                },
-                "revision": {
-                  "$ref": "../common/primitives.schema.json#/$defs/gitSha"
-                },
-                "sha256": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{64}$"
-                }
-              },
-              "required": [
-                "prompt_id",
-                "version",
-                "repository",
-                "path",
-                "revision",
-                "sha256"
-              ],
-              "additionalProperties": false
             }
           },
           "required": [
