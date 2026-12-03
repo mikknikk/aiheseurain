@@ -258,7 +258,7 @@ jobs:
                 local task_schema_version
                 task_schema_version=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8")).get("schema_version", ""))') || return 1
                 if [ "$task_schema_version" = "2.0.0" ]; then
-                  echo "V2-tehtäväpyyntöä ei voi sijoittaa V1:n data/tehtava.json-tiedostoon; V2-tehtävät tallennetaan raportit-arkisto-haaraan."
+                  echo "V2-tehtäväpyyntöä ei voi sijoittaa V1:n data/tehtava.json-tiedostoon; V2-tehtävät tallennetaan main-haaran data/producer-polkuavaruuteen."
                   return 1
                 fi
                 if [ "$task_schema_version" != "1.0.0" ]; then
