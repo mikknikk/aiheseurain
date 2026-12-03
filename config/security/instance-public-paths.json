@@ -27,7 +27,9 @@
       "quarantine/**",
       "tasks/**",
       "feeds/**",
-      "publications/**"
+      "publications/**",
+      "publication-intents/**",
+      "run-archives/**"
     ]
   }
 }
