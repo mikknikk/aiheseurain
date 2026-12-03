@@ -48,6 +48,33 @@ def create_request(
         raise ValueError("The production task is disabled.")
     if definition.get("execution", {}).get("mode") != "manual":
         raise ValueError("Manual requests are allowed only for execution.mode=manual.")
+    task_type_id = definition.get("task_type")
+    task_types = [
+        read_json(path) for path in sorted((instance_root / "config/task-types").glob("*.json"))
+        if read_json(path).get("id") == task_type_id
+    ]
+    if len(task_types) != 1 or task_types[0].get("schema_version") != "2.0.0":
+        raise ValueError("The production task must reference exactly one existing V2 task type.")
+    topic_id = definition.get("topic_id")
+    if topic_id is not None:
+        topics = [
+            read_json(path) for path in sorted((instance_root / "config/topics").glob("*.json"))
+            if read_json(path).get("topic_id") == topic_id
+        ]
+        if len(topics) != 1 or topics[0].get("task_type") != task_type_id:
+            raise ValueError("The configured topic must exist and use the same task type.")
+    for profile_id in definition.get("profiles", []):
+        matching_profiles = [
+            read_json(path) for path in sorted((instance_root / "config/profiles").glob("*.json"))
+            if read_json(path).get("id") == profile_id
+        ]
+        if len(matching_profiles) != 1 or matching_profiles[0].get("task_type") != task_type_id:
+            raise ValueError(f"Profile {profile_id!r} is missing or incompatible with the task type.")
+    period_requirement = task_types[0].get("processing", {}).get("period_requirement")
+    if period_requirement == "required" and "period" not in definition:
+        raise ValueError("The task type requires a period in the production task definition.")
+    if period_requirement == "not_used" and "period" in definition:
+        raise ValueError("The task type does not allow a period.")
     instance = read_json(instance_root / "config/instance.json")
     timezone_name = instance.get("timezone")
     try:
