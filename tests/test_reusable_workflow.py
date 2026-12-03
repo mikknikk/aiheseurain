@@ -184,6 +184,10 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertLess(main_commit_index, cleanup_index)
         self.assertLess(cleanup_index, build_index)
         self.assertIn("cleanup_published_inbox.py", publish_workflow["jobs"]["prepare"]["steps"][cleanup_index]["run"])
+        verify_steps = publish_workflow["jobs"]["verify"]["steps"]
+        record_verify = next(step for step in verify_steps if step.get("name") == "Record verification result in canonical archive")
+        self.assertIn('$(git rev-parse origin/raportit-arkisto)', record_verify["run"])
+        self.assertNotIn('$(git -C archive rev-parse origin/raportit-arkisto)', record_verify["run"])
         content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("ref: raportit-inbox", content)
         self.assertIn("ref: raportit-arkisto", content)
