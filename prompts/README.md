@@ -11,12 +11,11 @@ prompts/
   startup/
     <prompt_id>/
       v1.0.1.txt
-      v1.0.1.txt
   producer/
     <prompt_id>/
-      v1.0.1.txt
-      v1.1.0.txt
       v2.0.0.txt
+      v2.0.1.txt
+      ...
 ```
 
 Promptien tyypit ovat:
@@ -26,7 +25,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.6 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.5, joka vaatii aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnisteen sekä julkaisupyynnön pysyvän, nimestä johdetun `publication_id`-tunnisteen ja käyttää toimitusskeemaa 2.2.0. Sen rekisteritietue on `registry.json`-tiedostossa.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.6 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.6. Se käyttää main-haaran `data/producer/`-operatiivista tehtäväpolkuavaruutta, tehtäväsnapshotin erillistä `producer_prompt`-viitettä, aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnistetta sekä pysyvää `publication_id`-tunnistetta ja toimitusskeemaa 2.2.0.
 
 ## Tekstitiedostojen säännöt
 
@@ -94,6 +93,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## Muutoshistoria
 
+- **1.7.0 – 3.12.2026:** yleiskäyttöisen tuottajapromptin kanoninen versio päivitettiin 2.0.6:een main-haaran tehtäväsnapshotin ja `producer_prompt`-viitteen mukaiseksi. Startup-prompti päivitettiin versioon 1.0.1 ja siihen lisättiin claim-pyyntöjen sekä heartbeatien push-triggeröity käsittely. Claim-työnkulun instance-malli lisättiin; prompti pysyy planned-tilassa.
 - **1.6.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.5 ja toimitusskeema 2.2.0. Julkaisupyynnön `publication_id` johdetaan julkaisun nimestä pysyväksi slugiksi; sama tutkimus jatkuu samalla tunnisteella myöhemmissä ajoissa.
 
 
@@ -111,5 +111,5 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 ## ChatGPT startup prompt
 
 - `startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
-- Its registry status is `planned`; it is not operational until task storage, manifest, atomic claim and inbox handoff are implemented and separately approved for activation.
+- Its registry status is `planned`. Claim/lease state transitions and the reusable push-triggered claim workflow are implemented in the software repository, and the instance workflow template is available at `templates/instance-workflows/producer-claim.yml`. It is not operational until the instance template is installed, inbox handoff and recovery (#340–#342) are implemented and tested, and the user separately approves activation.
 - The startup prompt reads all task-specific instructions from pinned repository revisions. It does not contain topic-specific research instructions.
