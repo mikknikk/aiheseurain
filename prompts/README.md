@@ -115,6 +115,7 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## ChatGPT startup prompt
 
-- `startup/aiheseurain-chatgpt-producer-startup/v1.0.2.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
-- Its registry status is `planned`. Claim/lease state transitions and the reusable push-triggered claim workflow are implemented in the software repository, and the instance workflow template is available at `templates/instance-workflows/producer-claim.yml`. It is not operational until the instance template is installed, inbox handoff and recovery (#340–#342) are implemented and tested, and the user separately approves activation.
-- The startup prompt reads all task-specific instructions from pinned repository revisions. It does not contain topic-specific research instructions.
+- `startup/aiheseurain-chatgpt-producer-startup/v1.1.0.txt` is the simplified startup prompt for the future ChatGPT Scheduled Task.
+- Its registry status is `planned`; the user must separately approve creating or changing the scheduled task. The prompt does not use a reservation service or wait for Actions.
+- The producer reads the active task, checks for an existing inbox delivery, performs the research and writes one atomic delivery commit. A push to `raportit-inbox` starts the receiver independently.
+- Claim/lease/heartbeat request schemas, scripts, tests, reusable workflow and instance template were removed because they served only multi-producer coordination, which is not needed with one producer.
