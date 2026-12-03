@@ -1,8 +1,8 @@
 # Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset
 
-**Versio:** 1.0.4  
-**Päiväys:** 1.12.2026  
-**Tila:** vaiheet 3–5 toteutettu ja validoitu; v1-yhteensopivuus säilytetty, v2-jonotus ja suoritus odottavat vaihetta 6  
+**Versio:** 1.0.5  
+**Päiväys:** 3.12.2026  
+**Tila:** määritys- ja tehtäväpyyntösopimukset toteutettu; tunnisteiden ihmisluettava muoto ja historiallisten UUID-viittausten yhteensopivuus toteutetaan issueessa #335  
 **Liittyvä arkkitehtuuriperiaate:** [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md)  
 **Suunnittelutiketti:** [#308](https://github.com/mikknikk/aiheseurain/issues/308)
 
@@ -10,11 +10,16 @@
 
 Tämä dokumentti määrittelee yleiskäyttöisyyden edellyttämät määritys- ja tehtäväpyyntösopimusten muutokset toteutussuunnitelman vaiheisiin 3–5. Se täsmentää nykyisten tracking- ja maintenance-sopimusten säilyttämisen sekä uuden production-tehtäväluokan.
 
-Tämä on tavoitemallin suunnitteluratkaisu, ei vielä aktiivinen tietosopimus. Nykyisiä skeemoja, instanssin määrityksiä, tehtäväpyyntöä, jonoa, ajastuksia, automaatioita tai prompteja ei muuteta tämän dokumentin perusteella. Toteutus tehdään erillisissä tiketeissä suoraan ohjelmistorepositorion `main`-haaraan.
+Tämä dokumentti kuvaa hyväksyttyä määritys- ja tehtäväpyyntösopimusten suunnitteluratkaisua sekä sen toteutuksen perustaa. Tunnistekäytännön täsmennys ja yhteensopivuus toteutetaan erillisessä issueessa #335 suoraan ohjelmistorepositorion `main`-haaraan.
 
 Tavoitteena ei ole muuttaa kaikkea yhdeksi yleiseksi, heikosti validoiduksi JSON-objektiksi. Jokaisella käsitteellä ja aineistolla on oma vastuunsa, skeemansa ja versionhallintansa.
 
 ## 2. Keskeiset ratkaisut
+
+### Pysyvien määritystunnisteiden muoto
+
+`production_task_id` ja `maintenance_task_id` ovat pysyvien tehtävämääritysten ihmisluettavia slug-tunnisteita. Ne vastaavat määritystiedoston nimeä ilman `.json`-päätettä ja säilyvät vakaina, vaikka asetuksia tai ohjeita päivitetään. Historiallinen UUIDv4 voidaan säilyttää määrityksen `legacy_ids`-kentässä, jotta aiemmat arkistoidut pyynnöt, ajot ja toimitukset voidaan edelleen yhdistää oikeaan määritykseen. Uudet pyynnöt ja tehtävät käyttävät aina kanonista slug-tunnistetta. Yksittäisten pyyntöjen, ajojen, toimitusten ja tapahtumien tunnisteet pysyvät UUIDv4-muodossa. `tracking_id` säilyy tässä muutoksessa nykyisessä UUIDv4-muodossaan.
+
 
 1. **Tehtäväluokka, tehtävätyyppi ja suoritustapa ovat eri asioita.**
    - `task_class` määrää tehtävän ohjaus- ja elinkaarisäännöt: `tracking`, `production` tai `maintenance`.
@@ -84,7 +89,7 @@ Production-tehtävälle lisätään oma instanssimäärityksen tyyppi. Se ei ole
 
 Määrityksen tavoitekentät:
 - `schema_version`: määrityksen sopimusversio;
-- `production_task_id`: pysyvä yksilöllinen tunniste;
+- `production_task_id`: pysyvä, ihmisluettava slug-tunniste;
 - `task_type`: käsittelyn määrittävä tehtävätyyppi;
 - `topic_id`: valinnainen aiheviittaus;
 - `profiles`: valinnainen, järjestetty profiililista;
