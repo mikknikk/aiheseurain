@@ -58,7 +58,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
     def parse(self, content):
         return ET.fromstring(content)
 
-    def test_creates_valid_rss_2_with_uuid_guid_content_encoded_and_no_item_link(self):
+    def test_creates_valid_rss_2_with_guid_content_encoded_and_no_item_link(self):
         result = self.prepare()
         root = self.parse(result.content)
         channel = root.find("channel")
@@ -85,6 +85,14 @@ class RssPublicationAdapterTests(unittest.TestCase):
             hashlib.sha256(ET.tostring(item, encoding="utf-8")).hexdigest(),
         )
         self.assertIn(b"xmlns:content=", result.content)
+
+    def test_accepts_name_derived_publication_slug_as_guid(self):
+        result = self.prepare("jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
+        item = self.parse(result.content).find("./channel/item")
+        self.assertEqual(
+            item.findtext("guid"),
+            "jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena",
+        )
 
     def test_appends_new_item_without_mutating_previous_item(self):
         first = self.prepare()
