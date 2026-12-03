@@ -89,9 +89,9 @@ class ProducerHandoffTests(unittest.TestCase):
                 "sha256": hashlib.sha256(run_bytes).hexdigest(),
             },
             "producer_prompt": {
-                "prompt_id": "aiheseurain-general-producer", "version": "2.0.6",
+                "prompt_id": "aiheseurain-general-producer", "version": "2.0.7",
                 "repository": "software",
-                "path": "prompts/producer/aiheseurain-general-producer/v2.0.6.txt",
+                "path": "prompts/producer/aiheseurain-general-producer/v2.0.7.txt",
                 "revision": "b" * 40, "sha256": "c" * 64,
             },
         }
