@@ -309,7 +309,10 @@
           "additionalProperties": false,
           "required": [
             "deadline_seconds",
-            "retry"
+            "retry",
+            "claim_lease_seconds",
+            "heartbeat_interval_seconds",
+            "max_claim_attempts"
           ],
           "properties": {
             "deadline_seconds": {
@@ -318,6 +321,18 @@
             },
             "retry": {
               "$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/retryPolicy"
+            },
+            "claim_lease_seconds": {
+              "type": "integer",
+              "minimum": 30
+            },
+            "heartbeat_interval_seconds": {
+              "type": "integer",
+              "minimum": 10
+            },
+            "max_claim_attempts": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         },
