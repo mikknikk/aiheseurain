@@ -818,6 +818,23 @@ def process_instance(
     production_requests = load_manual_production_requests(root, invalid_paths)
     consumed_requests, consumed_events, scheduled_slots = consumed_trigger_ids(runs)
 
+    active_v2 = [
+        run for run in runs
+        if run.get("schema_version") == "2.0.0"
+        and run.get("task_lifecycle") in {"pending", "running", "waiting_approval"}
+    ]
+    if active_v2:
+        active_v2.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
+        active_run = active_v2[0]
+        append_queue_check(
+            root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
+            result="active_task_exists", software_revision=software_revision,
+            instance_revision=instance_revision, check_interval_minutes=check_interval,
+            run_id=active_run["run_id"], workflow_run_id=workflow_run_id,
+            rejected_candidates=rejected_candidates,
+        )
+        return {"status": "active_task_exists", "run_id": active_run["run_id"], "created": False}
+
     active_path = root / "data/tehtava.json"
     released_run_id = None
     if active_path.exists():
