@@ -27,7 +27,7 @@ class PagesWorkflowTests(unittest.TestCase):
         names = [step["name"] for step in steps]
         intent = names.index("Persist publication intents before public writes")
         public_write = names.index("Apply staged payloads to public main")
-        committed = names.index("Record public commit in canonical archive")
+        committed = names.index("Record public commit in canonical run history")
         build = names.index("Build allowlisted Pages artifact")
         self.assertLess(intent, public_write)
         self.assertLess(public_write, committed)
