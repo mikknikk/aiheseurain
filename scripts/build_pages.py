@@ -60,18 +60,21 @@ def _read_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def collect_publications(archive_root: Path) -> list[dict[str, str]]:
-    runs_root = archive_root / "runs"
-    if not runs_root.exists():
-        return []
+def collect_publications(archive_root: Path, main_root: Path | None = None) -> list[dict[str, str]]:
+    archive_runs = sorted((archive_root / "runs").glob("*/run.json"))
+    main_runs = sorted((main_root / "data/producer/runs").glob("*/run.json")) if main_root else []
+    main_run_set = set(main_runs)
+    run_paths = archive_runs + main_runs
     publications: dict[str, dict[str, str]] = {}
-    for run_path in sorted(runs_root.glob("*/run.json")):
-        safe_run_path = safe_path(archive_root, run_path.relative_to(archive_root).as_posix())
+    for run_path in run_paths:
+        run_root = main_root if main_root is not None and run_path in main_run_set else archive_root
+        safe_run_path = safe_path(run_root, run_path.relative_to(run_root).as_posix())
         run = _read_json(safe_run_path)
         run_id = run.get("run_id")
         if not isinstance(run_id, str):
             raise PagesBuildError(f"missing_run_id:{run_path}")
-        event_path = safe_path(archive_root, f"runs/{run_id}/events.jsonl", must_exist=False)
+        event_relative = f"data/producer/runs/{run_id}/events.jsonl" if run_root is main_root else f"runs/{run_id}/events.jsonl"
+        event_path = safe_path(run_root, event_relative, must_exist=False)
         events: dict[str, dict[str, dict[str, Any]]] = {"publication_started": {}, "publication_committed": {}}
         if event_path.exists():
             for line in event_path.read_text(encoding="utf-8").splitlines():
@@ -97,7 +100,7 @@ def collect_publications(archive_root: Path) -> list[dict[str, str]]:
                 raise PagesBuildError("publication_intent_missing_or_mismatched")
             if not committed:
                 # A public file is not eligible for Pages until its main commit
-                # has been recorded in the canonical archive.
+                # has been recorded in the canonical run history.
                 continue
             if committed.get("details", {}).get("path") != path:
                 raise PagesBuildError("publication_commit_path_mismatch")
@@ -112,8 +115,9 @@ def build_pages(
     archive_root: Path,
     output_root: Path,
     manifest_path: Path | None = None,
+    main_root: Path | None = None,
 ) -> list[dict[str, str]]:
-    entries = collect_publications(archive_root)
+    entries = collect_publications(archive_root, main_root=main_root)
     if output_root.exists():
         shutil.rmtree(output_root)
     output_root.mkdir(parents=True)
@@ -162,10 +166,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build the allowlisted Aiheseurain Pages site.")
     parser.add_argument("--public-root", type=Path, required=True)
     parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--main-root", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     args = parser.parse_args()
-    build_pages(args.public_root, args.archive_root, args.output, args.manifest)
+    build_pages(args.public_root, args.archive_root, args.output, args.manifest, main_root=args.main_root)
     return 0
 
 
