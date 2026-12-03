@@ -65,7 +65,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git -C main add -A -- data/producer/runs data/producer/active-task.json data/producer/claim-responses
+          git -C main add -A -- data/producer
           if ! git -C main diff --cached --quiet; then
             git -C main config user.name "github-actions[bot]"
             git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
