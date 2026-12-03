@@ -30,7 +30,9 @@
         "claim_owner_mismatch",
         "producer_already_finished",
         "task_terminal",
-        "blocked"
+        "blocked",
+        "handed_off",
+        "already_handed_off"
       ]
     },
     "processed_at": {
@@ -50,6 +52,12 @@
     "message": {
       "type": "string",
       "maxLength": 1000
+    },
+    "delivery_id": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/uuidv4"
+    },
+    "inbox_revision": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
     }
   },
   "required": [
