@@ -778,6 +778,62 @@ def validate_instance_configs(root: Path) -> list[str]:
                     errors.append(f"{loc}.settings.allowed_actions: allowlist on sallittu vain rajatussa itsenäisessä tilassa")
             check_instruction(root, data.get("instruction"), f"{loc}.instruction", errors)
 
+    # Ihmiskäyttäjän V2-production-pyynnöt ovat muuttumattomia ja kulutetaan run.trigger-viitteellä.
+    production_request_dir = root / "data/production-requests"
+    if production_request_dir.exists():
+        seen_production_requests: set[str] = set()
+        for request_path in sorted(production_request_dir.glob("*.json")):
+            request = read_json(request_path, errors)
+            loc = str(request_path.relative_to(root))
+            if not isinstance(request, dict):
+                errors.append(f"{loc}: juuren on oltava JSON-objekti")
+                continue
+            required_fields = {
+                "schema_version", "request_id", "production_task_id",
+                "requester_id", "requested_at", "reason",
+            }
+            if set(request) != required_fields:
+                errors.append(f"{loc}: kenttäjoukko ei vastaa production-request-sopimusta")
+            request_id = request.get("request_id")
+            if not is_uuid4(request_id) or request_path.stem != request_id or request_id in seen_production_requests:
+                errors.append(f"{loc}.request_id: tiedostonimen ja yksilöllisen UUIDv4-tunnisteen on vastattava toisiaan")
+            elif isinstance(request_id, str):
+                seen_production_requests.add(request_id)
+            if request.get("schema_version") != "1.0.0":
+                errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
+            production_id = request.get("production_task_id")
+            if production_id not in production_ids:
+                errors.append(f"{loc}.production_task_id: viittaus tuntemattomaan production-tehtävään")
+            else:
+                definition_path = next(
+                    (path for path in production_dir.glob("*.json")
+                     if read_json(path, errors).get("production_task_id") == production_id),
+                    None,
+                )
+                if definition_path is not None:
+                    definition = read_json(definition_path, errors)
+                    if definition.get("enabled") is not True:
+                        errors.append(f"{loc}.production_task_id: production-tehtävä ei ole käytössä")
+                    if definition.get("execution", {}).get("mode") != "manual":
+                        errors.append(f"{loc}.production_task_id: manuaalipyyntö sallitaan vain manual-käynnistystavalle")
+            requester_id = request.get("requester_id")
+            if not isinstance(requester_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", requester_id):
+                errors.append(f"{loc}.requester_id: virheellinen pyytäjätunniste")
+            requested_at = request.get("requested_at")
+            try:
+                parsed_request = datetime.fromisoformat(requested_at)
+                if parsed_request.tzinfo is None or parsed_request.utcoffset() is None:
+                    raise ValueError("UTC-offset puuttuu")
+                if timezone_name:
+                    local_request = parsed_request.astimezone(ZoneInfo(timezone_name))
+                    if parsed_request.utcoffset() != local_request.utcoffset():
+                        errors.append(f"{loc}.requested_at: UTC-offset ei vastaa instanssin aikavyöhykettä")
+            except (TypeError, ValueError, ZoneInfoNotFoundError):
+                errors.append(f"{loc}.requested_at: vaaditaan offsetillinen ISO 8601 -aikaleima")
+            reason = request.get("reason")
+            if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
+                errors.append(f"{loc}.reason: perustelun on oltava 1–2000 merkkiä")
+
     # Manuaaliset pyynnöt ovat pysyviä syötteitä; kulutus kirjataan run.json-tietueeseen.
     request_dir = root / "data/maintenance-requests"
     if request_dir.exists():
@@ -902,7 +958,7 @@ def main() -> int:
     errors = validate_instance_configs(args.instance_root)
     candidate_files = {
         path.relative_to(args.instance_root).as_posix()
-        for folder in ("config/topics", "config/maintenance-tasks", "data/maintenance-requests")
+        for folder in ("config/topics", "config/maintenance-tasks", "config/production-tasks", "data/maintenance-requests", "data/production-requests")
         for path in (args.instance_root / folder).glob("*.json")
     }
     candidate_errors = [
