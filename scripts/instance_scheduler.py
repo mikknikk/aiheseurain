@@ -935,42 +935,13 @@ def process_instance(
                 if line.strip()
             ] if event_path.exists() else []
             next_sequence = max((item.get("sequence", 0) for item in previous), default=0) + 1
-            timeout_events: list[dict[str, Any]] = []
-            claim = active_run.get("producer_claim")
-            if isinstance(claim, dict) and claim.get("status") == "claimed":
-                claim["status"] = "expired"
-                claim["heartbeat_at"] = now_stamp
-                claim["lease_expires_at"] = now_stamp
-                active_run["producer_status"] = "failed"
-                timeout_events.append({
-                    "event_id": str(uuid.uuid4()), "run_id": active_run["run_id"],
-                    "sequence": next_sequence, "event_type": "producer_lease_expired",
-                    "occurred_at": now_stamp, "actor": {"type": "system"},
-                    "references": {"attempt_id": claim["claim_id"]},
-                    "details": {
-                        "attempt_number": claim["attempt"],
-                        "next_attempt_at": now_stamp,
-                        "message": "Tehtävän määräaika saavutettiin; tuottajan aktiivinen claim mitätöitiin.",
-                    },
-                })
-                next_sequence += 1
-            elif active_run.get("producer_status") == "running":
-                active_run["producer_status"] = "failed"
-                timeout_events.append({
-                    "event_id": str(uuid.uuid4()), "run_id": active_run["run_id"],
-                    "sequence": next_sequence, "event_type": "producer_failed",
-                    "occurred_at": now_stamp, "actor": {"type": "system"},
-                    "references": {},
-                    "details": {"message": "Tehtävän määräaika saavutettiin ennen tuottajan toimitusta."},
-                })
-                next_sequence += 1
             expired_event = {
                 "event_id": str(uuid.uuid4()), "run_id": active_run["run_id"],
                 "sequence": next_sequence, "event_type": "task_expired",
                 "occurred_at": now_stamp, "actor": {"type": "system"},
                 "references": {}, "details": {
                     "reason": "task_deadline_reached",
-                    "summary": "V2-tehtävän määräaika saavutettiin; aktiivinen ajo ja mahdollinen tuottajavaraus vapautettiin jonosta.",
+                    "summary": "V2-tehtävän määräaika saavutettiin; ajo suljettiin.",
                 },
             }
             timeout_events.append(expired_event)
