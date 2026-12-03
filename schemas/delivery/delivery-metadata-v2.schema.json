@@ -326,7 +326,8 @@
               },
               "required": [
                 "production_task_id",
-                "task_type"
+                "task_type",
+                "topic_id"
               ],
               "additionalProperties": false
             },
