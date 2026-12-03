@@ -1,7 +1,7 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.6  
-**Päiväys:** 2.12.2026  
+**Versio:** 1.0.7  
+**Päiväys:** 3.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
@@ -95,13 +95,13 @@ Nykyinen viiden komponentin rakenne säilyy:
 
 - `automaatio` ohjaa tehtävien muodostamista, jonotusta ja suorittamista;
 - `valvomo` näyttää tehtävät, ajot, tulosaineistot ja julkaisujen tilat niiden muodosta riippumatta;
-- `lukija` säilyy RSS:ään erikoistuneena lukijana;
+- `lukija` eli Lukija näyttää ja lukee Aiheseuraimen tuottamat, julkisiksi lukuaineistoiksi määritellyt julkaisut tiedostomuodosta riippumatta; vähintään RSS, itsenäinen HTML ja erikseen julkiseksi lukuaineistoksi määritelty rakenteinen JSON kuuluvat suunniteltuun tukeen;
 - `etusivu` esittelee instanssin julkaisut ja ohjaa niiden lukemiseen;
 - `kehitysymparisto` sisältää kehitys- ja testausympäristön.
 
 Valvomon tehtävä- ja ajonäkymät eivät saa olettaa, että kaikki tehtävät ovat toistuvia seurantatehtäviä tai että jokaisesta ajosta syntyy RSS-julkaisu. Julkaisun esikatselu tai avaaminen määräytyy julkaisumuodon perusteella.
 
-V1:ssä ei rakenneta yleistä visuaalista julkaisueditoria eikä kaikkien formaattien yhteistä lukijaa. RSS-lukija pysyy RSS-lukijana. Etusivun ja Valvomon yhteinen ohjelmistokoodi ei sisällä yhden aiheen tai julkaisutyypin kovakoodattuja oletuksia.
+V1:ssä ei rakenneta yleistä visuaalista julkaisueditoria eikä kaikkien mahdollisten tiedostomuotojen rajatonta yleislukijaa. Lukija tukee kuitenkin Aiheseuraimen tuottamia ja julkisiksi lukuaineistoiksi määriteltyjä formaatteja laajennettavilla formaattikohtaisilla lukijoilla. Sisäisiä toimituspaketteja ja arkistoaineistoja ei näytetä. Etusivun, Valvomon ja Lukijan yhteinen ohjelmistokoodi ei sisällä yhden aiheen tai julkaisutyypin kovakoodattuja oletuksia.
 
 ## 7. Ensimmäisen version rajaus
 
