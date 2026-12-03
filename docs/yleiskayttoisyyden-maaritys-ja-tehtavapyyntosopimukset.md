@@ -115,7 +115,7 @@ Tehtäväpyynnön `trigger` tallentaa toteutuneen käynnistyksen:
 - scheduled: `schedule`, `scheduled_at`, `observed_at`;
 - event: `event_type`, `event_id`, `source_run_id`, `observed_at`.
 
-Ajastuksen toteutus kuuluu yhteiseen jonotarkistukseen: ulkoinen cron käynnistää jonotarkistuksen, joka laskee `scheduled`-määritysten erääntymiset. GitHub Actions `schedule`-triggeriä tai ulkoisen cronin aikataulua ei muuteta. Tapahtumalähteenä käytetään kanonista V2-ajohistoriaa. Toteutus ja palautumissäännöt määritellään issueessa #333.
+Ajastuksen toteutus kuuluu yhteiseen jonotarkistukseen: ulkoinen cron käynnistää jonotarkistuksen, joka laskee `scheduled`-määritysten erääntymiset. GitHub Actions `schedule`-triggeriä tai ulkoisen cronin aikataulua ei muuteta. Tapahtumalähteenä käytetään kanonista V2-ajohistoriaa. Toteutus ja palautumissäännöt on toteutettu issueessa #333.
 
 ### 3.5 Ihmiskäyttäjän manuaalinen production-pyyntö
 
