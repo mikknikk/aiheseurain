@@ -97,17 +97,21 @@ def cleanup_published_inbox(
             elif state.get("status") != "published":
                 raise ReceiverError("publication_not_committed_to_main")
 
-        archived_package = safe_path(
-            archive_root, f"deliveries/{run_id}/{delivery_id}"
+        archived_metadata = safe_path(
+            archive_root, f"deliveries/{run_id}/{delivery_id}/delivery.json"
         )
-        inbox_package = safe_path(
-            inbox_root, f"deliveries/{delivery_id}", must_exist=False
+        archived_package = archived_metadata.parent
+        inbox_metadata = safe_path(
+            inbox_root, f"deliveries/{delivery_id}/delivery.json", must_exist=False
         )
-        if not archived_package.is_dir() or archived_package.is_symlink():
+        inbox_package = inbox_metadata.parent
+        if not archived_metadata.is_file() or archived_metadata.is_symlink():
             raise ReceiverError("archived_delivery_package_missing")
-        if not inbox_package.is_dir() or inbox_package.is_symlink():
+        if not inbox_metadata.is_file():
             # Already cleaned by a prior successful attempt.
             continue
+        if inbox_package.is_symlink():
+            raise ReceiverError("inbox_delivery_package_symlink")
 
         archived_files = sorted(p for p in archived_package.rglob("*") if p.is_file())
         if not archived_files:
