@@ -24,6 +24,16 @@ def _git_head(root: Path) -> str:
     return result.stdout.strip()
 
 
+def _is_ancestor(root: Path, revision: str) -> bool:
+    if not isinstance(revision, str) or len(revision) != 40:
+        return False
+    result = subprocess.run(
+        ["git", "-C", str(root), "merge-base", "--is-ancestor", revision, "HEAD"],
+        check=False, capture_output=True, text=True,
+    )
+    return result.returncode == 0
+
+
 def cleanup_published_inbox(
     archive_root: Path,
     public_root: Path,
@@ -91,11 +101,10 @@ def cleanup_published_inbox(
             state = states.get(entry.get("publication_id"))
             if not state or state.get("published_path") != entry.get("path"):
                 raise ReceiverError("archive_publication_reference_mismatch")
-            if state.get("status") == "pending":
-                if state.get("revision") != main_revision:
-                    raise ReceiverError("archive_main_revision_mismatch")
-            elif state.get("status") != "published":
+            if state.get("status") not in {"pending", "published"}:
                 raise ReceiverError("publication_not_committed_to_main")
+            if not _is_ancestor(public_root, state.get("revision")):
+                raise ReceiverError("archive_main_revision_mismatch")
 
         cleanup_delivery_ids = {delivery_id} | {
             item.get("delivery_id")
