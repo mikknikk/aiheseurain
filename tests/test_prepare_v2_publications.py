@@ -138,7 +138,7 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             archived_run = archive_run_dir / "run.json"
             archived_run.unlink()
             (archive_run_dir / "events.jsonl").unlink()
-            (archive_run_dir / "task.json").unlink()
+            (archive / "tasks" / "run-1" / "task.json").unlink()
             main_run_dir = public / "data/producer/runs" / run_id
             main_task_dir = public / "data/producer/tasks" / run_id
             main_run_dir.mkdir(parents=True)
