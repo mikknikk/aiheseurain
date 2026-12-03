@@ -62,7 +62,7 @@ Backlogiin siirrettyä testausta ei lasketa tehdyksi testaukseksi. WCAG 2.2 AAA 
 
 ## Nykyinen testauksen tila
 
-Ensimmäisen version uusi Valvomo, RSS-lukija ja RSS-julkaisukerros eivät ole vielä toteutettuja. Niiden käyttöliittymä- tai selaintestauksesta ei siksi ole nykyisiä testituloksia. Repositorion aktiiviset automaattiset tarkistukset kattavat tällä hetkellä dokumentaation laaduntarkistuksen ja GitHub Project -synkronoinnin. Ne eivät todista RSS-sisällön, Valvomon tai RSS-lukijan saavutettavuutta.
+Ensimmäisen version uusi Valvomo, Lukija ja julkaisukerros eivät ole vielä toteutettuja. Niiden käyttöliittymä- tai selaintestauksesta ei siksi ole nykyisiä testituloksia. Repositorion aktiiviset automaattiset tarkistukset kattavat tällä hetkellä dokumentaation laaduntarkistuksen ja GitHub Project -synkronoinnin. Ne eivät todista julkaistujen tiedostomuotojen, Valvomon tai Lukijan saavutettavuutta.
 
 Vanhan toteutuksen käyttöliittymäkoodi on arkistoitu eikä sen aiempia testituloksia pidä esittää uuden järjestelmän testituloksina. Kun uudet käyttöliittymät ja julkaisukerros toteutetaan, niiden lähdekoodi-, automaatio-, selain- ja manuaaliset saavutettavuustestit kirjataan erikseen. WCAG 2.2 AAA on tavoitetaso, ei nykytilasta annettava vaatimustenmukaisuusväite.
 
@@ -70,7 +70,7 @@ Vanhan toteutuksen käyttöliittymäkoodi on arkistoitu eikä sen aiempia testit
 ## Manuaalisen saavutettavuustestauksen menettely
 
 
-Automaattiset testit eivät korvaa manuaalista arviointia. Testaa GitHubissa renderöidyt keskeiset Markdown-dokumentit sekä RSS-sisältöä näyttävä käytännössä käytetty lukija. Kun uusi Valvomo toteutetaan, lisää se testattaviin kohteisiin ja arvioi myös sen lataus- ja virhetilat, automaatiokorttien erillisyys, aihekierron esitystapa ja GitHub Actions -vaiheiden ymmärrettävyys. Älä yleistä yhden selaimen tai ruudunlukijan tulosta kaikkiin käyttöympäristöihin.
+Automaattiset testit eivät korvaa manuaalista arviointia. Testaa GitHubissa renderöidyt keskeiset Markdown-dokumentit sekä Lukija eri tiedostomuotojen todellisilla julkaisuilla. Kun uusi Valvomo toteutetaan, lisää se testattaviin kohteisiin ja arvioi myös sen lataus- ja virhetilat, automaatiokorttien erillisyys, aihekierron esitystapa ja GitHub Actions -vaiheiden ymmärrettävyys. Älä yleistä yhden selaimen tai ruudunlukijan tulosta kaikkiin käyttöympäristöihin.
 
 ### Testausympäristön kirjaaminen
 
@@ -84,7 +84,7 @@ Kirjaa jokaisesta testikerrasta testaaja, päivämäärä, käyttöjärjestelmä
 4. **Kontrastit:** tarkista tekstin, linkkien, fokusmerkkien ja muiden olennaisten käyttöliittymäelementtien kontrasti. AAA-tavoitteena tavallisen tekstin kontrasti on vähintään 7:1 ja suuren tekstin 4,5:1.
 5. **Väritilat:** tarkista vaalea ja tumma tila sekä pakotetut värit, jos testattu käyttöympäristö tukee niitä.
 6. **Valvomo (kun uusi käyttöliittymä on toteutettu):** tarkista pääsisältöön siirtyminen, päänavigaatio, otsikkohierarkia, automaatiokorttien erottelu, tilamerkintöjen ymmärrettävyys, aihekierron lista, virhe- ja varoitustiedot sekä Actions-vaiheiden avattavat yksityiskohdat. Testaa myös tilanne, jossa JSON tai GitHub API ei vastaa.
-7. **RSS-lukija (kun uusi lukija on toteutettu):** tarkista otsikoiden ja listojen rakenne, lähdelinkkien nimet, linkkien käyttö näppäimistöllä ja ruudunlukijalla sekä se, ettei raportin sisältö riipu pelkästä visuaalisesta asettelusta.
+7. **Lukija (kun uusi käyttöliittymä on toteutettu):** tarkista erikseen RSS-itemien, HTML-julkaisujen ja julkisiksi lukuaineistoiksi määriteltyjen rakenteisten tiedostojen otsikko- ja listarakenteet, lähdelinkkien nimet, tiedostomuodon vaihtuminen, virhe- ja tyhjät tilat sekä linkkien käyttö näppäimistöllä ja ruudunlukijalla. Varmista, ettei sisältö riipu pelkästä visuaalisesta asettelusta.
 
 Älä merkitse testausta tehdyksi pelkän suunnitelman, automaattisen Lighthouse-/axe-tuloksen tai GitHubin Markdown-esikatselun perusteella. Kirjaa myös epäonnistuneet ja soveltumattomat kohdat. WCAG 2.2 AAA -tason väite edellyttää kaikkien soveltuvien onnistumiskriteerien asianmukaista arviointia; tämä tarkistuslista on apuväline, ei vaatimustenmukaisuustodistus.
 
@@ -112,7 +112,7 @@ Kopioi tämä osio uuteen testausmerkintään ja täytä vain tosiasiassa tehdyt
 | Valvomon käyttö näppäimistöllä ja ruudunlukijalla | Ei testattu | |
 | Valvomon 320 px / 200 % / 400 % -näkymä | Ei testattu | |
 | Valvomon kontrastit ja väritilat | Ei testattu | |
-| RSS-sisällön käyttö lukijassa | Ei testattu | |
+| RSS-, HTML- ja rakenteisen JSON-sisällön käyttö Lukijassa | Ei testattu | |
 
 **Yhteenveto ja avoimet löydökset:**
 
