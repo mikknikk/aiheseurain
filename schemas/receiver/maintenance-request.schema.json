@@ -20,7 +20,7 @@
       "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
     },
     "maintenance_task_id": {
-      "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/taskDefinitionId"
     },
     "requester_id": {
       "$ref": "../common/primitives.schema.json#/$defs/identifier"
