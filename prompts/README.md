@@ -26,7 +26,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.3 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.3, joka täsmentää HTML-julkaisujen fragmenttimuodon ja turvalliset elementtirajat. Sen rekisteritietue on `registry.json`-tiedostossa.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.4 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.4, joka vaatii aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnisteen ja käyttää toimitusskeemaa 2.1.0. Sen rekisteritietue on `registry.json`-tiedostossa.
 
 ## Tekstitiedostojen säännöt
 
@@ -93,6 +93,8 @@ Tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmi
 Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönottona. Vanhaa tiedostoa ei muuteta eikä historiaa poisteta. Käynnistyspromptien rekisterissä kanoninen ja käyttöönotossa vahvistettu versio pidetään erillisinä. Tuottajapromptin palautus tapahtuu valitsemalla hyväksytty ohjelmistorevisio, jossa kyseinen promptiversio on mukana.
 
 ## Muutoshistoria
+
+- **1.5.0 – 3.12.2026:** lisättiin tuottajaprompti 2.0.4, joka vaatii aiheeseen liittyvissä tuotantotoimituksissa kanonisen `topic_id`-tunnisteen ja toimitusskeeman 2.1.0. Versio 2.0.3 säilytettiin muuttumattomana.
 
 - **1.4.0 – 3.12.2026:** lisättiin yleiskäyttöisen tuottajapromptin v2.0.3, joka vaatii HTML-julkaisukohteisiin HTML-fragmentin eikä kokonaista dokumenttia. Rekisterin kanoninen versio päivitettiin. Muutos ei muuta jo muodostettujen tehtäväpyyntöjen muuttumattomia prompti- tai ohjelmistorevisioita.
 
