@@ -99,7 +99,7 @@ def process_request(main_root: Path, request_id: str, processed_at: str | None =
 
 def process_pending_requests(main_root: Path, processed_at: str | None = None) -> list[dict[str, Any]]:
     main_root = main_root.resolve()
-    requests_root = safe_path(main_root, "data/producer/claim-requests")
+    requests_root = safe_path(main_root, "data/producer/claim-requests", must_exist=False)
     if not requests_root.exists():
         return []
     requests: list[tuple[str, str]] = []
