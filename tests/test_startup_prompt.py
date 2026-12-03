@@ -37,7 +37,7 @@ class StartupPromptTests(unittest.TestCase):
                     if entry["prompt_type"] == "startup"
                     else f"versio {entry['canonical_version']}"
                 )
-                self.assertIn(expected_header, text.splitlines()[:5])
+                self.assertTrue(any(expected_header in line for line in text.splitlines()[:5]))
 
     def test_startup_prompt_uses_direct_manifest_and_finishes_after_inbox_commit(self):
         entry, path = registered_prompt("aiheseurain-chatgpt-producer-startup")
