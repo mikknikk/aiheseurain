@@ -173,6 +173,30 @@ def load_manual_requests(root: Path, invalid_paths: set[str] | None = None) -> l
     return requests
 
 
+
+def load_manual_production_requests(root: Path, invalid_paths: set[str] | None = None) -> list[dict[str, Any]]:
+    """Lue ihmiskäyttäjän muuttumattomat V2-production-jonopyynnöt."""
+    requests: list[dict[str, Any]] = []
+    directory = root / "data/production-requests"
+    invalid_paths = invalid_paths or set()
+    if not directory.exists():
+        return requests
+    required = {"schema_version", "request_id", "production_task_id", "requester_id", "requested_at", "reason"}
+    for path in sorted(directory.glob("*.json")):
+        if path.relative_to(root).as_posix() in invalid_paths:
+            continue
+        request = read_json(path)
+        if set(request) != required or request.get("schema_version") != "1.0.0":
+            raise ValueError(f"{path}: manuaalipyyntö ei vastaa production-request-sopimusta.")
+        if path.stem != request["request_id"]:
+            raise ValueError(f"{path}: tiedostonimi ei vastaa request_id-tunnistetta.")
+        if not isinstance(request.get("reason"), str) or not request["reason"].strip():
+            raise ValueError(f"{path}: pyynnön perustelu puuttuu.")
+        parse_time(request["requested_at"])
+        requests.append(request)
+    return requests
+
+
 def load_configurations(root: Path, invalid_paths: set[str] | None = None) -> tuple[dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict], dict[str, dict]]:
     """Lue tehtävätyypit, profiilit, aiheet sekä production- ja ylläpitotehtävät."""
     invalid_paths = invalid_paths or set()
