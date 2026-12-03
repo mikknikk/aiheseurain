@@ -686,7 +686,7 @@ def build_task(
             "task_lifecycle": "pending", "receiver_status": "pending",
             "deliveries": [], "validation": {"status": "not_run", "checks": [], "errors": []},
             "artifacts": [], "approval": [], "changes": [], "publications": [],
-            "task_ref": run_task_ref, "producer_status": "not_started",
+            "task_ref": run_task_ref, "producer_status": "not_started", "last_event_sequence": 2,
             "created_at": issued_at, "updated_at": issued_at,
         }
     else:
@@ -881,6 +881,8 @@ def process_instance(
                 if line.strip()
             ] if event_path.exists() else []
             sequence = max((item.get("sequence", 0) for item in previous), default=0) + 1
+            active_run["last_event_sequence"] = sequence
+            write_json(run_path, active_run)
             expired_event = {
                 "event_id": str(uuid.uuid4()), "run_id": active_run["run_id"],
                 "sequence": sequence, "event_type": "task_expired",
