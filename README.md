@@ -1,3 +1,5 @@
+> **Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseuraimessa on yksi raportintuottaja. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti raportit-inbox-haaraan. Tuottaja ei varaa tehtävää, käytä claim/lease/heartbeat-mekanismeja eikä odota Actions-vastaanottoa, arkistointia tai julkaisua. Inbox-push käynnistää vastaanoton itsenäisesti. Alla olevat aiemmat claim-/lease-kuvaukset ovat historiallista suunnittelua, eivät nykyinen toimintamalli.
+
 # Aiheseurain
 
 Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käsittely-, vastaanotto-, validointi- ja julkaisualusta. Se ei rajoitu uutis- tai tapahtumaseurantaan eikä RSS:ään: tehtävät voivat tuottaa rakenteisia aineistoja ja erilaisia julkaisuja. Raportin tai muun tuloksen voi tuottaa ihminen, tekoäly tai ohjelmisto.
