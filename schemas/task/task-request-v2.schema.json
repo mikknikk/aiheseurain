@@ -560,7 +560,7 @@
               "const": "production"
             },
             "production_task_id": {
-              "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+              "$ref": "../common/primitives.schema.json#/$defs/taskDefinitionId"
             },
             "task_type": {
               "$ref": "../common/primitives.schema.json#/$defs/identifier"
@@ -599,7 +599,7 @@
               "const": "maintenance"
             },
             "maintenance_task_id": {
-              "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
+              "$ref": "../common/primitives.schema.json#/$defs/taskDefinitionId"
             },
             "maintenance_type_id": {
               "type": "string",
