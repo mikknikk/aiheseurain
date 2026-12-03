@@ -25,7 +25,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.6 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.7. Se käyttää main-haaran `data/producer/`-operatiivista tehtäväpolkuavaruutta, tehtäväsnapshotin erillistä `producer_prompt`-viitettä, aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnistetta sekä pysyvää `publication_id`-tunnistetta ja toimitusskeemaa 2.2.0. Versio 2.0.7 määrittelee lisäksi inbox-paketin atomisen Git Data API -commitin, CAS-päivityksen ja handoff-pyynnön. Versio 2.0.6 säilyy muuttumattomana aiempien snapshotien viitteenä.
+Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.7 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.7. Se käyttää main-haaran `data/producer/`-operatiivista tehtäväpolkuavaruutta, tehtäväsnapshotin erillistä `producer_prompt`-viitettä, aiheeseen liittyvän tuotantotoimituksen `topic_id`-tunnistetta sekä pysyvää `publication_id`-tunnistetta ja toimitusskeemaa 2.2.0. Versio 2.0.7 määrittelee lisäksi inbox-paketin atomisen Git Data API -commitin, CAS-päivityksen ja handoff-pyynnön. Versio 2.0.6 säilyy muuttumattomana aiempien snapshotien viitteenä.
 
 ## Tekstitiedostojen säännöt
 
