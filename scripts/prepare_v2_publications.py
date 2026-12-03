@@ -53,6 +53,36 @@ def _copy_archived_delivery(archive_root: Path, delivery: dict[str, Any], run_id
     return temp_root
 
 
+def persist_publication_intent(archive_root: Path, entry: dict[str, Any]) -> None:
+    """Persist an immutable publication intent without archiving the active run."""
+    publication_id = entry.get("publication_id")
+    if not isinstance(publication_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", publication_id):
+        raise PublicationError("invalid_publication_id")
+    record = {
+        "schema_version": "1.0.0",
+        "run_id": entry["run_id"],
+        "publication_id": publication_id,
+        "publication_request_id": entry["publication_request_id"],
+        "delivery_id": entry["delivery_id"],
+        "target_id": entry["target_id"],
+        "format": entry["format"],
+        "path": entry["path"],
+        "payload_sha256": entry["payload_sha256"],
+        "payload_digest": entry["payload_digest"],
+        "content_digest": entry["content_digest"],
+    }
+    relative = f"publication-intents/{publication_id}.json"
+    destination = safe_path(archive_root, relative, must_exist=False)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    encoded = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if destination.exists() and destination.read_bytes() != encoded:
+        raise PublicationError("publication_intent_immutable_conflict")
+    if not destination.exists():
+        destination.write_bytes(encoded)
+    if destination.read_bytes() != encoded:
+        raise PublicationError("publication_intent_readback_mismatch")
+
+
 def prepare_all(
     archive_root: Path,
     public_root: Path,
@@ -177,6 +207,7 @@ def prepare_all(
                 "already_published": plan.already_published,
             }
             manifest.append(entry)
+            persist_publication_intent(archive_root, entry)
             if getattr(registry.resolve(plan.format), "accumulates_existing_content", False):
                 working_content_by_target[plan.target_id] = plan.payload.content
             else:
