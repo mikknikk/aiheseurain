@@ -148,6 +148,11 @@
               "required": [
                 "delivery_path"
               ]
+            },
+            {
+              "required": [
+                "delivery_sha256"
+              ]
             }
           ]
         }
