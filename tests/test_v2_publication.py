@@ -329,13 +329,13 @@ class V2PublicationTests(unittest.TestCase):
         )
         payload = HtmlPublicationAdapter().prepare(
             publication_id=publication_id,
-            request={},
+            request={"topic_id": "jakalat", "task_type": "research"},
             target={"settings": {"language": "fi"}},
             artifacts={"lichen-report": artifact},
         )
         self.assertEqual(
             payload.path,
-            "publications/jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena-2026-12-02-63c898ec/index.html",
+            f"publications/jakalat/research/{publication_id}/index.html",
         )
         other = HtmlPublicationAdapter().prepare(
             publication_id="73c898ec-5626-4c99-9f15-af5bc67245c8",
