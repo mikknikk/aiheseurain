@@ -30,6 +30,22 @@
       "publications/**",
       "publication-intents/**",
       "run-archives/**"
+    ],
+    "raportit-inbox": [
+      ".gitkeep",
+      "deliveries/**"
+    ],
+    "raportit-arkisto": [
+      ".gitkeep",
+      "runs/**",
+      "deliveries/**",
+      "delivery-conflicts/**",
+      "quarantine/**",
+      "tasks/**",
+      "feeds/**",
+      "publications/**",
+      "publication-intents/**",
+      "run-archives/**"
     ]
   }
 }
