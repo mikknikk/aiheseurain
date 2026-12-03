@@ -149,7 +149,7 @@
           }
         },
         "publication_id": {
-          "oneOf": [
+          "anyOf": [
             {
               "type": "string",
               "minLength": 1,
