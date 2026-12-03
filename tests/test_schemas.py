@@ -240,6 +240,14 @@ class SchemaContractTests(unittest.TestCase):
         validator = Draft202012Validator(schema, format_checker=FormatChecker(), resolver=make_resolver(schema, self.catalog))
         self.assertTrue(list(validator.iter_errors(candidate)))
 
+    def test_v2_1_production_delivery_requires_topic_id(self):
+        candidate = json.loads((SCHEMAS / "examples/delivery-production-v2-example.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_data(candidate, SCHEMAS / "delivery/delivery-metadata-v2.schema.json", self.catalog, "production-delivery-v2.1"), [])
+        candidate["task_ref"].pop("topic_id")
+        self.assertTrue(validate_data(candidate, SCHEMAS / "delivery/delivery-metadata-v2.schema.json", self.catalog, "production-delivery-v2.1-missing-topic"))
+        candidate["schema_version"] = "2.0.0"
+        self.assertEqual(validate_data(candidate, SCHEMAS / "delivery/delivery-metadata-v2.schema.json", self.catalog, "production-delivery-v2.0-compat"), [])
+
     def test_v2_production_allows_no_topic_profiles_or_period(self):
         candidate = copy.deepcopy(EXAMPLES["task/task-request-v2.schema.json"])
         self.assertNotIn("topic_id", candidate)
