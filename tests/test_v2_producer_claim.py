@@ -38,7 +38,6 @@ class ProducerClaimTests(unittest.TestCase):
         run["receiver_status"] = "pending"
         run["last_event_sequence"] = 0
         run["deliveries"] = []
-        run["accepted_delivery_id"] = None
         run["artifacts"] = []
         run["approval"] = []
         run["changes"] = []
