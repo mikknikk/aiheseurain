@@ -89,6 +89,57 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(result["run"]["last_event_sequence"], 4)
             self.assertEqual(result["run"]["deliveries"][0]["path"], f"deliveries/{run['run_id']}/{delivery['delivery_id']}/delivery.json")
 
+    def test_superseding_delivery_marks_previous_delivery_and_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            first = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            previous_id = delivery["delivery_id"]
+            first_artifact_id = delivery["artifacts"][0]["artifact_id"]
+            first["run"]["publications"] = [{
+                "publication_id": "223e4567-e89b-42d3-a456-426614174000",
+                "publication_request_id": "prior-publication",
+                "delivery_id": previous_id,
+                "target_id": "example-html",
+                "artifact_ids": [first_artifact_id],
+                "status": "pending",
+                "published_path": "publications/prior/index.html",
+            }]
+            corrected = copy.deepcopy(delivery)
+            corrected_id = "9a2c4e6f-8b10-4d2a-9c4e-6f8b10d2a9c4"
+            corrected["delivery_id"] = corrected_id
+            corrected["supersedes_delivery_id"] = previous_id
+            for artifact in corrected["artifacts"]:
+                old_path = artifact["path"]
+                artifact["path"] = old_path.replace(previous_id, corrected_id)
+                source = root / old_path
+                target = root / artifact["path"]
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(source.read_bytes())
+            metadata = root / "deliveries" / corrected_id / "delivery.json"
+            metadata.parent.mkdir(parents=True, exist_ok=True)
+            metadata.write_text(json.dumps(corrected), encoding="utf-8")
+            result = receive_delivery(
+                corrected, task, first["run"],
+                delivery_path=f"deliveries/{corrected_id}/delivery.json",
+                delivery_revision="c" * 40, instance_root=root,
+                prior_events=first["events"],
+                received_at="2026-12-02T10:05:00+02:00",
+            )
+            self.assertEqual(result["status"], "accepted")
+            receipts = {item["delivery_id"]: item for item in result["run"]["deliveries"]}
+            self.assertEqual(receipts[previous_id]["status"], "superseded")
+            self.assertEqual(receipts[corrected_id]["supersedes_delivery_id"], previous_id)
+            self.assertEqual(result["run"]["publications"][0]["status"], "superseded")
+            self.assertEqual(result["run"]["accepted_delivery_id"], corrected_id)
+            from scripts.validate_run import validate_run_references
+            self.assertEqual(validate_run_references(result["run"]), [])
+
     def test_historical_task_revisions_are_valid_on_newer_receiver_software(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
