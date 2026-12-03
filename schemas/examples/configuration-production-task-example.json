@@ -19,6 +19,9 @@
   "execution_policy": {
     "task": {
       "deadline_seconds": 86400,
+      "claim_lease_seconds": 300,
+      "heartbeat_interval_seconds": 60,
+      "max_claim_attempts": 2,
       "retry": {
         "max_attempts": 1,
         "initial_delay_seconds": 60,
