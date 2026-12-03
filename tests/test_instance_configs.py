@@ -204,10 +204,10 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         self.write("config/task-types/news-report.json", task_type)
         self.assertTrue(any("suojattua asetusta" in error for error in self.errors()))
 
-    def test_maintenance_task_requires_a_stable_uuid4(self) -> None:
+    def test_maintenance_task_requires_a_stable_slug(self) -> None:
         path = self.root / "config/maintenance-tasks/example-integrity-review.json"
         task = json.loads(path.read_text(encoding="utf-8"))
-        task["maintenance_task_id"] = "not-a-uuid"
+        task["maintenance_task_id"] = "Not_A_Slug"
         self.write("config/maintenance-tasks/example-integrity-review.json", task)
         self.assertTrue(any("maintenance_task_id" in error for error in self.errors()))
 
