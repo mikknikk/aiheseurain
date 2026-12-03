@@ -1,6 +1,6 @@
 # Aiheseuraimen jatkokehitysrekisteri
 
-**Versio:** 0.1.2  
+**Versio:** 0.1.3  
 **Päiväys:** 3.12.2026  
 **Tila:** keskitetty luettelo ensimmäisen version ulkopuolelle tai myöhempään kehitykseen rajatuista ominaisuuksista  
 **Ylläpito:** ohjelmistorepositorio `mikknikk/aiheseurain`
@@ -144,6 +144,26 @@ Ensimmäinen käyttötapaus on vanhalla UUID-pohjaisella hakemistorakenteella ju
 
 Ominaisuuden toteutuksen yhteydessä suunnitellaan poistopyynnön tietomalli ja tilakone, hyväksyntävaltuudet, arkistoinnin ja main-haaran välisen kirjoitusjärjestyksen palautuminen, Pagesin 404-/poistovarmennus, lokitus sekä testit kaksoispyynnöille, virheille ja samanaikaisille muutoksille. Poistotoiminto käyttää olemassa olevaa julkaisuketjua eikä muuta V1:n toimintaa tai ajastuksia.
 
+### 2.17 Hallittu automaattisesti muodostettujen julkaisu-ID:iden uudelleennimeäminen
+
+**Tila:** kirjattu tarve; tietomalli, viittauskäytännöt ja julkaisuketjun muutokset suunniteltava ennen toteutusta.
+
+Aiheseurainiin tarvitaan hallittu tapa korjata automaattisesti muodostettuun julkaisu-ID:hen tai siitä johdettuun julkaisupolkuun jäänyt kirjoitusvirhe. Toiminto koskee automaattisesti luotuja tunnisteita; se ei saa muuttaa alkuperäisen tutkimuksen otsikkoa, sisältöä tai tehtävän identiteettiä, ellei niitä muuteta erillisellä päätöksellä.
+
+Keskeiset periaatteet:
+
+- Uudelleennimeämispyyntö yksilöi vähintään aiheen, tehtävätyypin, nykyisen julkaisu-ID:n ja polun, tavoitellun uuden ID:n ja polun, perustelun sekä pyynnön tekijän ja ajankohdan.
+- Kohde varmennetaan ennen muutosta: nykyisen ID:n on vastattava täsmälleen pyydettyä julkaisua, uuden ID:n ja polun on oltava kelvollisia eikä niillä saa olla toista julkaisua tai muuta ristiriitaista varausta.
+- Uudelleennimeäminen edellyttää erillistä hyväksyntää. Epäselvä, ristiriitainen tai vanhentunut pyyntö keskeytetään turvallisesti.
+- Uudelleennimeämispäätös, vanha ja uusi tunniste sekä perustelu kirjataan jäljitettävästi raportit-arkisto-haaraan ennen julkisen polun muuttamista.
+- Julkinen sisältö siirretään tai julkaistaan uudelleen normaalin julkaisu- ja Pages-ketjun kautta. Vanhan URL:n käsittely suunnitellaan erikseen: mahdollisuuksien mukaan siihen tuotetaan pysyvä uudelleenohjaus tai muu yhteensopivuusratkaisu, jotta vanhat linkit eivät katkea huomaamatta.
+- Kaikki järjestelmän ylläpitämät aktiiviset viittaukset päivitetään tai niihin lisätään yksiselitteinen vanha–uusi-ID-kytkentä. Historiallisia toimituksia, ajoja, tapahtumia, RSS-itemeitä tai arkistomerkintöjä ei kirjoiteta jälkikäteen uudelleen; niiden yhteys uuteen julkaisuun säilytetään erillisellä uudelleennimeämistapahtumalla.
+- Uudelleennimeäminen ei saa ylikirjoittaa olemassa olevaa kohdetta, muuttaa tutkimuksen sisältöä eikä käynnistää uutta tutkimusta. Se on tunnisteen ja julkaisupaikan hallinnollinen korjaus.
+- Toiminnon on oltava idempotentti ja turvallisesti uudelleen käynnistettävä. Osittainen epäonnistuminen ei saa jättää järjestelmää tilanteeseen, jossa vanha ja uusi julkaisu näyttävät toisistaan riippumattomilta tutkimuksilta.
+- Alkuperäinen Git-historia ja arkistoidut toimitukset säilyvät. Uudelleennimeäminen ei ole julkaisun poistamista; mahdollinen vanhan URL:n poistuminen tai uudelleenohjaus kuuluu samaan hyväksyttyyn muutokseen.
+
+Toteutuksen suunnittelussa ratkaistaan uudelleennimeämistapahtuman tietomalli ja tilakone, hyväksyntävaltuudet, ID:n ja polun validointi, törmäysten esto, viittausten päivitys, vanhojen URL-osoitteiden yhteensopivuus, arkiston ja main-haaran kirjoitusjärjestys, Pages-varmennus sekä palautuminen ja testit. Ominaisuus toteutetaan yleiskäyttöisenä, ei yksittäiseen jäkälätutkimukseen sidottuna korjausskriptinä.
+
 ### 2.15 Toimitusten kryptografiset allekirjoitukset ja erilliset tarkistussummat
 
 **Tila:** kirjattu tarve; ehdollinen suunnittelukohde.
@@ -160,6 +180,7 @@ Nykyisen toimitusmallin tiedosto-, rakenne-, tunniste- ja tehtäväkohtaiset ehe
 
 ## 4. Muutoshistoria
 
+- **0.1.3 – 3.12.2026:** lisättiin hallittu, hyväksyntää ja jäljitettävää arkistointia edellyttävä automaattisesti muodostettujen julkaisu-ID:iden uudelleennimeäminen kirjoitusvirheiden korjaamista varten.
 - **0.1.2 – 3.12.2026:** lisättiin yleiskäyttöinen, hyväksyntää ja jäljitettävää arkistointia edellyttävä julkaisujen poistotoiminto. Ensimmäiseksi käyttötapaukseksi kirjattiin vanhojen UUID-pohjaisten jäkälätutkimuspolkujen hallittu poistaminen uuden julkaisun varmennuksen jälkeen.
 - **0.1.1 – 2.12.2026:** täydennettiin rekisteriä toteutussuunnitelmasta kootuilla RSS-historian optimoinnin, toimitusten kryptografisen varmennuksen ja ehdollisten käyttöoikeus-/haarasuojaratkaisujen kohteilla sekä A19:n Valvomo-hyväksynnällä.
 - **0.1.0 – 2.12.2026:** koottiin myöhempään kehitykseen siirretyt ominaisuudet yhteen rekisteriin. Täsmennettiin ulkoisten ilmoitusten Discord-webhook- ja sähköpostikanavat sekä ilmoituksen suhde onnistuneeseen julkaisuun; siirrettiin tuotosten vaiheittaisen laajentamisen periaate keskitetyn rekisterin alle.
