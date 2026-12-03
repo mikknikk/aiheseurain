@@ -43,6 +43,14 @@ class PublishedInboxCleanupTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(value, encoding="utf-8")
 
+        superseded_id = "aabbccdd-eeff-4a11-8b22-334455667788"
+        superseded_archive = archive / "deliveries" / run_id / superseded_id
+        superseded_inbox = inbox / "deliveries" / superseded_id
+        for package in (superseded_archive, superseded_inbox):
+            path = package / "delivery.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"delivery_id": superseded_id, "run_id": run_id}), encoding="utf-8")
+
         public_path = "publications/topic-a/research/" + publication_id + "/index.html"
         public_file = public / public_path
         public_file.parent.mkdir(parents=True, exist_ok=True)
@@ -60,7 +68,10 @@ class PublishedInboxCleanupTests(unittest.TestCase):
 
         run = {
             "run_id": run_id,
-            "deliveries": [{"delivery_id": delivery_id, "status": "accepted"}],
+            "deliveries": [
+                {"delivery_id": delivery_id, "status": "accepted"},
+                {"delivery_id": superseded_id, "status": "superseded"},
+            ],
             "publications": [{
                 "publication_id": publication_id,
                 "delivery_id": delivery_id,
@@ -89,8 +100,9 @@ class PublishedInboxCleanupTests(unittest.TestCase):
             values = self.fixture(Path(temp))
             archive, public, inbox, manifest, revision, delivery_id = values
             removed = cleanup_published_inbox(archive, public, inbox, manifest, revision)
-            self.assertEqual(len(removed), 2)
+            self.assertEqual(len(removed), 3)
             self.assertFalse((inbox / "deliveries" / delivery_id).exists())
+            self.assertFalse((inbox / "deliveries" / "aabbccdd-eeff-4a11-8b22-334455667788").exists())
 
     def test_wrong_main_revision_preserves_inbox(self):
         with tempfile.TemporaryDirectory() as temp:
