@@ -76,56 +76,41 @@ def local_stamp(value: datetime, zone: ZoneInfo) -> str:
     return value.astimezone(zone).isoformat(timespec="seconds")
 
 
-def load_history(root: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Lue kaikki kanoniset run.json- ja events.jsonl-historiat."""
+def load_history(root: Path, archive_root: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Lue V1-ajohistoria main-haarasta ja V2-ajohistoria arkistohaarasta."""
     runs: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
-    run_root = root / "runs"
-    if not run_root.exists():
-        return runs, events
-    for run_path in sorted(run_root.glob("*/run.json")):
-        run = read_json(run_path)
-        if run.get("run_id") != run_path.parent.name:
-            raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
-        runs.append(run)
-        event_path = run_path.parent / "events.jsonl"
-        if event_path.exists():
-            for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
-                if not line.strip():
-                    continue
-                try:
-                    event = json.loads(line)
-                except json.JSONDecodeError as error:
-                    raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
-                if not isinstance(event, dict) or not event.get("event_id") or not event.get("event_type"):
-                    raise ValueError(f"{event_path}:{line_number}: tapahtumalta puuttuu tunniste tai tyyppi.")
-                events.append(event)
-    return runs, events
-
-
-def consumed_trigger_ids(runs: list[dict[str, Any]]) -> tuple[set[str], set[str], dict[str, str]]:
-    """Johda kulutetut request_id- ja event_id-tunnisteet ajohistoriasta."""
-    request_ids: set[str] = set()
-    event_ids: set[str] = set()
-    scheduled: dict[str, str] = {}
-    for run in runs:
-        consumed = run.get("trigger_consumption", {})
-        if not isinstance(consumed, dict):
+    roots = [root]
+    if archive_root is not None and archive_root.resolve() != root.resolve():
+        roots.append(archive_root)
+    seen_runs: set[str] = set()
+    seen_events: set[str] = set()
+    for history_root in roots:
+        run_root = history_root / "runs"
+        if not run_root.exists():
             continue
-        if isinstance(consumed.get("request_id"), str):
-            request_ids.add(consumed["request_id"])
-        if isinstance(consumed.get("event_id"), str):
-            event_ids.add(consumed["event_id"])
-        task = run.get("task", {})
-        maintenance_id = task.get("maintenance_task_id") if isinstance(task, dict) else None
-        if consumed.get("mode") == "scheduled" and isinstance(maintenance_id, str):
-            value = consumed.get("scheduled_at")
-            if isinstance(value, str) and (
-                maintenance_id not in scheduled
-                or parse_time(value) > parse_time(scheduled[maintenance_id])
-            ):
-                scheduled[maintenance_id] = value
-    return request_ids, event_ids, scheduled
+        for run_path in sorted(run_root.glob("*/run.json")):
+            run = read_json(run_path)
+            if run.get("run_id") != run_path.parent.name:
+                raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
+            if run["run_id"] not in seen_runs:
+                runs.append(run)
+                seen_runs.add(run["run_id"])
+            event_path = run_path.parent / "events.jsonl"
+            if event_path.exists():
+                for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
+                    if not line.strip():
+                        continue
+                    try:
+                        event = json.loads(line)
+                    except json.JSONDecodeError as error:
+                        raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
+                    if not isinstance(event, dict) or not event.get("event_id") or not event.get("event_type"):
+                        raise ValueError(f"{event_path}:{line_number}: tapahtumalta puuttuu tunniste tai tyyppi.")
+                    if event["event_id"] not in seen_events:
+                        events.append(event)
+                        seen_events.add(event["event_id"])
+    return runs, events
 
 
 def candidate_validation_errors(root: Path) -> dict[str, list[str]]:
