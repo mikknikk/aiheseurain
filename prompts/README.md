@@ -10,11 +10,11 @@ prompts/
   registry.json
   startup/
     <prompt_id>/
-      v1.0.0.txt
+      v1.0.1.txt
       v1.0.1.txt
   producer/
     <prompt_id>/
-      v1.0.0.txt
+      v1.0.1.txt
       v1.1.0.txt
       v2.0.0.txt
 ```
@@ -110,6 +110,6 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 
 ## ChatGPT startup prompt
 
-- `startup/aiheseurain-chatgpt-producer-startup/v1.0.0.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
+- `startup/aiheseurain-chatgpt-producer-startup/v1.0.1.txt` is the versioned startup/routing prompt for the future ChatGPT Scheduled Task.
 - Its registry status is `planned`; it is not operational until task storage, manifest, atomic claim and inbox handoff are implemented and separately approved for activation.
 - The startup prompt reads all task-specific instructions from pinned repository revisions. It does not contain topic-specific research instructions.
