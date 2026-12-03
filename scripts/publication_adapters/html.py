@@ -277,7 +277,7 @@ class HtmlPublicationAdapter:
             raise PublicationError("html_publication_description_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("html_publication_language_invalid")
-        if not (PUBLICATION_UUID4.fullmatch(publication_id) or (len(publication_id) <= 120 and PUBLICATION_SLUG.fullmatch(publication_id))):
+        if not isinstance(publication_id, str) or not (PUBLICATION_UUID4.fullmatch(publication_id) or (len(publication_id) <= 120 and PUBLICATION_SLUG.fullmatch(publication_id))):
             raise PublicationError("html_publication_id_invalid")
 
         title_html = html.escape(title.strip(), quote=True)
