@@ -29,7 +29,6 @@ class PublicRepositoryScanTests(unittest.TestCase):
         self.policy = Path(self.temp.name) / "policy.json"
         self.policy.write_text(json.dumps({
             "schema_version": "1.0.0",
-            "repository": "example/instance",
             "branches": {
                 "main": ["README.md", ".gitkeep"],
                 "inbox": ["README.md", ".gitkeep"],
@@ -76,6 +75,11 @@ class PublicRepositoryScanTests(unittest.TestCase):
     def test_synthetic_finnish_phone_number_is_detected(self):
         findings = _scan_blob(b"Call +358 40 1234567", {"sample.txt"}, "synthetic-blob")
         self.assertTrue(any(item["code"] == "personal_phone_number" for item in findings))
+
+    def test_policy_is_independent_of_instance_repository_name(self):
+        result = scan_repository(self.root, self.policy, "another/example-instance")
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["repository"], "another/example-instance")
 
     def test_clean_all_branches_and_history_pass(self):
         result = self._scan()
