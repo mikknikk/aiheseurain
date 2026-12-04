@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.137  
+**Versio:** 0.1.138  
 **Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu, ensimmäinen V2-tehtävä odottaa cronin normaalia käsittelyä.
 
@@ -54,6 +54,10 @@ Ensimmäisen raportointijakson alku on 1.12.2026 ja päättymisaika on avoin. Se
 
 Lähdehaku voi käyttää lähderekisterin ulkopuolisia lähteitä kyseisessä ajossa. Pysyvät lähderekisterimuutokset eivät ole käytössä ennen ihmisen hyväksyntään perustuvan ylläpitoketjun valmistumista (#334).
 
+## Aktiivisen tehtävän snapshot-validointi
+
+Aktiivista V2-tehtävää ei hylätä nykyisen instanssirevision myöhempien muutosten vuoksi. Käynnistysvalidointi palauttaa tehtävän `instance_revision`-revisiosta väliaikaisen snapshotin ja tarkistaa tehtävän sekä run-tietueen sitä vasten. Nykyiset määritykset validoidaan normaalisti vasta, kun aktiivista tehtävää ei ole ja jono muodostaa seuraavan tehtävän. Toteutus ja regressiotestit: [#351](https://github.com/mikknikk/aiheseurain/issues/351).
+
 ## Varmennettu tila
 
 Ohjelmiston skeema-, yksikkö-, sopimus- ja päästä päähän -testit sekä nykyisen instanssin perustietojen, määritysten ja V2-tehtäväviittausten validointi läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279).
@@ -62,6 +66,7 @@ V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. Jonotarkistuksen
 
 ## Avoimet työt
 
+- [#351 – Älä pysäytä aktiivisen tehtävän käsittelyä instanssirevision muutosten vuoksi](https://github.com/mikknikk/aiheseurain/issues/351): snapshot-validoinnin regressiotestit ja CI-varmennus.
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): kokoava issue; suljetaan pilotin varmennuksen jälkeen.
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): varmista ensimmäisen V2-tehtävän muodostuminen, toimituksen vastaanotto, RSS-julkaisu ja terminaaliarkistointi.
 - [#334 – Suunnittele älykkään ylläpidon ehdotus- ja hyväksyntäketju](https://github.com/mikknikk/aiheseurain/issues/334): erillinen myöhempi työ; ei estä rekisterin ulkopuolisten lähteiden käyttöä yksittäisessä ajossa.
