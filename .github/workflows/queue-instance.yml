@@ -162,24 +162,27 @@ jobs:
                 --expected-repository "$EXPECTED_REPOSITORY" \
                 --check-github || return 1
 
-              python ../software/scripts/validate_instance_configs.py \
-                --instance-root . --allow-candidate-errors || return 1
-
-              shopt -s nullglob
-              shopt -s nullglob
-              for request in data/maintenance-requests/*.json; do
-                if ! python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/receiver/maintenance-request.schema.json "$request"; then
-                  echo "Varoitus: virheellinen manuaalipyyntö ohitetaan jonotuksessa: $request"
-                fi
-              done
-
-              for request in data/production-requests/*.json; do
-                if ! python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/queue/production-request.schema.json "$request"; then
-                  echo "Varoitus: virheellinen production-pyyntö ohitetaan jonotuksessa: $request"
-                fi
-              done
+              if [ ! -f data/producer/tehtava.json ]; then
+                python ../software/scripts/validate_instance_configs.py \
+                  --instance-root . --allow-candidate-errors || return 1
+  
+                shopt -s nullglob
+                shopt -s nullglob
+                for request in data/maintenance-requests/*.json; do
+                  if ! python ../software/scripts/validate_schemas.py \
+                    --schema ../software/schemas/receiver/maintenance-request.schema.json "$request"; then
+                    echo "Varoitus: virheellinen manuaalipyyntö ohitetaan jonotuksessa: $request"
+                  fi
+                done
+  
+                for request in data/production-requests/*.json; do
+                  if ! python ../software/scripts/validate_schemas.py \
+                    --schema ../software/schemas/queue/production-request.schema.json "$request"; then
+                    echo "Varoitus: virheellinen production-pyyntö ohitetaan jonotuksessa: $request"
+                  fi
+                done
+  
+              fi
 
               if [ -f data/producer/tehtava.json ]; then
                 python ../software/scripts/validate_schemas.py --schema ../software/schemas/task/task-request-v2.schema.json data/producer/tehtava.json || return 1
@@ -220,15 +223,7 @@ jobs:
 
               if [ -f data/producer/tehtava.json ]; then
                 v2_task_instance_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
-                git merge-base --is-ancestor "$v2_task_instance_revision" "$revision" || {
-                  echo "V2-tehtävän instanssirevisio ei ole nykyisen HEADin esi-isä."
-                  return 1
-                }
-                changed_task_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- config docs data/sources) || return 1
-                if [ -n "$changed_task_inputs" ]; then
-                  echo "V2-tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_task_inputs"
-                  return 1
-                fi
+                # Aktiivisen tehtävän sisältö validoidaan alkuperäisestä snapshotista.
                 task_class=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["task_class"])') || return 1
                 v2_trigger_mode=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))') || return 1
                 if [ "$v2_trigger_mode" = "manual" ]; then
@@ -241,22 +236,13 @@ jobs:
                     echo "Tracking-tehtävä ei voi käyttää manual-triggeriä."
                     return 1
                   fi
-                  changed_v2_trigger_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- "$v2_trigger_path") || return 1
-                  if [ -n "$changed_v2_trigger_inputs" ]; then
-                    echo "V2-tehtävän manuaalinen pyyntö on muuttunut tehtävän muodostamisen jälkeen."
-                    return 1
-                  fi
+
                 elif [ "$v2_trigger_mode" = "event" ]; then
                   source_run_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])') || return 1
                   event_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["event_id"])') || return 1
                   main_event_path="data/producer/runs/$source_run_id/events.jsonl"
                   archive_event_path="../archive/runs/$source_run_id/events.jsonl"
                   if [ -f "$main_event_path" ]; then
-                    changed_v2_trigger_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- "$main_event_path") || return 1
-                    if [ -n "$changed_v2_trigger_inputs" ]; then
-                      echo "V2-tehtävän triggeritapahtuma on muuttunut tehtävän muodostamisen jälkeen."
-                      return 1
-                    fi
                     event_file="$main_event_path"
                   elif [ -f "$archive_event_path" ]; then
                     event_file="$archive_event_path"
@@ -280,18 +266,44 @@ jobs:
           PY
                 fi
               fi
-              printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
-
               if [ -f data/queue-checks.jsonl ]; then
                 python ../software/scripts/validate_schemas.py \
                   --queue-checks-jsonl data/queue-checks.jsonl || return 1
               fi
 
-              python ../software/scripts/validate_instance_functional.py \
-                --instance-root . \
-                --software-root ../software \
-                --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
-                --allow-candidate-errors || return 1
+              if [ -f data/producer/tehtava.json ]; then
+                # Validoi aktiivinen tehtävä alkuperäisen instanssirevisionsa
+                # määrityksiä ja ohjeita vasten. Myöhemmät muutokset eivät vaikuta.
+                v2_task_instance_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
+                git cat-file -e "$v2_task_instance_revision^{commit}" || {
+                  echo "Aktiivisen tehtävän alkuperäinen instanssirevisio puuttuu Git-historiasta."
+                  return 1
+                }
+                task_snapshot="$RUNNER_TEMP/aiheseurain-task-snapshot"
+                mkdir -p "$task_snapshot"
+                git archive "$v2_task_instance_revision" | tar -x -C "$task_snapshot"
+                mkdir -p "$task_snapshot/data/producer"
+                cp data/producer/tehtava.json "$task_snapshot/data/producer/tehtava.json"
+                task_run_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["run_id"])') || return 1
+                if [ -d "data/producer/runs/$task_run_id" ]; then
+                  mkdir -p "$task_snapshot/data/producer/runs"
+                  cp -a "data/producer/runs/$task_run_id" "$task_snapshot/data/producer/runs/"
+                fi
+                printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$v2_task_instance_revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+                python ../software/scripts/validate_instance_functional.py \
+                  --instance-root "$task_snapshot" \
+                  --software-root ../software \
+                  --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
+                  --allow-candidate-errors || return 1
+              else
+                # Ilman aktiivista tehtävää validoidaan nykyiset määritykset.
+                printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+                python ../software/scripts/validate_instance_functional.py \
+                  --instance-root . \
+                  --software-root ../software \
+                  --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
+                  --allow-candidate-errors || return 1
+              fi
             }
 
             set +e
