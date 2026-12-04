@@ -385,7 +385,7 @@ class InstanceSchedulerTests(unittest.TestCase):
 
         timed_out = start_scheduled_retry(
             scheduled["run"], now="2026-12-01T13:00:00+02:00",
-            sequence=4, event_id="retry-expired-1",
+            sequence=4, event_id="33333333-3333-4333-8333-333333333333",
         )
         self.assertEqual(timed_out["status"], "timed_out")
         self.assertEqual(timed_out["run"]["task_lifecycle"], "expired")
@@ -456,7 +456,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         source_dir = self.root / "data/producer/runs" / source_run_id
         self.write(f"data/producer/runs/{source_run_id}/run.json", source_run)
         source_event = {
-            "event_id": "source-event-1", "run_id": source_run_id, "sequence": 1,
+            "event_id": "44444444-4444-4444-8444-444444444444", "run_id": source_run_id, "sequence": 1,
             "event_type": "run_failed", "occurred_at": "2026-12-01T08:30:00+02:00",
             "actor": {"type": "system"}, "references": {}, "details": {},
         }
@@ -478,8 +478,8 @@ class InstanceSchedulerTests(unittest.TestCase):
         task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
-        self.assertEqual(task["trigger"]["event_id"], "source-event-1")
-        self.assertEqual(run["trigger"]["event_id"], "source-event-1")
+        self.assertEqual(task["trigger"]["event_id"], "44444444-4444-4444-8444-444444444444")
+        self.assertEqual(run["trigger"]["event_id"], "44444444-4444-4444-8444-444444444444")
         self.assert_schema_valid(task, "task/task-request-v2.schema.json")
         self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         run["task_lifecycle"] = "completed"
