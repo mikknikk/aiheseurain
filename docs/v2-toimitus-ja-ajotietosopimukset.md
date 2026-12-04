@@ -1,8 +1,8 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.36  
-**Tila:** hyväksytty suunnitteluratkaisu; vaiheet 10–11 toteutettu ja aito V2-julkaisu varmennettu; #344:n main-haaran operatiivisen tilan, vastaanoton, julkaisun ja terminaaliarkistoinnin kehitystoteutus on osittain tehty ohjelmistorepon main-haarassa; koko tehtäväelinkaaren testaus ja instanssin käyttöönotto ovat vielä kesken  
-**Päivitetty:** 3.12.2026
+**Versio:** 1.0.37  
+**Tila:** hyväksytty suunnitteluratkaisu; vaiheet 10–11 toteutettu ja aito V2-julkaisu varmennettu; V2:n aktiivisen tehtävän vakioniminen tiedosto ja pysyvä ehdokasjono on toteutettu ohjelmistorepossa; testaus, instanssin migraatio ja koko tehtäväelinkaaren käyttöönotto ovat vielä kesken  
+**Päivitetty:** 4.12.2026
 
 ## 1. Tavoite
 
