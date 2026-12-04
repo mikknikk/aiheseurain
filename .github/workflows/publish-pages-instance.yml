@@ -181,7 +181,10 @@ jobs:
           set -euo pipefail
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C archive add publication-intents/ runs/
+          git -C archive add publication-intents/
+          if [[ -d archive/runs ]]; then
+            git -C archive add runs/
+          fi
           if ! git -C archive diff --cached --quiet; then
             git -C archive commit -m "automation: persist V2 publication intents"
             (cd archive && python ../software/scripts/git_cas_push.py \
@@ -260,7 +263,9 @@ jobs:
           fi
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C archive add runs/
+          if [[ -d archive/runs ]]; then
+            git -C archive add runs/
+          fi
           if ! git -C archive diff --cached --quiet; then
             git -C archive commit -m "automation: record legacy public publication state"
             (cd archive && python ../software/scripts/git_cas_push.py \
@@ -342,7 +347,9 @@ jobs:
           fi
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C archive add runs/
+          if [[ -d archive/runs ]]; then
+            git -C archive add runs/
+          fi
           if ! git -C archive diff --cached --quiet; then
             git -C archive commit -m "security: record legacy pre-deploy A16 verification"
             (cd archive && python ../software/scripts/git_cas_push.py \
@@ -492,7 +499,9 @@ jobs:
           ARCHIVE_HEAD=$(git -C archive rev-parse HEAD)
           git -C archive config user.name "github-actions[bot]"
           git -C archive config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C archive add runs/
+          if [[ -d archive/runs ]]; then
+            git -C archive add runs/
+          fi
           if ! git -C archive diff --cached --quiet; then
             git -C archive commit -m "automation: record legacy Pages verification result"
             (cd archive && python ../software/scripts/git_cas_push.py \
