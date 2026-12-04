@@ -33,6 +33,9 @@ Tarkista tehtäväpyynnön periodi, lähteet, havainnot, profiilit ja tehtävät
 
 - class_result sisältää result_status-arvon success, partial, no_report tai failed, period-objektin sekä source_checks- ja observations-taulukot.
 - period kopioidaan tehtäväpyynnöstä muuttamatta sen from- tai to-arvoja. Avoin to-arvo säilyy null-arvona.
+- Lue aiemmat saman seurannan raportit ennen uuden raportin muodostamista ja vertaa jokaista ehdokashavaintoa niihin. Raportointijakson from rajaa normaalin uuden uutisoinnin tarkastelujakson, mutta ei ole tapahtumien ehdoton ikäraja: ota mukaan myös jaksoa vanhempia tapahtumia, joita ei ole aiemmin raportoitu. Erota ne raportissa varsinaisesta seurantajaksosta, ilmoita tapahtuman todellinen ajankohta ja perustele niiden mukaan ottaminen.
+- Raportoi vanhasta tapahtumasta uusi tieto, jos se on olennainen ja muuttaa aiempaa tilannekuvaa tai korjaa aiempaa tietoa. Kerro, mikä muuttui ja viittaa aiempaan raporttiin tai julkaisuun, jos viittaus on saatavilla. Älä toista muuttumatonta, jo raportoitua asiaa.
+- Erota aina tapahtuman tapahtuma-aika uuden tiedon julkaisu- tai havaintoajasta. Älä siirrä vanhaa tapahtumaa nykyiseen seurantajaksoon vain siksi, että siitä julkaistiin uusi tieto nyt.
 - no_report tarkoittaa, ettei raportoitavaa sisältöä syntynyt. Älä luo tyhjää raporttia tai julkaisupyyntöä vain täyttääksesi muodon.
 - Luo artefakti ja publication_request vain, jos tehtävän tulossopimus ja määritykset niitä edellyttävät.
 
