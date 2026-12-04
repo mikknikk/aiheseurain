@@ -841,23 +841,15 @@ Peruspromptin arviointi perustuu toistettaviin testitapauksiin ja toiminnallisii
 Ensimmäisen version raportintuottaja on ChatGPT:n ajastettu tehtävä, mutta yhteistä peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Tuottajakohtaiset tekniset integraatio-ohjeet, ajastukset ja käyttöönottotiedot dokumentoidaan erikseen. A14 määrittelee mallin ja arviointivaatimukset; se ei luo varsinaista promptitiedostoa, testejä tai integraatiota eikä muuta nykyisiä automaatioita.
 
 
-### 14.1 Promptien versionhallinta ja kopioitavuus
+### 14.1 Promptien yksinkertainen ylläpitomalli
 
-Ohjelmistorepon `prompts/`-hakemisto on Aiheseuraimen omien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta ne voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Promptiedosto sisältää vain käytettävän kehotetekstin, ei Markdown-otsikoita, selityksiä tai versionhallinnan kommentteja.
+Yleinen tuottajaprompti sijaitsee tiedostossa `prompts/producer/current.txt`, ja ajantasainen käynnistysohje tiedostossa `prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt`. Molemmat luetaan ohjelmistorepositorion `main`-haarasta.
 
-Promptit jaetaan kahteen tyyppiin: käynnistyspromptit (`startup`) ja tuottajan promptit (`producer`). Käynnistysprompti hakee ja tarkistaa aktiivisen tehtäväpyynnön sekä käynnistää käsittelyn. Tuottajan prompti sisältää yhteiset toimintaperiaatteet; ensimmäinen tällainen prompti on A14:n mukainen yhteinen raportintuottajan perusprompti. Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa määritystiedostoissaan.
+ChatGPT:n ajoitettuun tehtävään kopioidaan vain pysyvä käynnistin `prompts/startup/aiheseurain-chatgpt-producer-startup.txt`. Siihen asetetaan käyttöönotossa manuaalisesti instanssirepositorion tunniste muodossa `INSTANCE_REPOSITORY=OWNER/REPOSITORY`. Ohjelmistorepon yhteinen promptipohja ei sisällä yksittäisen instanssin nimeä.
 
-Yleinen tuottajaprompti sijaitsee tiedostossa `prompts/producer/current.txt`. Käynnistyspromptin pysyvä runko ja ajantasainen käynnistysohje ovat erillisiä tiedostoja `prompts/startup/`-hakemistossa. Erillistä promptirekisteriä tai versiohakemistoa ei ylläpidetä. Yhteiset promptit luetaan ohjelmistorepositorion `main`-haarasta.
+Promptit ovat suoraan muokattavia tekstitiedostoja. Niille ei ylläpidetä erillistä rekisteriä, versionumerointia, versiohakemistoa tai tehtäväkohtaista promptiviitettä. Git-historia säilyttää muutokset. Yleinen tuottajaprompti haetaan aina `main`-haarasta; tehtäväpyynnön `software_revision` on erillinen tehtävän muodostamisessa käytetyn ohjelmistorevision jäljitettävyystieto.
 
-Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena tiedostona, eikä aiempaa versiota ylikirjoiteta tai sen versionumeroa käytetä uudelleen. Semanttisen versionumeroinnin PATCH-, MINOR- ja MAJOR-merkitykset kuvaavat korjauksen, yhteensopivan lisäyksen ja olennaisen yhteensopimattoman muutoksen.
-
-Tuottaja lukee yleisen promptin `prompts/producer/current.txt`-tiedostosta ohjelmistorepositorion `main`-haarasta. Käynnistysohje haetaan vastaavasti käynnistyspromptin ajantasaisesta `current.txt`-tiedostosta. Tehtävän aihe-, profiili- ja tehtävätyyppikohtaiset ohjeet haetaan tehtäväpyynnön ilmoittamasta muuttumattomasta instanssirevisiosta. `software_revision` säilyttää tiedon tehtävän muodostamisessa käytetystä ohjelmistorevisiosta, mutta yleistä promptia ei kiinnitetä siihen.
-
-Pysyvän käynnistyspromptin kopioiminen tai muuttaminen ChatGPT:n ajastetussa tehtävässä edellyttää käyttäjän nimenomaista lupaa. Repositoriossa ylläpidettävä ajantasainen `current.txt`-käynnistysohje haetaan seuraavalla käynnistyskerralla. Ajastusta, aikavyöhykettä, muita tehtäväasetuksia tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
-
-Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista ja tehtävätyypin, profiilien sekä aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähderevisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
-
-Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon ja yksinkertaisen ylläpitotavan. Erillistä promptirekisteriä tai versiohakemistoa ei ylläpidetä. Se ei itsessään muuta nykyisiä ajastettuja tehtäviä.
+Pysyvän käynnistimen kopioiminen tai muuttaminen ChatGPT:n ajoitetussa tehtävässä edellyttää käyttäjän nimenomaista hyväksyntää. Repositoriossa päivittyvän `current.txt`-ohjeen muuttaminen ei itsessään muuta ajastusta, aikavyöhykettä, muita tehtäväasetuksia tai kohdekeskustelua.
 
 ## 15. Muutokset
 
