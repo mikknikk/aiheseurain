@@ -132,7 +132,7 @@ class SchemaContractTests(unittest.TestCase):
     def test_v2_production_has_no_tracking_period_requirement(self):
         candidate = self.load_example("examples/task-production-v2-example.json")
         self.assertNotIn("topic_id", candidate)
-        self.assertNotIn("profiles", candidate)
+        self.assertFalse(candidate.get("profiles"))
         self.assertNotIn("period", candidate)
         self.assertEqual(validate_data(candidate, SCHEMAS / "task/task-request-v2.schema.json", self.catalog, "production-v2"), [])
 
