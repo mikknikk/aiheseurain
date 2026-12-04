@@ -18,9 +18,9 @@ V2-only-migraation tavoitetila ja sopimukset ovat dokumentissa [V2-only-migraati
 
 ## Käytössä oleva ajoketju
 
-1. Ulkoinen Linux-cron käynnistää instanssin `orchestrate-v2.yml)-työnkulun 15 minuutin välein.
+1. Ulkoinen Linux-cron käynnistää instanssin `orchestrate-v2.yml`-työnkulun 15 minuutin välein.
 2. Jonotus muodostaa enintään yhden aktiivisen V2-tehtävän.
-3. ChatGPT-tuottaja lukee aktiivisen tehtävän ja toimittaa muuttumattoman toimituspaketin `inbox)-haaraan.
+3. ChatGPT-tuottaja lukee aktiivisen tehtävän ja toimittaa muuttumattoman toimituspaketin `inbox`-haaraan.
 4. Vastaanotto validoi toimituksen ja arkistoi sen.
 5. Julkaisukerros julkaisee hyväksytyt artefaktit ja RSS-syötteet.
 6. Terminaaliarkistointi vapauttaa tehtävän vasta, kun arkistoinnin sisältö on varmennettu.
@@ -30,18 +30,18 @@ Nykyiset tallennuspaikat:
 - aktiivinen tehtävä: `data/producer/tehtava.json`;
 - jonoehdokkaat: `data/producer/tehtavajono/`;
 - run- ja tapahtumatiedot: `data/producer/runs/{run_id}/`;
-- käsittelemättömät toimitukset: `inbox)-haara;
-- terminaalitilaan päätyneet ajot ja toimitukset: `arkisto)-haara;
-- julkaistut artefaktit: `publications/{topic}/{task_type}/{publication-id}/).
+- käsittelemättömät toimitukset: `inbox`-haara;
+- terminaalitilaan päätyneet ajot ja toimitukset: `arkisto`-haara;
+- julkaistut artefaktit: `publications/{topic}/{task_type}/{publication-id}/`.
 
 Ulkoinen cron ja sen aikavyöhyke säilytettiin ennallaan. Ajoitettu ChatGPT-raportintuottaja on jo käytössä päivittäin noin klo 18 Suomen aikaa; sen ajastusta tai kohdekeskustelua ei muutettu eikä rinnakkaista tehtävää luotu.
 
 ## Muumi-seurannan ensimmäinen V2-pilotti
 
-Muumi-aihe on aktivoitu instanssissa `mikknikk/aiheseuranta):
+Muumi-aihe on aktivoitu instanssissa `mikknikk/aiheseuranta`:
 
 - aihe: `muumit`;
-- tehtävätyyppi: `news-report);
+- tehtävätyyppi: `news-report`;
 - profiili: `muumit-global-news`;
 - kattavuus: maailmanlaajuinen uutisointi kaikilla kielillä;
 - raportointikieli: suomi;
@@ -70,6 +70,6 @@ V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. V2-tuottajan kä
 
 - Hyväksytyt arkkitehtuuri- ja toimintapäätökset kirjataan dokumentaatioon heti.
 - Kunkin toteutusissueen testit tehdään ja dokumentoidaan saman issueen yhteydessä.
-- Kehityksen aikana muutokset tehdään suoraan ohjelmistorepon `main)-haaraan; erillistä PR- tai haarasuojausprosessia ei ylläpidetä.
+- Kehityksen aikana muutokset tehdään suoraan ohjelmistorepon `main`-haaraan; erillistä PR- tai haarasuojausprosessia ei ylläpidetä.
 - Ulkoisen cronin aikataulua, palvelimen aikavyöhykettä, ChatGPT-tuottajan ajastusta tai kohdekeskustelua ei muuteta ilman erillistä pyyntöä.
 - Aiemmin julkaistuja RSS-itemeitä ja artefakteja ei muokata takautuvasti; korjaukset ja olennaiset lisätiedot julkaistaan uusina kohteina.
