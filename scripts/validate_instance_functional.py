@@ -680,17 +680,19 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
         try:
             task,delivery=read(task_path),read(delivery_path)
             fields=["task_class","run_id","instance_revision"]
-            if task.get("task_class") == "tracking":
-                fields += ["tracking_id", "topic_id", "task_type"]
-            elif task.get("task_class") == "production":
-                fields += ["production_task_id", "task_type"]
-                if "topic_id" in task:
-                    fields.append("topic_id")
-            else:
-                fields += ["maintenance_task_id", "maintenance_type_id", "scope", "trigger"]
             for field in fields:
                 if task.get(field)!=delivery.get(field):
                     errors.append(f"{delivery_path} | {field} | task_mismatch | toimitus ei vastaa alkuperäistä tehtäväpyyntöä")
+            if task.get("task_class") == "tracking":
+                expected_delivery_ref = {key: task.get(key) for key in ("tracking_id", "topic_id", "task_type")}
+            elif task.get("task_class") == "production":
+                expected_delivery_ref = {key: task.get(key) for key in ("production_task_id", "task_type")}
+                if "topic_id" in task:
+                    expected_delivery_ref["topic_id"] = task.get("topic_id")
+            else:
+                expected_delivery_ref = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope")}
+            if delivery.get("task_ref") != expected_delivery_ref:
+                errors.append(f"{delivery_path} | task_ref | task_mismatch | toimituksen task_ref ei vastaa alkuperäistä tehtäväpyyntöä")
             if task.get("task_class") == "tracking":
                 delivered_period = delivery.get("class_result", {}).get("period", {})
                 requested_period = task.get("period", {})
