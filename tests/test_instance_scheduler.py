@@ -135,14 +135,9 @@ class InstanceSchedulerTests(unittest.TestCase):
             "requested_at": NOW, "reason": "User requested a new research run",
         }
         request_path = self.write(f"data/production-requests/{request_id}.json", request)
-        secondary = json.loads((self.root / "config/production-tasks/research.json").read_text(encoding="utf-8"))
-        secondary["production_task_id"] = "research-secondary"
-        secondary["description"] = "Second queued production research"
-        self.write("config/production-tasks/research-secondary.json", secondary)
         queued_request_id = "22222222-2222-4222-8222-222222222222"
         self.write(f"data/production-requests/{queued_request_id}.json", {
             **request, "request_id": queued_request_id,
-            "production_task_id": "research-secondary",
         })
         archive = self.root / "archive"
         archive.mkdir()
