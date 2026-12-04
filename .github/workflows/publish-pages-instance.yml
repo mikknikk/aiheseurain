@@ -2,7 +2,6 @@ name: Publish approved V2 content to GitHub Pages
 
 on:
   workflow_call:
-    inputs:
 
 permissions:
   contents: write

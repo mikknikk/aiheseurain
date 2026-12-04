@@ -2,7 +2,6 @@ name: Archive terminal V2 operational runs
 
 on:
   workflow_call:
-    inputs:
 
 permissions:
   contents: write
