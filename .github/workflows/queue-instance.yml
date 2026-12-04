@@ -3,10 +3,6 @@ name: Queue next Aiheseurain task
 on:
   workflow_call:
     inputs:
-      software_revision:
-        description: "Täsmällinen ohjelmistorevisio, jota instanssi käyttää."
-        required: true
-        type: string
       trigger_type:
         description: "Käynnistystarkistuksen lähde: scheduled tai manual."
         required: true
@@ -20,7 +16,6 @@ jobs:
     name: Validate instance before queue selection
     uses: ./.github/workflows/instance-start.yml
     with:
-      software_revision: ${{ inputs.software_revision }}
     permissions:
       contents: read
 
@@ -47,10 +42,13 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
-          ref: ${{ inputs.software_revision }}
+          ref: main
           fetch-depth: 0
           path: software
           persist-credentials: false
+
+      - name: Resolve actual software revision
+        run: echo "SOFTWARE_REVISION=$(git -C software rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Ota Python käyttöön
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -63,7 +61,6 @@ jobs:
       - name: Tallenna epäonnistunut käynnistystarkistus
         working-directory: instance
         env:
-          SOFTWARE_REVISION: ${{ inputs.software_revision }}
           TRIGGER_TYPE: ${{ inputs.trigger_type }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EXPECTED_REPOSITORY: ${{ github.repository }}
@@ -122,7 +119,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
-          ref: ${{ inputs.software_revision }}
+          ref: main
           path: software
           persist-credentials: false
 
@@ -137,7 +134,6 @@ jobs:
       - name: Muodosta seuraava tehtävä ja tee CAS-suojattu commit
         working-directory: instance
         env:
-          SOFTWARE_REVISION: ${{ inputs.software_revision }}
           TRIGGER_TYPE: ${{ inputs.trigger_type }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EXPECTED_REPOSITORY: ${{ github.repository }}
@@ -158,16 +154,6 @@ jobs:
             # Näin myös concurrency-jonossa odottanut ajo voi turvallisesti jatkaa.
             validate_current_snapshot() {
               local revision="$1"
-              python ../software/scripts/validate_software_pin.py \
-                --software-config config/software.json \
-                --workflow .github/workflows/start-instance.yml \
-                --queue-workflow .github/workflows/queue-check.yml \
-                --orchestrator-workflow .github/workflows/orchestrate-v2.yml \
-                --publish-workflow .github/workflows/publish-pages.yml \
-                --security-workflow .github/workflows/security-audit.yml \
-                --receive-workflow .github/workflows/receive-v2.yml \
-                --expected-revision "$SOFTWARE_REVISION" || return 1
-
               GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py \
                 --instance config/instance.json \
                 --schema ../software/schemas/definitions/instance.schema.json \

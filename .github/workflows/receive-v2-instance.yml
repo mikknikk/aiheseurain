@@ -3,10 +3,6 @@ name: Process Aiheseurain v2 inbox
 on:
   workflow_call:
     inputs:
-      software_revision:
-        description: "Tämän vastaanottotyönkulun ja käsittelykoodin täsmällinen ohjelmistorevisio."
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -51,9 +47,12 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
-          ref: ${{ inputs.software_revision }}
+          ref: main
           path: software
           persist-credentials: false
+
+      - name: Resolve actual software revision
+        run: echo "SOFTWARE_REVISION=$(git -C software rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Ota Python käyttöön
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6

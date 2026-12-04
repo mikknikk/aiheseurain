@@ -3,10 +3,6 @@ name: Orchestrate scheduled Aiheseurain V2 cycle
 on:
   workflow_call:
     inputs:
-      software_revision:
-        description: "Exact software commit containing the orchestration and component workflows."
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -23,7 +19,6 @@ jobs:
     name: Check queue and issue at most one task
     uses: ./.github/workflows/queue-instance.yml
     with:
-      software_revision: ${{ inputs.software_revision }}
       trigger_type: scheduled
     permissions:
       contents: write
@@ -33,7 +28,6 @@ jobs:
     needs: queue
     uses: ./.github/workflows/receive-v2-instance.yml
     with:
-      software_revision: ${{ inputs.software_revision }}
     permissions:
       contents: write
 
@@ -42,7 +36,6 @@ jobs:
     needs: receive
     uses: ./.github/workflows/publish-pages-instance.yml
     with:
-      software_revision: ${{ inputs.software_revision }}
     permissions:
       contents: write
       pages: write
@@ -53,6 +46,5 @@ jobs:
     needs: publish
     uses: ./.github/workflows/archive-terminal-v2-instance.yml
     with:
-      software_revision: ${{ inputs.software_revision }}
     permissions:
       contents: write
