@@ -1,5 +1,7 @@
 # Raportintuotannon päästä päähän -testi
 
+Tämä on yksityiskohtainen testikuvaus. Kaikkien testikokonaisuuksien yleiset suoritusohjeet löytyvät [testausohjeesta](testaus.md).
+
 Ohjelmistorepon `tests/test_production_e2e.py` simuloi tuotantotehtävän koko paikallisen elinkaaren. Testi käyttää samoja tuotantokoodin funktioita kuin varsinaiset työnkulut; se ei korvaa niitä mockeilla.
 
 ## Testiaineisto
