@@ -52,22 +52,7 @@ Tehtäväpyynnön loogiset `software`- ja `instance`-repositoriotunnisteet ratka
 
 #### Ohjelmistorevision kanoninen määritys ja työnkulun kiinnitys
 
-Instanssirepositoriossa `config/software.json` on ohjelmistorevision kanoninen määritys. Sen pakolliset kentät ovat `schema_version`, `software_repository`, `software_revision` ja `update_policy`. Esimerkkirakenne on:
-
-```json
-{
-  "schema_version": "1.0.0",
-  "software_repository": "mikknikk/aiheseurain",
-  "software_revision": "40-HEKSADESIMAALIMERKIN-COMMIT-SHA",
-  "update_policy": "manual"
-}
-```
-
-Ensimmäisessä versiossa päivityskäytäntö on manuaalinen (`manual`). `software_revision` on täsmälleen 40 heksadesimaalimerkkiä sisältävä Git-commit-SHA, ei haara-, tagi- tai muu liikkuva viite.
-
-Instanssin käynnistystyönkulku kutsuu ohjelmistorepon uudelleenkäytettävää GitHub Actions -työnkulkua `uses`-viittauksella, jonka pääte on sama commit-SHA kuin `config/software.json`-tiedoston `software_revision`-arvo. GitHub Actionsin `uses`-viittausta ei voi muodostaa dynaamisesti JSON-asetuksesta, joten SHA esiintyy tarkoituksellisesti kahdessa paikassa: JSON-määrityksessä ja työnkulun staattisessa `uses`-viittauksessa. Tämä ei muodosta kahta itsenäistä totuuslähdettä, koska niiden vastaavuus tarkistetaan automaattisesti.
-
-Yhteinen tarkistuslogiikka ja sen testit ylläpidetään ohjelmistorepossa (`scripts/validate_software_pin.py` ja `tests/test_software_pin.py`). Instanssirepo ei sisällä tarkistusskriptiä tai sen testejä, vaan ainoastaan tarkistettavan `config/software.json`-määrityksen ja käynnistystyönkulun. Instanssin käynnistystyönkulku kutsuu ohjelmistorepon uudelleenkäytettävää työnkulkua muuttumattomalla SHA:lla. Uudelleenkäytettävä työnkulku hakee kutsuvan instanssirevision sekä ohjelmistorepon saman kiinnitetyn revision erillisiin hakemistoihin ja suorittaa testit sekä tarkistusskriptin ohjelmistorepon koodista. Tarkistus varmistaa SHA:n muodon, odotetun ohjelmistorepositorion ja työnkulun polun, JSON-arvon ja staattisen `uses`-viittauksen vastaavuuden, `software_revision`-syötteen vastaavuuden sekä sen, että käynnissä olevan uudelleenkäytettävän työnkulun revisio vastaa instanssin JSON-määritystä. Virheellinen tai ristiriitainen arvo epäonnistuttaa tarkistuksen ennen instanssin perustietojen validointia. Ohjelmistorevision päivitys tehdään yhtenä muutoksena: sekä JSON-määritys että työnkulun SHA päivitetään yhdessä, minkä jälkeen yhteinen tarkistus ja testit suoritetaan CI:ssä.
+Instanssirepositoriossa ei ole erillistä ohjelmistorevision kiinnitysmääritystä. Kaikki instanssin reusable-workflow-kutsut käyttävät `@main`-viittausta, ja ohjelmistorepon reusable-workflowt checkouttaavat ohjelmistorepon `main`-haaran. Näin ohjelmiston päivitys ei vaadi instanssikohtaisia tiedostomuutoksia, päivitysskriptiä tai kiinnityksen validointia. Jokainen työnkulku lukee checkoutin todellisen commit-SHA:n `git rev-parse HEAD` -komennolla ja käyttää sitä tehtävä- ja ajotietojen `software_revision`-arvona. `instance_revision` yksilöi erikseen instanssirepon käytetyn commitin. Tehtävä- ja ajohistorian revisiot säilyvät muuttumattomina, vaikka ohjelmistorepon `main` myöhemmin muuttuu.
 
 Tehtäväpyynnön `software_revision` muodostetaan tästä kanonisesta määrityksestä, ja se kertoo ajossa tosiasiallisesti käytetyn ohjelmistorevision. `instance_revision` yksilöi edelleen instanssirepon tehtävässä käytetyn määritysrevision. Näitä kenttiä ei korvata toisillaan eikä `config/software.json`-tiedoston omaa instanssirevisiota sekoiteta ohjelmistorevisioon. Aiemman ajon revisiot säilyvät tehtäväpyynnössä ja ajohistoriassa muuttumattomina.
 ### 2.2 GitHub Actions ei tarvitse tekoälyä
