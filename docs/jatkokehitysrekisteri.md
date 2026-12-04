@@ -1,7 +1,7 @@
 # Aiheseuraimen jatkokehitysrekisteri
 
-**Versio:** 0.1.3  
-**Päiväys:** 3.12.2026  
+**Versio:** 0.1.4  
+**Päiväys:** 5.12.2026  
 **Tila:** keskitetty luettelo ensimmäisen version ulkopuolelle tai myöhempään kehitykseen rajatuista ominaisuuksista  
 **Ylläpito:** ohjelmistorepositorio `mikknikk/aiheseurain`
 
@@ -180,6 +180,7 @@ Nykyisen toimitusmallin tiedosto-, rakenne-, tunniste- ja tehtäväkohtaiset ehe
 
 ## 4. Muutoshistoria
 
+- **0.1.4 – 5.12.2026:** korjattiin vanhentunut kuvaus ohjelmistokiinnityksen säilymisestä; nykyinen `main`-haaraan perustuva malli ei sisällä erillistä kiinnitystä.
 - **0.1.3 – 3.12.2026:** lisättiin hallittu, hyväksyntää ja jäljitettävää arkistointia edellyttävä automaattisesti muodostettujen julkaisu-ID:iden uudelleennimeäminen kirjoitusvirheiden korjaamista varten.
 - **0.1.2 – 3.12.2026:** lisättiin yleiskäyttöinen, hyväksyntää ja jäljitettävää arkistointia edellyttävä julkaisujen poistotoiminto. Ensimmäiseksi käyttötapaukseksi kirjattiin vanhojen UUID-pohjaisten jäkälätutkimuspolkujen hallittu poistaminen uuden julkaisun varmennuksen jälkeen.
 - **0.1.1 – 2.12.2026:** täydennettiin rekisteriä toteutussuunnitelmasta kootuilla RSS-historian optimoinnin, toimitusten kryptografisen varmennuksen ja ehdollisten käyttöoikeus-/haarasuojaratkaisujen kohteilla sekä A19:n Valvomo-hyväksynnällä.
