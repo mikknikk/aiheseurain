@@ -37,7 +37,7 @@ Kehitystehtävien riippuvuudet hallitaan GitHub Issuesin natiiveilla riippuvuuks
 
 Aiemman toteutuksen ja kehitysjonon tiedostot on poistettu aktiivisesta repositorion puusta. Niiden aiemmat commitit säilyvät Git-historiassa, mutta vanhaa toteutusta ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä.
 
-Promptien kanoninen versionhallintapaikka on [prompts/](prompts/). Käynnistys- ja tuottajapromptit pidetään erillisinä. Pysyvä käynnistysprompti hakee muuttuvat toimintaohjeet repositoriosta, joten ajastetun tehtävän käynnistyspromptia ei tarvitse päivittää ohjeiden muuttuessa. Promptien rekisteri ja käyttöönoton menettely kuvataan hakemiston [README-ohjeessa](prompts/README.md).
+Promptien kanoninen ylläpitopaikka on [prompts/](prompts/). Yleinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`; tehtäväpyyntöihin ei kopioida sen versionumeroa tai tiedostoviitteitä. Pysyvä käynnistysprompti hakee muuttuvat käynnistysohjeet repositoriosta. Ylläpitomalli kuvataan hakemiston [README-ohjeessa](prompts/README.md).
 
 ## Tietoturva ja riippuvuudet
 
