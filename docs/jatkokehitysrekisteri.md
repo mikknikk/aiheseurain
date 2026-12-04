@@ -142,7 +142,7 @@ Keskeiset periaatteet:
 
 Ensimmäinen käyttötapaus on vanhalla UUID-pohjaisella hakemistorakenteella julkaistujen jäkälätutkimusten poistaminen sen jälkeen, kun uusi nimestä johdettu julkaisu on erikseen tuotettu ja varmennettu. Ennen poistopyyntöjen hyväksymistä vanhat polut luetteloidaan ja tarkistetaan suhteessa uuteen julkaisuun sekä mahdollisiin vanhoihin linkkeihin. Uutta julkaisua ei saa poistaa vanhojen polkujen siivouksen yhteydessä.
 
-Ominaisuuden toteutuksen yhteydessä suunnitellaan poistopyynnön tietomalli ja tilakone, hyväksyntävaltuudet, arkistoinnin ja main-haaran välisen kirjoitusjärjestyksen palautuminen, Pagesin 404-/poistovarmennus, lokitus sekä testit kaksoispyynnöille, virheille ja samanaikaisille muutoksille. Poistotoiminto käyttää olemassa olevaa julkaisuketjua eikä muuta V1:n toimintaa tai ajastuksia.
+Ominaisuuden toteutuksen yhteydessä suunnitellaan poistopyynnön tietomalli ja tilakone, hyväksyntävaltuudet, arkistoinnin ja main-haaran välisen kirjoitusjärjestyksen palautuminen, Pagesin 404-/poistovarmennus, lokitus sekä testit kaksoispyynnöille, virheille ja samanaikaisille muutoksille. Poistotoiminto käyttää Aiheseuraimen yhteistä V2-julkaisuketjua eikä muuta ulkoisen cronin nykyistä rytmiä tai aikavyöhykettä.
 
 ### 2.17 Hallittu automaattisesti muodostettujen julkaisu-ID:iden uudelleennimeäminen
 
