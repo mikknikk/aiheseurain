@@ -1,8 +1,8 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.7  
-**Päiväys:** 3.12.2026  
-**Tila:** hyväksytty arkkitehtuuriperiaate ja v1:n suunnittelutavoite; tietosopimusten ja toteutuksen muutokset edellyttävät vaiheistettua suunnittelua ja toteutustikettejä  
+**Versio:** 1.0.8  
+**Päiväys:** 4.12.2026  
+**Tila:** hyväksytty arkkitehtuuriperiaate; V2 on ainoa aktiivinen tavoite- ja toteutusmalli, ja V1:n poistaminen etenee dokumentin [V2-only-migraatio](v2-only-migraatio.md) mukaisesti  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
 ## 1. Tarkoitus
@@ -38,7 +38,7 @@ Esimerkkejä `production`-tehtävistä ovat kertaluonteinen tutkimus, hakemiston
 
 Kertaluonteinen tehtävä voi sisältää aiheen, tehtävätyypin, profiileja ja aineistoviittauksia, mutta sen ei tarvitse sisältää `tracking_id`-tunnistetta, toistuvaa suoritusväliä, raportointijaksoa tai aiempaa RSS-historiaa. Jos tehtävä käsittelee rajattua ajanjaksoa, ajanjakso määritellään tehtävän syötteenä; sitä ei päätellä suorituksen ajankohdasta. Toistuva tehtävä voi puolestaan käyttää samaa käsittely- ja tulosmallia, mutta sen käynnistys- ja erääntymissäännöt määritellään erikseen.
 
-Yhden käynnistyksen enintään yhden aktiivisen tehtävän ja sarjallisen käsittelyn nykyinen v1-periaate säilyy. Yleiskäyttöisyys ei edellytä rinnakkaista tai batch-suoritusta.
+Yhden käynnistyksen enintään yhden aktiivisen tehtävän ja sarjallisen käsittelyn periaate toteutetaan V2:n yhteisellä tehtäväjonolla kaikille tehtäväluokille. Yleiskäyttöisyys ei edellytä rinnakkaista tai batch-suoritusta.
 
 ## 4. Aineistot ja tulokset
 
@@ -63,7 +63,7 @@ Julkaisu on itsenäinen, ajon tulokseen sidottu kokonaisuus. Julkaisulla on väh
 
 RSS säilyy yhtenä julkaisumuotona ja nykyisen uutis- ja tapahtumaseurannan julkaisukanavana. Se ei ole yleinen toimitusmuoto eikä kaikkien julkaisujen pakollinen lopputulos.
 
-V1:n yleiskäyttöisyyden todentamiseen tarvitaan RSS:n lisäksi vähintään yksi itsenäinen julkaisumuoto. Suositeltu vähimmäiskokonaisuus on:
+Yleiskäyttöisyyden todentamiseen tarvitaan RSS:n lisäksi vähintään yksi itsenäinen julkaisumuoto. Suositeltu vähimmäiskokonaisuus on:
 - JSON rakenteisen aineiston tallennus- ja siirtomuotona;
 - HTML itsenäisenä luettavana julkaisuna;
 - RSS adapterina, joka julkaisee valitut sisällöt syötteisiin.
