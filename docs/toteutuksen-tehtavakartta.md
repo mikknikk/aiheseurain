@@ -4,7 +4,7 @@
 **Päiväys:** 4.12.2026
 
 **Uusin tunnistekäytäntö:** pysyvien production- ja maintenance-määritysten tunnisteet ovat ihmisluettavia slugeja; tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa. Toteutus #335 on valmis ja testattu; production- ja maintenance-määritykset käyttävät ihmisluettavia slugeja, tapahtuma- ja suoritustunnisteet säilyvät UUIDv4-muodossa.  
-**Tila:** vaiheet 2–11 on toteutettu ja testattu soveltuvin osin; vaihe 11:n yleinen julkaisukerros, HTML-/RSS-adapterit, Pages-orkestrointi ja aito V2-julkaisu ovat valmiit; V2-production-tehtävien manuaalinen, ajastettu ja tapahtumaperusteinen jonotus on toteutettu (#333); A16:n skannerit ja julkaisuketjun tietoturvaportti (#330–#332) sekä tunnisteiden yksinkertaistus (#335) on toteutettu; vaiheessa 12 pysyvä ChatGPT-käynnistin, ajantasainen käynnistysohjekäsikirja ja tuottajaprompti 2.1.3 on määritelty; V2:n aktiivinen tehtävä on nyt suoraan data/producer/tehtava.json-tiedostossa ja odottavat ehdokkaat data/producer/tehtavajono/-hakemistossa, erillinen aktiivisen tehtävän manifesti ja main-haaran run-kohtaiset tehtäväsnapshotit on poistettu; vastaanotto, julkaisu, run-tilan päivitys ja terminaaliarkistointi on mukautettu uuteen tehtäväpolkuun; ohjelmistorepon E2E- ja sopimustestit ovat läpäisseet; instanssin software pinin ja aktiivisen jäkälätehtävän migraatio siirretään erikseen hyväksyttävään V2-käyttöönottoon eikä ChatGPT:n ajoitettua tehtävää ole luotu; V1 säilytetään muuttumattomana varajärjestelmänä.
+**Tila:** vaiheet 2–11 on toteutettu ja testattu soveltuvin osin; vaihe 11:n yleinen julkaisukerros, HTML-/RSS-adapterit, Pages-orkestrointi ja aito V2-julkaisu ovat valmiit; V2-production-tehtävien manuaalinen, ajastettu ja tapahtumaperusteinen jonotus on toteutettu (#333); A16:n skannerit ja julkaisuketjun tietoturvaportti (#330–#332) sekä tunnisteiden yksinkertaistus (#335) on toteutettu; vaiheessa 12 pysyvä ChatGPT-käynnistin, ajantasainen käynnistysohjekäsikirja ja tuottajaprompti 2.1.3 on määritelty; V2:n aktiivinen tehtävä on nyt suoraan data/producer/tehtava.json-tiedostossa ja odottavat ehdokkaat data/producer/tehtavajono/-hakemistossa, erillinen aktiivisen tehtävän manifesti ja main-haaran run-kohtaiset tehtäväsnapshotit on poistettu; vastaanotto, julkaisu, run-tilan päivitys ja terminaaliarkistointi on mukautettu uuteen tehtäväpolkuun; ohjelmistorepon E2E- ja sopimustestit ovat läpäisseet; instanssin ohjelmistokiinnitys on poistettu ja työnkulut käyttävät ohjelmistorepon `main`-haaraa; tehtävä- ja ajotietojen todelliset ohjelmistorevisiot kirjataan automaattisesti; ChatGPT:n ajoitettua tehtävää ei ole luotu; V1 säilytetään muuttumattomana varajärjestelmänä.
 **Cron-orkestroinnin päivitys 2.12.2026:** palvelimen cron lähettää jatkossa vain yhden käynnistyspyynnön instanssin `orchestrate-v2.yml`-työnkululle. Ohjelmistorepon uudelleenkäytettävä orkestroija suorittaa jonotuksen, V2-inbox-vastaanoton ja Pages-julkaisun järjestyksessä; myöhempi vaihe käynnistyy vain edellisen onnistuttua. Kaikki kuusi instanssin käynnistävää työnkulkua ovat keskitetyn ohjelmistorevisiovalidoinnin ja päivitystyökalun piirissä. Palvelimen nykyinen cron-väli, ympäristötiedosto ja V1-ajastus säilyvät. Aiempi Pages-ajo [46972962418](https://github.com/mikknikk/aiheseuranta/actions/runs/46972962418) ja orkestrointiajo [46985578310](https://github.com/mikknikk/aiheseuranta/actions/runs/46985578310) epäonnistuivat ennen julkaisun A16-vaiheita virheeseen `artifact_schema_missing_or_invalid`. Virheen syy oli, että julkaisuvalmistelu vaati skeeman myös julkaisemattomalta JSON-tausta-aineistolta. Korjaus tehtiin ohjelmiston revisiossa `3d1615c`; kaikkien artefaktien eheystarkistukset säilyvät ja skeemavalidointi kohdistuu julkaisupyynnön valitsemiin JSON-artefakteihin. Korjauksen jälkeinen aito Pages-julkaisu on vielä ajettava ja varmennettava. Orkestrointi ei vielä suorita V2-tuottajaa automaattisesti.
 **Ajastusten yhtenäistäminen 2.12.2026:** tarkistus vahvisti, ettei instanssin tai ohjelmiston Aiheseurain-ajoketjussa ole aktiivista GitHub Actions `schedule`-triggeriä. Jonotustyönkulun validointi muutettiin hylkäämään sellainen myös jatkossa; kaikki tehtävien ja ylläpitotoimien `scheduled`-käynnistykset kulkevat ulkoisen cronin käynnistämän orkestroijan jonotarkistuksen kautta. Dependabotin viikoittainen riippuvuuspäivitysten tarkistus jää erilliseksi ohjelmiston ylläpitotoiminnoksi.
 **Orkestroinnin nimen täsmennys 3.12.2026:** instanssin ulkoisen cronin käynnistämän workflow'n näkyväksi nimeksi asetettiin `Aiheseurain V2 orchestration`. Tiedosto `orchestrate-v2.yml`, ulkoisen skriptin nykyinen rajapinta ja sisäisten vaiheiden nimet säilyvät ennallaan. Palvelimen skriptiä tai cron-asetuksia ei muutettu.
@@ -102,15 +102,15 @@ Mahdolliset tehtäväkokonaisuudet:
 **Riippuvuudet:** toteutussuunnitelman hyväksyntä.  
 **Nykytila:** perustaa on jo toteutettu ja tarkistettu aiemmissa muutoksissa. Uusia tikettejä luodaan vain, jos tarkistuksessa löytyy konkreettinen puute.
 
-### Vaihe 2 – Instanssin perustiedot ja ohjelmistokiinnitys
+### Vaihe 2 – Instanssin perustiedot ja yhteisen ohjelmiston käyttö
 
 **Tavoite:** toteuttaa instanssin tunnistaminen ja yhteisen ohjelmiston täsmälliseen commit-revisioon kiinnittäminen.
 
 Mahdolliset tehtäväkokonaisuudet:
 - `config/instance.json`-tietosopimus ja yhteinen skeema;
 - instanssin perustietojen validointi;
-- ohjelmistorevision kanoninen `config/software.json`-määritys;
-- ohjelmistorepon uudelleenkäytettävä käynnistystyönkulku;
+- ohjelmistorepon uudelleenkäytettävä käynnistystyönkulku `@main`-viittauksella;
+- todellisen ohjelmistorevision automaattinen kirjaaminen tehtävä- ja ajotietoihin;
 - instanssin käynnistystyönkulun SHA-kiinnitys;
 - JSON-määrityksen ja Actions-`uses`-viittauksen vastaavuuden CI-tarkistus;
 - instanssin käynnistyksen ja virhetilanteiden testaus.
@@ -379,7 +379,7 @@ Keskeiset tehtäväkokonaisuudet:
 
 Aiempi aktiivisen tehtävän manifesti ja main-haaran run-kohtainen tehtäväsnapshot-hakemisto on poistettu uudesta toteutusmallista. Tehtävän arkistointi säilyttää run-kohtaisen kopion polussa tasks/{run_id}/task.json vasta terminaalitilassa. Vastaanotto, julkaisukerros, operatiivisen tilan päivitys ja archive-first-arkistointi lukevat aktiivisen tehtävän vakionimisestä tiedostosta tai terminaalisen tehtävän arkistosta. Jonotuksen kahden CAS-vaiheen palautus säilyy, koska runin täytyy viitata tehtävän sisältävään commit-revisioon.
 
-Automaattinen päästä päähän -testi käy synteettisellä testitehtävällä läpi tehtävän luonnin, inbox-toimituksen, vastaanoton, HTML-julkaisun, Pages-buildin ja terminaaliarkistoinnin 13 tarkistuspisteessä. Vastaanoton, retryjen, duplikaattien, konfliktien, hylkäysten ja arkistoinnin palautumisen erilliset testit täydentävät sitä. Testit ja CI ovat läpäisseet. Instanssin software pinin päivitys, nykyisen jäkälätehtävän migraatio, ChatGPT:n ajoitetun tehtävän luonti ja todellinen tuotantopilotti siirretään myöhempään, erikseen hyväksyttävään V2-käyttöönottoon. Jäkälätehtävää ei tarvita tämänhetkisen automaattisen testauksen aineistoksi.
+Automaattinen päästä päähän -testi käy synteettisellä testitehtävällä läpi tehtävän luonnin, inbox-toimituksen, vastaanoton, HTML-julkaisun, Pages-buildin ja terminaaliarkistoinnin 13 tarkistuspisteessä. Vastaanoton, retryjen, duplikaattien, konfliktien, hylkäysten ja arkistoinnin palautumisen erilliset testit täydentävät sitä. Testit ja CI ovat läpäisseet. Instanssin työnkulut käyttävät nyt ohjelmistorepon `main`-haaraa; erillinen ohjelmistokiinnitys ja sen ylläpitomekanismit on poistettu. Tehtävä- ja ajotietojen `software_revision` säilyy automaattisena jäljitettävyystietona. ChatGPT:n ajoitetun tehtävän luonti ja todellinen tuotantopilotti siirretään myöhempään, erikseen hyväksyttävään V2-käyttöönottoon. Jäkälätehtävää ei tarvita tämänhetkisen automaattisen testauksen aineistoksi.
 
 **Tavoite:** käynnistää V2-tuottaja ChatGPT:n ajoitetusta tehtävästä ja viedä yksittäisen tehtävän elinkaari turvallisesti tehtävän löytämisestä tuotantotyöhön, inbox-toimitukseen, vastaanottoon, arkistointiin, julkaisuun ja kanoniseen päättymiseen.
 
@@ -496,7 +496,7 @@ Mahdolliset tehtäväkokonaisuudet:
 Pääasiallinen etenemispolku on:
 
 1. Perustan varmistaminen.
-2. Instanssin perustiedot ja ohjelmistokiinnitys.
+2. Instanssin perustiedot ja yhteisen ohjelmiston käyttö.
 3. Instanssin määritykset ja rekisterit.
 4. Skeemat ja validoinnit.
 5. Tehtäväpyynnön tietosopimus.

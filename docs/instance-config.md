@@ -27,9 +27,7 @@ Samalla tarkistetaan, että `repository` vastaa käynnissä olevan repositorion 
 
 ## Skeeman käyttö instanssirepositoriossa
 
-Instanssirepositorio ei ylläpidä omaa kopiota yhteisestä skeemasta. Se kutsuu ohjelmistorepon uudelleenkäytettävää käynnistystyönkulkua täsmälliseen commit-SHA:han kiinnitettynä. Työnkulku hakee skeeman samasta ohjelmistorevisiosta, jossa itse työnkulku sijaitsee, ja validoi sillä instanssin `config/instance.json`-tiedoston.
-
-Ohjelmistorevision kanoninen arvo on instanssin `config/software.json`-tiedoston `software_revision`. Sama arvo synkronoidaan neljän käynnistävän työnkulun staattisiin `uses`-viittauksiin ja `software_revision`-syötteisiin (käynnistys, jonotus, Pages-julkaisu ja A16-auditointi). GitHub Actions ei salli näiden `uses`-viittausten muodostamista dynaamisesti JSON-asetuksesta. Siksi staattiset arvot ovat teknisiä kopioita, eivät erillisiä versionlähteitä. Kaikki viittaukset päivitetään yhdellä komennolla; katso [Ohjelmistorevision keskitetty hallinta](software-revision-management.md). Käynnistysvalidointi tarkistaa käynnistys- ja jonotusviittaukset, ja yhteispäivitysskripti tarkistaa lisäksi julkaisu- ja auditointiviittaukset ennen kirjoituksia. Skeemaa ei haeta liikkuvasta `main`-haarasta eikä ulkoisesta URL-osoitteesta.
+Instanssirepositorio ei ylläpidä omaa kopiota yhteisestä skeemasta. Se kutsuu ohjelmistorepon uudelleenkäytettävää käynnistystyönkulkua `@main`-viittauksella. Työnkulku hakee ohjelmiston `main`-haarasta ja validoi sillä instanssin `config/instance.json`-tiedoston. Ohjelmistorepon `main` on yhteisen koodin ainoa käyttöönottoviite; erillistä ohjelmistokiinnitystä, päivitysskriptiä tai kiinnityksen validointia ei ole.
 
 ## Esimerkit ja testaus
 

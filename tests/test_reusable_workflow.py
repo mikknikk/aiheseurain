@@ -30,21 +30,8 @@ class ReusableWorkflowTests(unittest.TestCase):
             Loader=yaml.BaseLoader,
         )
 
-    def test_dependencies_are_installed_before_pin_validation_tests(self) -> None:
-        steps = self.workflow["jobs"]["validate"]["steps"]
-        names = [step.get("name") for step in steps]
-        install_index = names.index("Asenna validoinnin riippuvuudet")
-        test_index = names.index("Suorita yhteisen SHA-tarkistuksen testit")
-        self.assertLess(install_index, test_index)
-        self.assertIn("pip install -r software/requirements.txt", steps[install_index]["run"])
-
     def test_only_workflow_call_is_exposed(self) -> None:
         self.assertEqual(list(self.workflow["on"]), ["workflow_call"])
-
-    def test_software_revision_is_required_input(self) -> None:
-        definition = self.workflow["on"]["workflow_call"]["inputs"]["software_revision"]
-        self.assertEqual(definition["required"], "true")
-        self.assertEqual(definition["type"], "string")
 
     def test_permissions_are_read_only(self) -> None:
         self.assertEqual(self.workflow["permissions"], {"contents": "read"})
@@ -59,17 +46,12 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertEqual(checkout["with"]["ref"], "${{ github.sha }}")
         self.assertEqual(checkout["with"]["repository"], "${{ github.repository }}")
 
-    def test_software_is_checked_out_at_explicit_revision(self) -> None:
+    def test_shared_software_uses_main_and_records_the_actual_commit(self) -> None:
         steps = self.workflow["jobs"]["validate"]["steps"]
-        checkout = next(step for step in steps if step.get("name") == "Hae ohjelmiston kiinnitetty revisio")
-        self.assertEqual(checkout["with"]["repository"], "mikknikk/aiheseurain")
-        self.assertEqual(checkout["with"]["ref"], "${{ inputs.software_revision }}")
-
-    def test_workflow_uses_no_moving_software_reference(self) -> None:
-        content = WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertNotIn("ref: main", content)
-        self.assertNotIn("ref: master", content)
-        self.assertIn("persist-credentials: false", content)
+        checkout = next(step for step in steps if step.get("name") == "Hae yhteinen ohjelmisto main-haarasta")
+        self.assertEqual(checkout["with"]["ref"], "main")
+        capture = next(step for step in steps if step.get("name") == "Resolve actual software revision")
+        self.assertIn("git -C software rev-parse HEAD", capture["run"])
 
     def test_validation_checks_repository_and_visibility(self) -> None:
         content = WORKFLOW_PATH.read_text(encoding="utf-8")
@@ -92,10 +74,9 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertNotIn("actions/checkout@v4", content)
         self.assertNotIn("actions/setup-python@v5", content)
 
-    def test_queue_workflow_requires_explicit_software_and_trigger_inputs(self) -> None:
+    def test_queue_workflow_requires_only_trigger_input(self) -> None:
         queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         inputs = queue["on"]["workflow_call"]["inputs"]
-        self.assertEqual(inputs["software_revision"]["required"], "true")
         self.assertEqual(inputs["trigger_type"]["required"], "true")
         self.assertEqual(queue["jobs"]["validate"]["uses"], "./.github/workflows/instance-start.yml")
 
@@ -150,19 +131,11 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn('GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py', step["run"])
         self.assertIn('--expected-repository "$EXPECTED_REPOSITORY"', step["run"])
 
-    def test_queue_pin_validation_receives_all_workflow_paths(self) -> None:
-        content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("--publish-workflow .github/workflows/publish-pages.yml", content)
-        self.assertIn("--security-workflow .github/workflows/security-audit.yml", content)
-        self.assertIn("--receive-workflow .github/workflows/receive-v2.yml", content)
-        self.assertIn("--orchestrator-workflow .github/workflows/orchestrate-v2.yml", content)
-
     def test_every_cas_retry_revalidates_the_latest_instance_snapshot(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("validate_current_snapshot()", content)
         self.assertIn("validate_instance_functional.py", content)
         self.assertIn("validate_instance_configs.py", content)
-        self.assertIn("validate_software_pin.py", content)
         self.assertIn("validation_output=$(validate_current_snapshot", content)
         self.assertIn("changed_task_inputs=$(git diff", content)
         self.assertIn("changed_trigger_inputs=$(git diff", content)
@@ -180,12 +153,10 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("if [ -d runs ]; then", content)
         self.assertIn("git add -A -- runs", content)
 
-    def test_v2_receiver_is_workflow_call_only_and_uses_explicit_software_pin(self) -> None:
+    def test_v2_receiver_is_workflow_call_only_and_uses_main_software(self) -> None:
         workflow = yaml.load(V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         self.assertEqual(list(workflow["on"]), ["workflow_call"])
         self.assertEqual(workflow["permissions"], {"contents": "write"})
-        definition = workflow["on"]["workflow_call"]["inputs"]["software_revision"]
-        self.assertEqual(definition["required"], "true")
         steps = workflow["jobs"]["receive"]["steps"]
         names = [step.get("name") for step in steps]
         archive_index = names.index("Julkaise arkistopäivitys CAS-suojatusti")
@@ -209,7 +180,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("ref: inbox", content)
         self.assertIn("ref: arkisto", content)
-        self.assertIn("ref: ${{ inputs.software_revision }}", content)
+        self.assertIn("ref: main", content)
         self.assertIn("process_v2_inbox.py", content)
         self.assertIn("git_cas_push.py", content)
         self.assertNotIn("schedule:", content)
@@ -230,7 +201,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertEqual(jobs["archive_terminal"]["needs"], "publish")
         self.assertEqual(jobs["archive_terminal"]["uses"], "./.github/workflows/archive-terminal-v2-instance.yml")
         for job in jobs.values():
-            self.assertEqual(job["with"]["software_revision"], "${{ inputs.software_revision }}")
+            self.assertNotIn("software_revision", job.get("with", {}))
         self.assertEqual(workflow["concurrency"]["cancel-in-progress"], "false")
         self.assertEqual(jobs["queue"]["with"]["trigger_type"], "scheduled")
         self.assertEqual(jobs["publish"]["permissions"]["pages"], "write")
@@ -241,7 +212,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertEqual(list(workflow["on"]), ["workflow_call"])
         self.assertEqual(workflow["permissions"], {"contents": "write"})
         inputs = workflow["on"]["workflow_call"]["inputs"]
-        for name in ("software_revision", "run_id", "delivery_id", "decision"):
+        for name in ("run_id", "delivery_id", "decision"):
             self.assertEqual(inputs[name]["required"], "true")
         steps = workflow["jobs"]["decide"]["steps"]
         names = [step.get("name") for step in steps]
@@ -267,14 +238,6 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("archive_terminal_v2_run.py", steps[prepare]["run"])
         self.assertIn("--phase finalize", steps[finalize]["run"])
         self.assertIn("--branch main", steps[finalize]["run"])
-
-    def test_revision_format_is_checked_before_checkout(self) -> None:
-        steps = self.workflow["jobs"]["validate"]["steps"]
-        names = [step.get("name") for step in steps]
-        self.assertLess(
-            names.index("Tarkista ohjelmistorevision SHA-muoto"),
-            names.index("Hae ohjelmiston kiinnitetty revisio"),
-        )
 
 
 if __name__ == "__main__":

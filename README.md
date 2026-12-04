@@ -16,16 +16,15 @@ Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käs
 - [JSON Schema -hakemiston ohje](schemas/README.md) kuvaa yhteiset tietosopimukset, skeemojen URI-tunnisteet ja versioinnin.
 - [Instanssin määritysten validointiohje](docs/instance-config.md) kuvaa rakenteellisen ja toiminnallisen validoinnin.
 - [Ulkoisen cron-ajastuksen ohje](docs/external-cron-trigger.md) kuvaa instanssin GitHub Actions -työnkulun ulkoisen käynnistyksen.
-- [Instanssin ohjelmistorevision hallittu päivitys](docs/software-pin-update.md) kuvaa ohjelmistorevision päivityksen.
 - [Tietoturvailmoitukset](SECURITY.md) kertoo haavoittuvuuksien turvallisesta ilmoittamisesta.
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä haarasuojausta oteta käyttöön. Testit, tietoturvatarkistukset, dokumentaation laaduntarkistus ja julkaisukohtaiset validoinnit säilyvät.
 
 ## Repositorioiden vastuunjako
 
-Tämä `mikknikk/aiheseurain`-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Kukin Aiheseurain-instanssi käyttää omaa erillistä instanssirepositoriotaan, joka sisältää kyseisen instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaisut eri tiedostomuodoissa. Ohjelmistorepo ei tunne instanssirepositorioiden nimiä eikä sisällä instanssikohtaista dataa. Instanssin `config/software.json` määrittää kanonisesti yhteisen ohjelmiston commit-SHA:n, ja käynnistystyönkulku kiinnittää saman SHA:n GitHub Actions `uses`-viittauksessa. Yhteinen SHA-tarkistuslogiikka ja testit ylläpidetään ohjelmistorepossa. Ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä sille rakenneta Release-julkaisutyönkulkua; julkaisut ja niiden jakelu arvioidaan myöhemmässä versiossa.
+Tämä `mikknikk/aiheseurain`-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Kukin Aiheseurain-instanssi käyttää omaa erillistä instanssirepositoriotaan, joka sisältää kyseisen instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaisut eri tiedostomuodoissa. Ohjelmistorepo ei tunne instanssirepositorioiden nimiä eikä sisällä instanssikohtaista dataa. Instanssin työnkulut kutsuvat yhteistä ohjelmistoa aina `@main`-viittauksella. Ohjelmistorepon työnkulut ja työkalut hakevat ohjelmiston `main`-haarasta. Jokainen ajo kirjaa käyttämänsä todellisen ohjelmistorevision SHA:n tehtävä- ja ajotietoihin jäljitettävyyttä varten. Erillistä ohjelmistokiinnitystä tai sen päivitysmekanismia ei ylläpidetä. Ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä sille rakenneta Release-julkaisutyönkulkua; julkaisut ja niiden jakelu arvioidaan myöhemmässä versiossa.
 
-Valvomon ja Lukijan yhteinen toteutuskoodi kuuluu ohjelmistoon, mutta käyttöliittymät käyttävät instanssikohtaisia tietoja. Ohjelmisto- ja instanssirevisiot kiinnitetään tehtäväpyyntöihin erikseen.
+Valvomon ja Lukijan yhteinen toteutuskoodi kuuluu ohjelmistoon, mutta käyttöliittymät käyttävät instanssikohtaisia tietoja. Tehtäväpyyntöihin kirjataan erikseen ohjelmiston ja instanssin todelliset lähtörevisiot.
 
 ## Nykyinen kehitysympäristö
 

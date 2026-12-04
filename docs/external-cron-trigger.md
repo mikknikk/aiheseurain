@@ -29,7 +29,7 @@ Ohjelmistorepositorio sisältää:
 
 Instanssirepositoriossa on:
 
-- `.github/workflows/orchestrate-v2.yml`: manuaalisesti käynnistettävä ohut kutsutyönkulku, joka on kiinnitetty kanoniseen ohjelmistorevisioon.
+- `.github/workflows/orchestrate-v2.yml`: manuaalisesti käynnistettävä ohut kutsutyönkulku, joka käyttää ohjelmistorepon `main`-haaraa.
 
 Skripti lukee oletuksena palvelimen tiedoston `/etc/aiheseurain.env`. Varsinaista tokenia tai palvelinkohtaista ympäristötiedostoa ei tallenneta Git-repositorioon.
 
@@ -106,8 +106,8 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 
 ## Käyttöönoton edellytykset ja rajat
 
-- Instanssin `orchestrate-v2.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys ja sen ohjelmistorevisiokiinnityksen on vastattava `config/software.json`-arvoa.
-- Ohjelmistorepon käynnistysvalidointi tarkistaa myös orkestroijan kiinnityksen.
+- Instanssin `orchestrate-v2.yml`-työnkulussa on oltava `workflow_dispatch`-käynnistys ja yhteisen ohjelmiston kutsussa `@main`-viittaus.
+- Orkestroija ja sen kutsumat komponenttityönkulut hakevat ohjelmiston `main`-haarasta; käytetty tarkka revisio kirjataan automaattisesti ajotietoihin.
 - Jonotuksen, vastaanoton ja Pages-julkaisun komponenttityönkulut pysyvät `workflow_call`-käynnisteisinä. Niitä ei tarvitse dispatchata erikseen eikä niille lisätä `schedule`-käynnistystä.
 - Orkestroijan concurrency-ryhmä estää saman instanssin rinnakkaiset cron-ajot. Käynnissä olevaa ajoa ei peruta.
 - V1:n aikataulua, cron-riviä, promptia tai kohdekeskustelua ei muuteta tällä ratkaisulla.
@@ -118,4 +118,4 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 
 ## Testaus
 
-Skriptin rajapintatestit korvaavat `curl`-komennon testiversiolla eivätkä ota yhteyttä GitHubiin tai tarvitse oikeaa tokenia. Testi varmistaa yhden dispatch-pyynnön, oikean workflow-polun, oikean branchin sekä sen, ettei token päädy curl-argumentteihin tai lokiin. Orkestroinnin työnkulkutesti varmistaa jobien riippuvuusjärjestyksen, ohjelmistorevision välityksen, käyttöoikeudet ja rinnakkaisajojen eston.
+Skriptin rajapintatestit korvaavat `curl`-komennon testiversiolla eivätkä ota yhteyttä GitHubiin tai tarvitse oikeaa tokenia. Testi varmistaa yhden dispatch-pyynnön, oikean workflow-polun, oikean branchin sekä sen, ettei token päädy curl-argumentteihin tai lokiin. Orkestroinnin työnkulkutesti varmistaa jobien riippuvuusjärjestyksen, main-haaran käytön, todellisen ohjelmistorevision kirjaamisen ja käyttöoikeudet ja rinnakkaisajojen eston.
