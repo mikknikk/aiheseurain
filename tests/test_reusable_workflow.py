@@ -61,11 +61,11 @@ class ReusableWorkflowTests(unittest.TestCase):
 
     def test_canonical_task_is_validated_before_functional_checks(self) -> None:
         content = WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("data/tehtava.json", content)
-        self.assertIn("schemas/task/task-request.schema.json", content)
+        self.assertIn("data/producer/tehtava.json", content)
         self.assertIn("schemas/task/task-request-v2.schema.json", content)
-        self.assertIn('case "$SCHEMA_VERSION" in', content)
-        self.assertIn("Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista", content)
+        self.assertNotIn("data/tehtava.json", content)
+        self.assertNotIn("task-request.schema.json", content)
+        self.assertIn("V2-only instance configuration", content)
 
     def test_instance_start_uses_current_node24_compatible_actions(self) -> None:
         content = WORKFLOW_PATH.read_text(encoding="utf-8")
@@ -81,15 +81,17 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertEqual(queue["jobs"]["validate"]["uses"], "./.github/workflows/instance-start.yml")
 
 
-    def test_queue_keeps_v2_task_requests_out_of_v1_active_task_file(self) -> None:
+    def test_queue_uses_one_v2_task_path_for_every_task_class(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn('task_schema_version=$(python -c', content)
-        self.assertIn('if [ "$task_schema_version" = "2.0.0" ]; then', content)
-        self.assertIn("V2-tehtäväpyyntöä ei voi sijoittaa V1:n data/tehtava.json-tiedostoon", content)
-        self.assertIn("V2-tehtävät tallennetaan", content)
+        self.assertIn("data/producer/tehtava.json", content)
+        self.assertIn("data/producer/runs", content)
+        self.assertIn("data/maintenance-requests", content)
+        self.assertIn("data/production-requests", content)
+        self.assertNotIn("data/tehtava.json", content)
+        self.assertNotIn("task-request.schema.json", content)
         self.assertIn("--archive-root ../archive", content)
         self.assertIn("finalize_v2_queue.py", content)
-        self.assertIn('if [ "$task_schema_version" != "1.0.0" ]; then', content)
+        self.assertIn("task_class", content)
 
     def test_queue_workflow_serializes_and_uses_git_compare_and_swap(self) -> None:
         queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
@@ -107,7 +109,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("data/queue-checks.jsonl", content)
         self.assertIn("record_queue_check_failure.py", content)
 
-    def test_queue_workflow_commits_v2_tasks_to_archive_in_two_cas_steps(self) -> None:
+    def test_queue_workflow_stages_and_finalizes_v2_tasks_in_main(self) -> None:
         queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         steps = queue["jobs"]["queue"]["steps"]
         archive_checkout = next(step for step in steps if step.get("name") == "Hae V2-arkistohaara kirjoitusoikeudella")
@@ -138,7 +140,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("validate_instance_configs.py", content)
         self.assertIn("validation_output=$(validate_current_snapshot", content)
         self.assertIn("changed_task_inputs=$(git diff", content)
-        self.assertIn("changed_trigger_inputs=$(git diff", content)
+        self.assertIn("changed_v2_trigger_inputs=$(git diff", content)
 
     def test_validation_race_is_recorded_through_the_failure_path(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
@@ -150,8 +152,8 @@ class ReusableWorkflowTests(unittest.TestCase):
     def test_empty_queue_does_not_require_runs_directory(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("git add -A -- data", content)
-        self.assertIn("if [ -d runs ]; then", content)
-        self.assertIn("git add -A -- runs", content)
+        self.assertNotIn("if [ -d runs ]; then", content)
+        self.assertNotIn("git add -A -- runs", content)
 
     def test_v2_receiver_is_workflow_call_only_and_uses_main_software(self) -> None:
         workflow = yaml.load(V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
