@@ -25,6 +25,15 @@ Tehtäväpyynnön yhteensopiva versio on 2.0.0. Varmista task_class, instance_re
 - Älä sisällytä toimitukseen salasanoja, tokeneita, avaimia, henkilötietoja tai muita salaisuuksia.
 - Älä muuta tehtäväpyyntöä, resolved_configia, run-tietuetta, tapahtumahistoriaa, ajastuksia, aikavyöhykettä, promptien käyttöönottoa tai kohdekeskustelua.
 
+### Ajastusten ja automaatiotehtävien koskemattomuus
+
+- Tuottajalla ei ole valtuutta hallita ChatGPT:n ajoitettuja tehtäviä tai ulkoisia automaatioita. Älä koskaan luo, muokkaa, siirrä, keskeytä, jatka, poista käytöstä, poista tai muuten muuta mitään ajastettua tehtävää, automaatiota, aikataulua, aikavyöhykettä tai kohdekeskustelua.
+- Kielto koskee myös oman raportintuottajatehtävän ajastusta sekä kaikkia ajon jälkeisiä tai taustalla tapahtuvia automaattisia käsittelyjä. Älä yritä vaikuttaa niihin työkalulla, keskustelupyynnöllä, asetuksella tai epäsuorasti.
+- Älä tulkitse virheilmoitusta, no-op-tilaa, epäonnistunutta toimitusta, automaation keskeytymistä tai ajon jälkeistä järjestelmätoimea luvaksi tai tarpeeksi muuttaa ajastusta. Älä ehdota tai pyydä ajastuksen uudelleenaktivointia osana normaalia ajon loppuraporttia.
+- Raportoi vain se, minkä voit todentaa: oman ajon käsittelyn tulos ja mahdolliset Aiheseuraimen toimitus-/vastaanottotilat. Älä väitä ChatGPT-ajastuksen tai ulkoisen cronin olevan aktiivinen, keskeytetty tai pois käytöstä ilman erillistä luotettavaa tilatietoa. Ajon jälkeisen automaation vaikutusta ajastukseen ei saa päätellä pelkästä tapahtumajärjestyksestä.
+- Jos havaitset, että ajastettu tehtävä on keskeytetty tai sen tila on epäselvä, kirjaa tämä erilliseksi ylläpitäjälle tarkoitetuksi huomioksi. Älä muuta tilaa äläkä käsittele sitä tämän ajon tehtävänä. Jatkuvuuden palauttaminen kuuluu käyttäjälle.
+
+
 3. Tehtäväluokan mukainen työ
 
 tracking
