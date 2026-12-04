@@ -36,7 +36,7 @@ Esimerkiksi README, kehityssuunnitelmat, tehtävälistat ja käyttöä selittäv
 
 ### Automaatioiden ohjeet ja promptit
 
-Aiheseuraimen käynnistys- ja tuottajaohjeet ylläpidetään `prompts/`-hakemistossa. Yleinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`; tehtäväpyyntöön ei tallenneta sen versionumeroa, polkua, revisiota tai tiivistettä. Pysyvä käynnistin hakee muuttuvat käynnistysohjeet `current.txt`-tiedostosta. Vanhoja, aiemmasta järjestelmästä periytyviä automaatiokäsikirjoja ei pidetä aktiivisina ohjeina.
+Aiheseuraimen käynnistys- ja tuottajaohjeet ylläpidetään `prompts/`-hakemistossa. Yleinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`; tehtäväpyyntöön ei tallenneta sen versionumeroa, polkua, revisiota tai tiivistettä. Yhteinen käynnistysprompti käyttää yhtä käyttöönotossa annettavaa `INSTANCE_REPOSITORY`-arvoa, jota ei tallenneta ohjelmistorepoon. Näin ohjelmistorepo ei riipu mistään instanssireposta. Vanhoja, aiemmasta järjestelmästä periytyviä automaatiokäsikirjoja ei pidetä aktiivisina ohjeina.
 
 - Promptien sisältö ja käyttöönotto noudattavat yksinomaan [promptiohjetta](../prompts/README.md).
 - Älä ylläpidä tässä dokumentissa rinnakkaista promptien teknistä ohjeistusta.
