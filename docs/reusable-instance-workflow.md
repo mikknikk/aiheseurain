@@ -24,7 +24,8 @@ Kutsujan tulee määritellä käynnistystapa, kuten `push`, `pull_request` tai m
 
 - Instanssin `config/instance.json` haetaan kutsuvan repositorion käynnistäneestä commitista (`github.sha`).
 - Skeema, validaattori ja riippuvuudet haetaan ohjelmistorepositorion `main`-haarasta.
-- Jokainen ajo lukee ohjelmistocheckoutin todellisen commitin `git rev-parse HEAD` -komennolla ja kirjaa SHA:n tehtävä- ja ajotietoihin.
+- Tehtävän muodostava jonotustyönkulku lukee ohjelmistocheckoutin todellisen commitin `git rev-parse HEAD` -komennolla ja kirjaa SHA:n tehtävän ja ajon `software_revision`-arvoksi.
+- Pages-julkaisun varmennus lukee oman ohjelmistorevisionsa ja kirjaa sen turvallisuusportin tietoihin.
 - Tehtäväpyynnön `software_revision` tarkoittaa tehtävän muodostamisen yhteydessä käytettyä ohjelmistorevisiota. Se on jäljitettävyystieto, ei instanssin ohjelmistokiinnitys.
 - Instanssirepon sisältöä ei kopioida ohjelmistorepon puolelle.
 
