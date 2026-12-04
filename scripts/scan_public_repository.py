@@ -57,8 +57,6 @@ def load_policy(path: Path, repository: str) -> dict[str, list[str]]:
         raise ScanError("invalid_path_policy") from error
     if not isinstance(value, dict) or value.get("schema_version") != "1.0.0":
         raise ScanError("unsupported_path_policy")
-    if value.get("repository") != repository:
-        raise ScanError("path_policy_repository_mismatch")
     branches = value.get("branches")
     if not isinstance(branches, dict) or not branches:
         raise ScanError("path_policy_branches_missing")
