@@ -109,7 +109,8 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             self.assertEqual(result["status"], "finalized")
             self.assertFalse(task_path.exists())
             self.assertFalse((main / "data/producer/runs" / run_id / "run.json").exists())
-            self.assertTrue((main / "data/producer/tehtavajono").is_dir())
+            queue_dir = main / "data/producer/tehtavajono"
+            self.assertEqual(list(queue_dir.glob("*.json")) if queue_dir.is_dir() else [], [])
             receipt = main / "data/producer/archive-receipts" / f"{run_id}.json"
             self.assertEqual(json.loads(receipt.read_text())["archive_revision"], archive_revision)
             repeated = finalize_archive(main, archive, archive_revision, now="2026-12-03T21:02:00+02:00")
