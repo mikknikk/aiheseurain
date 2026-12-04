@@ -117,13 +117,6 @@
     },
     "execution_policy": {
       "$ref": "https://schemas.aiheseurain/configuration/production-task.schema.json#/$defs/executionPolicy"
-    },
-    "legacy_ids": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
-      }
     }
   },
   "required": [
