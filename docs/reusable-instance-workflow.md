@@ -6,6 +6,8 @@ Ohjelmistorepon `.github/workflows/instance-start.yml` on instanssirepositorioid
 
 Työnkulku ei julkaise aineistoa, muuta GitHub-asetuksia, kirjoita instanssirepoon eikä kopioi instanssikohtaisia tietoja ohjelmistorepoon.
 
+Tämä on nykyisen GitHub-suoritusympäristön sovitin, ei Aiheseuraimen käsittelylogiikan omistaja. Varsinaiset jonotus-, vastaanotto-, arkistointi- ja julkaisusäännöt toteutetaan ohjelmistorepon testattavissa ohjelmissa. Operatiiviset tilamuutokset käynnistetään normaalisti ulkoisen cronin orkestrointikierroksella; hakemistomuutokset eivät käynnistä niitä. Erilliselle palvelimelle siirtyminen edellyttää Actions-työnkulkujen korvaamista suoritusajurilla, ei liiketoimintasääntöjen uudelleentoteutusta.
+
 ## Kutsurajapinta
 
 Työnkulku kutsutaan `workflow_call`-rajapinnan kautta ilman ohjelmistoversiota koskevia syötteitä. Instanssirepon kutsu käyttää yhteisen ohjelmiston `main`-haaraa:
