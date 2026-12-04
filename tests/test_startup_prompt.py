@@ -35,7 +35,7 @@ class StartupPromptTests(unittest.TestCase):
                 if entry["prompt_type"] == "startup":
                     self.assertEqual(entry["canonical_version"], "stable-bootstrap")
                     self.assertIn("current.txt", text)
-                    self.assertNotIn("version:", text.splitlines()[:5])
+                    self.assertFalse(any("version:" in line for line in text.splitlines()[:5]))
                 else:
                     self.assertIn(f"versio {entry['canonical_version']}", text.splitlines()[0])
 
@@ -64,7 +64,7 @@ class StartupPromptTests(unittest.TestCase):
             "atomisena commitina",
             "muuttumattoman tehtäväsnapshotin",
             "SHA-256-tiivisteellä",
-            "Älä odota",
+            "älä odota",
             "varsinaiseen tutkimukseen ja raportointiin",
         ):
             self.assertIn(required, text)
