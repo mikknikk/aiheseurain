@@ -25,11 +25,11 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         self.write("data/sources/registry.json", {"schema_version": "1.0.0", "sources": []})
         self.write("config/task-types/news-report.json", {
-            "schema_version": "1.0.0", "id": "news-report",
+            "schema_version": "2.0.0", "id": "news-report",
             "description": "Esimerkkitehtävätyyppi.",
             "config_schema": {"repository": "software", "path": "schemas/definitions/task-type-config/news-report.schema.json"},
             "defaults": {}, "overridable_paths": ["/search_terms"],
-            "processing": {}, "reporting": {}, "default_sources": [],
+            "processing": {"purpose": "news", "period_requirement": "required"}, "default_sources": [],
             "required_sources": [], "instruction": "docs/task-types/news-report.md", "execution_policy": {"task": {"deadline_seconds": 3600, "retry": {"max_attempts": 1, "initial_delay_seconds": 60, "multiplier": 2, "max_delay_seconds": 600, "jitter_percent": 10}}, "receiver": {"deadline_seconds": 1800, "retry": {"max_attempts": 1, "initial_delay_seconds": 30, "multiplier": 2, "max_delay_seconds": 300, "jitter_percent": 10}}},
         })
         self.write("docs/task-types/news-report.md", "# Esimerkkitehtävätyyppi\n")
@@ -47,13 +47,13 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         })
         self.write("docs/profiles/regional-context.md", "# Toinen profiili\n")
         self.write("config/topics/example-topic.json", {
-            "schema_version": "1.0.0", "topic_id": "example-topic",
+            "schema_version": "2.0.0", "topic_id": "example-topic",
             "tracking_id": str(uuid.uuid4()), "task_type": "news-report",
             "enabled": False, "profiles": ["general-news", "regional-context"],
             "interval": {"value": 7, "unit": "day"}, "initial_due_at": "2026-12-02T09:00:00+02:00", "settings": {},
             "source_registry": {"repository": "instance", "path": "data/sources/registry.json"},
             "source_selection": {"mode": "inherit", "entries": []},
-            "instruction": "docs/topics/example-topic.md",
+            "instruction": "docs/topics/example-topic.md", "publication_targets": [],
         })
         self.write("docs/topics/example-topic.md", "# Esimerkkiaihe\n")
         self.write("config/maintenance-tasks/example-integrity-review.json", {
