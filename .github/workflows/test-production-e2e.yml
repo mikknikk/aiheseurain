@@ -1,0 +1,35 @@
+name: Test production end-to-end pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - "schemas/**"
+      - "tests/test_production_e2e.py"
+      - "tests/fixtures/production-e2e/**"
+      - "requirements.txt"
+      - ".github/workflows/test-production-e2e.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Task request to Pages artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout software repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run production end-to-end simulation
+        timeout-minutes: 6
+        run: python -m unittest tests.test_production_e2e -v
