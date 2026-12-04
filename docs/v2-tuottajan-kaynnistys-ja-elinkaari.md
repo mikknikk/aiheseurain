@@ -2,7 +2,7 @@
 
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.1.0  
+**Versio:** 1.2.0  
 **Päiväys:** 4.12.2026  
 **Tila:** yhden raportintuottajan malli hyväksytty; claim/lease/heartbeat-mekanismit on poistettu; yleiskäyttöinen tuottajaprompti 2.1.2 on rekisteröity; pysyvä käynnistin ja muuttuva käynnistysohjekäsikirja on lisätty; ChatGPT:n ajoitettua tehtävää ei ole luotu tai aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
