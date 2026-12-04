@@ -49,8 +49,10 @@ def finalize(archive_root: Path, task_revision: str) -> list[str]:
         if digest != staging.get("task_sha256"):
             raise ValueError(f"{task_path}: task snapshot digest does not match staging record.")
         task = read_json(task_path)
-        if task.get("run_id") != run_id or task.get("task_class") != "production":
-            raise ValueError(f"{task_path}: task snapshot identity does not match production run.")
+        if task.get("run_id") != run_id or task.get("task_class") != run.get("task_class"):
+            raise ValueError(f"{task_path}: task snapshot identity does not match its V2 run.")
+        if task.get("task_class") not in {"tracking", "production", "maintenance"}:
+            raise ValueError(f"{task_path}: unknown V2 task class.")
         task_request = run.get("task_request")
         if not isinstance(task_request, dict):
             raise ValueError(f"{staging_path}: run is missing task_request reference.")
@@ -125,8 +127,10 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
         if task_digest != staging.get("task_sha256"):
             raise ValueError(f"{task_path}: task snapshot SHA-256 does not match staging record.")
         task = read_json(task_path)
-        if task.get("run_id") != run_id or task.get("task_class") != "production":
-            raise ValueError(f"{task_path}: task identity does not match production run.")
+        if task.get("run_id") != run_id or task.get("task_class") != run.get("task_class"):
+            raise ValueError(f"{task_path}: task identity does not match its V2 run.")
+        if task.get("task_class") not in {"tracking", "production", "maintenance"}:
+            raise ValueError(f"{task_path}: unknown V2 task class.")
         task_ref = run.get("task_request")
         if not isinstance(task_ref, dict) or task_ref.get("path") != "data/producer/tehtava.json":
             raise ValueError(f"{staging_path}: task_request path is not canonical.")
@@ -158,7 +162,7 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
     return finalized
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Finalize V2 production task/run archive records.")
+    parser = argparse.ArgumentParser(description="Finalize V2 task/run archive records.")
     parser.add_argument("--archive-root", type=Path)
     parser.add_argument("--main-root", type=Path)
     parser.add_argument("--task-revision")
