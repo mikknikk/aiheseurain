@@ -53,11 +53,7 @@ Yleiskäyttöisen v2-tuottajapromptin versiot on tallennettu hakemistoon `produc
 - `status`: promptin elinkaaren tila;
 - `notes`: tarvittaessa lyhyt huomio.
 
-Käynnistyspromptin tietueessa ylläpidetään lisäksi:
-
-- `deployed_version`: ChatGPT:n tehtäväasetuksiin kopioitu ja tekstiltään täsmäytetty versio tai `null`;
-- `deployment_verified_at`: täsmäytyksen ajankohta tai `null`;
-- käyttöönoton tila, joka erottaa luonnoksen, käyttöönottoa odottavan, aktiivisen ja estetyn promptin.
+Käynnistyspromptin rekisteritietue yksilöi pysyvän käynnistimen ja ajantasaisen `current.txt`-toimintakäsikirjan polut. Rekisteri ei väitä, että käynnistin olisi kopioitu ajoitettuun tehtävään. Ajoitetun tehtävän käyttöönotto on erillinen käyttäjän hyväksymä toimi.
 
 Tuottajapromptin käyttöä ei vahvisteta kopioimalla sitä ajastettuun tehtävään. Sen täsmällinen versio määräytyy tehtävän `software_revision`-arvon sekä tehtäväpyynnön ohjeviittauksen perusteella. Rekisteri kertoo kanonisen version; käytössä olevan ohjelmistorevision tiedosto säilyy muuttumattomana Git-historiassa.
 
@@ -74,7 +70,7 @@ Käytä muotoa `MAJOR.MINOR.PATCH`:
 ## Päivitys ja käyttöönotto
 
 1. Pysyvää käynnistintä ei päivitetä, kun toimintamalli tai tehtävänhakuohje muuttuu.
-2. Päivitä tällöin vain `current.txt)-toimintakäsikirja ohjelmistorepositorion `main`-haarassa ja tarkista sen sisältö sekä polku.
+2. Päivitä tällöin vain `current.txt`-toimintakäsikirja ohjelmistorepositorion `main`-haarassa ja tarkista sen sisältö sekä polku.
 3. Tuottajapromptin muutos tehdään uutena versiona ja rekisteröidään normaalisti. Tehtäväpyynnöt käyttävät niihin sidottua täsmällistä tuottajapromptiversiota.
 4. Pysyvän käynnistimen kopioiminen ChatGPT:n ajoitettuun tehtävään edellyttää käyttäjän erillistä hyväksyntää. Pelkkä tiedostojen tai dokumentaation päivityspyyntö ei ole lupa luoda tai muuttaa ajoitettua tehtävää.
 5. Ajoitetun tehtävän asetuksia, aikataulua, aikavyöhykettä tai kohdekeskustelua ei muuteta käynnistimen käyttöönoton yhteydessä.
@@ -89,7 +85,7 @@ Varsinainen tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattom
 
 ## Palautus aiempaan versioon
 
-Käynnistysohjeiden palautus tehdään palauttamalla `current.txt)-tiedoston aiempi sisältö uudella commitilla. Pysyvä käynnistin säilyy ennallaan. Tuottajapromptin palautus tehdään valitsemalla tehtäväpyynnön yhteensopiva, hyväksytty ohjelmistorevisio; vanhoja promptitiedostoja ei muuteta.
+Käynnistysohjeiden palautus tehdään palauttamalla `current.txt`-tiedoston aiempi sisältö uudella commitilla. Pysyvä käynnistin säilyy ennallaan. Tuottajapromptin palautus tehdään valitsemalla tehtäväpyynnön yhteensopiva, hyväksytty ohjelmistorevisio; vanhoja promptitiedostoja ei muuteta.
 
 - **1.12.0 – 4.12.2026:** lisättiin yleisprompti 2.1.1 ja käynnistysprompti 1.2.0. Molemmat käyttävät uusia operatiivisia haaranimiä `inbox` ja `arkisto`. Korjattiin yleispromptin tuottajaversion ristiriita sekä HTML-elementtien kirjoitusasut versiossa 2.1.1.
 
@@ -121,7 +117,7 @@ Käynnistysohjeiden palautus tehdään palauttamalla `current.txt)-tiedoston aie
 ## ChatGPT-tuottajan käynnistys
 
 - Pysyvä, ajoitettuun tehtävään kopioitava käynnistin on `startup/aiheseurain-chatgpt-producer-startup.txt`.
-- Käynnistin hakee jokaisella ajolla ohjelmistorepon `main)-haarasta tiedoston `startup/aiheseurain-chatgpt-producer-startup/current.txt` ja noudattaa sen ajantasaisia ohjeita.
+- Käynnistin hakee jokaisella ajolla ohjelmistorepon `main`-haarasta tiedoston `startup/aiheseurain-chatgpt-producer-startup/current.txt` ja noudattaa sen ajantasaisia ohjeita.
 - `current.txt` voi muuttua ilman, että ajoitetun tehtävän promptia tarvitsee päivittää.
 - Käynnistimen kopioiminen ChatGPT:n ajoitettuun tehtävään ja itse ajoitetun tehtävän luominen edellyttävät käyttäjän erillistä hyväksyntää. Ajoitettua tehtävää ei ole luotu.
 - Yleiskäyttöisen tuottajapromptin kanoninen versio on 2.1.2. Tehtäväkohtainen käyttö sidotaan tehtäväpyynnön ilmoittamaan muuttumattomaan ohjelmistorevisioon.
