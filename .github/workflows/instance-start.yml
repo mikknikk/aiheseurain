@@ -42,6 +42,7 @@ jobs:
         with:
           repository: mikknikk/aiheseurain
           ref: ${{ inputs.software_revision }}
+          fetch-depth: 0
           path: software
           persist-credentials: false
 
@@ -99,6 +100,7 @@ jobs:
         working-directory: software
         env:
           CURRENT_INSTANCE_REVISION: ${{ github.sha }}
+          SOFTWARE_REVISION: ${{ inputs.software_revision }}
         run: |
           if [ -f ../instance/data/tehtava.json ]; then
             INSTANCE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["instance_revision"])')
@@ -132,8 +134,9 @@ jobs:
               echo "Virhe: V2-tehtävän instanssirevisio ei ole nykyisen instanssirevision esi-isä."
               exit 1
             fi
-            if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- config docs data/sources)" ]; then
-              echo "Virhe: V2-tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut tehtävän muodostamisen jälkeen."
+            V2_SOFTWARE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["software_revision"])')
+            if ! git -C ../software merge-base --is-ancestor "$V2_SOFTWARE_REVISION" "$SOFTWARE_REVISION"; then
+              echo "Virhe: V2-tehtävän ohjelmistorevisio ei sisälly käytössä olevaan ohjelmistorevisioon."
               exit 1
             fi
             TRIGGER_MODE=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))')
