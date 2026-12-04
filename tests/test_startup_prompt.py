@@ -50,6 +50,42 @@ class StartupPromptTests(unittest.TestCase):
         self.assertNotIn("mikknikk/aiheseuranta", text)
         self.assertNotIn("raportit-inbox", text)
 
+    def test_producer_schedule_authority_and_end_report_contract(self):
+        producer = PRODUCER.read_text(encoding="utf-8")
+        startup = STARTUP.read_text(encoding="utf-8")
+        bootstrap = BOOTSTRAP.read_text(encoding="utf-8")
+
+        for prompt in (startup, bootstrap):
+            self.assertIn("Älä muuta", prompt)
+            self.assertIn("ajast", prompt.lower())
+            self.assertIn("kohdekeskustelua", prompt)
+
+        # These are prompt-contract checks, not a simulation of ChatGPT's runtime.
+        for required in (
+            "no-op ei kerro ChatGPT-ajastuksen tai ulkoisen cronin tilasta",
+            "Toimitusvirhe kertoo vain tämän ajon toimituksen epäonnistumisesta",
+            "Epäselvä ajon jälkeinen automaatioilmoitus",
+            "ilmoita tila tuntemattomaksi",
+            "Älä väitä ChatGPT-ajastuksen tai ulkoisen cronin olevan aktiivinen",
+            "Älä ehdota tai pyydä ajastuksen uudelleenaktivointia",
+        ):
+            self.assertIn(required, producer)
+
+    def test_noop_delivery_failure_and_ambiguous_automation_are_distinct(self):
+        producer = PRODUCER.read_text(encoding="utf-8")
+        cases = {
+            "no-op": ("no-op-suorituksena", "No-op ei kerro"),
+            "delivery failure": ("toimitusvirhe", "Toimitusvirhe kertoo vain"),
+            "ambiguous post-run automation": (
+                "Epäselvä ajon jälkeinen automaatioilmoitus",
+                "ilmoita tila tuntemattomaksi",
+            ),
+        }
+        for case, phrases in cases.items():
+            with self.subTest(case=case):
+                for phrase in phrases:
+                    self.assertIn(phrase, producer)
+
     def test_prompts_are_topic_independent(self):
         for path in (BOOTSTRAP, STARTUP, PRODUCER):
             text = path.read_text(encoding="utf-8").lower()
