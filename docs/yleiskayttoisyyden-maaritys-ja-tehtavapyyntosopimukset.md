@@ -11,9 +11,9 @@ Aktiiviset aiheet ja tehtävätyypit käyttävät V2-skeemoja. Profiilien, tuota
 
 ## Tehtäväpyyntö
 
-Tehtäväpyynnön aktiivinen sopimus on 2.0.0. Se kattaa `tracking`-, `production)- ja `maintenance)-tehtäväluokat. Kaikilla luokilla on sama tehtäväjono, aktiivisen tehtävän polku, run-tietue, tapahtumahistoria, toimituskuori, vastaanotto ja arkistointi.
+Tehtäväpyynnön aktiivinen sopimus on 2.0.0. Se kattaa `tracking`-, `production`)- ja `maintenance`)-tehtäväluokat. Kaikilla luokilla on sama tehtäväjono, aktiivisen tehtävän polku, run-tietue, tapahtumahistoria, toimituskuori, vastaanotto ja arkistointi.
 
-Aktiivinen tehtävä on `data/producer/tehtava.json`. Jonottavat ehdokkaat ovat `data/producer/tehtavajono/)-hakemistossa ja ajon operatiivinen tila `data/producer/runs/)-hakemistossa.
+Aktiivinen tehtävä on `data/producer/tehtava.json`. Jonottavat ehdokkaat ovat `data/producer/tehtavajono/`)-hakemistossa ja ajon operatiivinen tila `data/producer/runs/`)-hakemistossa.
 
 ## Tunnisteet
 
