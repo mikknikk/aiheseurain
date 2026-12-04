@@ -1,26 +1,31 @@
-# JSON Schema -hakemisto
+# Skeemat
 
-Kaikki yhteiset tietosopimukset käyttävät JSON Schema Draft 2020-12 -standardia. Jokaisella itsenäisellä sopimuksella on pysyvä HTTPS-URI-muotoinen `$id`, oma semanttinen versio ja paikalliset suhteelliset `$ref`-viittaukset. URI:n muoto on `https://schemas.aiheseurain/<vastuualue>/<sopimus>.schema.json`. URI on skeeman pysyvä tunniste, ei nouto-osoite; validointi käyttää vain repositorion paikallisia tiedostoja. Aktiivinen järjestelmä käyttää tehtäväpyynnön, toimituksen, ajon ja tapahtumien V2-sopimuksia kaikissa tehtäväluokissa. V1-sopimuksia ei käytetä rinnakkaisina toimintapolkuina. Määritysten V2-sopimukset ovat: tehtävätyyppi `2.0.0`, tracking-määritys `2.0.0` sekä production-tehtävän ja julkaisukohteen määritykset `1.0.0`.
+Aiheseurainin aktiivinen runtime käyttää vain V2-sopimuksia. Vanhat runtime-V1-skeemat poistetaan; arkistossa säilytettävää vanhaa aineistoa ei validoida aktiivisen järjestelmän syötteenä.
 
-## Vastuualueet
+## Aktiiviset runtime-sopimukset
 
-Yleiskäyttöisyyden määritys- ja tehtäväpyyntömallin suunnitteluratkaisu on dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](../docs/yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md). Tehtäväpyynnön 2.0.0- ja toimitusmetatietojen 2.0.0–2.2.0-skeemat ovat aktiiviset sopimukset. Määritysskeemoihin on lisätty rinnakkaiset yleiskäyttöiset sopimukset: `task-type-v2.schema.json`, `topic-v2.schema.json`, `production-task.schema.json` ja `publication-target.schema.json`. Tehtäväpyynnön 2.0.0, toimitusmetatietojen 2.0.0 sekä kanonisen run- ja tapahtumaskeemojen 2.0.0 versiot on toteutettu. Vastaanoton, arkistoinnin ja julkaisujen suorittavat käsittelypolut toteutetaan erillisissä tiketeissä.
+| Osa | Skeema | Versio |
+|---|---|---:|
+| Tehtäväpyyntö | [task-request-v2.schema.json](task/task-request-v2.schema.json) | 2.0.0 |
+| Run-tietue | [run-v2.schema.json](receiver/run-v2.schema.json) | 2.0.0 |
+| Tapahtuma | [event-v2.schema.json](receiver/event-v2.schema.json) | 2.0.0 |
+| Toimitusmetadata | [delivery-metadata-v2.schema.json](delivery/delivery-metadata-v2.schema.json) | 2.3.0 |
+| Tracking-aihe | [topic-v2.schema.json](configuration/topic-v2.schema.json) | 2.0.0 |
+| Tehtävätyyppi | [task-type-v2.schema.json](configuration/task-type-v2.schema.json) | 2.0.0 |
 
+## Muut aktiiviset määrityssopimukset
 
+Profiilien, maintenance-tehtävien, production-tehtävien, manuaalipyyntöjen, jonoehdokkaiden ja instanssin asetusten skeemat ovat erillisiä määrityssopimuksia. Niiden oma skeemaversio ei tarkoita vaihtoehtoista runtime-versiota.
 
-Skeemojen tavoiterakenteessa erotetaan määritysten lisäksi tehtäväpyyntö, toimituksen yhteiset metatiedot, tehtävätyyppikohtaiset tulosaineistot ja julkaisumuotokohtaiset sisällöt. Yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate on kuvattu dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](../docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md). V2-tehtäväpyyntö, toimitusmetatiedot, run-, vastaanotto- ja julkaisuskeemat tukevat kaikkia tehtäväluokkia ja tyypitettyjä artefakteja. Tuottajan jonoehdokkaalla on erillinen skeema.
-- `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
-- `configuration/`: tehtävätyypit, aihemääritykset, production- ja maintenance-tehtävät, julkaisukohteet, profiilit, lähderekisteri ja ehdotukset.
-- `task/`: tyypitetty tehtäväpyyntö, luokkakohtaiset viittaukset ja asetussnapshotin rakenne. Tehtäväpyynnön käyttö on kuvattu [tietosopimusohjeessa](../docs/task-request.md).
-- `producer/`: V2-tehtäväjonon ehdokastietueen skeema. Aktiivinen tehtävä käyttää suoraan V2-tehtäväpyynnön skeemaa.
-- `delivery/`: yleinen toimitus, artefaktimanifestit, julkaisupyynnöt, havainnot ja laaduntarkistukset. V2:n pääskeema on `delivery-metadata-v2.schema.json`; esimerkit ovat `delivery-tracking-v2-example.json`, `delivery-production-v2-example.json` ja `delivery-maintenance-v2-example.json`.
-- `receiver/`: kanoniset V2-ajotiedot, tapahtumat ja ylläpitotiedot. V2-pääskeemat ovat `run-v2.schema.json` ja `event-v2.schema.json`; esimerkit ovat `run-tracking-v2-example.json`, `run-production-v2-example.json`, `run-maintenance-v2-example.json` sekä kolme `event-*-v2-example.json`-tiedostoa.
+## Esimerkit
 
-Vaiheessa 2 luotu `schemas/definitions/instance.schema.json` säilyy instanssin perustietojen ainoana skeemana; sitä ei kopioida.
+- [Avoimen seurantajakson tehtäväpyyntö](examples/task-tracking-v2-example.json)
+- [Tracking-toimitus 2.3.0](examples/delivery-tracking-v2-example.json)
+- [V2-run](examples/run-v2-example.json)
+- [Instanssin perustiedot](examples/instance-valid.json)
 
-## Käyttö ja versiointi
+Kaikki skeemat ja paikalliset viittaukset tarkistetaan komennolla:
 
-Tehtäväpyynnön 2.0.0 ja toimitusmetatietojen 2.0.0/2.2.0 skeemat ovat rinnakkaisia sopimuksia. Toimitusmetatietojen 2.2.0 vaatii jokaiselle julkaisupyynnölle nimestä johdetun pysyvän `publication_id`-slug-tunnisteen; 2.0.0 ja 2.1.0 säilyvät luettavina ilman tätä kenttää. V2-run- ja tapahtumaskeemat on lisätty rinnakkaisina; vastaanoton ja julkaisujen suoritus- ja tilaskeemat versioidaan erikseen. Määritysskeemat käyttävät yhtä V2-mallia; vanhoja instanssimäärityksiä ei validoida aktiivisina määrityksinä. Yhteensopimattomat muutokset saavat uuden MAJOR-version. Instanssimääritykset, esimerkit, promptit, validointi ja testit päivitetään saman toteutuskokonaisuuden yhteydessä. Vanhoja toimituksia tai julkaisuja ei muuteta takautuvasti.
-Jokainen itsenäinen JSON-tietue validoidaan omaa pääskeemaansa vasten. `resolved_config` validoidaan lisäksi tehtävätyypin ilmoittamaa asetusskeemaa vasten. `events.jsonl` validoidaan rivi kerrallaan. Suhteelliset viittaukset ratkaistaan saman muuttumattoman ohjelmistorevision tiedostoista, ei verkosta tai liikkuvasta haarasta. Rakenteellinen validointi ei korvaa monen tiedoston toiminnallista validointia. V2-toimituksen sisäiset artefakti- ja julkaisupyyntöviittaukset tarkistetaan funktiolla `scripts/validate_delivery.py::validate_delivery_references`. Tehtäväpyynnön, run-tietueen ja toimituksen alkuperärevisioiden yhtäpitävyys tarkistetaan kerran vastaanoton yhdistetyssä validoinnissa (`scripts/v2_receiver.py::validate_delivery_packet`); historiallista tehtävärevisiota ei verrata vastaanottimen nykyiseen ohjelmistorevisioon. Artefaktien sisältö varmennetaan vastaanottajan delivery commit -revisiosta polun, koon ja SHA-256-summan avulla. run-tietueiden toimitus-, artefakti- ja julkaisukytkennät sekä tapahtumavirran järjestys tarkistetaan funktioilla `scripts/validate_run.py::validate_run_references` ja `validate_event_stream`.
-
-Versiointi on semanttinen: PATCH yhteensopiville korjauksille, MINOR yhteensopiville lisäyksille ja MAJOR yhteensopimattomille muutoksille. Julkaistua MAJOR-versiota ei muuteta hiljaisesti. Tehtäväpyyntö ja toimitusmetatiedot sisältävät oman `schema_version`-kenttänsä.
+```bash
+python scripts/validate_schemas.py --check-schemas
+```
