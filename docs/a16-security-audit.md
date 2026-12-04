@@ -16,9 +16,9 @@ Kaikkien haarojen on oltava mukana. Puuttuva tai ylimääräinen haara, allowlis
 
 ## 2. Git-historia ja julkisten polkujen allowlist
 
-`scripts/scan_public_repository.py` tarkistaa kaikkien kolmen haaran saavutettavan commit-historian ja blob-objektit. Myös nykyisestä haaran kärjestä poistettu sisältö tarkistetaan, jos se on säilynyt historiassa. Nykyisten haarakärkien tiedostopolut tarkistetaan haarakohtaista allowlistiä vasten:
+`scripts/scan_public_repository.py` tarkistaa kaikkien kolmen haaran saavutettavan commit-historian ja blob-objektit. Haarakohtainen polkuallowlist on instanssikohtainen määritys, joten se luetaan instanssireposta eikä ohjelmistoreposta. Myös nykyisestä haaran kärjestä poistettu sisältö tarkistetaan, jos se on säilynyt historiassa. Nykyisten haarakärkien tiedostopolut tarkistetaan haarakohtaista allowlistiä vasten:
 
-`config/security/instance-public-paths.json`
+instanssirepositorion `config/security/instance-public-paths.json`
 
 Arkistohaaran allowlist sisältää muuttumattomat toimituspaketit, tehtävä-/run-arkistot, karanteenin sekä #344:n erilliset `publication-intents/**`- ja `run-archives/**`-tietueet. Main-haaran `data/**` sisältää operatiivista V2-tilaa ja arkistointikuitteja; Pages-rakentaja julkaisee siitä riippumatta vain eksplisiittisesti varmennetut julkaisupolut.
 
