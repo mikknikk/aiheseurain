@@ -243,9 +243,27 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         if delivery is not None:
             delivery_path = self.instance / "deliveries/test/delivery.json"
             self.write(delivery_path, delivery)
-        if run is not None:
-            run_path = self.instance / "data/producer/runs" / task["run_id"] / "run.json"
-            self.write(run_path, run)
+        if run is None:
+            if task["task_class"] == "tracking":
+                task_ref = {key: task.get(key) for key in ("tracking_id", "topic_id", "task_type")}
+            elif task["task_class"] == "production":
+                task_ref = {key: task.get(key) for key in ("production_task_id", "task_type")}
+                if "topic_id" in task:
+                    task_ref["topic_id"] = task.get("topic_id")
+            else:
+                task_ref = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope")}
+            run = {
+                "schema_version": "2.0.0", "task_class": task["task_class"],
+                "run_id": task["run_id"], "instance_revision": task["instance_revision"],
+                "issued_at": task["issued_at"], "deadline_at": task["deadline_at"],
+                "task_request": {
+                    "schema_version": "2.0.0", "path": "data/producer/tehtava.json",
+                    "revision": task["instance_revision"],
+                },
+                "task_ref": task_ref, "trigger": task["trigger"],
+            }
+        run_path = self.instance / "data/producer/runs" / task["run_id"] / "run.json"
+        self.write(run_path, run)
         return validate(self.instance, self.software, self.revisions, path, delivery_path, run_path)
 
     def test_valid_tracking_snapshot_and_open_period(self):
@@ -302,10 +320,10 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         task["instructions"][1]["revision"] = self.software_sha
         self.assertTrue(any("instructions[1].revision" in error for error in self.validate_task(task)))
 
-    def test_software_file_reference_revision_is_informational(self):
+    def test_instance_instruction_reference_revision_must_match_snapshot(self):
         task = self.tracking_task()
         task["instructions"][0]["revision"] = "d" * 40
-        self.assertFalse(any("instructions[0].revision" in error for error in self.validate_task(task)))
+        self.assertTrue(any("instructions[0].revision" in error for error in self.validate_task(task)))
 
     def test_v2_input_reference_is_revision_pinned(self):
         task = self.production_task()
