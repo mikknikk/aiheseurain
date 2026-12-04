@@ -98,6 +98,8 @@ def load_history(root: Path, archive_root: Path | None = None) -> tuple[list[dic
         for run_path in sorted(run_root.glob("*/run.json")):
             run = read_json(run_path)
             if run.get("schema_version") != "2.0.0":
+                if archive_root is not None and run_root == archive_root / "runs":
+                    continue
                 raise ValueError(f"{run_path}: vain V2-run-tietueet ovat aktiivisen historian lähde.")
             if run.get("run_id") != run_path.parent.name:
                 raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
@@ -720,7 +722,6 @@ def build_task(
             "created_at": issued_at, "updated_at": issued_at,
         }
     elif task_class == "production":
-    elif task_class == "production":
         payload = selected["payload"]
         production_id = payload["production_task_id"]
         definition = production_tasks[production_id]
@@ -1000,13 +1001,12 @@ def process_instance(
     ]
     active_v2.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
     for active_run in active_v2:
-        if active_run.get("task_class") == "production":
-            active_task_path = root / "data/producer/tehtava.json"
-            if not active_task_path.is_file():
-                raise ValueError("Aktiivisen V2-ajon data/producer/tehtava.json puuttuu.")
-            active_task = read_json(active_task_path)
-            if active_task.get("run_id") != active_run.get("run_id"):
-                raise ValueError("Aktiivinen V2-tehtävä ja run-tietue eivät vastaa toisiaan.")
+        active_task_path = root / "data/producer/tehtava.json"
+        if not active_task_path.is_file():
+            raise ValueError("Aktiivisen V2-ajon data/producer/tehtava.json puuttuu.")
+        active_task = read_json(active_task_path)
+        if active_task.get("run_id") != active_run.get("run_id"):
+            raise ValueError("Aktiivinen V2-tehtävä ja run-tietue eivät vastaa toisiaan.")
         deadline = active_run.get("deadline_at")
         if not isinstance(deadline, str):
             raise ValueError(f"{active_run.get('run_id')}: aktiiviselta V2-ajolta puuttuu määräaika.")
