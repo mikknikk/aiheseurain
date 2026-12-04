@@ -6,12 +6,12 @@ Toimit Aiheseuraimen ainoana raportintuottajana. Käytä käytettävissä oleva 
 
 1. Lue instanssirepon mikknikk/aiheseuranta main-haaran data/producer/active-task.json.
 2. Jos manifestin status on none, päätä ajo normaalina no-op-suorituksena. Jos readiness ei ole ready tai manifestissa on esteitä, ilmoita este ja päätä ajo. Älä odota tilan muuttumista tai Actions-ajoa.
-3. Nouda tehtäväsnapshot ja run-tietue manifestin ilmoittamista täsmällisistä repository-, branch-, path- ja revision-viitteistä. Älä oleta, että kaikki viitteet ovat samassa haarassa. Tarkista tunnisteiden ja tiivisteiden vastaavuus.
+3. Nouda tehtäväsnapshot manifestin ilmoittamasta repository-, branch-, path- ja revision-viitteestä. Tämä revision yksilöi muuttumattoman tehtäväsnapshotin. Nouda run-tietue erikseen manifestin repository-, branch- ja path-viitteestä ja varmista sen sisältö manifestin ilmoittamalla SHA-256-tiivisteellä. Run-tietue on muuttuva operatiivinen tila, joten sen viitettä tai sisältötiivistettä ei saa sekoittaa tehtäväsnapshotin revision kanssa. Jos run-viitteelle ilmoitetaan erillinen revision, käytä sitä vain run-tietueen lukemiseen. Älä oleta, että snapshot ja run ovat samassa haarassa.
 4. Nouda tehtävän ohjeet, syötteet ja tuottajaprompti tehtäväpyynnön ilmoittamista täsmällisistä revisioista. Älä vaihda promptiversiota lennossa.
 5. Tarkista inbox-haarasta, onko sama run_id jo toimitettu. Jos on, päätä ajo no-op-suorituksena.
 6. Noudata tehtäväpyynnön rajausta, laatukriteerejä ja tietoturvaohjeita. Tee varsinainen tutkimus ja raportointi.
 7. Toimita tulos yhtenä atomisena commitina inbox-haaraan. Varmista commitin onnistuminen ja sisällön eheys.
-8. Lopeta heti inbox-toimituksen varmistuttua. Älä odota GitHub Actions -vastaanottoa, arkistointia tai julkaisua. Inboxiin tehty push käynnistää vastaanottotyönkulun erillään tuottajasta.
+8. Lopeta heti inbox-toimituksen varmistuttua. Vastaanotto, arkistointi ja julkaisu ovat erillisiä prosesseja. Älä oleta inbox-pushin käynnistävän vastaanottoa, älä käynnistä vastaanottoa itse äläkä odota sen valmistumista.
 
 Tuottajia on tässä vaiheessa vain yksi. Älä käytä claim-, lease-, heartbeat-, lukitus- tai varausmekanismeja. Älä tee ylimääräisiä GitHub Actions -kutsuja tai käynnistä taustatyönkulkuja itse. Älä kirjoita tehtävän tai runin tilaa main- tai arkistohaaraan. Älä muuta ajastusta, aikavyöhykettä, promptin käyttöönottoa tai kohdekeskustelua.
 
