@@ -177,6 +177,18 @@ class InstanceConfigIntegrityTests(unittest.TestCase):
         )
         self.assertTrue(any("GitHub Actions schedule" in error for error in self.errors()))
 
+    def test_queue_workflow_rejects_push_trigger(self) -> None:
+        self.write("config/instance.json", {
+            "timezone": "Europe/Helsinki",
+            "queue_policy": {"check_interval_minutes": 15},
+        })
+        self.write(".github/workflows/queue-check.yml", "on:\n  push:\n  workflow_dispatch:\n")
+        self.assertTrue(any("push-käynnistys" in error for error in self.errors()))
+
+    def test_receiver_workflow_rejects_push_trigger(self) -> None:
+        self.write(".github/workflows/receive-v2.yml", "on:\n  push:\n  workflow_dispatch:\n")
+        self.assertTrue(any("push-käynnistys" in error for error in self.errors()))
+
     def test_topic_tracking_id_must_be_uuid4(self) -> None:
         path = self.root / "config/topics/example-topic.json"
         topic = json.loads(path.read_text(encoding="utf-8"))
