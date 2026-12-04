@@ -12,7 +12,7 @@ import yaml
 PINNED_REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*(?:\[[A-Za-z0-9_,.-]+\])?==[A-Za-z0-9][A-Za-z0-9.!+_-]*(?:\s*;.*)?$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 DOCKER_DIGEST = re.compile(r"^docker://.+@sha256:[0-9a-f]{64}$")
-INTERNAL_MAIN_REUSABLE_WORKFLOW = re.compile(r"^mikknikk/aiheseurain/[.]github/workflows/[a-z0-9-]+-instance[.]yml@main$")
+INTERNAL_MAIN_REUSABLE_WORKFLOW = re.compile(r"^mikknikk/aiheseurain/[.]github/workflows/(?:instance-start|queue-instance|publish-pages-instance|security-audit-instance|receive-v2-instance|orchestrate-v2-instance|approve-v2-warning-instance|archive-terminal-v2-instance)[.]yml@main$")
 PERMISSION_VALUES = {"read", "write", "none"}
 PERMISSION_SCOPES = {
     "actions", "attestations", "checks", "contents", "deployments", "discussions",
