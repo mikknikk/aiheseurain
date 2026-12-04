@@ -90,7 +90,7 @@ def finalize(archive_root: Path, task_revision: str) -> list[str]:
 
 
 def finalize_main(main_root: Path, task_revision: str | None, instance_repository: str) -> list[str]:
-    """Finalize main-branch V2 task preparation after the snapshot CAS commit."""
+    """Finalize main-branch V2 task preparation after the active task file commit."""
     if task_revision is not None and not SHA.fullmatch(task_revision):
         raise ValueError("task_revision must be a 40-character lowercase commit SHA.")
     if not isinstance(instance_repository, str) or "/" not in instance_repository:
@@ -149,18 +149,8 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
             run_path.parent.mkdir(parents=True, exist_ok=True)
             run_path.write_bytes(run_bytes)
             events_path.write_bytes(events_bytes)
-        manifest = {
-            "schema_version": "1.0.0",
-            "status": "active",
-            "readiness": "ready",
-            "blockers": [],
-            "updated_at": run.get("issued_at"),
-            "instance_repository": instance_repository,
-            "task_class": "production",
-            "run_id": run_id,
-        # Tehtävä on itse data/producer/tehtava.json-tiedostossa. Sen revision
-        # tallennetaan run.task_request-viitteeseen; erillistä aktiivisuusmanifestia
-        # tai tehtäväsnapshotin kopiota ei tarvita.
+        # Aktiivinen tehtävä on itse data/producer/tehtava.json-tiedostossa.
+        # Sen täsmällinen revision tallennetaan run.task_request-viitteeseen.
         staging_path.unlink()
         finalized.append(run_id)
     if staging_root.exists() and not any(staging_root.iterdir()):
