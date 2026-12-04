@@ -313,17 +313,17 @@ def process_inbox(
         if task_reference.get("repository") != "instance":
             quarantine(metadata_path, "unsupported_task_request_repository")
             continue
-        task_path = task_reference.get("path")
-        expected_task_path = (
-            f"data/producer/tasks/{run_id}/task.json" if is_main_run
-            else f"tasks/{run_id}/task.json"
-        )
-        if task_path != expected_task_path:
+        if task_reference.get("path") != "data/producer/tehtava.json":
             quarantine(metadata_path, "task_request_path_mismatch")
             continue
         try:
-            task = git_show(operational_root, task_reference.get("revision", ""), task_path)
-        except ReceiverError as error:
+            if is_main_run:
+                # Aktiivinen tehtävä haetaan täsmälleen tehtävän muodostaneesta commitista.
+                task = git_show(operational_root, task_reference.get("revision", ""), task_reference["path"])
+            else:
+                # Arkistossa tehtävästä on muuttumaton, run-kohtainen kopio.
+                task = read_json(safe_path(archive_root, f"tasks/{run_id}/task.json"))
+        except (ReceiverError, OSError) as error:
             quarantine(metadata_path, f"task_request_snapshot_unavailable:{error}")
             continue
         if task.get("run_id") != run_id:
