@@ -623,7 +623,7 @@ Raportintekijä ei keksi puuttuvia asetuksia tai tunnisteita, muuta tehtäväpyy
 
 Toimituspakettiin tuotetaan vain tehtävätyypin määrityksessä sallitut roolit ja tiedostot. `metadata.json` muodostetaan, kun tuottaja pystyy muodostamaan toimituksen. Sisältötiedostojen roolit, mediatyypit, parametrit ja määrät määräytyvät tehtävätyypin mukaan. Tiedostoluettelo vastaa todellisia tiedostoja, ja polut, koot sekä SHA-256-tiivisteet ilmoitetaan oikein. Tuottajan tulostila (`success`, `partial`, `no_report` tai `failed`) valitaan todellisen tilanteen ja tehtävätyypin sopimuksen perusteella. Raportintekijä ei julkaise itse eikä muuta aiemmin julkaistua RSS-historiaa; toimitus tehdään vain tehtäväpyynnön sallimaan vastaanottokohteeseen.
 
-Yhteinen perusprompti on versionhallittu osa ohjelmistorepoa ja sen sisältö kiinnittyy tehtävän `software_revision`-arvoon. Käytössä oleva sisältö on muuttumaton kyseisessä commitissa. Promptin semanttinen versio voidaan ilmoittaa muutosten arviointia varten: PATCH korjaa rajattuja epäselvyyksiä, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti vastuita tai toimintatapaa. Aiemmat promptiversiot säilyvät Git-historiassa. Ajastettujen ChatGPT-tehtävien käynnistyskehotteet ja niiden versionhallinta ovat tästä erillisiä; A14 ei anna lupaa muuttaa ajastettuja tehtäviä tai niiden asetuksia.
+Yhteinen perusprompti on yksi muokattava tiedosto `prompts/producer/current.txt`, joka luetaan ohjelmistorepositorion `main`-haarasta. Tehtäväpyyntöön ei tallenneta promptiversiota, polkua, revisiota tai tiivistettä. Muutokset säilyvät tavallisessa Git-historiassa. Käynnistyspromptin pysyvä runko ja dynaamisesti haettava nykyinen käynnistysohje ovat erillinen käyttöönoton osa; tämä suunnitelma ei anna lupaa muuttaa ajastettuja tehtäviä tai niiden asetuksia.
 
 Peruspromptia arvioidaan toistettavilla testitapauksilla ja toimintaa arvioivilla kriteereillä; täsmälleen saman sanamuodon tuottamista ei vaadita. Testit kattavat vähintään: kelvollisen tehtäväpyynnön ja onnistuneen toimituksen; puuttuvan tai virheellisen tehtäväpyynnön; puuttuvan tai väärän Git-revision; ristiriitaiset ohjeet; lähdesivun prompt injection -yrityksen; epäonnistuneen lähdeavauksen; ristiriitaiset lähdetiedot; vahvistamattoman väitteen; aikavälin ulkopuolisen täydennyksen; osittaisen seurannan ja `partial`-tuloksen; `no_report`- ja `failed`-tilanteet; sekä puuttuvan, ylimääräisen tai väärän roolin toimitustiedoston. Arviointikriteerit kattavat tehtäväpyynnön noudattamisen, lähteiden jäljitettävyyden, epävarmuuden käsittelyn, aikarajausten noudattamisen, toimituksen oikean rakenteen ja turvallisuusrajojen säilymisen.
 
@@ -649,15 +649,15 @@ prompts/
 
 Yleistä tuottajapromptia ylläpidetään yhtenä muokattavana tiedostona `prompts/producer/current.txt`. Käynnistyspromptin pysyvä runko ja ajantasainen käynnistysohje sijaitsevat `prompts/startup/`-hakemistossa. Erillistä promptirekisteriä, promptien versionumerointia tai versiohakemistoa ei ylläpidetä. Tuottajaprompti ja käynnistysohje luetaan ohjelmistorepositorion `main`-haarasta.
 
-Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena tiedostona; aiempaa tiedostoa ei ylikirjoiteta eikä versionumeroa käytetä uudelleen. Semanttinen versionumerointi toimii seuraavasti: PATCH korjaa rajatun epäselvyyden tai virheen, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti promptin vastuuta, toimintatapaa tai yhteensopivuutta. Git-historia säilyttää aiemmat versiot.
+Promptit ovat muokattavia `.txt`-tiedostoja. Yleinen tuottajaprompti ja ajantasainen käynnistysohje ovat omissa `current.txt`-tiedostoissaan. Erillistä promptien versiohakemistoa, versionumerointia tai rekisteriä ei ylläpidetä; Git-historia säilyttää aiemmat sisällöt.
 
-Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa instanssirepositorion määritystiedostoissaan. Niitä ei kopioida yhteiseen promptiin. Tehtäväpyynnön `instructions`-taulukko viittaa yhteiseen tuottajan peruspromptiin ensimmäisenä ohjeena ja muihin ohjeisiin hyväksytyssä lukemisjärjestyksessä. Käytössä oleva sisältö haetaan aina täsmälleen tehtävän `software_revision`- ja `instance_revision`-revisioista; muuttuvaa `main`-haaraa ei käytetä.
+Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa instanssirepositorion määritystiedostoissaan. Niitä ei kopioida yhteiseen promptiin. Tehtäväpyynnön `instructions`-taulukko sisältää tehtävän kannalta pakolliset tekniset ja aihekohtaiset ohjeet. Ne haetaan muuttumattomista `software_revision`- ja `instance_revision`-revisioista. Yleinen tuottajaprompti ja käynnistysohje luetaan erikseen ohjelmistorepositorion `main`-haarasta.
 
-Käynnistyspromptin päivittäminen GitHubissa ei muuta ChatGPT:n ajastetun tehtävän asetuksia. Uuden version käyttöönotto edellyttää käyttäjän nimenomaista lupaa, tekstin kopiointia ja koko sisällön täsmäytystä. Ajastusta, aikavyöhykettä, tehtävän muita asetuksia tai kohdekeskustelua ei muuteta samalla ilman erillistä valtuutusta. Käynnistyspromptin ajo estetään, jos sen tunniste, käytössä oleva versio tai rekisterin käyttöönoton tila on ristiriidassa.
+Käynnistyspromptin pysyvän rungon kopioiminen tai muuttaminen ChatGPT:n ajastetussa tehtävässä edellyttää käyttäjän nimenomaista lupaa. Repositoriossa päivittyvä `current.txt`-ohje haetaan automaattisesti seuraavalla käynnistyskerralla. Ajastusta, aikavyöhykettä, tehtävän muita asetuksia tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
 
 Myöhemmässä kehityksessä voidaan muodostaa valmiiksi koottuja, tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista sekä tehtävätyypin, profiilien ja aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähdetiedostoihin, revisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
 
-Tämä malli määrittelee promptien tiedostomuodon, rakenteen, versionhallinnan ja kopioitavuuden. Se ei luo varsinaisia promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja tai automaatiomuutoksia eikä muuta nykyisiä ajastettuja tehtäviä.
+Tämä malli määrittelee promptien yksinkertaisen tiedostorakenteen ja ylläpitotavan. Erillisiä promptirekisteritietueita, versiohakemistoja tai tehtäväkohtaisia promptiviitteitä ei luoda. Se ei anna lupaa muuttaa nykyisiä ajastettuja tehtäviä.
 
 ### 2.3 Toimitustapa: ChatGPT:n ajastettu tehtävä ja Codex Connector
 
@@ -1497,7 +1497,7 @@ V2-tehtäväpyyntöä ja v2-toimitusta varten määriteltiin yleiskäyttöisen t
 
 Ehdotettu pysyvä tunniste on `aiheseurain-general-producer`, tiedostopolku `prompts/producer/aiheseurain-general-producer/v2.0.0.txt` ja yhteensopivuus tehtäväpyyntö- ja toimitusmetatietoversioiden 2.0.0 kanssa. Prompti käsittelee tracking-, production- ja maintenance-luokat, muodostaa yleiset artefaktit ja julkaisupyynnöt eikä julkaise itse.
 
-Promptien rekisteri on tällä hetkellä tyhjä eikä kanonisia promptitekstejä ole lisätty. Promptitekstin ja rekisteritietueen luonti on erotettu tikettiin [#316](https://github.com/mikknikk/aiheseurain/issues/316), joka odottaa käyttäjän nimenomaista hyväksyntää. Ajastettua tehtävää, käynnistyspromptia tai kohdekeskustelua ei muuteta.
+Promptien nykyiset tekstit on lisätty `prompts/`-hakemistoon. Yleinen tuottajaprompti ja käynnistysohje ovat muokattavia `current.txt`-tiedostoja; erillistä rekisteriä ei ylläpidetä. ChatGPT:n ajoitettua tehtävää ei ole luotu tai muutettu.
 
 
 ### 2.7 Jaettava ohjelmisto ja erilliset instanssit

@@ -820,7 +820,7 @@ Vaatimusmäärittely täyttää tavoitteensa, kun toteutuksen suunnittelussa voi
 
 ## 14. Raportintekijän yhteinen perusprompti ja tuottajakohtaiset ohjeet
 
-Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton, jaettavaan ohjelmistoon kuuluva toimintamäärittely. Se on sidottu tehtävän `software_revision`-revisioon ja viitataan tehtäväpyynnön `instructions`-taulukossa ensimmäisenä ohjeena. Perusprompti määrittelee yleiset vastuut, tehtäväpyynnön ja `resolved_config`-määrityksen noudattamisen, tutkimustyön toimintaperiaatteet, lähteiden käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimukset. Se ei määrittele aihekohtaisia tutkimuskohteita tai tehtävätyypin sisältövaatimuksia.
+Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton, jaettavaan ohjelmistoon kuuluva toimintamäärittely. Se luetaan ohjelmistorepositorion `main`-haarasta tiedostosta `prompts/producer/current.txt`, eikä sitä kiinnitetä tehtävän `software_revision`-arvoon tai kopioida tehtäväpyyntöön. Perusprompti määrittelee yleiset vastuut, tehtäväpyynnön ja `resolved_config`-määrityksen noudattamisen, tutkimustyön toimintaperiaatteet, lähteiden käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimukset. Se ei määrittele aihekohtaisia tutkimuskohteita tai tehtävätyypin sisältövaatimuksia.
 
 Käynnistyskehote ja yhteinen perusprompti ovat eri artefakteja: käynnistyskehote hakee aktiivisen tehtäväpyynnön, kun taas perusprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmistorevisiosta. Raportintekijä tarkistaa tehtävän tunnisteet, määräajat, aikavälin, revisiot ja `resolved_config`-määrityksen ennen ohjeiden soveltamista. Ohjeet luetaan täsmälleen tehtäväpyynnön järjestyksessä: yhteinen perusprompti, tehtävätyypin ohje, järjestetyt profiiliohjeet ja aihekohtainen ohje. Rakenteiset syötteet luetaan tehtäväpyynnön ilmoittamista repositorioista, poluista ja revisioista.
 
@@ -853,11 +853,11 @@ Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena
 
 Tuottaja lukee yleisen promptin `prompts/producer/current.txt`-tiedostosta ohjelmistorepositorion `main`-haarasta. Käynnistysohje haetaan vastaavasti käynnistyspromptin ajantasaisesta `current.txt`-tiedostosta. Tehtävän aihe-, profiili- ja tehtävätyyppikohtaiset ohjeet haetaan tehtäväpyynnön ilmoittamasta muuttumattomasta instanssirevisiosta. `software_revision` säilyttää tiedon tehtävän muodostamisessa käytetystä ohjelmistorevisiosta, mutta yleistä promptia ei kiinnitetä siihen.
 
-Käynnistyspromptin päivittäminen GitHubissa ei muuta jo ajastetun tehtävän asetuksia. Käyttöönotto edellyttää käyttäjän nimenomaista lupaa, uuden tekstin kopiointia ja koko tekstin täsmäytystä. Ajastusta, aikavyöhykettä, muita tehtäväasetuksia tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta. Rekisterin ja käytössä olevan tekstin ristiriita estää kyseisen käynnistyspromptin käytön.
+Pysyvän käynnistyspromptin kopioiminen tai muuttaminen ChatGPT:n ajastetussa tehtävässä edellyttää käyttäjän nimenomaista lupaa. Repositoriossa ylläpidettävä ajantasainen `current.txt`-käynnistysohje haetaan seuraavalla käynnistyskerralla. Ajastusta, aikavyöhykettä, muita tehtäväasetuksia tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
 
 Myöhemmin voidaan muodostaa valmiiksi koottuja tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista ja tehtävätyypin, profiilien sekä aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähderevisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
 
-Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon, tyypit, rekisterin, versionhallinnan ja käyttöönoton jäljitettävyyden. Se ei itsessään luo promptitekstejä, rekisteritietueita, testejä, integraatioita, työnkulkuja eikä muuta nykyisiä ajastettuja tehtäviä.
+Tämä vaatimus määrittelee promptien `.txt`-tiedostomuodon ja yksinkertaisen ylläpitotavan. Erillistä promptirekisteriä tai versiohakemistoa ei ylläpidetä. Se ei itsessään muuta nykyisiä ajastettuja tehtäviä.
 
 ## 15. Muutokset
 
