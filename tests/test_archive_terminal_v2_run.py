@@ -38,7 +38,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
         archive.mkdir()
         self.git_init(main)
         self.git_init(archive)
-        (archive / "README.md").write_text("archive fixture\\n", encoding="utf-8")
+        (archive / "README.md").write_text("archive fixture\n", encoding="utf-8")
         run_id = "terminal-production-run"
         task = json.loads((Path(__file__).resolve().parents[1] / "schemas/examples/task-production-v2-example.json").read_text())
         run = json.loads((Path(__file__).resolve().parents[1] / "schemas/examples/run-production-v2-example.json").read_text())
@@ -57,7 +57,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
         run["receiver_status"] = "accepted"
         task_path = main / "data/producer/tehtava.json"
         task_path.parent.mkdir(parents=True)
-        task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         task_revision = self.commit(main, "add active V2 task file")
         run["task_request"]["revision"] = task_revision
         run_dir = main / "data/producer/runs" / run_id
@@ -68,7 +68,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             for item in run.get("publications", [])
         ]
         run_path = run_dir / "run.json"
-        run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         events = []
         for sequence in range(1, 22):
             events.append({
@@ -83,7 +83,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             })
         events_path = run_dir / "events.jsonl"
         events_path.write_text(
-            "".join(json.dumps(item, separators=(",", ":")) + "\\n" for item in events),
+            "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in events),
             encoding="utf-8",
         )
         self.commit(main, "create active V2 run state")
