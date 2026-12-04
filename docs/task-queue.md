@@ -41,3 +41,9 @@ Aktiivinen tehtävä vapautetaan vasta, kun vastaanotto, julkaisu ja terminaalia
 ## Historia
 
 Jonon historia luetaan V2:n aktiivisista run-tietueista ja arkistohaaran V2-runeista. Vanha arkistoitu aineisto säilyy muuttumattomana, mutta sitä ei lueta aktiivisen jonon lähteeksi eikä V1-yhteensopivuuskerrosta ylläpidetä.
+
+## Aktiivisen tehtävän muuttumaton käsittely
+
+Aktiivinen tehtävä käsitellään aina sen muodostamishetken `instance_revision`-snapshotin perusteella. Jonotus palauttaa tämän revision Git-sisällön ja validoi tehtävän, run-tietueen sekä tehtävän viittaamat määritykset ja ohjeet kyseisessä snapshotissa. Tehtävän muodostamisen jälkeen tehdyt muutokset nykyiseen `main`-haaraan eivät mitätöi aktiivista tehtävää: tämä koskee dokumentaatiota, aihe- ja profiilimäärityksiä, lähderekisteriä, triggeripyyntöjä sekä muita tiedostoja.
+
+Aktiivisen tehtävän käsittelyssä ei verrata nykyistä HEADia tehtävän luontirevisioon eikä hylätä tehtävää myöhempien muutosten perusteella. Tehtävän sisäinen snapshot ja sen viittaukset validoidaan edelleen, ja tapahtumatriggerin lähdetapahtuman olemassaolo tarkistetaan. Nykyisen instanssin määritykset ja jonoehdokkaat validoidaan seuraavan tehtävän muodostamisen yhteydessä vasta, kun aktiivista tehtävää ei enää ole. Näin muutokset vaikuttavat seuraaviin tehtäviin, eivät jo muodostettuun tehtävään.
