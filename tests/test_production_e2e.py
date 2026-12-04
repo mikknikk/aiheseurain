@@ -222,8 +222,8 @@ class ProductionEndToEndTests(unittest.TestCase):
             self.assertEqual(len(entries), 1, entries)
             self.assertEqual(entries[0]["target_id"], "test-report-html")
             self.assertEqual(entries[0]["format"], "html")
-            self.assertEqual(entries[0]["path"], "publications/test-topic/test-research/test-raportti/index.html")
-            self.assertTrue((self.archive / "publication-intents" / "test-raportti.json").is_file())
+            self.assertEqual(entries[0]["path"], "publications/test-topic/test-research/aiheseuraimen-testiraportti/index.html")
+            self.assertTrue((self.archive / "publication-intents" / "aiheseuraimen-testiraportti.json").is_file())
             commit_all(self.main, "test: persist publication preparation state")
             commit_all(self.archive, "test: persist publication intent")
             return entries
