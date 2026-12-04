@@ -66,7 +66,7 @@ Säännöt:
 
 - Käytä täsmälleen yllä olevia labelien nimiä. Etuliitteet ovat osa labelia.
 - Valitse yksi komponenttilabel, yksi prioriteettilabel ja yksi tilalabel. Älä lisää samasta luokasta useita keskenään ristiriitaisia labeleita.
-- Päivitä tilalabelia tehtävän edetessä. Älä käytä vanhoja tilalabeleita kuten `tila:backlog`, `tila:ready`, `tila:in-progress` tai `tila:done`.
+- Päivitä tilalabelia tehtävän edetessä. Älä käytä vanhoja tilalabeleita kuten `tila:backlog`, `tila:ready`, `tila:in-progress` tai `tila:done` äläkä vanhoja rinnakkaisia `status:in_progress`- tai `status:todo`-labeleita. Kanoniset muodot ovat tässä dokumentissa luetellut yhdysmerkilliset `status:`-labelit.
 - Älä käytä vanhaa `aihe:`-labelperhettä komponentin merkitsemiseen äläkä irrallisia `P0`–`P3`-labeleita prioriteetin merkitsemiseen.
 - Uusi komponenttilabel lisätään tähän luetteloon ja Project-synkronoinnin käytäntöihin koordinoidusti. Yleinen `component:`-etuliite mahdollistaa komponenttien tunnistamisen.
 - GitHub Projectin Status-, Priority- ja Component-kentät johdetaan issue-labeleista niiden kenttä- ja vaihtoehto-ID-tunnisteiden avulla. Komponenttien viiden vaihtoehdon joukko on määritelty Projectin asetustiedostossa ja synkronoinnin testikattavuudessa. Näkyvien nimien muuttaminen ei edellytä koodimuutosta; kentän tai vaihtoehdon uudelleenluonti edellyttää ID-määrityksen päivittämistä. Suljetun issuen tilalabeli tulee silti päivittää asianmukaisesti muotoon `status:done`.
