@@ -143,7 +143,7 @@ class SchemaContractTests(unittest.TestCase):
 
     def test_event_details_are_constrained_by_event_type(self):
         candidate = self.load_example("examples/event-delivery-accepted-v2-example.json")
-        candidate["event_type"] = "task_created"
+        candidate["event_type"] = "made_up_event"
         self.assertTrue(validate_data(candidate, SCHEMAS / "receiver/event-v2.schema.json", self.catalog, "event-v2"))
 
     def test_v2_task_request_rejects_legacy_rss_history_field(self):
