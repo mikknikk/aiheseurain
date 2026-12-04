@@ -169,30 +169,26 @@ Julkaisun uudelleenyritys käyttää aina samaa publication_id-tunnistetta ja sa
 
 ### 4.3 V2-tehtävän operatiivinen säilytys ja arkistointi
 
-**Nykyinen instanssin runtime (#333):** instanssi käyttää edelleen aiempaa arkistomallia, koska sen ohjelmistorevisiokiinnitystä ei ole muutettu. Nykyisessä käytössä oleva jäkälätehtävä ja muut aiemmin arkistoidut ajot säilyvät muuttumattomina arkistohaarassa. Niitä ei siirretä takautuvasti.
+V2:n aktiivinen tehtävä on suoraan instanssirepon main-haaran tiedostossa data/producer/tehtava.json. Tiedosto sisältää tehtäväpyynnön, ei osoitinta toiseen tehtävätiedostoon. Jonottavat ehdokkaat ovat erillisinä JSON-tiedostoina data/producer/tehtavajono/-hakemistossa. Run- ja tapahtumatiedot sijaitsevat data/producer/runs/{run_id}/-hakemistossa.
 
-**Ohjelmistorepon kehitystoteutus (#344):** hyväksytty tavoitemalli on nyt osittain toteutettu ohjelmistorepon `main`-haarassa, mutta sitä ei ole vielä otettu käyttöön instanssirepositoriossa. V2:n jonossa ja käsittelyssä olevan tehtävän operatiivinen tietovarasto on instanssin `main`-haara. V2 käyttää V1:n `data/tehtava.json`- ja `runs/`-rakenteesta erillistä polkuavaruutta:
+- data/producer/tehtava.json: ainoa aktiivinen V2-tehtäväpyyntö.
+- data/producer/tehtavajono/{candidate_sha256}.json: yksi odottava, kelpoisuustarkistettu ehdokas.
+- data/producer/runs/{run_id}/run.json: tehtävän ajantasainen operatiivinen tila.
+- data/producer/runs/{run_id}/events.jsonl: append-only-tapahtumahistoria.
+- data/producer/.queue-staging/{run_id}.json: väliaikainen valmistelutietue vain kaksivaiheisen CAS-kirjoituksen aikana.
+- data/producer/archive-receipts/{run_id}.json: varmennetun terminaaliarkistoinnin kuitti main-haarassa.
 
-- `data/producer/tasks/{run_id}/task.json`: muodostamishetkellä muuttumaton V2-tehtäväsnapshot.
-- `data/producer/runs/{run_id}/run.json`: tehtävän ajantasainen operatiivinen tila.
-- `data/producer/runs/{run_id}/events.jsonl`: append-only-tapahtumahistoria.
-- `data/producer/active-task.json`: vakioitu osoitin aktiiviseen tehtävään ja sen täsmällisiin snapshot-, run- ja promptiviitteisiin.
-- `data/producer/archive-receipts/{run_id}.json`: varmennetun terminaaliarkistoinnin kuitti main-haarassa.
-- `data/producer/queue/`: mahdollinen apuindeksi vain, jos toteutus osoittaa sen tarpeelliseksi.
+Tehtävän muodostaminen tehdään kahdessa CAS-vaiheessa, jotta run voi viitata täsmälliseen tehtäväversioon ilman itseensä viittaavaa commitia. Ensimmäinen commit tallentaa data/producer/tehtava.json-tiedoston, jonokansion muutokset ja staging-tietueen. Toisessa vaiheessa run ja aloitustapahtumat viimeistellään; runin task_request.path on data/producer/tehtava.json ja task_request.revision viittaa ensimmäisen commitin SHA:han. Erillistä active-task.json-manifestia tai main-haaran run-kohtaista tehtäväsnapshot-hakemistoa ei muodosteta.
 
-Uuden tehtävän snapshot tallennetaan ensin omaan CAS-commitiinsa; sen SHA asetetaan `task_request.revision`-arvoksi. Toisessa CAS-commitissa tallennetaan run, aloitustapahtumat ja manifesti. Manifestin run-viitteen SHA-256 päivitetään aina, kun operatiivista run- tai tapahtumatilaa muutetaan. Tehtävä aktivoituu vasta jälkimmäisen vaiheen jälkeen. Tuottaja lukee aktiivisen tehtävän manifestista ja sen osoittamista täsmällisistä revisioista. Se toimittaa toimitusmetatiedon ja artefaktit yhtenä atomisena commitina inbox-haaraan. Vastaanottaja tarkistaa paketin kyseisestä inbox-commitista ja lisää runiin normaalin vastaanottotilan. Erillistä tuottajan claim- tai handoff-pyyntöä ei tehdä.
+Tuottaja lukee aktiivisen tehtävän suoraan tehtava.json-tiedostosta, sen run-tietueen run_id-tunnisteen perusteella sekä muuttumattoman tehtäväversion runin task_request.revision-viitteestä. Se toimittaa toimitusmetatiedon ja artefaktit yhtenä atomisena commitina inbox-haaraan. Tuottaja ei kirjoita main- tai arkisto-haaraan eikä muuta tehtävän, runin tai tapahtumahistorian tilaa.
 
-**Osittain toteutetut elinkaarisiirtymät:** vastaanottaja lukee uuden mallin tehtävän, runin ja tapahtumat main-haarasta, arkistoi toimituspaketin erillisenä muuttumattomana aineistona ja kirjoittaa run-/tapahtumapäivityksen main-haaraan. Manuaalinen varoitushyväksyntä, A16-portin tulokset ja Pages-julkaisun tilat päivittävät samaa operatiivista runia. Aktiivisen tehtävän manifestin run-tiiviste pidetään näiden päivitysten yhteydessä ajan tasalla. Vanhojen arkistomallin runien käsittely säilyy taaksepäin yhteensopivana.
+Vastaanottaja käsittelee toimituksen ja päivittää aktiivisen runin main-haarassa. Hyväksytyt tai hylätyt toimituspaketit voidaan arkistoida erillisinä muuttumattomina aineistoina jo käsittelyn aikana; tehtävä, lopullinen run ja tapahtumahistoria arkistoidaan vasta tehtävän terminaalitilassa. Julkaisuintentiot ja julkaisutilat säilyvät nykyisen julkaisusopimuksen mukaisesti.
 
-Hyväksytyt ja hylätyt toimituspaketit voidaan kopioida arkistoon käsittelyn aikana muuttumattomina auditointi- ja julkaisulähteinä. Tämä ei siirrä tehtävää, runia tai tapahtumahistoriaa arkistoon eikä päätä tehtävän elinkaarta. Inbox-paketti poistetaan vasta, kun arkistoidun toimituksen ja täsmällisen main-julkaisun tavut on varmennettu.
+**Terminaalitilan arkistointi:** arkistointiskripti kopioi tehtävän arkiston polkuun tasks/{run_id}/task.json, lopullisen runin ja tapahtumahistorian; arkistoituun tapahtumavirtaan lisätään run_archived-tapahtuma. Arkistotietue sisältää lähde- ja arkistotiedostojen SHA-256-tiivisteet. Arkistocommit varmennetaan ennen main-haaran tehtava.json- ja run-kopioiden poistoa. Main-haaraan jätetään arkistointikuitti. Keskeytykset palautetaan idempotentisti.
 
-**Julkaisuaikeen erillinen arkistointi:** julkaisun pysyvä intentio tallennetaan `arkisto/publication-intents/{publication_id}.json`-polkuun ennen julkista main-kirjoitusta. Se sisältää julkaisun tunnisteet, kohteen, polun ja sisältötiivisteet, mutta ei kopioi tehtävän runia tai tapahtumahistoriaa. Aktiivisen runin publication-tila ja tapahtumat säilyvät main-haarassa. Pagesin commit- ja URL-varmennukset kirjataan samaan main-haaran operatiiviseen historiaan.
+Haarojen välinen siirto ei ole atominen. Arkistokopiointi ja sen CAS-commit tehdään ensin; main-cleanup vasta arkistokopion takaisinluvun ja tiivisteiden varmennuksen jälkeen. Jos arkistocommit onnistuu mutta cleanup epäonnistuu, mainin operatiiviset tietueet säilyvät ja sama arkistointi voidaan varmentaa idempotentisti uudelleen. Vasta onnistunut cleanup vapauttaa jonon seuraavalle tehtävälle.
 
-**Terminaalitilan arkistointi:** ohjelmistorepoon on lisätty arkistointiskripti ja orkestrointivaihe. Arkistointi sallitaan vasta, kun tehtävän elinkaari on terminaalinen eikä hyväksyntää, muutoksen varmennusta, retryä tai pakollista julkaisua ole kesken. Arkistoon kopioidaan tehtäväsnapshot, lopullinen run ja tapahtumahistoria; arkistoituun tapahtumavirtaan lisätään `run_archived`-tapahtuma. Arkistotietue sisältää lähde- ja arkistotiedostojen SHA-256-tiivisteet. Arkistocommitin jälkeen tiedostot luetaan takaisin ja tarkistetaan ennen kuin main-kopiot poistetaan ja manifesti asetetaan `none`-tilaan. Testaus on vielä kesken, joten tätä ketjua ei vielä pidetä hyväksyttynä tai käyttöön otettuna.
-
-Haarojen välinen siirto ei ole atominen. Arkistokopiointi ja sen CAS-commit tehdään ensin; main-cleanup vasta arkistokopion takaisinluvun ja tiivisteiden varmennuksen jälkeen. Jos arkistocommit onnistuu mutta cleanup epäonnistuu, mainin operatiiviset tietueet säilyvät ja sama arkistointi voidaan varmentaa idempotentisti uudelleen. Jos cleanupin vastaus jää epäselväksi, seuraava ajo tarkistaa molemmat haarat. Vasta onnistunut cleanup vapauttaa jonon seuraavalle tehtävälle.
-
-**Käyttöönoton rajaus:** Tuottajan claim-/lease-/heartbeat-/handoff-vaiheet on poistettu yhden tuottajan mallista. Tuottajapromptit on päivitetty, mutta ChatGPT:n ajoitettua tehtävää ei ole luotu eikä tuottajaa aktivoitu. Instanssin ohjelmistokiinnityksen validointi ja koko vastaanotto–julkaisu–päättyminen-integraatio ovat vielä kesken. V1 ja ulkoinen cron pysyvät ennallaan.
+**Käyttöönoton rajaus:** ohjelmistorepon toteutus on päivitetty tähän malliin. Instanssirepon ohjelmistokiinnitys ja aktiivisen tehtävän migraatio päivitetään erikseen. ChatGPT:n ajoitettua tehtävää ei ole luotu eikä tuottajaa aktivoitu. V1 ja ulkoinen cron pysyvät ennallaan.
 
 #### 4.3.1 Haarojen välinen julkaisuprotokolla
 
@@ -369,6 +365,4 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 
 ## 13. Main-haaran operatiivisen tallennuksen toteutustilanne
 
-#344:n kaksivaiheinen tallennusratkaisu on hyväksytty. Ohjelmistorepon kehityshaaraan on toteutettu V2-production-tehtävän snapshotin valmistelu `data/producer/tasks/`-polkuun, promptiviitteen muodostus, main-haaran run/event-historian luku ja kaksivaiheisen viimeistelyn perusta. Jonotuksen työnkulku on muutettu tekemään snapshot-commit ja sen jälkeen run/event/manifest-commit sekä palauttamaan keskeytynyt valmistelu seuraavalla ajolla. Terminaalitilaan päättynyt main-tehtävä estää uuden tehtävän valinnan, kunnes arkistointi on valmis.
-
-Tämä on keskeneräinen ohjelmistorepon kehitystoteutus, ei vielä instanssin käytössä oleva toimintamalli. Vastaanotto kirjoittaa edelleen run-/event-tietoja arkistoon, julkaisuketju lukee arkisto-runia ja terminaaliarkistoinnin archive-first/verify/cleanup-mekanismi puuttuu. Instanssin ohjelmistorevisiokiinnitystä ei ole muutettu. Uutta toteutusta ei saa ottaa käyttöön ennen näiden osien mukautusta, regressio- ja palautumistestejä sekä instanssin käynnistysvalidointia.
+V2:n aktiivisen tehtävän yksinkertaistettu tallennusmalli on toteutettu ohjelmistorepossa. Aktiivinen tehtävä on suoraan data/producer/tehtava.json-tiedostossa, jonottavat ehdokkaat ovat data/producer/tehtavajono/-hakemistossa ja run-/event-tiedot säilyvät data/producer/runs/-hakemistossa. Tehtävän revision tallennetaan runin task_request.revision-kenttään; erillistä aktiivisen tehtävän manifestia tai main-haaran run-kohtaista snapshot-hakemistoa ei ole. Vastaanotto, julkaisu ja terminaaliarkistointi lukevat nyt tehtävän aktiivisesta tai arkistoidusta sijainnista. Instanssin software pin ja aktiivisen tehtävän tiedostot migroidaan käyttöönoton yhteydessä.
