@@ -245,6 +245,11 @@ jobs:
 
               if [ -f data/producer/tehtava.json ]; then
                 v2_task_instance_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
+                v2_task_software_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["software_revision"])') || return 1
+                git -C ../software merge-base --is-ancestor "$v2_task_software_revision" "$SOFTWARE_REVISION" || {
+                  echo "V2-tehtävän ohjelmistorevisio ei sisälly käytössä olevaan ohjelmistorevisioon."
+                  return 1
+                }
                 git merge-base --is-ancestor "$v2_task_instance_revision" "$revision" || {
                   echo "V2-tehtävän instanssirevisio ei ole nykyisen HEADin esi-isä."
                   return 1

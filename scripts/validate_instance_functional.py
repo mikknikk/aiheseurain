@@ -107,10 +107,10 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
             return revisions[repository]
         return task.get("software_revision" if repository == "software" else "instance_revision")
 
-    for key, field in (("software", "software_revision"), ("instance", "instance_revision")):
-        expected = revision_for(key)
-        if expected and task.get(field) != expected:
-            errors.append(f"{task_path} | {field} | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
+    # Ohjelmiston main-haara on liikkuva; luontirevisio on vain metatietoa.
+    expected = revision_for("instance")
+    if expected and task.get("instance_revision") != expected:
+        errors.append(f"{task_path} | instance_revision | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
 
     issued = local_stamp(task.get("issued_at"), timezone_name) if zone else None
     deadline = local_stamp(task.get("deadline_at"), timezone_name) if zone else None
@@ -669,11 +669,10 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                                          timezone_name, zone, types, profiles, topics, production,
                                          maint, errors)
             elif task.get("schema_version") == "1.0.0":
-                # Ohjelmisto- ja instanssirevisio rajaavat omat repositoriosisältönsä.
-                for key, field in (("software", "software_revision"), ("instance", "instance_revision")):
-                    revision = revisions.get(key) if revisions else None
-                    if revisions and revision and task.get(field) != revision:
-                        errors.append(f"{task_path} | {field} | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
+                # Vain instanssirevisio rajaa tehtävän määrityssnapshotin.
+                revision = revisions.get("instance") if revisions else None
+                if revision and task.get("instance_revision") != revision:
+                    errors.append(f"{task_path} | instance_revision | revision_mismatch | tehtäväpyynnön revisio ei vastaa tarkistettavaa checkoutia")
     
                 issued = local_stamp(task.get("issued_at"), timezone_name) if zone else None
                 deadline = local_stamp(task.get("deadline_at"), timezone_name) if zone else None
@@ -713,9 +712,8 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                             continue
                         if safe(root, reference.get("path")) is None:
                             errors.append(f"{task_path} | {field}[{index}].path | missing_file | tiedostoa ei löydy ilmoitetusta repositoriosta ja revisiosta")
-                        expected_revision = revisions.get(repository) if revisions else task.get("software_revision" if repository == "software" else "instance_revision")
-                        if reference.get("revision") != expected_revision:
-                            errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | tiedostoviittauksen revisio ei vastaa repositorion tehtävärevisiota")
+                        if repository == "instance" and reference.get("revision") != task.get("instance_revision"):
+                            errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | instanssitiedostoviittauksen revisio ei vastaa tehtävän määritysrevisiota")
                         if field == "inputs" and reference.get("kind") == "source_registry" and (repository != "instance" or reference.get("path") != "data/sources/registry.json"):
                             errors.append(f"{task_path} | inputs[{index}] | revision_mismatch | lähderekisterin on oltava tehtävän instanssirevisiossa")
     
@@ -861,7 +859,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
     if delivery_path and task_path:
         try:
             task,delivery=read(task_path),read(delivery_path)
-            fields=["task_class","run_id","software_revision","instance_revision"]
+            fields=["task_class","run_id","instance_revision"]
             fields += ["tracking_id","topic_id","task_type","period"] if task.get("task_class")=="tracking" else ["maintenance_task_id","maintenance_type_id","scope","trigger"]
             for field in fields:
                 if task.get(field)!=delivery.get(field):
@@ -871,7 +869,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
     if run_path and task_path:
         try:
             task,run=read(task_path),read(run_path)
-            for field in ("task_class","run_id","software_revision","instance_revision","issued_at","deadline_at"):
+            for field in ("task_class","run_id","instance_revision","issued_at","deadline_at"):
                 if task.get(field)!=run.get(field):
                     errors.append(f"{run_path} | {field} | task_mismatch | ajotietue ei vastaa tehtäväpyyntöä")
             expected_task=({key:task.get(key) for key in ("tracking_id","topic_id","task_type")} if task.get("task_class")=="tracking"
