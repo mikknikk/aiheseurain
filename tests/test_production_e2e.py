@@ -127,7 +127,7 @@ class ProductionEndToEndTests(unittest.TestCase):
             self.assertEqual(task["task_type"], "test-research")
             self.assertEqual([item["id"] for item in task["profiles"]], ["test-profile"])
             self.assertEqual(task["trigger"]["request_id"], "77777777-7777-4777-8777-777777777779")
-            self.assertEqual(task["producer_prompt"]["version"], "2.1.3")
+            self.assertNotIn("producer_prompt", task)
             return result["run_id"]
 
         run_id = self.stage("task-creation-and-queue-selection", create_task)
