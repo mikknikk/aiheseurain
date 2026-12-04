@@ -361,8 +361,8 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now="2026-12-01T12:30:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
-        self.assertEqual(result["status"], "empty_queue")
-        self.assertFalse((self.root / "data/producer/tehtava.json").exists())
+        self.assertEqual(result["status"], "terminal_archive_pending")
+        self.assertTrue((self.root / "data/producer/tehtava.json").exists())
 
     def test_scheduled_maintenance_trigger_uses_local_cron_slot_once(self):
         maintenance_id = "daily-review"
@@ -392,12 +392,12 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
-        self.assertEqual(second["status"], "empty_queue")
+        self.assertEqual(second["status"], "terminal_archive_pending")
 
     def test_event_trigger_uses_one_matching_unconsumed_event(self):
         source_run_id = "20261201-080000-p0200-example-topic-news-report"
         source_run = {
-            "run_id": source_run_id, "task_class": "tracking",
+            "schema_version": "2.0.0", "run_id": source_run_id, "task_class": "tracking",
             "issued_at": "2026-12-01T08:00:00+02:00",
         }
         source_dir = self.root / "data/producer/runs" / source_run_id
@@ -451,7 +451,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(run["task_lifecycle"], "expired")
         self.assertEqual(run["outcome"], "timed_out")
         self.assertEqual(run["receiver_status"], "timed_out")
-        self.assertFalse((self.root / "data/producer/tehtava.json").exists())
+        self.assertTrue((self.root / "data/producer/tehtava.json").exists())
         event_lines = (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual(json.loads(event_lines[-1])["event_type"], "task_expired")
 
