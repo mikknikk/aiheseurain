@@ -192,12 +192,11 @@ jobs:
                 fi
               done
 
-              if [ -f data/producer/active-task.json ]; then
-                python ../software/scripts/validate_schemas.py --schema ../software/schemas/producer/active-task.schema.json data/producer/active-task.json || return 1
+              if [ -f data/producer/tehtava.json ]; then
+                python ../software/scripts/validate_schemas.py --schema ../software/schemas/task/task-request-v2.schema.json data/producer/tehtava.json || return 1
               fi
-              for task_file in data/producer/tasks/*/task.json; do
-                python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
+              for candidate in data/producer/tehtavajono/*.json; do
+                python ../software/scripts/validate_schemas.py --schema ../software/schemas/producer/task-candidate.schema.json "$candidate" || return 1
               done
               for task_file in ../archive/tasks/*/task.json; do
                 python ../software/scripts/validate_schemas.py \
@@ -255,6 +254,33 @@ jobs:
                 fi
               fi
 
+              if [ -f data/producer/tehtava.json ]; then
+                v2_task_instance_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
+                git merge-base --is-ancestor "$v2_task_instance_revision" "$revision" || {
+                  echo "V2-tehtävän instanssirevisio ei ole nykyisen HEADin esi-isä."
+                  return 1
+                }
+                changed_v2_task_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- config docs data/sources) || return 1
+                if [ -n "$changed_v2_task_inputs" ]; then
+                  echo "V2-tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_v2_task_inputs"
+                  return 1
+                fi
+                v2_trigger_mode=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))') || return 1
+                if [ "$v2_trigger_mode" = "manual" ]; then
+                  v2_trigger_path="data/production-requests/$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
+                elif [ "$v2_trigger_mode" = "event" ]; then
+                  v2_trigger_path="data/producer/runs/$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')/events.jsonl"
+                else
+                  v2_trigger_path=""
+                fi
+                if [ -n "$v2_trigger_path" ]; then
+                  changed_v2_trigger_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- "$v2_trigger_path") || return 1
+                  if [ -n "$changed_v2_trigger_inputs" ]; then
+                    echo "V2-tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
+                    return 1
+                  fi
+                fi
+              fi
               printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
               if [ -f data/tehtava.json ]; then
@@ -302,7 +328,7 @@ jobs:
               scheduler_status=$validation_status
               scheduler_output="Uusimman instanssirevision validointi epäonnistui: $validation_output"
             else
-              # Palauta keskeytynyt kaksivaiheinen V2-jonotus ennen uutta valintaa.
+              # Palauta keskeytynyt V2-tehtävän muodostus ennen uutta valintaa.
               if find data/producer/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
                 python ../software/scripts/finalize_v2_queue.py \
                   --main-root . --instance-repository "$EXPECTED_REPOSITORY" || {
@@ -359,7 +385,7 @@ jobs:
             fi
             echo "$scheduler_output"
 
-            # Uusi V2-production-tehtävä tallennetaan kahdessa CAS-commitissa.
+            # Uusi V2-production-tehtävä kirjoitetaan vakionimiseen tehtavatiedostoon kahdessa CAS-vaiheessa.
             if find data/producer/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
               git add -A -- data
               git commit -m "automation: stage V2 task snapshot in main"
@@ -382,7 +408,7 @@ jobs:
               git add -A -- data/producer
               git commit -m "automation: finalize V2 task activation in main"
               if python ../software/scripts/git_cas_push.py --expected-head "$snapshot_commit" --remote origin --branch main; then
-                echo "V2-tehtäväsnapshot, run, tapahtumat ja manifesti tallennettiin kaksivaiheisesti."
+                echo "V2-tehtävä, run ja tapahtumat tallennettiin kaksivaiheisesti."
                 exit 0
               fi
               echo "main-haaran HEAD muuttui aktivointivaiheessa; valmistelu palautetaan seuraavassa cron-ajossa."
