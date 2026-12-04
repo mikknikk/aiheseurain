@@ -62,7 +62,7 @@ class StartupPromptTests(unittest.TestCase):
 
         # These are prompt-contract checks, not a simulation of ChatGPT's runtime.
         for required in (
-            "no-op ei kerro ChatGPT-ajastuksen tai ulkoisen cronin tilasta",
+            "No-op ei kerro ChatGPT-ajastuksen tai ulkoisen cronin tilasta",
             "Toimitusvirhe kertoo vain tämän ajon toimituksen epäonnistumisesta",
             "Epäselvä ajon jälkeinen automaatioilmoitus",
             "ilmoita tila tuntemattomaksi",
