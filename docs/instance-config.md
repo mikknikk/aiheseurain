@@ -5,9 +5,9 @@ Aiheseurain käyttää yhtä V2-määritysmallia. Aktiiviset aiheet ja tehtävä
 ## Hakemistot
 
 - `config/instance.json`: instanssin tunniste, nimi, aikavyöhyke ja jonopolitiikka.
-- `config/task-types/{id}.json`: tehtävätyypin oletukset, asetusskeema, ylikirjoituspolut, käsittelyvaatimukset, lähdevaatimukset, ohje ja suorituskäytäntö. Käytä `task-type-v2.schema.json)-skeemaa ja `schema_version: 2.0.0`.
+- `config/task-types/{id}.json`: tehtävätyypin oletukset, asetusskeema, ylikirjoituspolut, käsittelyvaatimukset, lähdevaatimukset, ohje ja suorituskäytäntö. Käytä `task-type-v2.schema.json`)-skeemaa ja `schema_version: 2.0.0`.
 - `config/profiles/{id}.json`: yhden tehtävätyypin uudelleenkäytettävä profiili.
-- `config/topics/{topic_id}.json`: aiheen tracking-asetukset, profiilit, aikaväli, lähdevalinta, ohje ja julkaisukohteet. Käytä `topic-v2.schema.json)-skeemaa ja `schema_version: 2.0.0`.
+- `config/topics/{topic_id}.json`: aiheen tracking-asetukset, profiilit, aikaväli, lähdevalinta, ohje ja julkaisukohteet. Käytä `topic-v2.schema.json`)-skeemaa ja `schema_version: 2.0.0`.
 - `config/maintenance-tasks/{id}.json`: ylläpitotehtävän tyyppi, scope, trigger, asetukset ja suorituskäytäntö.
 - `config/production-tasks/{id}.json`: erillisen tuotantotehtävän asetukset, syötteet, julkaisukohteet ja käynnistystapa.
 - `data/sources/registry.json`: yhteinen lähderekisteri.
