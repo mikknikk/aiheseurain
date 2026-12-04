@@ -38,6 +38,8 @@ Aktiivinen tehtävä on aina yksi vakioniminen tiedosto. Tehtävä vapautetaan v
 
 `instance_revision` yksilöi tehtävän käyttämät instanssimääritykset ja ohjeet. Jokainen instanssirepositorion syöte- ja ohjeviite sisältää tämän revision. `software_revision` tallennetaan jäljitettävyyttä varten; yhteinen ohjelmistokoodi, skeemat ja promptit luetaan ohjelmistorepon nykyisestä `main`-haarasta.
 
+Tehtäväpyyntö on muodostamisen jälkeen itsenäinen ja muuttumaton suorituspyyntö. Sen `instance_revision`, `inputs`, `instructions` ja `resolved_config` kuvaavat tehtävän alkuperäisen lähtötilan. Myöhemmät muutokset instanssin nykyiseen `main`-haaraan eivät muuta tai mitätöi jo muodostettua tehtävää. Vastaanottaja ja jonotus validoivat aktiivisen tehtävän sen alkuperäisen instanssirevision sisällöstä muodostettua snapshotia vasten; nykyiset määritykset validoidaan seuraavaa tehtävää varten vasta aktiivisen tehtävän päätyttyä.
+
 ## Triggerit
 
 Triggerin tila voi olla `scheduled`, `manual` tai `event`. Trigger sisältää tehtävän muodostamisen syyn ja ajastetun tai tapahtumaperusteisen lähteen. Triggeriä ei voi vaihtaa tehtäväluokan tai tehtävän käynnistyksen yhteydessä.
