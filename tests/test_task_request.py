@@ -373,14 +373,21 @@ class TaskRequestFunctionalTests(unittest.TestCase):
 
     def test_tracking_delivery_resolves_open_period_end(self):
         task = self.tracking_task()
-        delivery = {
-            "schema_version": "2.3.0", "task_class": "tracking",
-            "run_id": task["run_id"], "instance_revision": task["instance_revision"],
+        example_path = Path(__file__).resolve().parents[1] / "schemas/examples/delivery-tracking-v2-example.json"
+        delivery = json.loads(example_path.read_text(encoding="utf-8"))
+        delivery["run_id"] = task["run_id"]
+        delivery["instance_revision"] = task["instance_revision"]
+        delivery["task_ref"] = {
             "tracking_id": task["tracking_id"], "topic_id": task["topic_id"],
             "task_type": task["task_type"],
-            "class_result": {"period": {
-                "from": task["period"]["from"], "to": "2026-12-02T09:00:00+02:00",
-            }},
+        }
+        delivery["artifacts"] = []
+        delivery["publication_requests"] = []
+        delivery["quality_checks"] = []
+        delivery["result"]["started_at"] = task["issued_at"]
+        delivery["result"]["completed_at"] = "2026-12-02T09:00:00+02:00"
+        delivery["class_result"]["period"] = {
+            "from": task["period"]["from"], "to": "2026-12-02T09:00:00+02:00",
         }
         self.assertEqual(self.validate_task(task, delivery=delivery), [])
         delivery["class_result"]["period"]["to"] = None
