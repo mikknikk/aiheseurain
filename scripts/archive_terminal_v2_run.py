@@ -108,14 +108,6 @@ def terminal_blocker(run: dict[str, Any]) -> str | None:
     return None
 
 
-def load_manifest(main_root: Path) -> dict[str, Any]:
-    path = safe_path(main_root, "data/producer/active-task.json")
-    manifest = read_json(path)
-    if manifest.get("status") not in {"active", "none"}:
-        raise TerminalArchiveError("invalid_active_task_status")
-    return manifest
-
-
 def validate_archive_record(archive_root: Path, record: dict[str, Any]) -> None:
     run_id = record.get("run_id")
     if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", run_id):
@@ -144,46 +136,53 @@ def validate_archive_record(archive_root: Path, record: dict[str, Any]) -> None:
 
 
 def prepare_archive(main_root: Path, archive_root: Path, now: str | None = None) -> dict[str, Any]:
+    """Arkistoi päättynyt ajo tehtavan vakionimisestä aktiivisesta tiedostosta."""
     main_root, archive_root = main_root.resolve(), archive_root.resolve()
-    manifest = load_manifest(main_root)
-    if manifest.get("status") == "none":
+    task_path = safe_path(main_root, "data/producer/tehtava.json", must_exist=False)
+    if not task_path.is_file():
         return {"status": "no_active_task"}
-    if manifest.get("readiness") != "ready":
-        raise TerminalArchiveError("active_task_manifest_not_ready")
-    run_id = manifest.get("run_id")
+    task_payload = task_path.read_bytes()
+    task = read_json(task_path)
+    run_id = task.get("run_id")
     if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,199}", run_id):
         raise TerminalArchiveError("invalid_active_run_id")
-    task_ref = manifest.get("task_snapshot")
-    run_ref = manifest.get("run")
-    if not isinstance(task_ref, dict) or not isinstance(run_ref, dict):
-        raise TerminalArchiveError("active_task_references_missing")
-    if task_ref.get("repository") != "instance" or task_ref.get("branch") != "main":
-        raise TerminalArchiveError("active_task_snapshot_reference_invalid")
-    if task_ref.get("path") != f"data/producer/tasks/{run_id}/task.json":
-        raise TerminalArchiveError("active_task_snapshot_path_invalid")
-    if run_ref.get("repository") != "instance" or run_ref.get("branch") != "main":
-        raise TerminalArchiveError("active_run_reference_invalid")
-    if run_ref.get("path") != f"data/producer/runs/{run_id}/run.json":
-        raise TerminalArchiveError("active_run_path_invalid")
 
-    task_path = safe_path(main_root, task_ref["path"])
-    run_path = safe_path(main_root, run_ref["path"])
+    run_path = safe_path(main_root, f"data/producer/runs/{run_id}/run.json")
     events_path = safe_path(main_root, f"data/producer/runs/{run_id}/events.jsonl")
-    task_payload, run_payload, events_payload = task_path.read_bytes(), run_path.read_bytes(), events_path.read_bytes()
-    if hashlib.sha256(task_payload).hexdigest() != task_ref.get("sha256"):
-        raise TerminalArchiveError("main_task_snapshot_digest_mismatch")
-    if hashlib.sha256(run_payload).hexdigest() != run_ref.get("sha256"):
-        raise TerminalArchiveError("main_run_digest_mismatch")
-    task, run = read_json(task_path), read_json(run_path)
+    run_payload, events_payload = run_path.read_bytes(), events_path.read_bytes()
+    run = read_json(run_path)
     events = read_events(events_path)
     if task.get("run_id") != run_id or run.get("run_id") != run_id:
         raise TerminalArchiveError("active_run_identity_mismatch")
+    task_ref = run.get("task_request")
+    if (
+        not isinstance(task_ref, dict)
+        or task_ref.get("repository") != "instance"
+        or task_ref.get("path") != "data/producer/tehtava.json"
+        or not isinstance(task_ref.get("revision"), str)
+        or not SHA.fullmatch(task_ref["revision"])
+    ):
+        raise TerminalArchiveError("active_task_reference_invalid")
     if run.get("last_event_sequence") != len(events):
         raise TerminalArchiveError("main_event_history_incomplete")
     if validate_event_stream(events, run_id, last_event_sequence=len(events)):
         raise TerminalArchiveError("main_event_history_invalid")
     if validate_run_references(run):
         raise TerminalArchiveError("main_run_references_invalid")
+
+    task_revision = task_ref["revision"]
+    if subprocess.run(
+        ["git", "-C", str(main_root), "merge-base", "--is-ancestor", task_revision, "HEAD"],
+        check=False, capture_output=True,
+    ).returncode != 0:
+        raise TerminalArchiveError("task_revision_not_in_main_history")
+    snapshot = subprocess.run(
+        ["git", "-C", str(main_root), "show", f"{task_revision}:data/producer/tehtava.json"],
+        check=False, capture_output=True,
+    )
+    if snapshot.returncode != 0 or snapshot.stdout != task_payload:
+        raise TerminalArchiveError("active_task_snapshot_revision_mismatch")
+
     blocker = terminal_blocker(run)
     if blocker:
         return {"status": "waiting", "run_id": run_id, "reason": blocker}
@@ -292,13 +291,15 @@ def finalize_archive(
     archive_revision: str,
     now: str | None = None,
 ) -> dict[str, Any]:
+    """Poista aktiivinen tehtävä vasta arkistokopion ja kuittauksen varmennuksen jälkeen."""
     main_root, archive_root = main_root.resolve(), archive_root.resolve()
     if not SHA.fullmatch(archive_revision) or git_head(archive_root) != archive_revision:
         raise TerminalArchiveError("archive_revision_not_checked_out")
-    manifest = load_manifest(main_root)
-    if manifest.get("status") == "none":
+    task_path = safe_path(main_root, "data/producer/tehtava.json", must_exist=False)
+    if not task_path.is_file():
         return {"status": "already_finalized"}
-    run_id = manifest.get("run_id")
+    task = read_json(task_path)
+    run_id = task.get("run_id")
     if not isinstance(run_id, str):
         raise TerminalArchiveError("active_run_id_missing")
     record_path = f"run-archives/{run_id}/archive.json"
@@ -307,23 +308,22 @@ def finalize_archive(
     if record.get("run_id") != run_id or record.get("status") != "archived":
         raise TerminalArchiveError("archive_record_identity_invalid")
     validate_archive_record(archive_root, record)
-    if not subprocess.run(
+    if subprocess.run(
         ["git", "-C", str(archive_root), "merge-base", "--is-ancestor", archive_revision, "HEAD"],
         check=False, capture_output=True,
-    ).returncode == 0:
+    ).returncode != 0:
         raise TerminalArchiveError("archive_revision_not_in_history")
 
-    task_ref = manifest.get("task_snapshot", {})
-    run_ref = manifest.get("run", {})
+    run_path = safe_path(main_root, f"data/producer/runs/{run_id}/run.json")
+    events_path = safe_path(main_root, f"data/producer/runs/{run_id}/events.jsonl")
+    run = read_json(run_path)
+    task_ref = run.get("task_request", {})
     if (
-        not isinstance(task_ref, dict) or task_ref.get("repository") != "instance"
-        or task_ref.get("branch") != "main"
-        or task_ref.get("path") != f"data/producer/tasks/{run_id}/task.json"
-        or not isinstance(run_ref, dict) or run_ref.get("repository") != "instance"
-        or run_ref.get("branch") != "main"
-        or run_ref.get("path") != f"data/producer/runs/{run_id}/run.json"
+        not isinstance(task_ref, dict)
+        or task_ref.get("repository") != "instance"
+        or task_ref.get("path") != "data/producer/tehtava.json"
     ):
-        raise TerminalArchiveError("active_manifest_reference_invalid_during_finalize")
+        raise TerminalArchiveError("active_task_reference_invalid_during_finalize")
     source_main_revision = record.get("source_main_revision")
     if not isinstance(source_main_revision, str) or not SHA.fullmatch(source_main_revision):
         raise TerminalArchiveError("archive_source_main_revision_invalid")
@@ -332,9 +332,6 @@ def finalize_archive(
         check=False, capture_output=True,
     ).returncode != 0:
         raise TerminalArchiveError("archive_source_main_revision_not_in_history")
-    task_path = safe_path(main_root, task_ref["path"])
-    run_path = safe_path(main_root, run_ref["path"])
-    events_path = safe_path(main_root, f"data/producer/runs/{run_id}/events.jsonl")
     source = record.get("source", {})
     current_source = {
         "task_snapshot": hashlib.sha256(task_path.read_bytes()).hexdigest(),
@@ -364,20 +361,8 @@ def finalize_archive(
 
     for path in (task_path, run_path, events_path):
         path.unlink()
-    for directory in (task_path.parent, run_path.parent):
-        if directory.exists() and not any(directory.iterdir()):
-            directory.rmdir()
-
-    none_manifest = {
-        "schema_version": "1.0.0",
-        "status": "none",
-        "readiness": "none",
-        "blockers": [],
-        "updated_at": now or utc_now(),
-        "instance_repository": manifest["instance_repository"],
-    }
-    manifest_path = main_root / "data/producer/active-task.json"
-    atomic_write(manifest_path, json_bytes(none_manifest))
+    if run_path.parent.exists() and not any(run_path.parent.iterdir()):
+        run_path.parent.rmdir()
     return {"status": "finalized", "run_id": run_id, "archive_revision": archive_revision}
 
 
