@@ -301,3 +301,4 @@ class ProductionEndToEndTests(unittest.TestCase):
             json.dumps(self.stages, ensure_ascii=False, indent=2),
         )
         self.assertEqual(len(pages_manifest), 2)  # Published report plus Pages index.
+        print("E2E_STAGE_REPORT=" + json.dumps(self.stages, ensure_ascii=False))
