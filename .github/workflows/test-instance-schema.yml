@@ -32,6 +32,13 @@ jobs:
     steps:
       - name: Hae ohjelmistorepositorio
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Hae nykyinen Aiheseurain-instanssi
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: mikknikk/aiheseuranta
+          ref: main
+          path: instance
+          persist-credentials: false
       - name: Ota Python käyttöön
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -45,5 +52,19 @@ jobs:
         run: python -m unittest tests.test_production_e2e -v
       - name: Suorita kaikki yksikkö- ja sopimustestit
         run: python -m unittest discover -s tests -p "test_*.py" -v
-      - name: Validoi instanssin perustiedot
+      - name: Validoi nykyisen instanssin perustiedot
+        run: >-
+          python scripts/validate_instance.py
+          --instance instance/config/instance.json
+          --expected-repository mikknikk/aiheseuranta
+      - name: Validoi nykyisen instanssin määritykset
+        run: python scripts/validate_instance_configs.py --instance-root instance
+      - name: Validoi nykyisen instanssin V2-tehtäväviittaukset
+        run: |
+          printf '{"software":"%s","instance":"%s"}\n' "$(git rev-parse HEAD)" "$(git -C instance rev-parse HEAD)" > "$RUNNER_TEMP/instance-revisions.json"
+          python scripts/validate_instance_functional.py \
+            --instance-root instance \
+            --software-root . \
+            --revisions "$RUNNER_TEMP/instance-revisions.json"
+      - name: Validoi esimerkin instanssin perustiedot
         run: python scripts/validate_instance.py --instance schemas/examples/instance-valid.json
