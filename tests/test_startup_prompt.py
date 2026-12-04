@@ -27,6 +27,8 @@ class StartupPromptTests(unittest.TestCase):
         ):
             self.assertIn(required, text)
         self.assertNotIn("data/producer/tehtava.json", text)
+        self.assertIn("INSTANCE_REPOSITORY=OWNER/REPOSITORY", text)
+        self.assertNotIn("mikknikk/aiheseuranta", text)
         self.assertNotIn("version:", text)
 
     def test_current_startup_uses_one_prompt_file_and_fixed_task_file(self):
@@ -39,11 +41,13 @@ class StartupPromptTests(unittest.TestCase):
             "atomisena commitina",
             "task_request.revision",
             "prompts/producer/current.txt",
+            "INSTANCE_REPOSITORY",
             "varsinaiseen tutkimukseen ja raportointiin",
         ):
             self.assertIn(required, text)
         self.assertNotIn("producer_prompt", text)
         self.assertNotIn("version:", text)
+        self.assertNotIn("mikknikk/aiheseuranta", text)
         self.assertNotIn("raportit-inbox", text)
 
     def test_prompts_are_topic_independent(self):
