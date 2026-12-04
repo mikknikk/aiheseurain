@@ -97,7 +97,7 @@ Järjestelmän yleistä terveyttä, toimintavarmuutta ja pitkän aikavälin kehi
 
 **Tila:** kirjattu tarve; suunniteltava.
 
-Yhteisen ohjelmiston GitHub Releases -julkaisut, semanttinen versiointi ja niihin perustuva asennus- ja päivitysmalli voidaan arvioida myöhemmässä versiossa. Nykyinen instanssin muuttumattomaan commit-SHA:han perustuva ohjelmistokiinnitys säilyy siihen asti.
+Yhteisen ohjelmiston GitHub Releases -julkaisut, semanttinen versiointi ja niihin perustuva asennus- ja päivitysmalli voidaan arvioida myöhemmässä versiossa. Nykyinen toimintamalli käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. GitHub Releases- ja semanttiseen versiointiin perustuva jakelu voidaan arvioida myöhemmässä versiossa vain, jos nykyinen yksinkertainen `main`-malli osoittautuu riittämättömäksi.
 
 ### 2.11 Kehittyneempi virheistä palautuminen ja uudelleenyritysten optimointi
 
