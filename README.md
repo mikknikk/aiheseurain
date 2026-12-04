@@ -1,29 +1,29 @@
-> **Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseuraimessa on yksi raportintuottaja. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Tuottaja ei varaa tehtävää, käytä claim/lease/heartbeat-mekanismeja eikä odota Actions-vastaanottoa, arkistointia tai julkaisua. Inbox-push käynnistää vastaanoton itsenäisesti. Alla olevat aiemmat claim-/lease-kuvaukset ovat historiallista suunnittelua, eivät nykyinen toimintamalli.
-
 # Aiheseurain
 
 Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käsittely-, vastaanotto-, validointi- ja julkaisualusta. Se ei rajoitu uutis- tai tapahtumaseurantaan eikä RSS:ään: tehtävät voivat tuottaa rakenteisia aineistoja ja erilaisia julkaisuja. Raportin tai muun tuloksen voi tuottaa ihminen, tekoäly tai ohjelmisto.
 
-## Suunnittelu ja toteutus
+## Suunnittelu, toteutus ja testaus
 
 - [Uudistettu vaatimusmäärittely](docs/vaatimusmaarittely-uudistus.md) kuvaa järjestelmän toiminnalliset ja laadulliset vaatimukset.
-- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut ja ehdotetun toteutusvaiheistuksen.
-- [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md) määrittelee alustan käyttötarkoituksen, riippumattomat käsitteet ja v1:n yleiskäyttöisyysvaatimukset.
-- [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää koko toteutuksen työpaketeiksi ja ohjaa vaihekohtaisten GitHub-tikettien muodostamista.
+- [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut, toteutusvaiheistuksen ja testauksen tavoitteet.
+- [Testausohje](docs/testaus.md) kokoaa testikokonaisuudet, suorituskomennot, CI-käytännöt ja kattavuuden rajat.
+- [Raportintuotannon päästä päähän -testi](docs/production-e2e-tests.md) kuvaa synteettisen testiaineiston ja koko raportintuotantoketjun testin.
+- [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md) määrittelee alustan käyttötarkoituksen ja riippumattomat käsitteet.
+- [Toteutuksen tehtäväkartta](docs/toteutuksen-tehtavakartta.md) jäsentää toteutuksen työpaketeiksi.
 - [Kehityskäytännöt](docs/kehityskaytannot.md) kuvaavat dokumentaation, koodin, käyttöliittymien ja GitHub-kehitystehtävien käytännöt.
 - [Dokumentaation laaduntarkistus](docs/dokumentaation-laaduntarkistus.md) kuvaa Markdown-dokumenttien automaattisen tarkistuksen.
-- [Jatkokehitysrekisteri](docs/jatkokehitysrekisteri.md) kokoaa ensimmäisen version ulkopuolelle ja myöhempiin versioihin siirretyt ominaisuudet yhteen paikkaan.
+- [Jatkokehitysrekisteri](docs/jatkokehitysrekisteri.md) kokoaa myöhempiin versioihin siirretyt ominaisuudet.
 - [JSON Schema -hakemiston ohje](schemas/README.md) kuvaa yhteiset tietosopimukset, skeemojen URI-tunnisteet ja versioinnin.
-- [Instanssin määritysten validointiohje](docs/instance-config.md) kuvaa rakenteellisen ja toiminnallisen validoinnin vastuut sekä käynnistystarkistukset.
-- [Ulkoisen cron-ajastuksen ohje](docs/external-cron-trigger.md) kuvaa tavan käynnistää instanssin GitHub Actions -työnkulku ulkoiselta palvelimelta.
-- [Instanssin ohjelmistorevision hallittu päivitys](docs/software-pin-update.md) kuvaa kolmen SHA-kiinnityksen manuaalisen ja atomisen päivityksen.
+- [Instanssin määritysten validointiohje](docs/instance-config.md) kuvaa rakenteellisen ja toiminnallisen validoinnin.
+- [Ulkoisen cron-ajastuksen ohje](docs/external-cron-trigger.md) kuvaa instanssin GitHub Actions -työnkulun ulkoisen käynnistyksen.
+- [Instanssin ohjelmistorevision hallittu päivitys](docs/software-pin-update.md) kuvaa ohjelmistorevision päivityksen.
 - [Tietoturvailmoitukset](SECURITY.md) kertoo haavoittuvuuksien turvallisesta ilmoittamisesta.
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä haarasuojausta oteta käyttöön. Testit, tietoturvatarkistukset, dokumentaation laaduntarkistus ja julkaisukohtaiset validoinnit säilyvät.
 
 ## Repositorioiden vastuunjako
 
-Tämä mikknikk/aiheseurain-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Erillinen instanssirepositorio sisältää yhden käyttäjän Aiheseurain-instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaisut eri tiedostomuodoissa, kuten RSS- ja HTML-julkaisut. Eri aiheita ei lähtökohtaisesti jaeta omiin repositorioihinsa: ne erotellaan instanssirepositorion sisällä omilla tunnisteillaan ja määrityksillään. Ensimmäinen instanssirepositorio on `mikknikk/aiheseuranta`. Erillinen repositorio aiheelle voi olla perusteltu, jos se tarvitsee oman käyttöoikeusrajan, ylläpitäjäjoukon tai itsenäisen elinkaaren. Ensimmäisessä versiossa instanssin `config/software.json` määrittää kanonisesti yhteisen ohjelmiston commit-SHA:n. Instanssin käynnistystyönkulku kiinnittää saman SHA:n GitHub Actions `uses`-viittauksessa. Yhteinen SHA-tarkistuslogiikka ja testit ylläpidetään ohjelmistorepossa. Ohjelmistorevision päivitys käynnistetään manuaalisesti ohjelmistorepon uudelleenkäytettävällä työnkululla; kaikki kolme käytössä olevaa kiinnitystä validoidaan ja tallennetaan yhteen commit-objektiin. Päivitys- ja palautusmenettely kuvataan dokumentissa [Instanssin ohjelmistorevision hallittu päivitys](docs/software-pin-update.md). Ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä sille rakenneta Release-julkaisutyönkulkua; julkaisut ja niiden jakelu arvioidaan myöhemmässä versiossa.
+Tämä `mikknikk/aiheseurain`-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Erillinen instanssirepositorio `mikknikk/aiheseuranta` sisältää yhden Aiheseurain-instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaisut eri tiedostomuodoissa, kuten RSS- ja HTML-julkaisut. Eri aiheita ei lähtökohtaisesti jaeta omiin repositorioihinsa: ne erotellaan instanssirepositorion sisällä omilla tunnisteillaan ja määrityksillään. Instanssin `config/software.json` määrittää kanonisesti yhteisen ohjelmiston commit-SHA:n, ja käynnistystyönkulku kiinnittää saman SHA:n GitHub Actions `uses`-viittauksessa. Yhteinen SHA-tarkistuslogiikka ja testit ylläpidetään ohjelmistorepossa. Ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä sille rakenneta Release-julkaisutyönkulkua; julkaisut ja niiden jakelu arvioidaan myöhemmässä versiossa.
 
 Valvomon ja Lukijan yhteinen toteutuskoodi kuuluu ohjelmistoon, mutta käyttöliittymät käyttävät instanssikohtaisia tietoja. Ohjelmisto- ja instanssirevisiot kiinnitetään tehtäväpyyntöihin erikseen.
 
@@ -37,7 +37,7 @@ Kehitystehtävien riippuvuudet hallitaan GitHub Issuesin natiiveilla riippuvuuks
 
 Aiemman toteutuksen ja kehitysjonon tiedostot on poistettu aktiivisesta repositorion puusta. Niiden aiemmat commitit säilyvät Git-historiassa, mutta vanhaa toteutusta ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä.
 
-Promptien kanoninen versionhallintapaikka on [prompts/](prompts/). Käynnistys- ja tuottajapromptit pidetään erillisinä, muuttumattomina versioituina tekstitiedostoina. Promptien rekisteri ja käyttöönoton menettely kuvataan hakemiston [README-ohjeessa](prompts/README.md).
+Promptien kanoninen versionhallintapaikka on [prompts/](prompts/). Käynnistys- ja tuottajapromptit pidetään erillisinä. Pysyvä käynnistysprompti hakee muuttuvat toimintaohjeet repositoriosta, joten ajastetun tehtävän käynnistyspromptia ei tarvitse päivittää ohjeiden muuttuessa. Promptien rekisteri ja käyttöönoton menettely kuvataan hakemiston [README-ohjeessa](prompts/README.md).
 
 ## Tietoturva ja riippuvuudet
 
