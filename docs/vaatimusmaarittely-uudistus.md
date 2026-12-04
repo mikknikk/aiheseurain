@@ -1077,3 +1077,12 @@ i
 - **0.4.0 – 20.11.2026:** palautettu ajastettujen ChatGPT-käynnistyskehotteiden tehtäväkohtainen versionhallinta. Määritelty muuttumattomat versiotiedostot, tehtävärekisteri, ChatGPT:ssä käytössä olevan version erillinen vahvistaminen sekä ajon alun versiotarkistus.
 - **0.3.0 – 20.11.2026:** lisätty ajojen rakenteiset ajotiedot RSS-itemin rinnalle, Valvomo ensisijaiseksi käyttöliittymäksi sekä Valvomon tietotarpeet, näkymät ja historiatiedot. RSS-lukija ja Kehitysjono säilytetty toissijaisina käyttöliittyminä. Täsmennetty yhteinen ajoprosessi, aihekohtaiset ajotiheydet ja näytösseurannan asema samanarvoisena aiheena. Täsmennetty, että siirtomekanismi ja tekninen toteutus ratkaistaan myöhemmin.
 - **0.2.0 – 20.11.2026:** ensimmäinen vaatimusluonnos: ChatGPT-toimintamalli, yksinkertaisuusperiaate, yhteinen ja aihekohtainen konfiguraatio, seurantatyypit ja raporttipohjat, yhden RSS-itemin rajapinta, muuttumaton RSS-historia, GitHubin validointi ja virhetilanteet.
+
+
+## Ajastusten koskemattomuus ja tuottajan toimivaltaraja
+
+Raportintuottaja on sisällön tuottaja, ei ajastusten tai automaatioiden ylläpitäjä. Se ei saa luoda, muuttaa, keskeyttää, jatkaa, poistaa käytöstä tai poistaa ChatGPT:n ajoitettuja tehtäviä eikä ulkoisia automaatioita. Kielto koskee myös tuottajan omaa ajoitettua tehtävää ja ajon jälkeisiä automaattisia käsittelyjä. Virhe, no-op, toimituksen epäonnistuminen tai taustalla havaittu automaatiotapahtuma ei anna oikeutta muuttaa ajastusta eikä osoita, että ajastus olisi muuttunut.
+
+Tuottajan loppuraportti kuvaa vain oman ajon tuloksen sekä todennetut Aiheseuraimen toimitus-, vastaanotto- ja julkaisutilat. Se ei saa päätellä ajastuksen tilaa eikä väittää sitä aktiiviseksi tai keskeytetyksi ilman luotettavaa tilatietoa. Se ei myöskään kehota aktivoimaan ajastusta uudelleen osana normaalia raporttia. Havaittu ajastuksen keskeytys kirjataan erilliseksi ylläpitäjälle tarkoitetuksi huomioksi; tilan palauttaminen kuuluu käyttäjälle.
+
+ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n Scheduled-näkymässä. Tuottajaprompti ei voi taata, ettei alustan oma taustatoiminto muuta tehtävän tilaa; se voi ainoastaan rajata tuottajan oman toiminnan ja raportoinnin. Jos tehtävä on jo keskeytetty, käyttäjän on tarkistettava ja tarvittaessa jatkettava sitä käyttöliittymästä.
