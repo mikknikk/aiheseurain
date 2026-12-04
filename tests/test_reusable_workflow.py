@@ -186,6 +186,12 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertNotIn("schedule:", content)
         self.assertNotIn("push:", content)
 
+    def test_v2_receiver_skips_missing_operational_directory(self) -> None:
+        content = V2_RECEIVER_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn('if [ -d main/data/producer ] || [ -n "$(git -C main ls-files -- data/producer)" ]; then', content)
+        self.assertIn("git -C main add -A -- data/producer", content)
+        self.assertIn("data/producer ei ole olemassa", content)
+
     def test_v2_orchestrator_runs_queue_receiver_and_publication_in_order(self) -> None:
         workflow = yaml.load(
             V2_ORCHESTRATOR_WORKFLOW_PATH.read_text(encoding="utf-8"),

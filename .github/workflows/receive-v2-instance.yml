@@ -95,7 +95,13 @@ jobs:
           set -euo pipefail
           git -C main config user.name "github-actions[bot]"
           git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C main add -A -- data/producer
+          # The producer directory may not exist when the queue is empty.
+          # Stage it only if it exists in the checkout or contains tracked paths.
+          if [ -d main/data/producer ] || [ -n "$(git -C main ls-files -- data/producer)" ]; then
+            git -C main add -A -- data/producer
+          else
+            echo "data/producer ei ole olemassa eikä seurattavia operatiivisia tiedostoja ole."
+          fi
           if git -C main diff --cached --quiet; then
             echo "Main-haaran operatiivinen ajotila ei muuttunut."
           else
