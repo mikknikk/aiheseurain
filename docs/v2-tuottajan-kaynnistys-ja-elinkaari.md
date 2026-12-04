@@ -54,7 +54,7 @@ ChatGPT:n ajoitettu tehtävä käynnistää ainoan raportintuottajan. Sen tehtä
 - Tuottaja lukee tehtäväsnapshotin, run-tietueen, ohjeet, syötteet ja tuottajapromptin täsmälleen manifestin ja tehtäväpyynnön ilmoittamista revisioista.
 - Tuottaja tarkistaa `inbox`-haarasta saman `run_id`:n duplikaatin ennen tutkimustyötä.
 - Tuottaja kirjoittaa vain `inbox`-haaraan. Se ei kirjoita `main`- tai `arkisto`-haaraan.
-- Inbox-haaran push käynnistää vastaanottotyönkulun itsenäisesti. Tuottaja ei käynnistä sitä erikseen eikä odota sen valmistumista.
+- Inbox-haaran pushin ei oleteta käynnistävän vastaanottoa. Vastaanotto käynnistetään erillisellä, inbox-haarasta riippumattomalla ajastus- tai orkestrointimekanismilla. Tuottaja ei käynnistä sitä erikseen eikä odota sen valmistumista.
 - Jos GitHub-yhteys ei tue turvallista inbox-toimitusta, tuottaja pysähtyy ja ilmoittaa esteen. Se ei korvaa puuttuvaa oikeutta lisätyillä Actions-kutsuilla tai kirjoittamalla toisiin haaroihin.
 - Ajoitetun tehtävän tarkkaa aikataulua, aikavyöhykettä, toistoväliä tai kohdekeskustelua ei päätetä tässä dokumentissa.
 - Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ennen erillistä käyttäjän nimenomaista käyttöönottohyväksyntää.
