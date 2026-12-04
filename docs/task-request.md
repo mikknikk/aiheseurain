@@ -34,7 +34,7 @@ instance_revision on erillinen instanssimääritysten lähderevisio, johon teht�
 
 ### V2:n revisioiden elinkaari vastaanotossa
 
-Tehtäväpyynnön `software_revision` ja `instance_revision` ovat tehtävän muodostamishetken alkuperärevisioita. Ne eivät tarkoita vastaanottimen sillä hetkellä käytössä olevaa ohjelmistorevisiota. Vastaanotin voi olla tehtävää uudempi.
+Tehtäväpyynnön `software_revision` on vain tehtävän luonnissa käytetyn ohjelmiston informatiivinen revisiotieto. Sitä ei verrata käsittelyn aikana käytössä olevaan ohjelmistorevisioon, eikä ohjelmiston `main`-haaran päivittyminen estä tehtävän käsittelyä. `instance_revision` yksilöi tehtävän muodostamishetken instanssimääritykset ja niiden muuttumattomat lähteet.
 
 Vastaanoton ainoa tehtävän, run-tietueen ja toimituksen välinen revisiovertailu varmistaa, että kaikki kolme ilmoittavat samat alkuperärevisiot. Vertailu tehdään yhdessä paikassa vastaanoton yhdistetyssä validoinnissa. Toimituksen sisäisten artefakti- ja julkaisupyyntöviittausten tarkistus ei toista tätä vertailua. Tehtävän omat tiedosto- ja ohjeviittaukset ratkaistaan edelleen täsmällisistä lähderevisioista.
 
@@ -83,7 +83,7 @@ V2-skeeman käyttöönotto ei muuta V1:n aktiivista tehtäväpyyntöä tai ajast
 | `schema_version` | Kyllä | Tehtäväpyynnön tietosopimuksen versio, `1.0.0` |
 | `task_class` | Kyllä | Täsmälleen `tracking` tai `maintenance`; valitsee luokan kentät |
 | `run_id` | Kyllä | Yksittäisen suorituksen yksilöivä tunniste |
-| `software_revision` | Kyllä | Ohjelmistorepon 40-merkkinen commit-SHA |
+| `software_revision` | Kyllä | Informatiivinen ohjelmistorevision SHA; ei yhteensopivuustarkistusta |
 | `instance_revision` | Kyllä | Instanssirepon 40-merkkinen commit-SHA |
 | `issued_at` | Kyllä | Tehtäväpyynnön muodostamishetki |
 | `deadline_at` | Kyllä | Käsittelyn viimeinen sallittu päättymishetki |
@@ -105,7 +105,7 @@ Maintenance-tehtävä sisältää yhteisten kenttien lisäksi `maintenance_task_
 
 Jokainen `inputs`-, `instructions`- ja `profiles`-viittaus sisältää `repository`-, `path`- ja `revision`-kentät. Revisio on 40-merkkinen Git commit-SHA, ei haaran nimi, tagi tai liikkuva viittaus. Jokaisessa viittauksessa on yksilöllinen `id`. `inputs`-viittaus sisältää myös `kind`-kentän.
 
-- `software_revision` rajaa ohjelmistorepon yhteisen koodin, skeemat ja ohjelmisto-ohjeet.
+- `software_revision` kertoo tehtävän luonnissa käytetyn ohjelmistorevision, mutta ei kiinnitä tehtävää siihen eikä rajoita myöhempää käsittelyä.
 - `instance_revision` rajaa instanssin määritykset, profiilit, lähderekisterin ja instanssiohjeet.
 - Viittauksen `revision` on oltava sama kuin kyseisen repositorion tehtäväpyynnössä ilmoitettu revisio.
 - `history.revision` on poikkeuksellisesti oma instanssirevision historiapisteensä.

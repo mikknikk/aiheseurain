@@ -26,9 +26,9 @@ Kutsujan tulee määritellä käynnistystapa, kuten `push`, `pull_request` tai m
 
 - Instanssin `config/instance.json` haetaan kutsuvan repositorion käynnistäneestä commitista (`github.sha`).
 - Skeema, validaattori ja riippuvuudet haetaan ohjelmistorepositorion `main`-haarasta.
-- Tehtävän muodostava jonotustyönkulku lukee ohjelmistocheckoutin todellisen commitin `git rev-parse HEAD` -komennolla ja kirjaa SHA:n tehtävän ja ajon `software_revision`-arvoksi.
+- Tehtävän ja ajon `software_revision` voidaan säilyttää informatiivisena luontirevisiona; sitä ei verrata myöhempien ajojen käyttämään ohjelmistorevisioon.
 - Pages-julkaisun varmennus lukee oman ohjelmistorevisionsa ja kirjaa sen turvallisuusportin tietoihin.
-- Tehtäväpyynnön `software_revision` tarkoittaa tehtävän muodostamisen yhteydessä käytettyä ohjelmistorevisiota. Se on jäljitettävyystieto, ei instanssin ohjelmistokiinnitys.
+- Ohjelmiston `main`-haaran muutokset tulevat käyttöön seuraavissa käsittelyvaiheissa. Aiemman tehtävän ohjelmistorevisio ei ole yhteensopivuusraja eikä estä sen jatkokäsittelyä.
 - Instanssirepon sisältöä ei kopioida ohjelmistorepon puolelle.
 
 Ohjelmiston `main` voi muuttua kahden ajon välillä. Tämä on V1:n yksinkertaistettu kehitysmalli; yksittäisen ajon käyttämä tarkka revisio säilyy silti jäljitettävänä.
@@ -48,4 +48,4 @@ Työnkulku ei muuta repositorion näkyvyysasetusta. `visibility` on ainoastaan t
 
 ## Testaus ja ylläpito
 
-Työnkulun kutsurajapinta, lukuoikeudet, instanssin revisiohaku ja validointikomennot tarkistetaan automaattisissa testeissä. Yhteisen ohjelmiston muutokset tulevat käyttöön seuraavissa ajoissa `main`-haaran kautta. Todellisen käytetyn ohjelmistorevision automaattinen kirjaaminen säilytetään.
+Työnkulun kutsurajapinta, lukuoikeudet, instanssin revisiohaku ja validointikomennot tarkistetaan automaattisissa testeissä. Yhteisen ohjelmiston muutokset tulevat käyttöön seuraavissa ajoissa `main`-haaran kautta. Ohjelmistorevision kirjaaminen on vain diagnostiikkaa; tehtävän ja nykyisen ohjelmiston välistä revisiovertailua ei tehdä.
