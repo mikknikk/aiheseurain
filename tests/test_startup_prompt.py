@@ -63,7 +63,7 @@ class StartupPromptTests(unittest.TestCase):
             "no-op-suorituksena",
             "atomisena commitina",
             "task_request.revision",
-            "SHA-256-tiivisteellä",
+            "SHA-256-tiivisteitä",
             "älä odota",
             "varsinaiseen tutkimukseen ja raportointiin",
         ):
