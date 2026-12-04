@@ -109,8 +109,8 @@ Maintenance-tehtävän julkaisupyyntöjen oletusarvo on tyhjä. Mahdollinen julk
 **Tracking**
 
 - task_ref: tracking_id, topic_id ja task_type.
-- class_result.period on pakollinen.
-- Nykyisen v1-mallin lähde- ja kanavatarkistukset, havainnot, kategoriayhteenvedot ja laadunvarmistus säilyvät tracking-luokan alla.
+- class_result.period on pakollinen. Tehtäväpyynnön avoin period.to=null ratkaistaan toimituksessa konkreettiseksi päättymisaikaleimaksi, joka kuvaa kyseisen raportin todellista tiedonkeruun päättymishetkeä. Seuraavan saman seurannan tehtävän period.from on edellisen hyväksytyn toimituksen class_result.period.to; ajon issued_at- tai completed_at-aikaa ei käytetä jakson rajana.
+- Lähde- ja kanavatarkistukset, havainnot, kategoriayhteenvedot ja laadunvarmistus säilyvät tracking-luokan alla.
 - Tulostilat säilyvät: success, partial, no_report ja failed.
 - RSS-item on vain yksi mahdollinen artefakti ja julkaisu.
 
