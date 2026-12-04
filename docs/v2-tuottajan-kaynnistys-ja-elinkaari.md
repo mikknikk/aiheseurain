@@ -36,7 +36,7 @@ Aktiivisen tehtävän run-tietue on data/producer/runs/{run_id}/run.json ja tapa
 
 Tuottaja lukee aktiivisen tehtävän ja run-tietueen, tarkistaa niiden run_id-tunnisteiden ja viitteiden vastaavuuden ja hakee tarvittaessa tehtävän muuttumattoman sisällön täsmällisestä task_request.revision-revisiosta. Tuottaja lukee yleisen tuottajapromptin ohjelmistorepon `main`-haarasta. Tehtäväkohtaiset ohjeet ja syötteet haetaan tehtäväpyynnön omista repository-, path- ja revision-viitteistä. Se ei etsi tehtävää V1:n data/tehtava.json-tiedostosta, inboxistä tai manuaalipyyntötiedostoista.
 
-V1:n aktiivinen tehtävä ja historia säilyvät erillisinä: V1 käyttää data/tehtava.json-tiedostoa sekä runs/-hakemistoa. V2 käyttää data/producer/-polkuavaruutta.
+Kaikki tehtäväluokat käyttävät samaa V2-polkuavaruutta: aktiivinen tehtävä on data/producer/tehtava.json ja run-/tapahtumatiedot ovat data/producer/runs/-hakemistossa.
 
 ## 4. Yhden tuottajan käsittelymalli
 
