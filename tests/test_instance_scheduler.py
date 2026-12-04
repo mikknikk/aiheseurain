@@ -142,7 +142,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
         self.assertEqual(result["task_class"], "production")
-        task_path = self.root / "data/producer/tasks" / result["run_id"] / "task.json"
+        task_path = self.root / "data/producer/tehtava.json"
         task = json.loads(task_path.read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["request_id"], request_id)
         self.assertEqual(task["production_task_id"], production_id)
@@ -153,13 +153,14 @@ class InstanceSchedulerTests(unittest.TestCase):
         run_path = self.root / "data/producer/runs" / result["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         self.assertEqual(run["task_request"]["revision"], "c" * 40)
-        self.assertEqual(run["task_request"]["path"], "data/producer/tasks/" + result["run_id"] + "/task.json")
+        self.assertEqual(run["task_request"]["path"], "data/producer/tehtava.json")
         self.assertEqual(run["trigger"]["request_id"], request_id)
-        manifest = json.loads((self.root / "data/producer/active-task.json").read_text(encoding="utf-8"))
-        self.assertEqual(manifest["run_id"], result["run_id"])
-        self.assertEqual(manifest["readiness"], "ready")
-        self.assertEqual(manifest["task_snapshot"]["revision"], "c" * 40)
-        self.assertEqual(manifest["producer_prompt"]["version"], "2.1.2")
+        self.assertTrue((self.root / "data/producer/tehtava.json").is_file())
+        self.assertFalse((self.root / "data/producer/active-task.json").exists())
+        self.assertEqual(run["task_request"]["path"], "data/producer/tehtava.json")
+        self.assertEqual(run["task_request"]["revision"], "c" * 40)
+        self.assertEqual(run["producer_status"], "not_started")
+        self.assertFalse(list((self.root / "data/producer/tehtavajono").glob("*.json")))
         self.assertEqual(finalize_v2_main(self.root, "c" * 40, "test/instance"), [])
         self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
