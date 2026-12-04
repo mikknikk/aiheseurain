@@ -9,6 +9,7 @@ Työnkulku kutsuu ohjelmistorepositorion orkestroijaa. Orkestroija suorittaa sam
 1. **Jonotarkistus** – tarkistaa tehtäväjonon ja muodostaa enintään yhden tehtävän.
 2. **Vastaanotto** – validoi `inbox`-haaran toimitukset, arkistoi ne kanoniseen `arkisto`-haaraan ja poistaa inboxista vain onnistuneesti arkistoidut toimitukset.
 3. **Julkaisu** – valmistelee arkistossa hyväksytyt julkaisut, suorittaa A16-tietoturvaportin, julkaisee sisällön `main`-haaraan ja GitHub Pagesiin sekä varmentaa julkisen sisällön.
+4. **Terminaaliajojen arkistointi** – siirtää päättyneiden ajojen kanoniset kopiot arkistoon, varmentaa ne ja vapauttaa aktiivisen tehtävän vasta tämän jälkeen.
 
 Nykyisessä toteutuksessa vaiheet on ketjutettu GitHub Actionsin `needs`-riippuvuuksilla. Epäonnistuminen pysäyttää myöhemmät vaiheet; seuraava cron-kerta aloittaa uuden käsittelykierroksen, joka jatkaa tallennetusta tilasta idempotenttien käsittely- ja julkaisusopimusten mukaisesti. Samanaikaiset orkestrointiajot sarjallistetaan, eikä käynnissä olevaa kirjoitusajoa peruta.
 
