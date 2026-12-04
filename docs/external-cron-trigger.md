@@ -119,7 +119,7 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 - Orkestroija ja sen kutsumat komponenttityönkulut hakevat ohjelmiston `main`-haarasta; käytetty tarkka revisio kirjataan automaattisesti ajotietoihin.
 - Jonotuksen, vastaanoton ja Pages-julkaisun komponenttityönkulut pysyvät `workflow_call`-käynnisteisinä. Niitä ei tarvitse dispatchata erikseen eikä niille lisätä `schedule`-käynnistystä.
 - Orkestroijan concurrency-ryhmä estää saman instanssin rinnakkaiset cron-ajot. Käynnissä olevaa ajoa ei peruta.
-- V1:n aikataulua, cron-riviä, promptia tai kohdekeskustelua ei muuteta tällä ratkaisulla.
+- V2-only-migraatio ei muuta ulkoisen cronin nykyistä 15 minuutin rytmiä tai palvelimen aikavyöhykettä. Kaikki tehtäväluokat käsitellään samalla V2-orkestroinnilla.
 - Erilliset `queue-check.yml`, `receive-v2.yml` ja `publish-pages.yml` -työnkulut säilyvät tarvittaessa manuaalista diagnostiikkaa ja rajattuja ajoja varten. Niitä ei käynnistetä hakemistomuutoksista. Varsinaisen normaalin käsittelykierroksen käynnistää ulkoinen cron.
 - GitHubin API:n hyväksymä pyyntö ei yksin takaa, että koko orkestrointi suorittuu onnistuneesti. Ajon lopputulos tarkistetaan GitHub Actionsista.
 - Tyhjä inbox tai julkaisujono päättyy turvallisena no-op-ajona. Julkaisun skeema- tai A16-tarkistusvirhe pysäyttää julkaisun; orkestrointi ei ohita validointeja.
