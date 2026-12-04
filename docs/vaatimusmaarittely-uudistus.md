@@ -1,22 +1,33 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.124  
-**Tila:** vaatimusmäärittelyn tavoitetila; yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate hyväksytty 1.12.2026; yksityiskohtaiset tietosopimusmuutokset toteutetaan vaiheistetusti  
+**Versio:** 0.12.125  
+**Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 4.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`  
 **Ensimmäinen instanssirepositorio:** `mikknikk/aiheseuranta`
 
-> Tämä dokumentti kuvaa Aiheseuraimen tavoitetilan vaatimuksia. Promptien ylläpitomallia koskeva myöhempi päätös (4.12.2026) yksinkertaistaa aiempaa kohtaa 14.1: käytössä on yksi muokattava `prompts/producer/current.txt`, eikä tehtäväpyyntöihin tallenneta promptin versionumeroa, polkua, revisiota tai tiivistettä. Pysyvä ChatGPT-käynnistin hakee muuttuvat käynnistysohjeet omasta `current.txt`-tiedostostaan. Tämä päätös korvaa tämän dokumentin aiemmat promptirekisteriä ja muuttumattomia promptiversioita koskevat kuvaukset. Se ei kuvaa nykyisen repositorion kaikkia toteutuksia eikä muuta niitä. Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä oteta vakavaan tuotantokäyttöön. Ensimmäiseen versioon ei kuulu erillistä tuotantoon siirtymistä eikä haarasuojausta. Nykyiset automaatiot, niiden ajastukset, käynnistyskehotteet, kohdekeskustelut ja RSS-julkaisut säilyvät ennallaan, kunnes niihin tehdään erikseen hyväksyttyjä muutoksia. Vaatimusmäärittelyn hyväksyminen, toteutussuunnitelman hyväksyminen ja toteutuksen aloittaminen ovat erillisiä päätöksiä.
+> Tämä dokumentti kuvaa Aiheseuraimen vaatimukset. Promptien ylläpitomallia koskeva päätös (4.12.2026) korvaa aiemmat promptirekisteriä ja muuttumattomia promptiversioita koskevat kuvaukset: käytössä on yksi muokattava `prompts/producer/current.txt`, eikä tehtäväpyyntöihin tallenneta promptin versiota, polkua, revisiota tai tiivistettä. Pysyvä ChatGPT-käynnistin lukee muuttuvat ohjeet ohjelmistorepon `main`-haarasta. Aiheseuraimen aktiivinen toimintamalli on V2-only; V1:n aktiiviset runtime-skeemat ja toteutuspolut on poistettu. Instanssi käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Aiheseuraimen ensimmäinen kokonaisversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä erillistä tuotantoon siirtymistä tai haarasuojausta ylläpidetä. Ulkoisen cronin ja olemassa olevan ChatGPT-tuottajatehtävän ajastukset sekä kohdekeskustelu säilytetään, ellei niitä erikseen pyydetä muuttamaan. Tämän dokumentin nykyinen V2-only-peruslinja ja toteutuksen tila on kuvattu kohdassa 0.12.125; vanhemmat versionumerot ja niiden tekstit ovat päätöshistoriaa.
+
+## 0.12.125 Nykyinen V2-only-peruslinja — 4.12.2026
+
+- V2 on Aiheseuraimen ainoa aktiivinen runtime. Kaikki kolme tehtäväluokkaa käyttävät yhteistä V2-tehtäväpyyntöä, run-tietuetta, tapahtumahistoriaa, toimituskuorta, vastaanottoa, arkistointia ja julkaisua.
+- V1:n aktiiviset tehtävä-, ajo-, toimitus-, skeema-, validointi- ja workflow-polut on poistettu. Git-historia, arkistoidut ajot ja aiemmin julkaistu aineisto säilyvät muuttumattomina; V1-yhteensopivuuskerrosta ei ylläpidetä.
+- Aihe- ja tehtävätyyppimääritykset käyttävät V2-skeemoja. Profiilien, maintenance-tehtävien ja production-tehtävien määritysskeemat ovat omia, erillisiä sopimuksiaan.
+- Muumi-seuranta on ensimmäinen V2-pilotti: maailmanlaajuinen uutisointi kaikilla kielillä, suomenkieliset raportit, RSS-kohde, ensimmäinen raportointijakso 1.12.2026 alkaen, avoin päättymisaika ja yhden päivän raportointiväli.
+- Tehtäväpyynnön tracking-period.to pysyy null-arvona. Toimitus kirjaa toteutuneen period.to-arvon, ja seuraavan raportin period.from on täsmälleen edellisen hyväksytyn toimituksen period.to.
+- Rekisterin ulkopuolisia lähteitä saa käyttää yksittäisessä ajossa, kun aiheen lähdehakuasetukset sen sallivat. Pysyvät lähderekisterimuutokset edellyttävät ihmisen hyväksyntäketjua (#334).
+- Olemassa oleva päivittäinen ChatGPT-tuottajatehtävä ja ulkoinen 15 minuutin cron säilytettiin ennallaan.
+- Ohjelmiston ja nykyisen instanssin skeema-, yksikkö-, sopimus-, E2E- ja määritysvalidoinnit läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279).
 
 ## 1. Tarkoitus ja rajaus
 
 Aiheseurain on yleiskäyttöinen, moniaiheinen tiedonkeruu-, käsittely-, vastaanotto-, validointi-, tallennus- ja julkaisualusta. Se ei rajoitu uutistiivistelmiin, tapahtumaseurantaan tai RSS-julkaisuihin. Alustalla voidaan käsitellä esimerkiksi havaintoja, dokumentteja, tutkimustietoa, mittauksia, hintoja, ennusteita, historiallisia tietoja, luetteloita ja muita rakenteisia tai toimituksellisia aineistoja. Tuloksista voidaan tuottaa esimerkiksi koosteita, tietokantoja, hakemistoja, aikajanoja, vertailuja, analyysejä ja tutkimusmuistioita. Raportin tai muun tuloksen voi tuottaa ihminen, tekoäly, ohjelmisto tai muu soveltuva toimija, kunhan toimitus täyttää yhteisen tietosopimuksen.
 
-Aiheseuraimen yhteinen ohjelmisto ja yksittäisen käyttöönoton instanssi ovat erillisiä kokonaisuuksia. Yhteisen ohjelmiston tulee olla jaettavissa ja käyttöönotettavissa ilman, että käyttäjäkohtaiset määritykset tai käyttödatan tiedostot kuuluvat ohjelmiston lähdekoodiin. Instanssi käyttää erikseen valittua ohjelmistoversiota. Tässä määrittelyssä asetetaan näille kokonaisuuksille toiminnalliset vaatimukset; repositorioiden tarkka rakenne ja tekninen toteutus ratkaistaan toteutussuunnittelussa.
+Aiheseuraimen yhteinen ohjelmisto ja yksittäisen käyttöönoton instanssi ovat erillisiä kokonaisuuksia. Yhteisen ohjelmiston tulee olla jaettavissa ja käyttöönotettavissa ilman, että käyttäjäkohtaiset määritykset tai käyttödatan tiedostot kuuluvat ohjelmiston lähdekoodiin. Instanssi käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Tässä määrittelyssä asetetaan näille kokonaisuuksille toiminnalliset vaatimukset; repositorioiden tarkka rakenne ja tekninen toteutus ratkaistaan toteutussuunnittelussa.
 
-Nykyisen toteutusvaiheen toimintamalli perustuu kahteen tehtäväluokkaan: seurantatehtäviin (`tracking`) ja ylläpitotehtäviin (`maintenance`). Yleiskäyttöinen tavoitemalli lisää kolmannen tehtäväluokan, `production`, sisällöntuotannolle. Kaikki tehtäväluokat käyttävät samaa yleistä tehtäväpyyntö-, jono-, ajohistoria- ja vastaanottoprosessia, mutta vain tehtävän luonne edellyttää sille kuuluvia kenttiä.
+Aktiivinen V2-toimintamalli tukee kolmea tehtäväluokkaa: seurantatehtäviä (`tracking`), erillisiä tuotantotehtäviä (`production`) ja ylläpitotehtäviä (`maintenance`). Kaikki tehtäväluokat käyttävät samaa tehtäväpyyntö-, jono-, run-, tapahtumahistoria-, vastaanotto-, arkistointi- ja julkaisuprosessia; vain tehtävän luonne edellyttää sille kuuluvia luokkakohtaisia kenttiä.
 
 - Aiheseurain valitsee yhteisestä jonosta seuraavan kelvollisen tehtävän tehtäväluokan, odotusajan, erääntymisen ja reiluussääntöjen perusteella.
 - Yksi käynnistys muodostaa enintään yhden tehtäväpyynnön ja järjestelmässä on enintään yksi aktiivinen tehtävä.
