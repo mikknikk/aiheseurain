@@ -2,9 +2,9 @@
 
 ## Tarkoitus
 
-**V1-sopimus:** tämä dokumentti kuvaa edelleen käytössä olevan tehtäväpyyntösopimuksen versiota `1.0.0`, jonka tehtäväluokat ovat `tracking` ja `maintenance`. Sen rakenne ja skeema säilyvät muuttumattomina.
+**Aktiivinen sopimus:** Aiheseurain käyttää kaikissa tehtäväluokissa tehtäväpyynnön V2-sopimusta `2.0.0` (`schemas/task/task-request-v2.schema.json`). Vanhaa 1.0.0-sopimusta ei käytetä aktiivisessa järjestelmässä ja sen skeema poistetaan V1:n poistotyössä.
 
-Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio 2.0.0 on lisätty rinnakkaiseksi skeemaksi schemas/task/task-request-v2.schema.json. Se tukee tracking-, production- ja maintenance-luokkia. V1:n aktiivisen tehtävän polku data/tehtava.json ja V1-logiikka säilyvät ennallaan. V2:n aktiivinen tehtävä on main-haaran data/producer/tehtava.json-tiedostossa; jonottavat ehdokkaat ovat data/producer/tehtavajono/-hakemistossa ja run-/event-tila data/producer/runs/{run_id}/-hakemistossa. Runin task_request.revision yksilöi tehtävätiedoston sisältävän commitin. Terminaalitilassa tehtävä kopioidaan arkiston run-kohtaiseen tasks/{run_id}/task.json-polkuun.
+Yleiskäyttöisen tavoitemallin tehtäväpyynnön MAJOR-versio 2.0.0 on lisätty rinnakkaiseksi skeemaksi schemas/task/task-request-v2.schema.json. Se tukee tracking-, production- ja maintenance-luokkia. V2 on kaikkien tehtäväluokkien ainoa aktiivinen tehtäväpyyntösopimus ja tallennuspolku. V2:n aktiivinen tehtävä on main-haaran data/producer/tehtava.json-tiedostossa; jonottavat ehdokkaat ovat data/producer/tehtavajono/-hakemistossa ja run-/event-tila data/producer/runs/{run_id}/-hakemistossa. Runin task_request.revision yksilöi tehtävätiedoston sisältävän commitin. Terminaalitilassa tehtävä kopioidaan arkiston run-kohtaiseen tasks/{run_id}/task.json-polkuun.
 
 Tehtäväpyyntö on yksi muuttumattomiin ohjelmisto- ja instanssirevisioihin sidottu JSON-tietue. Se kuvaa yhden suorituksen raportintuottajalle. Tehtäväpyynnön muodostus ja valmiiden asetusten ratkaiseminen kuuluvat ohjauskerrokselle; raportintuottaja käsittelee annettua tietuetta eikä valitse aihetta tai yhdistä määrityksiä.
 
