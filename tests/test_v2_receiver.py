@@ -73,6 +73,76 @@ class V2ReceiverTests(unittest.TestCase):
         metadata.write_text(json.dumps(delivery), encoding="utf-8")
         return delivery, task, run
 
+    def test_main_active_task_accepts_atomic_inbox_delivery_without_producer_handoff(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            inbox = root / "inbox"
+            archive = root / "archive"
+            main = root / "main"
+            main.mkdir()
+            subprocess.run(["git", "init", "-b", "main"], cwd=main, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.name", "Aiheseurain tests"], cwd=main, check=True)
+            subprocess.run(["git", "config", "user.email", "tests@example.invalid"], cwd=main, check=True)
+
+            delivery = self.load_example("delivery-production-v2-example.json")
+            task = self.load_example("task-production-v2-example.json")
+            run = self.load_example("run-production-v2-example.json")
+            run_id = delivery["run_id"]
+            task["run_id"] = run_id
+            run["run_id"] = run_id
+            task["instance_revision"] = run["instance_revision"]
+            run["task_request"]["path"] = "data/producer/tehtava.json"
+            run["task_lifecycle"] = "running"
+            run["receiver_status"] = "pending"
+            run["producer_status"] = "not_started"
+            run["deliveries"] = []
+            run["artifacts"] = []
+            run["publications"] = []
+            run["approval"] = []
+            run["changes"] = []
+            run["last_event_sequence"] = 0
+            run["validation"] = {"status": "not_run", "checks": [], "errors": []}
+            for key in ("accepted_delivery_id", "completed_at", "outcome", "retry_state"):
+                run.pop(key, None)
+
+            task_path = main / "data/producer/tehtava.json"
+            task_path.parent.mkdir(parents=True)
+            task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            subprocess.run(["git", "add", "data/producer/tehtava.json"], cwd=main, check=True)
+            subprocess.run(["git", "commit", "-m", "add active task"], cwd=main, check=True, capture_output=True)
+            task_revision = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=main, check=True, capture_output=True, text=True
+            ).stdout.strip()
+            run["task_request"]["revision"] = task_revision
+            run_dir = main / "data/producer/runs" / run_id
+            run_dir.mkdir(parents=True)
+            (run_dir / "run.json").write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (run_dir / "events.jsonl").write_text("", encoding="utf-8")
+
+            for artifact in delivery["artifacts"]:
+                artifact_path = inbox / artifact["path"]
+                artifact_path.parent.mkdir(parents=True, exist_ok=True)
+                payload = (b'{"records":[{"title":"Production result"}]}'
+                           if artifact["media_type"] == "application/json"
+                           else b"<html><body>Production report</body></html>")
+                artifact_path.write_bytes(payload)
+                artifact["size_bytes"] = len(payload)
+                artifact["sha256"] = hashlib.sha256(payload).hexdigest()
+            metadata = inbox / "deliveries" / delivery["delivery_id"] / "delivery.json"
+            metadata.parent.mkdir(parents=True, exist_ok=True)
+            metadata.write_text(json.dumps(delivery, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+            result = process_inbox(inbox, archive, "b" * 40, main_root=main)
+            self.assertEqual(result["outcomes"][0]["status"], "accepted")
+            updated_run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+            self.assertEqual(updated_run["receiver_status"], "accepted")
+            self.assertEqual(updated_run["producer_status"], "success")
+            self.assertEqual(updated_run["task_lifecycle"], "completed")
+            events = [json.loads(line) for line in (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(events[-1]["event_type"], "delivery_accepted")
+            self.assertNotIn("producer_delivery_handoff", [event["event_type"] for event in events])
+            self.assertTrue((archive / "deliveries" / run_id / delivery["delivery_id"] / "delivery.json").is_file())
+
     def test_valid_delivery_is_accepted_and_event_sequence_is_contiguous(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
