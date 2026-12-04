@@ -52,14 +52,13 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             "revision": "a" * 40,
             "sha256": "b" * 64,
         }
-        run["task_request"]["path"] = f"data/producer/tasks/{run_id}/task.json"
+        run["task_request"]["path"] = "data/producer/tehtava.json"
         run["task_lifecycle"] = "completed"
         run["receiver_status"] = "accepted"
-        task_dir = main / "data/producer/tasks" / run_id
-        task_dir.mkdir(parents=True)
-        task_path = task_dir / "task.json"
-        task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        task_revision = self.commit(main, "add immutable V2 task snapshot")
+        task_path = main / "data/producer/tehtava.json"
+        task_path.parent.mkdir(parents=True)
+        task_path.write_text(json.dumps(task, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        task_revision = self.commit(main, "add active V2 task file")
         run["task_request"]["revision"] = task_revision
         run_dir = main / "data/producer/runs" / run_id
         run_dir.mkdir(parents=True)
@@ -69,7 +68,7 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             for item in run.get("publications", [])
         ]
         run_path = run_dir / "run.json"
-        run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
         events = []
         for sequence in range(1, 22):
             events.append({
@@ -84,42 +83,16 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             })
         events_path = run_dir / "events.jsonl"
         events_path.write_text(
-            "".join(json.dumps(item, separators=(",", ":")) + "\n" for item in events),
+            "".join(json.dumps(item, separators=(",", ":")) + "\\n" for item in events),
             encoding="utf-8",
         )
-        manifest = {
-            "schema_version": "1.0.0",
-            "status": "active",
-            "readiness": "ready",
-            "blockers": [],
-            "updated_at": run["updated_at"],
-            "instance_repository": "mikknikk/aiheseuranta",
-            "task_class": "production",
-            "run_id": run_id,
-            "task_snapshot": {
-                "repository": "instance",
-                "branch": "main",
-                "path": f"data/producer/tasks/{run_id}/task.json",
-                "revision": task_revision,
-                "sha256": hashlib.sha256(task_path.read_bytes()).hexdigest(),
-            },
-            "run": {
-                "repository": "instance",
-                "branch": "main",
-                "path": f"data/producer/runs/{run_id}/run.json",
-                "sha256": hashlib.sha256(run_path.read_bytes()).hexdigest(),
-            },
-            "producer_prompt": task["producer_prompt"],
-        }
-        manifest_path = main / "data/producer/active-task.json"
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         self.commit(main, "create active V2 run state")
         self.commit(archive, "initialize archive")
-        return main, archive, run_id, manifest_path
+        return main, archive, run_id, task_path
 
     def test_terminal_run_is_archived_verified_then_removed_from_main(self):
         with tempfile.TemporaryDirectory() as temp:
-            main, archive, run_id, manifest_path = self.fixture(Path(temp))
+            main, archive, run_id, task_path = self.fixture(Path(temp))
             prepared = prepare_archive(main, archive, now="2026-12-03T21:00:00+02:00")
             self.assertEqual(prepared["status"], "prepared")
             record = archive / prepared["archive_record"]
@@ -134,10 +107,9 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             archive_revision = self.commit(archive, "archive terminal V2 run")
             result = finalize_archive(main, archive, archive_revision, now="2026-12-03T21:01:00+02:00")
             self.assertEqual(result["status"], "finalized")
-            self.assertFalse((main / "data/producer/tasks" / run_id / "task.json").exists())
+            self.assertFalse(task_path.exists())
             self.assertFalse((main / "data/producer/runs" / run_id / "run.json").exists())
-            manifest = json.loads(manifest_path.read_text())
-            self.assertEqual(manifest["status"], "none")
+            self.assertTrue((main / "data/producer/tehtavajono").is_dir())
             receipt = main / "data/producer/archive-receipts" / f"{run_id}.json"
             self.assertEqual(json.loads(receipt.read_text())["archive_revision"], archive_revision)
             repeated = finalize_archive(main, archive, archive_revision, now="2026-12-03T21:02:00+02:00")
@@ -169,10 +141,6 @@ class TerminalV2ArchiveTests(unittest.TestCase):
             run = json.loads(run_path.read_text())
             run["publications"][0]["status"] = "pending"
             run_path.write_text(json.dumps(run, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            manifest_path = main / "data/producer/active-task.json"
-            manifest = json.loads(manifest_path.read_text())
-            manifest["run"]["sha256"] = hashlib.sha256(run_path.read_bytes()).hexdigest()
-            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             self.commit(main, "mark publication pending")
             result = prepare_archive(main, archive)
             self.assertEqual(result["status"], "waiting")
