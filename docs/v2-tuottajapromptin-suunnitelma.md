@@ -112,7 +112,7 @@ Vastaanottaja validoi ja arkistoi toimituksen. Julkaisukerros käsittelee hyväk
 
 Yleiskäyttöinen tuottajaprompti ja käynnistysprompti on luotu ja rekisteröity ohjelmistorepoon, mutta niitä ei vielä käytetä tuotantotehtävissä. Käyttöönotto edellyttää tehtäväpyynnön ja manifestin viitteiden toimivuuden validointia, turvallisen inbox-kirjoituksen testaamista, vastaanoton ja julkaisun integraatiotestejä sekä erillistä käyttäjän hyväksyntää ajoitetun tehtävän luomiselle.
 
-ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Startup-prompti 1.1.1 lukee manifestin, tarkistaa inbox-duplikaatin, käynnistää varsinaisen tutkimustyön ja lopettaa varmennetun inbox-commitin jälkeen. Se ei tee claim-/handoff-pyyntöä eikä odota Actions-työnkulkua. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
+ChatGPT:n ajoitettua tehtävää ei ole vielä luotu. Pysyvä käynnistin hakee jokaisella ajolla nykyisen current.txt-toimintakäsikirjan, joka lukee aktiivisen tehtävän suoraan data/producer/tehtava.json-tiedostosta, tarkistaa inbox-duplikaatin, käynnistää varsinaisen tutkimustyön ja lopettaa varmennetun inbox-commitin jälkeen. Tuottaja ei kirjoita run-tilaa, tee claim-/handoff-pyyntöä eikä odota Actions-työnkulkua. Ajoitettua tehtävää ei luoda eikä sen asetuksia muuteta ilman erillistä käyttäjän hyväksyntää.
 
 ## 10. Erottelu käynnistyspromptista
 
