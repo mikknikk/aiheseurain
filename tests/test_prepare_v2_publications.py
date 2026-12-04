@@ -61,7 +61,7 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             "accepted_delivery_id": delivery_id,
             "task_request": {
                 "repository": "instance",
-                "path": f"tasks/{run_id}/task.json",
+                "path": "data/producer/tehtava.json",
             },
             "deliveries": [{"delivery_id": delivery_id, "status": "accepted"}],
             "publications": [],
