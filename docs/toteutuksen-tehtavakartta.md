@@ -1,7 +1,7 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.136  
-**Päiväys:** 4.12.2026  
+**Versio:** 0.1.137  
+**Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu, ensimmäinen V2-tehtävä odottaa cronin normaalia käsittelyä.
 
 ## Nykyinen toimintamalli
@@ -73,3 +73,8 @@ V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. Jonotarkistuksen
 - Kehityksen aikana muutokset tehdään suoraan ohjelmistorepon `main`-haaraan; erillistä PR- tai haarasuojausprosessia ei ylläpidetä.
 - Ulkoisen cronin aikataulua, palvelimen aikavyöhykettä, ChatGPT-tuottajan ajastusta tai kohdekeskustelua ei muuteta ilman erillistä pyyntöä.
 - Aiemmin julkaistuja RSS-itemeitä ja artefakteja ei muokata takautuvasti; korjaukset ja olennaiset lisätiedot julkaistaan uusina kohteina.
+
+
+## Uusi toimivaltaraja: ajastukset
+
+Raportintuottajan promptiin lisättiin ehdoton kielto hallita ChatGPT:n ajoitettuja tehtäviä tai ulkoisia automaatioita. Tuottaja ei saa myöskään päätellä ajastuksen tilaa ajon jälkeisistä tapahtumista tai ehdottaa sen uudelleenaktivointia normaalissa loppuraportissa. Vaatimus on kirjattu vaatimusmäärittelyyn. Alustan omaa ajastuksen tilanhallintaa ei voida estää pelkällä tuottajapromptilla; käyttäjä tarkistaa ja palauttaa tarvittaessa keskeytyneen tehtävän Scheduled-näkymässä.
