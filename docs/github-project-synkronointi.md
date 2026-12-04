@@ -32,6 +32,8 @@ GitHub Project **Aiheseurain** on kehitystehtävien ensisijainen taulukkonäkym�
 | `component:etusivu` | Etusivu |
 | `component:kehitysymparisto` | Kehitysympäristö |
 
+Vanhoja rinnakkaisia labeleita `status:in_progress` ja `status:todo` ei käytetä eikä niitä ole mapattu Project-kenttiin. Kanoniset tilalabelit ovat yllä olevan taulukon yhdysmerkilliset muodot.
+
 Project-kentät ja niiden Single select -vaihtoehdot tunnistetaan asetustiedostoon tallennetuilla ID-tunnisteilla. Näkyviä nimiä ei käytetä kenttien tai vaihtoehtojen etsimiseen, joten nimien muuttaminen ei riko synkronointia. Jos kenttä tai vaihtoehto poistetaan ja luodaan uudelleen, sen ID vaihtuu ja asetustiedosto pitää päivittää.
 
 **Nykyinen määritys:** yllä oleva viiden komponentin joukko vastaa GitHub Projectin Component-kentän vaihtoehtoja sekä tiedoston `.github/project-status-sync.json` `component_options`-määritystä. Samat labelit ja vaihtoehtotunnisteet ovat synkronointiskriptin käyttämän asetuksen mukaisia, ja niiden muunnokset kuuluvat `tests/project-status-sync.test.mjs`-testien piiriin. Jos Projectin vaihtoehto poistetaan ja luodaan uudelleen, sen ID vaihtuu ja asetustiedosto sekä testit on päivitettävä vastaavasti. Neljän komponentin vaihtoehtoinen label-luettelo oli virheellinen dokumenttimuutos; sitä ei käytetä.
