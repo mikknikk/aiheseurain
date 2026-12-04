@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.138  
+**Versio:** 0.1.139  
 **Päiväys:** 5.12.2026  
-**Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu, ensimmäinen V2-tehtävä odottaa cronin normaalia käsittelyä.
+**Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
 
 ## Nykyinen toimintamalli
 
