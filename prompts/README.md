@@ -1,4 +1,4 @@
-> **Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseuraimessa on yksi raportintuottaja. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Tuottaja ei varaa tehtävää, käytä claim/lease/heartbeat-mekanismeja eikä odota Actions-vastaanottoa, arkistointia tai julkaisua. Inbox-push käynnistää vastaanoton itsenäisesti. Alla olevat aiemmat claim-/lease-kuvaukset ovat historiallista suunnittelua, eivät nykyinen toimintamalli.
+> **Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseuraimessa on yksi raportintuottaja. ChatGPT:n ajoitettuun tehtävään kopioidaan pysyvä käynnistysprompti, joka hakee jokaisella ajolla tämän repositorion `main`-haarasta ajantasaisen käynnistysohjekäsikirjan. Ohjeiden muuttuminen ei edellytä ajoitetun tehtävän promptin muuttamista. Tuottaja lukee aktiivisen tehtävän, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Se ei varaa tehtävää eikä odota vastaanottoa, arkistointia tai julkaisua.
 
 # Promptien versionhallinta
 
@@ -11,8 +11,10 @@ prompts/
   README.md
   registry.json
   startup/
-    <prompt_id>/
-      v1.2.0.txt
+    aiheseurain-chatgpt-producer-startup.txt  # pysyvä käynnistin
+    aiheseurain-chatgpt-producer-startup/
+      current.txt                           # ajantasaiset, muuttuvat käynnistysohjeet
+      v1.2.0.txt                            # vanha versiohistoria
   producer/
     <prompt_id>/
       v2.0.0.txt
@@ -22,7 +24,7 @@ prompts/
 
 Promptien tyypit ovat:
 
-- **`startup` – käynnistysprompti:** tuottaja- tai käyttöympäristökohtainen ohje aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen. Esimerkiksi ChatGPT:n ajastetulle tehtävälle tarkoitettu käynnistysprompti.
+- **`startup` – käynnistys:** ChatGPT:n ajoitettuun tehtävään kerran kopioitava pysyvä käynnistin sekä repositoriossa ylläpidettävä ajantasainen käynnistysohjekäsikirja. Käynnistin hakee käsikirjan joka ajolla; käsikirjaa voidaan päivittää ilman ajoitetun tehtävän muuttamista.
 - **`producer` – tuottajaprompti:** yhteinen, tehtävästä toiseen sovellettava toimintakehote. Ensimmäinen tällainen on A14:n mukainen raportintuottajan perusprompti.
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
@@ -34,7 +36,7 @@ Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.9 on tallennettu hakem
 - Jokainen versio tallennetaan omaan UTF-8 `.txt`-tiedostoonsa.
 - Tiedosto sisältää vain sellaisenaan käytettävän promptitekstin. Älä lisää Markdown-otsikoita, selityksiä, metatietoja tai versionhallinnan kommentteja.
 - Julkaistu versiotiedosto on muuttumaton. Uusi versio luodaan aina uutena tiedostona; aiempaa versiota ei ylikirjoiteta eikä versionumeroa käytetä uudelleen.
-- Käynnistysprompti ilmoittaa oman `prompt_id`-tunnisteensa ja versionumeronsa sekä ohjaa ensisijaiseen toimintakäsikirjaan.
+- Pysyvä käynnistin ei sisällä toimintamallin yksityiskohtia eikä versionumeroa. Se hakee aina `current.txt`-tiedoston; tämän tiedoston Git-revisio yksilöi kullakin ajolla käytetyt ohjeet.
 - Käynnistysprompti viittaa automaatioiden hallinnan suojausperiaatteisiin ja kieltää ajastuksen, tehtävän asetusten tai kohdekeskustelun muuttamisen ilman käyttäjän nimenomaista valtuutusta.
 - Tuottajaprompti ei sisällä käynnistysmekanismin ohjeita. Se haetaan tehtäväpyynnön ilmoittamasta muuttumattomasta `software_revision`-revisiosta.
 
@@ -85,9 +87,9 @@ Tuottajapromptin käyttö sidotaan `software_revision`-arvoon. Uusi GitHub-versi
 
 ## Ajon alun tarkistus
 
-Käynnistyspromptia käyttävän tehtävän on ilmoitettava `prompt_id` ja käytössä oleva versio. Ne tarkistetaan rekisteristä. Ajo estetään, jos tunniste puuttuu, versiotieto on ristiriidassa tai uusi kanoninen versio odottaa käyttöönottoa.
+Ajo alkaa hakemalla pysyvän käynnistimen osoittama `current.txt` ohjelmistorepon `main`-haarasta. Käynnistin ei tarkista itseään rekisteristä eikä pysähdy siksi, että toimintakäsikirjaa on päivitetty. Käytetty käsikirja yksilöidään ajon alussa luetulla Git-revisiolla.
 
-Tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmistorevisiosta. Tuottaja ei hae uusinta versiota muuttuvasta `main`-haarasta eikä korvaa tehtäväpyynnön ilmoittamaa versiota omalla oletuksellaan.
+Varsinainen tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattomasta ohjelmistorevisiosta. Tuottaja ei korvaa tehtäväpyynnön ilmoittamaa tuottajapromptia uusimmalla versiolla.
 
 ## Palautus aiempaan versioon
 
@@ -96,6 +98,9 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 - **1.12.0 – 4.12.2026:** lisättiin yleisprompti 2.1.1 ja käynnistysprompti 1.2.0. Molemmat käyttävät uusia operatiivisia haaranimiä `inbox` ja `arkisto`. Korjattiin yleispromptin tuottajaversion ristiriita sekä HTML-elementtien kirjoitusasut versiossa 2.1.1.
 
 ## Muutoshistoria
+
+- **1.13.0 – 4.12.2026:** erotettiin pysyvä ChatGPT-käynnistin muuttuvasta käynnistysohjekäsikirjasta. Ajoitettuun tehtävään kopioitava käynnistin hakee aina `current.txt`-tiedoston, joten toimintamallin muutokset eivät vaadi ajastetun tehtävän promptin päivittämistä. Yleisprompti 2.1.2 täsmentää muuttumattoman tehtäväsnapshotin revision ja muuttuvan run-tietueen SHA-256-viitteen eron.
+
 
 - **1.10.0 – 4.12.2026:** päivitettiin kanoniset promptiversiot yleispromptiin 2.0.9 ja startup-promptiin 1.2.0. Yhden tuottajan mallissa tuottaja lukee manifestin täsmälliset viitteet, tarkistaa inbox-duplikaatin, toimittaa atomisesti ja lopettaa odottamatta vastaanottotyönkulkua. Claim-/lease-/heartbeat-/handoff-toteutukset ja niitä koskevat testit poistettiin.
 
