@@ -367,7 +367,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             run, task, phase="task", now=NOW, attempt_number=1,
             attempt_id="attempt-1", next_attempt_id="attempt-2",
             error_class="transient", idempotent=True,
-            sequence=3, event_id="retry-scheduled-1",
+            sequence=3, event_id="11111111-1111-4111-8111-111111111111",
         )
         self.assertTrue(scheduled["decision"]["retry"])
         self.assertEqual(scheduled["run"]["retry_state"]["status"], "scheduled")
@@ -376,7 +376,7 @@ class InstanceSchedulerTests(unittest.TestCase):
 
         started = start_scheduled_retry(
             scheduled["run"], now=scheduled["decision"]["next_attempt_at"],
-            sequence=4, event_id="retry-started-1",
+            sequence=4, event_id="22222222-2222-4222-8222-222222222222",
         )
         self.assertEqual(started["status"], "started")
         self.assertEqual(started["run"]["retry_state"]["status"], "running")
