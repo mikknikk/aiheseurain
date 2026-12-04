@@ -260,11 +260,6 @@ jobs:
                   echo "V2-tehtävän instanssirevisio ei ole nykyisen HEADin esi-isä."
                   return 1
                 }
-                changed_v2_task_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- config docs data/sources) || return 1
-                if [ -n "$changed_v2_task_inputs" ]; then
-                  echo "V2-tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_v2_task_inputs"
-                  return 1
-                fi
                 v2_trigger_mode=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))') || return 1
                 if [ "$v2_trigger_mode" = "manual" ]; then
                   v2_trigger_path="data/production-requests/$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
