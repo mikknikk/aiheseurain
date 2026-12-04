@@ -2,7 +2,7 @@
 
 **Versio:** 0.1.133  
 **Päiväys:** 4.12.2026  
-**Tila:** V2-only-migraatio valmis; Muumi-pilotin ensimmäinen raportti odottaa normaalia ajoketjua.
+**Tila:** V2-only-migraatio valmis; Muumi-aiheen V2-määritys odottaa RSS-syötteen julkisen osoitteen siirtopäätöstä.
 
 ## Nykyinen toimintamalli
 
@@ -38,7 +38,7 @@ Ulkoinen cron ja sen aikavyöhyke säilytettiin ennallaan. Ajoitettu ChatGPT-rap
 
 ## Muumi-seurannan ensimmäinen V2-pilotti
 
-Muumi-aihe on aktivoitu instanssissa `mikknikk/aiheseuranta`:
+Muumi-aiheen V2-määritys on luotu instanssiin `mikknikk/aiheseuranta`, mutta aihe on tilapäisesti pois käytöstä RSS-syötteen julkisen osoitteen siirtopäätökseen asti:
 
 - aihe: `muumit`;
 - tehtävätyyppi: `news-report`;
