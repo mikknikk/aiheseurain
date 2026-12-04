@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.125  
+**Versio:** 0.12.126  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 4.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -8,18 +8,25 @@
 **Kohderepositorio:** `mikknikk/aiheseurain`  
 **Ensimmäinen instanssirepositorio:** `mikknikk/aiheseuranta`
 
-> Tämä dokumentti kuvaa Aiheseuraimen vaatimukset. Promptien ylläpitomallia koskeva päätös (4.12.2026) korvaa aiemmat promptirekisteriä ja muuttumattomia promptiversioita koskevat kuvaukset: käytössä on yksi muokattava `prompts/producer/current.txt`, eikä tehtäväpyyntöihin tallenneta promptin versiota, polkua, revisiota tai tiivistettä. Pysyvä ChatGPT-käynnistin lukee muuttuvat ohjeet ohjelmistorepon `main`-haarasta. Aiheseuraimen aktiivinen toimintamalli on V2-only; V1:n aktiiviset runtime-skeemat ja toteutuspolut on poistettu. Instanssi käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Aiheseuraimen ensimmäinen kokonaisversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä erillistä tuotantoon siirtymistä tai haarasuojausta ylläpidetä. Ulkoisen cronin ja olemassa olevan ChatGPT-tuottajatehtävän ajastukset sekä kohdekeskustelu säilytetään, ellei niitä erikseen pyydetä muuttamaan. Tämän dokumentin nykyinen V2-only-peruslinja ja toteutuksen tila on kuvattu kohdassa 0.12.125; vanhemmat versionumerot ja niiden tekstit ovat päätöshistoriaa.
+> Tämä dokumentti kuvaa Aiheseuraimen vaatimukset. Promptien ylläpitomallia koskeva päätös (4.12.2026) korvaa aiemmat promptirekisteriä ja muuttumattomia promptiversioita koskevat kuvaukset: käytössä on yksi muokattava `prompts/producer/current.txt`, eikä tehtäväpyyntöihin tallenneta promptin versiota, polkua, revisiota tai tiivistettä. Pysyvä ChatGPT-käynnistin lukee muuttuvat ohjeet ohjelmistorepon `main`-haarasta. Aiheseuraimen aktiivinen toimintamalli on V2-only; V1:n aktiiviset runtime-skeemat ja toteutuspolut on poistettu. Instanssi käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Aiheseuraimen ensimmäinen kokonaisversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä erillistä tuotantoon siirtymistä tai haarasuojausta ylläpidetä. Ulkoisen cronin ja olemassa olevan ChatGPT-tuottajatehtävän ajastukset sekä kohdekeskustelu säilytetään, ellei niitä erikseen pyydetä muuttamaan. Tämän dokumentin nykyinen V2-only-peruslinja ja toteutuksen tila on kuvattu kohdassa 0.12.126; vanhemmat versionumerot ja niiden tekstit ovat päätöshistoriaa.
 
-## 0.12.125 Nykyinen V2-only-peruslinja — 4.12.2026
+## 0.12.126 Nykyinen V2-only-peruslinja ja puhtaan käyttöönoton päätös — 4.12.2026
 
 - V2 on Aiheseuraimen ainoa aktiivinen runtime. Kaikki kolme tehtäväluokkaa käyttävät yhteistä V2-tehtäväpyyntöä, run-tietuetta, tapahtumahistoriaa, toimituskuorta, vastaanottoa, arkistointia ja julkaisua.
-- V1:n aktiiviset tehtävä-, ajo-, toimitus-, skeema-, validointi- ja workflow-polut on poistettu. Git-historia, arkistoidut ajot ja aiemmin julkaistu aineisto säilyvät muuttumattomina; V1-yhteensopivuuskerrosta ei ylläpidetä.
+- V1:n aktiiviset tehtävä-, ajo-, toimitus-, skeema-, validointi- ja workflow-polut on poistettu. Git-historia säilyy, mutta vanhat RSS-syötteet, arkistoidut ajot, toimitustiedot ja jonotarkistushistoria voidaan poistaa ennen V2-käyttöönottoa; V1-yhteensopivuuskerrosta ei ylläpidetä.
 - Aihe- ja tehtävätyyppimääritykset käyttävät V2-skeemoja. Profiilien, maintenance-tehtävien ja production-tehtävien määritysskeemat ovat omia, erillisiä sopimuksiaan.
-- Muumi-seuranta on ensimmäinen V2-pilotti: maailmanlaajuinen uutisointi kaikilla kielillä, suomenkieliset raportit, RSS-kohde, ensimmäinen raportointijakso 1.12.2026 alkaen, avoin päättymisaika ja yhden päivän raportointiväli.
+- Muumi-seuranta on ensimmäinen V2-pilotti: maailmanlaajuinen uutisointi kaikilla kielillä, suomenkieliset raportit, RSS-kohde, ensimmäinen raportointijakso 1.12.2026 alkaen, avoin päättymisaika ja yhden päivän raportointiväli. Vanha V1-syöte ja sen GUID-/item-historia jätetään pois; uusi V2-syöte muodostetaan julkaisukerroksen automaattisella polulla.
 - Tehtäväpyynnön tracking-period.to pysyy null-arvona. Toimitus kirjaa toteutuneen period.to-arvon, ja seuraavan raportin period.from on täsmälleen edellisen hyväksytyn toimituksen period.to.
 - Rekisterin ulkopuolisia lähteitä saa käyttää yksittäisessä ajossa, kun aiheen lähdehakuasetukset sen sallivat. Pysyvät lähderekisterimuutokset edellyttävät ihmisen hyväksyntäketjua (#334).
-- Olemassa oleva päivittäinen ChatGPT-tuottajatehtävä ja ulkoinen 15 minuutin cron säilytettiin ennallaan.
+- Olemassa oleva päivittäinen ChatGPT-tuottajatehtävä ja ulkoinen 15 minuutin cron säilytettiin ennallaan. Käyttöönottoa edeltäneet vanhat run-/delivery-tiedot, arkistokuitti ja jonotarkistushistoria tyhjennettiin ennen Muumi-pilotin aktivointia.
 - Ohjelmiston ja nykyisen instanssin skeema-, yksikkö-, sopimus-, E2E- ja määritysvalidoinnit läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279).
+
+### 0.12.126 — 4.12.2026
+
+- Käyttäjä hyväksyi vanhojen RSS-syötteiden ja ajo-/arkistotietojen poistamisen ennen V2-käyttöönottoa. Git-historiaa ei kirjoiteta uudelleen.
+- Muumi-seuranta aktivoidaan puhtaalta pöydältä. Vanhaa V1-syötettä, GUID-muotoa tai item-historiaa ei migroida. V2:n RSS-adapteri luo uuden syötteen automaattisesti instanssin Pages-julkaisussa.
+- Käyttöönottoa edeltäneet arkistoidut run-/delivery-tiedot, arkistokuitti ja jonotarkistushistoria poistettiin. Ensimmäinen Muumi-jakso alkaa 1.12.2026, on avoin ja toistuu päivittäin.
+- V2-jonotarkistuksen skeemasta löytyi puuttuva `terminal_archive_pending`-tulosarvo; korjaus ja regressiotesti kirjattiin issueen #349.
 
 ## 1. Tarkoitus ja rajaus
 
