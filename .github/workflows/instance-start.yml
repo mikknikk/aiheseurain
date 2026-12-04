@@ -125,7 +125,7 @@ jobs:
           else
             INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
           fi
-          printf '{"software":"%s","instance":"%s"}\\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+          printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
       - name: Validoi aktiivinen V2-tehtävä, run ja jonoehdokkaat
         working-directory: software
@@ -190,7 +190,7 @@ jobs:
               mkdir -p "$TASK_SNAPSHOT/data/producer/runs"
               cp -a "../instance/data/producer/runs/$RUN_ID" "$TASK_SNAPSHOT/data/producer/runs/"
             fi
-            printf '{"software":"%s","instance":"%s"}\\n' "$SOFTWARE_REVISION" "$TASK_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
+            printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$TASK_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
             python scripts/validate_instance_functional.py \
               --instance-root "$TASK_SNAPSHOT" \
               --software-root . \
