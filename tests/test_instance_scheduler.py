@@ -296,7 +296,7 @@ class InstanceSchedulerTests(unittest.TestCase):
 
         archived_run_dir = self.archive / "runs" / first["run_id"]
         archived_run_dir.mkdir(parents=True)
-        self.write(f"runs/{first['run_id']}/run.json", first_run)
+        self.write(f"archive/runs/{first['run_id']}/run.json", first_run)
         (archived_run_dir / "events.jsonl").write_text("", encoding="utf-8")
         delivery = {
             "schema_version": "2.3.0",
@@ -311,7 +311,7 @@ class InstanceSchedulerTests(unittest.TestCase):
                 },
             },
         }
-        self.write(f"deliveries/{first['run_id']}/{delivery_id}/delivery.json", delivery)
+        self.write(f"archive/deliveries/{first['run_id']}/{delivery_id}/delivery.json", delivery)
         first_task_path.unlink()
         for item in (first_run_path, first_run_path.parent / "events.jsonl"):
             if item.exists():
