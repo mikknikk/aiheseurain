@@ -8,11 +8,11 @@
 
 Aiheseurain käyttää jatkossa vain V2-toimintamallia. V1:n rinnakkaista tehtäväjonoa, tehtäväpyyntöä, ajotietuetta, toimitussopimusta, validointipolkua tai automaatiota ei ylläpidetä. Kaikki tehtäväluokat — `tracking`, `production` ja `maintenance` — kulkevat saman V2-tehtäväelinkaaren kautta.
 
-V2:n 2.0.0-tehtäväpyyntö-, toimitus-, run- ja tapahtumasopimukset ovat aktiivisen järjestelmän ainoat sopimukset. V2:n nimiä käytetään vain teknisissä versio- ja polkutunnisteissa; käyttäjälle järjestelmä on Aiheseurain, ei rinnakkaisten versioiden valitsin.
+Tehtäväpyyntö- ja run-sopimus ovat 2.0.0, tapahtumasopimus 2.0.0 ja aktiivinen toimitussopimus 2.3.0. Ne ovat aktiivisen järjestelmän ainoat runtime-sopimukset. V2:n nimiä käytetään vain teknisissä versio- ja polkutunnisteissa; käyttäjälle järjestelmä on Aiheseurain, ei rinnakkaisten versioiden valitsin.
 
 ## Kanoninen toimintamalli
 
-- Aihe-, tehtävätyyppi-, profiili-, lähderekisteri-, ylläpitotehtävä- ja julkaisukohdemääritykset validoidaan yhdellä V2-määritysmallilla.
+- Aihe- ja tehtävätyyppimääritykset validoidaan V2-skeemoilla. Profiilien, ylläpitotehtävien ja tuotantotehtävien omat määritysskeemat säilyvät itsenäisinä sopimuksina; niiden 1.0.0-skeemaversio ei tarkoita V1-runtimea.
 - Kaikki tehtäväluokat muodostavat V2-tehtäväpyynnön ja V2-run-tietueen. Tehtäväluokka vaikuttaa luokkakohtaiseen sisältöön, ei tehtävän elinkaaren tai tallennuksen versioon.
 - Jonossa on enintään yksi aktiivinen tehtävä. Aktiivinen tehtävä on `data/producer/tehtava.json`; ehdokkaat ovat `data/producer/tehtavajono/`-hakemistossa; keskeneräisten ajojen run- ja tapahtumatiedot ovat `data/producer/runs/{run_id}/`-hakemistossa.
 - Tuottaja lukee tehtävän, toimittaa muuttumattoman toimituspaketin `inbox`-haaraan, vastaanotto validoi ja arkistoi sen, julkaisukerros julkaisee hyväksytyt artefaktit ja terminaaliarkistointi vapauttaa tehtävän.
@@ -25,7 +25,7 @@ Poistetaan aktiivisesta järjestelmästä:
 
 - V1:n `data/tehtava.json`-tehtäväpolku ja `runs/{run_id}/`-ajotietopolku;
 - V1:n tehtäväpyyntö-, toimitus-, run- ja tapahtumaskeemat sekä niiden versiohaarautuva validointi;
-- V1:n määritys- ja tehtävätyyppiskeemat sekä niitä käyttävät esimerkit ja konfiguraatiot;
+- V1:n topic- ja task-type-skeemat sekä niitä käyttävät esimerkit ja konfiguraatiot;
 - V1:n jonotus-, tehtävänmuodostus-, vastaanotto-, raportointi- ja validointikoodit;
 - V1:n GitHub Actions -työnkulut, testit ja dokumentaation ohjeet;
 - V1:n promptit, käynnistysreitit ja instanssikohtaiset asetukset.
