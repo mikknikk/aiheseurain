@@ -275,6 +275,59 @@ class InstanceSchedulerTests(unittest.TestCase):
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
             self.assert_schema_valid(json.loads(line), "receiver/event-v2.schema.json")
 
+    def test_next_tracking_period_starts_at_previous_accepted_report_end(self):
+        self.add_tracking_configuration()
+        first = self.process(
+            self.root, now=NOW, software_revision=SOFTWARE_SHA,
+            instance_revision=INSTANCE_SHA,
+        )
+        first_task_path = self.root / "data/producer/tehtava.json"
+        first_task = json.loads(first_task_path.read_text(encoding="utf-8"))
+        self.assertEqual(first_task["period"], {
+            "from": "2026-12-01T09:00:00+02:00", "to": None,
+        })
+        first_run_path = self.root / "data/producer/runs" / first["run_id"] / "run.json"
+        first_run = json.loads(first_run_path.read_text(encoding="utf-8"))
+        delivery_id = "11111111-1111-4111-8111-111111111111"
+        first_run["task_lifecycle"] = "completed"
+        first_run["outcome"] = "success"
+        first_run["accepted_delivery_id"] = delivery_id
+        self.write(first_run_path.relative_to(self.root).as_posix(), first_run)
+
+        archived_run_dir = self.archive / "runs" / first["run_id"]
+        archived_run_dir.mkdir(parents=True)
+        self.write(f"runs/{first['run_id']}/run.json", first_run)
+        (archived_run_dir / "events.jsonl").write_text("", encoding="utf-8")
+        delivery = {
+            "schema_version": "2.3.0",
+            "task_class": "tracking",
+            "run_id": first["run_id"],
+            "delivery_id": delivery_id,
+            "class_result": {
+                "result_status": "success",
+                "period": {
+                    "from": "2026-12-01T09:00:00+02:00",
+                    "to": "2026-12-08T09:00:00+02:00",
+                },
+            },
+        }
+        self.write(f"deliveries/{first['run_id']}/{delivery_id}/delivery.json", delivery)
+        first_task_path.unlink()
+        for item in (first_run_path, first_run_path.parent / "events.jsonl"):
+            if item.exists():
+                item.unlink()
+        if first_run_path.parent.exists():
+            first_run_path.parent.rmdir()
+
+        second = self.process(
+            self.root, now="2026-12-08T12:00:00+02:00",
+            software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
+        )
+        self.assertEqual(second["task_class"], "tracking")
+        next_task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
+        self.assertEqual(next_task["period"]["from"], "2026-12-08T09:00:00+02:00")
+        self.assertIsNone(next_task["period"]["to"])
+
     def test_invalid_topic_candidate_is_skipped_and_recorded_without_blocking_valid_topic(self):
         self.add_tracking_configuration()
         valid_path = self.root / "config/topics/test-topic.json"
