@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.aiheseurain/producer/task-candidate.schema.json",
+  "title": "V2-tehtäväjonon ehdokas 1.0.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "task_class": {
+      "enum": [
+        "tracking",
+        "production",
+        "maintenance"
+      ]
+    },
+    "due_at": {
+      "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+    },
+    "eligible": {
+      "const": true
+    },
+    "payload": {
+      "type": "object",
+      "minProperties": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "task_class",
+    "due_at",
+    "eligible",
+    "payload"
+  ],
+  "additionalProperties": false
+}
