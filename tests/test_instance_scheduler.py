@@ -135,6 +135,10 @@ class InstanceSchedulerTests(unittest.TestCase):
             "requested_at": NOW, "reason": "User requested a new research run",
         }
         request_path = self.write(f"data/production-requests/{request_id}.json", request)
+        queued_request_id = "22222222-2222-4222-8222-222222222222"
+        self.write(f"data/production-requests/{queued_request_id}.json", {
+            **request, "request_id": queued_request_id,
+        })
         archive = self.root / "archive"
         archive.mkdir()
         result = process_instance(
@@ -157,10 +161,11 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(run["trigger"]["request_id"], request_id)
         self.assertTrue((self.root / "data/producer/tehtava.json").is_file())
         self.assertFalse((self.root / "data/producer/active-task.json").exists())
-        self.assertEqual(run["task_request"]["path"], "data/producer/tehtava.json")
-        self.assertEqual(run["task_request"]["revision"], "c" * 40)
         self.assertEqual(run["producer_status"], "not_started")
-        self.assertFalse(list((self.root / "data/producer/tehtavajono").glob("*.json")))
+        queued_files = list((self.root / "data/producer/tehtavajono").glob("*.json"))
+        self.assertEqual(len(queued_files), 1)
+        queued = json.loads(queued_files[0].read_text(encoding="utf-8"))
+        self.assertEqual(queued["payload"]["trigger"]["request_id"], queued_request_id)
         self.assertEqual(finalize_v2_main(self.root, "c" * 40, "test/instance"), [])
         self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
@@ -172,6 +177,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             archive_root=archive,
         )
         self.assertEqual(second["status"], "active_task_exists")
+        self.assertEqual(len(list((self.root / "data/producer/tehtavajono").glob("*.json"))), 1)
 
     def test_scheduled_production_task_uses_cron_occurrence(self):
         self.add_production_configuration(mode="scheduled")
