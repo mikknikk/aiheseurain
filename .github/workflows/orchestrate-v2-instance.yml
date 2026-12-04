@@ -1,7 +1,7 @@
 name: Orchestrate scheduled Aiheseurain V2 cycle
 
 on:
-  workflow_call:
+  workflow_call: {}
 
 permissions:
   contents: write
@@ -26,7 +26,6 @@ jobs:
     name: Validate and archive inbox deliveries
     needs: queue
     uses: ./.github/workflows/receive-v2-instance.yml
-    with:
     permissions:
       contents: write
 
@@ -34,7 +33,6 @@ jobs:
     name: Publish accepted content and verify Pages
     needs: receive
     uses: ./.github/workflows/publish-pages-instance.yml
-    with:
     permissions:
       contents: write
       pages: write
@@ -44,6 +42,5 @@ jobs:
     name: Archive terminal runs and release the next queue slot
     needs: publish
     uses: ./.github/workflows/archive-terminal-v2-instance.yml
-    with:
     permissions:
       contents: write

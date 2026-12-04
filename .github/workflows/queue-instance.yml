@@ -15,7 +15,6 @@ jobs:
   validate:
     name: Validate instance before queue selection
     uses: ./.github/workflows/instance-start.yml
-    with:
     permissions:
       contents: read
 

@@ -1,7 +1,7 @@
 name: Process Aiheseurain v2 inbox
 
 on:
-  workflow_call:
+  workflow_call: {}
 
 permissions:
   contents: write
