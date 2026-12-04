@@ -74,8 +74,6 @@ def terminal_blocker(run: dict[str, Any]) -> str | None:
         return "retry_still_active"
     if run.get("producer_status") == "running":
         return "producer_still_running"
-    if run.get("producer_claim", {}).get("status") == "claimed":
-        return "producer_claim_active"
     if any(item.get("status") == "pending" for item in run.get("approval", []) if isinstance(item, dict)):
         return "approval_pending"
     for change in run.get("changes", []):
