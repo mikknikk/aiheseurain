@@ -38,25 +38,12 @@ def persist_main_run_state(main_root: Path, run: dict[str, Any], events: list[di
     _atomic_write(run_path, run_bytes)
     _atomic_write(events_path, event_bytes)
 
-    manifest_path = main_root / "data/producer/active-task.json"
-    if not manifest_path.is_file():
-        raise OperationalStoreError("active_task_manifest_missing")
+    task_path = main_root / "data/producer/tehtava.json"
+    if not task_path.is_file():
+        raise OperationalStoreError("active_task_file_missing")
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        task = json.loads(task_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
-        raise OperationalStoreError("active_task_manifest_unreadable") from error
-    if not isinstance(manifest, dict) or manifest.get("status") != "active" or manifest.get("run_id") != run_id:
-        raise OperationalStoreError("active_task_manifest_run_mismatch")
-    run_reference = manifest.get("run")
-    if not isinstance(run_reference, dict):
-        raise OperationalStoreError("active_task_run_reference_missing")
-    if (
-        run_reference.get("repository") != "instance"
-        or run_reference.get("branch") != "main"
-        or run_reference.get("path") != f"data/producer/runs/{run_id}/run.json"
-    ):
-        raise OperationalStoreError("active_task_run_reference_invalid")
-    run_reference["sha256"] = hashlib.sha256(run_bytes).hexdigest()
-    manifest["updated_at"] = run.get("updated_at", manifest.get("updated_at"))
-    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    _atomic_write(manifest_path, manifest_bytes)
+        raise OperationalStoreError("active_task_file_unreadable") from error
+    if not isinstance(task, dict) or task.get("run_id") != run_id:
+        raise OperationalStoreError("active_task_file_run_mismatch")
