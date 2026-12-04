@@ -86,6 +86,7 @@ class ProductionEndToEndTests(unittest.TestCase):
                 + json.dumps(self.stages, ensure_ascii=False, indent=2)
             ) from error
         self.stages.append({"stage": name, "status": "passed"})
+        print("E2E_STAGE=" + json.dumps(self.stages[-1], ensure_ascii=False), flush=True)
         return result
 
     def test_manual_production_request_is_published_to_pages_artifact(self):
