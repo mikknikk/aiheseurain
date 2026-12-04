@@ -36,11 +36,11 @@ Esimerkiksi README, kehityssuunnitelmat, tehtävälistat ja käyttöä selittäv
 
 ### Automaatioiden ohjeet ja promptit
 
-Aiheseuraimen ensimmäisen version käynnistys- ja tuottajaohjeet versioidaan `prompts/`-hakemistossa. Promptien tyypit, rekisteri, tiedostorakenne ja käyttöönoton vahvistus kuvataan dokumentissa [promptien versionhallinta](../prompts/README.md). Vanhoja, aiemmasta järjestelmästä periytyviä automaatiokäsikirjoja ei pidetä uuden järjestelmän aktiivisina ohjeina.
+Aiheseuraimen käynnistys- ja tuottajaohjeet ylläpidetään `prompts/`-hakemistossa. Yleinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`; tehtäväpyyntöön ei tallenneta sen versionumeroa, polkua, revisiota tai tiivistettä. Pysyvä käynnistin hakee muuttuvat käynnistysohjeet `current.txt`-tiedostosta. Vanhoja, aiemmasta järjestelmästä periytyviä automaatiokäsikirjoja ei pidetä aktiivisina ohjeina.
 
-- Promptien sisältö, versiointi, rekisteröinti ja käyttöönotto noudattavat yksinomaan promptien versionhallintaohjetta.
+- Promptien sisältö ja käyttöönotto noudattavat yksinomaan [promptiohjetta](../prompts/README.md).
 - Älä ylläpidä tässä dokumentissa rinnakkaista promptien teknistä ohjeistusta.
-- GitHubissa tehty promptimuutos ei itsessään muuta käytössä olevia ajastettuja tehtäviä; niiden asetuksia muutetaan vain erillisellä käyttäjän luvalla.
+- GitHubissa tehty promptimuutos päivittyy tuottajan seuraavalla ajolla, koska tuottaja lukee aina nykyisen tiedoston. ChatGPT:n pysyvää käynnistintä tai ajoitetun tehtävän asetuksia muutetaan vain erillisellä käyttäjän luvalla.
 
 ### Seuranta- ja tekniset dokumentit
 
