@@ -36,9 +36,9 @@ V1:n poistaminen ei tarkoita Git-historian uudelleenkirjoittamista. Aiemmat comm
 
 1. **Dokumentaatio ja sopimukset:** tämä tavoitetila tehdään kanoniseksi; kaikki rinnakkaista V1-käyttöä kuvaavat dokumentit korjataan. Määritellään V2-sopimukset kaikille kolmelle tehtäväluokalle.
 2. **Tehtävän muodostus ja jono:** siirretään tracking- ja maintenance-tehtävien muodostus kokonaan V2-tehtäväpyyntöön ja V2-run-tietueeseen. Jonon historia lukee vain V2-ajoja ja V2-arkistoa. Aktiivisen tehtävän tarkistus ja vapautus käyttävät yhtä polkua.
-3. **Määritykset ja validointi:** instanssin kaikki aiheet, tehtävätyypit, profiilit ja ylläpitotehtävät käyttävät V2-skeemoja. Poistetaan V1:n sopimusversiohaarat ja vanhat esimerkkimääritykset.
+3. **Määritykset ja validointi:** kaikki aktiiviset aiheet ja tehtävätyypit käyttävät V2-skeemoja. Profiilien, ylläpitotehtävien ja tuotantotehtävien omat määritysskeemat säilyvät erillisinä. Poistetaan vanhat topic- ja task-type-skeemat, runtime-sopimusversiohaarat ja käyttämättömät esimerkkimääritykset.
 4. **Tuottaja, vastaanotto ja julkaisu:** varmistetaan, että kaikki tehtäväluokat tuottavat saman V2-toimituskuoren ja käyttävät samaa vastaanotto-, arkistointi- ja julkaisuketjua. RSS säilyy julkaisumuotona, ei erillisenä V1-toimintatapana.
-5. **Instanssin migraatio ja käyttöönotto:** päivitetään instanssin määritykset ja työnkulut V2-only-malliin. Nykyinen ulkoinen cron ja sen 15 minuutin tarkistusväli säilytetään; cronin aikataulua tai aikavyöhykettä ei muuteta tämän migraation yhteydessä. ChatGPT-tuottajan käynnistin otetaan käyttöön sovitulla päivittäisellä aikataululla vasta, kun V2:n koko ketju on validoitu.
+5. **Instanssin migraatio ja käyttöönotto:** päivitetään instanssin määritykset ja työnkulut V2-only-malliin. Nykyinen ulkoinen cron ja sen 15 minuutin tarkistusväli säilytetään; cronin aikataulua tai aikavyöhykettä ei muuteta. ChatGPT:n päivittäinen tuottajatehtävä on jo käytössä. Säilytetään sen nykyinen noin klo 18 ajastus ja kohdekeskustelu; tarkistetaan, että käynnistin ja yleinen tuottajaprompti noudattavat V2-sopimuksia, eikä luoda rinnakkaista ajastettua tehtävää.
 6. **V1:n poisto:** poistetaan käyttämättömät V1-tiedostot, koodi, skeemat, testit ja dokumentaatioviittaukset. Varmistetaan, ettei aktiivisessa koodissa, työnkuluissa tai instanssimäärityksissä ole V1-polkuja.
 7. **Kokonaisvarmennus:** ajetaan skeema-, yksikkö-, integraatio-, tietoturva- ja päästä päähän -testit sekä yksi rajattu todellinen V2-seurantapilotti. Pilotti käyttää olemassa olevaa Muumi-seurannan tarvetta, jos sen määritykset täyttävät V2-sopimukset.
 
@@ -47,14 +47,14 @@ V1:n poistaminen ei tarkoita Git-historian uudelleenkirjoittamista. Aiemmat comm
 - V2:n käyttöönotto on nyt hyväksytty. Se ei kuitenkaan oikeuta muuttamaan muita kuin Aiheseuraimen V1→V2-migraatioon kuuluvia asetuksia.
 - Nykyisen ulkoisen cronin väliä, palvelimen aikavyöhykettä, tunnuksia tai käynnistysskriptin asennusta ei muuteta, ellei migraatiotesti osoita siihen välttämätöntä syytä.
 - ChatGPT:n tuottajatehtävän kohdekeskustelu ja päivittäinen ajastus säilytetään nykyisen hyväksytyn käyttötarkoituksen mukaisina; mitään muuta ajoitettua tehtävää ei muuteta.
-- Tuottajaa ei aktivoida ennen kuin kaikki tehtäväluokat muodostavat ja validoivat V2-tehtäväpyynnön, V2-runin ja toimituksen.
+- Ajoitettu tuottajatehtävä säilyy käytössä. Se toimii no-opina, jos aktiivista tehtävää ei ole. Varsinaista Muumi-pilottia ei käynnistetä ennen kuin kaikki tehtäväluokat muodostavat ja validoivat V2-tehtäväpyynnön, V2-runin ja toimituksen.
 - Migraatio ei poista tai muokkaa aiemmin julkaistuja RSS-itemeitä tai julkaisuja. Uudet julkaisut jatkavat samoissa julkaisukohteissa ja muuttumattomuussääntöjen mukaisesti.
 
 ## Hyväksymiskriteerit
 
 - Kaikki aktiiviset tehtäväluokat muodostavat vain V2-tehtäväpyyntöjä, V2-run-tietueita, V2-tapahtumia ja V2-toimituksia.
 - Yksi tehtäväjono ja yksi aktiivisen tehtävän polku palvelevat tracking-, production- ja maintenance-tehtäviä.
-- Instanssin kaikki aktiiviset määritykset validoituvat V2-skeemoilla.
+- Instanssin kaikki aktiiviset aiheet ja tehtävätyypit validoituvat V2-skeemoilla; muut määritykset validoituvat omilla ajantasaisilla skeemoillaan.
 - Tuottajan käynnistin, vastaanotto, arkistointi, RSS/HTML-julkaisu ja terminaaliarkistointi toimivat kaikille soveltuville tehtäväluokille.
 - V1:n aktiivisia työnkulkuja, koodipolkuja, skeemoja tai konfiguraatioita ei ole jäljellä.
 - Aiempi Git-historia ja julkaistut sisällöt säilyvät muuttumattomina.
