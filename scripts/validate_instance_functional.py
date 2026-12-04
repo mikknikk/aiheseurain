@@ -690,7 +690,7 @@ def validate(instance_root: Path, software_root: Path, revisions=None, task_path
                 if "topic_id" in task:
                     expected_delivery_ref["topic_id"] = task.get("topic_id")
             else:
-                expected_delivery_ref = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope")}
+                expected_delivery_ref = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope", "trigger")}
             if delivery.get("task_ref") != expected_delivery_ref:
                 errors.append(f"{delivery_path} | task_ref | task_mismatch | toimituksen task_ref ei vastaa alkuperäistä tehtäväpyyntöä")
             if task.get("task_class") == "tracking":
