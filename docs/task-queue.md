@@ -26,7 +26,7 @@ V1:n `data/tehtava.json)- tai `runs/)-polkua ei käytetä aktiivisena lähteenä
 
 ## Tehtävän muodostaminen
 
-Kaikki tehtäväluokat muodostavat tehtäväpyynnön 2.0.0 ja run-tietueen 2.0.0. Tehtäväluokan mukainen sisältö tallennetaan `task_ref)- ja tehtäväpyyntöön kuuluviin luokkakohtaisiin kenttiin. Trigger tallennetaan samaan muotoon tehtäväpyyntöön ja run-tietueeseen.
+Kaikki tehtäväluokat muodostavat tehtäväpyynnön 2.0.0 ja run-tietueen 2.0.0. Tehtäväluokan mukainen sisältö tallennetaan `task_ref`)- ja tehtäväpyyntöön kuuluviin luokkakohtaisiin kenttiin. Trigger tallennetaan samaan muotoon tehtäväpyyntöön ja run-tietueeseen.
 
 Tracking-jakson `period.from`) on aiheen aloitusraja ensimmäisessä raportissa ja edellisen hyväksytyn raportin toimituksen toteutunut `class_result.period.to`) myöhemmissä raporteissa. Tehtäväpyynnön avoin `period.to: null`) ratkaistaan toimituksessa konkreettiseksi päättymishetkeksi. Ajon `issued_at`)- tai `completed_at`)-aikaa ei käytetä jakson rajana.
 
