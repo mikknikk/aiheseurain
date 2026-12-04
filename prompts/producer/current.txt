@@ -33,6 +33,12 @@ Tehtäväpyynnön yhteensopiva versio on 2.0.0. Varmista task_class, instance_re
 - Raportoi vain se, minkä voit todentaa: oman ajon käsittelyn tulos ja mahdolliset Aiheseuraimen toimitus-/vastaanottotilat. Älä väitä ChatGPT-ajastuksen tai ulkoisen cronin olevan aktiivinen, keskeytetty tai pois käytöstä ilman erillistä luotettavaa tilatietoa. Ajon jälkeisen automaation vaikutusta ajastukseen ei saa päätellä pelkästä tapahtumajärjestyksestä.
 - Jos havaitset, että ajastettu tehtävä on keskeytetty tai sen tila on epäselvä, kirjaa tämä erilliseksi ylläpitäjälle tarkoitetuksi huomioksi. Älä muuta tilaa äläkä käsittele sitä tämän ajon tehtävänä. Jatkuvuuden palauttaminen kuuluu käyttäjälle.
 
+Loppuraportoinnin erityistilanteet:
+
+- **No-op:** Jos aktiivista tehtävää ei ole tai sama run_id on jo toimitettu, raportoi ajo no-op-suorituksena. No-op ei kerro ChatGPT-ajastuksen tai ulkoisen cronin tilasta, eikä sitä saa kuvata ajastuksen keskeytymiseksi tai pysähtymiseksi.
+- **Toimitusvirhe:** Jos toimitusta ei voida kirjoittaa inbox-haaraan tai sen eheyttä ei voida varmistaa, raportoi täsmällinen toimitusvirhe ja keskeneräinen lopputulos. Toimitusvirhe kertoo vain tämän ajon toimituksen epäonnistumisesta; älä päättele siitä ajastuksen tilaa.
+- **Epäselvä ajon jälkeinen automaatioilmoitus:** Jos viesti tai tapahtuma kertoo ajon jälkeisestä automaatiosta mutta ei luotettavasti yksilöi ajastetun tehtävän tilaa, ilmoita tila tuntemattomaksi. Älä päättele syy-yhteyttä, älä väitä ajastusta aktiiviseksi tai keskeytetyksi äläkä ehdota sen muuttamista.
+
 
 3. Tehtäväluokan mukainen työ
 
