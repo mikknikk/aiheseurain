@@ -3,14 +3,14 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
 **Versio:** 1.0.14  
-**Tila:** yleiskäyttöinen tuottajaprompti 2.1.3 on rekisteröity; pysyvä ChatGPT-käynnistin hakee ajantasaiset käynnistysohjeet repositoriosta. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Pysyvää käynnistintä ei ole vielä otettu käyttöön ajoitetussa tehtävässä.  
+**Tila:** tämä dokumentti kuvaa aiempaa suunnitteluvaihetta. Sen promptiversioita, rekisteriä ja tehtäväkohtaista promptikiinnitystä koskevat ratkaisut on korvattu 4.12.2026 yksinkertaistetulla mallilla: yksi muokattava `prompts/producer/current.txt`, ei promptirekisteriä eikä tehtäväpyynnön promptiversioviitteitä. Pysyvä ChatGPT-käynnistin hakee ajantasaiset käynnistysohjeet repositoriosta. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Pysyvää käynnistintä ei ole otettu käyttöön ajoitetussa tehtävässä.  
 **Päivitetty:** 4.12.2026
 
 ## 1. Tavoite
 
 Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.2.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
 
-Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa `prompts/producer/aiheseurain-general-producer/v2.1.3.txt`.
+Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Nykyinen suoraan käytettävä promptiteksti on `prompts/producer/current.txt`. Tämän dokumentin myöhemmät yksityiskohtaiset versiointi- ja rekisterikuvaukset ovat historiallista suunnittelua eivätkä kuvaa nykyistä toteutusta.
 
 ## 2. Promptin identiteetti ja versio
 
