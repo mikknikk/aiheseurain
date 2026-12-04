@@ -24,7 +24,9 @@
       "purpose": "Pysyvä, ajoitettuun ChatGPT-tehtävään kerran kopioitava käynnistin, joka hakee jokaisella ajolla ohjelmistorepositorion ajantasaisen käynnistysohjekäsikirjan.",
       "compatibility": {},
       "status": "available",
-      "notes": "Pysyvä käynnistin sijaitsee tiedostossa prompts/startup/aiheseurain-chatgpt-producer-startup.txt. Muuttuvat toimintatapaohjeet haetaan polusta prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt; käynnistintä ei tarvitse päivittää ohjeiden muuttuessa."
+      "notes": "Pysyvä käynnistin sijaitsee tiedostossa prompts/startup/aiheseurain-chatgpt-producer-startup.txt. Muuttuvat toimintatapaohjeet haetaan polusta prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt; käynnistintä ei tarvitse päivittää ohjeiden muuttuessa.",
+      "bootstrap_path": "prompts/startup/aiheseurain-chatgpt-producer-startup.txt",
+      "instructions_path": "prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt"
     }
   ]
 }
