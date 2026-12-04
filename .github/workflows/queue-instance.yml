@@ -265,19 +265,19 @@ jobs:
                     return 1
                   fi
                   python - "$event_file" "$event_id" "$source_run_id" <<'PY'
-import json, sys
-path, event_id, run_id = sys.argv[1:]
-found = False
-with open(path, encoding="utf-8") as stream:
-    for line in stream:
-        if line.strip():
-            event = json.loads(line)
-            if event.get("event_id") == event_id and event.get("run_id") == run_id:
-                found = True
-                break
-if not found:
-    raise SystemExit("V2-tehtävän lähdetapahtumaa ei löydy tai se ei vastaa lähdeajoa.")
-PY
+          import json, sys
+          path, event_id, run_id = sys.argv[1:]
+          found = False
+          with open(path, encoding="utf-8") as stream:
+              for line in stream:
+                  if line.strip():
+                      event = json.loads(line)
+                      if event.get("event_id") == event_id and event.get("run_id") == run_id:
+                          found = True
+                          break
+          if not found:
+              raise SystemExit("V2-tehtävän lähdetapahtumaa ei löydy tai se ei vastaa lähdeajoa.")
+          PY
                 fi
               fi
               printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
