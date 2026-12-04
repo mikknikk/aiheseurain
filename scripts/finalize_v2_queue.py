@@ -107,7 +107,7 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
         run_id = run.get("run_id")
         if not isinstance(run_id, str) or staging_path.stem != run_id:
             raise ValueError(f"{staging_path}: run_id does not match staging filename.")
-        task_path = main_root / "data/producer/tasks" / run_id / "task.json"
+        task_path = main_root / "data/producer/tehtava.json"
         if not task_path.is_file():
             raise ValueError(f"{staging_path}: committed main task snapshot is missing.")
         if task_revision is None:
@@ -128,7 +128,7 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
         if task.get("run_id") != run_id or task.get("task_class") != "production":
             raise ValueError(f"{task_path}: task identity does not match production run.")
         task_ref = run.get("task_request")
-        if not isinstance(task_ref, dict) or task_ref.get("path") != f"data/producer/tasks/{run_id}/task.json":
+        if not isinstance(task_ref, dict) or task_ref.get("path") != "data/producer/tehtava.json":
             raise ValueError(f"{staging_path}: task_request path is not canonical.")
         if task_ref.get("repository") != "instance" or task_ref.get("schema_version") != "2.0.0":
             raise ValueError(f"{staging_path}: task_request repository or schema version is invalid.")
@@ -158,19 +158,9 @@ def finalize_main(main_root: Path, task_revision: str | None, instance_repositor
             "instance_repository": instance_repository,
             "task_class": "production",
             "run_id": run_id,
-            "task_snapshot": {
-                "repository": "instance", "branch": "main",
-                "path": f"data/producer/tasks/{run_id}/task.json",
-                "revision": current_task_revision, "sha256": task_digest,
-            },
-            "run": {
-                "repository": "instance", "branch": "main",
-                "path": f"data/producer/runs/{run_id}/run.json",
-                "sha256": hashlib.sha256(run_bytes).hexdigest(),
-            },
-            "producer_prompt": task.get("producer_prompt"),
-        }
-        write_json(main_root / "data/producer/active-task.json", manifest)
+        # Tehtävä on itse data/producer/tehtava.json-tiedostossa. Sen revision
+        # tallennetaan run.task_request-viitteeseen; erillistä aktiivisuusmanifestia
+        # tai tehtäväsnapshotin kopiota ei tarvita.
         staging_path.unlink()
         finalized.append(run_id)
     if staging_root.exists() and not any(staging_root.iterdir()):
