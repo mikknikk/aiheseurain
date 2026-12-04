@@ -673,7 +673,7 @@ def build_task(
         history_path = f"feeds/{topic_id}/{task_type_id}.xml"
         if (root / history_path).is_file():
             inputs.append({
-                "id": "publication-history", "kind": "publication_history",
+                "id": "rss-adapter-state", "kind": "rss_adapter_state",
                 "repository": "instance", "path": history_path, "revision": instance_revision,
             })
         instructions = [{
