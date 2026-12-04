@@ -27,8 +27,7 @@
         "mode": {
           "enum": [
             "disabled",
-            "suggest",
-            "enabled"
+            "use_unregistered"
           ]
         }
       }
