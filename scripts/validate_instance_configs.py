@@ -390,21 +390,13 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}: juuren on oltava JSON-objekti")
                 continue
             schema_version = data.get("schema_version")
-            if schema_version == "1.0.0":
-                required = {
-                    "schema_version", "id", "description", "config_schema", "defaults",
-                    "overridable_paths", "processing", "reporting", "default_sources",
-                    "required_sources", "instruction", "execution_policy",
-                }
-            elif schema_version == "2.0.0":
-                required = {
-                    "schema_version", "id", "description", "config_schema", "defaults",
-                    "overridable_paths", "processing", "default_sources",
-                    "required_sources", "instruction", "execution_policy",
-                }
-            else:
-                required = set()
-                errors.append(f"{loc}.schema_version: tuettu tehtävätyypin versio on 1.0.0 tai 2.0.0")
+            required = {
+                "schema_version", "id", "description", "config_schema", "defaults",
+                "overridable_paths", "processing", "default_sources",
+                "required_sources", "instruction", "execution_policy",
+            }
+            if schema_version != "2.0.0":
+                errors.append(f"{loc}.schema_version: aktiivisen tehtävätyypin ainoa tuettu versio on 2.0.0")
             if set(data) != required:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa tehtävätyypin sopimusta {schema_version}")
             task_id = data.get("id")
@@ -419,7 +411,7 @@ def validate_instance_configs(root: Path) -> list[str]:
             ref = data.get("config_schema")
             if not isinstance(ref, dict) or ref.get("repository") != "software" or not str(ref.get("path", "")).startswith("schemas/"):
                 errors.append(f"{loc}.config_schema: viitteen on osoitettava ohjelmistorepon schemas/-polkuun")
-            required_object_fields = ("defaults", "processing", "reporting") if schema_version == "1.0.0" else ("defaults", "processing")
+            required_object_fields = ("defaults", "processing")
             for field in required_object_fields:
                 if not isinstance(data.get(field), dict):
                     errors.append(f"{loc}.{field}: arvon on oltava objekti")
@@ -508,12 +500,10 @@ def validate_instance_configs(root: Path) -> list[str]:
             required = {
                 "schema_version", "topic_id", "tracking_id", "task_type", "enabled",
                 "profiles", "interval", "initial_due_at", "settings", "source_registry",
-                "source_selection", "instruction",
+                "source_selection", "instruction", "publication_targets",
             }
-            if topic_version == "2.0.0":
-                required.add("publication_targets")
-            elif topic_version != "1.0.0":
-                errors.append(f"{loc}.schema_version: tuettu tracking-määrityksen versio on 1.0.0 tai 2.0.0")
+            if topic_version != "2.0.0":
+                errors.append(f"{loc}.schema_version: aktiivisen aihemäärityksen ainoa tuettu versio on 2.0.0")
             if set(data) != required:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa aihekohtaisen määrityksen sopimusta {topic_version}")
             topic_id = data.get("topic_id")
@@ -529,7 +519,7 @@ def validate_instance_configs(root: Path) -> list[str]:
             task_type = data.get("task_type")
             if task_type not in task_types:
                 errors.append(f"{loc}.task_type: tuntematon tehtävätyyppi")
-            elif task_types[task_type].get("schema_version") != ("2.0.0" if topic_version == "2.0.0" else "1.0.0"):
+            elif task_types[task_type].get("schema_version") != "2.0.0":
                 errors.append(f"{loc}.task_type: tehtävätyypin ja tracking-määrityksen sopimusversiot eivät vastaa toisiaan")
             profile_list = data.get("profiles")
             if not isinstance(profile_list, list):
@@ -614,7 +604,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 "task_type", "settings", "inputs", "publication_targets",
                 "instruction", "execution", "execution_policy",
             }
-            optional = {"topic_id", "profiles", "source_registry", "source_selection", "period", "legacy_ids"}
+            optional = {"topic_id", "profiles", "source_registry", "source_selection", "period"}
             if not required.issubset(data) or set(data) - required - optional:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa production-tehtävän sopimusta")
             production_id = data.get("production_task_id")
@@ -623,16 +613,6 @@ def validate_instance_configs(root: Path) -> list[str]:
             else:
                 production_ids.add(production_id)
                 production_definitions[production_id] = data
-            legacy_ids = data.get("legacy_ids", [])
-            if not isinstance(legacy_ids, list) or any(not is_uuid4(value) for value in legacy_ids):
-                errors.append(f"{loc}.legacy_ids: vanhojen tunnisteiden on oltava UUIDv4-luettelo")
-            else:
-                for legacy_id in legacy_ids:
-                    if legacy_id in production_ids:
-                        errors.append(f"{loc}.legacy_ids: tunniste on jo käytössä ({legacy_id})")
-                    else:
-                        production_ids.add(legacy_id)
-                        production_definitions[legacy_id] = data
             if data.get("schema_version") != "1.0.0":
                 errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if not isinstance(data.get("description"), str) or not data["description"].strip():
@@ -777,7 +757,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 "schema_version", "maintenance_task_id", "maintenance_type_id",
                 "description", "enabled", "scope", "trigger", "settings", "instruction", "execution_policy",
             }
-            optional = {"legacy_ids"}
+            optional = set()
             if not required.issubset(data) or set(data) - required - optional:
                 errors.append(f"{loc}: kenttäjoukko ei vastaa ylläpitotehtävän sopimusta")
             task_id = data.get("maintenance_task_id")
@@ -785,17 +765,6 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.maintenance_task_id: tunnisteen on oltava yksilöllinen slug")
             else:
                 maintenance_ids.add(task_id)
-            legacy_ids = data.get("legacy_ids", [])
-            if not isinstance(legacy_ids, list) or any(not is_uuid4(value) for value in legacy_ids):
-                errors.append(f"{loc}.legacy_ids: vanhojen tunnisteiden on oltava UUIDv4-luettelo")
-            else:
-                if data.get("enabled") is True and not legacy_ids:
-                    errors.append(f"{loc}.legacy_ids: käytössä oleva V1-ylläpitotehtävä edellyttää UUIDv4-aliasta")
-                for legacy_id in legacy_ids:
-                    if legacy_id in maintenance_ids:
-                        errors.append(f"{loc}.legacy_ids: tunniste on jo käytössä ({legacy_id})")
-                    else:
-                        maintenance_ids.add(legacy_id)
             if data.get("schema_version") != "1.0.0":
                 errors.append(f"{loc}.schema_version: odotetaan arvoa 1.0.0")
             if not isinstance(data.get("maintenance_type_id"), str) or not SLUG.fullmatch(data["maintenance_type_id"]):
@@ -939,7 +908,7 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{loc}.reason: perustelun on oltava 1–2000 merkkiä")
 
     # Varmista, että manuaali- ja tapahtumatriggerien kulutus on jäljitettävissä.
-    run_directory = root / "runs"
+    run_directory = root / "data/producer/runs"
     event_index: dict[str, dict] = {}
     if run_directory.exists():
         for event_path in sorted(run_directory.glob("*/events.jsonl")):
@@ -969,42 +938,42 @@ def validate_instance_configs(root: Path) -> list[str]:
                 errors.append(f"{run_path}.run_id: tunniste ei vastaa ajohakemiston nimeä")
             if run.get("task_class") != "maintenance":
                 continue
-            task = run.get("task", {})
-            maintenance_id = task.get("maintenance_task_id") if isinstance(task, dict) else None
-            consumed = run.get("trigger_consumption", {})
+            task_ref = run.get("task_ref", {})
+            maintenance_id = task_ref.get("maintenance_task_id") if isinstance(task_ref, dict) else None
+            consumed = run.get("trigger", {})
             if not isinstance(consumed, dict):
                 continue
             mode = consumed.get("mode")
             if mode == "manual":
                 request_id = consumed.get("request_id")
                 if request_id in consumed_request_ids:
-                    errors.append(f"{run_path}.trigger_consumption.request_id: manuaalipyyntö on kulutettu useammin kuin kerran")
+                    errors.append(f"{run_path}.trigger.request_id: manuaalipyyntö on kulutettu useammin kuin kerran")
                 consumed_request_ids.add(request_id)
                 request_path = request_dir / f"{request_id}.json"
                 if not request_path.is_file():
-                    errors.append(f"{run_path}.trigger_consumption.request_id: kulutettua manuaalipyyntöä ei löydy")
+                    errors.append(f"{run_path}.trigger.request_id: kulutettua manuaalipyyntöä ei löydy")
                 else:
                     try:
                         request = read_json(request_path, errors)
                         if request.get("maintenance_task_id") != maintenance_id:
-                            errors.append(f"{run_path}.trigger_consumption.request_id: pyyntö viittaa eri ylläpitotehtävään")
+                            errors.append(f"{run_path}.trigger.request_id: pyyntö viittaa eri ylläpitotehtävään")
                     except Exception:
                         pass
             elif mode == "event":
                 event_id = consumed.get("event_id")
                 if event_id in consumed_event_ids:
-                    errors.append(f"{run_path}.trigger_consumption.event_id: tapahtuma on kulutettu useammin kuin kerran")
+                    errors.append(f"{run_path}.trigger.event_id: tapahtuma on kulutettu useammin kuin kerran")
                 consumed_event_ids.add(event_id)
                 source_event = event_index.get(event_id)
                 if source_event is None:
-                    errors.append(f"{run_path}.trigger_consumption.event_id: kanonista lähdetapahtumaa ei löydy")
+                    errors.append(f"{run_path}.trigger.event_id: kanonista lähdetapahtumaa ei löydy")
                 elif source_event.get("event_type") != consumed.get("event_type") or source_event.get("run_id") != consumed.get("source_run_id"):
                     errors.append(f"{run_path}.trigger_consumption: tapahtuman tyyppi tai lähdeajo ei vastaa kanonista lähdetapahtumaa")
             elif mode == "scheduled":
                 slot = consumed.get("scheduled_at")
                 key = (maintenance_id, slot)
                 if key in consumed_schedule_slots:
-                    errors.append(f"{run_path}.trigger_consumption.scheduled_at: sama ajastettu erääntyminen on kulutettu kahdesti")
+                    errors.append(f"{run_path}.trigger.scheduled_at: sama ajastettu erääntyminen on kulutettu kahdesti")
                 consumed_schedule_slots.add(key)
 
     return errors
