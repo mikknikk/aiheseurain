@@ -42,7 +42,8 @@
         "task_created",
         "active_task_exists",
         "empty_queue",
-        "validation_failed"
+        "validation_failed",
+        "terminal_archive_pending"
       ]
     },
     "task_class": {
