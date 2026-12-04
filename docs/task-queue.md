@@ -4,9 +4,9 @@
 
 ## Tehtäväluokat ja ehdokkaat
 
-Jono käsittelee `tracking`-, `production`- ja `maintenance)-ehdokkaita. Ehdokkaat validoidaan niiden V2-määrityksiä ja triggeriä vasten ennen valintaa. Valintapolitiikka huomioi kelpoisuuden, erääntymisen, tehtäväluokkien reiluuden ja jo kulutetut triggerit.
+Jono käsittelee `tracking`-, `production`- ja `maintenance`)-ehdokkaita. Ehdokkaat validoidaan niiden V2-määrityksiä ja triggeriä vasten ennen valintaa. Valintapolitiikka huomioi kelpoisuuden, erääntymisen, tehtäväluokkien reiluuden ja jo kulutetut triggerit.
 
-- Tracking-ehdokas muodostetaan aiheen `interval)- ja `initial_due_at)-määrityksistä.
+- Tracking-ehdokas muodostetaan aiheen `interval`)- ja `initial_due_at`)-määrityksistä.
 - Production-ehdokas voi tulla manuaalisesta pyynnöstä tai pysyvästä tuotantotehtävän ajastuksesta/tapahtumasta.
 - Maintenance-ehdokas voi tulla manuaalisesta pyynnöstä, ajastuksesta tai lähdeajon tapahtumasta.
 
@@ -28,7 +28,7 @@ V1:n `data/tehtava.json)- tai `runs/)-polkua ei käytetä aktiivisena lähteenä
 
 Kaikki tehtäväluokat muodostavat tehtäväpyynnön 2.0.0 ja run-tietueen 2.0.0. Tehtäväluokan mukainen sisältö tallennetaan `task_ref)- ja tehtäväpyyntöön kuuluviin luokkakohtaisiin kenttiin. Trigger tallennetaan samaan muotoon tehtäväpyyntöön ja run-tietueeseen.
 
-Tracking-jakson `period.from) on aiheen aloitusraja ensimmäisessä raportissa ja edellisen hyväksytyn raportin toimituksen toteutunut `class_result.period.to) myöhemmissä raporteissa. Tehtäväpyynnön avoin `period.to: null) ratkaistaan toimituksessa konkreettiseksi päättymishetkeksi. Ajon `issued_at)- tai `completed_at)-aikaa ei käytetä jakson rajana.
+Tracking-jakson `period.from`) on aiheen aloitusraja ensimmäisessä raportissa ja edellisen hyväksytyn raportin toimituksen toteutunut `class_result.period.to`) myöhemmissä raporteissa. Tehtäväpyynnön avoin `period.to: null`) ratkaistaan toimituksessa konkreettiseksi päättymishetkeksi. Ajon `issued_at`)- tai `completed_at`)-aikaa ei käytetä jakson rajana.
 
 ## Kirjoitus ja vapautus
 
