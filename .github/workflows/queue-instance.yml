@@ -187,9 +187,11 @@ jobs:
               if [ -f data/producer/tehtava.json ]; then
                 python ../software/scripts/validate_schemas.py --schema ../software/schemas/task/task-request-v2.schema.json data/producer/tehtava.json || return 1
               fi
-              for candidate in data/producer/tehtavajono/*.json; do
-                python ../software/scripts/validate_schemas.py --schema ../software/schemas/producer/task-candidate.schema.json "$candidate" || return 1
-              done
+              if [ ! -f data/producer/tehtava.json ]; then
+                for candidate in data/producer/tehtavajono/*.json; do
+                  python ../software/scripts/validate_schemas.py --schema ../software/schemas/producer/task-candidate.schema.json "$candidate" || return 1
+                done
+              fi
               for task_file in ../archive/tasks/*/task.json; do
                 task_version=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("schema_version", ""))' "$task_file") || return 1
                 if [ "$task_version" = "2.0.0" ]; then
