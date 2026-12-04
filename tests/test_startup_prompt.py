@@ -57,7 +57,7 @@ class StartupPromptTests(unittest.TestCase):
 
         for prompt in (startup, bootstrap):
             self.assertIn("Älä muuta", prompt)
-            self.assertIn("ajast", prompt.lower())
+            self.assertIn("aikataul", prompt.lower())
             self.assertIn("kohdekeskustelua", prompt)
 
         # These are prompt-contract checks, not a simulation of ChatGPT's runtime.
