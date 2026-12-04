@@ -1,9 +1,9 @@
-**Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseurain käyttää yhtä raportintuottajaa. Tuottaja lukee aktiivisen tehtävän suoraan main-haaran manifestista, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Erillistä varausta, claimia, leasea tai heartbeatia ei ole. Tuottaja ei odota Actions-vastaanottoa, arkistointia tai julkaisua; inbox-push käynnistää vastaanoton itsenäisesti. Tämän päätöksen jälkeen vanhat claim-/lease-kuvaukset ovat historiallisia eivätkä kuvaa nykyistä toteutusta.
+**Nykyinen yksinkertaistettu toimintamalli (4.12.2026):** Aiheseurain käyttää yhtä raportintuottajaa. ChatGPT:n pysyvä käynnistin hakee jokaisella ajolla repositorion `current.txt`-käynnistysohjekäsikirjan, joten ohjeiden muutokset eivät vaadi ajoitetun tehtävän promptin muuttamista. Tuottaja lukee aktiivisen tehtävän, tarkistaa inboxista run_id:n duplikaatit ja toimittaa tuloksen atomisesti inbox-haaraan. Se ei käytä claim-, lease- tai heartbeat-mekanismeja eikä odota vastaanottoa, arkistointia tai julkaisua.
 
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
 **Versio:** 1.0.12  
-**Tila:** yleiskäyttöinen tuottajaprompti 2.1.2 on rekisteröity; pysyvä ChatGPT-käynnistin hakee ajantasaiset käynnistysohjeet repositoriosta. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Startup-prompti pysyy planned-tilassa eikä tuottajaa tai ajoitettua tehtävää ole aktivoitu.  
+**Tila:** yleiskäyttöinen tuottajaprompti 2.1.2 on rekisteröity; pysyvä ChatGPT-käynnistin hakee ajantasaiset käynnistysohjeet repositoriosta. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Pysyvää käynnistintä ei ole vielä otettu käyttöön ajoitetussa tehtävässä.  
 **Päivitetty:** 4.12.2026
 
 ## 1. Tavoite
