@@ -418,6 +418,8 @@ class InstanceSchedulerTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "terminal_archive_pending")
         self.assertTrue((self.root / "data/producer/tehtava.json").exists())
+        check_lines = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assert_schema_valid(json.loads(check_lines[-1]), "receiver/queue-check.schema.json")
 
     def test_scheduled_maintenance_trigger_uses_local_cron_slot_once(self):
         maintenance_id = "daily-review"
