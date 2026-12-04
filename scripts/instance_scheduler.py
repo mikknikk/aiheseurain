@@ -134,7 +134,7 @@ def consumed_trigger_ids(runs: list[dict[str, Any]]) -> tuple[set[str], set[str]
     event_ids: set[str] = set()
     scheduled: dict[str, str] = {}
     for run in runs:
-        consumed = run.get("trigger_consumption", {})
+        consumed = run.get("trigger", {})
         trigger = run.get("trigger", {})
         if not isinstance(consumed, dict):
             consumed = {}
@@ -425,7 +425,7 @@ def production_candidates(
         if mode == "manual":
             matching = [
                 request for request in requests
-                if request.get("production_task_id") in {production_id, *definition.get("legacy_ids", [])}
+                if request.get("production_task_id") == production_id
                 and request.get("request_id") not in consumed_requests
                 and parse_time(request["requested_at"]) <= current
             ]
@@ -445,7 +445,7 @@ def production_candidates(
                         }},
                     })
         elif mode == "scheduled":
-            last_slot = max((scheduled_slots[key] for key in [production_id, *definition.get("legacy_ids", [])] if key in scheduled_slots), key=parse_time, default=None)
+            last_slot = scheduled_slots.get(production_id)
             not_before = None
             if last_slot:
                 not_before = local_stamp(parse_time(last_slot) + timedelta(minutes=1), ZoneInfo(timezone_name))
