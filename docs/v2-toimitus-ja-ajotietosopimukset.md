@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.37  
+**Versio:** 1.0.38  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 4.12.2026
 
@@ -244,7 +244,7 @@ Saman publication_id:n uudelleenyritys on idempotentti: jos kohteessa oleva sis�
 
 ### 4.3.3 RSS 2.0 -julkaisuadapteri
 
-RSS-adapteri muodostaa RSS 2.0 -syötteen tehtäväpyynnön resolved_config.publication_targets-snapshotin perusteella. Kohteen settings sisältää topic_id:n, task_type_id:n, kanavan title-, link-, description- ja language-arvot. Aihe- tai tehtävätyyppikohtaisia ohjelmistokoodin haaroja ei ole. Syötetiedoston nimi sisältää molemmat tunnisteet: feeds/{topic_id}-{task_type_id}.xml. Jokaiselle aihe–tehtävätyyppi-yhdistelmälle on oma syöte.
+RSS-adapteri muodostaa RSS 2.0 -syötteen tehtäväpyynnön resolved_config.publication_targets-snapshotin perusteella. Kohteen settings sisältää topic_id:n, task_type_id:n, kanavan title-, link-, description- ja language-arvot. Aihe- tai tehtävätyyppikohtaisia ohjelmistokoodin haaroja ei ole. Syötetiedoston nimi sisältää molemmat tunnisteet: feeds/{topic_id}/{task_type_id}.xml. Jokaiselle aihe–tehtävätyyppi-yhdistelmälle on oma syöte.
 
 Jokainen RSS-julkaisupyyntö muodostaa yhden RSS-itemin. Item sisältää title-, description-, pubDate-, guid- ja content:encoded-elementit sekä tarvittaessa korjaussuhteen category-metatiedon. Item-tason link-elementtiä ei tuoteta; lähdelinkit ovat HTML-sisällössä. content:encoded sisältää turvalliseksi validoidun HTML-fragmentin. RSS-kanavan link on HTTPS-osoite. RSS/XML 1.0:ssa kielletyt ohjausmerkit, DTD/entity-määritykset, virheelliset syötteet ja turvattomat asetukset hylätään.
 
@@ -323,6 +323,8 @@ Nykyinen vaihe 6 on valmis v1-mallin tracking- ja maintenance-tehtäville. Sen v
 Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei aktivoida ennen kuin koko sen tarvitsema ketju on testattu päästä päähän. Nykyinen v1-jonotus, sen cron-käytäntö ja aktiiviset tehtävät säilyvät ennallaan.
 
 ## 8. Muutoshistoria
+
+- **1.0.38 – 4.12.2026:** korjattiin RSS-syötteen polku vastaamaan hyväksyttyä aihe–tehtävätyyppi-hakemistorakennetta `feeds/{topic_id}/{task_type_id}.xml`; syöte on pysyvä eikä julkaisukohtainen.
 
 - **1.0.32 – 3.12.2026:** erotettiin nykyinen #333:n arkistohaaraan jonottava V2-toteutus hyväksytystä tavoitemallista (#344), jossa kaikki keskeneräiset tehtävät ja niiden operatiivinen run-/event-tila säilyvät main-haarassa ja siirretään arkistoon vasta terminaalitilassa. Täsmennettiin archive-first-siirron palautuminen sekä julkaisuvalmistelun yhteensovitus, jotta tehtävää ei arkistoida ennen pakollisen julkaisu- ja varmennusketjun päättymistä.
 
