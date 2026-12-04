@@ -51,7 +51,7 @@ jobs:
           path: archive
           fetch-depth: 0
 
-      - name: Checkout pinned Aiheseurain software
+      - name: Checkout Aiheseurain software from main
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
@@ -419,13 +419,16 @@ jobs:
           path: main
           fetch-depth: 0
 
-      - name: Checkout pinned Aiheseurain software
+      - name: Checkout Aiheseurain software from main
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: mikknikk/aiheseurain
           ref: main
           path: software
           persist-credentials: false
+
+      - name: Resolve actual software revision
+        run: echo "SOFTWARE_REVISION=$(git -C software rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Download private verification manifest
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
