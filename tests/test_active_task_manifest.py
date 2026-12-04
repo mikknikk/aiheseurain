@@ -6,73 +6,44 @@ from pathlib import Path
 from scripts.validate_schemas import load_schema_catalog, validate_data
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = ROOT / "schemas/producer/active-task.schema.json"
+SCHEMA = ROOT / "schemas/producer/task-candidate.schema.json"
 
 
-class ActiveTaskManifestSchemaTests(unittest.TestCase):
+class TaskQueueCandidateSchemaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog, errors = load_schema_catalog()
-        if errors:
-            raise AssertionError(errors)
+        cls.catalog, cls.errors = load_schema_catalog()
+        if cls.errors:
+            raise AssertionError(cls.errors)
 
     def validate(self, value):
-        return validate_data(value, SCHEMA, self.catalog, "producer/active-task.schema.json")
+        return validate_data(value, SCHEMA, self.catalog, "producer/task-candidate.schema.json")
 
-    def test_legacy_archive_manifest_remains_readable_but_blocked(self):
-        manifest = {
-            "schema_version": "1.0.0", "status": "active", "readiness": "blocked",
-            "blockers": ["producer_prompt_reference_missing"],
-            "updated_at": "2026-12-03T18:49:00+02:00",
-            "instance_repository": "mikknikk/aiheseuranta",
+    def valid_candidate(self):
+        return {
+            "schema_version": "1.0.0",
+            "candidate_id": "research:manual:11111111-1111-4111-8111-111111111111",
             "task_class": "production",
-            "run_id": "legacy-production-run",
-            "task_snapshot": {
-                "repository": "instance", "branch": "arkisto",
-                "path": "tasks/legacy-production-run/task.json", "revision": "a" * 40,
-            },
-            "run": {
-                "repository": "instance", "branch": "arkisto",
-                "path": "runs/legacy-production-run/run.json",
-            },
-            "producer_prompt": None,
+            "due_at": "2026-12-04T09:00:00+02:00",
+            "eligible": True,
+            "payload": {"production_task_id": "research", "trigger": {"mode": "manual"}},
         }
-        self.assertEqual(self.validate(manifest), [])
 
-    def test_new_main_manifest_requires_digest_and_pinned_prompt(self):
-        manifest = {
-            "schema_version": "1.0.0", "status": "active", "readiness": "ready",
-            "blockers": [], "updated_at": "2026-12-03T19:00:00+02:00",
-            "instance_repository": "mikknikk/aiheseuranta",
-            "task_class": "production", "run_id": "new-production-run",
-            "task_snapshot": {
-                "repository": "instance", "branch": "main",
-                "path": "data/producer/tasks/new-production-run/task.json",
-                "revision": "b" * 40, "sha256": "c" * 64,
-            },
-            "run": {
-                "repository": "instance", "branch": "main",
-                "path": "data/producer/runs/new-production-run/run.json", "sha256": "d" * 64,
-            },
-            "producer_prompt": {
-                "prompt_id": "aiheseurain-general-producer", "version": "2.0.6",
-                "repository": "software",
-                "path": "prompts/producer/aiheseurain-general-producer/v2.0.6.txt",
-                "revision": "e" * 40, "sha256": "f" * 64,
-            },
-        }
-        self.assertEqual(self.validate(manifest), [])
-        manifest["readiness"] = "ready"
-        manifest["blockers"] = ["missing_digest"]
-        self.assertTrue(self.validate(manifest))
+    def test_valid_waiting_candidate(self):
+        self.assertEqual(self.validate(self.valid_candidate()), [])
 
-    def test_empty_manifest_is_explicit(self):
-        manifest = {
-            "schema_version": "1.0.0", "status": "none", "readiness": "none",
-            "blockers": [], "updated_at": "2026-12-03T19:00:00+02:00",
-            "instance_repository": "mikknikk/aiheseuranta",
-        }
-        self.assertEqual(self.validate(manifest), [])
+    def test_candidate_requires_eligible_true_and_a_payload(self):
+        candidate = self.valid_candidate()
+        candidate["eligible"] = False
+        self.assertTrue(self.validate(candidate))
+        candidate = self.valid_candidate()
+        candidate["payload"] = {}
+        self.assertTrue(self.validate(candidate))
+
+    def test_unknown_candidate_fields_are_rejected(self):
+        candidate = self.valid_candidate()
+        candidate["active"] = True
+        self.assertTrue(self.validate(candidate))
 
 
 if __name__ == "__main__":
