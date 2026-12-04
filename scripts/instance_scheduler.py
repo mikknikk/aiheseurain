@@ -518,6 +518,72 @@ def production_candidates(
     return candidates
 
 
+
+def candidate_queue_path(candidate_id: str) -> str:
+    """Palauta ehdokkaan vakaa, tiedostojärjestelmäystävällinen polku."""
+    digest = hashlib.sha256(candidate_id.encode("utf-8")).hexdigest()
+    return f"data/producer/tehtavajono/{digest}.json"
+
+
+def sync_candidate_queue(root: Path, candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Päivitä jonokansion ehdokkaat nykyisten määritysten ja triggerien mukaan."""
+    queue_root = root / "data/producer/tehtavajono"
+    queue_root.mkdir(parents=True, exist_ok=True)
+    expected: dict[str, dict[str, Any]] = {}
+    for candidate in candidates:
+        candidate_id = candidate.get("candidate_id")
+        if not isinstance(candidate_id, str) or not candidate_id:
+            raise ValueError("Jonoehdokkaalta puuttuu candidate_id.")
+        record = {
+            "schema_version": "1.0.0",
+            "candidate_id": candidate_id,
+            "task_class": candidate.get("task_class"),
+            "due_at": candidate.get("due_at"),
+            "eligible": candidate.get("eligible") is True,
+            "payload": candidate.get("payload"),
+        }
+        expected[candidate_queue_path(candidate_id)] = record
+    for existing in queue_root.glob("*.json"):
+        relative = str(existing.relative_to(root)).replace("\\", "/")
+        if relative not in expected:
+            existing.unlink()
+    for relative, record in expected.items():
+        path = root / relative
+        if path.exists():
+            current = read_json(path)
+            if current != record:
+                write_json(path, record)
+        else:
+            write_json(path, record)
+    return list(expected.values())
+
+
+def read_candidate_queue(root: Path) -> list[dict[str, Any]]:
+    """Lue ja tarkista jonokansion kanoniset ehdokkaat."""
+    queue_root = root / "data/producer/tehtavajono"
+    if not queue_root.exists():
+        return []
+    candidates: list[dict[str, Any]] = []
+    for path in sorted(queue_root.glob("*.json")):
+        candidate = read_json(path)
+        candidate_id = candidate.get("candidate_id")
+        if not isinstance(candidate_id, str) or path.name != Path(candidate_queue_path(candidate_id)).name:
+            raise ValueError(f"{path}: ehdokkaan tiedostonimi ei vastaa candidate_id-tunnistetta.")
+        if candidate.get("schema_version") != "1.0.0" or candidate.get("eligible") is not True:
+            raise ValueError(f"{path}: jonoehdokkaan skeema tai kelpoisuustila on virheellinen.")
+        if candidate.get("task_class") not in {"tracking", "production", "maintenance"}:
+            raise ValueError(f"{path}: tuntematon task_class.")
+        candidates.append(candidate)
+    return candidates
+
+
+def remove_candidate_from_queue(root: Path, candidate_id: str) -> None:
+    """Poista jonosta vain valittu ehdokas."""
+    path = root / candidate_queue_path(candidate_id)
+    if path.exists():
+        path.unlink()
+
+
 def consecutive_class_state(runs: list[dict[str, Any]]) -> tuple[str | None, int]:
     """Johda viimeisimmän valinnan tehtäväluokka ja peräkkäisten valintojen määrä."""
     ordered = sorted(
@@ -722,7 +788,7 @@ def build_task(
             "schema_version": "2.0.0", "task_class": "production", "run_id": run_id,
             "task_request": {
                 "schema_version": "2.0.0", "repository": "instance",
-                "path": f"data/producer/tasks/{run_id}/task.json", "revision": "0" * 40,
+                "path": "data/producer/tehtava.json", "revision": "0" * 40,
             },
             "software_revision": software_revision, "instance_revision": instance_revision,
             "issued_at": issued_at, "deadline_at": deadline_at, "trigger": trigger,
@@ -904,6 +970,21 @@ def process_instance(
     production_requests = load_manual_production_requests(root, invalid_paths)
     consumed_requests, consumed_events, scheduled_slots = consumed_trigger_ids(runs)
 
+    tracking = tracking_candidates(
+        root, topics, task_types, runs, now=now_stamp, timezone_name=timezone_name
+    )
+    maintenance = maintenance_candidates(
+        root, maintenance_tasks, runs, events, requests,
+        consumed_requests, consumed_events, scheduled_slots,
+        now=now_stamp, timezone_name=timezone_name,
+    )
+    production = production_candidates(
+        production_tasks, production_requests, events,
+        consumed_requests, consumed_events, scheduled_slots,
+        now=now_stamp, timezone_name=timezone_name,
+    )
+    sync_candidate_queue(root, tracking + maintenance + production)
+
     active_v2 = [
         run for run in runs
         if run.get("schema_version") == "2.0.0"
@@ -911,6 +992,13 @@ def process_instance(
     ]
     active_v2.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
     for active_run in active_v2:
+        if active_run.get("task_class") == "production":
+            active_task_path = root / "data/producer/tehtava.json"
+            if not active_task_path.is_file():
+                raise ValueError("Aktiivisen V2-ajon data/producer/tehtava.json puuttuu.")
+            active_task = read_json(active_task_path)
+            if active_task.get("run_id") != active_run.get("run_id"):
+                raise ValueError("Aktiivinen V2-tehtävä ja run-tietue eivät vastaa toisiaan.")
         deadline = active_run.get("deadline_at")
         if not isinstance(deadline, str):
             raise ValueError(f"{active_run.get('run_id')}: aktiiviselta V2-ajolta puuttuu määräaika.")
@@ -981,6 +1069,9 @@ def process_instance(
         )
         return {"status": "terminal_archive_pending", "run_id": terminal["run_id"], "created": False}
 
+    if (root / "data/producer/tehtava.json").exists():
+        raise ValueError("V2:n aktiivinen tehtävätiedosto on olemassa ilman aktiivista tai arkistointia odottavaa run-tietuetta.")
+
     active_path = root / "data/tehtava.json"
     released_run_id = None
     if active_path.exists():
@@ -1035,19 +1126,7 @@ def process_instance(
         active_path.unlink()
         released_run_id = active_run_id
 
-    tracking = tracking_candidates(
-        root, topics, task_types, runs, now=now_stamp, timezone_name=timezone_name
-    )
-    maintenance = maintenance_candidates(
-        root, maintenance_tasks, runs, events, requests,
-        consumed_requests, consumed_events, scheduled_slots,
-        now=now_stamp, timezone_name=timezone_name,
-    )
-    production = production_candidates(
-        production_tasks, production_requests, events,
-        consumed_requests, consumed_events, scheduled_slots,
-        now=now_stamp, timezone_name=timezone_name,
-    )
+    queue_candidates = read_candidate_queue(root)
 
     policy = instance.get("queue_policy", {}).get("fairness", {})
     maximum = policy.get("max_consecutive_same_class")
@@ -1055,7 +1134,7 @@ def process_instance(
         raise ValueError("queue_policy.fairness.max_consecutive_same_class puuttuu tai on virheellinen.")
     last_class, consecutive = consecutive_class_state(runs)
     decision = select_candidate(
-        tracking + maintenance + production, now=now_stamp, last_task_class=last_class,
+        queue_candidates, now=now_stamp, last_task_class=last_class,
         consecutive_count=consecutive, max_consecutive_same_class=maximum,
     )
     selected = decision.get("selected")
@@ -1073,19 +1152,17 @@ def process_instance(
         )
         return result
 
+    remove_candidate_from_queue(root, selected["candidate_id"])
     request, run, new_events = build_task(
         root, selected, task_types, profiles, topics, maintenance_tasks, production_tasks, runs,
         now=now_dt, software_revision=software_revision,
         instance_revision=instance_revision, timezone_name=timezone_name,
     )
     if run["task_class"] == "production":
-        task_path = root / "data/producer/tasks" / run["run_id"] / "task.json"
+        task_path = root / "data/producer/tehtava.json"
         if task_path.exists():
-            existing = read_json(task_path)
-            if existing != request:
-                raise ValueError(f"{task_path}: saman run_id-tunnisteen tehtäväpyyntö on jo olemassa eri sisällöllä.")
-        else:
-            write_json(task_path, request)
+            raise ValueError("data/producer/tehtava.json on jo olemassa; aktiivisen tehtävän vapautus on kesken.")
+        write_json(task_path, request)
         staging = {
             "schema_version": "1.0.0",
             "run": run,
