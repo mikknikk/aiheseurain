@@ -163,14 +163,6 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             task_path = main_task_dir / "tehtava.json"
             run_path.write_text(json.dumps(run), encoding="utf-8")
             events_path.write_text("", encoding="utf-8")
-            task["producer_prompt"] = {
-                "prompt_id": "aiheseurain-general-producer",
-                "version": "2.0.6",
-                "repository": "software",
-                "path": "prompts/producer/aiheseurain-general-producer/v2.0.6.txt",
-                "revision": "a" * 40,
-                "sha256": "b" * 64,
-            }
             task_path.write_text(json.dumps(task), encoding="utf-8")
             (public / "data/producer").mkdir(parents=True, exist_ok=True)
             event = {
