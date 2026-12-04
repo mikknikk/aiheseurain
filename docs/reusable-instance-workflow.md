@@ -1,51 +1,20 @@
-# Instanssin uudelleenkäytettävä käynnistystyönkulku
+# Uudelleenkäytettävät instanssityönkulut
 
-## Tarkoitus
+Aiheseurain-instanssi käyttää ohjelmistorepon `main)-haaran uudelleenkäytettäviä työnkulkuja. Instanssirepositorion työnkulut ovat ohuita kutsuja; yhteinen logiikka, skeemat, validointi ja promptit sijaitsevat repositoriossa `mikknikk/aiheseurain`.
 
-Ohjelmistorepon `.github/workflows/instance-start.yml` on instanssirepositorioiden kutsuttava GitHub Actions -työnkulku. Se validoi kutsuvan instanssirevision `config/instance.json`-tiedoston ohjelmistorepon `main`-haarasta haettavalla skeemalla ja tarkistaa instanssin repositoriotiedot GitHub API:sta.
+## Toimintamalli
 
-Työnkulku ei julkaise aineistoa, muuta GitHub-asetuksia, kirjoita instanssirepoon eikä kopioi instanssikohtaisia tietoja ohjelmistorepoon.
+- Instanssin ulkoinen cron käynnistää yhden `orchestrate-v2.yml)-työnkulun `workflow_dispatch)-kutsulla.
+- Orkestrointi suorittaa jonotuksen, inbox-vastaanoton, julkaisun ja terminaaliarkistoinnin tässä järjestyksessä.
+- Jonotus muodostaa kaikille tehtäväluokille saman V2-tehtäväpyynnön ja run-tietueen.
+- Työnkulut käyttävät ohjelmiston nykyistä `main)-haaraa; erillistä ohjelmistokiinnitystä ei ole.
+- Instanssin tehtäväpyyntö tallentaa käytetyn instanssirevision, joten syötteet ja ohjeet voidaan noutaa täsmälleen oikeasta tilasta.
+- Komponenttityönkulut ovat `workflow_call)-käynnisteisiä. Niitä ei käynnistetä hakemistomuutoksista eikä erillisillä ajastuksilla.
 
-Tämä on nykyisen GitHub-suoritusympäristön sovitin, ei Aiheseuraimen käsittelylogiikan omistaja. Varsinaiset jonotus-, vastaanotto-, arkistointi- ja julkaisusäännöt toteutetaan ohjelmistorepon testattavissa ohjelmissa. Operatiiviset tilamuutokset käynnistetään normaalisti ulkoisen cronin orkestrointikierroksella; hakemistomuutokset eivät käynnistä niitä. Erilliselle palvelimelle siirtyminen edellyttää Actions-työnkulkujen korvaamista suoritusajurilla, ei liiketoimintasääntöjen uudelleentoteutusta.
+## Käyttöoikeudet ja rinnakkaisuus
 
-## Kutsurajapinta
+Jonotus ja arkistointi käyttävät CAS-suojattua kirjoitusta. Saman instanssin orkestroinnit serialisoidaan; käynnissä olevaa ajoa ei peruta. Inbox sisältää vain käsittelemättömät toimitukset, arkistohaara hyväksytyt ja hylätyt käsitellyt toimitukset.
 
-Työnkulku kutsutaan `workflow_call`-rajapinnan kautta ilman ohjelmistoversiota koskevia syötteitä. Instanssirepon kutsu käyttää yhteisen ohjelmiston `main`-haaraa:
+## Muutokset
 
-```yaml
-jobs:
-  start:
-    uses: mikknikk/aiheseurain/.github/workflows/instance-start.yml@main
-    permissions:
-      contents: read
-```
-
-Kutsujan tulee määritellä käynnistystapa, kuten `push`, `pull_request` tai manuaalinen `workflow_dispatch`, omassa työnkulkutiedostossaan. Uudelleenkäytettävä työnkulku ei luo omaa ajastusta tai käynnistystapahtumaa.
-
-## Revisiot ja tiedostojen haku
-
-- Instanssin `config/instance.json` haetaan kutsuvan repositorion käynnistäneestä commitista (`github.sha`).
-- Skeema, validaattori ja riippuvuudet haetaan ohjelmistorepositorion `main`-haarasta.
-- Tehtävän ja ajon `software_revision` voidaan säilyttää informatiivisena luontirevisiona; sitä ei verrata myöhempien ajojen käyttämään ohjelmistorevisioon.
-- Pages-julkaisun varmennus lukee oman ohjelmistorevisionsa ja kirjaa sen turvallisuusportin tietoihin.
-- Ohjelmiston `main`-haaran muutokset tulevat käyttöön seuraavissa käsittelyvaiheissa. Aiemman tehtävän ohjelmistorevisio ei ole yhteensopivuusraja eikä estä sen jatkokäsittelyä.
-- Instanssirepon sisältöä ei kopioida ohjelmistorepon puolelle.
-
-Ohjelmiston `main` voi muuttua kahden ajon välillä. Tämä on V1:n yksinkertaistettu kehitysmalli; yksittäisen ajon käyttämä tarkka revisio säilyy silti jäljitettävänä.
-
-## Käyttöoikeudet ja tietoturva
-
-Työnkulku pyytää vain `contents: read` -oikeuden. Checkout-toiminnoissa Git-tunnistetietojen pysyvä tallennus poistetaan käytöstä. Työnkulku käyttää GitHub API:n lukemiseen kutsuvan ajon `GITHUB_TOKEN`-tunnistetta; tunnistetta ei tulosteta eikä tallenneta tiedostoihin.
-
-Validointi epäonnistuu, jos:
-- perustietotiedosto puuttuu tai ei vastaa skeemaa;
-- IANA-aikavyöhyketunniste ei ole käytettävissä;
-- repositorion nimi ei vastaa kutsuvaa repositoriota;
-- GitHub API ei vastaa tai repositoriotietoa ei voida lukea;
-- ilmoitettu näkyvyys ei vastaa GitHubin todellista näkyvyyttä.
-
-Työnkulku ei muuta repositorion näkyvyysasetusta. `visibility` on ainoastaan tarkistettava metatieto.
-
-## Testaus ja ylläpito
-
-Työnkulun kutsurajapinta, lukuoikeudet, instanssin revisiohaku ja validointikomennot tarkistetaan automaattisissa testeissä. Yhteisen ohjelmiston muutokset tulevat käyttöön seuraavissa ajoissa `main`-haaran kautta. Ohjelmistorevision kirjaaminen on vain diagnostiikkaa; tehtävän ja nykyisen ohjelmiston välistä revisiovertailua ei tehdä.
+Ohjelmistorepon `main)-haaran muutos tulee käyttöön seuraavissa käsittelyvaiheissa. Aiemman tehtävän käyttämä instanssirevisio säilyy muuttumattomana. Muutosten tulee säilyttää sama V2-tehtävä- ja toimitussopimus kaikille tehtäväluokille.
