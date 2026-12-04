@@ -66,7 +66,8 @@ V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. Jonotarkistuksen
 
 ## Avoimet työt
 
-- [#351 – Älä pysäytä aktiivisen tehtävän käsittelyä instanssirevision muutosten vuoksi](https://github.com/mikknikk/aiheseurain/issues/351): snapshot-validoinnin regressiotestit ja CI-varmennus.
+- [#351 – Älä pysäytä aktiivisen tehtävän käsittelyä instanssirevision muutosten vuoksi](https://github.com/mikknikk/aiheseurain/issues/351): snapshot-validoinnin regressiotestit ja CI-varmennus; toteutus on `main`-haarassa, issue pidetään avoinna varmennukseen asti.
+- [#350 – Varmista raportintuottajan ajastuksen koskemattomuus ja testaa loppuraportointi](https://github.com/mikknikk/aiheseurain/issues/350): promptin sopimustestit, käynnistyspromptin ristiriidattomuus sekä no-op-, toimitusvirhe- ja epäselvän automaatioilmoituksen testit.
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): kokoava issue; suljetaan pilotin varmennuksen jälkeen.
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): varmista ensimmäisen V2-tehtävän muodostuminen, toimituksen vastaanotto, RSS-julkaisu ja terminaaliarkistointi.
 - [#334 – Suunnittele älykkään ylläpidon ehdotus- ja hyväksyntäketju](https://github.com/mikknikk/aiheseurain/issues/334): erillinen myöhempi työ; ei estä rekisterin ulkopuolisten lähteiden käyttöä yksittäisessä ajossa.
