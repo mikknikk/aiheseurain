@@ -154,13 +154,16 @@ def prepare_all(
         if not delivery.get("publication_requests"):
             continue
         task_ref = run.get("task_request", {})
-        task_path = task_ref.get("path") if isinstance(task_ref, dict) else None
-        expected_task_path = (
-            f"data/producer/tasks/{run_id}/task.json" if run_root is main_root
+        if (
+            not isinstance(task_ref, dict)
+            or task_ref.get("repository") != "instance"
+            or task_ref.get("path") != "data/producer/tehtava.json"
+        ):
+            raise PublicationError("task_snapshot_reference_invalid")
+        task_path = (
+            "data/producer/tehtava.json" if run_root is main_root
             else f"tasks/{run_id}/task.json"
         )
-        if not isinstance(task_ref, dict) or task_ref.get("repository") != "instance" or task_path != expected_task_path:
-            raise PublicationError("task_snapshot_reference_invalid")
         task_file = safe_path(run_root, task_path)
         task = read_json(task_file)
         if task.get("run_id") != run_id:
