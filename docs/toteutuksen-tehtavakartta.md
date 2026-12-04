@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.134  
+**Versio:** 0.1.135  
 **Päiväys:** 4.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu, ensimmäinen V2-tehtävä odottaa cronin normaalia käsittelyä.
 
@@ -64,6 +64,7 @@ V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. V2-tuottajan kä
 
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): kokoava issue; suljetaan pilotin varmennuksen jälkeen.
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): varmista ensimmäisen V2-tehtävän muodostuminen, toimituksen vastaanotto, RSS-julkaisu ja terminaaliarkistointi.
+- [#349 – Hyväksy terminal_archive_pending jonotarkistuksen tulosskeemassa](https://github.com/mikknikk/aiheseurain/issues/349): skeema ja regressiotesti on päivitetty; CI-varmennus on käynnissä.
 - [#334 – Suunnittele älykkään ylläpidon ehdotus- ja hyväksyntäketju](https://github.com/mikknikk/aiheseurain/issues/334): erillinen myöhempi työ; ei estä rekisterin ulkopuolisten lähteiden käyttöä yksittäisessä ajossa.
 
 ## Projektin työskentelysäännöt
