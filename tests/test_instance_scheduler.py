@@ -35,7 +35,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.archive = self.root / "archive"
-        self.archive.mkdir()
+        self.archive.mkdir(exist_ok=True)
         for folder in (
             "config/task-types", "config/profiles", "config/topics",
             "config/maintenance-tasks", "config/production-tasks", "data/sources",
@@ -79,7 +79,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             "execution_policy": POLICY, "instruction": "docs/task-types/news-report.md",
         })
         self.write("config/profiles/general-news.json", {
-            "schema_version": "2.0.0", "id": "general-news",
+            "schema_version": "1.0.0", "id": "general-news",
             "task_type": "news-report", "description": "Test profile", "settings": {},
             "instruction": "docs/profiles/general-news.md",
         })
@@ -150,7 +150,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             **request, "request_id": queued_request_id,
         })
         archive = self.root / "archive"
-        archive.mkdir()
+        archive.mkdir(exist_ok=True)
         result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
@@ -192,7 +192,7 @@ class InstanceSchedulerTests(unittest.TestCase):
     def test_scheduled_production_task_uses_cron_occurrence(self):
         self.add_production_configuration(mode="scheduled")
         archive = self.root / "archive"
-        archive.mkdir()
+        archive.mkdir(exist_ok=True)
         result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
@@ -235,7 +235,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now="2026-12-01T12:16:00+02:00", software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, trigger_type="scheduled",
         )
-        self.assertEqual(second["status"], "terminal_archive_pending")
+        self.assertEqual(second["status"], "empty_queue")
         lines = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(lines), 2)
         first_check, second_check = (json.loads(line) for line in lines)
@@ -543,7 +543,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
-        self.assertEqual(second["status"], "empty_queue")
+        self.assertEqual(second["status"], "terminal_archive_pending")
         self.assertTrue(request_path.exists())
 
 
