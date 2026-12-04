@@ -44,14 +44,6 @@ class TerminalV2ArchiveTests(unittest.TestCase):
         run = json.loads((Path(__file__).resolve().parents[1] / "schemas/examples/run-production-v2-example.json").read_text())
         task["run_id"] = run_id
         run["run_id"] = run_id
-        task["producer_prompt"] = {
-            "prompt_id": "aiheseurain-general-producer",
-            "version": "2.0.6",
-            "repository": "software",
-            "path": "prompts/producer/aiheseurain-general-producer/v2.0.6.txt",
-            "revision": "a" * 40,
-            "sha256": "b" * 64,
-        }
         run["task_request"]["path"] = "data/producer/tehtava.json"
         run["task_lifecycle"] = "completed"
         run["receiver_status"] = "accepted"
