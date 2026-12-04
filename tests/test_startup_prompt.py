@@ -64,7 +64,7 @@ class StartupPromptTests(unittest.TestCase):
             "atomisena commitina",
             "task_request.revision",
             "SHA-256-tiivisteitä",
-            "älä odota",
+            "äläkä odota",
             "varsinaiseen tutkimukseen ja raportointiin",
         ):
             self.assertIn(required, text)
