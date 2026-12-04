@@ -140,15 +140,15 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             (archive_run_dir / "events.jsonl").unlink()
             (archive / "tasks" / "run-1" / "task.json").unlink()
             main_run_dir = public / "data/producer/runs" / run_id
-            main_task_dir = public / "data/producer/tasks" / run_id
+            main_task_dir = public / "data/producer"
             main_run_dir.mkdir(parents=True)
-            main_task_dir.mkdir(parents=True)
+            main_task_dir.mkdir(parents=True, exist_ok=True)
             run = {
                 "run_id": run_id,
                 "accepted_delivery_id": "22222222-2222-4222-8222-222222222222",
                 "task_request": {
                     "repository": "instance",
-                    "path": f"data/producer/tasks/{run_id}/task.json",
+                    "path": "data/producer/tehtava.json",
                 },
                 "deliveries": [{"delivery_id": "22222222-2222-4222-8222-222222222222", "status": "accepted"}],
                 "publications": [],
@@ -160,7 +160,7 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             }
             run_path = main_run_dir / "run.json"
             events_path = main_run_dir / "events.jsonl"
-            task_path = main_task_dir / "task.json"
+            task_path = main_task_dir / "tehtava.json"
             run_path.write_text(json.dumps(run), encoding="utf-8")
             events_path.write_text("", encoding="utf-8")
             task["producer_prompt"] = {
@@ -173,26 +173,6 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             }
             task_path.write_text(json.dumps(task), encoding="utf-8")
             (public / "data/producer").mkdir(parents=True, exist_ok=True)
-            active_manifest = {
-                "status": "active",
-                "run_id": run_id,
-                "updated_at": "2026-12-02T09:00:00+02:00",
-                "instance_repository": "mikknikk/aiheseuranta",
-                "run": {
-                    "repository": "instance",
-                    "branch": "main",
-                    "path": f"data/producer/runs/{run_id}/run.json",
-                    "sha256": __import__("hashlib").sha256(run_path.read_bytes()).hexdigest(),
-                },
-                "task_snapshot": {
-                    "repository": "instance",
-                    "branch": "main",
-                    "path": f"data/producer/tasks/{run_id}/task.json",
-                    "revision": "c" * 40,
-                    "sha256": __import__("hashlib").sha256(task_path.read_bytes()).hexdigest(),
-                },
-            }
-            (public / "data/producer/active-task.json").write_text(json.dumps(active_manifest), encoding="utf-8")
             event = {
                 "event_id": "33333333-3333-4333-8333-333333333333",
                 "run_id": run_id,
