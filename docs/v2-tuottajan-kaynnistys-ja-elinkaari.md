@@ -22,7 +22,7 @@ Aiheseuraimessa on kaksi eri tasoa:
 
 Pysyvä käynnistin hakee käsikirjan ohjelmistorepositorion `main`-haarasta jokaisella käynnistyskerralla. Jos tiedostoa ei voi lukea tai ohjeet ovat puutteelliset tai ristiriitaiset, tuottaja pysähtyy. Käynnistin ei sisällä omaa versionumeroa eikä sitä päivitetä tavallisten toimintamallimuutosten yhteydessä.
 
-Yleiskäyttöinen tuottajaprompti on `aiheseurain-general-producer`, kanoninen versio 2.1.2 tiedostossa `prompts/producer/aiheseurain-general-producer/v2.1.2.txt`. Tehtäväpyyntö sitoo käytettävän tuottajapromptin täsmälliseen ohjelmistorevisioon. Jo muodostetun tehtäväpyynnön promptiviitettä ei vaihdeta lennossa.
+Yleiskäyttöinen tuottajaprompti on `aiheseurain-general-producer`, kanoninen versio 2.1.3 tiedostossa `prompts/producer/aiheseurain-general-producer/v2.1.3.txt`. Tehtäväpyyntö sitoo käytettävän tuottajapromptin täsmälliseen ohjelmistorevisioon. Jo muodostetun tehtäväpyynnön promptiviitettä ei vaihdeta lennossa.
 
 Ajoitettua ChatGPT-tehtävää ei ole luotu. Pysyvän käynnistimen kopioiminen ajoitetun tehtävän asetuksiin edellyttää erillistä käyttäjän hyväksyntää. Tämä dokumentti tai promptitiedostojen päivitys ei muuta ajoitusta, aikavyöhykettä, muita asetuksia tai kohdekeskustelua.
 
