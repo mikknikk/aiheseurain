@@ -304,8 +304,7 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
                      *, delivery_path: str, delivery_revision: str, instance_root: Path,
                      prior_events: list[dict[str, Any]] | None = None,
                      all_runs: list[dict[str, Any]] | None = None,
-                     received_at: str | None = None, limits: dict[str, int] | None = None,
-                     require_handoff: bool = False) -> dict[str, Any]:
+                     received_at: str | None = None, limits: dict[str, int] | None = None) -> dict[str, Any]:
     """Tuota uusi run- ja tapahtumaversio. Kutsu tämä vain sarjallistetussa käsittelijässä."""
     received_at = received_at or utc_now()
     delivery_id = delivery.get("delivery_id")
@@ -314,72 +313,41 @@ def receive_delivery(delivery: dict[str, Any], task: dict[str, Any], run: dict[s
     digest = hashlib.sha256(json.dumps(delivery, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     history = prior_events or []
     prior = next((item for item in run.get("deliveries", []) if item.get("delivery_id") == delivery_id), None)
-    handoff_event = next((event for event in history
-                          if event.get("event_type") == "producer_delivery_handoff"
-                          and event.get("references", {}).get("delivery_id") == delivery_id), None)
-    claim = run.get("producer_claim", {})
-    handoff_matches = bool(
-        handoff_event
-        and handoff_event.get("references", {}).get("attempt_id") == claim.get("claim_id")
-        and handoff_event.get("actor", {}).get("id") == claim.get("owner_id")
-        and handoff_event.get("references", {}).get("revision") == delivery_revision
-        and handoff_event.get("details", {}).get("head_sha") == delivery_revision
-        and handoff_event.get("details", {}).get("path") == delivery_path
-        and handoff_event.get("details", {}).get("content_digest") == digest
-        and prior
-        and prior.get("revision") == delivery_revision
-        and prior.get("path") == delivery_path
-        and prior.get("status") == "received"
-        and prior.get("validation_status") == "pending"
-    )
-    if require_handoff:
-        if not handoff_event and not prior:
-            return {"status": "handoff_pending", "run": run, "events": [], "validation": run.get("validation", {})}
-        if not handoff_event or not prior:
-            raise ReceiverError("producer_handoff_receipt_inconsistent")
-        if claim.get("status") != "completed" or run.get("producer_status") not in {"success", "partial"}:
-            raise ReceiverError("producer_handoff_not_completed")
-        if not handoff_matches or run.get("producer_status") != delivery.get("class_result", {}).get("result_status"):
-            prior = {"delivery_id": delivery_id}
     if prior:
         prior_event = next((event for event in history if event.get("event_type") == "delivery_received"
                             and event.get("references", {}).get("delivery_id") == delivery_id), None)
         prior_digest = (prior_event or {}).get("details", {}).get("content_digest")
-        if (
-            prior_event and prior_digest == digest
-            and (not require_handoff or prior_event.get("details", {}).get("head_sha") == delivery_revision)
-        ):
+        if prior_event and prior_digest == digest:
             return {"status": "duplicate", "run": run, "events": [], "validation": run.get("validation", {})}
-        if not handoff_matches:
-            prior_conflict = next((event for event in history
-                                   if event.get("event_type") == "delivery_conflict_detected"
-                                   and event.get("references", {}).get("delivery_id") == delivery_id
-                                   and event.get("details", {}).get("content_digest") == digest
-                                   and event.get("details", {}).get("head_sha") == delivery_revision), None)
-            if prior_conflict:
-                return {"status": "conflict_duplicate", "run": run, "events": [],
-                        "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
-            event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
-                           "delivery_conflict_detected", received_at, delivery_id=delivery_id,
-                           details={
-                               "reason": "same_delivery_id_different_content",
-                               "head_sha": delivery_revision,
-                               "content_digest": digest,
-                               "path": f"delivery-conflicts/{run['run_id']}/{delivery_id}/{delivery_revision}/delivery.json",
-                           })
-            conflicted = json.loads(json.dumps(run))
-            conflicted["last_event_sequence"] = event["sequence"]
-            conflicted["updated_at"] = received_at
-            conflicted["validation"] = {
-                "status": "failed",
-                "checks": [{"check_id": "delivery-id-conflict", "status": "failed"}],
-                "errors": [{"type": "delivery_conflict", "message": "Same delivery_id was received with different content."}],
-            }
-            if validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "conflict_event"):
-                raise ReceiverError("conflict_event_invalid")
-            if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
-                raise ReceiverError("conflict_event_sequence_invalid")
-            return {"status": "conflict", "run": conflicted, "events": [event], "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
+        prior_conflict = next((event for event in history
+                               if event.get("event_type") == "delivery_conflict_detected"
+                               and event.get("references", {}).get("delivery_id") == delivery_id
+                               and event.get("details", {}).get("content_digest") == digest
+                               and event.get("details", {}).get("head_sha") == delivery_revision), None)
+        if prior_conflict:
+            return {"status": "conflict_duplicate", "run": run, "events": [],
+                    "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
+        event = _event(run["run_id"], int(run.get("last_event_sequence", 0)) + 1,
+                       "delivery_conflict_detected", received_at, delivery_id=delivery_id,
+                       details={
+                           "reason": "same_delivery_id_different_content",
+                           "head_sha": delivery_revision,
+                           "content_digest": digest,
+                           "path": f"delivery-conflicts/{run['run_id']}/{delivery_id}/{delivery_revision}/delivery.json",
+                       })
+        conflicted = json.loads(json.dumps(run))
+        conflicted["last_event_sequence"] = event["sequence"]
+        conflicted["updated_at"] = received_at
+        conflicted["validation"] = {
+            "status": "failed",
+            "checks": [{"check_id": "delivery-id-conflict", "status": "failed"}],
+            "errors": [{"type": "delivery_conflict", "message": "Same delivery_id was received with different content."}],
+        }
+        if validate_data(event, EVENT_SCHEMA, load_schema_catalog()[0], "conflict_event"):
+            raise ReceiverError("conflict_event_invalid")
+        if validate_event_stream(history + [event], run["run_id"], last_event_sequence=event["sequence"]):
+            raise ReceiverError("conflict_event_sequence_invalid")
+        return {"status": "conflict", "run": conflicted, "events": [event], "validation": {"status": "failed", "errors": ["delivery_id_content_conflict"]}}
 
     late = parse_time(received_at) >= parse_time(run["deadline_at"]) or run.get("task_lifecycle") == "expired"
     later_runs = []
