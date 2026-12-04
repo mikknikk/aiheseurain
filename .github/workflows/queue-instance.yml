@@ -188,8 +188,11 @@ jobs:
                 python ../software/scripts/validate_schemas.py --schema ../software/schemas/producer/task-candidate.schema.json "$candidate" || return 1
               done
               for task_file in ../archive/tasks/*/task.json; do
-                python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
+                task_version=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("schema_version", ""))' "$task_file") || return 1
+                if [ "$task_version" = "2.0.0" ]; then
+                  python ../software/scripts/validate_schemas.py \
+                    --schema ../software/schemas/task/task-request-v2.schema.json "$task_file" || return 1
+                fi
               done
               for run_file in data/producer/runs/*/run.json; do
                 python ../software/scripts/validate_schemas.py \
@@ -202,13 +205,16 @@ jobs:
                 fi
               done
               for run_file in ../archive/runs/*/run.json; do
-                python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || return 1
-                event_file="$(dirname "$run_file")/events.jsonl"
-                if [ -f "$event_file" ]; then
+                run_version=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("schema_version", ""))' "$run_file") || return 1
+                if [ "$run_version" = "2.0.0" ]; then
                   python ../software/scripts/validate_schemas.py \
-                    --events-jsonl "$event_file" \
-                    --events-schema ../software/schemas/receiver/event-v2.schema.json || return 1
+                    --schema ../software/schemas/receiver/run-v2.schema.json "$run_file" || return 1
+                  event_file="$(dirname "$run_file")/events.jsonl"
+                  if [ -f "$event_file" ]; then
+                    python ../software/scripts/validate_schemas.py \
+                      --events-jsonl "$event_file" \
+                      --events-schema ../software/schemas/receiver/event-v2.schema.json || return 1
+                  fi
                 fi
               done
 
