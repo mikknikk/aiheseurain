@@ -84,7 +84,7 @@ jobs:
         run: |
           python scripts/scan_public_repository.py \
             --repo-root ../instance \
-            --policy config/security/instance-public-paths.json \
+            --policy ../instance/config/security/instance-public-paths.json \
             --repository "${{ inputs.instance_repository }}"
 
       - name: Check dependency pins, action SHA pins and workflow permissions
