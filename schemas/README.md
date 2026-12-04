@@ -8,10 +8,11 @@ Yleiskäyttöisyyden määritys- ja tehtäväpyyntömallin suunnitteluratkaisu o
 
 
 
-Skeemojen tavoiterakenteessa erotetaan määritysten lisäksi tehtäväpyyntö, toimituksen yhteiset metatiedot, tehtävätyyppikohtaiset tulosaineistot ja julkaisumuotokohtaiset sisällöt. Yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate on kuvattu dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](../docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md). V1-skeemat kuvaavat nykyistä tracking-/maintenance- ja RSS-painotteista sopimusversiota. V2-tehtäväpyyntö ja v2-toimitusmetatiedot tukevat yleistä tehtäväluokkamallia ja artefakteja; run-, vastaanotto- ja julkaisukerros eivät vielä käsittele v2-toimituksia.
+Skeemojen tavoiterakenteessa erotetaan määritysten lisäksi tehtäväpyyntö, toimituksen yhteiset metatiedot, tehtävätyyppikohtaiset tulosaineistot ja julkaisumuotokohtaiset sisällöt. Yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate on kuvattu dokumentissa [Yleiskäyttöinen tiedonkeruu ja julkaiseminen](../docs/yleiskayttoinen-tiedonkeruu-ja-julkaiseminen.md). V1-skeemat kuvaavat nykyistä tracking-/maintenance- ja RSS-painotteista sopimusversiota. V2-tehtäväpyyntö, toimitusmetatiedot, run-, vastaanotto- ja julkaisuskeemat tukevat yleistä tehtäväluokkamallia ja artefakteja. Tuottajan jonoehdokkaalla on erillinen skeema.
 - `common/`: vain merkitykseltään ja rajoitteiltaan yhtenevät osarakenteet.
 - `configuration/`: v1- ja v2-tehtävätyypit, v1- ja v2-aihemääritykset, production-tehtävät, julkaisukohteet, profiilit, lähderekisteri ja ehdotukset.
 - `task/`: tyypitetty tehtäväpyyntö, luokkakohtaiset viittaukset ja asetussnapshotin rakenne. Tehtäväpyynnön käyttö on kuvattu [tietosopimusohjeessa](../docs/task-request.md).
+- `producer/`: V2-tehtäväjonon ehdokastietueen skeema. Aktiivinen tehtävä käyttää suoraan V2-tehtäväpyynnön skeemaa.
 - `delivery/`: v1-toimitusmetatiedot sekä v2:n yleinen toimitus, artefaktimanifestit, julkaisupyynnöt, havainnot ja laaduntarkistukset. V2:n pääskeema on `delivery-metadata-v2.schema.json`; esimerkit ovat `delivery-tracking-v2-example.json`, `delivery-production-v2-example.json` ja `delivery-maintenance-v2-example.json`.
 - `receiver/`: v1- ja v2-kanoniset ajotiedot ja tapahtumat sekä ylläpitotiedot. V2-pääskeemat ovat `run-v2.schema.json` ja `event-v2.schema.json`; esimerkit ovat `run-tracking-v2-example.json`, `run-production-v2-example.json`, `run-maintenance-v2-example.json` sekä kolme `event-*-v2-example.json`-tiedostoa.
 
