@@ -2,7 +2,7 @@
 
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
-**Versio:** 1.0.13  
+**Versio:** 1.0.14  
 **Tila:** yleiskäyttöinen tuottajaprompti 2.1.3 on rekisteröity; pysyvä ChatGPT-käynnistin hakee ajantasaiset käynnistysohjeet repositoriosta. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Pysyvää käynnistintä ei ole vielä otettu käyttöön ajoitetussa tehtävässä.  
 **Päivitetty:** 4.12.2026
 
