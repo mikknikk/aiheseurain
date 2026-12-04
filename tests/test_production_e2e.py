@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from scripts.archive_terminal_v2_run import finalize_archive, prepare_archive
@@ -279,14 +280,16 @@ class ProductionEndToEndTests(unittest.TestCase):
         # 9. Archive the terminal task/run and remove the active task only after
         #    the verified archive copy has been committed.
         def archive_terminal():
-            prepared = prepare_archive(
-                self.main, self.archive, now="2026-12-04T10:10:00+02:00"
-            )
+            event_path = self.main / "data/producer/runs" / run_id / "events.jsonl"
+            events = [json.loads(line) for line in event_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+            last_event_at = max(datetime.fromisoformat(item["occurred_at"]) for item in events)
+            archived_at = (last_event_at + timedelta(seconds=1)).isoformat()
+            finalized_at = (last_event_at + timedelta(seconds=2)).isoformat()
+            prepared = prepare_archive(self.main, self.archive, now=archived_at)
             self.assertEqual(prepared["status"], "prepared", prepared)
             archive_revision = commit_all(self.archive, "test: archive completed production run")
             finalized = finalize_archive(
-                self.main, self.archive, archive_revision,
-                now="2026-12-04T10:11:00+02:00",
+                self.main, self.archive, archive_revision, now=finalized_at,
             )
             self.assertEqual(finalized["status"], "finalized", finalized)
             self.assertFalse((self.main / "data/producer/tehtava.json").exists())
@@ -300,8 +303,9 @@ class ProductionEndToEndTests(unittest.TestCase):
 
         self.assertEqual(
             [item["status"] for item in self.stages],
-            ["passed"] * 9,
+            ["passed"] * 13,
             json.dumps(self.stages, ensure_ascii=False, indent=2),
         )
         self.assertEqual(len(pages_manifest), 2)  # Published report plus Pages index.
+        self.assertEqual(len(self.stages), 13)
         print("E2E_STAGE_REPORT=" + json.dumps(self.stages, ensure_ascii=False))
