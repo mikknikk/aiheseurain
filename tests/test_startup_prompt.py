@@ -9,16 +9,16 @@ REGISTRY = ROOT / "prompts/registry.json"
 
 
 def registered_prompt(prompt_id: str) -> tuple[dict, Path]:
-    """Palauttaa rekisteröidyn promptin tiedot ja version mukaisen tiedostopolun."""
+    """Palauttaa rekisteröidyn promptin tiedot ja sen kanonisen tiedostopolun."""
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     entries = [item for item in registry["prompts"] if item.get("prompt_id") == prompt_id]
     if len(entries) != 1:
         raise AssertionError(f"Promptille {prompt_id} pitää olla täsmälleen yksi rekisteritietue.")
     entry = entries[0]
-    folder = "startup" if entry["prompt_type"] == "startup" else "producer"
-    version = entry["canonical_version"]
-    filename = f"v{version}.txt"
-    path = ROOT / "prompts" / folder / prompt_id / filename
+    if entry["prompt_type"] == "startup":
+        path = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup.txt"
+    else:
+        path = ROOT / "prompts/producer" / prompt_id / f"v{entry['canonical_version']}.txt"
     return entry, path
 
 
@@ -32,29 +32,43 @@ class StartupPromptTests(unittest.TestCase):
                 entry, path = registered_prompt(prompt_id)
                 self.assertTrue(path.is_file(), f"Rekisteröidyn promptin tiedosto puuttuu: {path}")
                 text = path.read_text(encoding="utf-8")
-                expected_header = (
-                    f"version: {entry['canonical_version']}"
-                    if entry["prompt_type"] == "startup"
-                    else f"versio {entry['canonical_version']}"
-                )
-                self.assertTrue(any(expected_header in line for line in text.splitlines()[:5]))
+                if entry["prompt_type"] == "startup":
+                    self.assertEqual(entry["canonical_version"], "stable-bootstrap")
+                    self.assertIn("current.txt", text)
+                    self.assertNotIn("version:", text.splitlines()[:5])
+                else:
+                    self.assertIn(f"versio {entry['canonical_version']}", text.splitlines()[0])
 
-    def test_startup_prompt_uses_direct_manifest_and_finishes_after_inbox_commit(self):
+    def test_startup_bootstrap_is_stable_and_loads_current_instructions(self):
         entry, path = registered_prompt("aiheseurain-chatgpt-producer-startup")
-        self.assertEqual(entry["status"], "planned")
+        self.assertEqual(entry["status"], "available")
+        text = path.read_text(encoding="utf-8")
+        for required in (
+            "mikknikk/aiheseurain",
+            "main",
+            "prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt",
+            "Älä muuta ChatGPT:n ajoitetun tehtävän aikataulua",
+        ):
+            self.assertIn(required, text)
+        self.assertNotIn("data/producer/active-task.json", text)
+        self.assertNotIn("version:", text)
+
+    def test_current_startup_instructions_use_direct_manifest_and_finish_after_inbox_commit(self):
+        path = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt"
         text = path.read_text(encoding="utf-8")
         for required in (
             "data/producer/active-task.json",
             "inbox-haarasta",
             "run_id",
-            "main-haaran",
             "no-op-suorituksena",
             "atomisena commitina",
-            "repository-, branch-, path- ja revision-viitteistä",
+            "muuttumattoman tehtäväsnapshotin",
+            "SHA-256-tiivisteellä",
             "Älä odota",
             "varsinaiseen tutkimukseen ja raportointiin",
         ):
             self.assertIn(required, text)
+        self.assertNotIn("push käynnistää vastaanottotyönkulun", text)
         self.assertNotIn("raportit-inbox", text)
         for removed in (
             "claim-requests",
@@ -78,11 +92,14 @@ class StartupPromptTests(unittest.TestCase):
         self.assertIn(compatibility["task_request_schema_version"], text)
         self.assertIn(compatibility["delivery_schema_version"], text)
 
-    def test_startup_prompt_has_no_topic_specific_research_content(self):
-        _, path = registered_prompt("aiheseurain-chatgpt-producer-startup")
-        text = path.read_text(encoding="utf-8").lower()
-        for topic in ("taylor swift", "tolkien", "jäkälä", "euroviisut"):
-            self.assertNotIn(topic, text)
+    def test_startup_instructions_have_no_topic_specific_research_content(self):
+        for path in (
+            ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup.txt",
+            ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt",
+        ):
+            text = path.read_text(encoding="utf-8").lower()
+            for topic in ("taylor swift", "tolkien", "jäkälä", "euroviisut"):
+                self.assertNotIn(topic, text)
 
 
 if __name__ == "__main__":
