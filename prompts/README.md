@@ -2,7 +2,7 @@
 
 # Promptien versionhallinta
 
-Tämä hakemisto on Aiheseuraimen käynnistys- ja tuottajapromptien kanoninen, muuttumattomien versioiden säilytyspaikka. `registry.json` on promptien yhteinen rekisteri. Hakemistorakenne määrittelee tulevien promptitiedostojen sijainnit; promptitekstejä ei pidä olettaa olemassa oleviksi ennen kuin ne on lisätty rekisteriin ja hakemistoon.
+Tämä hakemisto sisältää Aiheseuraimen muuttumattomat tuottajapromptiversiot sekä pysyvän käynnistimen ja sen päivitettävän toimintakäsikirjan. `registry.json` on promptien yhteinen rekisteri. Hakemistorakenne määrittelee tiedostojen sijainnit.
 
 ## Hakemistorakenne
 
@@ -61,7 +61,7 @@ Tuottajapromptin käyttöä ei vahvisteta kopioimalla sitä ajastettuun tehtäv�
 
 ## Semanttinen versionumerointi
 
-Käytä muotoa `MAJOR.MINOR.PATCH`:
+Tuottajapromptien versioissa käytetään muotoa `MAJOR.MINOR.PATCH`. Pysyvää käynnistintä ei semanttisesti versioida; sen ajantasainen toimintakäsikirja yksilöidään Git-revisiolla.
 
 - **PATCH:** kirjoitusvirheen tai rajatun epäselvyyden korjaus, joka ei muuta toimintaa olennaisesti.
 - **MINOR:** yhteensopiva lisäys tai tarkennus, joka ei muuta promptin perusroolia.
