@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.135  
+**Versio:** 0.1.136  
 **Päiväys:** 4.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu, ensimmäinen V2-tehtävä odottaa cronin normaalia käsittelyä.
 
@@ -58,13 +58,12 @@ Lähdehaku voi käyttää lähderekisterin ulkopuolisia lähteitä kyseisessä a
 
 Ohjelmiston skeema-, yksikkö-, sopimus- ja päästä päähän -testit sekä nykyisen instanssin perustietojen, määritysten ja V2-tehtäväviittausten validointi läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279).
 
-V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. V2-tuottajan käyttöönoton ja Muumi-pilotin ensimmäisen toimituksen vastaanotto sekä julkaisu varmennetaan issueessa [#342](https://github.com/mikknikk/aiheseurain/issues/342). Vanha arkistoitu V2-testiajo, sen vastaanottotiedot ja jonotarkistushistoria poistettiin ennen pilotin aktivointia.
+V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. Jonotarkistuksen `terminal_archive_pending`-skeemavirhe korjattiin ja regressiotesti läpäisi CI-ajon [47414924578](https://github.com/mikknikk/aiheseurain/actions/runs/47414924578) (#349). V2-tuottajan käyttöönoton ja Muumi-pilotin ensimmäisen toimituksen vastaanotto sekä julkaisu varmennetaan issueessa [#342](https://github.com/mikknikk/aiheseurain/issues/342). Vanha arkistoitu V2-testiajo, sen vastaanottotiedot ja jonotarkistushistoria poistettiin ennen pilotin aktivointia.
 
 ## Avoimet työt
 
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): kokoava issue; suljetaan pilotin varmennuksen jälkeen.
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): varmista ensimmäisen V2-tehtävän muodostuminen, toimituksen vastaanotto, RSS-julkaisu ja terminaaliarkistointi.
-- [#349 – Hyväksy terminal_archive_pending jonotarkistuksen tulosskeemassa](https://github.com/mikknikk/aiheseurain/issues/349): skeema ja regressiotesti on päivitetty; CI-varmennus on käynnissä.
 - [#334 – Suunnittele älykkään ylläpidon ehdotus- ja hyväksyntäketju](https://github.com/mikknikk/aiheseurain/issues/334): erillinen myöhempi työ; ei estä rekisterin ulkopuolisten lähteiden käyttöä yksittäisessä ajossa.
 
 ## Projektin työskentelysäännöt
