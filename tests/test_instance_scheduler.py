@@ -181,7 +181,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
-        task = json.loads((self.root / "data/producer/tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         self.assertEqual(result["task_class"], "production")
         self.assertEqual(task["trigger"]["scheduled_at"], "2026-12-01T09:00:00+02:00")
 
@@ -205,7 +205,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
         self.assertEqual(result.get("status"), "task_created", result)
-        task = json.loads((self.root / "data/producer/tasks" / result["run_id"] / "task.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         self.assertEqual(result["task_class"], "production")
         self.assertEqual(task["trigger"]["event_id"], "22222222-2222-4222-8222-222222222222")
 
