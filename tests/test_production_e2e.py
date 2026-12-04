@@ -38,6 +38,8 @@ def git(root: Path, *args: str) -> str:
 
 def init_git(root: Path, message: str) -> str:
     root.mkdir(parents=True, exist_ok=True)
+    if not any(path.name != ".git" for path in root.iterdir()):
+        (root / ".gitkeep").write_text("", encoding="utf-8")
     git(root, "init", "-q")
     git(root, "config", "user.name", "Aiheseurain E2E tests")
     git(root, "config", "user.email", "aiheseurain-e2e@example.invalid")
