@@ -1,8 +1,8 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.127  
+**Versio:** 0.12.128  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
-**Päiväys:** 4.12.2026  
+**Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`  
@@ -36,6 +36,14 @@
 - Nykyisen instanssin määritykset ja jonoehdokkaat validoidaan seuraavaa tehtävää muodostettaessa vasta, kun aktiivinen tehtävä on päättynyt.
 - Toteutus: aktiivisen tehtävän alkuperäinen instanssirevisio palautetaan väliaikaiseen snapshot-hakemistoon ja tehtävä validoidaan sitä vasten. Nykyisen HEADin muutoksia ei verrata tehtävän luontirevisioon.
 - Regressiotestit ja työnkulkujen tarkistus kirjataan issueen [#351](https://github.com/mikknikk/aiheseurain/issues/351).
+
+## 0.12.128 Ajastusten koskemattomuus ja loppuraportoinnin sopimus — 5.12.2026
+
+- Tuottajalla ei ole toimivaltaa muuttaa ChatGPT:n ajoitettuja tehtäviä tai ulkoisia automaatioita. Kielto kattaa myös oman tehtävän aikataulun, aikavyöhykkeen, asetukset ja kohdekeskustelun.
+- Loppuraportoinnissa erotetaan kolme tilannetta: normaali no-op, toimituksen epäonnistuminen sekä epäselvä ajon jälkeinen automaatioilmoitus. No-op ei osoita ajastuksen tilaa; toimitusvirhe kertoo vain kyseisen toimituksen epäonnistumisesta; epäselvä automaatioilmoitus ei oikeuta päättelemään ajastuksen tilaa tai syy-yhteyttä.
+- Tuottaja raportoi vain todennettavan oman ajonsa ja Aiheseuraimen toimitustilan. Se ei väitä ChatGPT-ajastusta tai ulkoista cronia aktiiviseksi tai keskeytetyksi ilman luotettavaa tilatietoa eikä ehdota ajastuksen muuttamista.
+- Promptien sopimustestit varmistavat näiden ohjeiden olemassaolon käynnistys- ja tuottajaprompteissa. Testit eivät simuloi ChatGPT-alustan ajoitettua suoritusta eivätkä takaa alustan oman tilanhallinnan käyttäytymistä.
+- Toteutus ja regressiotestit: [#350](https://github.com/mikknikk/aiheseurain/issues/350).
 
 ## 1. Tarkoitus ja rajaus
 
