@@ -740,10 +740,10 @@ def validate_instance_configs(root: Path) -> list[str]:
                 for profile_id in profile_list if isinstance(profile_list, list) else []:
                     profile = profiles.get(profile_id)
                     if profile:
-                        for setting_path in leaves(profile[1].get("settings", {})):
+                        for setting_path in leaves(profile.get("settings", {})):
                             if setting_path not in allowed:
-                                errors.append(f"{profile[0]}: production-profiilin ylikirjoitus ei ole sallittu ({setting_path})")
-                        merged = merge(merged, profile[1].get("settings", {}))
+                                errors.append(f"{profile_id}: production-profiilin ylikirjoitus ei ole sallittu ({setting_path})")
+                        merged = merge(merged, profile.get("settings", {}))
                 settings = data.get("settings", {})
                 for setting_path in leaves(settings):
                     if setting_path not in allowed:
