@@ -56,7 +56,7 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def process(self, *args, **kwargs):
         kwargs.setdefault("archive_root", self.archive)
-        result = self.process(*args, **kwargs)
+        result = process_instance(*args, **kwargs)
         if result.get("created") and result.get("task_class") in {"tracking", "maintenance"}:
             finalize_v2_main(self.root, "c" * 40, "test/instance")
         return result
@@ -151,7 +151,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         })
         archive = self.root / "archive"
         archive.mkdir()
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
@@ -181,7 +181,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         for line in (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines():
             self.assert_schema_valid(json.loads(line), "receiver/event-v2.schema.json")
         self.assertTrue(request_path.exists())
-        second = process_instance(
+        second = self.process(
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
             archive_root=archive,
@@ -193,7 +193,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.add_production_configuration(mode="scheduled")
         archive = self.root / "archive"
         archive.mkdir()
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
@@ -216,7 +216,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             "run_id": source_run_id, "event_type": "run_failed",
             "occurred_at": "2026-12-01T08:30:00+02:00",
         }) + "\n", encoding="utf-8")
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, archive_root=archive,
         )
@@ -226,12 +226,12 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(task["trigger"]["event_id"], "22222222-2222-4222-8222-222222222222")
 
     def test_queue_check_history_is_separate_and_detects_a_missed_interval(self):
-        first = process_instance(
+        first = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, trigger_type="scheduled",
         )
         self.assertEqual(first["status"], "empty_queue")
-        second = process_instance(
+        second = self.process(
             self.root, now="2026-12-01T12:16:00+02:00", software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA, trigger_type="scheduled",
         )
@@ -260,12 +260,12 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_tracking_task_and_run_are_created_as_one_consistent_pair(self):
         self.add_tracking_configuration()
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA,
         )
         self.assertEqual(result["status"], "task_created")
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["scheduled_at"], "2026-12-01T09:00:00+02:00")
@@ -284,7 +284,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         invalid_topic["interval"] = {"value": 0, "unit": "century"}
         self.write("config/topics/invalid-topic.json", invalid_topic)
 
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA,
         )
@@ -294,7 +294,7 @@ class InstanceSchedulerTests(unittest.TestCase):
             result["rejected_candidates"][0]["source_path"],
             "config/topics/invalid-topic.json",
         )
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         self.assertEqual(task["topic_id"], "test-topic")
         checks = (self.root / "data/queue-checks.jsonl").read_text(encoding="utf-8").splitlines()
         check = json.loads(checks[-1])
@@ -303,11 +303,11 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_retry_schedule_and_start_are_persisted_in_run_and_event_contracts(self):
         self.add_tracking_configuration()
-        process_instance(
+        self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA,
             instance_revision=INSTANCE_SHA,
         )
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         scheduled = schedule_retry(
@@ -318,8 +318,8 @@ class InstanceSchedulerTests(unittest.TestCase):
         )
         self.assertTrue(scheduled["decision"]["retry"])
         self.assertEqual(scheduled["run"]["retry_state"]["status"], "scheduled")
-        self.assert_schema_valid(scheduled["run"], "receiver/run.schema.json")
-        self.assert_schema_valid(scheduled["event"], "receiver/event.schema.json")
+        self.assert_schema_valid(scheduled["run"], "receiver/run-v2.schema.json")
+        self.assert_schema_valid(scheduled["event"], "receiver/event-v2.schema.json")
 
         started = start_scheduled_retry(
             scheduled["run"], now=scheduled["decision"]["next_attempt_at"],
@@ -327,8 +327,8 @@ class InstanceSchedulerTests(unittest.TestCase):
         )
         self.assertEqual(started["status"], "started")
         self.assertEqual(started["run"]["retry_state"]["status"], "running")
-        self.assert_schema_valid(started["run"], "receiver/run.schema.json")
-        self.assert_schema_valid(started["event"], "receiver/event.schema.json")
+        self.assert_schema_valid(started["run"], "receiver/run-v2.schema.json")
+        self.assert_schema_valid(started["event"], "receiver/event-v2.schema.json")
 
         timed_out = start_scheduled_retry(
             scheduled["run"], now="2026-12-01T13:00:00+02:00",
@@ -337,13 +337,13 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(timed_out["status"], "timed_out")
         self.assertEqual(timed_out["run"]["task_lifecycle"], "expired")
         self.assertEqual(timed_out["event"]["event_type"], "task_expired")
-        self.assert_schema_valid(timed_out["run"], "receiver/run.schema.json")
-        self.assert_schema_valid(timed_out["event"], "receiver/event.schema.json")
+        self.assert_schema_valid(timed_out["run"], "receiver/run-v2.schema.json")
+        self.assert_schema_valid(timed_out["event"], "receiver/event-v2.schema.json")
 
     def test_pending_task_blocks_second_selection(self):
         self.add_tracking_configuration()
-        process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
-        result = process_instance(
+        self.process(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
+        result = self.process(
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
@@ -351,18 +351,18 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_completed_slot_is_not_queued_twice_and_active_file_is_released(self):
         self.add_tracking_configuration()
-        process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        self.process(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         run["task_lifecycle"] = "completed"
         self.write(run_path.relative_to(self.root).as_posix(), run)
-        result = process_instance(
+        result = self.process(
             self.root, now="2026-12-01T12:30:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
         self.assertEqual(result["status"], "empty_queue")
-        self.assertFalse((self.root / "data/tehtava.json").exists())
+        self.assertFalse((self.root / "data/producer/tehtava.json").exists())
 
     def test_scheduled_maintenance_trigger_uses_local_cron_slot_once(self):
         maintenance_id = "daily-review"
@@ -375,20 +375,20 @@ class InstanceSchedulerTests(unittest.TestCase):
             "execution_policy": POLICY, "instruction": "docs/maintenance/integrity-review.md",
         })
         (self.root / "docs/maintenance/integrity-review.md").write_text("# Ylläpito\n", encoding="utf-8")
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
         self.assertEqual(result["task_class"], "maintenance")
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["scheduled_at"], "2026-12-01T09:00:00+02:00")
-        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         self.assertEqual(run["trigger"]["schedule"], "0 9 * * *")
-        self.assert_schema_valid(task, "task/task-request.schema.json")
-        self.assert_schema_valid(run, "receiver/run.schema.json")
+        self.assert_schema_valid(task, "task/task-request-v2.schema.json")
+        self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         run["task_lifecycle"] = "completed"
         self.write(f"data/producer/runs/{task['run_id']}/run.json", run)
-        second = process_instance(
+        second = self.process(
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
@@ -409,9 +409,8 @@ class InstanceSchedulerTests(unittest.TestCase):
         }
         (source_dir / "events.jsonl").write_text(json.dumps(source_event) + "\n", encoding="utf-8")
         maintenance_id = "integrity-review"
-        legacy_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
         self.write("config/maintenance-tasks/failure-review.json", {
-            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "legacy_ids": [legacy_id], "maintenance_type_id": "failure-review",
+            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "failure-review",
             "enabled": True, "description": "Event test",
             "scope": {"kind": "instance", "targets": []},
             "trigger": {"mode": "event", "event_type": "run_failed"},
@@ -419,20 +418,20 @@ class InstanceSchedulerTests(unittest.TestCase):
             "execution_policy": POLICY, "instruction": "docs/maintenance/integrity-review.md",
         })
         (self.root / "docs/maintenance/integrity-review.md").write_text("# Ylläpito\n", encoding="utf-8")
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
         self.assertEqual(result["task_class"], "maintenance")
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
-        run_path = self.root / "runs" / task["run_id"] / "run.json"
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
         run = json.loads(run_path.read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["event_id"], "source-event-1")
         self.assertEqual(run["trigger"]["event_id"], "source-event-1")
-        self.assert_schema_valid(task, "task/task-request.schema.json")
-        self.assert_schema_valid(run, "receiver/run.schema.json")
+        self.assert_schema_valid(task, "task/task-request-v2.schema.json")
+        self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         run["task_lifecycle"] = "completed"
         self.write(f"data/producer/runs/{task['run_id']}/run.json", run)
-        second = process_instance(
+        second = self.process(
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
@@ -440,10 +439,10 @@ class InstanceSchedulerTests(unittest.TestCase):
 
     def test_expired_active_task_is_closed_and_releases_queue_slot(self):
         self.add_tracking_configuration()
-        process_instance(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
-        run_path = self.root / "runs" / task["run_id"] / "run.json"
-        result = process_instance(
+        self.process(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
+        run_path = self.root / "data/producer/runs" / task["run_id"] / "run.json"
+        result = self.process(
             self.root, now="2026-12-01T13:00:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
@@ -452,16 +451,15 @@ class InstanceSchedulerTests(unittest.TestCase):
         self.assertEqual(run["task_lifecycle"], "expired")
         self.assertEqual(run["outcome"], "timed_out")
         self.assertEqual(run["receiver_status"], "timed_out")
-        self.assertFalse((self.root / "data/tehtava.json").exists())
+        self.assertFalse((self.root / "data/producer/tehtava.json").exists())
         event_lines = (run_path.parent / "events.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual(json.loads(event_lines[-1])["event_type"], "task_expired")
 
     def test_manual_request_is_consumed_and_preserved(self):
         maintenance_id = "integrity-review"
-        legacy_id = "debd8b95-6f9c-4c39-8f20-8c4f4e3e3a9d"
         request_id = "11111111-1111-4111-8111-111111111111"
         self.write("config/maintenance-tasks/integrity-review.json", {
-            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "legacy_ids": [legacy_id], "maintenance_type_id": "integrity-review",
+            "schema_version": "1.0.0", "maintenance_task_id": maintenance_id, "maintenance_type_id": "integrity-review",
             "enabled": True, "description": "Manual test",
             "scope": {"kind": "instance", "targets": []},
             "trigger": {"mode": "manual"},
@@ -475,20 +473,20 @@ class InstanceSchedulerTests(unittest.TestCase):
             "requested_at": NOW, "reason": "Pyydetty tarkistus",
         }
         request_path = self.write(f"data/maintenance-requests/{request_id}.json", request)
-        result = process_instance(
+        result = self.process(
             self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
         self.assertEqual(result["task_class"], "maintenance")
-        task = json.loads((self.root / "data/tehtava.json").read_text(encoding="utf-8"))
-        run = json.loads((self.root / "runs" / task["run_id"] / "run.json").read_text(encoding="utf-8"))
+        task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
+        run = json.loads((self.root / "data/producer/runs" / task["run_id"] / "run.json").read_text(encoding="utf-8"))
         self.assertEqual(task["trigger"]["request_id"], request_id)
         self.assertEqual(run["trigger"]["request_id"], request_id)
         self.assertTrue(request_path.exists())
-        self.assert_schema_valid(task, "task/task-request.schema.json")
-        self.assert_schema_valid(run, "receiver/run.schema.json")
+        self.assert_schema_valid(task, "task/task-request-v2.schema.json")
+        self.assert_schema_valid(run, "receiver/run-v2.schema.json")
         run["task_lifecycle"] = "completed"
         self.write(f"data/producer/runs/{task['run_id']}/run.json", run)
-        second = process_instance(
+        second = self.process(
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
