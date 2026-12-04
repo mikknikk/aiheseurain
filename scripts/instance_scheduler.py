@@ -84,42 +84,45 @@ def local_stamp(value: datetime, zone: ZoneInfo) -> str:
 
 
 def load_history(root: Path, archive_root: Path | None = None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Lue V1-ajohistoria mainista sekä V2-ajot mainista ja vanhasta arkistosta."""
+    """Lue vain V2-ajot instanssin operatiivisesta tilasta ja arkistosta."""
     runs: list[dict[str, Any]] = []
     events: list[dict[str, Any]] = []
-    roots = [root]
+    run_roots = [root / "data/producer/runs"]
     if archive_root is not None and archive_root.resolve() != root.resolve():
-        roots.append(archive_root)
+        run_roots.append(archive_root / "runs")
     seen_runs: set[str] = set()
     seen_events: set[str] = set()
-    for history_root in roots:
-        run_roots = [history_root / "runs"]
-        if history_root.resolve() == root.resolve():
-            run_roots.append(history_root / "data/producer/runs")
-        for run_root in run_roots:
-            if not run_root.exists():
-                continue
-            for run_path in sorted(run_root.glob("*/run.json")):
-                run = read_json(run_path)
-                if run.get("run_id") != run_path.parent.name:
-                    raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
-                if run["run_id"] not in seen_runs:
-                    runs.append(run)
-                    seen_runs.add(run["run_id"])
-                event_path = run_path.parent / "events.jsonl"
-                if event_path.exists():
-                    for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
-                        if not line.strip():
-                            continue
-                        try:
-                            event = json.loads(line)
-                        except json.JSONDecodeError as error:
-                            raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
-                        if not isinstance(event, dict) or not event.get("event_id") or not event.get("event_type"):
-                            raise ValueError(f"{event_path}:{line_number}: tapahtumalta puuttuu tunniste tai tyyppi.")
-                        if event["event_id"] not in seen_events:
-                            events.append(event)
-                            seen_events.add(event["event_id"])
+    for run_root in run_roots:
+        if not run_root.exists():
+            continue
+        for run_path in sorted(run_root.glob("*/run.json")):
+            run = read_json(run_path)
+            if run.get("schema_version") != "2.0.0":
+                raise ValueError(f"{run_path}: vain V2-run-tietueet ovat aktiivisen historian lähde.")
+            if run.get("run_id") != run_path.parent.name:
+                raise ValueError(f"{run_path}: run_id ei vastaa hakemiston nimeä.")
+            if run["run_id"] not in seen_runs:
+                runs.append(run)
+                seen_runs.add(run["run_id"])
+            event_path = run_path.parent / "events.jsonl"
+            if event_path.exists():
+                for line_number, line in enumerate(event_path.read_text(encoding="utf-8").splitlines(), 1):
+                    if not line.strip():
+                        continue
+                    try:
+                        event = json.loads(line)
+                    except json.JSONDecodeError as error:
+                        raise ValueError(f"{event_path}:{line_number}: virheellinen tapahtumarivi: {error}") from error
+                    if (
+                        not isinstance(event, dict)
+                        or not event.get("event_id")
+                        or not event.get("event_type")
+                        or event.get("run_id") != run["run_id"]
+                    ):
+                        raise ValueError(f"{event_path}:{line_number}: tapahtuman tunniste, tyyppi tai run_id on virheellinen.")
+                    if event["event_id"] not in seen_events:
+                        events.append(event)
+                        seen_events.add(event["event_id"])
     return runs, events
 
 
@@ -140,9 +143,8 @@ def consumed_trigger_ids(runs: list[dict[str, Any]]) -> tuple[set[str], set[str]
                 request_ids.add(source["request_id"])
             if isinstance(source.get("event_id"), str):
                 event_ids.add(source["event_id"])
-        task = run.get("task", {})
-        maintenance_id = task.get("maintenance_task_id") if isinstance(task, dict) else None
         task_ref = run.get("task_ref", {})
+        maintenance_id = task_ref.get("maintenance_task_id") if isinstance(task_ref, dict) else None
         production_id = task_ref.get("production_task_id") if isinstance(task_ref, dict) else None
         identifier = production_id or maintenance_id
         if trigger.get("mode") == "scheduled" or consumed.get("mode") == "scheduled":
@@ -288,9 +290,10 @@ def tracking_candidates(
             continue
         already_issued = any(
             run.get("task_class") == "tracking"
-            and isinstance(run.get("task"), dict)
-            and run["task"].get("tracking_id") == topic.get("tracking_id")
-            and run.get("scheduled_due_at") == due_at
+            and isinstance(run.get("task_ref"), dict)
+            and run["task_ref"].get("tracking_id") == topic.get("tracking_id")
+            and isinstance(run.get("trigger"), dict)
+            and run["trigger"].get("scheduled_at") == due_at
             for run in runs
         )
         if already_issued:
@@ -374,7 +377,7 @@ def maintenance_candidates(
         elif mode == "manual":
             matching = [
                 request for request in requests
-                if request.get("maintenance_task_id") in {maintenance_id, *definition.get("legacy_ids", [])}
+                if request.get("maintenance_task_id") == maintenance_id
                 and request.get("request_id") not in consumed_requests
                 and parse_time(request["requested_at"]) <= parse_time(now)
             ]
@@ -583,6 +586,27 @@ def make_run_id(now: datetime, task_class: str, identifier: str, existing: set[s
         local += timedelta(seconds=1)
 
 
+def tracking_period_end(archive_root: Path | None, run: dict[str, Any]) -> str:
+    """Lue edellisen hyväksytyn tracking-toimituksen toteutunut period.to."""
+    run_id = run.get("run_id")
+    delivery_id = run.get("accepted_delivery_id")
+    if archive_root is None or not isinstance(run_id, str) or not isinstance(delivery_id, str):
+        raise ValueError("Edellisen tracking-raportin arkistoitu hyväksytty toimitus puuttuu.")
+    delivery_path = archive_root / "deliveries" / run_id / delivery_id / "delivery.json"
+    delivery = read_json(delivery_path)
+    if delivery.get("schema_version") != "2.3.0" or delivery.get("task_class") != "tracking":
+        raise ValueError(f"{delivery_path}: edellinen tracking-toimitus ei käytä 2.3.0-sopimusta.")
+    period = delivery.get("class_result", {}).get("period", {})
+    period_from, period_to = period.get("from"), period.get("to")
+    if not isinstance(period_from, str) or not isinstance(period_to, str):
+        raise ValueError(f"{delivery_path}: toteutunut tracking-jakso tarvitsee from- ja to-aikaleimat.")
+    parse_time(period_from)
+    parse_time(period_to)
+    if parse_time(period_to) <= parse_time(period_from):
+        raise ValueError(f"{delivery_path}: tracking-jakson päättymisen on oltava alun jälkeen.")
+    return period_to
+
+
 def build_task(
     root: Path,
     selected: dict[str, Any],
@@ -597,6 +621,7 @@ def build_task(
     software_revision: str,
     instance_revision: str,
     timezone_name: str,
+    archive_root: Path | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
     """Luo tehtäväpyyntö, kanonisen ajotietueen ja sen aloitustapahtumat."""
     zone = ZoneInfo(timezone_name)
@@ -612,64 +637,89 @@ def build_task(
         for profile in profiles_in_order:
             merged = merge(merged, profile.get("settings", {}))
         merged = merge(merged, topic.get("settings", {}))
-        resolved = merge(merged, {"timezone": timezone_name, "execution_policy": task_type["execution_policy"]})
+        publication_targets = copy.deepcopy(topic.get("publication_targets", []))
+        resolved = merge(merged, {
+            "timezone": timezone_name,
+            "execution_policy": task_type["execution_policy"],
+            "publication_targets": publication_targets,
+        })
         run_id = make_run_id(now, "tracking", f"{topic_id}-{task_type_id}", {run["run_id"] for run in runs}, zone)
         deadline = now.astimezone(timezone.utc) + timedelta(seconds=task_type["execution_policy"]["task"]["deadline_seconds"])
         deadline_at = local_stamp(deadline, zone)
         previous = [
-            run for run in runs if run.get("task_class") == "tracking"
-            and run.get("outcome") in {"success", "partial", "no_report", "completed"}
-            and isinstance(run.get("task"), dict) and run["task"].get("tracking_id") == tracking_id
+            run for run in runs
+            if run.get("task_class") == "tracking"
+            and isinstance(run.get("task_ref"), dict)
+            and run["task_ref"].get("tracking_id") == tracking_id
+            and run.get("task_lifecycle") == "completed"
+            and run.get("outcome") in {"success", "partial", "no_report"}
         ]
-        previous.sort(key=lambda run: parse_time(run["issued_at"]))
-        period_from = previous[-1]["issued_at"] if previous else topic["initial_due_at"]
-        request = {
-            "schema_version": "1.0.0", "task_class": "tracking", "run_id": run_id,
-            "software_revision": software_revision, "instance_revision": instance_revision,
-            "issued_at": issued_at, "deadline_at": deadline_at,
-            "inputs": [
-                {"id": "topic-config", "kind": "topic_config", "repository": "instance",
-                 "path": topic["_path"], "revision": instance_revision},
-                {"id": "source-registry", "kind": "source_registry", "repository": "instance",
-                 "path": "data/sources/registry.json", "revision": instance_revision},
-            ],
-            "instructions": [],
-            "resolved_config": resolved,
-            "tracking_id": tracking_id, "topic_id": topic_id, "task_type": task_type_id,
-            "period": {"from": period_from, "to": None},
-            "history": {"repository": "instance", "path": f"feeds/{topic_id}/{task_type_id}.xml", "revision": instance_revision},
-            "profiles": [],
-            "scheduled_due_at": payload["scheduled_due_at"],
+        previous.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
+        period_from = tracking_period_end(archive_root, previous[-1]) if previous else topic["initial_due_at"]
+        interval = topic["interval"]
+        schedule_id = f"tracking:{topic_id}:{interval['value']}-{interval['unit']}"
+        trigger = {
+            "mode": "scheduled", "schedule": schedule_id,
+            "scheduled_at": payload["scheduled_due_at"], "observed_at": issued_at,
         }
-        request["instructions"].append({
+        inputs = [
+            {"id": "topic-config", "kind": "topic_config", "repository": "instance",
+             "path": topic["_path"], "revision": instance_revision},
+            {"id": "source-registry", "kind": "source_registry", "repository": "instance",
+             "path": topic["source_registry"]["path"], "revision": instance_revision},
+        ]
+        history_path = f"feeds/{topic_id}/{task_type_id}.xml"
+        if (root / history_path).is_file():
+            inputs.append({
+                "id": "publication-history", "kind": "publication_history",
+                "repository": "instance", "path": history_path, "revision": instance_revision,
+            })
+        instructions = [{
             "id": f"{task_type_id}-instructions", "repository": "instance",
             "path": task_type["instruction"], "revision": instance_revision,
-        })
+        }]
+        profile_refs = []
         for profile in profiles_in_order:
             profile_id = profile["id"]
-            request["profiles"].append({
+            profile_refs.append({
                 "id": profile_id, "repository": "instance",
                 "path": profile["_path"], "revision": instance_revision,
             })
-            request["instructions"].append({
+            instructions.append({
                 "id": f"{profile_id}-instructions", "repository": "instance",
                 "path": profile["instruction"], "revision": instance_revision,
             })
-        request["instructions"].append({
+        instructions.append({
             "id": f"{topic_id}-instructions", "repository": "instance",
             "path": topic["instruction"], "revision": instance_revision,
         })
-        run_task = {"tracking_id": tracking_id, "topic_id": topic_id, "task_type": task_type_id}
+        request = {
+            "schema_version": "2.0.0", "task_class": "tracking", "run_id": run_id,
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at,
+            "inputs": inputs, "instructions": instructions,
+            "resolved_config": resolved, "trigger": trigger,
+            "tracking_id": tracking_id, "topic_id": topic_id, "task_type": task_type_id,
+            "period": {"from": period_from, "to": None},
+            "profiles": profile_refs,
+        }
+        task_ref = {"tracking_id": tracking_id, "topic_id": topic_id, "task_type": task_type_id}
         run = {
-            "schema_version": "1.0.0", "run_id": run_id, "task_class": "tracking",
-            "task": run_task, "software_revision": software_revision,
-            "instance_revision": instance_revision, "issued_at": issued_at,
-            "scheduled_due_at": payload["scheduled_due_at"],
-            "deadline_at": deadline_at, "task_lifecycle": "pending", "receiver_status": "pending",
-            "validation": {"status": "not_run", "checks": []},
-            "publication": {"status": "not_required"},
+            "schema_version": "2.0.0", "task_class": "tracking", "run_id": run_id,
+            "task_request": {
+                "schema_version": "2.0.0", "repository": "instance",
+                "path": "data/producer/tehtava.json", "revision": "0" * 40,
+            },
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at, "trigger": trigger,
+            "task_lifecycle": "pending", "receiver_status": "pending",
+            "producer_status": "not_started", "deliveries": [],
+            "validation": {"status": "not_run", "checks": [], "errors": []},
+            "artifacts": [], "approval": [], "changes": [], "publications": [],
+            "task_ref": task_ref, "last_event_sequence": 2,
             "created_at": issued_at, "updated_at": issued_at,
         }
+    elif task_class == "production":
     elif task_class == "production":
         payload = selected["payload"]
         production_id = payload["production_task_id"]
@@ -766,59 +816,53 @@ def build_task(
         payload = selected["payload"]
         maintenance_id = payload["maintenance_task_id"]
         definition = maintenance_tasks[maintenance_id]
-        # V1 maintenance task snapshots retain their UUIDv4 contract. The canonical
-        # configuration ID is a slug; its first legacy UUID alias bridges V1 history.
-        legacy_ids = definition.get("legacy_ids", [])
-        if not legacy_ids:
-            raise ValueError(f"{maintenance_id}: V1 maintenance requires a legacy UUIDv4 alias.")
-        task_maintenance_id = legacy_ids[0]
         execution_policy = definition["execution_policy"]
         resolved = merge(definition.get("settings", {}), {
             "timezone": timezone_name, "execution_policy": execution_policy,
         })
-        run_id = make_run_id(now, "maintenance", task_maintenance_id, {run["run_id"] for run in runs}, zone)
+        run_id = make_run_id(now, "maintenance", maintenance_id, {run["run_id"] for run in runs}, zone)
         deadline = now.astimezone(timezone.utc) + timedelta(seconds=execution_policy["task"]["deadline_seconds"])
         deadline_at = local_stamp(deadline, zone)
         trigger = dict(payload["trigger"])
         trigger["observed_at"] = issued_at
         request = {
-            "schema_version": "1.0.0", "task_class": "maintenance", "run_id": run_id,
+            "schema_version": "2.0.0", "task_class": "maintenance", "run_id": run_id,
             "software_revision": software_revision, "instance_revision": instance_revision,
             "issued_at": issued_at, "deadline_at": deadline_at,
-            "inputs": [],
+            "inputs": [{
+                "id": "source-registry", "kind": "source_registry", "repository": "instance",
+                "path": "data/sources/registry.json", "revision": instance_revision,
+            }],
             "instructions": [{
                 "id": f"{maintenance_id}-instructions", "repository": "instance",
                 "path": definition["instruction"], "revision": instance_revision,
             }],
-            "resolved_config": resolved,
-            "maintenance_task_id": task_maintenance_id, "maintenance_type_id": definition["maintenance_type_id"],
-            "scope": definition["scope"], "trigger": trigger,
-        }
-        run_task = {
-            "maintenance_task_id": task_maintenance_id,
+            "resolved_config": resolved, "trigger": trigger,
+            "maintenance_task_id": maintenance_id,
             "maintenance_type_id": definition["maintenance_type_id"],
             "scope": definition["scope"],
         }
-        consumption = {"mode": trigger["mode"], "observed_at": issued_at}
-        if trigger["mode"] == "manual":
-            consumption["request_id"] = trigger["request_id"]
-        elif trigger["mode"] == "event":
-            consumption["event_id"] = trigger["event_id"]
-            consumption["event_type"] = trigger["event_type"]
-            consumption["source_run_id"] = trigger["source_run_id"]
-        else:
-            consumption["scheduled_at"] = trigger["scheduled_at"]
-            consumption["schedule"] = trigger["schedule"]
+        task_ref = {
+            "maintenance_task_id": maintenance_id,
+            "maintenance_type_id": definition["maintenance_type_id"],
+            "scope": definition["scope"],
+        }
         run = {
-            "schema_version": "1.0.0", "run_id": run_id, "task_class": "maintenance",
-            "task": run_task, "software_revision": software_revision,
-            "instance_revision": instance_revision, "issued_at": issued_at,
-            "deadline_at": deadline_at, "trigger_consumption": consumption,
+            "schema_version": "2.0.0", "task_class": "maintenance", "run_id": run_id,
+            "task_request": {
+                "schema_version": "2.0.0", "repository": "instance",
+                "path": "data/producer/tehtava.json", "revision": "0" * 40,
+            },
+            "software_revision": software_revision, "instance_revision": instance_revision,
+            "issued_at": issued_at, "deadline_at": deadline_at, "trigger": trigger,
             "task_lifecycle": "pending", "receiver_status": "pending",
-            "validation": {"status": "not_run", "checks": []},
-            "publication": {"status": "not_required"},
+            "producer_status": "not_started", "deliveries": [],
+            "validation": {"status": "not_run", "checks": [], "errors": []},
+            "artifacts": [], "approval": [], "changes": [], "publications": [],
+            "task_ref": task_ref, "last_event_sequence": 2,
             "created_at": issued_at, "updated_at": issued_at,
         }
+
 
     events = []
     for sequence, event_type, summary in (
@@ -914,7 +958,7 @@ def process_instance(
     workflow_run_id: str | None = None,
     archive_root: Path | None = None,
 ) -> dict[str, Any]:
-    """Valitse yksi tehtävä; uusi V2-production snapshot valmistellaan main-haaraan."""
+    """Valitse yksi tehtävä; V2-tehtävä ja run valmistellaan main-haaraan."""
     if not SHA.fullmatch(software_revision) or not SHA.fullmatch(instance_revision):
         raise ValueError("Ohjelmisto- ja instanssirevision on oltava 40-merkkisiä commit-SHA-tunnisteita.")
     instance = read_json(root / "config/instance.json")
@@ -1036,59 +1080,7 @@ def process_instance(
     if (root / "data/producer/tehtava.json").exists():
         raise ValueError("V2:n aktiivinen tehtävätiedosto on olemassa ilman aktiivista tai arkistointia odottavaa run-tietuetta.")
 
-    active_path = root / "data/tehtava.json"
     released_run_id = None
-    if active_path.exists():
-        active = read_json(active_path)
-        active_run_id = active.get("run_id")
-        run_path = root / "runs" / str(active_run_id) / "run.json"
-        if not run_path.exists():
-            raise ValueError("Aktiivisella tehtäväpyynnöllä ei ole kanonista ajotietuetta; jono pysäytettiin.")
-        active_run = read_json(run_path)
-        lifecycle = active_run.get("task_lifecycle")
-        if lifecycle in {"pending", "running"}:
-            deadline = active_run.get("deadline_at")
-            if not isinstance(deadline, str):
-                raise ValueError("Aktiiviselta tehtävältä puuttuu määräaika; jono pysäytettiin.")
-            if deadline_state(now=now_stamp, deadline_at=deadline) == "timed_out":
-                # Määräajan saavuttanut ajo merkitään vanhentuneeksi ennen kuin jono vapautetaan.
-                active_run["task_lifecycle"] = "expired"
-                active_run["outcome"] = "timed_out"
-                active_run["receiver_status"] = "timed_out"
-                active_run["completed_at"] = now_stamp
-                active_run["updated_at"] = now_stamp
-                write_json(run_path, active_run)
-                event_path = run_path.parent / "events.jsonl"
-                previous_events = [
-                    json.loads(line) for line in event_path.read_text(encoding="utf-8").splitlines()
-                    if line.strip()
-                ] if event_path.exists() else []
-                next_sequence = max((event.get("sequence", 0) for event in previous_events), default=0) + 1
-                expired_event = {
-                    "event_id": str(uuid.uuid4()), "run_id": active_run_id,
-                    "sequence": next_sequence, "event_type": "task_expired",
-                    "occurred_at": now_stamp, "actor": {"type": "system"},
-                    "references": {}, "details": {
-                        "reason": "task_deadline_reached",
-                        "summary": "Tehtävän määräaika saavutettiin; aktiivinen tehtävä vapautettiin jonosta.",
-                    },
-                }
-                with event_path.open("a", encoding="utf-8") as stream:
-                    stream.write(json.dumps(expired_event, ensure_ascii=False, separators=(",", ":")) + "\n")
-                lifecycle = "expired"
-            else:
-                result = {"status": "active_task_exists", "run_id": active_run_id, "created": False}
-                append_queue_check(
-                    root, observed_at=now_stamp, trigger_type=trigger_type, status="success",
-                    result="active_task_exists", software_revision=software_revision,
-                    instance_revision=instance_revision, check_interval_minutes=check_interval,
-                    run_id=active_run_id, rejected_candidates=rejected_candidates,
-                )
-                return result
-        if lifecycle not in {"waiting_approval", "completed", "failed", "cancelled", "expired"}:
-            raise ValueError(f"Aktiivisen ajon tuntematon elinkaaritila: {lifecycle}")
-        active_path.unlink()
-        released_run_id = active_run_id
 
     queue_candidates = read_candidate_queue(root)
 
@@ -1121,27 +1113,19 @@ def process_instance(
         root, selected, task_types, profiles, topics, maintenance_tasks, production_tasks, runs,
         now=now_dt, software_revision=software_revision,
         instance_revision=instance_revision, timezone_name=timezone_name,
+        archive_root=archive_root,
     )
-    if run["task_class"] == "production":
-        task_path = root / "data/producer/tehtava.json"
-        if task_path.exists():
-            raise ValueError("data/producer/tehtava.json on jo olemassa; aktiivisen tehtävän vapautus on kesken.")
-        write_json(task_path, request)
-        staging = {
-            "schema_version": "1.0.0",
-            "run": run,
-            "events": new_events,
-            "task_sha256": hashlib.sha256(task_path.read_bytes()).hexdigest(),
-        }
-        write_json(root / "data/producer/.queue-staging" / f"{run['run_id']}.json", staging)
-    else:
-        write_json(active_path, request)
-        run_dir = root / "runs" / run["run_id"]
-        write_json(run_dir / "run.json", run)
-        (run_dir / "events.jsonl").write_text(
-            "".join(json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n" for event in new_events),
-            encoding="utf-8",
-        )
+    task_path = root / "data/producer/tehtava.json"
+    if task_path.exists():
+        raise ValueError("data/producer/tehtava.json on jo olemassa; aktiivisen tehtävän vapautus on kesken.")
+    write_json(task_path, request)
+    staging = {
+        "schema_version": "1.0.0",
+        "run": run,
+        "events": new_events,
+        "task_sha256": hashlib.sha256(task_path.read_bytes()).hexdigest(),
+    }
+    write_json(root / "data/producer/.queue-staging" / f"{run['run_id']}.json", staging)
     result = {
         "status": "task_created", "created": True, "run_id": run["run_id"],
         "task_class": run["task_class"], "candidate_id": selected["candidate_id"],
@@ -1168,7 +1152,7 @@ def main() -> int:
     parser.add_argument("--now", help="Offsetillinen ISO 8601 -aikaleima testaukseen.")
     parser.add_argument("--trigger", choices=("scheduled", "manual"), default="manual")
     parser.add_argument("--workflow-run-id")
-    parser.add_argument("--archive-root", type=Path, help="Vanhojen V2-ajojen raportit-arkisto-haaran checkout.")
+    parser.add_argument("--archive-root", type=Path, help="V2-arkistohaaran checkout.")
     args = parser.parse_args()
     now = args.now or datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
