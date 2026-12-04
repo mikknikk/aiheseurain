@@ -50,10 +50,10 @@ class StartupPromptTests(unittest.TestCase):
             "Älä muuta ChatGPT:n ajoitetun tehtävän aikataulua",
         ):
             self.assertIn(required, text)
-        self.assertNotIn("data/producer/active-task.json", text)
+        self.assertNotIn("data/producer/tehtava.json", text)
         self.assertNotIn("version:", text)
 
-    def test_current_startup_instructions_use_direct_manifest_and_finish_after_inbox_commit(self):
+    def test_current_startup_instructions_use_fixed_task_file_and_finish_after_inbox_commit(self):
         path = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt"
         text = path.read_text(encoding="utf-8")
         for required in (
@@ -62,7 +62,7 @@ class StartupPromptTests(unittest.TestCase):
             "run_id",
             "no-op-suorituksena",
             "atomisena commitina",
-            "muuttumattoman tehtäväsnapshotin",
+            "task_request.revision",
             "SHA-256-tiivisteellä",
             "älä odota",
             "varsinaiseen tutkimukseen ja raportointiin",
