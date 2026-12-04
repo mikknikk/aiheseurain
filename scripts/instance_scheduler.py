@@ -411,8 +411,7 @@ def maintenance_candidates(
                 and parse_time(request["requested_at"]) <= parse_time(now)
             ]
             matching.sort(key=lambda request: (parse_time(request["requested_at"]), request["request_id"]))
-            if matching:
-                request = matching[0]
+            for request in matching:
                 eligibility_trigger = dict(trigger)
                 eligibility_trigger["maintenance_task_id"] = request.get("maintenance_task_id")
                 eligible, _ = maintenance_trigger_is_eligible(eligibility_trigger, manual_request=request)
@@ -458,8 +457,7 @@ def production_candidates(
                 and parse_time(request["requested_at"]) <= current
             ]
             matching.sort(key=lambda item: (parse_time(item["requested_at"]), item["request_id"]))
-            if matching:
-                request = matching[0]
+            for request in matching:
                 eligible, _ = production_trigger_is_eligible(execution, manual_request=request)
                 if eligible:
                     candidates.append({
