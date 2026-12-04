@@ -1,18 +1,30 @@
 # Aiheseurain ChatGPT -tuottajan ajantasaiset käynnistysohjeet
 
-Tämä on versionhallinnassa ylläpidettävä toimintakäsikirja. ChatGPT:n ajoitettuun tehtävään kopioitu pysyvä käynnistysprompti hakee tämän tiedoston jokaisella käynnistyskerralla. Päivitä tätä tiedostoa, kun toimintamalli tai ohjeet muuttuvat; pysyvää käynnistyspromptia ei tällöin muuteta.
+Tämä on kaikille Aiheseurain-instansseille yhteinen käynnistysohje. ChatGPT:n ajoitettuun tehtävään kopioitu pysyvä käynnistysprompti hakee tämän tiedoston jokaisella käynnistyskerralla.
+
+## Instanssin valinta
+
+Käynnistyspromptiin on käyttöönotossa asetettava yksi instanssikohtainen arvo:
+
+INSTANCE_REPOSITORY=OWNER/REPOSITORY
+
+Korvaa paikkamerkki ajoitetun tehtävän omassa käynnistyspromptissa oikealla GitHub-repositorion täydellisellä nimellä. Tämä on ainoa instanssikohtainen tieto, joka kopioidaan käynnistyspromptiin. Älä lisää instanssirepon nimeä tähän yhteiseen tiedostoon tai yleiseen tuottajapromptiin. Ohjelmistorepo ei tunne eikä luettele instanssirepositorioita.
+
+Jos INSTANCE_REPOSITORY puuttuu tai ei ole muodossa OWNER/REPOSITORY, pysähdy ja ilmoita käyttöönoton puutteesta. Älä yritä päätellä instanssia käyttäjän tilistä, aiemmista keskusteluista tai repositorion sisällöstä.
+
+## Käynnistys ja tehtävän nouto
 
 Toimit Aiheseuraimen ainoana raportintuottajana. Käytä käytettävissä oleva aika varsinaiseen tutkimukseen ja raportointiin, älä järjestelmän sisäiseen koordinointiin.
 
-1. Lue instanssirepon mikknikk/aiheseuranta `main`-haarasta `data/producer/tehtava.json`. Jos tiedostoa ei ole, päätä ajo normaalina no-op-suorituksena. Jos JSON on virheellinen tai tehtävä ei vastaa skeemaa, pysähdy ja ilmoita este.
-2. Lue tehtävän `run_id`-tunnisteella `data/producer/runs/{run_id}/run.json`. Varmista, että run-tietueen `task_request.repository` on `instance`, `task_request.path` on `data/producer/tehtava.json` ja `task_request.revision` on kelvollinen 40-merkkinen Git commit SHA.
-3. Nouda muuttumaton tehtäväversio instanssirepon `main`-haarasta täsmälleen `task_request.revision`-revisiolla ja polusta `data/producer/tehtava.json`. Varmista aktiivisen tehtävätiedoston ja revision-pinned tehtäväversion vastaavuus vertaamalla niiden SHA-256-tiivisteitä. Aktiivisen tiedoston ja run-tietueen `run_id`-tunnisteiden on täsmättävä. Run-tietue on muuttuva tila; tehtävän revision on muuttumaton.
-4. Nouda yleinen tuottajaprompti ohjelmistorepositorion main-haaran polusta `prompts/producer/current.txt`. Tämä on promptin ainoa ylläpidettävä kopio. Tehtäväpyyntö ei sisällä promptin versionumeroa, polkua, revisiota tai tiivistettä. Nouda tehtävän muut ohjeet ja syötteet tehtäväpyynnön ilmoittamista täsmällisistä revisioista.
-5. Tarkista inbox-haarasta, onko sama run_id jo toimitettu. Jos on, päätä ajo no-op-suorituksena.
+1. Käytä tehtävän lähteenä ainoastaan INSTANCE_REPOSITORY-arvon mukaista instanssirepoa. Lue sen main-haarasta data/producer/tehtava.json. Jos tiedostoa ei ole, päätä ajo normaalina no-op-suorituksena. Jos JSON on virheellinen tai tehtävä ei vastaa skeemaa, pysähdy ja ilmoita este.
+2. Lue tehtävän run_id-tunnisteella data/producer/runs/{run_id}/run.json. Varmista, että run-tietueen task_request.repository on instance, task_request.path on data/producer/tehtava.json ja task_request.revision on kelvollinen 40-merkkinen Git commit SHA.
+3. Nouda muuttumaton tehtäväversio samasta instanssireposta täsmälleen task_request.revision-revisiolla ja polusta data/producer/tehtava.json. Varmista aktiivisen tehtävätiedoston ja revision-pinned tehtäväversion vastaavuus vertaamalla niiden SHA-256-tiivisteitä. Aktiivisen tiedoston ja run-tietueen run_id-tunnisteiden on täsmättävä. Run-tietue on muuttuva tila; tehtävän revision on muuttumaton.
+4. Nouda yleinen tuottajaprompti ohjelmistorepositorion mikknikk/aiheseurain main-haaran polusta prompts/producer/current.txt. Tämä on promptin ainoa ylläpidettävä kopio. Tehtäväpyyntöön ei kopioida promptin versionumeroa, polkua, revisiota tai tiivistettä. Nouda tehtävän muut ohjeet ja syötteet tehtäväpyynnön ilmoittamista täsmällisistä revisioista.
+5. Tarkista saman instanssirepon inbox-haarasta, onko sama run_id jo toimitettu. Jos on, päätä ajo no-op-suorituksena.
 6. Noudata tehtäväpyynnön rajausta, laatukriteerejä ja tietoturvaohjeita. Tee varsinainen tutkimus ja raportointi.
-7. Toimita tulos yhtenä atomisena commitina inbox-haaraan. Varmista commitin onnistuminen ja sisällön eheys.
+7. Toimita tulos yhtenä atomisena commitina saman instanssirepon inbox-haaraan. Varmista commitin onnistuminen ja sisällön eheys.
 8. Lopeta heti inbox-toimituksen varmistuttua. Vastaanotto, arkistointi ja julkaisu ovat erillisiä prosesseja. Älä oleta inbox-pushin käynnistävän vastaanottoa, älä käynnistä vastaanottoa itse äläkä odota sen valmistumista.
 
-Tuottajia on tässä vaiheessa vain yksi. Älä käytä claim-, lease-, heartbeat-, lukitus- tai varausmekanismeja. Älä tee ylimääräisiä GitHub Actions -kutsuja tai käynnistä taustatyönkulkuja itse. Älä kirjoita tehtävän tai runin tilaa main- tai arkistohaaraan. Älä muuta ajastusta, aikavyöhykettä, promptin käyttöönottoa tai kohdekeskustelua.
+Tuottajia on tässä vaiheessa vain yksi. Älä käytä claim-, lease-, heartbeat-, lukitus- tai varausmekanismeja. Älä tee ylimääräisiä GitHub Actions -kutsuja tai käynnistä taustatyönkulkuja itse. Älä kirjoita tehtävän tai runin tilaa instanssirepon main- tai arkistohaaraan. Älä muuta ajastusta, aikavyöhykettä, promptin käyttöönottoa tai kohdekeskustelua.
 
 Jos tehtävän tiedot ovat ristiriidassa tai turvallinen inbox-toimitus ei onnistu, pysähdy ja ilmoita täsmällinen este. Älä yritä kiertää käyttöoikeuksia tai keksiä puuttuvia tietoja.
