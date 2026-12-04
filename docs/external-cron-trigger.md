@@ -1,22 +1,30 @@
-# Ulkoinen cron-ajastus GitHub Actions -orkestroijalla
+# Ulkoinen cron ja Aiheseuraimen käsittelykierros
 
 ## Tarkoitus ja toimintamalli
 
-Aiheseuraimen ulkoinen Linux-cron käynnistää jokaisella ajastuskerralla täsmälleen yhden GitHub Actions -työnkulun: `.github/workflows/orchestrate-v2.yml`.
+Aiheseuraimen ulkoinen Linux-cron on tuotantokäsittelyn ainoa automaattinen käynnistäjä. Se käynnistää jokaisella ajastuskerralla yhden käsittelykierroksen. Nykyisessä GitHub-toteutuksessa cron lähettää yhden `workflow_dispatch`-pyynnön instanssirepositorion `.github/workflows/orchestrate-v2.yml`-työnkululle.
 
-Tämä instanssin käynnistystyönkulku kutsuu ohjelmistorepositorion uudelleenkäytettävää orkestroijaa. Orkestroija suorittaa saman ajon sisällä seuraavat vaiheet järjestyksessä:
+Työnkulku kutsuu ohjelmistorepositorion orkestroijaa. Orkestroija suorittaa saman kierroksen sisällä seuraavat vaiheet järjestyksessä:
 
 1. **Jonotarkistus** – tarkistaa tehtäväjonon ja muodostaa enintään yhden tehtävän.
 2. **Vastaanotto** – validoi `inbox`-haaran toimitukset, arkistoi ne kanoniseen `arkisto`-haaraan ja poistaa inboxista vain onnistuneesti arkistoidut toimitukset.
 3. **Julkaisu** – valmistelee arkistossa hyväksytyt julkaisut, suorittaa A16-tietoturvaportin, julkaisee sisällön `main`-haaraan ja GitHub Pagesiin sekä varmentaa julkisen sisällön.
 
-Vaiheet on ketjutettu GitHub Actionsin `needs`-riippuvuuksilla. Vastaanotto käynnistyy vain jonotuksen onnistuttua, ja julkaisu vain vastaanoton onnistuttua. Epäonnistuminen pysäyttää seuraavat vaiheet; seuraava cron-kerta voi yrittää uudelleen idempotenttien käsittely- ja julkaisusopimusten mukaisesti. Samanaikaiset orkestrointiajot sarjallistetaan, eikä käynnissä olevaa kirjoitusajoa peruta.
+Nykyisessä toteutuksessa vaiheet on ketjutettu GitHub Actionsin `needs`-riippuvuuksilla. Epäonnistuminen pysäyttää myöhemmät vaiheet; seuraava cron-kerta aloittaa uuden käsittelykierroksen, joka jatkaa tallennetusta tilasta idempotenttien käsittely- ja julkaisusopimusten mukaisesti. Samanaikaiset orkestrointiajot sarjallistetaan, eikä käynnissä olevaa kirjoitusajoa peruta.
 
-Cronin tehtävä on vain lähettää yksi `workflow_dispatch`-pyyntö. Se ei itse käsittele jonoa, inboxia, arkistoa eikä julkaisutiedostoja. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä.
+**Cronin nykyinen vastuu on rajallinen:** se vain lähettää `workflow_dispatch`-pyynnön. Se ei vielä suorita käsittelylogiikkaa itse. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä.
+
+Operatiivisia tilamuutoksia ei käynnistetä `push`- tai hakemistomuutostapahtumista. Jonotuksen ja inbox-vastaanoton push-triggerit on poistettu: production-pyyntöjen tai `inbox`-toimitusten lisääminen ei käynnistä erillistä Actions-ajoa. Ne käsitellään seuraavalla cron-kierroksella. Read-only-tarkistukset, kuten instanssin validointi ja tietoturva-auditointi, voivat edelleen käynnistyä koodin tai määritysten muutoksista; ne eivät tee operatiivisia tilamuutoksia.
 
 Tracking-, production- ja maintenance-määritysten omat `scheduled`-käynnistykset toteutetaan jonotuksen kautta: ulkoinen cron käynnistää orkestroijan, ja jonotarkistus arvioi tehtävien erääntymisen ja käsittelee myös ihmiskäyttäjän erikseen tallentamat production-manuaalipyynnöt. Instanssin käynnistysvalidointi hylkää GitHub Actionsin `schedule`-triggerin jonotustyönkulussa, jotta rinnakkaista ajastuslähdettä ei voi ottaa vahingossa käyttöön. Ohjelmistorepositorion Dependabotin viikoittainen riippuvuuspäivitysten tarkistus on tästä erillinen ylläpitopalvelu, ei Aiheseuraimen ajoketjun ajastus.
 
 **Tuottajan rajaus:** orkestroija ei suorita tutkimus- tai raporttituotantoa. V2-tuottajalle ei ole tässä toteutuksessa automaattisesti käynnistettävää Actions-ajuria. Tuottajan on edelleen tuotettava toimitus erillisen sovitun tuottajakanavan kautta; orkestroija vastaanottaa sen seuraavalla cron-kierroksella. Tämä muutos automatisoi työnkulkujen käynnistyksen, ei itse sisällöntuotantoa.
+
+## Suoritusympäristön ja käsittelylogiikan erottaminen
+
+Käsittelylogiikan tulee pysyä suoritusympäristöstä riippumattomissa Python-ohjelmissa (`scripts/`). GitHub Actions -työnkulkujen tehtävä on nykyisin valmistella suoritusympäristö, hakea tarvittavat haarat, asentaa riippuvuudet, kutsua ohjelmia ja julkaista niiden muodostamat Git-muutokset. Liiketoimintasääntöjä ei pidä toteuttaa YAML-työnkulkujen shell-lohkoissa, jos ne voidaan toteuttaa ja testata ohjelmiston skripteinä.
+
+Nykyinen toteutus ei vielä ole GitHub Actionsista riippumaton: cron käynnistää Actionsin, ja Actions suorittaa käsittelyohjelmat. Erilliselle palvelimelle siirtyminen edellyttää erillistä suoritusajuria, joka toteuttaa haarojen noudon, käsittelyvaiheiden järjestyksen, lukituksen/sarjallistamisen, CAS-suojatut Git-kirjoitukset, lokituksen ja virheestä jatkamisen. Tätä siirtoa ei ole tehty tällä muutoksella. Tavoitteena on, että samaa `scripts/`-logiikkaa voidaan kutsua sekä nykyisestä Actions-sovittimesta että myöhemmästä palvelinajurista.
 
 ## Tiedostot
 
@@ -111,10 +119,12 @@ Pidä crontabin käynnistysväli yhdenmukaisena instanssin `config/instance.json
 - Jonotuksen, vastaanoton ja Pages-julkaisun komponenttityönkulut pysyvät `workflow_call`-käynnisteisinä. Niitä ei tarvitse dispatchata erikseen eikä niille lisätä `schedule`-käynnistystä.
 - Orkestroijan concurrency-ryhmä estää saman instanssin rinnakkaiset cron-ajot. Käynnissä olevaa ajoa ei peruta.
 - V1:n aikataulua, cron-riviä, promptia tai kohdekeskustelua ei muuteta tällä ratkaisulla.
-- Erilliset `queue-check.yml`, `receive-v2.yml` ja `publish-pages.yml` -käynnistystyönkulut säilyvät manuaalista diagnostiikkaa ja rajattuja ajoja varten.
+- Erilliset `queue-check.yml`, `receive-v2.yml` ja `publish-pages.yml` -työnkulut säilyvät tarvittaessa manuaalista diagnostiikkaa ja rajattuja ajoja varten. Niitä ei käynnistetä hakemistomuutoksista. Varsinaisen normaalin käsittelykierroksen käynnistää ulkoinen cron.
 - GitHubin API:n hyväksymä pyyntö ei yksin takaa, että koko orkestrointi suorittuu onnistuneesti. Ajon lopputulos tarkistetaan GitHub Actionsista.
 - Tyhjä inbox tai julkaisujono päättyy turvallisena no-op-ajona. Julkaisun skeema- tai A16-tarkistusvirhe pysäyttää julkaisun; orkestrointi ei ohita validointeja.
-- Cron-skripti ei odota Actions-ajon valmistumista. GitHub Actions vastaa vaiheiden järjestyksestä ja tuloksista; seuraava cron-kerta ei peru aiempaa ajoa.
+- Cron-skripti ei odota Actions-ajon valmistumista. Nykyisessä toteutuksessa GitHub Actions vastaa vaiheiden järjestyksestä ja tuloksista; seuraava cron-kerta ei peru aiempaa ajoa.
+- Hakemistomuutokset eivät käynnistä jonotusta tai inbox-vastaanottoa. Uudet pyynnöt ja toimitukset odottavat seuraavaa ulkoisen cronin käsittelykierrosta.
+- Vain käsittelylogiikan Python-ohjelmat ovat tavoiteltu siirrettävä osa. Actions-ympäristön korvaaminen palvelinajurilla on erillinen myöhempi toteutustyö.
 
 ## Testaus
 
