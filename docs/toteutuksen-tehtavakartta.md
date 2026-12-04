@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.139  
+**Versio:** 0.1.140  
 **Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
 
@@ -64,10 +64,13 @@ Ohjelmiston skeema-, yksikkö-, sopimus- ja päästä päähän -testit sekä ny
 
 V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. Jonotarkistuksen `terminal_archive_pending`-skeemavirhe korjattiin ja regressiotesti läpäisi CI-ajon [47414924578](https://github.com/mikknikk/aiheseurain/actions/runs/47414924578) (#349). V2-tuottajan käyttöönoton ja Muumi-pilotin ensimmäisen toimituksen vastaanotto sekä julkaisu varmennetaan issueessa [#342](https://github.com/mikknikk/aiheseurain/issues/342). Vanha arkistoitu V2-testiajo, sen vastaanottotiedot ja jonotarkistushistoria poistettiin ennen pilotin aktivointia.
 
+## Ajastusten koskemattomuuden regressiosuoja
+
+Raportintuottajan toimivaltaraja ja loppuraportointi on täsmennetty yleispromptissa. Käynnistyspromptien ja tuottajapromptin sopimustestit kattavat ajastusten muuttamisen kiellon sekä no-op-, toimitusvirhe- ja epäselvän ajon jälkeisen automaatioilmoituksen erottamisen. Testit tarkistavat promptien ohjesopimuksen; ne eivät simuloi ChatGPT-alustan ajoitettua suoritusta tai sen sisäistä tilanhallintaa. Toteutus: [#350](https://github.com/mikknikk/aiheseurain/issues/350).
+
 ## Avoimet työt
 
 - [#351 – Älä pysäytä aktiivisen tehtävän käsittelyä instanssirevision muutosten vuoksi](https://github.com/mikknikk/aiheseurain/issues/351): snapshot-validoinnin regressiotestit ja CI-varmennus; toteutus on `main`-haarassa, issue pidetään avoinna varmennukseen asti.
-- [#350 – Varmista raportintuottajan ajastuksen koskemattomuus ja testaa loppuraportointi](https://github.com/mikknikk/aiheseurain/issues/350): promptin sopimustestit, käynnistyspromptin ristiriidattomuus sekä no-op-, toimitusvirhe- ja epäselvän automaatioilmoituksen testit.
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): kokoava issue; suljetaan pilotin varmennuksen jälkeen.
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): varmista ensimmäisen V2-tehtävän muodostuminen, toimituksen vastaanotto, RSS-julkaisu ja terminaaliarkistointi.
 - [#334 – Suunnittele älykkään ylläpidon ehdotus- ja hyväksyntäketju](https://github.com/mikknikk/aiheseurain/issues/334): erillinen myöhempi työ; ei estä rekisterin ulkopuolisten lähteiden käyttöä yksittäisessä ajossa.
