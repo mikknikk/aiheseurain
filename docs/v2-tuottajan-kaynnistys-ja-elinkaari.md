@@ -11,7 +11,7 @@
 
 Tavoitteena on saada yksi V2-tehtävä ChatGPT-tuottajan käsiteltäväksi mahdollisimman vähällä koordinoinnilla: tehtävän löytäminen, tutkimus-/tuotantotyö, atominen toimitus inboxiin sekä vastaanottajan erillinen käsittely, arkistointi ja julkaisu. Tuottajan työ päättyy varmennettuun inbox-toimitukseen; se ei odota jatkokäsittelyä.
 
-**Tuottaja käynnistyy ChatGPT:n ajoitettuna tehtävänä.** Sitä ajoitettua tehtävää ei ole vielä luotu. Tämä työpaketti suunnittelee ja versioi sille käynnistyspromptin, mutta ei luo ajoitettua tehtävää eikä muuta minkään olemassa olevan tehtävän aikataulua, aikavyöhykettä, asetuksia tai kohdekeskustelua.
+**Tuottaja käynnistyy ChatGPT:n ajoitettuna tehtävänä.** Sitä ajoitettua tehtävää ei ole vielä luotu. Pysyvä käynnistin ja repositoriosta haettava ajantasainen käynnistysohjekäsikirja on määritelty, mutta ajoitettua tehtävää ei luoda eikä minkään olemassa olevan tehtävän aikataulua, aikavyöhykettä, asetuksia tai kohdekeskustelua muuteta.
 
 ## 2. Pysyvä käynnistin ja muuttuvat ohjeet
 
@@ -20,7 +20,7 @@ Aiheseuraimessa on kaksi eri tasoa:
 - **Pysyvä ChatGPT-käynnistin:** `prompts/startup/aiheseurain-chatgpt-producer-startup.txt`. Tämä teksti kopioidaan myöhemmin ajoitetun tehtävän promptiksi. Se ei sisällä tehtävänhakua tai toimitusta koskevia toimintayksityiskohtia, vaan hakee aina alla olevan ajantasaisen käsikirjan.
 - **Ajantasainen käynnistysohjekäsikirja:** `prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt`. Tämä on ohjelmistorepositoriossa ylläpidettävä toimintamalli, jota voidaan muuttaa ilman ajoitetun tehtävän promptin muuttamista. Käytetty käsikirja yksilöityy sen Git-revisiolla.
 
-Pysyvä käynnistin hakee käsikirjan ohjelmistorepositorion `main)-haarasta jokaisella käynnistyskerralla. Jos tiedostoa ei voi lukea tai ohjeet ovat puutteelliset tai ristiriitaiset, tuottaja pysähtyy. Käynnistin ei sisällä omaa versionumeroa eikä sitä päivitetä tavallisten toimintamallimuutosten yhteydessä.
+Pysyvä käynnistin hakee käsikirjan ohjelmistorepositorion `main`-haarasta jokaisella käynnistyskerralla. Jos tiedostoa ei voi lukea tai ohjeet ovat puutteelliset tai ristiriitaiset, tuottaja pysähtyy. Käynnistin ei sisällä omaa versionumeroa eikä sitä päivitetä tavallisten toimintamallimuutosten yhteydessä.
 
 Yleiskäyttöinen tuottajaprompti on `aiheseurain-general-producer`, kanoninen versio 2.1.2 tiedostossa `prompts/producer/aiheseurain-general-producer/v2.1.2.txt`. Tehtäväpyyntö sitoo käytettävän tuottajapromptin täsmälliseen ohjelmistorevisioon. Jo muodostetun tehtäväpyynnön promptiviitettä ei vaihdeta lennossa.
 
@@ -50,7 +50,7 @@ Tuottajan onnistunut inbox-toimitus ei tarkoita, että vastaanotto, arkistointi 
 
 ChatGPT:n ajoitettu tehtävä käynnistää ainoan raportintuottajan. Sen tehtävä on lukea aktiivinen työ, tehdä tutkimus ja toimittaa tulos. Se ei koordinoi muita tuottajia eikä osallistu Aiheseuraimen sisäiseen tilanhallintaan.
 
-- Ajoitettu tehtävä tarkistaa manifestin. Tyhjä jono on normaali no-op; estynyt tai ristiriitainen tehtävä ilmoitetaan ja ajo päätetään.
+- Ajantasainen käynnistysohjekäsikirja tarkistaa manifestin. Tyhjä jono on normaali no-op; estynyt tai ristiriitainen tehtävä ilmoitetaan ja ajo päätetään.
 - Tuottaja lukee tehtäväsnapshotin, run-tietueen, ohjeet, syötteet ja tuottajapromptin täsmälleen manifestin ja tehtäväpyynnön ilmoittamista revisioista.
 - Tuottaja tarkistaa `inbox`-haarasta saman `run_id`:n duplikaatin ennen tutkimustyötä.
 - Tuottaja kirjoittaa vain `inbox`-haaraan. Se ei kirjoita `main`- tai `arkisto`-haaraan.
