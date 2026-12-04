@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.126  
+**Versio:** 0.12.127  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 4.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -8,7 +8,7 @@
 **Kohderepositorio:** `mikknikk/aiheseurain`  
 **Ensimmäinen instanssirepositorio:** `mikknikk/aiheseuranta`
 
-> Tämä dokumentti kuvaa Aiheseuraimen vaatimukset. Promptien ylläpitomallia koskeva päätös (4.12.2026) korvaa aiemmat promptirekisteriä ja muuttumattomia promptiversioita koskevat kuvaukset: käytössä on yksi muokattava `prompts/producer/current.txt`, eikä tehtäväpyyntöihin tallenneta promptin versiota, polkua, revisiota tai tiivistettä. Pysyvä ChatGPT-käynnistin lukee muuttuvat ohjeet ohjelmistorepon `main`-haarasta. Aiheseuraimen aktiivinen toimintamalli on V2-only; V1:n aktiiviset runtime-skeemat ja toteutuspolut on poistettu. Instanssi käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Aiheseuraimen ensimmäinen kokonaisversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä erillistä tuotantoon siirtymistä tai haarasuojausta ylläpidetä. Ulkoisen cronin ja olemassa olevan ChatGPT-tuottajatehtävän ajastukset sekä kohdekeskustelu säilytetään, ellei niitä erikseen pyydetä muuttamaan. Tämän dokumentin nykyinen V2-only-peruslinja ja toteutuksen tila on kuvattu kohdassa 0.12.126; vanhemmat versionumerot ja niiden tekstit ovat päätöshistoriaa.
+> Tämä dokumentti kuvaa Aiheseuraimen vaatimukset. Promptien ylläpitomallia koskeva päätös (4.12.2026) korvaa aiemmat promptirekisteriä ja muuttumattomia promptiversioita koskevat kuvaukset: käytössä on yksi muokattava `prompts/producer/current.txt`, eikä tehtäväpyyntöihin tallenneta promptin versiota, polkua, revisiota tai tiivistettä. Pysyvä ChatGPT-käynnistin lukee muuttuvat ohjeet ohjelmistorepon `main`-haarasta. Aiheseuraimen aktiivinen toimintamalli on V2-only; V1:n aktiiviset runtime-skeemat ja toteutuspolut on poistettu. Instanssi käyttää ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Aiheseuraimen ensimmäinen kokonaisversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä erillistä tuotantoon siirtymistä tai haarasuojausta ylläpidetä. Ulkoisen cronin ja olemassa olevan ChatGPT-tuottajatehtävän ajastukset sekä kohdekeskustelu säilytetään, ellei niitä erikseen pyydetä muuttamaan. Tämän dokumentin nykyinen V2-only-peruslinja ja toteutuksen tila on kuvattu kohdassa 0.12.127; vanhemmat versionumerot ja niiden tekstit ovat päätöshistoriaa.
 
 ## 0.12.126 Nykyinen V2-only-peruslinja ja puhtaan käyttöönoton päätös — 4.12.2026
 
@@ -27,6 +27,15 @@
 - Muumi-seuranta aktivoidaan puhtaalta pöydältä. Vanhaa V1-syötettä, GUID-muotoa tai item-historiaa ei migroida. V2:n RSS-adapteri luo uuden syötteen automaattisesti instanssin Pages-julkaisussa.
 - Käyttöönottoa edeltäneet arkistoidut run-/delivery-tiedot, arkistokuitti ja jonotarkistushistoria poistettiin. Ensimmäinen Muumi-jakso alkaa 1.12.2026, on avoin ja toistuu päivittäin.
 - V2-jonotarkistuksen skeemasta löytyi puuttuva `terminal_archive_pending`-tulosarvo; korjaus ja regressiotesti kirjattiin issueen #349.
+
+## 0.12.127 Aktiivisen tehtävän muuttumaton snapshot — 5.12.2026
+
+- Hyväksyttiin, ettei mikään tehtävän muodostamisen jälkeen tehty muutos instanssirepositorion nykyiseen HEADiin mitätöi aktiivista tehtävää.
+- Aktiivinen tehtävä validoidaan sen muodostamishetken muuttumattomasta `instance_revision`-snapshotista. Tämä koskee myös dokumentaation, määritysten, lähderekisterin, triggeripyyntöjen ja muiden tiedostojen myöhempiä muutoksia.
+- Tehtävän, run-tietueen, viittausten ja triggerin rakenteelliset eheystarkistukset säilyvät. Tapahtumatriggerin lähdetapahtuman olemassaolo tarkistetaan edelleen.
+- Nykyisen instanssin määritykset ja jonoehdokkaat validoidaan seuraavaa tehtävää muodostettaessa vasta, kun aktiivinen tehtävä on päättynyt.
+- Toteutus: aktiivisen tehtävän alkuperäinen instanssirevisio palautetaan väliaikaiseen snapshot-hakemistoon ja tehtävä validoidaan sitä vasten. Nykyisen HEADin muutoksia ei verrata tehtävän luontirevisioon.
+- Regressiotestit ja työnkulkujen tarkistus kirjataan issueen [#351](https://github.com/mikknikk/aiheseurain/issues/351).
 
 ## 1. Tarkoitus ja rajaus
 
