@@ -12,6 +12,7 @@ import yaml
 PINNED_REQUIREMENT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*(?:\[[A-Za-z0-9_,.-]+\])?==[A-Za-z0-9][A-Za-z0-9.!+_-]*(?:\s*;.*)?$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 DOCKER_DIGEST = re.compile(r"^docker://.+@sha256:[0-9a-f]{64}$")
+INTERNAL_MAIN_REUSABLE_WORKFLOW = re.compile(r"^mikknikk/aiheseurain/[.]github/workflows/[a-z0-9-]+-instance[.]yml@main$")
 PERMISSION_VALUES = {"read", "write", "none"}
 PERMISSION_SCOPES = {
     "actions", "attestations", "checks", "contents", "deployments", "discussions",
@@ -67,12 +68,14 @@ def _check_permissions(value: Any, where: str) -> list[str]:
     return errors
 
 
-def _check_uses(value: Any, where: str) -> list[str]:
+def _check_uses(value: Any, where: str, *, allow_internal_main: bool = False) -> list[str]:
     if not isinstance(value, str) or not value:
         return [where + ":invalid_uses_reference"]
     if value.startswith("./"):
         return []
     reference_value = value.split("#", 1)[0].strip()
+    if allow_internal_main and INTERNAL_MAIN_REUSABLE_WORKFLOW.fullmatch(reference_value):
+        return []
     if reference_value.startswith("docker://"):
         return [] if DOCKER_DIGEST.fullmatch(reference_value) else [where + ":docker_action_not_digest_pinned"]
     if "@" not in reference_value:
@@ -118,7 +121,7 @@ def check_workflows(root: Path) -> list[str]:
             if "permissions" in job:
                 errors.extend(_check_permissions(job["permissions"], relative + ":job:" + str(job_name)))
             if "uses" in job:
-                errors.extend(_check_uses(job["uses"], relative + ":job:" + str(job_name)))
+                errors.extend(_check_uses(job["uses"], relative + ":job:" + str(job_name), allow_internal_main=True))
             steps = job.get("steps", [])
             if steps is not None and not isinstance(steps, list):
                 errors.append(relative + ":invalid_steps:" + str(job_name))

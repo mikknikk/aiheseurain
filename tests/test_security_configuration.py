@@ -48,6 +48,32 @@ class SecurityConfigurationTests(unittest.TestCase):
             )
             self.assertTrue(any("not_sha_pinned" in error for error in check_workflows(root)))
 
+    def test_internal_reusable_workflow_may_follow_main(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workflow_dir = root / ".github" / "workflows"
+            workflow_dir.mkdir(parents=True)
+            (workflow_dir / "test.yml").write_text(
+                "name: test\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n"
+                "  call:\n    uses: mikknikk/aiheseurain/.github/workflows/instance-start.yml@main\n"
+                "    permissions:\n      contents: read\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(check_workflows(root), [])
+
+    def test_external_reusable_workflow_must_remain_sha_pinned(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            workflow_dir = root / ".github" / "workflows"
+            workflow_dir.mkdir(parents=True)
+            (workflow_dir / "test.yml").write_text(
+                "name: test\non:\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n"
+                "  call:\n    uses: other-org/project/.github/workflows/build.yml@main\n"
+                "    permissions:\n      contents: read\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(any("not_sha_pinned" in error for error in check_workflows(root)))
+
     def test_workflow_write_permission_requires_job_scopes(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
