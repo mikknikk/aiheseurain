@@ -42,9 +42,6 @@ jobs:
           path: software
           persist-credentials: false
 
-      - name: Resolve actual software revision
-        run: echo "SOFTWARE_REVISION=$(git -C software rev-parse HEAD)" >> "$GITHUB_ENV"
-
       - name: Set up Python
         uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
