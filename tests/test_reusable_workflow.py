@@ -139,8 +139,22 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("validate_instance_functional.py", content)
         self.assertIn("validate_instance_configs.py", content)
         self.assertIn("validation_output=$(validate_current_snapshot", content)
-        self.assertIn("changed_task_inputs=$(git diff", content)
-        self.assertIn("changed_v2_trigger_inputs=$(git diff", content)
+        self.assertIn('git archive "$v2_task_instance_revision"', content)
+        self.assertIn('if [ ! -f data/producer/tehtava.json ]; then', content)
+        self.assertNotIn("changed_task_inputs=$(git diff", content)
+        self.assertNotIn("changed_v2_trigger_inputs=$(git diff", content)
+
+    def test_active_task_uses_its_immutable_instance_snapshot(self) -> None:
+        start = WORKFLOW_PATH.read_text(encoding="utf-8")
+        queue = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        for content in (start, queue):
+            self.assertIn("git archive", content)
+            self.assertIn("aiheseurain-task-snapshot", content)
+            self.assertIn("instance_revision", content)
+            self.assertNotIn("git merge-base --is-ancestor", content)
+            self.assertNotIn("git diff --name-only", content)
+        self.assertIn("if [ ! -f ../instance/data/producer/tehtava.json ]; then", start)
+        self.assertIn("if [ ! -f data/producer/tehtava.json ]; then", queue)
 
     def test_validation_race_is_recorded_through_the_failure_path(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
