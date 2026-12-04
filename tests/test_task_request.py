@@ -222,6 +222,31 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             "production_task_id": "research", "task_type": "research",
         }
 
+    def run_for_task(self, task):
+        if task["task_class"] == "tracking":
+            task_ref = {key: task.get(key) for key in ("tracking_id", "topic_id", "task_type")}
+        elif task["task_class"] == "production":
+            task_ref = {key: task.get(key) for key in ("production_task_id", "task_type")}
+            if "topic_id" in task:
+                task_ref["topic_id"] = task.get("topic_id")
+        else:
+            task_ref = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope")}
+        issued = task["issued_at"]
+        return {
+            "schema_version": "2.0.0", "task_class": task["task_class"],
+            "run_id": task["run_id"], "task_request": {
+                "schema_version": "2.0.0", "repository": "instance",
+                "path": "data/producer/tehtava.json", "revision": task["instance_revision"],
+            },
+            "software_revision": task["software_revision"], "instance_revision": task["instance_revision"],
+            "issued_at": issued, "deadline_at": task["deadline_at"], "trigger": task["trigger"],
+            "task_lifecycle": "pending", "receiver_status": "pending", "producer_status": "not_started",
+            "deliveries": [], "validation": {"status": "not_run", "checks": [], "errors": []},
+            "artifacts": [], "approval": [], "changes": [], "publications": [],
+            "task_ref": task_ref, "last_event_sequence": 2,
+            "created_at": issued, "updated_at": issued,
+        }
+
     def validate_task(self, task, delivery=None, run=None, task_path=None):
         trigger = task.get("trigger", {})
         if task["task_class"] == "maintenance":
@@ -244,24 +269,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
             delivery_path = self.instance / "deliveries/test/delivery.json"
             self.write(delivery_path, delivery)
         if run is None:
-            if task["task_class"] == "tracking":
-                task_ref = {key: task.get(key) for key in ("tracking_id", "topic_id", "task_type")}
-            elif task["task_class"] == "production":
-                task_ref = {key: task.get(key) for key in ("production_task_id", "task_type")}
-                if "topic_id" in task:
-                    task_ref["topic_id"] = task.get("topic_id")
-            else:
-                task_ref = {key: task.get(key) for key in ("maintenance_task_id", "maintenance_type_id", "scope")}
-            run = {
-                "schema_version": "2.0.0", "task_class": task["task_class"],
-                "run_id": task["run_id"], "instance_revision": task["instance_revision"],
-                "issued_at": task["issued_at"], "deadline_at": task["deadline_at"],
-                "task_request": {
-                    "schema_version": "2.0.0", "path": "data/producer/tehtava.json",
-                    "revision": task["instance_revision"],
-                },
-                "task_ref": task_ref, "trigger": task["trigger"],
-            }
+            run = self.run_for_task(task)
         run_path = self.instance / "data/producer/runs" / task["run_id"] / "run.json"
         self.write(run_path, run)
         return validate(self.instance, self.software, self.revisions, path, delivery_path, run_path)
@@ -380,17 +388,7 @@ class TaskRequestFunctionalTests(unittest.TestCase):
 
     def test_v2_run_must_match_task_ref_and_trigger(self):
         task = self.maintenance_task()
-        run = {
-            "schema_version": "2.0.0", "task_class": "maintenance", "run_id": task["run_id"],
-            "instance_revision": task["instance_revision"], "issued_at": task["issued_at"],
-            "deadline_at": task["deadline_at"],
-            "task_request": {"schema_version": "2.0.0", "path": "data/producer/tehtava.json"},
-            "task_ref": {
-                "maintenance_task_id": task["maintenance_task_id"],
-                "maintenance_type_id": task["maintenance_type_id"], "scope": task["scope"],
-            },
-            "trigger": task["trigger"],
-        }
+        run = self.run_for_task(task)
         self.assertEqual(self.validate_task(task, run=run), [])
         run["task_ref"]["maintenance_task_id"] = "other"
         self.assertTrue(any("task_ref" in error for error in self.validate_task(task, run=run)))
