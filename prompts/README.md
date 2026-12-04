@@ -29,7 +29,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.1.3. Se erottaa muuttumattoman tehtäväsnapshotin revision muuttuvan run-tietueen SHA-256-varmennetusta viitteestä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Aiemmat promptiversiot säilyvät muuttumattomina.
+Yleiskäyttöisen v2-tuottajapromptin versiot on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.1.3. Se lukee aktiivisen tehtävän suoraan `data/producer/tehtava.json`-tiedostosta ja käyttää run-tietueen `task_request.revision`-viitettä tehtävän muuttumattoman version yksilöintiin. Se tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 ## Tekstitiedostojen säännöt
 
@@ -91,7 +91,7 @@ Käynnistysohjeiden palautus tehdään palauttamalla `current.txt`-tiedoston aie
 
 ## Muutoshistoria
 
-- **1.13.0 – 4.12.2026:** erotettiin pysyvä ChatGPT-käynnistin muuttuvasta käynnistysohjekäsikirjasta. Ajoitettuun tehtävään kopioitava käynnistin hakee aina `current.txt`-tiedoston, joten toimintamallin muutokset eivät vaadi ajastetun tehtävän promptin päivittämistä. Yleisprompti 2.1.2 täsmentää muuttumattoman tehtäväsnapshotin revision ja muuttuvan run-tietueen SHA-256-viitteen eron.
+- **1.13.0 – 4.12.2026:** erotettiin pysyvä ChatGPT-käynnistin muuttuvasta käynnistysohjekäsikirjasta. Ajoitettuun tehtävään kopioitava käynnistin hakee aina `current.txt`-tiedoston, joten toimintamallin muutokset eivät vaadi ajastetun tehtävän promptin päivittämistä. Yleisprompti 2.1.2 täsmensi tehtäväsnapshotin revision ja run-tietueen eron; versio 2.1.3 siirtyy vakionimiseen aktiiviseen tehtävätiedostoon.
 
 
 - **1.10.0 – 4.12.2026:** päivitettiin kanoniset promptiversiot yleispromptiin 2.0.9 ja startup-promptiin 1.2.0. Yhden tuottajan mallissa tuottaja lukee manifestin täsmälliset viitteet, tarkistaa inbox-duplikaatin, toimittaa atomisesti ja lopettaa odottamatta vastaanottotyönkulkua. Claim-/lease-/heartbeat-/handoff-toteutukset ja niitä koskevat testit poistettiin.
@@ -120,4 +120,4 @@ Käynnistysohjeiden palautus tehdään palauttamalla `current.txt`-tiedoston aie
 - Käynnistin hakee jokaisella ajolla ohjelmistorepon `main`-haarasta tiedoston `startup/aiheseurain-chatgpt-producer-startup/current.txt` ja noudattaa sen ajantasaisia ohjeita.
 - `current.txt` voi muuttua ilman, että ajoitetun tehtävän promptia tarvitsee päivittää.
 - Käynnistimen kopioiminen ChatGPT:n ajoitettuun tehtävään ja itse ajoitetun tehtävän luominen edellyttävät käyttäjän erillistä hyväksyntää. Ajoitettua tehtävää ei ole luotu.
-- Yleiskäyttöisen tuottajapromptin kanoninen versio on 2.1.2. Tehtäväkohtainen käyttö sidotaan tehtäväpyynnön ilmoittamaan muuttumattomaan ohjelmistorevisioon.
+- Yleiskäyttöisen tuottajapromptin kanoninen versio on 2.1.3. Tehtäväkohtainen käyttö sidotaan tehtäväpyynnön ilmoittamaan muuttumattomaan ohjelmistorevisioon.
