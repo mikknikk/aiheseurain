@@ -803,7 +803,7 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             self.git(archive, "add", "-A")
             self.git(archive, "commit", "-m", "Create immutable task snapshot")
             task_revision = self.git(archive, "rev-parse", "HEAD")
-            run["task_request"]["path"] = task_path.as_posix()
+            run["task_request"]["path"] = "data/producer/tehtava.json"
             run["task_request"]["revision"] = task_revision
             run_file = archive / "runs" / run["run_id"] / "run.json"
             run_file.parent.mkdir(parents=True)
@@ -938,7 +938,7 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             self.git(archive, "add", "-A")
             self.git(archive, "commit", "-m", "Create immutable task snapshot")
             task_revision = self.git(archive, "rev-parse", "HEAD")
-            run["task_request"]["path"] = task_path.as_posix()
+            run["task_request"]["path"] = "data/producer/tehtava.json"
             run["task_request"]["revision"] = task_revision
             run_file = archive / "runs" / run["run_id"] / "run.json"
             run_file.parent.mkdir(parents=True)
@@ -1000,7 +1000,7 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             self.git(archive, "add", "-A")
             self.git(archive, "commit", "-m", "Create immutable task snapshot")
             task_revision = self.git(archive, "rev-parse", "HEAD")
-            run["task_request"]["path"] = task_path.as_posix()
+            run["task_request"]["path"] = "data/producer/tehtava.json"
             run["task_request"]["revision"] = task_revision
             run_file = archive / "runs" / run["run_id"] / "run.json"
             run_file.parent.mkdir(parents=True)
