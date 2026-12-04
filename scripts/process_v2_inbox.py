@@ -132,7 +132,6 @@ def process_delivery_with_retry(
     limits: dict[str, int],
     persist_run: bool = True,
     include_full_events: bool = False,
-    require_handoff: bool = False,
 ) -> tuple[dict[str, Any], list[str]] | tuple[dict[str, Any], list[str], list[dict[str, Any]]]:
     """Suorita idempotentti vastaanotto/arkistointi ja retry vain tilapäisille I/O-virheille."""
     current_run = run
@@ -146,10 +145,8 @@ def process_delivery_with_retry(
                 delivery, task, current_run,
                 delivery_path=delivery_path, delivery_revision=inbox_revision,
                 instance_root=inbox_root, prior_events=current_events,
-                all_runs=all_runs, limits=limits, require_handoff=require_handoff,
+                all_runs=all_runs, limits=limits,
             )
-            if result["status"] == "handoff_pending":
-                return (result, [], current_events) if include_full_events else (result, [])
             conflict_revision = inbox_revision if result["status"] in ("conflict", "conflict_duplicate") else None
             full_events = current_events + result["events"]
             verified = archive_delivery(
@@ -349,11 +346,7 @@ def process_inbox(
             delivery_path=delivery_path, inbox_revision=inbox_revision,
             prior_events=prior_events, all_runs=all_runs, limits=limits,
             persist_run=not is_main_run, include_full_events=True,
-            require_handoff=is_main_run,
         )
-        if result["status"] == "handoff_pending":
-            outcomes.append({"delivery_id": delivery_id, "run_id": run_id, "status": "handoff_pending"})
-            continue
         if is_main_run:
             persist_main_run_state(main_root, result["run"], full_events)
         cleanup_paths.extend(verified)
