@@ -29,12 +29,12 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.9 on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.0.9. Se käyttää aktiivisen tehtävän manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Se ei käytä tuottajan claim-, lease-, heartbeat- tai handoff-mekanismeja. Aiemmat promptiversiot säilyvät muuttumattomina.
+Yleiskäyttöisen v2-tuottajapromptin versiot on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.1.2. Se käyttää aktiivisen tehtävän manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Se ei käytä tuottajan claim-, lease-, heartbeat- tai handoff-mekanismeja. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 ## Tekstitiedostojen säännöt
 
-- Jokainen versio tallennetaan omaan UTF-8 `.txt`-tiedostoonsa.
-- Tiedosto sisältää vain sellaisenaan käytettävän promptitekstin. Älä lisää Markdown-otsikoita, selityksiä, metatietoja tai versionhallinnan kommentteja.
+- Jokainen varsinainen, muuttumaton tuottajapromptiversio tallennetaan omaan UTF-8 `.txt`-tiedostoonsa. Pysyvä käynnistin on yksi erillinen tiedosto. Sen `current.txt`-toimintakäsikirja on tarkoituksella päivitettävä tiedosto, ei muuttumaton promptiversio.
+- Muuttumaton promptiversiotiedosto sisältää vain sellaisenaan käytettävän promptitekstin. Älä lisää siihen Markdown-otsikoita, selityksiä, metatietoja tai versionhallinnan kommentteja.
 - Julkaistu versiotiedosto on muuttumaton. Uusi versio luodaan aina uutena tiedostona; aiempaa versiota ei ylikirjoiteta eikä versionumeroa käytetä uudelleen.
 - Pysyvä käynnistin ei sisällä toimintamallin yksityiskohtia eikä versionumeroa. Se hakee aina `current.txt`-tiedoston; tämän tiedoston Git-revisio yksilöi kullakin ajolla käytetyt ohjeet.
 - Käynnistysprompti viittaa automaatioiden hallinnan suojausperiaatteisiin ja kieltää ajastuksen, tehtävän asetusten tai kohdekeskustelun muuttamisen ilman käyttäjän nimenomaista valtuutusta.
@@ -42,7 +42,7 @@ Yleiskäyttöisen v2-tuottajapromptin versiot 2.0.0–2.0.9 on tallennettu hakem
 
 ## Yhteinen rekisteri
 
-`registry.json` on molempien promptityyppien metatietojen kanoninen rekisteri. Jokaisessa tietueessa ylläpidetään vähintään:
+`registry.json` on promptien metatietojen kanoninen rekisteri. Tuottajapromptin `canonical_version` on semanttinen versio. Käynnistyspromptin `canonical_version` on arvo `stable-bootstrap`, koska pysyvää käynnistintä ei versioida ohjekäsikirjan jokaisen muutoksen yhteydessä. Jokaisessa tietueessa ylläpidetään vähintään:
 
 - `prompt_id`: pysyvä promptitunniste;
 - `prompt_type`: `startup` tai `producer`;
@@ -73,15 +73,11 @@ Käytä muotoa `MAJOR.MINOR.PATCH`:
 
 ## Päivitys ja käyttöönotto
 
-1. Tarkista promptin tunniste, tyyppi, nykyinen kanoninen versio ja yhteensopivuustiedot.
-2. Luo uusi `.txt`-versiotiedosto muuttamatta aiempaa versiota.
-3. Päivitä `registry.json` kanonisen version ja tilan osalta.
-4. Tarkista promptitekstin sisältö, ohjeviittaukset ja yhteensopivuus.
-5. Käynnistyspromptin ChatGPT-käyttöönottoon pyydä käyttäjältä erillinen lupa. Pelkkä GitHub-dokumentaation tai promptitiedoston päivityspyyntö ei ole lupa muuttaa ajastettua tehtävää.
-6. Käyttäjän luvalla kopioi uusi käynnistysprompti tehtävän asetuksiin muuttamatta ajastusta, aikavyöhykettä, muita asetuksia tai kohdekeskustelua.
-7. Vertaa tehtävän asetuksiin tallennettua koko tekstiä kanoniseen tiedostoon.
-8. Vasta onnistuneen täsmäytyksen jälkeen päivitä `deployed_version`, `deployment_verified_at` ja tila aktiiviseksi.
-9. Jos asetuksia ei voida tarkistaa tai teksti ei täsmää, älä merkitse käyttöönottoa vahvistetuksi.
+1. Pysyvää käynnistintä ei päivitetä, kun toimintamalli tai tehtävänhakuohje muuttuu.
+2. Päivitä tällöin vain `current.txt)-toimintakäsikirja ohjelmistorepositorion `main`-haarassa ja tarkista sen sisältö sekä polku.
+3. Tuottajapromptin muutos tehdään uutena versiona ja rekisteröidään normaalisti. Tehtäväpyynnöt käyttävät niihin sidottua täsmällistä tuottajapromptiversiota.
+4. Pysyvän käynnistimen kopioiminen ChatGPT:n ajoitettuun tehtävään edellyttää käyttäjän erillistä hyväksyntää. Pelkkä tiedostojen tai dokumentaation päivityspyyntö ei ole lupa luoda tai muuttaa ajoitettua tehtävää.
+5. Ajoitetun tehtävän asetuksia, aikataulua, aikavyöhykettä tai kohdekeskustelua ei muuteta käynnistimen käyttöönoton yhteydessä.
 
 Tuottajapromptin käyttö sidotaan `software_revision`-arvoon. Uusi GitHub-versio ei muuta jo käynnissä olevan tai aiemmin muodostetun tehtäväpyynnön käyttämää revisiota.
 
@@ -93,7 +89,7 @@ Varsinainen tuottajaprompti luetaan tehtäväpyynnön ilmoittamasta muuttumattom
 
 ## Palautus aiempaan versioon
 
-Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönottona. Vanhaa tiedostoa ei muuteta eikä historiaa poisteta. Käynnistyspromptien rekisterissä kanoninen ja käyttöönotossa vahvistettu versio pidetään erillisinä. Tuottajapromptin palautus tapahtuu valitsemalla hyväksytty ohjelmistorevisio, jossa kyseinen promptiversio on mukana.
+Käynnistysohjeiden palautus tehdään palauttamalla `current.txt)-tiedoston aiempi sisältö uudella commitilla. Pysyvä käynnistin säilyy ennallaan. Tuottajapromptin palautus tehdään valitsemalla tehtäväpyynnön yhteensopiva, hyväksytty ohjelmistorevisio; vanhoja promptitiedostoja ei muuteta.
 
 - **1.12.0 – 4.12.2026:** lisättiin yleisprompti 2.1.1 ja käynnistysprompti 1.2.0. Molemmat käyttävät uusia operatiivisia haaranimiä `inbox` ja `arkisto`. Korjattiin yleispromptin tuottajaversion ristiriita sekä HTML-elementtien kirjoitusasut versiossa 2.1.1.
 
@@ -122,9 +118,10 @@ Aiemman version palauttaminen tehdään uutena hallittuna version käyttöönott
 - **1.0.0 – 2026-11-20:** palautettu ajastettujen käynnistyskehotteiden tehtäväkohtainen versionhallinta ja määritelty tiedostorakenne, rekisteri, semanttinen versionumerointi, käyttöönoton vahvistus sekä ajon alun tarkistus.
 
 
-## ChatGPT startup prompt
+## ChatGPT-tuottajan käynnistys
 
-- `startup/aiheseurain-chatgpt-producer-startup/v1.2.0.txt` is the simplified startup prompt for the future ChatGPT Scheduled Task.
-- Its registry status is `planned`; the user must separately approve creating or changing the scheduled task. The prompt does not use a reservation service or wait for Actions.
-- The producer reads the active task and its exact referenced revisions, checks for an existing inbox delivery, performs the research and writes one atomic delivery commit. A push to `inbox` starts the receiver independently. The producer does not wait for the receiver.
-- Claim/lease/heartbeat request schemas, scripts, tests, reusable workflow and instance template were removed because they served only multi-producer coordination, which is not needed with one producer.
+- Pysyvä, ajoitettuun tehtävään kopioitava käynnistin on `startup/aiheseurain-chatgpt-producer-startup.txt`.
+- Käynnistin hakee jokaisella ajolla ohjelmistorepon `main)-haarasta tiedoston `startup/aiheseurain-chatgpt-producer-startup/current.txt` ja noudattaa sen ajantasaisia ohjeita.
+- `current.txt` voi muuttua ilman, että ajoitetun tehtävän promptia tarvitsee päivittää.
+- Käynnistimen kopioiminen ChatGPT:n ajoitettuun tehtävään ja itse ajoitetun tehtävän luominen edellyttävät käyttäjän erillistä hyväksyntää. Ajoitettua tehtävää ei ole luotu.
+- Yleiskäyttöisen tuottajapromptin kanoninen versio on 2.1.2. Tehtäväkohtainen käyttö sidotaan tehtäväpyynnön ilmoittamaan muuttumattomaan ohjelmistorevisioon.
