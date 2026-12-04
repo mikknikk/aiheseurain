@@ -3,14 +3,14 @@
 # Yleiskäyttöisen v2-tuottajapromptin suunnitelma
 
 **Versio:** 1.0.12  
-**Tila:** yleiskäyttöinen tuottajaprompti 2.0.9 ja startup-prompti 1.1.1 on rekisteröity. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Startup-prompti pysyy planned-tilassa eikä tuottajaa tai ajoitettua tehtävää ole aktivoitu.  
+**Tila:** yleiskäyttöinen tuottajaprompti 2.1.2 on rekisteröity; pysyvä ChatGPT-käynnistin hakee ajantasaiset käynnistysohjeet repositoriosta. Yhden tuottajan mallista on poistettu claim-, lease-, heartbeat- ja handoff-mekanismit. Instanssin ohjelmistokiinnityksen validointi ja koko elinkaaren integraatiotestaus ovat vielä kesken. Startup-prompti pysyy planned-tilassa eikä tuottajaa tai ajoitettua tehtävää ole aktivoitu.  
 **Päivitetty:** 4.12.2026
 
 ## 1. Tavoite
 
 Määritellään Aiheseuraimen ensimmäinen yleiskäyttöinen tuottajaprompti, joka käsittelee tehtäväpyynnön 2.0.0 ja tuottaa toimitusmetatiedot 2.2.0. Prompti ei saa olettaa, että kaikki tehtävät ovat uutisraportteja tai että jokainen tulos julkaistaan RSS-syötteeseen.
 
-Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa `prompts/producer/aiheseurain-general-producer/v2.0.9.txt`.
+Tämä dokumentti määrittelee promptin vastuut, tehtäväluokkakohtaisen toimintamallin, tiedostopolun, rekisteritietueen ja turvallisuusrajat. Varsinainen suoraan käytettävä promptiteksti on versionhallinnassa tiedostossa `prompts/producer/aiheseurain-general-producer/v2.1.2.txt`.
 
 ## 2. Promptin identiteetti ja versio
 
@@ -19,10 +19,10 @@ Pysyvä tunniste ja tiedostopolku:
 - prompt_id: aiheseurain-general-producer
 - prompt_type: producer
 - nimi: Yleiskäyttöinen tuottaja
-- kanoninen versio: 2.0.9
-- tiedosto: `prompts/producer/aiheseurain-general-producer/v2.0.9.txt`
+- kanoninen versio: 2.1.2
+- tiedosto: `prompts/producer/aiheseurain-general-producer/v2.1.2.txt`
 
-Versio 2.0.9 lukee aktiivisen tehtävän manifestin osoittamista täsmällisistä repository-, branch-, path- ja revision-viitteistä. Se ei oleta tehtäväsnapshotin ja runin sijaitsevan samassa haarassa. Aiemmat promptiversiot säilyvät muuttumattomina.
+Versio 2.1.2 erottaa tehtäväsnapshotin muuttumattoman revision run-tietueen muuttuvasta operatiivisesta tilasta. Snapshot luetaan manifestin ilmoittamasta repository-, branch-, path- ja revision-viitteestä. Run luetaan erillisestä repository-, branch- ja path-viitteestä ja sen sisältö tarkistetaan manifestin ilmoittamaa SHA-256-tiivistettä vasten. Run-viitteen sisältötiivistettä ei käsitellä tehtäväsnapshotin revisiona. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 Promptin tunniste ei sisällä versiota. Uudet yhteensopimattomat muutokset saavat uuden MAJOR-version ja uuden tiedoston. Aiemmat promptitiedostot säilyvät muuttumattomina.
 
