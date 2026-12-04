@@ -109,7 +109,7 @@ jobs:
           set -euo pipefail
           python software/scripts/scan_public_repository.py \
             --repo-root public \
-            --policy software/config/security/instance-public-paths.json \
+            --policy public/config/security/instance-public-paths.json \
             --repository "$GITHUB_REPOSITORY" \
             --report "$RUNNER_TEMP/a16-repository.json"
           python software/scripts/check_security_configuration.py \
