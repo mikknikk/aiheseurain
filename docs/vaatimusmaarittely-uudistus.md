@@ -1,8 +1,8 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.123  
+**Versio:** 0.12.124  
 **Tila:** vaatimusmäärittelyn tavoitetila; yleiskäyttöisen tiedonkeruun ja julkaisemisen periaate hyväksytty 1.12.2026; yksityiskohtaiset tietosopimusmuutokset toteutetaan vaiheistetusti  
-**Päiväys:** 3.12.2026  
+**Päiväys:** 4.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
 **Suunnitteluperiaate:** mahdollisimman yksinkertainen ja luotettava  
 **Kohderepositorio:** `mikknikk/aiheseurain`  
@@ -322,7 +322,7 @@ Ylläpitotehtävä voi olla completed, vaikka sen ehdotus olisi hylätty tai sit
 - Vastaanottava julkaisukerros validoi itemin ja lisää sen oikean aiheen syötteeseen.
 - Tuottaja ei muodosta eikä palauta koko RSS-syötettä.
 - Aiemmin julkaistujen itemien sisältöä, GUID-tunnisteita tai järjestystä ei muuteta.
-- Raporttituottaja lukee aiemmat raportit ennen uuden raportin muodostamista ja välttää saman asian toistamista ilman olennaista uutta tietoa.
+- Raporttituottaja lukee aiemmat raportit ennen uuden raportin muodostamista ja vertaa uusia havaintoja niihin. Raportointijakson `from`- ja `to`-arvot rajaavat normaalin uuden uutisoinnin tarkastelujakson, mutta `from` ei ole tapahtumien ehdoton ikäraja: myös jaksoa vanhempi tapahtuma voidaan raportoida, jos sitä ei ole aiemmissa raporteissa käsitelty. Tällainen aiempi tapahtuma erotetaan raportissa varsinaisen seurantajakson uutisista, sen todellinen tapahtuma-aika ilmoitetaan ja mukaan ottamisen peruste kuvataan. Aiemmin raportoidusta tapahtumasta voidaan julkaista uusi tieto, jos siihen on tullut olennainen, tilannekuvaa muuttava päivitys tai korjaus. Muuttumatonta, jo raportoitua asiaa ei toisteta. Tapahtuman alkuperäinen ajankohta ja uuden tiedon julkaisu- tai havaintoajankohta pidetään erillään.
 - Olennainen täydennys tai korjaus julkaistaan uutena erillisenä iteminä, jossa kerrotaan avoimesti korjauksen tai täydennyksen luonne ja viitataan alkuperäiseen julkaisuun.
 - Jokaisella korjauspäivityksellä on oma GUID; alkuperäinen item säilyy muuttumattomana.
 - RSS/XML validoidaan jokaisen julkaisun yhteydessä.
@@ -852,6 +852,8 @@ Promptit ovat suoraan muokattavia tekstitiedostoja. Niille ei ylläpidetä erill
 Pysyvän käynnistimen kopioiminen tai muuttaminen ChatGPT:n ajoitetussa tehtävässä edellyttää käyttäjän nimenomaista hyväksyntää. Repositoriossa päivittyvän `current.txt`-ohjeen muuttaminen ei itsessään muuta ajastusta, aikavyöhykettä, muita tehtäväasetuksia tai kohdekeskustelua.
 
 ## 15. Muutokset
+
+- **0.12.124 – 4.12.2026:** täsmennettiin seurantajakson alkua koskeva sääntö: jaksoa vanhemmat aiemmin raportoimattomat tapahtumat ja olennaisesti muuttuneet vanhat tapahtumat voidaan raportoida, mutta muuttumatonta jo raportoitua sisältöä ei toisteta. Aikavälin ulkopuoliset täydennykset erotetaan varsinaisesta seurantajaksosta ja niiden todelliset ajankohdat ilmoitetaan.
 
 - **0.12.122 – 3.12.2026:** nimettiin RSS-lukija uudelleen Lukijaksi ja laajennettiin sen vaatimus lukemaan RSS:n lisäksi Aiheseuraimen tuottamia muita julkisiksi lukuaineistoiksi määriteltyjä tiedostomuotoja. Määriteltiin vähimmäistueksi itsenäinen HTML sekä julkiseksi lukuaineistoksi erikseen hyväksytty rakenteinen JSON; formaattituki perustuu laajennettaviin formaattikohtaisiin lukijoihin. Sisäiset toimituspaketit ja arkistoaineistot rajattiin Lukijan ulkopuolelle.
 
