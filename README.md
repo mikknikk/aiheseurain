@@ -4,6 +4,8 @@ Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käs
 
 ## Suunnittelu, toteutus ja testaus
 
+- [V2-only-migraatio](docs/v2-only-migraatio.md) määrittelee hyväksytyn tavoitetilan: V2 on järjestelmän ainoa toimintamalli ja V1 poistetaan.
+
 - [Uudistettu vaatimusmäärittely](docs/vaatimusmaarittely-uudistus.md) kuvaa järjestelmän toiminnalliset ja laadulliset vaatimukset.
 - [Toteutussuunnitelma](docs/toteutussuunnitelma.md) kokoaa hyväksytyt arkkitehtuuriratkaisut, toteutusvaiheistuksen ja testauksen tavoitteet.
 - [Testausohje](docs/testaus.md) kokoaa testikokonaisuudet, suorituskomennot, CI-käytännöt ja kattavuuden rajat.
