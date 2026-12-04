@@ -96,6 +96,22 @@ class PagesWorkflowTests(unittest.TestCase):
             verify_names.index("Record verification result in canonical run history"),
         )
 
+    def test_missing_legacy_archive_runs_directory_is_supported(self):
+        steps = self.workflow["jobs"]["prepare"]["steps"]
+        archive_adds = [step["run"] for step in steps if "git -C archive add" in step.get("run", "")]
+        self.assertTrue(archive_adds)
+        for command in archive_adds:
+            if "git -C archive add runs/" in command:
+                self.assertIn("if [[ -d archive/runs ]]; then", command)
+        intent = next(step for step in steps if step["name"] == "Persist publication intents before public writes")
+        self.assertIn("git -C archive add publication-intents/", intent["run"])
+        self.assertIn("if [[ -d archive/runs ]]; then", intent["run"])
+
+    def test_verify_job_supports_missing_legacy_archive_runs_directory(self):
+        steps = self.workflow["jobs"]["verify"]["steps"]
+        record = next(step for step in steps if step["name"] == "Record verification result in canonical run history")
+        self.assertIn("if [[ -d archive/runs ]]; then", record["run"])
+
 
 if __name__ == "__main__":
     unittest.main()
