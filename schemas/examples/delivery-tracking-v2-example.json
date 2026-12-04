@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.3.0",
   "task_class": "tracking",
   "run_id": "20261202-090003-p0200-example-topic-v2-research",
   "delivery_id": "d3e8b3c2-9d20-4e56-9e10-8fbd2b1a7c44",
@@ -44,7 +44,8 @@
       "target_id": "rss-example",
       "artifact_ids": [
         "research-report"
-      ]
+      ],
+      "publication_id": "example-topic-research"
     }
   ],
   "quality_checks": [
@@ -66,7 +67,7 @@
     "result_status": "success",
     "period": {
       "from": "2026-11-25T09:00:00+02:00",
-      "to": null
+      "to": "2026-12-02T09:05:00+02:00"
     },
     "source_checks": [],
     "observations": []
