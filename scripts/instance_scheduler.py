@@ -999,6 +999,7 @@ def process_instance(
         if run.get("schema_version") == "2.0.0"
         and run.get("task_lifecycle") in {"pending", "running", "waiting_approval"}
     ]
+    timeout_events: list[dict[str, Any]] = []
     active_v2.sort(key=lambda item: (parse_time(item["issued_at"]), item["run_id"]))
     for active_run in active_v2:
         active_task_path = root / "data/producer/tehtava.json"
