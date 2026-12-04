@@ -215,13 +215,6 @@
           }
         }
       }
-    },
-    "legacy_ids": {
-      "type": "array",
-      "uniqueItems": true,
-      "items": {
-        "$ref": "../common/primitives.schema.json#/$defs/uuidv4"
-      }
     }
   },
   "required": [
