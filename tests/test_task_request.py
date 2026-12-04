@@ -393,6 +393,25 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         delivery["class_result"]["period"]["to"] = None
         self.assertTrue(any("missing_actual_end" in error for error in self.validate_task(task, delivery=delivery)))
 
+    def test_maintenance_delivery_copies_trigger_into_task_ref(self):
+        task = self.maintenance_task()
+        example_path = Path(__file__).resolve().parents[1] / "schemas/examples/delivery-maintenance-v2-example.json"
+        delivery = json.loads(example_path.read_text(encoding="utf-8"))
+        delivery["run_id"] = task["run_id"]
+        delivery["instance_revision"] = task["instance_revision"]
+        delivery["task_ref"] = {
+            "maintenance_task_id": task["maintenance_task_id"],
+            "maintenance_type_id": task["maintenance_type_id"],
+            "scope": task["scope"],
+            "trigger": task["trigger"],
+        }
+        delivery["artifacts"] = []
+        delivery["publication_requests"] = []
+        delivery["quality_checks"] = []
+        delivery["result"]["started_at"] = task["issued_at"]
+        delivery["result"]["completed_at"] = "2026-12-01T12:30:00+02:00"
+        self.assertEqual(self.validate_task(task, delivery=delivery), [])
+
     def test_v2_run_must_match_task_ref_and_trigger(self):
         task = self.maintenance_task()
         run = self.run_for_task(task)
