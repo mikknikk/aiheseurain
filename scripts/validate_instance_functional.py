@@ -141,8 +141,10 @@ def validate_v2_task_request(task, task_path, instance_root, software_root, revi
                 continue
             if safe(root, reference.get("path")) is None:
                 errors.append(f"{task_path} | {field}[{index}].path | missing_file | tiedostoa ei löydy ilmoitetusta repositoriosta ja revisiosta")
-            if reference.get("revision") != revision_for(repository):
-                errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | tiedostoviittauksen revisio ei vastaa repositorion tehtävärevisiota")
+            # Ohjelmistoviittaukset ratkaistaan aina nykyisestä software/main-haarasta.
+            # Vain instanssiviittauksen revisio kuuluu tehtävän lukittuun snapshotiin.
+            if repository == "instance" and reference.get("revision") != revision_for("instance"):
+                errors.append(f"{task_path} | {field}[{index}].revision | revision_mismatch | instanssitiedostoviittauksen revisio ei vastaa tehtävän instanssirevisiota")
             if field == "inputs" and reference.get("kind") == "source_registry" and (repository != "instance" or reference.get("path") != "data/sources/registry.json"):
                 errors.append(f"{task_path} | inputs[{index}] | revision_mismatch | lähderekisterin on oltava tehtävän instanssirevisiossa")
 
