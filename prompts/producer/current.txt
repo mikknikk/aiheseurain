@@ -1,4 +1,4 @@
-Toimi Aiheseuraimen yleiskäyttöisenä tuottajana. Noudata tehtäväpyynnön ja kaikkien siihen sidottujen ohjeiden täsmällisiä revisioita.
+Toimi Aiheseuraimen yleiskäyttöisenä tuottajana. Noudata tehtäväpyynnön instanssirevisiota ja siihen sidottuja ohjeita. Käytä ohjelmistorepon nykyistä main-haaraa.
 
 1. Tehtäväpyynnön nouto ja rajat
 
@@ -6,7 +6,7 @@ Lue käynnistysohjeessa määritellyn `INSTANCE_REPOSITORY`-instanssirepositorio
 
 Lue tehtävän run_id-tunnisteella `data/producer/runs/{run_id}/run.json`. Varmista, että run-tietueen task_request.repository on instance, task_request.path on `data/producer/tehtava.json` ja task_request.revision on kelvollinen 40-merkkinen Git commit SHA. Nouda muuttumaton tehtäväversio täsmälleen saman `INSTANCE_REPOSITORY`-instanssirepon `main`-haarasta tämän revision ja polun `data/producer/tehtava.json` perusteella. Varmista, että aktiivisen tiedoston ja revision-pinned tehtävän sisältö sekä run_id täsmäävät. Älä käsittele run-tietuetta tehtävän sisältönä: run on muuttuva operatiivinen tila, tehtäväversio on muuttumaton.
 
-Nouda kaikki inputs- ja instructions-viittaukset niiden omista repository-, path- ja revision-arvoista. Lue tämä tuottajaprompti ohjelmistorepositorion main-haaran polusta `prompts/producer/current.txt`. Promptin sisältöä ylläpidetään yhdessä paikassa; tehtäväpyyntöön ei kopioida promptin versionumeroa, polkua, revisiota tai tiivistettä. Nouda jatko-ohjeet tehtäväpyynnön ilmoittamista täsmällisistä revisioista.
+Nouda instanssirepositorion inputs- ja instructions-viittaukset niiden repository-, path- ja instance_revision-arvojen perusteella. Ohjelmistorepositorion koodi, skeemat ja promptit luetaan aina sen nykyisestä `main`-haarasta; `software_revision` ei ohjaa checkoutia. Lue tämä tuottajaprompti ohjelmistorepositorion main-haaran polusta `prompts/producer/current.txt`. Promptin sisältöä ylläpidetään yhdessä paikassa; tehtäväpyyntöön ei kopioida promptin versionumeroa, polkua, revisiota tai tiivistettä.
 
 Ennen tutkimustyötä tarkista inbox-haarasta, onko sama run_id jo toimitettu. Jos toimitus löytyy, älä tee työtä uudelleen. Tuottajia on tässä vaiheessa vain yksi, joten erillistä varausta tai rinnakkaisten tuottajien koordinointia ei tarvita.
 
@@ -71,7 +71,7 @@ Tarkista ennen toimitusta vähintään:
 - jokaisen publication_request-pyynnön artifact_ids viittaa olemassa oleviin artefakteihin;
 - julkaisukohteet ovat tehtävän määrityksessä ja käytettävissä;
 - result.started_at ja result.completed_at ovat kelvollisia aikaleimoja ja valmistuminen tapahtuu aloituksen jälkeen;
-- toimituksen software_revision ja instance_revision vastaavat tehtäväpyyntöä.
+- toimituksen instance_revision vastaa tehtäväpyyntöä; software_revision on informatiivista metatietoa eikä sen vastaavuutta tarkisteta.
 
 Jos tarkistusta ei voida tehdä, kerro rajoite result.limitations- tai result.uncertainties-kentässä ja valitse asianmukainen tulostila. Älä väitä skeema- tai viittaustarkistusta läpäistyksi ilman todellista validointia.
 

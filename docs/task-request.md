@@ -36,7 +36,7 @@ instance_revision on erillinen instanssimääritysten lähderevisio, johon teht�
 
 Tehtäväpyynnön `software_revision` on vain tehtävän luonnissa käytetyn ohjelmiston informatiivinen revisiotieto. Sitä ei verrata käsittelyn aikana käytössä olevaan ohjelmistorevisioon, eikä ohjelmiston `main`-haaran päivittyminen estä tehtävän käsittelyä. `instance_revision` yksilöi tehtävän muodostamishetken instanssimääritykset ja niiden muuttumattomat lähteet.
 
-Vastaanoton ainoa tehtävän, run-tietueen ja toimituksen välinen revisiovertailu varmistaa, että kaikki kolme ilmoittavat samat alkuperärevisiot. Vertailu tehdään yhdessä paikassa vastaanoton yhdistetyssä validoinnissa. Toimituksen sisäisten artefakti- ja julkaisupyyntöviittausten tarkistus ei toista tätä vertailua. Tehtävän omat tiedosto- ja ohjeviittaukset ratkaistaan edelleen täsmällisistä lähderevisioista.
+Vastaanotto tarkistaa tehtävän, run-tietueen ja toimituksen välisen instanssirevision yhtäpitävyyden. Ohjelmistorevisiota ei käytetä yhteensopivuus- tai vastaanottorajana. Tehtävän instanssitiedosto- ja ohjeviittaukset sidotaan täsmälliseen instanssirevisioon; ohjelmistokoodi ja skeemat luetaan aina ohjelmistorepon `main`-haarasta.
 
 ### V2 Tracking
 
@@ -107,7 +107,7 @@ Jokainen `inputs`-, `instructions`- ja `profiles`-viittaus sisältää `reposito
 
 - `software_revision` kertoo tehtävän luonnissa käytetyn ohjelmistorevision, mutta ei kiinnitä tehtävää siihen eikä rajoita myöhempää käsittelyä.
 - `instance_revision` rajaa instanssin määritykset, profiilit, lähderekisterin ja instanssiohjeet.
-- Viittauksen `revision` on oltava sama kuin kyseisen repositorion tehtäväpyynnössä ilmoitettu revisio.
+- Instanssirepositorion viittauksen `revision` on oltava sama kuin tehtäväpyynnön `instance_revision`. Ohjelmistorepositorion koodi ja skeemat luetaan nykyisestä `main`-haarasta.
 - `history.revision` on poikkeuksellisesti oma instanssirevision historiapisteensä.
 
 ## Asetussnapshot ja vastuut

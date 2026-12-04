@@ -233,16 +233,17 @@ class V2ReceiverTests(unittest.TestCase):
             result = validate_delivery_packet(delivery, task, run, root)
             self.assertEqual(result["status"], "passed", result["errors"])
 
-    def test_software_revision_difference_does_not_block_delivery(self):
+    def test_task_run_delivery_revision_mismatch_is_reported_once(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             delivery, task, run = self.fixture(root)
-            # Ohjelmistorevisio on metatietoa, ei tehtävän yhteensopivuusraja.
-            task["software_revision"] = "a" * 40
             delivery["software_revision"] = "d" * 40
-            run["software_revision"] = "d" * 40
             result = validate_delivery_packet(delivery, task, run, root)
-            self.assertEqual(result["status"], "passed", result["errors"])
+            mismatches = [
+                error for error in result["errors"]
+                if error == "software_revision_mismatch"
+            ]
+            self.assertEqual(mismatches, ["software_revision_mismatch"])
 
     def test_duplicate_delivery_is_idempotent_and_conflicting_reuse_is_detected(self):
         with tempfile.TemporaryDirectory() as temp:
