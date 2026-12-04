@@ -95,7 +95,7 @@ jobs:
           python software/scripts/archive_terminal_v2_run.py \
             --phase finalize --main-root main --archive-root archive \
             --archive-revision "$ARCHIVE_REVISION"
-          git -C main add -A -- data/producer/tasks data/producer/runs data/producer/active-task.json data/producer/archive-receipts
+          git -C main add -A -- data/producer/tehtava.json data/producer/runs data/producer/archive-receipts
           if ! git -C main diff --cached --quiet; then
             git -C main config user.name "github-actions[bot]"
             git -C main config user.email "41898282+github-actions[bot]@users.noreply.github.com"
