@@ -454,10 +454,15 @@ class TaskRequestFunctionalTests(unittest.TestCase):
         task["history"]["revision"] = "main"
         self.assertTrue(any("history.revision" in error for error in self.validate_task(task)))
 
-    def test_file_reference_revision_must_match_repository_revision(self):
+    def test_software_file_reference_revision_is_informational(self):
         task = self.tracking_task()
-        task["instructions"][0]["revision"] = self.instance_sha
-        self.assertTrue(any("instructions[0].revision" in error for error in self.validate_task(task)))
+        task["instructions"][0]["revision"] = "d" * 40
+        self.assertFalse(any("instructions[0].revision" in error for error in self.validate_task(task)))
+
+    def test_instance_file_reference_revision_must_match_task_snapshot(self):
+        task = self.tracking_task()
+        task["instructions"][1]["revision"] = self.software_sha
+        self.assertTrue(any("instructions[1].revision" in error for error in self.validate_task(task)))
 
     def test_missing_canonical_task_means_no_active_task(self):
         self.assertEqual(validate(self.instance, self.software, self.revisions), [])
