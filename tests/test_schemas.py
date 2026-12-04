@@ -124,6 +124,20 @@ class SchemaContractTests(unittest.TestCase):
         candidate["class_result"]["period"]["to"] = None
         self.assertTrue(validate_data(candidate, schema, self.catalog, "tracking-delivery-v2"))
 
+    def test_source_discovery_modes_match_runtime_contract(self):
+        for relative in (
+            "configuration/task-type-config/news-report.schema.json",
+            "configuration/task-type-config/event-monitor.schema.json",
+        ):
+            schema = SCHEMAS / relative
+            valid = {
+                "source_discovery": {"mode": "use_unregistered"},
+                "source_registry_addition": {"mode": "propose"},
+            }
+            self.assertEqual(validate_data(valid, schema, self.catalog, relative), [])
+            invalid = {"source_discovery": {"mode": "enabled"}}
+            self.assertTrue(validate_data(invalid, schema, self.catalog, relative))
+
     def test_v2_task_classes_are_exclusive(self):
         candidate = self.load_example("examples/task-production-v2-example.json")
         candidate["tracking_id"] = "77cf6e4d-c78e-40b7-9031-c269aca1e1e0"
