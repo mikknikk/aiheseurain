@@ -271,7 +271,7 @@ V1-run-tietueet säilyvät muuttumattomina. V2-malli erottaa tuottajan tuloksen,
 
 **Tila: valmis.** Suunnittelutiketti #315 ja toteutustiketti #316 on suljettu. Prompti on tallennettu ja rekisteröity, mutta sitä ei ole aktivoitu. V1-promptia, ajastusta, käynnistyspromptia tai kohdekeskustelua ei muutettu. Promptin testauksen yhteydessä olemassa olevien esimerkkitestien sisältö tarkistettiin, mutta erillistä testiajoa ei vahvistettu.
 
-**Tuotokset:** versionhallittu yleiskäyttöinen tuottajaprompti ja täsmälliset ohjeviittaukset.
+**Tuotokset:** yksi muokattava yleinen tuottajaprompti ja tehtäväkohtaisten ohjeiden täsmälliset revisioviittaukset.
 
 **Riippuvuudet:** v2-prompti perustuu vaiheiden 7–8 sopimuksiin. Promptien versionhallinnassa noudatetaan `prompts/README.md`-ohjetta. Ajastettuja tehtäviä tai kohdekeskusteluja ei muuteta.
 
