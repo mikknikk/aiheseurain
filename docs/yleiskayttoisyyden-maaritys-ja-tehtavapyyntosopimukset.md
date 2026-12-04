@@ -7,7 +7,7 @@
 
 Aihe, tehtävätyyppi, profiili, lähderekisteri, ylläpitotehtävä ja erillinen tuotantotehtävä ovat erillisiä määrityksiä. Niiden väliset viitteet ovat tunnistepohjaisia. Tehtäväpyyntöön tallennetaan ratkaistut asetukset ja revisiosidonnaiset viitteet, jotta tuottajan ei tarvitse yhdistää määrityksiä itse.
 
-Aktiiviset aiheet ja tehtävätyypit käyttävät V2-skeemoja. Profiilien, tuotantotehtävien ja ylläpitotehtävien skeemaversiot ovat niiden omien määritystietomallien versioita, eivät V1-järjestelmän rinnakkaisia toteutuspolkuja.
+Aktiiviset aiheet ja tehtävätyypit käyttävät V2-skeemoja. Profiilien, tuotantotehtävien ja ylläpitotehtävien skeemaversiot ovat niiden omien määritystietomallien versioita.
 
 ## Tehtäväpyyntö
 
