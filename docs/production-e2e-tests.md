@@ -30,7 +30,7 @@ Testi käy vaiheet järjestyksessä ja merkitsee kunkin erikseen onnistuneeksi t
 8. GitHub Pages -aineiston rakentaminen ja julkaistun HTML:n sekä sen tiivisteen paikallinen todentaminen.
 9. Terminaalisen tehtävän, runin ja tapahtumahistorian arkistointi sekä aktiivisen tehtävän poistaminen vasta arkistokuitin jälkeen.
 
-Onnistuneen testin tulosteessa on `E2E_STAGE_REPORT`-JSON, jossa kaikkien yhdeksän vaiheen tilana on `passed`. Epäonnistuminen nimeää ensimmäisen pysähtyneen vaiheen.
+Onnistuneen testin tulosteessa on `E2E_STAGE_REPORT`-JSON, jossa kaikkien 13 tarkistuspisteen tilana on `passed`; tarkistuspisteet ryhmittyvät yhdeksään prosessivaiheeseen. Epäonnistuminen nimeää ensimmäisen pysähtyneen vaiheen.
 
 ## Rajaus
 
