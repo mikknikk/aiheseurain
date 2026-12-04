@@ -94,7 +94,7 @@ python -m unittest tests.test_task_queue tests.test_instance_scheduler -v
 python scripts/validate_schemas.py --queue-checks-jsonl data/queue-checks.jsonl
 ```
 
-Testit kattavat luokkien peräkkäisrajan, luokan sisäisen ikäjärjestyksen, tulevat ja vanhentuneet ehdokkaat, virheellisen ehdokkaan ohittamisen, vakaat tasatilanteet, cron- ja kalenterivälit, kesä-/talviajan, maintenance-triggerien kertakulutuksen, tehtäväpyynnön ja run-tietueen muodostuksen, aktiivisen tehtävän määräajan, retry-rajojen snapshot-sidonnaisuuden, deterministisen jitterin, retry_state-tilasiirtymät ja retry-määräajan ylityksen sekä Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen ja fast-forward-tarkistuksen.
+Testit kattavat luokkien peräkkäisrajan, luokan sisäisen ikäjärjestyksen, tulevat ja vanhentuneet ehdokkaat, virheellisen ehdokkaan ohittamisen, vakaat tasatilanteet, cron- ja kalenterivälit, kesä-/talviajan, maintenance-triggerien kertakulutuksen, tehtäväpyynnön ja run-tietueen muodostuksen, aktiivisen tehtävän määräajan, retry-rajojen snapshot-sidonnaisuuden, deterministisen jitterin, retry_state-tilasiirtymät ja retry-määräajan ylityksen sekä Git CAS -pushin onnistumisen, kilpailevan kirjoituksen hylkäämisen ja fast-forward-tarkistuksen. Koko production-polku tehtävänantopyynnöstä HTML-raportin vastaanottoon, arkistointiin, julkaisucommitin tiivistevarmennukseen ja Pages-build-artifaktiin testataan lisäksi komennolla `python -m unittest tests.test_production_e2e -v`; testiaineisto ja vaiheraportti on kuvattu dokumentissa `docs/production-e2e-tests.md`.
 
 
 ## V2-production-jonon rajaukset
