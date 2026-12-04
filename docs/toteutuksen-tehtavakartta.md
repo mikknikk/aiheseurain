@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.133  
+**Versio:** 0.1.134  
 **Päiväys:** 4.12.2026  
-**Tila:** V2-only-migraatio valmis; Muumi-aiheen V2-määritys odottaa RSS-syötteen julkisen osoitteen siirtopäätöstä.
+**Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu, ensimmäinen V2-tehtävä odottaa cronin normaalia käsittelyä.
 
 ## Nykyinen toimintamalli
 
@@ -12,7 +12,7 @@ Aiheseurain käyttää yhtä V2-tehtäväelinkaarta kaikille tehtäväluokille:
 - `production`: erillinen tutkimus- tai sisällöntuotantotehtävä;
 - `maintenance`: järjestelmän, määritysten tai lähderekisterin ylläpitotehtävä.
 
-Kaikki tehtäväluokat käyttävät samaa tehtäväpyyntöä, jonoa, run-tietuetta, tapahtumahistoriaa, toimituskuorta, vastaanottoa, arkistointia ja julkaisuketjua. V1:n aktiiviset runtime-skeemat, tehtäväpolut, validointi- ja workflow-toteutukset on poistettu. Git-historia ja arkistoidut aineistot säilyvät muuttumattomina.
+Kaikki tehtäväluokat käyttävät samaa tehtäväpyyntöä, jonoa, run-tietuetta, tapahtumahistoriaa, toimituskuorta, vastaanottoa, arkistointia ja julkaisuketjua. V1:n aktiiviset runtime-skeemat, tehtäväpolut, validointi- ja workflow-toteutukset on poistettu. Git-historia säilyy; vanhat ajo- ja arkistotiedot voidaan poistaa ennen V2-käyttöönottoa.
 
 V2-only-migraation tavoitetila ja sopimukset ovat dokumentissa [V2-only-migraatio](v2-only-migraatio.md).
 
@@ -38,7 +38,7 @@ Ulkoinen cron ja sen aikavyöhyke säilytettiin ennallaan. Ajoitettu ChatGPT-rap
 
 ## Muumi-seurannan ensimmäinen V2-pilotti
 
-Muumi-aiheen V2-määritys on luotu instanssiin `mikknikk/aiheseuranta`, mutta aihe on tilapäisesti pois käytöstä RSS-syötteen julkisen osoitteen siirtopäätökseen asti:
+Muumi-seuranta on aktivoitu instanssissa `mikknikk/aiheseuranta`:
 
 - aihe: `muumit`;
 - tehtävätyyppi: `news-report`;
@@ -50,7 +50,7 @@ Muumi-aiheen V2-määritys on luotu instanssiin `mikknikk/aiheseuranta`, mutta a
 - raportointiväli: yksi päivä;
 - julkaisumuoto: RSS.
 
-Seuraavan raportin `period.from) johdetaan aina edellisen hyväksytyn toimituksen toteutuneesta `period.to)-arvosta. Aiemmin raportoimattomat vanhemmat tapahtumat ja olennaiset uudet kehitykset voidaan sisällyttää; muuttumattomia tapahtumia ei toisteta tarpeettomasti.
+Ensimmäisen raportointijakson alku on 1.12.2026 ja päättymisaika on avoin. Seuraavan raportin `period.from` johdetaan aina edellisen hyväksytyn toimituksen toteutuneesta `period.to`-arvosta. Aiemmin raportoimattomat vanhemmat tapahtumat ja olennaiset uudet kehitykset voidaan sisällyttää; muuttumattomia tapahtumia ei toisteta tarpeettomasti.
 
 Lähdehaku voi käyttää lähderekisterin ulkopuolisia lähteitä kyseisessä ajossa. Pysyvät lähderekisterimuutokset eivät ole käytössä ennen ihmisen hyväksyntään perustuvan ylläpitoketjun valmistumista (#334).
 
@@ -58,7 +58,7 @@ Lähdehaku voi käyttää lähderekisterin ulkopuolisia lähteitä kyseisessä a
 
 Ohjelmiston skeema-, yksikkö-, sopimus- ja päästä päähän -testit sekä nykyisen instanssin perustietojen, määritysten ja V2-tehtäväviittausten validointi läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279).
 
-V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. V2-tuottajan käyttöönoton ja Muumi-pilotin ensimmäisen toimituksen vastaanotto sekä julkaisu varmennetaan issueessa [#342](https://github.com/mikknikk/aiheseurain/issues/342).
+V2-only-migraation toteutustyöpaketit #346–#348 on suljettu. V2-tuottajan käyttöönoton ja Muumi-pilotin ensimmäisen toimituksen vastaanotto sekä julkaisu varmennetaan issueessa [#342](https://github.com/mikknikk/aiheseurain/issues/342). Vanha arkistoitu V2-testiajo, sen vastaanottotiedot ja jonotarkistushistoria poistettiin ennen pilotin aktivointia.
 
 ## Avoimet työt
 
