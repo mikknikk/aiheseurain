@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "instance_id": "77777777-7777-4777-8777-777777777777",
+  "name": "Aiheseurain E2E test",
+  "repository": "test/instance",
+  "timezone": "Europe/Helsinki",
+  "visibility": "private",
+  "queue_policy": {
+    "fairness": {
+      "max_consecutive_same_class": 2
+    },
+    "atomic_write": {
+      "max_conflict_retries": 3
+    },
+    "check_interval_minutes": 15
+  }
+}

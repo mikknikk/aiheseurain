@@ -1,0 +1,26 @@
+{
+  "schema_version": "2.0.0",
+  "topic_id": "test-topic",
+  "tracking_id": "77777777-7777-4777-8777-777777777778",
+  "task_type": "test-research",
+  "enabled": false,
+  "profiles": [
+    "test-profile"
+  ],
+  "interval": {
+    "value": 7,
+    "unit": "day"
+  },
+  "settings": {},
+  "source_registry": {
+    "repository": "instance",
+    "path": "data/sources/registry.json"
+  },
+  "source_selection": {
+    "mode": "inherit",
+    "entries": []
+  },
+  "instruction": "docs/topics/test-topic.md",
+  "initial_due_at": "2026-12-04T09:00:00+02:00",
+  "publication_targets": []
+}

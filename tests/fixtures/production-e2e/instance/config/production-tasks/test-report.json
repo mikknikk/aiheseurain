@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "production_task_id": "test-report",
+  "description": "Koko tuotantoprosessin E2E-testitehtävä.",
+  "enabled": true,
+  "task_type": "test-research",
+  "topic_id": "test-topic",
+  "profiles": [
+    "test-profile"
+  ],
+  "settings": {
+    "question": "Miten Aiheseuraimen raportintuotantoketju toimii?",
+    "scope": "Testaa tehtävänanto, raportti, lähdeaineisto, toimituksen vastaanotto ja HTML-julkaisu."
+  },
+  "inputs": [],
+  "publication_targets": [
+    {
+      "id": "test-report-html",
+      "format": "html",
+      "enabled": true,
+      "settings": {
+        "title": "Aiheseuraimen testiraportti",
+        "description": "Automaattisen päästä päähän -testin julkaisema testiraportti.",
+        "language": "fi"
+      }
+    }
+  ],
+  "instruction": "docs/production-tasks/test-report.md",
+  "execution": {
+    "mode": "manual"
+  },
+  "execution_policy": {
+    "task": {
+      "deadline_seconds": 86400,
+      "retry": {
+        "max_attempts": 1,
+        "initial_delay_seconds": 60,
+        "multiplier": 2,
+        "max_delay_seconds": 3600,
+        "jitter_percent": 0
+      }
+    },
+    "receiver": {
+      "deadline_seconds": 3600,
+      "retry": {
+        "max_attempts": 1,
+        "initial_delay_seconds": 30,
+        "multiplier": 2,
+        "max_delay_seconds": 1800,
+        "jitter_percent": 0
+      }
+    }
+  }
+}

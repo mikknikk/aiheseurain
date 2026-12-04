@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.2.0",
+  "task_class": "production",
+  "run_id": "{{RUN_ID}}",
+  "delivery_id": "{{DELIVERY_ID}}",
+  "software_revision": "{{SOFTWARE_REVISION}}",
+  "instance_revision": "{{INSTANCE_REVISION}}",
+  "producer": {
+    "id": "aiheseurain-e2e-test-producer",
+    "version": "1.0.0",
+    "model": "synthetic-test-producer",
+    "provider": "OpenAI"
+  },
+  "result": {
+    "started_at": "{{STARTED_AT}}",
+    "completed_at": "{{COMPLETED_AT}}",
+    "summary": "Synteettinen testiraportti tuotettiin päästä päähän -testiä varten.",
+    "limitations": [
+      "Sisältö on testiaineistoa eikä varsinainen tutkimustulos."
+    ],
+    "uncertainties": []
+  },
+  "artifacts": [
+    {
+      "artifact_id": "report-html",
+      "artifact_type": "report",
+      "media_type": "text/html",
+      "repository": "instance",
+      "path": "{{REPORT_PATH}}",
+      "sha256": "{{REPORT_SHA256}}",
+      "size_bytes": 0,
+      "title": "Aiheseuraimen testiraportti",
+      "description": "Synteettinen HTML-raportti E2E-testiä varten.",
+      "created_at": "{{COMPLETED_AT}}"
+    },
+    {
+      "artifact_id": "evidence-json",
+      "artifact_type": "evidence-register",
+      "media_type": "application/json",
+      "repository": "instance",
+      "path": "{{EVIDENCE_PATH}}",
+      "sha256": "{{EVIDENCE_SHA256}}",
+      "size_bytes": 0,
+      "title": "Testin lähde- ja väiterekisteri",
+      "description": "Synteettinen lähde- ja väiterekisteri.",
+      "created_at": "{{COMPLETED_AT}}"
+    }
+  ],
+  "publication_requests": [
+    {
+      "publication_request_id": "test-publication-request",
+      "target_id": "test-report-html",
+      "artifact_ids": [
+        "report-html"
+      ],
+      "publication_id": "test-raportti"
+    }
+  ],
+  "quality_checks": [
+    {
+      "check_id": "task-scope",
+      "status": "passed",
+      "details": "Testiraportti vastaa testitehtävänantoa."
+    },
+    {
+      "check_id": "artifact-integrity",
+      "status": "passed",
+      "details": "Artefaktien SHA-256-tiivisteet ja koot tarkistetaan."
+    }
+  ],
+  "task_ref": {
+    "production_task_id": "test-report",
+    "task_type": "test-research",
+    "topic_id": "test-topic"
+  },
+  "class_result": {
+    "result_status": "success",
+    "task_type_result": {
+      "source_count": 2,
+      "claim_count": 2,
+      "synthetic": true
+    }
+  }
+}

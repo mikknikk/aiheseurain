@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "77777777-7777-4777-8777-777777777779",
+  "production_task_id": "test-report",
+  "requester_id": "automated-e2e-test",
+  "requested_at": "2026-12-04T10:00:00+02:00",
+  "reason": "Automaattinen päästä päähän -testi tehtävän luonnista julkaisuun."
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "id": "test-profile",
+  "task_type": "test-research",
+  "description": "E2E-testien tutkimusprofiili.",
+  "settings": {
+    "scope": "Testiprofiilin mukainen rajattu tutkimus."
+  },
+  "instruction": "docs/profiles/test-profile.md"
+}

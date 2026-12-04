@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Synteettinen lähde- ja väiterekisteri E2E-testille; ei kuvaa todellista tutkimusnäyttöä.",
+  "sources": [
+    {
+      "source_id": "test-source-1",
+      "title": "Aiheseuraimen testidokumentaatio",
+      "url": "https://github.com/mikknikk/aiheseurain",
+      "source_type": "project_documentation"
+    },
+    {
+      "source_id": "test-source-2",
+      "title": "GitHub Pages -julkaisun testisopimus",
+      "url": "https://docs.github.com/en/pages",
+      "source_type": "platform_documentation"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "test-claim-1",
+      "claim": "Tehtävänanto tallennetaan aktiiviseksi tehtäväksi.",
+      "source_ids": [
+        "test-source-1"
+      ]
+    },
+    {
+      "claim_id": "test-claim-2",
+      "claim": "Julkaistu HTML voidaan tarkistaa sisältötiivisteellä.",
+      "source_ids": [
+        "test-source-1",
+        "test-source-2"
+      ]
+    }
+  ]
+}
