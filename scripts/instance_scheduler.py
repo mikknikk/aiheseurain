@@ -332,7 +332,7 @@ def maintenance_candidates(
         trigger["maintenance_task_id"] = maintenance_id
         mode = trigger.get("mode")
         if mode == "scheduled":
-            last_slot = max((scheduled_slots[key] for key in [maintenance_id, *definition.get("legacy_ids", [])] if key in scheduled_slots), key=parse_time, default=None)
+            last_slot = scheduled_slots.get(maintenance_id)
             not_before = None
             if last_slot:
                 not_before = local_stamp(parse_time(last_slot) + timedelta(minutes=1), ZoneInfo(timezone_name))
