@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate instance configuration
+    name: Validate V2-only instance configuration
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -21,6 +21,15 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           path: instance
+          persist-credentials: false
+
+      - name: Hae V2-arkistohaara
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ${{ github.repository }}
+          ref: arkisto
+          fetch-depth: 0
+          path: archive
           persist-credentials: false
 
       - name: Hae yhteinen ohjelmisto main-haarasta
@@ -65,70 +74,80 @@ jobs:
               echo "Varoitus: virheellinen manuaalipyyntö ohitetaan jonotuksessa: $request"
             fi
           done
+          for request in ../instance/data/production-requests/*.json; do
+            if ! python scripts/validate_schemas.py --schema schemas/queue/production-request.schema.json "$request"; then
+              echo "Varoitus: virheellinen production-pyyntö ohitetaan jonotuksessa: $request"
+            fi
+          done
 
-      - name: Ratkaise tehtäväpyynnön käyttämä instanssirevisio
+      - name: Ratkaise aktiivisen V2-tehtävän käyttämä instanssirevisio
         working-directory: software
         env:
           CURRENT_INSTANCE_REVISION: ${{ github.sha }}
         run: |
-          if [ -f ../instance/data/tehtava.json ]; then
-            INSTANCE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["instance_revision"])')
-            if ! git -C ../instance merge-base --is-ancestor "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION"; then
-              echo "Virhe: tehtäväpyynnön instanssirevisio ei ole nykyisen instanssirevision esi-isä."
-              exit 1
-            fi
-            if [ -n "$(git -C ../instance diff --name-only "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- config docs data/sources)" ]; then
-              echo "Virhe: tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut tehtävän muodostamisen jälkeen."
-              exit 1
-            fi
-            TRIGGER_MODE=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))')
-            if [ "$TRIGGER_MODE" = "manual" ]; then
-              TRIGGER_PATH="data/maintenance-requests/$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
-            elif [ "$TRIGGER_MODE" = "event" ]; then
-              SOURCE_RUN=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')
-              TRIGGER_PATH="runs/$SOURCE_RUN/events.jsonl"
-            else
-              TRIGGER_PATH=""
-            fi
-            if [ -n "$TRIGGER_PATH" ] && [ -n "$(git -C ../instance diff --name-only "$INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "$TRIGGER_PATH")" ]; then
-              echo "Virhe: tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
-              exit 1
-            fi
-          else
-            INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
-          fi
           if [ -f ../instance/data/producer/tehtava.json ]; then
             V2_INSTANCE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])')
             if ! git -C ../instance merge-base --is-ancestor "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION"; then
               echo "Virhe: V2-tehtävän instanssirevisio ei ole nykyisen instanssirevision esi-isä."
               exit 1
             fi
+            if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- config docs data/sources)" ]; then
+              echo "Virhe: tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut tehtävän muodostamisen jälkeen."
+              exit 1
+            fi
+            TASK_CLASS=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["task_class"])')
             TRIGGER_MODE=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))')
             if [ "$TRIGGER_MODE" = "manual" ]; then
               REQUEST_ID=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])')
-              TRIGGER_PATH="data/production-requests/$REQUEST_ID.json"
+              if [ "$TASK_CLASS" = "maintenance" ]; then
+                TRIGGER_PATH="data/maintenance-requests/$REQUEST_ID.json"
+              elif [ "$TASK_CLASS" = "production" ]; then
+                TRIGGER_PATH="data/production-requests/$REQUEST_ID.json"
+              else
+                echo "Virhe: tracking-tehtävä ei voi käyttää manual-triggeriä."
+                exit 1
+              fi
               if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "$TRIGGER_PATH")" ]; then
-                echo "Virhe: V2-tehtävän manuaalinen pyyntö on muuttunut tehtävän muodostamisen jälkeen."
+                echo "Virhe: tehtävän manuaalinen pyyntö on muuttunut tehtävän muodostamisen jälkeen."
                 exit 1
               fi
             elif [ "$TRIGGER_MODE" = "event" ]; then
               SOURCE_RUN=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')
-              TRIGGER_PATH="data/producer/runs/$SOURCE_RUN/events.jsonl"
-              if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "$TRIGGER_PATH")" ]; then
-                echo "Virhe: V2-tehtävän triggeritapahtuma on muuttunut tehtävän muodostamisen jälkeen."
+              EVENT_ID=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["trigger"]["event_id"])')
+              MAIN_EVENTS="../instance/data/producer/runs/$SOURCE_RUN/events.jsonl"
+              ARCHIVE_EVENTS="../archive/runs/$SOURCE_RUN/events.jsonl"
+              if [ -f "$MAIN_EVENTS" ]; then
+                if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "data/producer/runs/$SOURCE_RUN/events.jsonl")" ]; then
+                  echo "Virhe: tehtävän lähdetapahtuma on muuttunut tehtävän muodostamisen jälkeen."
+                  exit 1
+                fi
+                EVENT_FILE="$MAIN_EVENTS"
+              elif [ -f "$ARCHIVE_EVENTS" ]; then
+                EVENT_FILE="$ARCHIVE_EVENTS"
+              else
+                echo "Virhe: tehtävän lähdetapahtuman tapahtumahistoriaa ei löydy."
                 exit 1
               fi
+              python - "$EVENT_FILE" "$EVENT_ID" "$SOURCE_RUN" <<'PY'
+          import json, sys
+          path, event_id, run_id = sys.argv[1:]
+          with open(path, encoding="utf-8") as stream:
+              for line in stream:
+                  if line.strip():
+                      event = json.loads(line)
+                      if event.get("event_id") == event_id and event.get("run_id") == run_id:
+                          break
+              else:
+                  raise SystemExit("Tehtävän lähdetapahtumaa ei löydy tai se ei vastaa lähdeajoa.")
+          PY
             fi
             INSTANCE_REVISION="$V2_INSTANCE_REVISION"
+          else
+            INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
           fi
-          printf '%s\n' "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-instance-revision.txt"
-
-      - name: Kirjaa tarkistettavat muuttumattomat revisiot
-        run: |
-          INSTANCE_REVISION=$(cat "$RUNNER_TEMP/aiheseurain-instance-revision.txt")
           printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
-      - name: Validoi V2 aktiivinen tehtävä ja jonoehdokkaat
+      - name: Validoi aktiivinen V2-tehtävä, run ja jonoehdokkaat
         working-directory: software
         run: |
           shopt -s nullglob
@@ -149,31 +168,21 @@ jobs:
           for candidate in ../instance/data/producer/tehtavajono/*.json; do
             python scripts/validate_schemas.py --schema schemas/producer/task-candidate.schema.json "$candidate"
           done
-
-      - name: Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista
-        working-directory: software
-        run: |
-          if [ -f ../instance/data/tehtava.json ]; then
-            SCHEMA_VERSION=$(python -c 'import json; print(json.load(open("../instance/data/tehtava.json", encoding="utf-8")).get("schema_version", ""))')
-            case "$SCHEMA_VERSION" in
-              1.0.0) TASK_SCHEMA="schemas/task/task-request.schema.json" ;;
-              2.0.0) TASK_SCHEMA="schemas/task/task-request-v2.schema.json" ;;
-              *) echo "Virhe: tuntematon tehtäväpyynnön sopimusversio: $SCHEMA_VERSION"; exit 1 ;;
-            esac
-            python scripts/validate_schemas.py --schema "$TASK_SCHEMA" ../instance/data/tehtava.json
-          else
-            echo "Aktiivista tehtäväpyyntöä ei ole."
-          fi
-
-      - name: Validoi kanoniset ajotietueet ja tapahtumahistoriat
-        working-directory: software
-        run: |
-          shopt -s nullglob
-          for run_file in ../instance/runs/*/run.json; do
-            python scripts/validate_schemas.py --schema schemas/receiver/run.schema.json "$run_file"
-            event_file="$(dirname "$run_file")/events.jsonl"
-            if [ -f "$event_file" ]; then
-              python scripts/validate_schemas.py --events-jsonl "$event_file"
+          for run_file in ../instance/data/producer/runs/*/run.json; do
+            python scripts/validate_schemas.py --schema schemas/receiver/run-v2.schema.json "$run_file"
+            EVENT_FILE="$(dirname "$run_file")/events.jsonl"
+            if [ -f "$EVENT_FILE" ]; then
+              python scripts/validate_schemas.py --events-jsonl "$EVENT_FILE" --events-schema schemas/receiver/event-v2.schema.json
+            fi
+          done
+          for run_file in ../archive/runs/*/run.json; do
+            VERSION=$(python -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("schema_version", ""))' "$run_file")
+            if [ "$VERSION" = "2.0.0" ]; then
+              python scripts/validate_schemas.py --schema schemas/receiver/run-v2.schema.json "$run_file"
+              EVENT_FILE="$(dirname "$run_file")/events.jsonl"
+              if [ -f "$EVENT_FILE" ]; then
+                python scripts/validate_schemas.py --events-jsonl "$EVENT_FILE" --events-schema schemas/receiver/event-v2.schema.json
+              fi
             fi
           done
 
