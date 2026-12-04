@@ -28,13 +28,13 @@ Tuottajan artefaktien SHA-256- ja tavukokoarvot viimeistellään ohjelmistorepon
 
 Regressiotestit kattavat monibyte-UTF-8-sisällön, tarkistustilan muuttamattomuuden, virheelliset tiivisteet, polkujen ylitykset, symboliset linkit sekä päällekkäiset tunnisteet. Korjattu toimitus on uusi delivery_id; aiemmin hylätty toimitus ja sen arkistotiedot säilyvät muuttumattomina.
 
-### 1.2 Revisiotarkistusten yhtenäistäminen
+### 1.2 Revisioiden jäljitettävyyden ja tehtäväketjun eheyden tarkistus
 
-Instanssirepon kaikki seitsemän yhteistä ohjelmistotyönkulkua kutsutaan `@main`-viittauksella, ja ohjelmistorepon reusable-workflowt checkouttaavat `main`-haaran. Erillistä `config/software.json`-määritystä, ohjelmistokiinnityksen päivitystyönkulkua tai kiinnityksen validointia ei ole. Tehtävän muodostava jonotustyönkulku kirjaa ohjelmistocheckoutin todellisen SHA:n tehtävän ja ajon `software_revision`-arvoksi; Pages-julkaisun varmennus kirjaa oman revisioksi turvallisuusportin tietoihin. A16 sallii `@main`-viittauksen vain Aiheseuraimen omille reusable-workflowille; kolmannen osapuolen Actions- ja reusable workflow -viittaukset pysyvät SHA-kiinnitettyinä. Jonotustyönkulun erilliset trigger-, concurrency- ja käyttöoikeustarkistukset säilyvät.
+Instanssirepon kaikki seitsemän yhteistä ohjelmistotyönkulkua kutsutaan `@main`-viittauksella, ja ohjelmistorepon reusable-workflowt checkouttaavat `main`-haaran. Erillistä ohjelmistokiinnitystä, päivitystyönkulkua tai kiinnityksen validointia ei ylläpidetä. Tehtävän muodostava jonotustyönkulku lukee ohjelmistocheckoutin todellisen commit-SHA:n ja tallentaa sen tehtävän ja ajon `software_revision`-arvoksi; Pages-julkaisun varmennus tallentaa oman ohjelmistorevisionsa turvallisuusportin tietoihin. A16 sallii `@main`-viittauksen vain Aiheseuraimen omille reusable-workflowille; kolmannen osapuolen Actions- ja reusable workflow -viittaukset pysyvät SHA-kiinnitettyinä. Jonotustyönkulun erilliset trigger-, concurrency- ja käyttöoikeustarkistukset säilyvät.
 
 V2-vastaanotossa tehtävän, run-tietueen ja toimituksen alkuperärevisioiden yhtäpitävyys tarkistetaan yhdessä paikassa. Toimituksen sisäisten viittausten tarkistus ei toista sitä. Historiallista tehtävän ohjelmistorevisiota ei verrata vastaanottimen nykyiseen ohjelmistorevisioon; vanhojen tehtävien vastaanotto uudemmalla koodilla on sallittua, kun tehtävä/run/toimitus-ketjun alkuperärevisiot ja tehtävän omat lähdeviittaukset täsmäävät. V1:n aktiivisen tehtävän varovainen muutostarkistus jätetään ennalleen.
 
-Toteutuksen testit kattavat kaikki viisi työnkulkukiinnitystä, vanhentuneen tai puuttuvan kiinnityksen hylkäämisen, historiallisten V2-revisioiden hyväksymisen sekä tehtävä/run/toimitus-revisioristiriidan hylkäämisen.
+Toteutuksen testit kattavat ohjelmiston `main`-checkoutin ja todellisen SHA:n automaattisen kirjaamisen, historiallisten V2-tehtävärevisioiden hyväksymisen sekä tehtävä/run/toimitus-revisioristiriidan hylkäämisen. A16 varmistaa, että vain Aiheseuraimen omat reusable-workflowt voivat käyttää `@main`-viittausta ja että ulkoiset riippuvuudet pysyvät SHA-kiinnitettyinä.
 
 ### 1.1 GitHub-tikettien muodostamisen periaate
 
@@ -104,18 +104,17 @@ Mahdolliset tehtäväkokonaisuudet:
 
 ### Vaihe 2 – Instanssin perustiedot ja yhteisen ohjelmiston käyttö
 
-**Tavoite:** toteuttaa instanssin tunnistaminen ja yhteisen ohjelmiston täsmälliseen commit-revisioon kiinnittäminen.
+**Tavoite:** toteuttaa instanssin tunnistaminen ja yhteisen ohjelmiston käyttö ohjelmistorepon `main`-haarasta.
 
 Mahdolliset tehtäväkokonaisuudet:
 - `config/instance.json`-tietosopimus ja yhteinen skeema;
 - instanssin perustietojen validointi;
 - ohjelmistorepon uudelleenkäytettävä käynnistystyönkulku `@main`-viittauksella;
-- todellisen ohjelmistorevision automaattinen kirjaaminen tehtävä- ja ajotietoihin;
-- instanssin käynnistystyönkulun SHA-kiinnitys;
-- JSON-määrityksen ja Actions-`uses`-viittauksen vastaavuuden CI-tarkistus;
+- ohjelmistocheckoutin todellisen SHA:n automaattinen kirjaaminen tehtävän ja ajon `software_revision`-arvoksi;
+- kolmannen osapuolen Actions-viittausten SHA-kiinnitysten ja A16-tietoturvaportin säilyttäminen;
 - instanssin käynnistyksen ja virhetilanteiden testaus.
 
-**Tuotokset:** validoitavat instanssin perustiedot ja todennettava ohjelmistorevision kiinnitys.
+**Tuotokset:** validoitavat instanssin perustiedot, yksinkertainen `@main`-käyttömalli ja automaattisesti jäljitettävä ohjelmistorevisio.
 
 **Riippuvuudet:** vaihe 1.  
 **Nykytila:** valmis ja hyväksytty 30.11.2026; issueiden #269–#273 sekä kokoavan ja hyväksymisissueiden #271–#272 tila on Done.
@@ -375,7 +374,7 @@ Keskeiset tehtäväkokonaisuudet:
 
 ### Vaihe 12 – ChatGPT-tuottajan käynnistys ja tehtävän elinkaari
 
-**Tila: V2-tuottajan käynnistysmalli, tehtäväjono, vastaanotto, julkaisu ja terminaaliarkistointi on toteutettu ohjelmistorepossa ja automatisoidusti testattu.** Pysyvä ChatGPT-käynnistin hakee jokaisella ajolla repositorion ajantasaisen käynnistysohjekäsikirjan, joten ohjeiden muutokset eivät vaadi ajoitetun tehtävän promptin päivittämistä. Yleiskäyttöinen tuottajaprompti 2.1.3 lukee aktiivisen tehtävän suoraan data/producer/tehtava.json-tiedostosta. Jonottavat ehdokkaat säilytetään data/producer/tehtavajono/-hakemistossa. Runin task_request.revision yksilöi tehtävän muuttumattoman Git-version.
+**Tila: V2-tuottajan käynnistysmalli, tehtäväjono, vastaanotto, julkaisu ja terminaaliarkistointi on toteutettu ohjelmistorepossa ja automatisoidusti testattu.** Pysyvä ChatGPT-käynnistin hakee jokaisella ajolla repositorion ajantasaisen käynnistysohjekäsikirjan, joten ohjeiden muutokset eivät vaadi ajoitetun tehtävän promptin päivittämistä. Yleinen tuottajaprompti luetaan ohjelmistorepon `prompts/producer/current.txt`-tiedostosta `main`-haarasta; se ohjaa lukemaan aktiivisen tehtävän suoraan `data/producer/tehtava.json`-tiedostosta. Jonottavat ehdokkaat säilytetään data/producer/tehtavajono/-hakemistossa. Runin task_request.revision yksilöi tehtävän muuttumattoman Git-version.
 
 Aiempi aktiivisen tehtävän manifesti ja main-haaran run-kohtainen tehtäväsnapshot-hakemisto on poistettu uudesta toteutusmallista. Tehtävän arkistointi säilyttää run-kohtaisen kopion polussa tasks/{run_id}/task.json vasta terminaalitilassa. Vastaanotto, julkaisukerros, operatiivisen tilan päivitys ja archive-first-arkistointi lukevat aktiivisen tehtävän vakionimisestä tiedostosta tai terminaalisen tehtävän arkistosta. Jonotuksen kahden CAS-vaiheen palautus säilyy, koska runin täytyy viitata tehtävän sisältävään commit-revisioon.
 
@@ -385,7 +384,7 @@ Automaattinen päästä päähän -testi käy synteettisellä testitehtävällä
 
 Keskeiset tehtäväkokonaisuudet:
 - pysyvä ChatGPT-käynnistin, joka hakee muuttuvat käynnistysohjeet repositoriosta;
-- yleiskäyttöinen tuottajaprompti, jonka tehtäväkohtainen versio sidotaan muuttumattomaan ohjelmistorevisioon;
+- yleinen tuottajaprompti `prompts/producer/current.txt`, jota ei kiinnitetä tehtäväkohtaiseen ohjelmistorevisioon;
 - aktiivisen tehtävän vakioniminen tiedosto data/producer/tehtava.json;
 - pysyvä jonoehdokashakemisto data/producer/tehtavajono/ ja sen skeema;
 - run-/event-tilan kaksivaiheinen CAS-tallennus ilman aktiivisen tehtävän manifestia;
@@ -395,7 +394,7 @@ Keskeiset tehtäväkokonaisuudet:
 
 **Tärkeä toimintaraja:** tuottajan käynnistää ChatGPT:n ajoitettu tehtävä, jota ei ole vielä luotu. Tämä vaihe ei luo ajastettua tehtävää eikä muuta minkään olemassa olevan ajastuksen aikataulua, aikavyöhykettä, asetuksia tai kohdekeskustelua.
 
-**Tuotokset:** pysyvä ChatGPT-käynnistin ja repositoriosta haettavat käynnistysohjeet, tehtäväkohtaisesti kiinnitetty tuottajaprompti, vakioniminen aktiivinen tehtävätiedosto, pysyvä ehdokasjono, turvallinen vastaanotto- ja arkistointiketju sekä varmennettu tuotantopilotti.
+**Tuotokset:** pysyvä ChatGPT-käynnistin ja `main`-haarasta haettavat käynnistysohjeet, yksi muokattava yleinen tuottajaprompti, vakioniminen aktiivinen tehtävätiedosto, pysyvä ehdokasjono, turvallinen vastaanotto- ja arkistointiketju sekä varmennettu tuotantopilotti.
 
 **Riippuvuudet:** vaiheet 5–11, erityisesti tehtäväpyyntö-, run/event-, toimitus-, vastaanotto- ja julkaisusopimukset. Vaihe on edellytys älykkään ylläpidon vaiheelle 13.
 
