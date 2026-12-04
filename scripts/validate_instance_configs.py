@@ -366,6 +366,19 @@ def validate_instance_configs(root: Path) -> list[str]:
                 f"{queue_workflow}: GitHub Actions schedule ei ole sallittu; "
                 "kaikki Aiheseuraimen ajastetut tarkistukset käynnistää ulkoinen cron."
             )
+        if re.search(r"(?m)^\s*push:\s*$", workflow_text):
+            errors.append(
+                f"{queue_workflow}: push-käynnistys ei ole sallittu operatiiviselle jonotukselle; "
+                "jonotuksen käynnistää ulkoinen cron."
+            )
+    receive_workflow = root / ".github/workflows/receive-v2.yml"
+    if receive_workflow.exists():
+        receive_text = receive_workflow.read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*push:\s*$", receive_text):
+            errors.append(
+                f"{receive_workflow}: push-käynnistys ei ole sallittu operatiiviselle vastaanotolle; "
+                "inbox-toimitukset käsitellään ulkoisen cronin kierroksella."
+            )
 
     task_types: dict[str, dict] = {}
     task_type_dir = root / "config/task-types"
