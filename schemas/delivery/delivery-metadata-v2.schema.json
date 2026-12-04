@@ -20,6 +20,9 @@
         "id": {
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/identifier"
         },
+        "version": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/semver"
+        },
         "model": {
           "type": "string",
           "maxLength": 200
