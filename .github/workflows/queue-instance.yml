@@ -212,85 +212,69 @@ jobs:
                 fi
               done
 
-              if [ -f data/tehtava.json ]; then
-                local task_instance_revision
-                task_instance_revision=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
-                git merge-base --is-ancestor "$task_instance_revision" "$revision" || {
-                  echo "Tehtäväpyynnön instanssirevisio ei ole nykyisen HEADin esi-isä."
-                  return 1
-                }
-                local changed_task_inputs
-                changed_task_inputs=$(git diff --name-only "$task_instance_revision" "$revision" -- config docs data/sources) || return 1
-                if [ -n "$changed_task_inputs" ]; then
-                  echo "Tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_task_inputs"
-                  return 1
-                fi
-                local trigger_mode trigger_path
-                trigger_mode=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))') || return 1
-                if [ "$trigger_mode" = "manual" ]; then
-                  trigger_path="data/maintenance-requests/$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
-                elif [ "$trigger_mode" = "event" ]; then
-                  trigger_path="runs/$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')/events.jsonl"
-                else
-                  trigger_path=""
-                fi
-                if [ -n "$trigger_path" ]; then
-                  changed_trigger_inputs=$(git diff --name-only "$task_instance_revision" "$revision" -- "$trigger_path") || return 1
-                  if [ -n "$changed_trigger_inputs" ]; then
-                    echo "Tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
-                    return 1
-                  fi
-                fi
-              fi
-
               if [ -f data/producer/tehtava.json ]; then
                 v2_task_instance_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
                 git merge-base --is-ancestor "$v2_task_instance_revision" "$revision" || {
                   echo "V2-tehtävän instanssirevisio ei ole nykyisen HEADin esi-isä."
                   return 1
                 }
+                changed_task_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- config docs data/sources) || return 1
+                if [ -n "$changed_task_inputs" ]; then
+                  echo "V2-tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut: $changed_task_inputs"
+                  return 1
+                fi
+                task_class=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["task_class"])') || return 1
                 v2_trigger_mode=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))') || return 1
                 if [ "$v2_trigger_mode" = "manual" ]; then
-                  v2_trigger_path="data/production-requests/$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])').json"
-                elif [ "$v2_trigger_mode" = "event" ]; then
-                  v2_trigger_path="data/producer/runs/$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')/events.jsonl"
-                else
-                  v2_trigger_path=""
-                fi
-                if [ -n "$v2_trigger_path" ]; then
-                  changed_v2_trigger_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- "$v2_trigger_path") || return 1
-                  if [ -n "$changed_v2_trigger_inputs" ]; then
-                    echo "V2-tehtävän triggerilähteen historiallinen tietue on muuttunut tehtävän muodostamisen jälkeen."
+                  request_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])') || return 1
+                  if [ "$task_class" = "maintenance" ]; then
+                    v2_trigger_path="data/maintenance-requests/$request_id.json"
+                  elif [ "$task_class" = "production" ]; then
+                    v2_trigger_path="data/production-requests/$request_id.json"
+                  else
+                    echo "Tracking-tehtävä ei voi käyttää manual-triggeriä."
                     return 1
                   fi
+                  changed_v2_trigger_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- "$v2_trigger_path") || return 1
+                  if [ -n "$changed_v2_trigger_inputs" ]; then
+                    echo "V2-tehtävän manuaalinen pyyntö on muuttunut tehtävän muodostamisen jälkeen."
+                    return 1
+                  fi
+                elif [ "$v2_trigger_mode" = "event" ]; then
+                  source_run_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])') || return 1
+                  event_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["trigger"]["event_id"])') || return 1
+                  main_event_path="data/producer/runs/$source_run_id/events.jsonl"
+                  archive_event_path="../archive/runs/$source_run_id/events.jsonl"
+                  if [ -f "$main_event_path" ]; then
+                    changed_v2_trigger_inputs=$(git diff --name-only "$v2_task_instance_revision" "$revision" -- "$main_event_path") || return 1
+                    if [ -n "$changed_v2_trigger_inputs" ]; then
+                      echo "V2-tehtävän triggeritapahtuma on muuttunut tehtävän muodostamisen jälkeen."
+                      return 1
+                    fi
+                    event_file="$main_event_path"
+                  elif [ -f "$archive_event_path" ]; then
+                    event_file="$archive_event_path"
+                  else
+                    echo "V2-tehtävän lähdetapahtuman tapahtumahistoriaa ei löydy."
+                    return 1
+                  fi
+                  python - "$event_file" "$event_id" "$source_run_id" <<'PY'
+import json, sys
+path, event_id, run_id = sys.argv[1:]
+found = False
+with open(path, encoding="utf-8") as stream:
+    for line in stream:
+        if line.strip():
+            event = json.loads(line)
+            if event.get("event_id") == event_id and event.get("run_id") == run_id:
+                found = True
+                break
+if not found:
+    raise SystemExit("V2-tehtävän lähdetapahtumaa ei löydy tai se ei vastaa lähdeajoa.")
+PY
                 fi
               fi
               printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
-
-              if [ -f data/tehtava.json ]; then
-                local task_schema_version
-                task_schema_version=$(python -c 'import json; print(json.load(open("data/tehtava.json", encoding="utf-8")).get("schema_version", ""))') || return 1
-                if [ "$task_schema_version" = "2.0.0" ]; then
-                  echo "V2-tehtäväpyyntöä ei voi sijoittaa V1:n data/tehtava.json-tiedostoon; V2-tehtävät tallennetaan main-haaran data/producer-polkuavaruuteen."
-                  return 1
-                fi
-                if [ "$task_schema_version" != "1.0.0" ]; then
-                  echo "Tuntematon tehtäväpyynnön sopimusversio: $task_schema_version"
-                  return 1
-                fi
-                python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/task/task-request.schema.json data/tehtava.json || return 1
-              fi
-
-              for run_file in runs/*/run.json; do
-                python ../software/scripts/validate_schemas.py \
-                  --schema ../software/schemas/receiver/run.schema.json "$run_file" || return 1
-                local event_file
-                event_file="$(dirname "$run_file")/events.jsonl"
-                if [ -f "$event_file" ]; then
-                  python ../software/scripts/validate_schemas.py --events-jsonl "$event_file" || return 1
-                fi
-              done
 
               if [ -f data/queue-checks.jsonl ]; then
                 python ../software/scripts/validate_schemas.py \
@@ -369,7 +353,7 @@ jobs:
             fi
             echo "$scheduler_output"
 
-            # Uusi V2-production-tehtävä kirjoitetaan vakionimiseen tehtavatiedostoon kahdessa CAS-vaiheessa.
+            # Jokainen V2-tehtäväluokka kirjoitetaan samaan vakionimiseen tehtävätiedostoon kahdessa CAS-vaiheessa.
             if find data/producer/.queue-staging -maxdepth 1 -name '*.json' -print -quit 2>/dev/null | grep -q .; then
               git add -A -- data
               git commit -m "automation: stage V2 task snapshot in main"
@@ -401,10 +385,6 @@ jobs:
 
             # Lisää myös uudet tiedostot (git diff ei näe niitä ennen stage-vaihetta).
             git add -A -- data
-            # Tyhjässä instanssissa runs-hakemistoa ei vielä ole.
-            if [ -d runs ]; then
-              git add -A -- runs
-            fi
             if git diff --cached --quiet; then
               echo "Jono ei vaatinut tilapäivitystä."
               exit 0
