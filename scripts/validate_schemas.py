@@ -20,7 +20,7 @@ from jsonschema.validators import RefResolver
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_ROOT = ROOT / "schemas"
-EVENT_SCHEMA = SCHEMA_ROOT / "receiver" / "event.schema.json"
+EVENT_SCHEMA = SCHEMA_ROOT / "receiver" / "event-v2.schema.json"
 QUEUE_CHECK_SCHEMA = SCHEMA_ROOT / "receiver" / "queue-check.schema.json"
 
 
@@ -188,7 +188,7 @@ def main() -> int:
     parser.add_argument("--check-schemas", action="store_true", help="Tarkista kaikki skeemat ja niiden $ref-viittaukset.")
     parser.add_argument("--schema", type=Path, help="Validoitavan JSON-tiedoston pääskeema.")
     parser.add_argument("--events-jsonl", type=Path, help="Validoi tapahtumatiedosto rivi kerrallaan.")
-    parser.add_argument("--events-schema", type=Path, help="Tapahtumien pääskeema; oletuksena V1-tapahtumaskeema.")
+    parser.add_argument("--events-schema", type=Path, help="Tapahtumien pääskeema; oletuksena V2-tapahtumaskeema.")
     parser.add_argument("--queue-checks-jsonl", type=Path, help="Validoi tehtäväjonon tarkistushistorian rivi kerrallaan.")
     parser.add_argument("files", nargs="*", type=Path, help="Validoitavat JSON-tiedostot --schema-valitsimen kanssa.")
     args = parser.parse_args()
