@@ -30,7 +30,7 @@ Poistetaan aktiivisesta järjestelmästä:
 - V1:n GitHub Actions -työnkulut, testit ja dokumentaation ohjeet;
 - V1:n promptit, käynnistysreitit ja instanssikohtaiset asetukset.
 
-V1:n poistaminen ei tarkoittanut Git-historian uudelleenkirjoittamista. Aiemmat commitit ja arkistoidut toimitukset säilyvät muuttumattomina, mutta niitä ei lueta aktiivisen jonon, tilan, raporttien tai käyttöliittymien lähteeksi eikä niille ylläpidetä V1-ajonaikaista yhteensopivuuskerrosta. Aktiivisista ohjelmisto- ja instanssipoluista on poistettu V1-skeemat ja runtime-polut.
+V1:n poistaminen ei tarkoittanut Git-historian uudelleenkirjoittamista. Aiemmat commitit säilyvät, mutta vanhat RSS-syötteet, arkistoidut ajot, toimitustiedot ja jonotarkistushistoria voidaan poistaa ennen käyttöönottoa. Käyttäjän luvalla käyttöönottoa edeltäneet run-/delivery-tiedot, arkistokuitti ja jonotarkistushistoria tyhjennettiin 4.12.2026. Aktiivisista ohjelmisto- ja instanssipoluista on poistettu V1-skeemat ja runtime-polut.
 
 ## Migraation järjestys
 
