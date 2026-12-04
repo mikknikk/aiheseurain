@@ -1,7 +1,7 @@
 # V2 ainoaksi toimintamalliksi
 
 **Päiväys:** 4.12.2026  
-**Tila:** V2-only-migraatio valmis 4.12.2026; Muumi-aiheen V2-määritys valmis; aktivointi odottaa vanhan RSS-syötteen julkisen osoitteen siirtopäätöstä  
+**Tila:** V2-only-migraatio valmis 4.12.2026; Muumi-seuranta aktivoitu 4.12.2026; ensimmäinen V2-tehtävä odottaa ulkoisen cronin normaalia käsittelyä  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
 ## Tavoite
@@ -40,15 +40,15 @@ V1:n poistaminen ei tarkoittanut Git-historian uudelleenkirjoittamista. Aiemmat 
 4. **Tuottaja, vastaanotto ja julkaisu:** valmis. Kaikki tehtäväluokat käyttävät samaa V2-toimitus-, vastaanotto-, arkistointi- ja julkaisuketjua.
 5. **Instanssin migraatio ja käyttöönotto:** valmis. Instanssin määritykset ovat V2-only-mallissa. Ulkoisen cronin 15 minuutin rytmi ja ChatGPT-tuottajan nykyinen noin klo 18 ajastus sekä kohdekeskustelu säilytettiin.
 6. **V1:n poisto:** valmis. V1:n runtime-skeemat, esimerkit ja aktiiviset toteutuspolut on poistettu. Testit varmistavat, ettei V1-runtime-skeemoja ole.
-7. **Kokonaisvarmennus ja pilotti:** automaattiset skeema-, yksikkö-, sopimus-, päästä päähän -testit sekä nykyisen instanssin määritysten ja V2-viittausten validointi läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279). Muumi-seurannan V2-aihe ja RSS-kohde on määritetty, mutta aihe on tilapäisesti pois käytöstä, kunnes vanhan RSS-syötteen julkisen osoitteen siirtotapa on vahvistettu. Tämän jälkeen ensimmäinen tehtävä syntyy ulkoisen cronin normaalissa käsittelyssä ja raportoidaan olemassa olevalla päivittäisellä ChatGPT-tuottajatehtävällä.
+7. **Kokonaisvarmennus ja pilotti:** automaattiset skeema-, yksikkö-, sopimus-, päästä päähän -testit sekä nykyisen instanssin määritysten ja V2-viittausten validointi läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279). Muumi-seurannan V2-aihe on aktivoitu ja vanhat RSS-/ajohistoriatiedot tyhjennetty. Ensimmäinen V2-tehtävä syntyy ulkoisen cronin seuraavassa normaalissa käsittelyssä ja raportoidaan olemassa olevalla päivittäisellä ChatGPT-tuottajatehtävällä. Uusi RSS-syöte julkaistaan osoitteeseen `https://mikknikk.github.io/aiheseuranta/feeds/muumit-news-report.xml`.
 
 ## Käyttöönoton turvallisuusrajat
 
 - V2:n käyttöönotto on nyt hyväksytty. Se ei kuitenkaan oikeuta muuttamaan muita kuin Aiheseuraimen V1→V2-migraatioon kuuluvia asetuksia.
 - Nykyisen ulkoisen cronin väliä, palvelimen aikavyöhykettä, tunnuksia tai käynnistysskriptin asennusta ei muuteta, ellei migraatiotesti osoita siihen välttämätöntä syytä.
 - ChatGPT:n tuottajatehtävän kohdekeskustelu ja päivittäinen ajastus säilytetään nykyisen hyväksytyn käyttötarkoituksen mukaisina; mitään muuta ajoitettua tehtävää ei muuteta.
-- Ajoitettu tuottajatehtävä säilyy käytössä. Se toimii no-opina, jos aktiivista tehtävää ei ole. Muumi-aihe aktivoidaan vasta, kun RSS-syötteen julkisen osoitteen siirtotapa on vahvistettu; kaikki tehtäväluokat muodostavat ja validoivat jo V2-tehtäväpyynnön, V2-runin ja toimituksen.
-- Migraatio ei poista tai muokkaa aiemmin julkaistuja RSS-itemeitä tai julkaisuja. Uudet julkaisut jatkavat samoissa julkaisukohteissa ja muuttumattomuussääntöjen mukaisesti.
+- Ajoitettu tuottajatehtävä säilyy käytössä. Se toimii no-opina, jos aktiivista tehtävää ei ole. Muumi-aihe on aktivoitu vasta vanhan RSS- ja ajohistorian tyhjentämisen jälkeen; kaikki tehtäväluokat muodostavat ja validoivat V2-tehtäväpyynnön, V2-runin ja toimituksen.
+- Vanhat RSS-syötteet ja ajo-/arkistotiedot voidaan poistaa ennen käyttöönottoa; V2:n ensimmäinen raportti luo uuden syötteen puhtaasti. Git-historia säilyy muuttumattomana.
 
 ## Hyväksymiskriteerit
 
