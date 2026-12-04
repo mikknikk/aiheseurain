@@ -1,7 +1,7 @@
 # V2 ainoaksi toimintamalliksi
 
 **Päiväys:** 4.12.2026  
-**Tila:** hyväksytty tavoitetila; migraatio ja V1:n poistaminen toteutetaan tämän dokumentin mukaisissa tiketeissä  
+**Tila:** V2-only-migraatio toteutettu 4.12.2026; Muumi-pilotti käynnistetty  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
 ## Tavoite
@@ -30,24 +30,24 @@ Poistetaan aktiivisesta järjestelmästä:
 - V1:n GitHub Actions -työnkulut, testit ja dokumentaation ohjeet;
 - V1:n promptit, käynnistysreitit ja instanssikohtaiset asetukset.
 
-V1:n poistaminen ei tarkoita Git-historian uudelleenkirjoittamista. Aiemmat commitit säilyvät historiassa. Migraation aikana löytyvät mahdolliset vanhat ajot ja toimitukset säilytetään muuttumattomina arkistotietona, mutta niitä ei lueta aktiivisen jonon, tilan, raporttien tai käyttöliittymien lähteeksi eikä niille ylläpidetä V1-ajonaikaista yhteensopivuuskerrosta. Nykyisen instanssin 4.12.2026 nollauksen jälkeen aktiivisissa haaroissa ei ole tunnistettu V1-tehtävää tai V1-ajohistoriaa; tämä varmennetaan vielä migraation alussa.
+V1:n poistaminen ei tarkoittanut Git-historian uudelleenkirjoittamista. Aiemmat commitit ja arkistoidut toimitukset säilyvät muuttumattomina, mutta niitä ei lueta aktiivisen jonon, tilan, raporttien tai käyttöliittymien lähteeksi eikä niille ylläpidetä V1-ajonaikaista yhteensopivuuskerrosta. Aktiivisista ohjelmisto- ja instanssipoluista on poistettu V1-skeemat ja runtime-polut.
 
 ## Migraation järjestys
 
-1. **Dokumentaatio ja sopimukset:** tämä tavoitetila tehdään kanoniseksi; kaikki rinnakkaista V1-käyttöä kuvaavat dokumentit korjataan. Määritellään V2-sopimukset kaikille kolmelle tehtäväluokalle.
-2. **Tehtävän muodostus ja jono:** siirretään tracking- ja maintenance-tehtävien muodostus kokonaan V2-tehtäväpyyntöön ja V2-run-tietueeseen. Jonon historia lukee vain V2-ajoja ja V2-arkistoa. Aktiivisen tehtävän tarkistus ja vapautus käyttävät yhtä polkua.
-3. **Määritykset ja validointi:** kaikki aktiiviset aiheet ja tehtävätyypit käyttävät V2-skeemoja. Profiilien, ylläpitotehtävien ja tuotantotehtävien omat määritysskeemat säilyvät erillisinä. Poistetaan vanhat topic- ja task-type-skeemat, runtime-sopimusversiohaarat ja käyttämättömät esimerkkimääritykset.
-4. **Tuottaja, vastaanotto ja julkaisu:** varmistetaan, että kaikki tehtäväluokat tuottavat saman V2-toimituskuoren ja käyttävät samaa vastaanotto-, arkistointi- ja julkaisuketjua. RSS säilyy julkaisumuotona, ei erillisenä V1-toimintatapana.
-5. **Instanssin migraatio ja käyttöönotto:** päivitetään instanssin määritykset ja työnkulut V2-only-malliin. Nykyinen ulkoinen cron ja sen 15 minuutin tarkistusväli säilytetään; cronin aikataulua tai aikavyöhykettä ei muuteta. ChatGPT:n päivittäinen tuottajatehtävä on jo käytössä. Säilytetään sen nykyinen noin klo 18 ajastus ja kohdekeskustelu; tarkistetaan, että käynnistin ja yleinen tuottajaprompti noudattavat V2-sopimuksia, eikä luoda rinnakkaista ajastettua tehtävää.
-6. **V1:n poisto:** poistetaan käyttämättömät V1-tiedostot, koodi, skeemat, testit ja dokumentaatioviittaukset. Varmistetaan, ettei aktiivisessa koodissa, työnkuluissa tai instanssimäärityksissä ole V1-polkuja.
-7. **Kokonaisvarmennus:** ajetaan skeema-, yksikkö-, integraatio-, tietoturva- ja päästä päähän -testit sekä yksi rajattu todellinen V2-seurantapilotti. Pilotti käyttää olemassa olevaa Muumi-seurannan tarvetta, jos sen määritykset täyttävät V2-sopimukset.
+1. **Dokumentaatio ja sopimukset:** valmis. Kanoniset V2-only-ohjeet ja tehtäväkartta on päivitetty.
+2. **Tehtävän muodostus ja jono:** valmis. Tracking-, production- ja maintenance-tehtävät käyttävät yhteistä V2-tehtäväpyyntöä, run-tietuetta, tapahtumahistoriaa ja jonon elinkaarta.
+3. **Määritykset ja validointi:** valmis. Aktiiviset aiheet ja tehtävätyypit käyttävät V2-skeemoja; muut määritykset käyttävät omia ajantasaisia skeemojaan.
+4. **Tuottaja, vastaanotto ja julkaisu:** valmis. Kaikki tehtäväluokat käyttävät samaa V2-toimitus-, vastaanotto-, arkistointi- ja julkaisuketjua.
+5. **Instanssin migraatio ja käyttöönotto:** valmis. Instanssin määritykset ovat V2-only-mallissa. Ulkoisen cronin 15 minuutin rytmi ja ChatGPT-tuottajan nykyinen noin klo 18 ajastus sekä kohdekeskustelu säilytettiin.
+6. **V1:n poisto:** valmis. V1:n runtime-skeemat, esimerkit ja aktiiviset toteutuspolut on poistettu. Testit varmistavat, ettei V1-runtime-skeemoja ole.
+7. **Kokonaisvarmennus ja pilotti:** automaattiset skeema-, yksikkö-, sopimus-, päästä päähän -testit sekä nykyisen instanssin määritysten ja V2-viittausten validointi läpäisivät CI-ajon [47383941279](https://github.com/mikknikk/aiheseurain/actions/runs/47383941279). Muumi-seurannan V2-aihe on nyt käytössä; ensimmäinen tehtävä syntyy ulkoisen cronin seuraavassa käsittelyssä ja raportoidaan olemassa olevalla päivittäisellä ChatGPT-tuottajatehtävällä.
 
 ## Käyttöönoton turvallisuusrajat
 
 - V2:n käyttöönotto on nyt hyväksytty. Se ei kuitenkaan oikeuta muuttamaan muita kuin Aiheseuraimen V1→V2-migraatioon kuuluvia asetuksia.
 - Nykyisen ulkoisen cronin väliä, palvelimen aikavyöhykettä, tunnuksia tai käynnistysskriptin asennusta ei muuteta, ellei migraatiotesti osoita siihen välttämätöntä syytä.
 - ChatGPT:n tuottajatehtävän kohdekeskustelu ja päivittäinen ajastus säilytetään nykyisen hyväksytyn käyttötarkoituksen mukaisina; mitään muuta ajoitettua tehtävää ei muuteta.
-- Ajoitettu tuottajatehtävä säilyy käytössä. Se toimii no-opina, jos aktiivista tehtävää ei ole. Varsinaista Muumi-pilottia ei käynnistetä ennen kuin kaikki tehtäväluokat muodostavat ja validoivat V2-tehtäväpyynnön, V2-runin ja toimituksen.
+- Ajoitettu tuottajatehtävä säilyy käytössä. Se toimii no-opina, jos aktiivista tehtävää ei ole. Muumi-aihe on otettu käyttöön vasta sen jälkeen, kun kaikki tehtäväluokat muodostivat ja validoivat V2-tehtäväpyynnön, V2-runin ja toimituksen.
 - Migraatio ei poista tai muokkaa aiemmin julkaistuja RSS-itemeitä tai julkaisuja. Uudet julkaisut jatkavat samoissa julkaisukohteissa ja muuttumattomuussääntöjen mukaisesti.
 
 ## Hyväksymiskriteerit
@@ -59,4 +59,4 @@ V1:n poistaminen ei tarkoita Git-historian uudelleenkirjoittamista. Aiemmat comm
 - V1:n aktiivisia työnkulkuja, koodipolkuja, skeemoja tai konfiguraatioita ei ole jäljellä.
 - Aiempi Git-historia ja julkaistut sisällöt säilyvät muuttumattomina.
 - Ulkoisen cronin nykyinen käynnistysrytmi säilyy.
-- Testit osoittavat koko ketjun toiminnan; todellinen pilotti on dokumentoitu.
+- Testit osoittavat koko V2-ketjun toiminnan; Muumi-pilotin ensimmäisen raportin vastaanotto ja julkaisu varmennetaan issueessa #342.
