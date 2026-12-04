@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
 **Versio:** 1.0.37  
-**Tila:** hyväksytty suunnitteluratkaisu; vaiheet 10–11 toteutettu ja aito V2-julkaisu varmennettu; V2:n aktiivisen tehtävän vakioniminen tiedosto ja pysyvä ehdokasjono on toteutettu ohjelmistorepossa; testaus, instanssin migraatio ja koko tehtäväelinkaaren käyttöönotto ovat vielä kesken  
+**Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 4.12.2026
 
 ## 1. Tavoite
@@ -26,7 +26,7 @@ V2:n tarkoitus ei ole tehdä RSS:stä yleisen järjestelmän ydintä. Yksi ajo v
 6. **Tehtäväluokka määrää tulosobjektin rakenteen.** Tracking-, production- ja maintenance-tulokset ovat toisensa poissulkevia. Luokan kenttiä ei sekoiteta.
 7. **Tuottajan tulos ja vastaanottajan tila eivät ole sama asia.** Toimituksen vastaanotto, validointi, hyväksyntä, muutos, julkaisu ja ajon kokonaislopputila tallennetaan erillisinä.
 8. **Historia on muuttumaton.** Korjaus tai uusi toimitus ei muuta aiempaa toimitusta, artefaktia, ajotietuetta tai tapahtumaa.
-9. **V1 säilyy rinnalla.** Historiallisia v1-tietueita ei muunneta eikä ylikirjoiteta. V2 lisätään rinnakkaisina skeemoina ja lukupolku valitsee version schema_version-kentän perusteella.
+9. **V2 on ainoa aktiivinen sopimus.** V1:n tehtävä-, ajo- ja toimituspolkuja ei ylläpidetä rinnalla. Mahdollinen vanha aineisto säilytetään muuttumattomana historiatietona ilman V1-ajonaikaista lukupolkua.
 10. **Salaisuuksia ei toimiteta.** Toimituksiin tai ajotietueisiin ei tallenneta käyttöoikeustunnuksia, salasanoja tai muita salaisuuksia.
 
 ## 3. V2-toimituspaketti
