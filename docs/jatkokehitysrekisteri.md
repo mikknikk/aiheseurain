@@ -176,7 +176,7 @@ Nykyisen toimitusmallin tiedosto-, rakenne-, tunniste- ja tehtäväkohtaiset ehe
 - Kohteelle kirjataan vähintään tavoite, tila, tunnetut rajaukset ja tarvittaessa yksityiskohtaisen suunnitteludokumentin linkki.
 - Kohteita ei priorisoida tai ajoiteta tässä dokumentissa ilman erillistä päätöstä.
 - Ennen toteutustikettien luontia tarkistetaan riippuvuudet, päällekkäisyydet ja kyseisen ominaisuuden ajantasainen arkkitehtuurikuvaus.
-- Ominaisuuden toteuttaminen edellyttää erillistä hyväksyntää. Rekisterin päivitys ei muuta V1:n automaatioita, ajastuksia, prompteja tai kohdekeskusteluja eikä aktivoi V2:n tuottajaa tai vastaanottoa.
+- Ominaisuuden toteuttaminen edellyttää erillistä hyväksyntää. Rekisterin päivitys ei muuta ulkoisen cronin nykyistä rytmiä tai aikavyöhykettä, muiden ajoitettujen tehtävien prompteja tai kohdekeskusteluja eikä aktivoi tuottajaa tai vastaanottoa.
 
 ## 4. Muutoshistoria
 
