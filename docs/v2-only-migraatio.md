@@ -1,7 +1,7 @@
 # V2 ainoaksi toimintamalliksi
 
-**Päiväys:** 4.12.2026  
-**Tila:** V2-only-migraatio valmis 4.12.2026; Muumi-seuranta aktivoitu 4.12.2026; ensimmäinen V2-tehtävä odottaa ulkoisen cronin normaalia käsittelyä  
+**Päiväys:** 5.12.2026  
+**Tila:** V2-only-migraatio valmis 4.12.2026; Muumi-seuranta aktivoitu ja ensimmäinen V2-tehtävä muodostettu 4.12.2026; pilotin toimitusketju on vielä varmennettavana  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
 ## Tavoite
