@@ -69,7 +69,7 @@ Manuaalinen production-pyyntö yksilöidään UUIDv4-`request_id`-tunnisteella. 
 - `event`: vaatii täsmäävän `event_type`- ja yksilöivän `event_id`-tapahtuman. Jo kulutettu tapahtumatunniste hylätään duplikaattina.
 - `manual`: vaatii skeeman mukaisen manuaalipyynnön, yksilöllisen `request_id`-tunnisteen, oikean `maintenance_task_id`-tunnisteen, pyytäjän tunnisteen ja perustelun. Pyytäjää ei lukita ylläpitotehtävän määritykseen, vaan se tallennetaan pyyntöön.
 
-Ylläpidon ja production-tehtävien manuaalipyyntöjen tiedostomuodot, cron-tulkinta ja tapahtumatriggerien kanoninen lähde on toteutettu ja testattu. Ulkoinen cron käynnistää jonotarkistuksen tavoitellusti 15 minuutin välein; ajastuksen viivästyminen ei muodosta takautuvaa tehtäväjonoa. Instanssissa ei ole aktivoitu esimerkkiaihetta tai esimerkin ylläpitotehtävää eikä luotu manuaalipyyntöjä.
+Ylläpidon ja production-tehtävien manuaalipyyntöjen tiedostomuodot, cron-tulkinta ja tapahtumatriggerien kanoninen lähde on toteutettu ja testattu. Ulkoinen cron käynnistää jonotarkistuksen 15 minuutin välein; ajastuksen viivästyminen ei muodosta takautuvaa tehtäväjonoa. Esimerkkiaihetta tai esimerkin ylläpitotehtävää ei ole aktivoitu. Yksi manuaalinen jäkälätutkimuksen production-pyyntö on muodostettu ja sen tehtävä on aktiivisessa V2-elinkaaressa.
 
 ## Määräajat ja uudelleenyritykset
 
