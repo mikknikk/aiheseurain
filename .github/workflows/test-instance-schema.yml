@@ -40,7 +40,10 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Tarkista kaikki JSON Schema -skeemat ja paikalliset viittaukset
         run: python scripts/validate_schemas.py --check-schemas
-      - name: Suorita yksikkö- ja sopimustestit
+      - name: Suorita production-polun päästä päähän -testi
+        timeout-minutes: 10
+        run: python -m unittest tests.test_production_e2e -v
+      - name: Suorita kaikki yksikkö- ja sopimustestit
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validoi instanssin perustiedot
         run: python scripts/validate_instance.py --instance schemas/examples/instance-valid.json
