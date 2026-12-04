@@ -402,7 +402,7 @@ class InstanceSchedulerTests(unittest.TestCase):
         )
         self.assertEqual(result["status"], "active_task_exists")
 
-    def test_completed_slot_is_not_queued_twice_and_active_file_is_released(self):
+    def test_completed_task_waits_for_terminal_archive_before_queue_release(self):
         self.add_tracking_configuration()
         self.process(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
         task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
@@ -488,9 +488,9 @@ class InstanceSchedulerTests(unittest.TestCase):
             self.root, now="2026-12-01T12:15:00+02:00",
             software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA,
         )
-        self.assertEqual(second["status"], "empty_queue")
+        self.assertEqual(second["status"], "terminal_archive_pending")
 
-    def test_expired_active_task_is_closed_and_releases_queue_slot(self):
+    def test_expired_task_waits_for_terminal_archive_before_queue_release(self):
         self.add_tracking_configuration()
         self.process(self.root, now=NOW, software_revision=SOFTWARE_SHA, instance_revision=INSTANCE_SHA)
         task = json.loads((self.root / "data/producer/tehtava.json").read_text(encoding="utf-8"))
