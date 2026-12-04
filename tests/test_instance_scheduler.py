@@ -303,8 +303,8 @@ class InstanceSchedulerTests(unittest.TestCase):
             "task_class": "tracking",
             "run_id": first["run_id"],
             "delivery_id": delivery_id,
-            "instance_revision": first["instance_revision"],
-            "task_ref": first["task_ref"],
+            "instance_revision": first_run["instance_revision"],
+            "task_ref": first_run["task_ref"],
             "class_result": {
                 "result_status": "success",
                 "period": {
