@@ -5,18 +5,18 @@
 
 ## Nykyinen toteutus
 
-Aiheseurain käyttää yhtä raportintuottajaa ja yhtä yleistä, versionhallittua tuottajapromptia: [prompts/producer/current.txt](../prompts/producer/current.txt). Pysyvä käynnistin lukee tämän tiedoston ohjelmistorepon `main)-haarasta jokaisella ajolla. Erillistä promptirekisteriä, tehtäväkohtaista promptiversiokiinnitystä, claim-, lease-, heartbeat- tai handoff-mekanismia ei käytetä.
+Aiheseurain käyttää yhtä raportintuottajaa ja yhtä yleistä, versionhallittua tuottajapromptia: [prompts/producer/current.txt](../prompts/producer/current.txt). Pysyvä käynnistin lukee tämän tiedoston ohjelmistorepon `main`)-haarasta jokaisella ajolla. Erillistä promptirekisteriä, tehtäväkohtaista promptiversiokiinnitystä, claim-, lease-, heartbeat- tai handoff-mekanismia ei käytetä.
 
 Tuottaja käsittelee kaikkia V2-tehtäväluokkia:
-- `tracking): lähteet, havainnot, raportointijakso ja mahdolliset julkaisut;
-- `production): tehtävätyypin mukaiset tutkimukset ja artefaktit;
-- `maintenance): rajatut analyysit, havainnot ja hyväksyntää odottavat ehdotukset.
+- `tracking`): lähteet, havainnot, raportointijakso ja mahdolliset julkaisut;
+- `production`): tehtävätyypin mukaiset tutkimukset ja artefaktit;
+- `maintenance`): rajatut analyysit, havainnot ja hyväksyntää odottavat ehdotukset.
 
 Tehtäväpyyntö on 2.0.0, run-tietue 2.0.0 ja aktiivisen tuottajan toimitussopimus 2.3.0. Tuottaja kirjoittaa toimituksen vain instanssin inbox-haaraan. Se ei muuta tehtävää tai run-tietuetta eikä julkaise sisältöä suoraan.
 
 ## Seurantajakson päättyminen
 
-Tracking-tehtävän pyynnössä `period.to: null) tarkoittaa avointa jaksoa. Tuottaja kirjaa toimituksen `class_result.period.to)-kenttään konkreettisen aikaleiman, joka ilmaisee kyseisen raportin todellisen tiedonkeruun päättymishetken. Seuraavan saman seurannan tehtävän alku johdetaan tästä hyväksytystä toimitusarvosta.
+Tracking-tehtävän pyynnössä `period.to: null`) tarkoittaa avointa jaksoa. Tuottaja kirjaa toimituksen `class_result.period.to`)-kenttään konkreettisen aikaleiman, joka ilmaisee kyseisen raportin todellisen tiedonkeruun päättymishetken. Seuraavan saman seurannan tehtävän alku johdetaan tästä hyväksytystä toimitusarvosta.
 
 ## Käynnistys ja käyttöönotto
 
