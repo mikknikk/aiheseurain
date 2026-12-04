@@ -598,6 +598,12 @@ def tracking_period_end(archive_root: Path | None, run: dict[str, Any]) -> str:
     delivery = read_json(delivery_path)
     if delivery.get("schema_version") != "2.3.0" or delivery.get("task_class") != "tracking":
         raise ValueError(f"{delivery_path}: edellinen tracking-toimitus ei käytä 2.3.0-sopimusta.")
+    task_ref = run.get("task_ref", {})
+    delivery_ref = delivery.get("task_ref", {})
+    if delivery.get("run_id") != run_id or delivery.get("instance_revision") != run.get("instance_revision"):
+        raise ValueError(f"{delivery_path}: hyväksytty toimitus ei vastaa arkistoitua run-tietuetta.")
+    if any(delivery_ref.get(key) != task_ref.get(key) for key in ("tracking_id", "topic_id", "task_type")):
+        raise ValueError(f"{delivery_path}: hyväksytty toimitus ei vastaa arkistoidun tracking-ajon tunnisteita.")
     period = delivery.get("class_result", {}).get("period", {})
     period_from, period_to = period.get("from"), period.get("to")
     if not isinstance(period_from, str) or not isinstance(period_to, str):
