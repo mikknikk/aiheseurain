@@ -4,7 +4,7 @@
 
 **Versio:** 1.3.0  
 **Päiväys:** 4.12.2026  
-**Tila:** yhden raportintuottajan malli hyväksytty; claim/lease/heartbeat-mekanismit on poistettu; yleiskäyttöinen tuottajaprompti 2.1.3 on rekisteröity; pysyvä käynnistin ja muuttuva käynnistysohjekäsikirja on lisätty; ChatGPT:n ajoitettua tehtävää ei ole luotu tai aktivoitu  
+**Tila:** yhden raportintuottajan malli hyväksytty; claim/lease/heartbeat-mekanismit on poistettu; yleiskäyttöinen tuottajaprompti on yksi muokattava `prompts/producer/current.txt`-tiedosto; pysyvä käynnistin ja muuttuva käynnistysohjekäsikirja on lisätty; ChatGPT:n ajoitettua tehtävää ei ole luotu tai aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
 ## 1. Tavoite
@@ -22,7 +22,7 @@ Aiheseuraimessa on kaksi eri tasoa:
 
 Pysyvä käynnistin hakee käsikirjan ohjelmistorepositorion `main`-haarasta jokaisella käynnistyskerralla. Jos tiedostoa ei voi lukea tai ohjeet ovat puutteelliset tai ristiriitaiset, tuottaja pysähtyy. Käynnistin ei sisällä omaa versionumeroa eikä sitä päivitetä tavallisten toimintamallimuutosten yhteydessä.
 
-Yleiskäyttöinen tuottajaprompti on `aiheseurain-general-producer`, kanoninen versio 2.1.3 tiedostossa `prompts/producer/aiheseurain-general-producer/v2.1.3.txt`. Tehtäväpyyntö sitoo käytettävän tuottajapromptin täsmälliseen ohjelmistorevisioon. Jo muodostetun tehtäväpyynnön promptiviitettä ei vaihdeta lennossa.
+Yleiskäyttöinen tuottajaprompti on tiedostossa `prompts/producer/current.txt`. Tuottaja lukee sen ohjelmistorepositorion `main`-haarasta jokaisella ajolla. Tehtäväpyyntöön ei tallenneta promptin versiota, polkua, revisiota tai tiivistettä. Promptin muutokset säilyvät tavallisessa Git-historiassa.
 
 Ajoitettua ChatGPT-tehtävää ei ole luotu. Pysyvän käynnistimen kopioiminen ajoitetun tehtävän asetuksiin edellyttää erillistä käyttäjän hyväksyntää. Tämä dokumentti tai promptitiedostojen päivitys ei muuta ajoitusta, aikavyöhykettä, muita asetuksia tai kohdekeskustelua.
 
@@ -34,7 +34,7 @@ Jonottavat tehtäväehdokkaat ovat data/producer/tehtavajono/-hakemiston erillis
 
 Aktiivisen tehtävän run-tietue on data/producer/runs/{run_id}/run.json ja tapahtumahistoria data/producer/runs/{run_id}/events.jsonl. Run-tietueen task_request.path on aina data/producer/tehtava.json. Sen task_request.revision yksilöi Git-commitin, jossa kyseisen tehtävän muuttumaton sisältö tallennettiin. instance_revision on tästä erillinen määritys- ja ohjerevisio.
 
-Tuottaja lukee aktiivisen tehtävän ja run-tietueen, tarkistaa niiden run_id-tunnisteiden ja viitteiden vastaavuuden ja hakee tarvittaessa tehtävän muuttumattoman sisällön täsmällisestä task_request.revision-revisiosta. Tuottaja lukee tehtävän ohjeet, syötteet ja tuottajapromptin niiden omista repository-, path- ja revision-viitteistä. Se ei etsi tehtävää V1:n data/tehtava.json-tiedostosta, inboxistä tai manuaalipyyntötiedostoista.
+Tuottaja lukee aktiivisen tehtävän ja run-tietueen, tarkistaa niiden run_id-tunnisteiden ja viitteiden vastaavuuden ja hakee tarvittaessa tehtävän muuttumattoman sisällön täsmällisestä task_request.revision-revisiosta. Tuottaja lukee yleisen tuottajapromptin ohjelmistorepon `main`-haarasta. Tehtäväkohtaiset ohjeet ja syötteet haetaan tehtäväpyynnön omista repository-, path- ja revision-viitteistä. Se ei etsi tehtävää V1:n data/tehtava.json-tiedostosta, inboxistä tai manuaalipyyntötiedostoista.
 
 V1:n aktiivinen tehtävä ja historia säilyvät erillisinä: V1 käyttää data/tehtava.json-tiedostoa sekä runs/-hakemistoa. V2 käyttää data/producer/-polkuavaruutta.
 
@@ -59,7 +59,7 @@ Tuottaja käynnistyy myöhemmin ChatGPT:n ajoitettuna tehtävänä. Ajoitettua t
 
 Ajoitettuun tehtävään kopioidaan kerran pysyvä käynnistin prompts/startup/aiheseurain-chatgpt-producer-startup.txt. Se hakee jokaisella käynnistyskerralla ohjelmistorepon main-haarasta ajantasaisen toimintakäsikirjan prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt. Käynnistintä ei tarvitse päivittää, kun tehtäväpolku, jonotusmalli tai muut toimintatapaohjeet muuttuvat.
 
-Yleiskäyttöisen tuottajapromptin kanoninen versio on 2.1.3 tiedostossa prompts/producer/aiheseurain-general-producer/v2.1.3.txt. Uudet tehtäväpyynnöt sitovat promptiversion täsmälliseen ohjelmistorevisioon. Jo muodostetun tehtävän promptiviitettä ei vaihdeta lennossa.
+Yleiskäyttöinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`, joka luetaan ohjelmistorepositorion `main`-haarasta. Tehtäväpyyntöön ei tallenneta promptiversiota eikä promptiviitettä.
 
 Ajoitetun tehtävän aikataulua, toistoväliä, aikavyöhykettä, muita asetuksia tai kohdekeskustelua ei muuteta tämän työn yhteydessä. Käynnistimen käyttöönotto ja ajoitetun tehtävän luominen edellyttävät erillistä käyttäjän hyväksyntää.
 

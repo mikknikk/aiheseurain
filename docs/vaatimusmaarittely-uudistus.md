@@ -851,7 +851,7 @@ Yleinen tuottajaprompti sijaitsee tiedostossa `prompts/producer/current.txt`. K�
 
 Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena tiedostona, eikä aiempaa versiota ylikirjoiteta tai sen versionumeroa käytetä uudelleen. Semanttisen versionumeroinnin PATCH-, MINOR- ja MAJOR-merkitykset kuvaavat korjauksen, yhteensopivan lisäyksen ja olennaisen yhteensopimattoman muutoksen.
 
-Tehtävän `instructions`-viittaukset osoittavat tuottajan yhteiseen peruspromptiin ensimmäisenä ohjeena sekä muihin tehtävän ohjeisiin niiden määrätyssä järjestyksessä. Kaikki käytetyt ohjeet haetaan täsmälleen tehtäväpyynnön ilmoittamista muuttumattomista ohjelmisto- ja instanssirevisioista; muuttuvaa `main`-haaraa ei käytetä.
+Tuottaja lukee yleisen promptin `prompts/producer/current.txt`-tiedostosta ohjelmistorepositorion `main`-haarasta. Käynnistysohje haetaan vastaavasti käynnistyspromptin ajantasaisesta `current.txt`-tiedostosta. Tehtävän aihe-, profiili- ja tehtävätyyppikohtaiset ohjeet haetaan tehtäväpyynnön ilmoittamasta muuttumattomasta instanssirevisiosta. `software_revision` säilyttää tiedon tehtävän muodostamisessa käytetystä ohjelmistorevisiosta, mutta yleistä promptia ei kiinnitetä siihen.
 
 Käynnistyspromptin päivittäminen GitHubissa ei muuta jo ajastetun tehtävän asetuksia. Käyttöönotto edellyttää käyttäjän nimenomaista lupaa, uuden tekstin kopiointia ja koko tekstin täsmäytystä. Ajastusta, aikavyöhykettä, muita tehtäväasetuksia tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta. Rekisterin ja käytössä olevan tekstin ristiriita estää kyseisen käynnistyspromptin käytön.
 

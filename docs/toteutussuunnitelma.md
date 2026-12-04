@@ -54,7 +54,7 @@ Tehtäväpyynnön loogiset `software`- ja `instance`-repositoriotunnisteet ratka
 
 Instanssirepositoriossa ei ole erillistä ohjelmistorevision kiinnitysmääritystä. Kaikki instanssin reusable-workflow-kutsut käyttävät `@main`-viittausta, ja ohjelmistorepon reusable-workflowt checkouttaavat ohjelmistorepon `main`-haaran. Näin ohjelmiston päivitys ei vaadi instanssikohtaisia tiedostomuutoksia, päivitysskriptiä tai kiinnityksen validointia. Jokainen työnkulku lukee checkoutin todellisen commit-SHA:n `git rev-parse HEAD` -komennolla ja käyttää sitä tehtävä- ja ajotietojen `software_revision`-arvona. `instance_revision` yksilöi erikseen instanssirepon käytetyn commitin. Tehtävä- ja ajohistorian revisiot säilyvät muuttumattomina, vaikka ohjelmistorepon `main` myöhemmin muuttuu.
 
-Tehtäväpyynnön `software_revision` muodostetaan tästä kanonisesta määrityksestä, ja se kertoo ajossa tosiasiallisesti käytetyn ohjelmistorevision. `instance_revision` yksilöi edelleen instanssirepon tehtävässä käytetyn määritysrevision. Näitä kenttiä ei korvata toisillaan eikä `config/software.json`-tiedoston omaa instanssirevisiota sekoiteta ohjelmistorevisioon. Aiemman ajon revisiot säilyvät tehtäväpyynnössä ja ajohistoriassa muuttumattomina.
+Tehtäväpyynnön `software_revision` asetetaan ohjelmistocheckoutin todellisen commitin perusteella ja kertoo tehtävän muodostamisessa käytetyn ohjelmistorevision. `instance_revision` yksilöi instanssirepon tehtävässä käytetyn määritysrevision. Näitä kenttiä ei korvata toisillaan. Aiemman ajon revisiot säilyvät tehtäväpyynnössä ja ajohistoriassa muuttumattomina.
 ### 2.2 GitHub Actions ei tarvitse tekoälyä
 
 GitHub Actionsin ohjaus- ja julkaisukerros on tavallista determinististä ohjelmistologiikkaa. Se ei tarvitse omaa kielimallia, tekoälyagenttia tai muuta tekoälypalvelua.
@@ -589,7 +589,7 @@ Yleiskäyttöisen tiedonkeruun ja julkaisemisen yksityiskohtainen tavoite, rajau
 
 ### 2.2.3 Raportintekijän yhteinen perusprompti
 
-Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton raportintekijän toimintamäärittely. Se kuuluu jaettavaan ohjelmistorepoon ja on sidottu tehtävän `software_revision`-revisioon. Perusprompti ohjaa tehtäväpyynnön ja muuttumattoman `resolved_config`-määrityksen noudattamista, tutkimustyötä, lähteiden kriittistä käsittelyä, epävarmuuden ilmaisemista, raportin muodostamista ja toimituspaketin tuottamista. Se ei määrittele aihekohtaisia tutkimuskohteita, raporttien sisältövaatimuksia tai havaintokategorioita, jotka kuuluvat tehtävätyypeille, profiileille ja aiheille.
+Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton raportintekijän toimintamäärittely. Se kuuluu jaettavaan ohjelmistorepoon ja luetaan tiedostosta `prompts/producer/current.txt` ohjelmistorepositorion `main`-haarasta. Perusprompti ohjaa tehtäväpyynnön ja muuttumattoman `resolved_config`-määrityksen noudattamista, tutkimustyötä, lähteiden kriittistä käsittelyä, epävarmuuden ilmaisemista, raportin muodostamista ja toimituspaketin tuottamista. Se ei määrittele aihekohtaisia tutkimuskohteita, raporttien sisältövaatimuksia tai havaintokategorioita, jotka kuuluvat tehtävätyypeille, profiileille ja aiheille.
 
 **Käynnistyskehote ja perusprompti ovat eri asioita.** Käynnistyskehote kertoo, miten aktiivinen tehtäväpyyntö haetaan. Varsinainen perusprompti luetaan tehtäväpyynnön ilmoittamasta, muuttumattomasta ohjelmistorevisiosta. Peruspromptin sisältöä ei haeta `main`-haarasta kesken ajon.
 
@@ -647,7 +647,7 @@ prompts/
   producer/<prompt_id>/v<version>.txt
 ```
 
-Jokaisella promptilla on pysyvä `prompt_id`, promptityyppi, nimi, käyttötarkoitus, yhteensopivuustiedot ja semanttinen versio. `registry.json` on promptien yhteinen metatietorekisteri. Käynnistyspromptien tietueessa ylläpidetään lisäksi kanonista versiota, ChatGPT:ssä käyttöön vahvistettua versiota, käyttöönoton vahvistusajankohtaa ja tilaa. Tuottajan promptit eivät ole ajastettuun tehtävään erikseen kopioitavia käyttöönottoartefakteja: ne luetaan tehtäväpyynnön `software_revision`-arvon osoittamasta muuttumattomasta ohjelmistorevisiosta.
+Yleistä tuottajapromptia ylläpidetään yhtenä muokattavana tiedostona `prompts/producer/current.txt`. Käynnistyspromptin pysyvä runko ja ajantasainen käynnistysohje sijaitsevat `prompts/startup/`-hakemistossa. Erillistä promptirekisteriä, promptien versionumerointia tai versiohakemistoa ei ylläpidetä. Tuottajaprompti ja käynnistysohje luetaan ohjelmistorepositorion `main`-haarasta.
 
 Jokainen julkaistu `.txt`-versio on muuttumaton. Uusi versio tallennetaan uutena tiedostona; aiempaa tiedostoa ei ylikirjoiteta eikä versionumeroa käytetä uudelleen. Semanttinen versionumerointi toimii seuraavasti: PATCH korjaa rajatun epäselvyyden tai virheen, MINOR lisää yhteensopivaa ohjeistusta ja MAJOR muuttaa olennaisesti promptin vastuuta, toimintatapaa tai yhteensopivuutta. Git-historia säilyttää aiemmat versiot.
 
@@ -1773,7 +1773,7 @@ Nämä ovat tavoitetilan päätöksiä, eivät vielä toteutettuja käytäntöj�
 ## 4. Ehdotettu toteutuksen vaiheistus
 
 1. Ohjelmistorepositorion uuden toteutuksen perustaminen puhtaalta pöydältä hyväksytyn tavoitetilan mukaisesti. Vanhan arkistoidun toteutuksen koodia, skeemoja, määrityksiä, testejä, työnkulkuja tai tietorakenteita ei siirretä eikä käytetä uuden toteutuksen lähtökohtana. Perustamisvaiheessa tarkistetaan, että `.github/dependabot.yml` seuraa GitHub Actions -riippuvuuksia ja että `SECURITY.md` sisältää haavoittuvuuksien turvallisen ilmoittamisen ja käsittelyn ohjeet. Tiedostot ovat jo olemassa; niitä ei luoda uudelleen.
-2. Instanssin perustietojen ja ohjelmistokiinnityksen toteutus: `config/instance.json`- ja `config/software.json`-määritykset, `instance.json`-tiedoston yhteinen skeema ja validointi, ohjelmistorevision kanoninen määritys, SHA:han kiinnitetty käynnistystyönkulku sekä CI-tarkistus, joka vertaa JSON-määrityksen ja työnkulun `uses`-viittauksen commit-SHA-arvoja.
+2. Instanssin perustietojen ja yhteisen ohjelmiston käytön toteutus: `config/instance.json`-määritys, sen yhteinen skeema ja validointi sekä instanssin `@main`-viittauksella käyttämä ohjelmistorepon reusable-workflow.
 3. Instanssin määritysmallin ja rekisterien toteutus: aiheet, profiilit, tehtävätyypit, seurattavat yhdistelmät, ylläpitotehtävien määritykset, lähderekisterit ja muut hyväksytyssä arkkitehtuurissa määritellyt instanssikohtaiset tietoaineistot.
 4. Muiden yhteisten skeemojen ja instanssikohtaisten määritysskeemojen toteutus sekä rakenteelliset ja toiminnalliset validoinnit. Jo toteutettujen vaiheiden 4–5 nykyisiä skeemoja laajennetaan yleiskäyttöisyyden edellyttämillä, versioiduilla tietosopimuksilla ennen vaihetta 7; perustietoskeemaa ei toteuteta uudelleen. Yhteiset skeemat sijoitetaan ohjelmistorepoon ja instanssikohtaiset määritystiedot instanssirepoon.
 5. Yhteisen tehtäväpyyntömallin ja tehtäväluokkien toisensa poissulkevien skeemojen toteutus ja laajennus: yhteiset kentät sekä tracking-, maintenance- ja production-tehtäväluokan kentät ja validointisäännöt. Aikaväli- ja historiakentät ovat pakollisia vain niitä tarvitseville tehtäville.
