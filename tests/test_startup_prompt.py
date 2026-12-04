@@ -57,7 +57,7 @@ class StartupPromptTests(unittest.TestCase):
         path = ROOT / "prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt"
         text = path.read_text(encoding="utf-8")
         for required in (
-            "data/producer/active-task.json",
+            "data/producer/tehtava.json",
             "inbox-haarasta",
             "run_id",
             "no-op-suorituksena",
