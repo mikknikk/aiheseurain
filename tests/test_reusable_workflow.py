@@ -147,7 +147,7 @@ class ReusableWorkflowTests(unittest.TestCase):
     def test_active_task_uses_its_immutable_instance_snapshot(self) -> None:
         start = WORKFLOW_PATH.read_text(encoding="utf-8")
         queue = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("git -C ../instance archive", start)
+        self.assertIn('git -C ../instance archive "$TASK_REVISION"', start)
         self.assertIn('git archive "$v2_task_instance_revision"', queue)
         for content in (start, queue):
             self.assertIn("aiheseurain-task-snapshot", content)
