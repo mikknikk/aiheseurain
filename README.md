@@ -23,7 +23,7 @@ Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei otet
 
 ## Repositorioiden vastuunjako
 
-Tämä `mikknikk/aiheseurain`-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Erillinen instanssirepositorio `mikknikk/aiheseuranta` sisältää yhden Aiheseurain-instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaisut eri tiedostomuodoissa, kuten RSS- ja HTML-julkaisut. Eri aiheita ei lähtökohtaisesti jaeta omiin repositorioihinsa: ne erotellaan instanssirepositorion sisällä omilla tunnisteillaan ja määrityksillään. Instanssin `config/software.json` määrittää kanonisesti yhteisen ohjelmiston commit-SHA:n, ja käynnistystyönkulku kiinnittää saman SHA:n GitHub Actions `uses`-viittauksessa. Yhteinen SHA-tarkistuslogiikka ja testit ylläpidetään ohjelmistorepossa. Ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä sille rakenneta Release-julkaisutyönkulkua; julkaisut ja niiden jakelu arvioidaan myöhemmässä versiossa.
+Tämä `mikknikk/aiheseurain`-repositorio toimii yhteisen ohjelmiston kehitysrepositoriona. Kukin Aiheseurain-instanssi käyttää omaa erillistä instanssirepositoriotaan, joka sisältää kyseisen instanssin aiheet, profiilit, tehtävätyypit, lähderekisterit, ajotiedot ja julkaisut eri tiedostomuodoissa. Ohjelmistorepo ei tunne instanssirepositorioiden nimiä eikä sisällä instanssikohtaista dataa. Instanssin `config/software.json` määrittää kanonisesti yhteisen ohjelmiston commit-SHA:n, ja käynnistystyönkulku kiinnittää saman SHA:n GitHub Actions `uses`-viittauksessa. Yhteinen SHA-tarkistuslogiikka ja testit ylläpidetään ohjelmistorepossa. Ohjelmistoa ei jaeta GitHub Releases -julkaisuina eikä sille rakenneta Release-julkaisutyönkulkua; julkaisut ja niiden jakelu arvioidaan myöhemmässä versiossa.
 
 Valvomon ja Lukijan yhteinen toteutuskoodi kuuluu ohjelmistoon, mutta käyttöliittymät käyttävät instanssikohtaisia tietoja. Ohjelmisto- ja instanssirevisiot kiinnitetään tehtäväpyyntöihin erikseen.
 
@@ -37,7 +37,7 @@ Kehitystehtävien riippuvuudet hallitaan GitHub Issuesin natiiveilla riippuvuuks
 
 Aiemman toteutuksen ja kehitysjonon tiedostot on poistettu aktiivisesta repositorion puusta. Niiden aiemmat commitit säilyvät Git-historiassa, mutta vanhaa toteutusta ei käytetä uuden Aiheseuraimen suunnittelun tai toteutuksen lähteenä.
 
-Promptien kanoninen ylläpitopaikka on [prompts/](prompts/). Yleinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`; tehtäväpyyntöihin ei kopioida sen versionumeroa tai tiedostoviitteitä. Pysyvä käynnistysprompti hakee muuttuvat käynnistysohjeet repositoriosta. Ylläpitomalli kuvataan hakemiston [README-ohjeessa](prompts/README.md).
+Promptien kanoninen ylläpitopaikka on [prompts/](prompts/). Yleinen tuottajaprompti on yksi muokattava tiedosto `prompts/producer/current.txt`; tehtäväpyyntöihin ei kopioida sen versionumeroa tai tiedostoviitteitä. Yhteinen käynnistysprompti käyttää yhtä käyttöönotossa annettavaa `INSTANCE_REPOSITORY`-arvoa, joten ohjelmistorepo ei tunne instansseja. Ylläpitomalli kuvataan hakemiston [README-ohjeessa](prompts/README.md).
 
 ## Tietoturva ja riippuvuudet
 
