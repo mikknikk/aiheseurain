@@ -29,7 +29,7 @@ Promptien tyypit ovat:
 
 Jokaisella promptilla on pysyvä `prompt_id`, joka ei riipu sen nimestä tai versiosta. `prompt_id` on eri asia kuin yksittäisen ajastetun tehtävän `task_id` tai seurattavan yhdistelmän `tracking_id`.
 
-Yleiskäyttöisen v2-tuottajapromptin versiot on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.1.2. Se käyttää aktiivisen tehtävän manifestin täsmällisiä repository-, branch-, path- ja revision-viitteitä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Se ei käytä tuottajan claim-, lease-, heartbeat- tai handoff-mekanismeja. Aiemmat promptiversiot säilyvät muuttumattomina.
+Yleiskäyttöisen v2-tuottajapromptin versiot on tallennettu hakemistoon `producer/aiheseurain-general-producer/`. Kanoninen versio on 2.1.2. Se erottaa muuttumattoman tehtäväsnapshotin revision muuttuvan run-tietueen SHA-256-varmennetusta viitteestä, tarkistaa inboxista saman `run_id`:n duplikaatin ja toimittaa paketin atomisena commitina `inbox`-haaraan. Aiemmat promptiversiot säilyvät muuttumattomina.
 
 ## Tekstitiedostojen säännöt
 
