@@ -175,7 +175,8 @@
           "enum": [
             "2.0.0",
             "2.1.0",
-            "2.2.0"
+            "2.2.0",
+            "2.3.0"
           ]
         },
         "task_class": {
@@ -246,6 +247,29 @@
             "properties": {
               "schema_version": {
                 "const": "2.2.0"
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "properties": {
+              "publication_requests": {
+                "items": {
+                  "required": [
+                    "publication_id"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": "2.3.0"
               }
             },
             "required": [
@@ -337,6 +361,29 @@
             "task_ref",
             "class_result"
           ]
+        },
+        {
+          "if": {
+            "properties": {
+              "schema_version": {
+                "const": "2.3.0"
+              }
+            },
+            "required": [
+              "schema_version"
+            ]
+          },
+          "then": {
+            "properties": {
+              "class_result": {
+                "properties": {
+                  "period": {
+                    "$ref": "https://schemas.aiheseurain/delivery/delivery-metadata-v2.schema.json#/$defs/trackingPeriod"
+                  }
+                }
+              }
+            }
+          }
         }
       ],
       "unevaluatedProperties": false
@@ -662,6 +709,22 @@
         }
       ],
       "unevaluatedProperties": false
+    },
+    "trackingPeriod": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        },
+        "to": {
+          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
     }
   }
 }
