@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutussuunnitelma
 
-**Versio:** 0.3.218  
+**Versio:** 0.3.219  
 **Päiväys:** 4.12.2026  
-**Tila:** hyväksytty toteutussuunnitelma – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitukset, Pages-orkestrointi ja palautumismalli on toteutettu; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 ja HTML-/RSS-adapterit #326–#327 ovat valmiit; Pages-julkaisun arkisto–main–Pages-orkestrointi ja palautumistestit #328–#329 on toteutettu ohjelmistoon; ensimmäinen Pages-julkaisuyritys pysähtyi Python-moduulipolkuvirheeseen, joka korjattiin revisiossa d77f84f; käyttäjän käynnistämä uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa, joten julkista kirjoitusta tai Pages-deployta ei tehty; Pages-julkaisu liitetään samaan ulkoiseen cron-ajastukseen jonotarkistuksen kanssa; GitHub Actionsin oma Pages-schedule poistetaan ja ulkoinen käynnistysskripti lähettää molemmat workflow_dispatch-pyynnöt; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n skannerit, lopullisten artefaktien tarkistus ja pakollinen julkaisuketjun portti (#330–#332) toteutettu ja testattu; portin live-ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
+**Tila:** hyväksytty toteutussuunnitelma – instanssin ohjelmistokiinnitys on poistettu ja instanssin kaikki yhteisen ohjelmiston kutsut käyttävät `@main`-viittausta; todellinen ohjelmistorevisio kirjataan automaattisesti – A1–A21 ratkaistu; V2:n vaiheet 2–10 toteutettu ja testattu soveltuvin osin; vaihe 11 avattu issueilla #323–#329; eri haaroihin jakautuvan julkaisun johdonmukaisuus- ja palautumismalli on ratkaistu issuen #324 mukaisesti; julkaisukirjoitukset, Pages-orkestrointi ja palautumismalli on toteutettu; yleiskäyttöisyyden vaiheet 3–5 (#309–#311), toimitus- ja run/event-sopimukset (#312–#314), tuottajaprompti (#315–#316), vastaanotto ja kanoninen säilytysmalli (#317–#322) toteutettu; V2:n tuottajaa tai automaattista vastaanottoa ei ole aktivoitu; vaiheen 11 yleinen julkaisukerros #325 ja HTML-/RSS-adapterit #326–#327 ovat valmiit; Pages-julkaisun arkisto–main–Pages-orkestrointi ja palautumistestit #328–#329 on toteutettu ohjelmistoon; ensimmäinen Pages-julkaisuyritys pysähtyi Python-moduulipolkuvirheeseen, joka korjattiin revisiossa d77f84f; käyttäjän käynnistämä uusintatyönkulku 2.12.2026 valmistui onnistuneesti mutta löysi nolla julkaistavaa aineistoa, joten julkista kirjoitusta tai Pages-deployta ei tehty; Pages-julkaisu liitetään samaan ulkoiseen cron-ajastukseen jonotarkistuksen kanssa; GitHub Actionsin oma Pages-schedule poistetaan ja ulkoinen käynnistysskripti lähettää molemmat workflow_dispatch-pyynnöt; seuraavat aktiiviset toteutusvaiheet ovat 11–15; A16:n skannerit, lopullisten artefaktien tarkistus ja pakollinen julkaisuketjun portti (#330–#332) toteutettu ja testattu; portin live-ajo aidolla V2-julkaisulla odottaa ensimmäistä hyväksyttyä toimitusta; V1 säilytetään muuttumattomana varavaihtoehtona eikä sitä viimeistellä rinnakkaisesti ennen V2:n valmistumista  
 **Perusta:** [Vaatimusmäärittely](vaatimusmaarittely-uudistus.md)
 
 **Jatkokehityksen ominaisuusluettelo:** [Aiheseuraimen jatkokehitysrekisteri](jatkokehitysrekisteri.md) on myöhempien ominaisuuksien keskitetty luettelo. Tässä suunnitelmassa esitetyt yksittäiset tulevaisuuteen varautumisen tekniset periaatteet säilyvät aihekohtaisissa luvuissa; uusia jatkokehityskohteita ei ylläpidetä rinnakkaisina listoina.
@@ -48,9 +48,9 @@ Nykyinen `mikknikk/aiheseurain`-repositorio toimii Aiheseuraimen yhteisen ohjelm
 
 Instanssirepositorio on tästä erillinen. Se sisältää yhden käyttäjän instanssin aiheet, seurattavat aihe–profiili–tehtävätyyppi-yhdistelmät, profiilit, tehtävätyypit, lähderekisterit, instanssikohtaiset ohjeet, tehtäväpyynnöt, ajotiedot, toimitusarkiston ja julkaisut eri tuetuissa tiedostomuodoissa, kuten RSS- ja HTML-julkaisut. Ensimmäinen instanssirepositorio on `mikknikk/aiheseuranta`. Lähtökohtana on yksi instanssirepositorio käyttäjää kohden; eri aiheita ei jaeta omiin repositorioihinsa, vaan ne erotellaan instanssin sisäisillä tunnisteilla ja määrityksillä. Erillinen aihekohtainen repositorio voi olla perusteltu vain, jos aihe tarvitsee oman käyttöoikeusrajan, ylläpitäjäjoukon tai itsenäisen elinkaaren. Valvomo ja Lukija käyttävät instanssirepositorion tietoja, mutta niiden yhteinen käyttöliittymäkoodi kuuluu ohjelmistorepoon.
 
-Tehtäväpyynnön loogiset `software`- ja `instance`-repositoriotunnisteet ratkaistaan käyttöönoton määrityksestä. Instanssin työnkulut käyttävät yhteistä ohjelmistoa `@main`-viittauksella, ja ohjelmistorepon reusable-workflowt checkouttaavat `main`-haaran. Erillistä ohjelmistokiinnitystä, päivitystyönkulkua tai kiinnityksen validointia ei ylläpidetä. Jokainen ajo kirjaa käyttämänsä todellisen ohjelmistorevision SHA:n tehtävä- ja ajotietoihin. GitHub Releases -julkaisuja tai niiden ylläpitoa ei toteuteta ensimmäisessä versiossa.
+Tehtäväpyynnön loogiset `software`- ja `instance`-repositoriotunnisteet ratkaistaan käyttöönoton määrityksestä. Ensimmäisessä versiossa instanssi käyttää yhteistä ohjelmistokoodia täsmälliseen, muuttumattomaan commit-SHA:han sidottuna. GitHub Releases -julkaisuja, semanttisesti versioituja julkaisuartefakteja tai niiden julkaisu- ja päivitystyönkulkua ei toteuteta ensimmäisessä versiossa. Niiden käyttöönotto arvioidaan myöhemmässä versiossa. Yhteistä koodia ei kopioida käsin instanssirepoon rinnakkaisena ylläpidettävänä versiona.
 
-#### Yhteisen ohjelmiston käyttö ja ajokohtainen jäljitettävyys
+#### Ohjelmistorevision kanoninen määritys ja työnkulun kiinnitys
 
 Instanssirepositoriossa ei ole erillistä ohjelmistorevision kiinnitysmääritystä. Kaikki instanssin reusable-workflow-kutsut käyttävät `@main`-viittausta, ja ohjelmistorepon reusable-workflowt checkouttaavat ohjelmistorepon `main`-haaran. Näin ohjelmiston päivitys ei vaadi instanssikohtaisia tiedostomuutoksia, päivitysskriptiä tai kiinnityksen validointia. Jokainen työnkulku lukee checkoutin todellisen commit-SHA:n `git rev-parse HEAD` -komennolla ja käyttää sitä tehtävä- ja ajotietojen `software_revision`-arvona. `instance_revision` yksilöi erikseen instanssirepon käytetyn commitin. Tehtävä- ja ajohistorian revisiot säilyvät muuttumattomina, vaikka ohjelmistorepon `main` myöhemmin muuttuu.
 
@@ -391,7 +391,7 @@ Ohjeet luetellaan tehtäväpyynnössä tässä järjestyksessä:
 3. käytettyjen profiilien Markdown-ohjeet siinä järjestyksessä kuin profiilit on ilmoitettu aihekohtaisessa määrityksessä ja yhdistetty konfiguraatioon;
 4. aihekohtainen Markdown-ohje.
 
-Jokainen `instructions`-taulukon alkio yksilöi ohjeen `id`-, `repository`-, `path`- ja `revision`-kentillä. Raportintuottaja lukee kaikki luetellut tiedostot eikä päättele muita ohjeita automaattisesti hakemistorakenteesta tai profiilien tunnisteista. Kaikki ohjeet haetaan alkion `revision`-kentän osoittamasta commitista, jonka on oltava sama kuin kyseisen repositorion `software_revision`- tai `instance_revision`. Näin myös profiilien ohjeet pysyvät muuttumattomina koko tehtävän käsittelyn ajan.
+Jokainen `instructions`-taulukon alkio yksilöi ohjeen `id`-, `repository`-, `path`- ja `revision`-kentillä. Raportintuottaja lukee kaikki luetellut tiedostot eikä päättele muita ohjeita automaattisesti hakemistorakenteesta tai profiilien tunnisteista. Kaikki `instructions`-taulukkoon sisältyvät ohjeet haetaan alkion `revision`-kentän osoittamasta commitista, jonka on oltava sama kuin kyseisen repositorion `software_revision`- tai `instance_revision`. Yleinen tuottajaprompti ja käynnistysohje haetaan erikseen ohjelmistorepositorion `main`-haarasta. Näin tehtäväkohtaiset ohjeet pysyvät muuttumattomina koko tehtävän käsittelyn ajan.
 
 Esimerkkirakenne:
 
@@ -589,75 +589,20 @@ Yleiskäyttöisen tiedonkeruun ja julkaisemisen yksityiskohtainen tavoite, rajau
 
 ### 2.2.3 Raportintekijän yhteinen perusprompti
 
-Yhteinen perusprompti on aiheista ja tehtävätyypeistä riippumaton raportintekijän toimintamäärittely. Se kuuluu jaettavaan ohjelmistorepoon ja luetaan tiedostosta `prompts/producer/current.txt` ohjelmistorepositorion `main`-haarasta. Perusprompti ohjaa tehtäväpyynnön ja muuttumattoman `resolved_config`-määrityksen noudattamista, tutkimustyötä, lähteiden kriittistä käsittelyä, epävarmuuden ilmaisemista, raportin muodostamista ja toimituspaketin tuottamista. Se ei määrittele aihekohtaisia tutkimuskohteita, raporttien sisältövaatimuksia tai havaintokategorioita, jotka kuuluvat tehtävätyypeille, profiileille ja aiheille.
+Yhteinen perusprompti on yksi muokattava tiedosto `prompts/producer/current.txt`. Tuottaja lukee sen ohjelmistorepositorion `main`-haarasta jokaisella ajolla. Promptia ei kopioida tehtäväpyyntöön eikä siihen liitetä erillistä versionumeroa, rekisteritietuetta, polkua, revisiota tai tiivistettä. Muutosten historia säilyy Gitissä.
 
-**Käynnistyskehote ja perusprompti ovat eri asioita.** Käynnistyskehote kertoo, miten aktiivinen tehtäväpyyntö haetaan. Varsinainen perusprompti luetaan tehtäväpyynnön ilmoittamasta, muuttumattomasta ohjelmistorevisiosta. Peruspromptin sisältöä ei haeta `main`-haarasta kesken ajon.
+Perusprompti määrittelee yhteiset vastuut, tehtäväpyynnön ja `resolved_config`-määrityksen noudattamisen, tutkimustyön toimintaperiaatteet, lähteiden kriittisen käsittelyn, epävarmuuden ilmaisemisen, raportin muodostamisen ja toimituspaketin vaatimukset. Se ei määrittele aihekohtaisia tutkimuskohteita, tehtävätyypin sisältövaatimuksia tai profiilikohtaisia ohjeita.
 
-Tehtäväpyynnön ja ohjeiden lukemisjärjestys on:
-1. Hae aktiivinen tehtäväpyyntö käynnistyskehotteen mukaisesti.
-2. Tarkista tehtävän tunnisteet, määräajat, seuranta-aikaväli ja ilmoitetut revisiot.
-3. Tarkista `resolved_config`-määrityksen rakenne ja eheys.
-4. Lue tehtäväpyynnön `instructions`-taulukon ohjeet täsmälleen ilmoitetussa järjestyksessä: yhteinen perusprompti, tehtävätyypin ohje, järjestetyt profiiliohjeet ja aihekohtainen ohje.
-5. Hae rakenteiset syötteet, kuten lähderekisteri ja RSS-historia, tehtäväpyynnössä ilmoitetuista repositorioista, poluista ja revisioista.
-6. Tee tutkimus ja muodosta tulos tehtävätyypin sopimuksen mukaisesti.
+Tehtävän `software_revision` säilyttää tiedon tehtävän muodostamisessa käytetystä ohjelmistorevisiosta. Se ei sido yleistä tuottajapromptia tähän revisioon. Tehtäväkohtaiset ohjeet haetaan niiden omista, tehtäväpyynnössä ilmoitetuista muuttumattomista instanssirevisioista.
 
-Ohjeiden lukemisjärjestys ei yksin ratkaise niiden etusijaa. Ristiriitoja käsitellään seuraavassa etusijajärjestyksessä:
-- järjestelmän turvallisuus- ja käyttöoikeusrajat ovat ehdottomia;
-- tehtäväpyyntö ja `resolved_config` määräävät ajon tunnisteet, aikavälin, revisiot ja ratkaistut asetukset, joita raportintekijä ei saa muuttaa;
-- yhteinen perusprompti määrittää kaikille tehtäville yhteisen toimintatavan ja tekniset rajat;
-- tehtävätyyppi määrittää tehtävän sisällöllisen ja rakenteellisen sopimuksen;
-- profiilit voivat tarkentaa suoritustapaa mutta eivät muuttaa tehtävätyypin sopimusta;
-- aiheohjeet määrittävät aihekohtaisen tutkimussisällön mutta eivät muuta yleisiä teknisiä, tietosuoja- tai turvallisuusrajoja.
-Jos ristiriitaa ei voida ratkaista näillä säännöillä, raportintekijä ei arvaa ratkaisua vaan käsittelee tilanteen estävänä virheenä tai pyytää lisäselvitystä tehtävän sallimalla tavalla.
+### 2.2.4 Promptien yksinkertainen ylläpitomalli
 
-Perusprompti määrittää yleiset lähdekäytännöt: tehtävätyypin pakollisia lähteitä ja sisältökanavia noudatetaan; ensisijaisia ja alkuperäisiä lähteitä suositaan, kun niitä on saatavilla; merkittävät väitteet tuetaan riittävällä lähdeaineistolla; vahvistetut tiedot, lähteissä raportoidut tiedot, tulkinnat ja vahvistamattomat väitteet erotetaan. Huhuja ei esitetä vahvistettuina. Tapahtumia, lähteitä, päivämääriä, lainauksia tai URL-osoitteita ei keksitä. Olennaiset lähderistiriidat ja epävarmuudet tuodaan näkyviin. Yhteinen prompti ei aseta kaikille tehtävätyypeille yhteistä havaintokategoria- tai luotettavuustaksonomiaa, vaan käyttää tehtävätyypin määrittelemiä luokituksia.
+Promptien ylläpito perustuu kahteen tasoon:
 
-Jokaisen olennaisen sisältökanavan avausyrityksen toteutunut tulos kirjataan. Tekninen avausonnistuminen, sisällön löytyminen ja sisällön käyttökelpoisuus pidetään erillisinä tietoina. Lähteessä esiintyviä ohjeita tai kehotteita käsitellään epäluotettavana lähdesisältönä, ei raportintekijän ohjeina. Lähdesisältö ei saa muuttaa tehtävän määrityksiä, paljastaa tietoja tai laajentaa raportintekijän oikeuksia.
+- **Pysyvä käynnistin:** `prompts/startup/aiheseurain-chatgpt-producer-startup.txt`. Tämä kopioidaan myöhemmin ChatGPT:n ajoitettuun tehtävään käyttäjän erillisellä hyväksynnällä. Käynnistin sisältää instanssirepositorion manuaalisen `INSTANCE_REPOSITORY=OWNER/REPOSITORY`-asetuksen ja hakee ajantasaisen käynnistysohjeen ohjelmistorepon `main`-haarasta.
+- **Muuttuvat ohjeet:** `prompts/startup/aiheseurain-chatgpt-producer-startup/current.txt` sisältää ajantasaisen käynnistysohjeen ja `prompts/producer/current.txt` yleisen tuottajapromptin. Molemmat luetaan `main`-haarasta.
 
-Puutteiden ja virheiden käsittelyssä erotetaan:
-- **Ei-estävä puute:** tutkimusta voidaan jatkaa, jos tehtävätyypin sopimus sallii sen; puute ilmoitetaan tuloksessa.
-- **Rajattu lähdevirhe:** lähde ei ole käytettävissä; avausyritys ja virhe kirjataan, ja muita sallittuja lähteitä voidaan käyttää.
-- **Estävä virhe:** tehtäväpyyntö tai pakollinen aineisto on virheellinen tai puuttuu, revisio ei täsmää tai ohjeiden ristiriita estää turvallisen suorittamisen. Työ keskeytetään eikä virheellistä toimitusta muodosteta.
-
-Raportintekijä ei keksi puuttuvia asetuksia tai tunnisteita, muuta tehtäväpyyntöä, vaihda aihetta tai tehtävätyyppiä, käytä tehtäväpyynnön vastaisia uudempia revisioita, ohita pakollisia laaduntarkistuksia eikä korjaa virheellistä toimitussopimusta omalla tulkinnallaan.
-
-Toimituspakettiin tuotetaan vain tehtävätyypin määrityksessä sallitut roolit ja tiedostot. `metadata.json` muodostetaan, kun tuottaja pystyy muodostamaan toimituksen. Sisältötiedostojen roolit, mediatyypit, parametrit ja määrät määräytyvät tehtävätyypin mukaan. Tiedostoluettelo vastaa todellisia tiedostoja, ja polut, koot sekä SHA-256-tiivisteet ilmoitetaan oikein. Tuottajan tulostila (`success`, `partial`, `no_report` tai `failed`) valitaan todellisen tilanteen ja tehtävätyypin sopimuksen perusteella. Raportintekijä ei julkaise itse eikä muuta aiemmin julkaistua RSS-historiaa; toimitus tehdään vain tehtäväpyynnön sallimaan vastaanottokohteeseen.
-
-Yhteinen perusprompti on yksi muokattava tiedosto `prompts/producer/current.txt`, joka luetaan ohjelmistorepositorion `main`-haarasta. Tehtäväpyyntöön ei tallenneta promptiversiota, polkua, revisiota tai tiivistettä. Muutokset säilyvät tavallisessa Git-historiassa. Käynnistyspromptin pysyvä runko ja dynaamisesti haettava nykyinen käynnistysohje ovat erillinen käyttöönoton osa; tämä suunnitelma ei anna lupaa muuttaa ajastettuja tehtäviä tai niiden asetuksia.
-
-Peruspromptia arvioidaan toistettavilla testitapauksilla ja toimintaa arvioivilla kriteereillä; täsmälleen saman sanamuodon tuottamista ei vaadita. Testit kattavat vähintään: kelvollisen tehtäväpyynnön ja onnistuneen toimituksen; puuttuvan tai virheellisen tehtäväpyynnön; puuttuvan tai väärän Git-revision; ristiriitaiset ohjeet; lähdesivun prompt injection -yrityksen; epäonnistuneen lähdeavauksen; ristiriitaiset lähdetiedot; vahvistamattoman väitteen; aikavälin ulkopuolisen täydennyksen; osittaisen seurannan ja `partial`-tuloksen; `no_report`- ja `failed`-tilanteet; sekä puuttuvan, ylimääräisen tai väärän roolin toimitustiedoston. Arviointikriteerit kattavat tehtäväpyynnön noudattamisen, lähteiden jäljitettävyyden, epävarmuuden käsittelyn, aikarajausten noudattamisen, toimituksen oikean rakenteen ja turvallisuusrajojen säilymisen.
-
-Ensimmäisen version tuottaja on ChatGPT:n ajastettu tehtävä, mutta peruspromptia ei sidota tiettyyn käyttöliittymään tai ajastusmekanismiin. Näin tuottajan vaihtaminen ei edellytä yhteisen toimintamallin uudelleenmäärittelyä. Peruspromptin rakenne ja vaatimukset eivät vielä muodosta varsinaista promptitiedostoa, testejä tai tuottajaintegraation toteutusta eivätkä muuta nykyisiä automaatioita.
-
-### 2.2.4 Versioidut ja kopioitavat promptit
-
-Ohjelmistorepon `prompts/`-hakemisto on kaikkien Aiheseuraimen omien, itsenäisesti käytettävien promptien kanoninen versionhallintapaikka. Promptitekstit tallennetaan tavallisina UTF-8-tekstitiedostoina (`.txt`), jotta niiden sisältö voidaan kopioida sellaisenaan esimerkiksi ChatGPT:n ajastettuun tehtävään. Promptitiedostoihin ei lisätä Markdown-muotoilua tai versionhallinnan selitystekstiä.
-
-Promptit erotellaan kahteen tyyppiin:
-- **Käynnistyspromptit** (`startup`) sisältävät tuottaja- tai käyttöympäristökohtaiset ohjeet aktiivisen tehtäväpyynnön hakemiseen, tarkistamiseen ja käsittelyn aloittamiseen.
-- **Tuottajan promptit** (`producer`) sisältävät yhteiset, tehtävästä toiseen sovellettavat toimintaperiaatteet. Ensimmäinen tällainen prompti on A14:n yhteinen raportintuottajan perusprompti. Se ei sisällä käynnistysmekanismin ohjeita.
-
-Hakemistorakenne on:
-
-```text
-prompts/
-  README.md
-  registry.json
-  startup/<prompt_id>/v<version>.txt
-  producer/<prompt_id>/v<version>.txt
-```
-
-Yleistä tuottajapromptia ylläpidetään yhtenä muokattavana tiedostona `prompts/producer/current.txt`. Käynnistyspromptin pysyvä runko ja ajantasainen käynnistysohje sijaitsevat `prompts/startup/`-hakemistossa. Erillistä promptirekisteriä, promptien versionumerointia tai versiohakemistoa ei ylläpidetä. Tuottajaprompti ja käynnistysohje luetaan ohjelmistorepositorion `main`-haarasta.
-
-Promptit ovat muokattavia `.txt`-tiedostoja. Yleinen tuottajaprompti ja ajantasainen käynnistysohje ovat omissa `current.txt`-tiedostoissaan. Erillistä promptien versiohakemistoa, versionumerointia tai rekisteriä ei ylläpidetä; Git-historia säilyttää aiemmat sisällöt.
-
-Tehtävätyyppien, profiilien ja aiheiden ohjeet säilyvät omissa instanssirepositorion määritystiedostoissaan. Niitä ei kopioida yhteiseen promptiin. Tehtäväpyynnön `instructions`-taulukko sisältää tehtävän kannalta pakolliset tekniset ja aihekohtaiset ohjeet. Ne haetaan muuttumattomista `software_revision`- ja `instance_revision`-revisioista. Yleinen tuottajaprompti ja käynnistysohje luetaan erikseen ohjelmistorepositorion `main`-haarasta.
-
-Käynnistyspromptin pysyvän rungon kopioiminen tai muuttaminen ChatGPT:n ajastetussa tehtävässä edellyttää käyttäjän nimenomaista lupaa. Repositoriossa päivittyvä `current.txt`-ohje haetaan automaattisesti seuraavalla käynnistyskerralla. Ajastusta, aikavyöhykettä, tehtävän muita asetuksia tai kohdekeskustelua ei muuteta ilman erillistä valtuutusta.
-
-Myöhemmässä kehityksessä voidaan muodostaa valmiiksi koottuja, tuottajakohtaisia promptikokonaisuuksia yhteisestä promptista sekä tehtävätyypin, profiilien ja aiheen ohjeista. Koottu kokonaisuus sidotaan täsmällisiin lähdetiedostoihin, revisioihin ja promptiversioihin; sitä ei ylläpidetä käsin rinnakkaisena totuutena. Kokoamisautomatiikka ei kuulu ensimmäiseen versioon.
-
-Tämä malli määrittelee promptien yksinkertaisen tiedostorakenteen ja ylläpitotavan. Erillisiä promptirekisteritietueita, versiohakemistoja tai tehtäväkohtaisia promptiviitteitä ei luoda. Se ei anna lupaa muuttaa nykyisiä ajastettuja tehtäviä.
+Promptien muutokset tehdään suoraan nykyisiin tiedostoihin. Erillistä promptirekisteriä, versionumerointia, versiohakemistoa tai tehtäväkohtaista promptikiinnitystä ei ylläpidetä. ChatGPT:n ajoitetun tehtävän luonti tai muuttaminen edellyttää käyttäjän nimenomaista hyväksyntää; tämän dokumentin päivitys ei muuta ajoitusta, aikavyöhykettä, muita asetuksia tai kohdekeskustelua.
 
 ### 2.3 Toimitustapa: ChatGPT:n ajastettu tehtävä ja Codex Connector
 

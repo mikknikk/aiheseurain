@@ -32,7 +32,7 @@ Kriittiset ja korkeat löydökset estävät tarkistuksen. Raportti sisältää l
 
 - Pythonin `requirements*.txt`-riippuvuuksien on oltava täsmällisesti versioituja.
 - Tuntematon riippuvuusmanifestityyppi pysäyttää tarkistuksen.
-- Ulkoiset Actions- ja reusable workflow -viittaukset on kiinnitettävä 40 merkin commit-SHA:han.
+- Kolmannen osapuolen Actions- ja reusable workflow -viittaukset on kiinnitettävä 40 merkin commit-SHA:han. Aiheseuraimen oman ohjelmistorepositorion instanssityönkulkujen kutsut saavat käyttää `@main`-viittausta, koska yhteisen ohjelmiston käyttömalli perustuu liikkuvaan `main`-haaraan. Poikkeus koskee vain `mikknikk/aiheseurain/.github/workflows/*-instance.yml`-kutsuja; yksittäiset Actions-stepit ja ulkoiset reusable workflowt pysyvät SHA-kiinnitettyinä.
 - Docker-toimintojen on oltava kiinnitetty SHA-256-digestiin.
 - Jokaisella työnkululla on oltava eksplisiittinen oikeuskartta; laajat tai tuntemattomat oikeudet hylätään.
 - `pip-audit` tarkistaa löydetyt Python-vaatimusmanifestit tunnettuja haavoittuvuuksia vasten.
