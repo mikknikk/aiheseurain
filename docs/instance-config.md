@@ -27,4 +27,4 @@ Instanssin käynnistys ja jonotus validoivat:
 4. aktiivisen V2-tehtäväpyynnön ja run-tietueen;
 5. revisiosidonnaisten viittausten ja triggerien eheyden.
 
-V1-only-migraation eteneminen on kuvattu [pääissuessa #345](https://github.com/mikknikk/aiheseurain/issues/345).
+V2-only-migraation eteneminen on kuvattu [pääissuessa #345](https://github.com/mikknikk/aiheseurain/issues/345).
