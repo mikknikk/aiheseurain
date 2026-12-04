@@ -126,6 +126,34 @@ jobs:
           else
             INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
           fi
+          if [ -f ../instance/data/producer/tehtava.json ]; then
+            V2_INSTANCE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])')
+            if ! git -C ../instance merge-base --is-ancestor "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION"; then
+              echo "Virhe: V2-tehtävän instanssirevisio ei ole nykyisen instanssirevision esi-isä."
+              exit 1
+            fi
+            if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- config docs data/sources)" ]; then
+              echo "Virhe: V2-tehtävän käyttämä määritys, lähderekisteri tai ohje on muuttunut tehtävän muodostamisen jälkeen."
+              exit 1
+            fi
+            TRIGGER_MODE=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))')
+            if [ "$TRIGGER_MODE" = "manual" ]; then
+              REQUEST_ID=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["trigger"]["request_id"])')
+              TRIGGER_PATH="data/production-requests/$REQUEST_ID.json"
+              if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "$TRIGGER_PATH")" ]; then
+                echo "Virhe: V2-tehtävän manuaalinen pyyntö on muuttunut tehtävän muodostamisen jälkeen."
+                exit 1
+              fi
+            elif [ "$TRIGGER_MODE" = "event" ]; then
+              SOURCE_RUN=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')
+              TRIGGER_PATH="data/producer/runs/$SOURCE_RUN/events.jsonl"
+              if [ -n "$(git -C ../instance diff --name-only "$V2_INSTANCE_REVISION" "$CURRENT_INSTANCE_REVISION" -- "$TRIGGER_PATH")" ]; then
+                echo "Virhe: V2-tehtävän triggeritapahtuma on muuttunut tehtävän muodostamisen jälkeen."
+                exit 1
+              fi
+            fi
+            INSTANCE_REVISION="$V2_INSTANCE_REVISION"
+          fi
           printf '%s\n' "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-instance-revision.txt"
 
       - name: Kirjaa tarkistettavat muuttumattomat revisiot
@@ -135,12 +163,27 @@ jobs:
           INSTANCE_REVISION=$(cat "$RUNNER_TEMP/aiheseurain-instance-revision.txt")
           printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
-      - name: Validoi V2 aktiivisen tehtävän manifesti
+      - name: Validoi V2 aktiivinen tehtävä ja jonoehdokkaat
         working-directory: software
         run: |
-          if [ -f ../instance/data/producer/active-task.json ]; then
-            python scripts/validate_schemas.py --schema schemas/producer/active-task.schema.json ../instance/data/producer/active-task.json
+          shopt -s nullglob
+          if [ -f ../instance/data/producer/tehtava.json ]; then
+            python scripts/validate_schemas.py --schema schemas/task/task-request-v2.schema.json ../instance/data/producer/tehtava.json
+            RUN_ID=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["run_id"])')
+            RUN_FILE="../instance/data/producer/runs/$RUN_ID/run.json"
+            if [ ! -f "$RUN_FILE" ]; then
+              echo "Virhe: aktiivisen V2-tehtävän run-tietue puuttuu."
+              exit 1
+            fi
+            python scripts/validate_schemas.py --schema schemas/receiver/run-v2.schema.json "$RUN_FILE"
+            EVENT_FILE="../instance/data/producer/runs/$RUN_ID/events.jsonl"
+            if [ -f "$EVENT_FILE" ]; then
+              python scripts/validate_schemas.py --events-jsonl "$EVENT_FILE" --events-schema schemas/receiver/event-v2.schema.json
+            fi
           fi
+          for candidate in ../instance/data/producer/tehtavajono/*.json; do
+            python scripts/validate_schemas.py --schema schemas/producer/task-candidate.schema.json "$candidate"
+          done
 
       - name: Validoi aktiivinen tehtäväpyyntö ennen sen tarjoamista
         working-directory: software
