@@ -193,10 +193,10 @@ class ProductionEndToEndTests(unittest.TestCase):
             result = process_inbox(
                 self.inbox, self.archive, inbox_revision, main_root=self.main
             )
+            run = read_json(self.main / "data/producer/runs" / run_id / "run.json")
             self.assertEqual(result["outcomes"], [{
                 "delivery_id": DELIVERY_ID, "run_id": run_id, "status": "accepted"
-            }], result)
-            run = read_json(self.main / "data/producer/runs" / run_id / "run.json")
+            }], {"result": result, "validation": run.get("validation")})
             self.assertEqual(run["receiver_status"], "accepted")
             self.assertEqual(run["task_lifecycle"], "completed")
             self.assertEqual(run["accepted_delivery_id"], DELIVERY_ID)
