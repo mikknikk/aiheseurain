@@ -270,7 +270,7 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
         errors.append("instance_revision_mismatch")
     if not _task_reference_matches(delivery, task):
         errors.append("task_class_or_task_ref_mismatch")
-    # Tehtävä–run–toimitus-revisioiden yhtäpitävyys tarkistetaan yllä kerran.
+    # Instanssirevision yhtäpitävyys tarkistetaan yllä kerran; ohjelmistorevisio on vain metatietoa.
     # Tämä funktio tarkistaa sen jälkeen vain toimituksen sisäiset viittaukset.
     errors.extend(validate_delivery_references(delivery))
     artifact_checks, artifact_errors = verify_artifacts(delivery, instance_root, limits)
