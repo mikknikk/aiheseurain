@@ -193,7 +193,10 @@ class ProductionEndToEndTests(unittest.TestCase):
         def receive():
             # Keep receiver time aligned with this test's fixed task timestamps.
             # Otherwise a later calendar date can expire the fixture before it is received.
-            with patch("scripts.process_v2_inbox.utc_now", return_value=COMPLETED_AT):
+            with (
+                patch("scripts.process_v2_inbox.utc_now", return_value=COMPLETED_AT),
+                patch("scripts.v2_receiver.utc_now", return_value=COMPLETED_AT),
+            ):
                 result = process_inbox(
                     self.inbox, self.archive, inbox_revision, main_root=self.main
                 )
