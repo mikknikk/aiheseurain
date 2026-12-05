@@ -61,11 +61,6 @@
       "check_id": "task-scope",
       "status": "passed",
       "details": "Testiraportti vastaa testitehtävänantoa."
-    },
-    {
-      "check_id": "artifact-integrity",
-      "status": "passed",
-      "details": "Artefaktien SHA-256-tiivisteet ja koot tarkistetaan."
     }
   ],
   "task_ref": {
