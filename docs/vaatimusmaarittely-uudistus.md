@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.134  
+**Versio:** 0.12.135  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1125,3 +1125,10 @@ ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n
 - Tämä muotoiluväli voi syntyä syötteen aiemmassa käsittelyssä eikä ole osa HTML-fragmentin merkityksellistä sisältöä. Vertailu ei muuta julkaistua itemiä.
 - Saman GUIDin todellinen sisältömuutos hylätään edelleen. Regressiotesti kattaa loppuun lisätyn XML-muotoiluvälin.
 - HTML-entiteettien normalisointi säilytetään, mutta se ei ollut tämän tuotantovirheen juurisyy.
+
+## 0.12.135 RSS-itemin HTML-whitespace-vertailu — 5.12.2026
+
+- GUID-sisältövertailu normalisoi HTML-fragmentin tavallisen tekstisisällön HTML:n whitespace-sääntöjen mukaisesti: peräkkäiset välilyönnit, tabulaattorit ja rivinvaihdot vastaavat yhtä välilyöntiä.
+- `pre`- ja `textarea`-elementtien sisältö säilytetään whitespace-merkkien osalta täsmälleen. HTML-elementit ja niiden attribuutit säilyvät vertailussa mukana.
+- Normalisointi vaikuttaa vain vertailutiivisteeseen. Julkaistua RSS-itemiä ei muuteta, ja todelliset sisältömuutokset samalla GUIDilla hylätään.
+- Regressiotestit kattavat tavallisen tekstin whitespace-muutokset sekä `pre`-sisällön säilyttämisen.
