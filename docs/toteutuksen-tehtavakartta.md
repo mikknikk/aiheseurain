@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.146  
+**Versio:** 0.1.147  
 **Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
 
@@ -72,7 +72,7 @@ Raportintuottajan toimivaltaraja ja loppuraportointi on täsmennetty yleisprompt
 
 ## Avoimet työt
 
-- [#354 – RSS-uusintajulkaisun pitää tunnistaa semanttisesti sama HTML-sisältö](https://github.com/mikknikk/aiheseurain/issues/354): HTML-entiteettien ja vastaavien Unicode-merkkien vertailun CI- ja tuotantovarmennus.
+- [#354 – RSS-uusintajulkaisun pitää tunnistaa semanttisesti sama HTML-sisältö](https://github.com/mikknikk/aiheseurain/issues/354): RSS-itemin loppuun joutuneen XML-muotoiluvälin käsittelyn CI- ja tuotantovarmennus.
 - [#351 – Älä pysäytä aktiivisen tehtävän käsittelyä instanssirevision muutosten vuoksi](https://github.com/mikknikk/aiheseurain/issues/351): snapshot-validoinnin regressiotestit ja CI-varmennus; toteutus on `main`-haarassa, issue pidetään avoinna varmennukseen asti.
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): kokoava issue; suljetaan pilotin varmennuksen jälkeen.
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): varmista ensimmäisen V2-tehtävän muodostuminen, toimituksen vastaanotto, RSS-julkaisu ja terminaaliarkistointi.
@@ -102,6 +102,6 @@ RSS-adapteri ei enää tuota RSS:n `<link>`- eikä Atomin `atom:link`-elementtej
 Cronin käynnistämä orkestraatio #225 epäonnistui, koska `arkisto`-haara oli tyhjä ja jonotuksen shell-glob `../archive/tasks/*/task.json` jäi kirjaimelliseksi poluksi. `nullglob` oli asetettu vain silloin, kun aktiivista tehtävää ei ollut, joten aktiivisen tehtävän validoinnissa tyhjä arkisto aiheutti `FileNotFoundError`-virheen. Jonotus asettaa nyt `nullglob`-asetuksen validointifunktion alussa, jolloin tyhjät arkistohakemistot ohitetaan oikein. Sopimustesti varmistaa asetuksen ennen arkistolooppeja. Korjaus odottaa CI-ajoa ja seuraavaa normaalia cron-ajoa.
 
 
-## 0.1.146 RSS-uusintajulkaisun HTML-entiteettiristiriita — 5.12.2026
+## 0.1.147 RSS-uusintajulkaisun XML-muotoiluväli — 5.12.2026
 
-Orkestraation julkaisuvalmistelu pysähtyi virheeseen `rss_guid_content_conflict`. Julkaistun Muumi-itemin `content:encoded` sisälsi NBSP-merkin (U+00A0), kun arkistoitu alkuperäinen HTML-artefakti käytti vastaavaa `&nbsp;`-entiteettiä. RSS-adapteri vertasi esitysmuotoja eikä HTML:n merkitystä, joten jo julkaistun toimituksen uusintakäsittely tulkittiin virheellisesti sisällön muuttamiseksi. Vertailutiiviste normalisoi nyt HTML-entiteetit. Julkaistua itemiä ei muuteta, ja todellinen saman GUIDin sisältömuutos hylätään edelleen. Regressiotesti ja CI-varmennus seuraavat issuea [#354](https://github.com/mikknikk/aiheseurain/issues/354).
+Orkestraatio pysähtyi virheeseen `rss_guid_content_conflict`. Tarkempi vertailu osoitti, että olemassa olevan RSS-itemin `content:encoded`-tekstin lopussa oli XML-muotoilun lisäämä rivinvaihto ja sisennysvälilyönnit, joita alkuperäisessä HTML-artefaktissa ei ollut. Aiempi korjaus normalisoi HTML-entiteettejä, mutta ei poistanut tätä loppuun lisättyä muotoiluväliä. Vertailutiiviste poistaa nyt tämän merkityksettömän loppuvälin ennen tiivistettä; julkaistua itemiä ei kirjoiteta uudelleen ja todellinen sisältömuutos samalla GUIDilla hylätään edelleen. Regressiotesti ja CI-varmennus seuraavat issuea [#354](https://github.com/mikknikk/aiheseurain/issues/354).
