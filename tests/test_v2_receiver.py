@@ -497,6 +497,9 @@ class V2ReceiverTests(unittest.TestCase):
                 target = root / artifact["path"]
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(source.read_bytes())
+            corrected_metadata = root / "deliveries" / corrected_id / "delivery.json"
+            corrected_metadata.parent.mkdir(parents=True, exist_ok=True)
+            corrected_metadata.write_text(json.dumps(corrected), encoding="utf-8")
 
             accepted = receive_delivery(
                 corrected, task, rejected["run"],
