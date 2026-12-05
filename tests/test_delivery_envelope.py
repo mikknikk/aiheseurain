@@ -13,6 +13,7 @@ from scripts.delivery_envelope import (
     DeliveryEnvelopeError,
     create_delivery_envelope,
     unpack_delivery_envelope,
+    verify_delivery_envelope,
 )
 
 
@@ -83,6 +84,30 @@ class DeliveryEnvelopeTests(unittest.TestCase):
         self.assertEqual(restored, self.delivery)
         restored_artifact = self.root / self.delivery["artifacts"][0]["path"]
         self.assertEqual(restored_artifact.read_bytes(), self.artifact)
+
+    def test_verifies_serialized_envelope_payload_size_and_digest(self):
+        envelope = create_delivery_envelope(self.delivery, {"rss-item": self.artifact})
+        decoded = verify_delivery_envelope(json.loads(json.dumps(envelope)))
+        self.assertEqual(decoded, {"rss-item": self.artifact})
+
+    def test_rejects_truncated_base64_payload_even_when_json_is_valid(self):
+        envelope = create_delivery_envelope(self.delivery, {"rss-item": self.artifact})
+        original = base64.b64decode(envelope["artifacts"][0]["content_base64"])
+        # Kuuden tavun katoaminen vastaa havaittua tuotantovirhettä.
+        truncated = original[:-6]
+        envelope["artifacts"][0]["content_base64"] = base64.b64encode(truncated).decode("ascii")
+
+        with self.assertRaisesRegex(DeliveryEnvelopeError, "artifact_size_mismatch:rss-item"):
+            verify_delivery_envelope(envelope)
+
+    def test_rejects_base64_payload_with_matching_size_but_wrong_digest(self):
+        envelope = create_delivery_envelope(self.delivery, {"rss-item": self.artifact})
+        changed = bytearray(self.artifact)
+        changed[0] ^= 1
+        envelope["artifacts"][0]["content_base64"] = base64.b64encode(changed).decode("ascii")
+
+        with self.assertRaisesRegex(DeliveryEnvelopeError, "artifact_sha256_mismatch:rss-item"):
+            verify_delivery_envelope(envelope)
 
     def test_rejects_artifact_digest_mismatch_without_writing_files(self):
         envelope = create_delivery_envelope(self.delivery, {"rss-item": self.artifact})
