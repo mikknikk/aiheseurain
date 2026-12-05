@@ -294,13 +294,12 @@ def validate_delivery_packet(delivery: dict[str, Any], task: dict[str, Any],
     errors.extend(validate_data(delivery, DELIVERY_SCHEMA, catalog, "delivery"))
     if delivery.get("run_id") != run.get("run_id") or delivery.get("run_id") != task.get("run_id"):
         errors.append("run_id_mismatch")
-    # Ohjelmistorevisio on informatiivista metatietoa; sitä ei käytetä yhteensopivuusporttina.
-    if delivery.get("instance_revision") != run.get("instance_revision") or delivery.get("instance_revision") != task.get("instance_revision"):
-        errors.append("instance_revision_mismatch")
+    # Toimituksen instance_revision on vanhaa, valinnaista metatietoa.
+    # Tehtävän snapshotin revisio on jo sidottu run.task_request.revision-kenttään;
+    # toimituksen metatietoa ei verrata tehtävään tai runiin.
     if not _task_reference_matches(delivery, task):
         errors.append("task_class_or_task_ref_mismatch")
-    # Instanssirevision yhtäpitävyys tarkistetaan yllä kerran; ohjelmistorevisio on vain metatietoa.
-    # Tämä funktio tarkistaa sen jälkeen vain toimituksen sisäiset viittaukset.
+    # Tarkista toimituksen sisäiset viittaukset; revisiometatieto ei ole hyväksyntäportti.
     errors.extend(validate_delivery_references(delivery))
     artifact_checks, artifact_errors = verify_artifacts(delivery, instance_root, limits)
     artifact_warnings = [item for item in artifact_errors if ":warning:" in item]
