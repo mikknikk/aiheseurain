@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.135  
+**Versio:** 0.12.136  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1132,3 +1132,9 @@ ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n
 - `pre`- ja `textarea`-elementtien sisältö säilytetään whitespace-merkkien osalta täsmälleen. HTML-elementit ja niiden attribuutit säilyvät vertailussa mukana.
 - Normalisointi vaikuttaa vain vertailutiivisteeseen. Julkaistua RSS-itemiä ei muuteta, ja todelliset sisältömuutokset samalla GUIDilla hylätään.
 - Regressiotestit kattavat tavallisen tekstin whitespace-muutokset sekä `pre`-sisällön säilyttämisen.
+
+
+## 0.12.136 Vanhojen RSS-julkaisujen tiivisteyhteensopivuus — 5.12.2026
+- Julkaisuhistorian uudelleenkäsittely ei saa tulkita tiivistealgoritmin version vaihtumista sisällön muutokseksi, jos jo julkaistu RSS-itemi voidaan varmentaa nykyisellä semanttisella vertailulla.
+- Vanha tiiviste säilytetään muuttumattomana. Yhteensopivuus hyväksytään vain julkaistulle tietueelle, kun RSS-adapteri löytää saman GUID-itemin ja varmistaa sisällön vastaavuuden sekä saman julkaisupolun.
+- Puuttuva GUID-item, aidosti muuttunut sisältö tai muu kuin julkaistu tila johtaa edelleen ristiriitaan.
