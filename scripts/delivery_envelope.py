@@ -70,6 +70,56 @@ def create_delivery_envelope(
     }
 
 
+
+def verify_delivery_envelope(envelope: dict[str, Any]) -> dict[str, bytes]:
+    """Tarkista valmiin JSON-kääreen payloadit manifestin kokoja ja tiivisteitä vasten."""
+    if not isinstance(envelope, dict) or set(envelope) != {
+        "envelope_version", "delivery", "artifacts"
+    }:
+        raise DeliveryEnvelopeError("invalid_delivery_envelope_fields")
+    if envelope.get("envelope_version") != "1.0":
+        raise DeliveryEnvelopeError("unsupported_delivery_envelope_version")
+    delivery = envelope.get("delivery")
+    payloads = envelope.get("artifacts")
+    if not isinstance(delivery, dict) or not isinstance(payloads, list):
+        raise DeliveryEnvelopeError("invalid_delivery_envelope_structure")
+    metadata = delivery.get("artifacts")
+    if not isinstance(metadata, list):
+        raise DeliveryEnvelopeError("delivery_artifacts_must_be_array")
+
+    expected: dict[str, dict[str, Any]] = {}
+    for item in metadata:
+        if not isinstance(item, dict) or not isinstance(item.get("artifact_id"), str):
+            raise DeliveryEnvelopeError("invalid_artifact_metadata")
+        artifact_id = item["artifact_id"]
+        if artifact_id in expected:
+            raise DeliveryEnvelopeError("duplicate_artifact_metadata_id")
+        expected[artifact_id] = item
+
+    decoded: dict[str, bytes] = {}
+    for payload in payloads:
+        if not isinstance(payload, dict) or set(payload) != {
+            "artifact_id", "content_base64"
+        }:
+            raise DeliveryEnvelopeError("invalid_artifact_payload")
+        artifact_id = payload["artifact_id"]
+        if not isinstance(artifact_id, str) or artifact_id in decoded or artifact_id not in expected:
+            raise DeliveryEnvelopeError("duplicate_or_unknown_artifact_payload")
+        try:
+            content = base64.b64decode(payload["content_base64"], validate=True)
+        except (binascii.Error, ValueError, TypeError) as error:
+            raise DeliveryEnvelopeError("invalid_artifact_base64") from error
+        item = expected[artifact_id]
+        if len(content) != item.get("size_bytes"):
+            raise DeliveryEnvelopeError(f"artifact_size_mismatch:{artifact_id}")
+        if hashlib.sha256(content).hexdigest() != item.get("sha256"):
+            raise DeliveryEnvelopeError(f"artifact_sha256_mismatch:{artifact_id}")
+        decoded[artifact_id] = content
+
+    if set(decoded) != set(expected):
+        raise DeliveryEnvelopeError("artifact_payload_set_mismatch")
+    return decoded
+
 def unpack_delivery_envelope(inbox_root: Path, delivery_path: str) -> bool:
     """Pura kääre nykyiseksi paikalliseksi toimituspaketiksi; legacy-paketti palauttaa False."""
     inbox_root = inbox_root.resolve(strict=True)
@@ -180,7 +230,13 @@ def main() -> int:
         envelope = create_delivery_envelope(delivery, contents)
         output = args.output
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        serialized = json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
+        output.write_text(serialized, encoding="utf-8")
+        # Tarkista myös levylle kirjoitettu lopputulos, ei vain muistissa ollut objekti.
+        written = output.read_text(encoding="utf-8")
+        if written != serialized:
+            raise DeliveryEnvelopeError("envelope_file_readback_mismatch")
+        verify_delivery_envelope(json.loads(written))
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
