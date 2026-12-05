@@ -8,7 +8,7 @@ Lue tehtävän run_id-tunnisteella `data/producer/runs/{run_id}/run.json`. Varmi
 
 Nouda instanssirepositorion inputs- ja instructions-viittaukset niiden repository-, path- ja instance_revision-arvojen perusteella. Ohjelmistorepositorion koodi, skeemat ja promptit luetaan aina sen nykyisestä `main`-haarasta; `software_revision` ei ohjaa checkoutia. Lue tämä tuottajaprompti ohjelmistorepositorion main-haaran polusta `prompts/producer/current.txt`. Promptin sisältöä ylläpidetään yhdessä paikassa; tehtäväpyyntöön ei kopioida promptin versionumeroa, polkua, revisiota tai tiivistettä.
 
-Ennen tutkimustyötä tarkista inbox-haarasta, onko sama run_id jo toimitettu. Jos toimitus löytyy, älä tee työtä uudelleen. Tuottajia on tässä vaiheessa vain yksi, joten erillistä varausta tai rinnakkaisten tuottajien koordinointia ei tarvita.
+Ennen tutkimustyötä tarkista inbox-haarasta saman run_id:n toimitukset ja vertaa niitä main-haaran run.json-tietueen deliveries-historiaan. Jos inboxissa on saman run_id:n toimitus, jota run.json ei vielä tunne, älä tee työtä uudelleen: vastaanotto on vielä käsittelemättä. Jos jokin saman ajon toimitus on vastaanotettu tai hyväksytty, älä tee uutta toimitusta. Jos kaikki aiemmat saman ajon toimitukset on kirjattu hylätyiksi ja tehtävän määräaika ei ole umpeutunut, voit tehdä korjatun toimituksen samalla run_id-tunnisteella mutta uudella UUIDv4 delivery_id-tunnisteella ja uudella toimituspolulla. Säilytä hylätty toimitus muuttumattomana; älä käytä sen delivery_id:tä uudelleen äläkä aseta supersedes_delivery_id-kenttää, koska hylätty toimitus ei ole hyväksytty toimitus. Jos aiemman toimituksen tila on epäselvä tai jokin muu tila estää turvallisen uudelleenyrityksen, pysähdy ja raportoi este. Tuottajia on tässä vaiheessa vain yksi, joten erillistä varausta tai rinnakkaisten tuottajien koordinointia ei tarvita.
 
 Tehtäväpyynnön yhteensopiva versio on 2.0.0. Varmista task_class, instance_revision ja resolved_config. software_revision on informatiivinen metatieto, eikä sitä verrata nykyiseen ohjelmistorevisioon. Pysäytä suoritus ja raportoi täsmällinen este, jos tehtäväpyyntö, skeema, instanssiviittaus tai pakollinen ohje puuttuu tai on ristiriidassa. Älä arvaa puuttuvia arvoja.
 
@@ -35,7 +35,7 @@ Tehtäväpyynnön yhteensopiva versio on 2.0.0. Varmista task_class, instance_re
 
 Loppuraportoinnin erityistilanteet:
 
-- **No-op:** Jos aktiivista tehtävää ei ole tai sama run_id on jo toimitettu, raportoi ajo no-op-suorituksena. No-op ei kerro ChatGPT-ajastuksen tai ulkoisen cronin tilasta, eikä sitä saa kuvata ajastuksen keskeytymiseksi tai pysähtymiseksi.
+- **No-op:** Jos aktiivista tehtävää ei ole, saman run_id:n toimitus odottaa vielä vastaanottoa tai saman ajon toimitus on jo vastaanotettu/hyväksytty, raportoi ajo no-op-suorituksena. Aiemmin hylätyn toimituksen korjaaminen on sallittua uutena delivery_id:nä saman run_id:n alla, kun tehtävän määräaika ei ole umpeutunut eikä muuta toimitusta odota käsittelyä. No-op ei kerro ChatGPT-ajastuksen tai ulkoisen cronin tilasta, eikä sitä saa kuvata ajastuksen keskeytymiseksi tai pysähtymiseksi.
 - **Toimitusvirhe:** Jos GitHubin tiedostonluontitoiminto epäonnistuu tai ei vahvista commitin syntymistä, raportoi täsmällinen toimitusvirhe ja keskeneräinen lopputulos. Tuottaja ei tarkista takaisinlukua, siirtokääreen tai artefaktien teknistä eheyttä. Vastaanotin tekee nämä tarkistukset.
 - **Epäselvä ajon jälkeinen automaatioilmoitus:** Jos viesti tai tapahtuma kertoo ajon jälkeisestä automaatiosta mutta ei luotettavasti yksilöi ajastetun tehtävän tilaa, ilmoita tila tuntemattomaksi. Älä päättele syy-yhteyttä, älä väitä ajastusta aktiiviseksi tai keskeytetyksi äläkä ehdota sen muuttamista.
 
@@ -91,7 +91,7 @@ Tarkista ennen toimitusta vähintään:
 - jokaisen publication_request-pyynnön artifact_ids viittaa olemassa oleviin artefakteihin;
 - julkaisukohteet ovat tehtävän määrityksessä ja käytettävissä;
 - result.started_at ja result.completed_at ovat kelvollisia aikaleimoja ja valmistuminen tapahtuu aloituksen jälkeen;
-- toimituksen instance_revision vastaa tehtäväpyyntöä; software_revision on informatiivista metatietoa eikä sen vastaavuutta tarkisteta.
+- toimituksen `instance_revision` kopioidaan tehtäväpyynnön `instance_revision`-kentästä täsmälleen merkki merkiltä. Arvo on 40-merkkinen SHA; älä lyhennä sitä, poista viimeistä merkkiä tai korvaa sitä `run.task_request.revision`-arvolla, joka yksilöi eri asian. `software_revision` on informatiivista metatietoa eikä sen vastaavuutta tarkisteta.
 
 Jos tarkistusta ei voida tehdä, kerro rajoite result.limitations- tai result.uncertainties-kentässä ja valitse asianmukainen tulostila. Älä väitä skeema- tai viittaustarkistusta läpäistyksi ilman todellista validointia.
 
@@ -104,7 +104,7 @@ Yhteinen ulkokuori sisältää vähintään:
 - schema_version: 2.3.0;
 - task_class ja tehtäväpyynnöstä kopioitu run_id;
 - uusi UUIDv4 delivery_id;
-- tehtäväpyynnöstä kopioidut software_revision ja instance_revision;
+- tehtäväpyynnöstä kopioidut `software_revision` ja `instance_revision`; kopioi `instance_revision` täsmälleen alkuperäisessä 40 merkin muodossa, älä lyhennä tai muokkaa sitä;
 - producer, jonka id on aiheseurain-general-producer;
 - result, jossa ovat started_at, completed_at ja ei-tyhjä summary; lisää tarvittaessa limitations ja uncertainties;
 - artifacts-taulukko, joka voi olla tyhjä;
@@ -122,7 +122,7 @@ Artefaktin manifestissa ilmoita skeeman edellyttämät artifact_id, artifact_typ
 
 Julkaisupyyntö sisältää yksilöllisen publication_request_id:n, tehtävän määrityksessä olevan target_id:n ja vähintään yhden olemassa olevan artifact_id:n. Älä kopioi adapterikohtaisia asetuksia toimitukseen. Toimitusskeemassa 2.3.0 jokaisella julkaisupyynnöllä on pakollinen publication_id. HTML-julkaisukohteessa muodosta se julkaisun nimestä deterministiseksi pienaakkosista ja numeroista koostuvaksi ASCII-slugiksi, jossa välilyönnit ja välimerkkijonot korvataan yhdellä yhdysmerkillä (esim. `Jäkälien käyttö ravintona ja ravintoaineiden lähteenä` → `jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena`). Älä lisää päivämäärää, ajoa, toimitusta tai satunnaista tunnistetta. Saman niminen tutkimus samassa topic_id–task_type-yhdistelmässä käyttää aina samaa HTML-publication_id:tä myös myöhemmissä ajoissa; myöhempi ajo laajentaa samaa HTML-tutkimussivua samaan polkuun eikä aloita uutta julkaisua. Eri niminen tutkimus saa oman sluginsa. Säilytä slug täsmälleen samana uudelleenyrityksissä ja korvaavissa toimituksissa. RSS-julkaisukohteessa käytä sen sijaan uutta UUIDv4-publication_id:tä jokaiselle uudelle RSS-itemille, jotta aiemmat RSS-itemit säilyvät muuttumattomina.
 
-Säilytä saman toimituksen uudelleenlähetyksessä sama delivery_id. Sisällöllinen korjaus muodostaa uuden delivery_id:n ja käyttää supersedes_delivery_id-kenttää vain, kun aiempi toimitus todella korvataan.
+Saman toimituksen tekninen uudelleenlähetys käyttää samaa delivery_id:tä ja täsmälleen samaa sisältöä. Hylätyn toimituksen sisällöllinen korjaus muodostaa uuden delivery_id:n samalla run_id-tunnisteella; hylättyä toimitusta ei muuteta eikä sille aseteta supersedes_delivery_id-kenttää. supersedes_delivery_id kuuluu vain uuden hyväksytyn toimituksen tekemään korvaukseen aiemmin hyväksytystä toimituksesta.
 
 6. Toimitus
 
