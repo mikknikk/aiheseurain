@@ -81,25 +81,33 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(item.findtext("description"), "A concise report summary.")
         self.assertTrue(item.findtext("pubDate").endswith("+0200"))
         self.assertEqual(item.find(CONTENT_ENCODED).text, '<p>Report &amp; evidence.</p><p><a href="https://example.com/source">Source</a></p>')
-        self.assertEqual(result.content_digest, _item_digest(item))
+        self.assertEqual(
+            result.content_digest,
+            _item_digest(item),
+        )
         self.assertIn(b"xmlns:content=", result.content)
         self.assertIn(b"\n  <channel>", result.content)
 
     def test_accepts_producer_rss_item_xml_and_preserves_content(self):
         publication_id = "123e4567-e89b-42d3-a456-426614174000"
         html = '<p>XML item &amp; source.</p><p><a href="https://example.com/source">Source</a></p>'
-        from xml.sax.saxutils import escape
         item_xml = (
             '<?xml version="1.0" encoding="utf-8"?>'
             '<item><title>Producer title</title>'
             '<description>Producer description</description>'
             '<pubDate>Wed, 02 Dec 2026 09:00:03 +0200</pubDate>'
             f'<guid isPermaLink="false">{publication_id}</guid>'
-            f'<content:encoded xmlns:content="{CONTENT_NS}">{escape(html)}</content:encoded>'
+            f'<content:encoded xmlns:content="{CONTENT_NS}">{__import__("xml.sax.saxutils", fromlist=["escape"]).escape(html)}</content:encoded>'
             '</item>'
         ).encode("utf-8")
         self.artifact = ArtifactInput(
-            manifest={"artifact_id": "research-report", "artifact_type": "rss_item", "media_type": "application/xml", "title": "Producer title", "description": "Producer description"},
+            manifest={
+                "artifact_id": "research-report",
+                "artifact_type": "rss_item",
+                "media_type": "application/xml",
+                "title": "Producer title",
+                "description": "Producer description",
+            },
             content=item_xml,
         )
         result = self.prepare(publication_id)
@@ -129,7 +137,10 @@ class RssPublicationAdapterTests(unittest.TestCase):
     def test_accepts_name_derived_publication_slug_as_guid(self):
         result = self.prepare("jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
         item = self.parse(result.content).find("./channel/item")
-        self.assertEqual(item.findtext("guid"), "jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
+        self.assertEqual(
+            item.findtext("guid"),
+            "jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena",
+        )
 
     def test_appends_new_item_without_mutating_previous_item(self):
         first = self.prepare()
@@ -163,7 +174,10 @@ class RssPublicationAdapterTests(unittest.TestCase):
         first = self.prepare()
         first_item = self.parse(first.content).find("./channel/item")
         original_html = first_item.findtext(CONTENT_ENCODED)
-        self.artifact = ArtifactInput(manifest=self.artifact.manifest, content=b'<p>Report  &amp;\n evidence.</p><p><a href="https://example.com/source">Source</a></p>')
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b'<p>Report  &amp;\n evidence.</p><p><a href="https://example.com/source">Source</a></p>',
+        )
         retry = self.prepare(existing_content=first.content)
         retry_item = self.parse(retry.content).find("./channel/item")
         self.assertEqual(retry.content_digest, first.content_digest)
@@ -177,18 +191,33 @@ class RssPublicationAdapterTests(unittest.TestCase):
         formatted_feed = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         retry = self.prepare(existing_content=formatted_feed)
         self.assertEqual(retry.content_digest, first.content_digest)
-
     def test_digest_ignores_repeated_normal_flow_whitespace(self):
         def digest(fragment):
             item = ET.Element("item")
             ET.SubElement(item, "title").text = "Report"
             ET.SubElement(item, CONTENT_ENCODED).text = fragment
             return _item_digest(item)
-        self.assertEqual(digest("<p>One   two\n\tthree</p>"), digest("<p>One two three</p>"))
-        self.assertEqual(digest("<p>One \n  <strong>two</strong></p>"), digest("<p>One <strong>two</strong></p>"))
-        self.assertEqual(digest("<p>One &amp; two</p>"), digest("<p>One &#38; two</p>"))
-        self.assertEqual(digest('<p><a href="https://example.com" title="Source">Link</a></p>'), digest('<p><a title="Source" href="https://example.com">Link</a></p>'))
-        self.assertNotEqual(digest('<p><a href="https://example.com/one">Link</a></p>'), digest('<p><a href="https://example.com/two">Link</a></p>'))
+
+        self.assertEqual(
+            digest("<p>One   two\n\tthree</p>"),
+            digest("<p>One two three</p>"),
+        )
+        self.assertEqual(
+            digest("<p>One \n  <strong>two</strong></p>"),
+            digest("<p>One <strong>two</strong></p>"),
+        )
+        self.assertEqual(
+            digest("<p>One &amp; two</p>"),
+            digest("<p>One &#38; two</p>"),
+        )
+        self.assertEqual(
+            digest('<p><a href="https://example.com" title="Source">Link</a></p>'),
+            digest('<p><a title="Source" href="https://example.com">Link</a></p>'),
+        )
+        self.assertNotEqual(
+            digest('<p><a href="https://example.com/one">Link</a></p>'),
+            digest('<p><a href="https://example.com/two">Link</a></p>'),
+        )
 
     def test_digest_preserves_preformatted_whitespace(self):
         def digest(fragment):
@@ -196,17 +225,27 @@ class RssPublicationAdapterTests(unittest.TestCase):
             ET.SubElement(item, "title").text = "Report"
             ET.SubElement(item, CONTENT_ENCODED).text = fragment
             return _item_digest(item)
-        self.assertNotEqual(digest("<pre>one  two\nthree</pre>"), digest("<pre>one two\nthree</pre>"))
+
+        self.assertNotEqual(
+            digest("<pre>one  two\nthree</pre>"),
+            digest("<pre>one two\nthree</pre>"),
+        )
 
     def test_same_guid_with_changed_content_is_rejected(self):
         first = self.prepare()
-        self.artifact = ArtifactInput(manifest={**self.artifact.manifest, "title": "Changed report"}, content=self.artifact.content)
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "title": "Changed report"},
+            content=self.artifact.content,
+        )
         with self.assertRaisesRegex(PublicationError, "rss_guid_content_conflict"):
             self.prepare(existing_content=first.content)
 
     def test_same_guid_with_changed_html_text_is_rejected(self):
         first = self.prepare()
-        self.artifact = ArtifactInput(manifest=self.artifact.manifest, content=b'<p>Report &amp; changed evidence.</p><p><a href="https://example.com/source">Source</a></p>')
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b'<p>Report &amp; changed evidence.</p><p><a href="https://example.com/source">Source</a></p>',
+        )
         with self.assertRaisesRegex(PublicationError, "rss_guid_content_conflict"):
             self.prepare(existing_content=first.content)
 
@@ -259,15 +298,24 @@ class RssPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "rss_xml_character_invalid"):
             self.prepare()
         self.target["settings"]["title"] = "Example topic"
-        self.artifact = ArtifactInput(manifest=self.artifact.manifest, content=b"<p>Bad\x01 text</p>")
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b"<p>Bad\x01 text</p>",
+        )
         with self.assertRaisesRegex(PublicationError, "rss_xml_character_invalid"):
             self.prepare()
 
     def test_rejects_non_html_or_unsafe_html_artifacts(self):
-        self.artifact = ArtifactInput(manifest={**self.artifact.manifest, "media_type": "application/json"}, content=b"{}")
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "media_type": "application/json"},
+            content=b"{}",
+        )
         with self.assertRaisesRegex(PublicationError, "rss_artifact_format_not_supported"):
             self.prepare()
-        self.artifact = ArtifactInput(manifest={**self.artifact.manifest, "media_type": "text/html"}, content=b"<script>alert(1)</script>")
+        self.artifact = ArtifactInput(
+            manifest={**self.artifact.manifest, "media_type": "text/html"},
+            content=b"<script>alert(1)</script>",
+        )
         with self.assertRaisesRegex(PublicationError, "html_element_not_allowed"):
             self.prepare()
 
@@ -275,7 +323,12 @@ class RssPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "rss_publication_id_invalid"):
             self.prepare("Not a valid ID")
         with self.assertRaisesRegex(PublicationError, "rss_adapter_requires_single_artifact"):
-            self.adapter.prepare(publication_id="123e4567-e89b-42d3-a456-426614174000", request=self.request, target=self.target, artifacts={"one": self.artifact, "two": self.artifact})
+            self.adapter.prepare(
+                publication_id="123e4567-e89b-42d3-a456-426614174000",
+                request=self.request,
+                target=self.target,
+                artifacts={"one": self.artifact, "two": self.artifact},
+            )
 
     def test_existing_feed_is_upgraded_with_channel_metadata_without_changing_items(self):
         first = self.prepare()
