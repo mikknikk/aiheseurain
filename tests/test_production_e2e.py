@@ -25,8 +25,6 @@ from scripts.verify_main_publications import verify_main_publications
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/production-e2e"
 DELIVERY_ID = "88888888-8888-4888-8888-888888888888"
-STARTED_AT = "2026-12-04T10:05:00+02:00"
-COMPLETED_AT = "2026-12-04T10:06:00+02:00"
 PUBLIC_BASE_URL = "https://test.github.io/instance/"
 
 
@@ -74,6 +72,8 @@ class ProductionEndToEndTests(unittest.TestCase):
         self.pages = self.base / "pages"
         self.manifest = self.base / "publication-manifest.json"
         self.stages: list[dict[str, str]] = []
+        self.started_at = datetime.now().astimezone().replace(microsecond=0)
+        self.completed_at = self.started_at + timedelta(minutes=1)
         shutil.copytree(FIXTURE / "instance", self.main)
         self.software_revision = git(ROOT, "rev-parse", "HEAD")
 
@@ -115,7 +115,7 @@ class ProductionEndToEndTests(unittest.TestCase):
         def create_task():
             result = process_instance(
                 self.main,
-                now="2026-12-04T10:05:00+02:00",
+                now=self.started_at.isoformat(),
                 software_revision=self.software_revision,
                 instance_revision=instance_revision,
                 trigger_type="manual",
@@ -165,8 +165,8 @@ class ProductionEndToEndTests(unittest.TestCase):
                 "software_revision": task["software_revision"],
                 "instance_revision": task["instance_revision"],
             })
-            delivery["result"]["started_at"] = STARTED_AT
-            delivery["result"]["completed_at"] = COMPLETED_AT
+            delivery["result"]["started_at"] = self.started_at.isoformat()
+            delivery["result"]["completed_at"] = self.completed_at.isoformat()
             for artifact, filename, data in (
                 (delivery["artifacts"][0], "report.html", report),
                 (delivery["artifacts"][1], "evidence.json", evidence),
@@ -174,7 +174,7 @@ class ProductionEndToEndTests(unittest.TestCase):
                 artifact["path"] = f"deliveries/{DELIVERY_ID}/artifacts/{filename}"
                 artifact["sha256"] = hashlib.sha256(data).hexdigest()
                 artifact["size_bytes"] = len(data)
-                artifact["created_at"] = COMPLETED_AT
+                artifact["created_at"] = self.completed_at.isoformat()
             (delivery_dir / "delivery.json").write_text(
                 json.dumps(delivery, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
@@ -194,8 +194,8 @@ class ProductionEndToEndTests(unittest.TestCase):
             # Keep receiver time aligned with this test's fixed task timestamps.
             # Otherwise a later calendar date can expire the fixture before it is received.
             with (
-                patch("scripts.process_v2_inbox.utc_now", return_value=COMPLETED_AT),
-                patch("scripts.v2_receiver.utc_now", return_value=COMPLETED_AT),
+                patch("scripts.process_v2_inbox.utc_now", return_value=self.completed_at.isoformat()),
+                patch("scripts.v2_receiver.utc_now", return_value=self.completed_at.isoformat()),
             ):
                 result = process_inbox(
                     self.inbox, self.archive, inbox_revision, main_root=self.main
