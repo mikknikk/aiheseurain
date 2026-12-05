@@ -86,6 +86,22 @@ class PrepareV2PublicationsTests(unittest.TestCase):
         public.mkdir()
         return archive, public, payloads, manifest, run_dir
 
+    def test_partial_result_is_not_filtered_before_publication_preparation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, payloads, manifest, run_dir = self.fixture(Path(temp))
+            run_path = run_dir / "run.json"
+            run = json.loads(run_path.read_text(encoding="utf-8"))
+            run["producer_status"] = "partial"
+            run_path.write_text(json.dumps(run), encoding="utf-8")
+            fake_result = {"run": run, "events": [], "plans": [FakePlan()]}
+
+            with patch("scripts.prepare_v2_publications.prepare_publications", return_value=fake_result) as prepare:
+                result = prepare_all(archive, public, payloads, manifest)
+
+            self.assertEqual(len(result), 1)
+            prepare.assert_called_once()
+            self.assertTrue((payloads / "11111111-1111-4111-8111-111111111111.payload").exists())
+
     def test_prepare_persists_intent_and_stages_payload(self):
         with tempfile.TemporaryDirectory() as temp:
             archive, public, payloads, manifest, run_dir = self.fixture(Path(temp))
