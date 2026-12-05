@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.129  
+**Versio:** 0.12.130  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1105,7 +1105,7 @@ Tuottajan loppuraportti kuvaa vain oman ajon tuloksen sekä todennetut Aiheseura
 ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n Scheduled-näkymässä. Tuottajaprompti ei voi taata, ettei alustan oma taustatoiminto muuta tehtävän tilaa; se voi ainoastaan rajata tuottajan oman toiminnan ja raportoinnin. Jos tehtävä on jo keskeytetty, käyttäjän on tarkistettava ja tarvittaessa jatkettava sitä käyttöliittymästä.
 
 
-## 0.12.129 Tyhjien arkistojen käsittely jonotuksen validoinnissa — 5.12.2026
+## 0.12.130 RSS-kanavan metatiedot — 5.12.2026\n\n- RSS-syötteen kanavametatietoihin kuuluvat atom:link rel=\"self\", generator ja lastBuildDate. Itseviittauksen HTTPS-osoite annetaan instanssin julkaisukohteen self_url-asetuksessa; sitä ei kovakoodata jaettavaan ohjelmistoon.\n- lastBuildDate kuvaa uusimman syöteitemin julkaisuajankohtaa ja päivittyy uuden itemin yhteydessä. Uudelleenyritys ei muuta jo julkaistun itemin sisältöä.\n- Vanha syöte voidaan täydentää uusilla kanavametatiedoilla julkaisun yhteydessä ilman aiempien itemien muuttamista.\n\n## 0.12.129 Tyhjien arkistojen käsittely jonotuksen validoinnissa
 
 - Arkistohaaran tyhjyys on sallittu alkutila eikä saa estää aktiivisen tehtävän validointia tai seuraavan tehtävän jonotusta.
 - Shellin tiedostokuvioiden on tuotettava nolla iteraatiota, kun arkistossa ei ole vastaavia tiedostoja. Jonotuksen validointifunktio ottaa `nullglob`-asetuksen käyttöön ennen arkistotiedostojen läpikäyntiä.
