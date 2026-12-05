@@ -161,13 +161,14 @@ class RssPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "rss_item_link_not_allowed"):
             self.prepare(publication_id)
 
-    def test_accepts_name_derived_publication_slug_as_guid(self):
-        result = self.prepare("jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
+    def test_rejects_name_derived_publication_slug_as_rss_guid(self):
+        with self.assertRaisesRegex(PublicationError, "rss_publication_id_invalid"):
+            self.prepare("jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
+
+    def test_rss_guid_is_uuidv4_only(self):
+        result = self.prepare("123e4567-e89b-42d3-a456-426614174000")
         item = self.parse(result.content).find("./channel/item")
-        self.assertEqual(
-            item.findtext("guid"),
-            "jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena",
-        )
+        self.assertEqual(item.findtext("guid"), "123e4567-e89b-42d3-a456-426614174000")
 
     def test_appends_new_item_without_mutating_previous_item(self):
         first = self.prepare()
