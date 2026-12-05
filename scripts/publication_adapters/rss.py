@@ -230,21 +230,29 @@ class RssPublicationAdapter:
             existing_items: dict[str, ET.Element] = {}
         else:
             root, channel, existing_items = _validate_existing_feed(existing_content, channel_settings)
+            metadata_index = next(
+                (index for index, child in enumerate(list(channel)) if child.tag == "item"),
+                len(list(channel)),
+            )
             if channel.find("generator") is None:
-                channel.append(ET.Element("generator"))
-                channel.find("generator").text = "Aiheseurain"
-            if not channel.findall(f"{{{ATOM_NS}}}link"):
-                channel.append(ET.Element(f"{{{ATOM_NS}}}link", {
-                    "href": self_url, "rel": "self", "type": "application/rss+xml"
-                }))
+                generator = ET.Element("generator")
+                generator.text = "Aiheseurain"
+                channel.insert(metadata_index, generator)
+                metadata_index += 1
             if not channel.findall("lastBuildDate"):
                 prior_dates = [
                     _rfc822_date_to_datetime(item.findtext("pubDate"))
                     for item in channel.findall("item")
                 ]
                 latest = max((value for value in prior_dates if value is not None), default=None)
-                channel.append(ET.Element("lastBuildDate"))
-                channel.find("lastBuildDate").text = format_datetime(latest) if latest else pub_date
+                last_build = ET.Element("lastBuildDate")
+                last_build.text = format_datetime(latest) if latest else pub_date
+                channel.insert(metadata_index, last_build)
+                metadata_index += 1
+            if not channel.findall(f"{{{ATOM_NS}}}link"):
+                channel.insert(metadata_index, ET.Element(f"{{{ATOM_NS}}}link", {
+                    "href": self_url, "rel": "self", "type": "application/rss+xml"
+                }))
             existing = existing_items.get(publication_id)
             if existing is not None:
                 if _item_digest(existing) != logical_item_digest:
