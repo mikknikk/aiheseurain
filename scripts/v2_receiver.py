@@ -93,7 +93,7 @@ def _scan_bytes(data: bytes, path: str, *, scan_http: bool = True) -> list[dict[
 def _scan_xml_values(root: ET.Element, path: str) -> list[dict[str, str]]:
     """Tarkista XML:n sisältö ja attribuuttiarvot, älä nimiavaruuksien tunniste-URI:ja."""
     findings: list[dict[str, str]] = []
-    http_pattern = re.compile(r"(?i)\\bhttp://")
+    http_pattern = re.compile(r"(?i)\bhttp://")
 
     def inspect(value: str | None) -> None:
         if isinstance(value, str) and http_pattern.search(value):
