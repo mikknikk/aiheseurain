@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.56  
+**Versio:** 1.0.57  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -459,3 +459,8 @@ Tuottaja ei merkitse `artifact-integrity`-tarkistusta hyväksytyksi. Vastaanotin
 ## 1.0.56 Toimituksen instanssirevision tarkistuksen poistaminen — 5.12.2026
 
 Toimituksen `instance_revision` ei enää ole pakollinen eikä sitä verrata tehtäväpyynnön tai run-tietueen arvoihin. Kenttä säilyy valinnaisena, väljänä metatietona vanhojen toimitusten yhteensopivuuden vuoksi. Tuottaja ei kopioi sitä toimitukseen eikä tarkista sen pituutta tai vastaavuutta. Näin yksittäinen kopiointivirhe ei hylkää muuten kelvollista toimitusta. Tehtäväpyynnön `instance_revision` ja syöte-/ohjeviitteiden revision-arvot säilyvät snapshotin noutamista varten; runin `task_request.revision` yksilöi muuttumattoman tehtävätiedoston. Näitä tehtävän muodostamisen ja noutamisen revision-viitteitä ei poistettu.
+
+
+## 1.0.57 RSS-item-artefaktin tyyppinimen yhteensopivuus — 5.12.2026
+
+RSS-item-XML-artefaktin ensisijainen tyyppinimi on `rss_item`. Julkaisuadapteri hyväksyy yhteensopivuuden vuoksi myös aiemmin toimitetun muodon `rss-item`, koska yleinen artefaktiskeema sallii molemmat tunnisteet. Molemmat muodot käsitellään samalla tavalla, kun media_type on `application/xml`. Tuottajaprompti ohjeistaa käyttämään jatkossa ensisijaista `rss_item`-muotoa. Regressiotesti kattaa myös aiemman yhdysmerkillisen muodon.
