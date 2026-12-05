@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import binascii
 import hashlib
@@ -10,6 +11,7 @@ import os
 import tempfile
 from pathlib import Path
 from typing import Any
+import sys
 
 
 class DeliveryEnvelopeError(ValueError):
@@ -151,3 +153,34 @@ def unpack_delivery_envelope(inbox_root: Path, delivery_path: str) -> bool:
         if os.path.exists(temporary):
             os.unlink(temporary)
     return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Muodosta yhden tiedoston inbox-toimituskääre.")
+    parser.add_argument("--root", type=Path, required=True, help="Toimituspaketin juurihakemisto")
+    parser.add_argument("--manifest", required=True, help="delivery.json-polku suhteessa --root-arvoon")
+    parser.add_argument("--output", type=Path, required=True, help="Kääreen tulostiedosto")
+    args = parser.parse_args()
+    root = args.root.resolve(strict=True)
+    manifest_path = _safe_file(root, args.manifest)
+    try:
+        delivery = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if not isinstance(delivery, dict):
+            raise DeliveryEnvelopeError("delivery_must_be_object")
+        contents = {}
+        for artifact in delivery.get("artifacts", []):
+            path = _safe_file(root, artifact["path"])
+            contents[artifact["artifact_id"]] = path.read_bytes()
+        envelope = create_delivery_envelope(delivery, contents)
+        output = args.output
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    print(f"Toimituskääre muodostettu: {output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
