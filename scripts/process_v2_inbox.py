@@ -273,7 +273,10 @@ def process_inbox(
             continue
         delivery_path = metadata_path.relative_to(inbox_root).as_posix()
         safe_path(inbox_root, delivery_path)
-        if metadata_path.stat().st_size > DEFAULT_LIMITS["max_file_bytes"]:
+        # Base64 kasvattaa yhden tiedoston siirtokäärettä noin kolmanneksella.
+        # Varsinaiset dekoodatut artefaktit tarkistetaan myöhemmin omia rajojaan vasten.
+        max_envelope_bytes = DEFAULT_LIMITS["max_file_bytes"] + (DEFAULT_LIMITS["max_total_bytes"] * 4 // 3)
+        if metadata_path.stat().st_size > max_envelope_bytes:
             quarantine(metadata_path, "delivery_metadata_size_limit")
             continue
         try:
