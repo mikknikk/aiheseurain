@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, process_delivery_with_retry, resolved_receiver_limits
+from scripts.delivery_envelope import create_delivery_envelope\nfrom scripts.process_v2_inbox import cleanup_from_manifest, process_inbox, process_delivery_with_retry, resolved_receiver_limits
 from scripts.v2_receiver import (
     ReceiverError, archive_delivery, archive_verified, cleanup_inbox_after_archive,
     receive_delivery, safe_path, verify_artifacts, verify_delivery_package,
@@ -1112,6 +1112,16 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             inbox.mkdir()
             archive.mkdir()
             delivery, task, run = self.fixture(inbox)
+
+            # Uusi tuottaja toimittaa vain yhden JSON-kääretiedoston.
+            artifact_contents = {}
+            for artifact in delivery["artifacts"]:
+                artifact_path = inbox / artifact["path"]
+                artifact_contents[artifact["artifact_id"]] = artifact_path.read_bytes()
+                artifact_path.unlink()
+            envelope = create_delivery_envelope(delivery, artifact_contents)
+            metadata_path = inbox / "deliveries" / delivery["delivery_id"] / "delivery.json"
+            metadata_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
 
             self.git(archive, "init", "-b", "main")
             self.git(archive, "config", "user.name", "Aiheseurain tests")
