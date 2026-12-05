@@ -21,7 +21,13 @@ PUBLICATION_UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-
 PUBLICATION_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 def _valid_publication_id(value: str) -> bool:
+    """Validate the shared publication identifier (UUIDv4 or HTML slug)."""
     return bool(PUBLICATION_UUID4.fullmatch(value) or (len(value) <= 120 and PUBLICATION_SLUG.fullmatch(value)))
+
+
+def _valid_rss_guid(value: str) -> bool:
+    """RSS item GUIDs are UUIDv4 values only; name-derived slugs are HTML-only."""
+    return bool(PUBLICATION_UUID4.fullmatch(value))
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 CONTENT_ENCODED = f"{{{CONTENT_NS}}}encoded"
 ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language", "self_url"}  # link and self_url are accepted only in old snapshots
@@ -165,7 +171,7 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
         if len(guids) != 1 or not guids[0].text:
             raise PublicationError("rss_existing_item_guid_missing")
         guid = guids[0].text.strip()
-        if not _valid_publication_id(guid):
+        if not _valid_rss_guid(guid):
             raise PublicationError("rss_existing_item_guid_invalid")
         if guid in existing_items:
             raise PublicationError("rss_existing_duplicate_guid")
@@ -211,6 +217,10 @@ class RssPublicationAdapter:
             for field in ("title", "description", "pubDate", "guid", CONTENT_ENCODED):
                 if len(supplied_item.findall(field)) != 1 or not (supplied_item.findtext(field) or "").strip():
                     raise PublicationError("rss_item_required_field_missing")
+            if not _valid_rss_guid(publication_id):
+                raise PublicationError("rss_publication_id_invalid")
+            if not _valid_rss_guid(supplied_item.findtext("guid", "").strip()):
+                raise PublicationError("rss_item_guid_invalid")
             if supplied_item.findtext("guid", "").strip() != publication_id:
                 raise PublicationError("rss_item_guid_conflict")
             supplied_pub_date = supplied_item.findtext("pubDate")
@@ -282,7 +292,7 @@ class RssPublicationAdapter:
             ET.SubElement(item, CONTENT_ENCODED).text = html_fragment
         supersedes_id = request.get("supersedes_publication_id")
         if supersedes_id is not None:
-            if not isinstance(supersedes_id, str) or not _valid_publication_id(supersedes_id):
+            if not isinstance(supersedes_id, str) or not (_valid_rss_guid(supersedes_id) if media_type == "application/xml" else _valid_publication_id(supersedes_id)):
                 raise PublicationError("rss_supersedes_publication_id_invalid")
             ET.SubElement(
                 item,
