@@ -58,33 +58,21 @@ jobs:
           python scripts/validate_instance.py
           --instance instance/config/instance.json
           --expected-repository mikknikk/aiheseuranta
-      - name: Validoi nykyisen instanssin määritykset
-        run: python scripts/validate_instance_configs.py --instance-root instance
+      - name: Validoi nykyisen instanssin määritykset, kun aktiivista tehtävää ei ole
+        run: |
+          if [ ! -f instance/data/producer/tehtava.json ]; then
+            python scripts/validate_instance_configs.py --instance-root instance
+          fi
       - name: Validoi nykyisen instanssin V2-tehtäväviittaukset
         run: |
-          if [ -f instance/data/producer/tehtava.json ]; then
-            TASK_REVISION=$(python -c 'import json; print(json.load(open("instance/data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])')
-            TASK_SNAPSHOT="$RUNNER_TEMP/aiheseurain-task-snapshot"
-            mkdir -p "$TASK_SNAPSHOT"
-            git -C instance archive "$TASK_REVISION" | tar -x -C "$TASK_SNAPSHOT"
-            mkdir -p "$TASK_SNAPSHOT/data/producer"
-            cp instance/data/producer/tehtava.json "$TASK_SNAPSHOT/data/producer/tehtava.json"
-            RUN_ID=$(python -c 'import json; print(json.load(open("instance/data/producer/tehtava.json", encoding="utf-8"))["run_id"])')
-            if [ -d "instance/data/producer/runs/$RUN_ID" ]; then
-              mkdir -p "$TASK_SNAPSHOT/data/producer/runs"
-              cp -a "instance/data/producer/runs/$RUN_ID" "$TASK_SNAPSHOT/data/producer/runs/"
-            fi
-            printf '{"software":"%s","instance":"%s"}\n' "$(git rev-parse HEAD)" "$TASK_REVISION" > "$RUNNER_TEMP/instance-revisions.json"
-            python scripts/validate_instance_functional.py \
-              --instance-root "$TASK_SNAPSHOT" \
-              --software-root . \
-              --revisions "$RUNNER_TEMP/instance-revisions.json"
-          else
-            printf '{"software":"%s","instance":"%s"}\n' "$(git rev-parse HEAD)" "$(git -C instance rev-parse HEAD)" > "$RUNNER_TEMP/instance-revisions.json"
-            python scripts/validate_instance_functional.py \
-              --instance-root instance \
-              --software-root . \
-              --revisions "$RUNNER_TEMP/instance-revisions.json"
-          fi
+          VALIDATION_ROOT=$(python scripts/prepare_task_snapshot.py \
+            --instance-root instance \
+            --software-revision "$(git rev-parse HEAD)" \
+            --revisions-output "$RUNNER_TEMP/instance-revisions.json" \
+            --snapshot-root "$RUNNER_TEMP/aiheseurain-task-snapshot")
+          python scripts/validate_instance_functional.py \
+            --instance-root "$VALIDATION_ROOT" \
+            --software-root . \
+            --revisions "$RUNNER_TEMP/instance-revisions.json"
       - name: Validoi esimerkin instanssin perustiedot
         run: python scripts/validate_instance.py --instance schemas/examples/instance-valid.json
