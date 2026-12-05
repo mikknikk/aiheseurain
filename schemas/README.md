@@ -9,7 +9,7 @@ Aiheseurainin aktiivinen runtime käyttää vain V2-sopimuksia. Vanhat runtime-V
 | Tehtäväpyyntö | [task-request-v2.schema.json](task/task-request-v2.schema.json) | 2.0.0 |
 | Run-tietue | [run-v2.schema.json](receiver/run-v2.schema.json) | 2.0.0 |
 | Tapahtuma | [event-v2.schema.json](receiver/event-v2.schema.json) | 2.0.0 |
-| Toimitusmetadata | [delivery-metadata-v2.schema.json](delivery/delivery-metadata-v2.schema.json) | 2.3.0 |
+| Toimitusmetadata | [delivery-metadata-v2.schema.json](delivery/delivery-metadata-v2.schema.json) | 2.3.0 |\n| Inbox-siirtokääre | [delivery-envelope-v1.schema.json](delivery/delivery-envelope-v1.schema.json) | 1.0 |
 | Tracking-aihe | [topic-v2.schema.json](configuration/topic-v2.schema.json) | 2.0.0 |
 | Tehtävätyyppi | [task-type-v2.schema.json](configuration/task-type-v2.schema.json) | 2.0.0 |
 
