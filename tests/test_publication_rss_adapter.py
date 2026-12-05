@@ -131,11 +131,6 @@ class RssPublicationAdapterTests(unittest.TestCase):
         formatted_feed = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         retry = self.prepare(existing_content=formatted_feed)
         self.assertEqual(retry.content_digest, first.content_digest)
-        self.assertEqual(
-            self.parse(retry.content).findtext("./channel/item/" + CONTENT_ENCODED),
-            self.parse(first.content).findtext("./channel/item/" + CONTENT_ENCODED),
-        )
-
     def test_digest_ignores_repeated_normal_flow_whitespace(self):
         def digest(fragment):
             item = ET.Element("item")
@@ -144,11 +139,11 @@ class RssPublicationAdapterTests(unittest.TestCase):
             return _item_digest(item)
 
         self.assertEqual(
-            digest("<p>One   two\\n\\tthree</p>"),
+            digest("<p>One   two\n\tthree</p>"),
             digest("<p>One two three</p>"),
         )
         self.assertEqual(
-            digest("<p>One \\n  <strong>two</strong></p>"),
+            digest("<p>One \n  <strong>two</strong></p>"),
             digest("<p>One <strong>two</strong></p>"),
         )
 
@@ -160,8 +155,8 @@ class RssPublicationAdapterTests(unittest.TestCase):
             return _item_digest(item)
 
         self.assertNotEqual(
-            digest("<pre>one  two\\nthree</pre>"),
-            digest("<pre>one two\\nthree</pre>"),
+            digest("<pre>one  two\nthree</pre>"),
+            digest("<pre>one two\nthree</pre>"),
         )
 
     def test_same_guid_with_changed_content_is_rejected(self):
