@@ -1118,8 +1118,15 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             artifact_contents = {}
             for artifact in delivery["artifacts"]:
                 artifact_path = inbox / artifact["path"]
-                artifact_contents[artifact["artifact_id"]] = artifact_path.read_bytes()
-                artifact_path.unlink()
+                data = (b'{"records":[{"title":"Example"}]}' if artifact["media_type"] == "application/json"
+                        else b"<html><body>Example report</body></html>")
+                artifact_path.parent.mkdir(parents=True, exist_ok=True)
+                artifact_path.write_bytes(data)
+                artifact["size_bytes"] = len(data)
+                artifact["sha256"] = hashlib.sha256(data).hexdigest()
+                artifact_contents[artifact["artifact_id"]] = data
+            for artifact in delivery["artifacts"]:
+                (inbox / artifact["path"]).unlink()
             envelope = create_delivery_envelope(delivery, artifact_contents)
             metadata_path = inbox / "deliveries" / delivery["delivery_id"] / "delivery.json"
             metadata_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
