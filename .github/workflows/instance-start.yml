@@ -85,15 +85,8 @@ jobs:
 
       - name: Ratkaise aktiivisen V2-tehtävän instanssirevisio ja tarkista triggerin olemassaolo
         working-directory: software
-        env:
-          CURRENT_INSTANCE_REVISION: ${{ github.sha }}
         run: |
           if [ -f ../instance/data/producer/tehtava.json ]; then
-            V2_INSTANCE_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])')
-            git -C ../instance cat-file -e "$V2_INSTANCE_REVISION^{commit}" || {
-              echo "Virhe: aktiivisen tehtävän alkuperäinen instanssirevisio puuttuu Git-historiasta."
-              exit 1
-            }
             TRIGGER_MODE=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8")).get("trigger", {}).get("mode", ""))')
             if [ "$TRIGGER_MODE" = "event" ]; then
               SOURCE_RUN=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["trigger"]["source_run_id"])')
@@ -121,11 +114,7 @@ jobs:
                   raise SystemExit("Tehtävän lähdetapahtumaa ei löydy tai se ei vastaa lähdeajoa.")
           PY
             fi
-            INSTANCE_REVISION="$V2_INSTANCE_REVISION"
-          else
-            INSTANCE_REVISION="$CURRENT_INSTANCE_REVISION"
           fi
-          printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$INSTANCE_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
 
       - name: Validoi aktiivinen V2-tehtävä, run ja jonoehdokkaat
         working-directory: software
