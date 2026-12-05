@@ -91,8 +91,9 @@ class V2ReceiverTests(unittest.TestCase):
             task["run_id"] = run_id
             run["run_id"] = run_id
             task["instance_revision"] = run["instance_revision"]
-            task["deadline_at"] = "2026-12-05T10:15:00+02:00"
-            run["deadline_at"] = "2026-12-05T11:00:00+02:00"
+            deadline = (datetime.now().astimezone() + timedelta(hours=1)).isoformat(timespec="seconds")
+            task["deadline_at"] = deadline
+            run["deadline_at"] = deadline
             run["task_request"]["path"] = "data/producer/tehtava.json"
             run["task_lifecycle"] = "running"
             run["receiver_status"] = "pending"
