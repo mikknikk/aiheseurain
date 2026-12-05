@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.50  
+**Versio:** 1.0.53  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -434,6 +434,10 @@ RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin
 
 `partial`-tulosta käytetään, kun tehtävän kannalta olennainen osa tiedonkeruusta jäi tosiasiallisesti tekemättä tai kattavuus jäi merkittävästi tehtävän määriteltyä scopea heikommaksi. Yleinen epävarmuus siitä, ettei kaikkien maailman kielten kattavaa hakua voida taata, ei yksinään edellytä `partial`-tilaa. Tavanomaiset haun rajat kuvataan tarvittaessa raportissa tai epävarmuuksissa, ja tulos voi silti olla `success`. `partial` edellyttää konkreettista, tehtävän kannalta olennaista kattavuuspuutetta, kuten merkittävän kieli-, alue-, lähde- tai ajanjakson jäämistä tosiasiassa tutkimatta. Osittainen raportti julkaistaan edelleen normaalisti, kun tehtävän määritys edellyttää julkaisua.
 
+
+## 1.0.53 Tuottajan käynnistysohjeen yhdenmukaistaminen — 5.12.2026
+
+Yhteinen käynnistysohje yhdenmukaistettiin yleisen tuottajapromptin kanssa: tuottaja ei validoi siirtokäärettä paikallisesti, lue GitHubiin lähetettyä tiedostoa takaisin eikä tarkista teknistä eheyttä. Olemassa oleva tai epäselvä toimitus jätetään vastaanottajan selvitettäväksi. Päästä päähän -testin toimituspohjasta poistettiin tuottajalle kuulumatonta `artifact-integrity`-hyväksyntää kuvaava tarkistus.
 
 ## 1.0.52 Toimituksen validointivastuu vastaanottajalle — 5.12.2026
 
