@@ -107,10 +107,12 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
     if len(self_links) > 1:
         raise PublicationError("rss_channel_metadata_conflict")
     if self_links:
-        expected = {"rel": "self", "type": "application/rss+xml"}
-        if "self_url" in settings:
-            expected["href"] = settings["self_url"]
-        if self_links[0].attrib != expected:
+        self_link = self_links[0]
+        if self_link.get("rel") != "self" or self_link.get("type") != "application/rss+xml":
+            raise PublicationError("rss_channel_metadata_conflict")
+        if "self_url" in settings and self_link.get("href") != settings["self_url"]:
+            raise PublicationError("rss_channel_metadata_conflict")
+        if not _https_url(self_link.get("href")):
             raise PublicationError("rss_channel_metadata_conflict")
     build_dates = channel.findall("lastBuildDate")
     if len(build_dates) > 1:
