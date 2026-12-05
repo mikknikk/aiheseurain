@@ -132,7 +132,7 @@ def _item_digest(item: ET.Element) -> str:
 
 
 def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[ET.Element, ET.Element, dict[str, ET.Element]]:
-            if re.search(br"<!\s*(DOCTYPE|ENTITY)", artifact.content, re.IGNORECASE):
+    if re.search(br"<!\s*(DOCTYPE|ENTITY)", content, re.IGNORECASE):
         raise PublicationError("rss_doctype_or_entity_not_allowed")
     try:
         root = ET.fromstring(content)
