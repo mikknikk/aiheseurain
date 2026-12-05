@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.132  
+**Versio:** 0.12.133  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1117,3 +1117,11 @@ ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n
 - Arkistohaaran tyhjyys on sallittu alkutila eikä saa estää aktiivisen tehtävän validointia tai seuraavan tehtävän jonotusta.
 - Shellin tiedostokuvioiden on tuotettava nolla iteraatiota, kun arkistossa ei ole vastaavia tiedostoja. Jonotuksen validointifunktio ottaa `nullglob`-asetuksen käyttöön ennen arkistotiedostojen läpikäyntiä.
 - Tyhjän arkistohaaran regressiotesti lisätään työnkulun sopimustesteihin. Korjaus varmennetaan CI:ssä ja seuraavassa normaalissa cron-ajossa; tuotantotyönkulkua ei käynnistetä manuaalisesti.
+
+
+## 0.12.133 RSS-uusintajulkaisun HTML-entiteettien vertailu — 5.12.2026
+
+- RSS-itemin GUID-sisältövertailu normalisoi `content:encoded`-kentän HTML-entiteetit ennen tiivisteen laskemista. Esimerkiksi `&nbsp;` ja vastaava Unicode-välilyönti (U+00A0) ovat vertailussa sama HTML-sisältö.
+- Normalisointi koskee vain vertailutiivistettä. Aiemmin julkaistua RSS-itemiä ei kirjoiteta uudelleen.
+- Saman GUIDin todellinen sisältömuutos hylätään edelleen virheenä. Uusintakäsittely semanttisesti samalle sisällölle on idempotentti.
+- Regressiotesti kattaa entiteettimuodon ja Unicode-merkin välisen eron. Tuotantoketju varmennetaan seuraavassa normaalissa orkestraatioajossa; manuaalista tuotantoajoa ei tehdä.
