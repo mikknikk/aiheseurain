@@ -151,6 +151,10 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "html_link_text_required"):
             validate_html_fragment(b'<p><a href="https://example.com"></a></p>')
 
+    def test_accepts_fragment_starting_with_h3(self):
+        result = self.prepare(b"<h3>First section</h3><p>Text</p><h4>Subsection</h4>")
+        self.assertIn("<h3>First section</h3>", result.content)
+
     def test_rejects_malformed_html_duplicate_attributes_and_heading_skips(self):
         cases = [
             (b"<p>unclosed", "html_unclosed_element"),
