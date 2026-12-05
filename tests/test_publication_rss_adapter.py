@@ -136,6 +136,34 @@ class RssPublicationAdapterTests(unittest.TestCase):
             self.parse(first.content).findtext("./channel/item/" + CONTENT_ENCODED),
         )
 
+    def test_digest_ignores_repeated_normal_flow_whitespace(self):
+        def digest(fragment):
+            item = ET.Element("item")
+            ET.SubElement(item, "title").text = "Report"
+            ET.SubElement(item, CONTENT_ENCODED).text = fragment
+            return _item_digest(item)
+
+        self.assertEqual(
+            digest("<p>One   two\\n\\tthree</p>"),
+            digest("<p>One two three</p>"),
+        )
+        self.assertEqual(
+            digest("<p>One \\n  <strong>two</strong></p>"),
+            digest("<p>One <strong>two</strong></p>"),
+        )
+
+    def test_digest_preserves_preformatted_whitespace(self):
+        def digest(fragment):
+            item = ET.Element("item")
+            ET.SubElement(item, "title").text = "Report"
+            ET.SubElement(item, CONTENT_ENCODED).text = fragment
+            return _item_digest(item)
+
+        self.assertNotEqual(
+            digest("<pre>one  two\\nthree</pre>"),
+            digest("<pre>one two\\nthree</pre>"),
+        )
+
     def test_same_guid_with_changed_content_is_rejected(self):
         first = self.prepare()
         self.artifact = ArtifactInput(
