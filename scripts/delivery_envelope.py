@@ -1,0 +1,153 @@
+"""Versionoidun yhden tiedoston inbox-toimituskääreen käsittely."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import json
+import os
+import tempfile
+from pathlib import Path
+from typing import Any
+
+
+class DeliveryEnvelopeError(ValueError):
+    """Toimituskääre ei vastaa sopimusta tai sen sisältöä."""
+
+
+def _safe_file(root: Path, relative: str) -> Path:
+    if not isinstance(relative, str) or not relative or relative.startswith("/"):
+        raise DeliveryEnvelopeError("invalid_delivery_path")
+    candidate = root / relative
+    try:
+        resolved = candidate.resolve(strict=False)
+        resolved.relative_to(root.resolve(strict=True))
+    except (OSError, ValueError) as error:
+        raise DeliveryEnvelopeError("delivery_path_outside_inbox") from error
+    if candidate.is_symlink():
+        raise DeliveryEnvelopeError("delivery_symlink_not_allowed")
+    return candidate
+
+
+def create_delivery_envelope(
+    delivery: dict[str, Any], artifact_contents: dict[str, bytes]
+) -> dict[str, Any]:
+    """Muodosta siirtokääre; tarkista payloadin tavut toimitusmetatietoa vasten."""
+    if not isinstance(delivery, dict):
+        raise DeliveryEnvelopeError("delivery_must_be_object")
+    artifacts = delivery.get("artifacts")
+    if not isinstance(artifacts, list):
+        raise DeliveryEnvelopeError("delivery_artifacts_must_be_array")
+    expected = {item.get("artifact_id"): item for item in artifacts if isinstance(item, dict)}
+    if len(expected) != len(artifacts) or set(expected) != set(artifact_contents):
+        raise DeliveryEnvelopeError("artifact_payload_set_mismatch")
+    payloads = []
+    for artifact_id, metadata in expected.items():
+        content = artifact_contents[artifact_id]
+        if not isinstance(content, bytes):
+            raise DeliveryEnvelopeError(f"artifact_bytes_required:{artifact_id}")
+        if len(content) != metadata.get("size_bytes"):
+            raise DeliveryEnvelopeError(f"artifact_size_mismatch:{artifact_id}")
+        if hashlib.sha256(content).hexdigest() != metadata.get("sha256"):
+            raise DeliveryEnvelopeError(f"artifact_sha256_mismatch:{artifact_id}")
+        payloads.append({
+            "artifact_id": artifact_id,
+            "content_base64": base64.b64encode(content).decode("ascii"),
+        })
+    return {
+        "envelope_version": "1.0",
+        "delivery": delivery,
+        "artifacts": payloads,
+    }
+
+
+def unpack_delivery_envelope(inbox_root: Path, delivery_path: str) -> bool:
+    """Pura kääre nykyiseksi paikalliseksi toimituspaketiksi; legacy-paketti palauttaa False."""
+    inbox_root = inbox_root.resolve(strict=True)
+    metadata_path = _safe_file(inbox_root, delivery_path)
+    try:
+        envelope = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise DeliveryEnvelopeError("invalid_delivery_envelope_json") from error
+    if not isinstance(envelope, dict) or "envelope_version" not in envelope:
+        return False
+    if set(envelope) != {"envelope_version", "delivery", "artifacts"}:
+        raise DeliveryEnvelopeError("invalid_delivery_envelope_fields")
+    if envelope.get("envelope_version") != "1.0":
+        raise DeliveryEnvelopeError("unsupported_delivery_envelope_version")
+    delivery = envelope.get("delivery")
+    payloads = envelope.get("artifacts")
+    if not isinstance(delivery, dict) or not isinstance(payloads, list):
+        raise DeliveryEnvelopeError("invalid_delivery_envelope_structure")
+    delivery_id = delivery.get("delivery_id")
+    if not isinstance(delivery_id, str) or delivery_path != f"deliveries/{delivery_id}/delivery.json":
+        raise DeliveryEnvelopeError("delivery_envelope_path_mismatch")
+    metadata_artifacts = delivery.get("artifacts")
+    if not isinstance(metadata_artifacts, list):
+        raise DeliveryEnvelopeError("delivery_artifacts_must_be_array")
+    by_id = {}
+    for item in metadata_artifacts:
+        if not isinstance(item, dict) or not isinstance(item.get("artifact_id"), str):
+            raise DeliveryEnvelopeError("invalid_artifact_metadata")
+        artifact_id = item["artifact_id"]
+        if artifact_id in by_id:
+            raise DeliveryEnvelopeError("duplicate_artifact_metadata_id")
+        by_id[artifact_id] = item
+    decoded: list[tuple[Path, bytes]] = []
+    seen: set[str] = set()
+    for payload in payloads:
+        if not isinstance(payload, dict) or set(payload) != {"artifact_id", "content_base64"}:
+            raise DeliveryEnvelopeError("invalid_artifact_payload")
+        artifact_id = payload["artifact_id"]
+        if not isinstance(artifact_id, str) or artifact_id in seen or artifact_id not in by_id:
+            raise DeliveryEnvelopeError("duplicate_or_unknown_artifact_payload")
+        seen.add(artifact_id)
+        metadata = by_id[artifact_id]
+        path = metadata.get("path")
+        prefix = f"deliveries/{delivery_id}/artifacts/"
+        if not isinstance(path, str) or not path.startswith(prefix):
+            raise DeliveryEnvelopeError("artifact_outside_delivery_package")
+        destination = _safe_file(inbox_root, path)
+        try:
+            content = base64.b64decode(payload["content_base64"], validate=True)
+        except (binascii.Error, ValueError, TypeError) as error:
+            raise DeliveryEnvelopeError("invalid_artifact_base64") from error
+        if len(content) != metadata.get("size_bytes"):
+            raise DeliveryEnvelopeError(f"artifact_size_mismatch:{artifact_id}")
+        if hashlib.sha256(content).hexdigest() != metadata.get("sha256"):
+            raise DeliveryEnvelopeError(f"artifact_sha256_mismatch:{artifact_id}")
+        decoded.append((destination, content))
+    if seen != set(by_id):
+        raise DeliveryEnvelopeError("artifact_payload_set_mismatch")
+
+    # Kaikki payloadit tarkistetaan ennen ensimmäistäkään tiedostomuutosta.
+    for destination, content in decoded:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            if destination.read_bytes() != content:
+                raise DeliveryEnvelopeError("artifact_path_content_conflict")
+            continue
+        fd, temporary = tempfile.mkstemp(prefix=".delivery-artifact-", dir=destination.parent)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, destination)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+    serialized = json.dumps(delivery, ensure_ascii=False, indent=2) + "\n"
+    fd, temporary = tempfile.mkstemp(prefix=".delivery-metadata-", dir=metadata_path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(serialized)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, metadata_path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+    return True
