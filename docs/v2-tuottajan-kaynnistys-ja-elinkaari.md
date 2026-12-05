@@ -1,9 +1,9 @@
-**Nykyinen käynnistysmalli (4.12.2026):** ChatGPT:n ajoitettuun tehtävään kopioidaan pysyvä käynnistin `prompts/startup/aiheseurain-chatgpt-producer-startup.txt`. Se hakee jokaisella ajolla ohjelmistorepon `main`-haarasta ajantasaisen `current.txt`-toimintakäsikirjan. Ohjeiden muuttuminen ei edellytä ajoitetun tehtävän promptin muuttamista. Käsikirja määrittää aktiivisen tehtävän haun, tuottajapromptin lukemisen, duplikaattitarkistuksen ja atomisen inbox-toimituksen. Tuottaja ei varaa tehtävää eikä odota vastaanottoa, arkistointia tai julkaisua.
+**Nykyinen käynnistysmalli (5.12.2026):** ChatGPT:n ajoitettuun tehtävään kopioidaan pysyvä käynnistin `prompts/startup/aiheseurain-chatgpt-producer-startup.txt`. Se hakee jokaisella ajolla ohjelmistorepon `main`-haarasta ajantasaisen `current.txt`-toimintakäsikirjan. Ohjeiden muuttuminen ei edellytä ajoitetun tehtävän promptin muuttamista. Käsikirja määrittää aktiivisen tehtävän haun, tuottajapromptin lukemisen, duplikaattitarkistuksen ja atomisen inbox-toimituksen. Tuottaja ei varaa tehtävää eikä odota vastaanottoa, arkistointia tai julkaisua.
 
 # V2-tuottajan käynnistys ja elinkaari
 
-**Versio:** 1.3.0  
-**Päiväys:** 4.12.2026  
+**Versio:** 1.4.0  
+**Päiväys:** 5.12.2026  
 **Tila:** yhden raportintuottajan malli hyväksytty; claim/lease/heartbeat-mekanismit on poistettu; yleiskäyttöinen tuottajaprompti on yksi muokattava `prompts/producer/current.txt`-tiedosto; pysyvä käynnistin ja muuttuva käynnistysohjekäsikirja on lisätty; ChatGPT:n ajoitettua tehtävää ei ole luotu tai aktivoitu  
 **Rajaus:** V2-tuottajan käynnistys ChatGPT:n myöhemmin luotavasta ajoitetusta tehtävästä
 
@@ -51,7 +51,7 @@ Tehtävän muodostaminen tehdään kahdessa CAS-suojatussa vaiheessa, koska runi
 
 Aktiivista tehtävää ei tarjota tuottajalle ennen kuin molemmat vaiheet ovat onnistuneet. Keskeytynyt valmistelu viimeistellään seuraavan jonotarkistuksen alussa.
 
-Tuottajan idempotenssi varmistetaan tarkistamalla ennen tutkimusta, löytyykö sama run_id jo inbox-haarasta. Jos toimitus löytyy, tuottaja päättää ajon tekemättä tutkimusta uudelleen. Muussa tapauksessa se tekee tehtävän mukaisen työn, muodostaa toimituspaketin ja kirjoittaa sen yhtenä atomisena commitina inbox-haaraan. Tuottaja ei muuta tehtava.json-tiedostoa, run-tietuetta tai tapahtumahistoriaa.
+Tuottajan idempotenssi varmistetaan tarkistamalla ennen tutkimusta, löytyykö sama run_id jo inbox-haarasta. Jos toimitus löytyy, tuottaja päättää ajon tekemättä tutkimusta uudelleen. Muussa tapauksessa se tekee tehtävän mukaisen työn ja muodostaa yhden JSON-siirtokääreen, joka sisältää toimitusmetadatan sekä kaikki artefaktit base64-koodattuina. Kääre kirjoitetaan polkuun `deliveries/{delivery_id}/delivery.json` yhdellä GitHub Contents API -tiedostonluontitoiminnolla. Tämä muodostaa yhden commitin eikä edellytä inbox-haaran nykyisen puun SHA:ta tai Git Data API:n puu-/commit-ketjua. Vastaanotin tarkistaa kääreen ja purkaa sen nykyiseksi sisäiseksi toimituspaketiksi ennen tavallista validointia ja arkistointia. Tuottaja ei muuta tehtava.json-tiedostoa, run-tietuetta tai tapahtumahistoriaa.
 
 ## 5. ChatGPT-ajastetun tehtävän rooli ja rajat
 
@@ -121,6 +121,8 @@ Tehtävä siirretään arkisto-haaraan vasta, kun sen koko elinkaari on terminaa
 Jonoehdokkaan tiedostonimi on SHA-256-tiiviste sen candidate_id-arvosta, joten tunnisteen erikoismerkit eivät vaikuta tiedostopolkuun. Jonotarkistus muodostaa ehdokastiedostot uudelleen nykyisten määritysten perusteella; se ei käytä vanhentuneita ehdokkaita vain siksi, että ne ovat jääneet tiedostojärjestelmään.
 
 ## 11. Muutoshistoria
+
+- **1.4.0 – 5.12.2026:** muutettiin inbox-toimitus yhdeksi JSON-siirtokääretiedostoksi. Tuottaja luo tiedoston Contents API:lla ilman nykyisen Git-puun SHA:ta; vastaanotin purkaa ja validoi sisällön ennen nykyistä käsittelyä.
 
 - **1.3.0 – 4.12.2026:** korvattiin aktiivisen tehtävän manifesti ja run-kohtainen main-snapshot yhdellä data/producer/tehtava.json-tiedostolla. Lisättiin data/producer/tehtavajono/-ehdokasjono. Tuottajan, vastaanottajan, julkaisun ja terminaaliarkistoinnin tehtäväviitteet muutettiin uuteen malliin; V1:n tehtäväpolut säilyivät ennallaan.
 
