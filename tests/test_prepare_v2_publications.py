@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.prepare_v2_publications import apply_payloads, prepare_all
+from scripts.prepare_v2_publications import apply_payloads, persist_publication_intent, prepare_all
 from scripts.v2_publication import PublicationPayload
 
 
@@ -199,6 +199,70 @@ class PrepareV2PublicationsTests(unittest.TestCase):
             self.assertTrue((main_run_dir / "run.json").is_file())
             self.assertFalse((archive / "runs" / run_id / "run.json").exists())
             self.assertTrue((archive / "publication-intents" / "11111111-1111-4111-8111-111111111111.json").is_file())
+
+    def test_rss_intent_allows_aggregate_feed_digest_to_change(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp)
+            base = {
+                "run_id": "run-1",
+                "publication_id": "rss-item-1",
+                "publication_request_id": "request-1",
+                "delivery_id": "delivery-1",
+                "target_id": "rss-target",
+                "format": "rss",
+                "path": "feeds/topic/news.xml",
+                "payload_sha256": "a" * 64,
+                "payload_digest": "a" * 64,
+                "content_digest": "c" * 64,
+            }
+            persist_publication_intent(archive, base)
+            original = (archive / "publication-intents/rss-item-1.json").read_bytes()
+            appended_feed = {**base, "payload_sha256": "b" * 64, "payload_digest": "b" * 64}
+            persist_publication_intent(archive, appended_feed)
+            self.assertEqual(
+                (archive / "publication-intents/rss-item-1.json").read_bytes(),
+                original,
+            )
+
+    def test_rss_intent_still_rejects_changed_logical_item(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp)
+            base = {
+                "run_id": "run-1",
+                "publication_id": "rss-item-1",
+                "publication_request_id": "request-1",
+                "delivery_id": "delivery-1",
+                "target_id": "rss-target",
+                "format": "rss",
+                "path": "feeds/topic/news.xml",
+                "payload_sha256": "a" * 64,
+                "payload_digest": "a" * 64,
+                "content_digest": "c" * 64,
+            }
+            persist_publication_intent(archive, base)
+            changed_item = {**base, "content_digest": "d" * 64}
+            with self.assertRaisesRegex(ValueError, "publication_intent_immutable_conflict"):
+                persist_publication_intent(archive, changed_item)
+
+    def test_html_intent_still_rejects_changed_payload_digest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp)
+            base = {
+                "run_id": "run-1",
+                "publication_id": "html-item-1",
+                "publication_request_id": "request-1",
+                "delivery_id": "delivery-1",
+                "target_id": "html-target",
+                "format": "html",
+                "path": "publications/topic/item/index.html",
+                "payload_sha256": "a" * 64,
+                "payload_digest": "a" * 64,
+                "content_digest": "c" * 64,
+            }
+            persist_publication_intent(archive, base)
+            changed_payload = {**base, "payload_sha256": "b" * 64, "payload_digest": "b" * 64}
+            with self.assertRaisesRegex(ValueError, "publication_intent_immutable_conflict"):
+                persist_publication_intent(archive, changed_payload)
 
     def test_apply_payloads_is_idempotent_and_writes_only_manifest_paths(self):
         with tempfile.TemporaryDirectory() as temp:
