@@ -341,7 +341,7 @@ class RssPublicationAdapter:
         if last_build is None:
             raise PublicationError("rss_channel_metadata_conflict")
         previous_build = _rfc822_date_to_datetime(last_build.text)
-        current_build = datetime.fromisoformat(request["published_at"].replace("Z", "+00:00"))
+        current_build = _rfc822_date_to_datetime(pub_date)
         if previous_build is None or current_build > previous_build:
             last_build.text = pub_date
 
