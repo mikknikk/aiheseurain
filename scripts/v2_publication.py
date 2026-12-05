@@ -50,6 +50,8 @@ class PublicationPayload:
     # Stable digest of the logical publication unit. For RSS this is the item,
     # not the aggregate feed file, which can change during concurrent appends.
     content_digest: str | None = None
+    # True only when an adapter found and verified this publication's existing logical unit.
+    existing_publication_verified: bool = False
 
 
 @dataclass(frozen=True)
@@ -417,8 +419,17 @@ def prepare_publications(
         if prior_event:
             prior_digest = prior_event.get("details", {}).get("content_digest")
             prior_path = prior_event.get("details", {}).get("path")
-            if prior_digest != digest or prior_path != path:
+            if prior_path != path:
                 raise PublicationError("publication_payload_conflict")
+            if prior_digest != digest:
+                # Preserve an immutable historical digest only when the adapter
+                # independently verified the already-published logical item.
+                if not (
+                    prior.get("status") == "published"
+                    and payload.existing_publication_verified
+                ):
+                    raise PublicationError("publication_payload_conflict")
+                digest = prior_digest
         else:
             if is_retry:
                 raise PublicationError("publication_intent_missing")
