@@ -13,7 +13,9 @@ from scripts.v2_publication import ArtifactInput, PublicationError, PublicationP
 from scripts.publication_adapters.html import validate_html_fragment
 
 CONTENT_NS = "http://purl.org/rss/1.0/modules/content/"
+ATOM_NS = "http://www.w3.org/2005/Atom"
 ET.register_namespace("content", CONTENT_NS)
+ET.register_namespace("atom", ATOM_NS)
 
 IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9_-]{0,99}$")
 PUBLICATION_UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
@@ -23,7 +25,7 @@ def _valid_publication_id(value: str) -> bool:
     return bool(PUBLICATION_UUID4.fullmatch(value) or (len(value) <= 120 and PUBLICATION_SLUG.fullmatch(value)))
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 CONTENT_ENCODED = f"{{{CONTENT_NS}}}encoded"
-ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language"}
+ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language", "self_url"}
 
 
 def _valid_xml_text(value: str) -> bool:
@@ -60,6 +62,19 @@ def _rfc822_date(value: Any) -> str:
     return format_datetime(parsed)
 
 
+def _rfc822_date_to_datetime(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    from email.utils import parsedate_to_datetime
+    try:
+        parsed = parsedate_to_datetime(value)
+    except (TypeError, ValueError, OverflowError):
+        raise PublicationError("rss_last_build_date_invalid")
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise PublicationError("rss_last_build_date_invalid")
+    return parsed
+
+
 def _xml_bytes(root: ET.Element) -> bytes:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True, short_empty_elements=True)
 
@@ -85,6 +100,15 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
         values = channel.findall(field)
         if len(values) != 1 or (values[0].text or "") != settings[field]:
             raise PublicationError("rss_channel_metadata_conflict")
+    if channel.findtext("generator") != "Aiheseurain":
+        raise PublicationError("rss_channel_metadata_conflict")
+    self_links = channel.findall(f"{{{ATOM_NS}}}link")
+    if len(self_links) != 1 or self_links[0].attrib != {
+        "href": settings["self_url"], "rel": "self", "type": "application/rss+xml"
+    }:
+        raise PublicationError("rss_channel_metadata_conflict")
+    if len(channel.findall("lastBuildDate")) != 1:
+        raise PublicationError("rss_channel_metadata_conflict")
     existing_items: dict[str, ET.Element] = {}
     for item in channel.findall("item"):
         guids = item.findall("guid")
@@ -137,6 +161,7 @@ class RssPublicationAdapter:
         link = settings.get("link")
         description = settings.get("description")
         language = settings.get("language", "fi")
+        self_url = settings.get("self_url")
         if not isinstance(topic_id, str) or not IDENTIFIER.fullmatch(topic_id):
             raise PublicationError("rss_topic_id_invalid")
         if not isinstance(task_type_id, str) or not IDENTIFIER.fullmatch(task_type_id):
@@ -147,9 +172,11 @@ class RssPublicationAdapter:
             raise PublicationError("rss_xml_character_invalid")
         if not _https_url(link):
             raise PublicationError("rss_channel_link_must_be_https")
+        if not _https_url(self_url):
+            raise PublicationError("rss_self_url_must_be_https")
         if not isinstance(description, str) or not description.strip() or len(description) > 4000:
             raise PublicationError("rss_channel_description_required")
-        if not _valid_xml_text(link) or not _valid_xml_text(description):
+        if not _valid_xml_text(link) or not _valid_xml_text(description) or not _valid_xml_text(self_url):
             raise PublicationError("rss_xml_character_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("rss_language_invalid")
@@ -186,12 +213,18 @@ class RssPublicationAdapter:
             "link": link,
             "description": description.strip(),
             "language": language,
+            "self_url": self_url,
         }
         if existing_content is None:
             root = ET.Element("rss", {"version": "2.0"})
             channel = ET.SubElement(root, "channel")
             for field in ("title", "link", "description", "language"):
                 ET.SubElement(channel, field).text = channel_settings[field]
+            ET.SubElement(channel, "generator").text = "Aiheseurain"
+            ET.SubElement(channel, "lastBuildDate").text = pub_date
+            ET.SubElement(channel, f"{{{ATOM_NS}}}link", {
+                "href": self_url, "rel": "self", "type": "application/rss+xml"
+            })
             existing_items: dict[str, ET.Element] = {}
         else:
             root, channel, existing_items = _validate_existing_feed(existing_content, channel_settings)
@@ -205,6 +238,14 @@ class RssPublicationAdapter:
                     media_type="application/rss+xml",
                     content_digest=logical_item_digest,
                 )
+
+        last_build = channel.find("lastBuildDate")
+        if last_build is None:
+            raise PublicationError("rss_channel_metadata_conflict")
+        previous_build = _rfc822_date_to_datetime(last_build.text)
+        current_build = datetime.fromisoformat(request["published_at"].replace("Z", "+00:00"))
+        if previous_build is None or current_build > previous_build:
+            last_build.text = pub_date
 
         first_item_index = next(
             (index for index, child in enumerate(list(channel)) if child.tag == "item"),
