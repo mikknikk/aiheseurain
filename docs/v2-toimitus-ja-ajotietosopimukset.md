@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.45  
+**Versio:** 1.0.47  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -112,6 +112,8 @@ Maintenance-tehtävän julkaisupyyntöjen oletusarvo on tyhjä. Mahdollinen julk
 - class_result.period on pakollinen. Tehtäväpyynnön avoin period.to=null ratkaistaan toimituksessa konkreettiseksi päättymisaikaleimaksi, joka kuvaa kyseisen raportin todellista tiedonkeruun päättymishetkeä. Seuraavan saman seurannan tehtävän period.from on edellisen hyväksytyn toimituksen class_result.period.to; ajon issued_at- tai completed_at-aikaa ei käytetä jakson rajana.
 - Lähde- ja kanavatarkistukset, havainnot, kategoriayhteenvedot ja laadunvarmistus säilyvät tracking-luokan alla.
 - Tulostilat säilyvät: success, partial, no_report ja failed.
+- partial on julkaistava tulos: kun käyttökelpoisia raportoitavia havaintoja on, niistä muodostetaan normaali raporttiartefakti ja tehtävän määrityksen mukainen julkaisupyyntö. Raportissa kerrotaan tiedonkeruun kattavuuden rajoitteet. partial ei itsessään estä hyväksyntää tai julkaisua.
+- no_report tarkoittaa, ettei raportoitavaa sisältöä syntynyt; siitä ei muodosteta tyhjää raporttia tai julkaisupyyntöä.
 - RSS-item on vain yksi mahdollinen artefakti ja julkaisu.
 
 **Production**
@@ -224,7 +226,7 @@ Jokainen main-haaran run-/tapahtumapäivitys ja manifestin run-tiivisteen päivi
 
 Vastaanoton kokorajat voidaan kiinnittää tehtäväpyynnön `resolved_config.receiver_limits`-objektiin. Tuetut positiiviset kokonaislukukentät ovat `max_files`, `max_file_bytes` ja `max_total_bytes`; puuttuvat arvot käyttävät ohjelmiston teknisiä oletusrajoja ja virheelliset arvot pysäyttävät käsittelyn. Rajat eivät ole aihe- tai liiketoimintakohtaisia oletuksia.
 
-Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemallit, yksityiset rakenteiset kentät, vaaralliset URL-skeemat, JSON-muodon sekä XML/SVG-muodon. Se toimii fail-closed-periaatteella. Löydökset luokitellaan: critical/high estävät hyväksynnän, warning vaatii ihmisen päätöksen ja note tallennetaan informatiivisena havaintona. A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus on edelleen erillinen julkaisuvaiheen portti vaiheessa 11.
+Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemallit, yksityiset rakenteiset kentät, vaaralliset URL-skeemat, JSON-muodon sekä XML/SVG-muodon. Se toimii fail-closed-periaatteella. XML:n HTTP-osoitteet tarkistetaan jäsennetystä sisällöstä ja attribuuttiarvoista; XML-nimiavaruuksien tunniste-URI:t eivät ole linkkejä eivätkä aiheuta varoitusta. Varsinaiset HTTP-linkit havaitaan edelleen. Löydökset luokitellaan: critical/high estävät hyväksynnän, warning vaatii ihmisen päätöksen ja note tallennetaan informatiivisena havaintona. A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus on edelleen erillinen julkaisuvaiheen portti vaiheessa 11.
 
 Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-haaran tehtäväpyyntöä, ajastuksia tai promptteja.
 
@@ -265,7 +267,7 @@ Vastaanoton run-tietueen `validation` erottaa kolme löydösryhmää:
 - `warnings`: ei-estävät mutta manuaalista arviointia vaativat havainnot. Varoitustason toimitusta ei merkitä hyväksytyksi ennen ihmisen päätöstä.
 - `notes`: informatiiviset havainnot, jotka tallennetaan run-tietueeseen mutta eivät yksin estä hyväksyntää.
 
-Vastaanoton skanneri tunnistaa muun muassa salaisuuksia, yksityisiä rakenteisia kenttiä, vaarallisia URL-skeemoja ja epävarmoja HTTP-linkkejä. TODO/FIXME/TBD-tyyppiset paikkamerkkimerkinnät kirjataan note-löydöksiksi. Tarkistuksen epäonnistuminen, puuttuva tulos tai rajojen ylitys käsitellään fail-closed-periaatteella. Epäilyttävää sisältöä ei korjata eikä poisteta automaattisesti.
+Vastaanoton skanneri tunnistaa muun muassa salaisuuksia, yksityisiä rakenteisia kenttiä, vaarallisia URL-skeemoja ja epävarmoja HTTP-linkkejä. XML-tiedostoissa tarkistus kohdistuu jäsennettyihin tekstisisältöihin ja attribuuttiarvoihin, ei XML-nimiavaruuksien tunniste-URI:hin. TODO/FIXME/TBD-tyyppiset paikkamerkkimerkinnät kirjataan note-löydöksiksi. Tarkistuksen epäonnistuminen, puuttuva tulos tai rajojen ylitys käsitellään fail-closed-periaatteella. Epäilyttävää sisältöä ei korjata eikä poisteta automaattisesti.
 
 Jos toimituksessa on warning-löydöksiä, vastaanottaja:
 1. tallentaa toimituksen ja validoinnin run-tietueeseen hyväksymättömänä;
@@ -391,3 +393,10 @@ Julkaisuhistorian uudelleenkäsittelyssä uusi RSS-HTML-whitespace-normalisointi
 ## 1.0.46 RSS-julkaisuaikeen ja syöteaggregaatin tiivisteiden erottaminen — 5.12.2026
 
 RSS-julkaisuaie yksilöi muuttumattoman GUID-itemin, mutta sen valmisteltu payload on koko kumuloituva syöte. Siksi myöhemmät item-lisäykset voivat muuttaa syötteen `payload_sha256`- ja `payload_digest`-arvoja ilman, että aiempi julkaisu muuttuu. Olemassa olevaa RSS-julkaisuaietta verrataan tällöin pysyvän identiteetin, polun ja item-kohtaisen `content_digest`-arvon perusteella; alkuperäistä aietiedostoa ei kirjoiteta uudelleen. HTML-julkaisuissa koko payload pysyy muuttumattomana, joten sen payload-tiivisteiden ristiriita hylätään edelleen.
+
+
+## 1.0.47 Osittaisten raporttien julkaisu ja XML-nimiavaruuksien URL-tarkistus — 5.12.2026
+
+Tracking-tehtävän käyttökelpoinen `partial`-tulos julkaistaan samalla tavalla kuin `success`-tulos, kun raportoitavia havaintoja ja tehtävän mukainen julkaisukohde on olemassa. Raportissa kuvataan tiedonkeruun rajoitteet. `no_report` tarkoittaa, ettei julkaistavaa sisältöä ole.
+
+Vastaanoton XML-tarkistus ei enää tulkitse nimiavaruuden tunniste-URI:a HTTP-linkiksi. XML:n tekstisisällöt ja attribuuttiarvot tarkistetaan edelleen, joten varsinainen epävarma HTTP-linkki aiheuttaa yhä varoituksen.
