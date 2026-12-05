@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.133  
+**Versio:** 0.12.134  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1119,9 +1119,9 @@ ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n
 - Tyhjän arkistohaaran regressiotesti lisätään työnkulun sopimustesteihin. Korjaus varmennetaan CI:ssä ja seuraavassa normaalissa cron-ajossa; tuotantotyönkulkua ei käynnistetä manuaalisesti.
 
 
-## 0.12.133 RSS-uusintajulkaisun HTML-entiteettien vertailu — 5.12.2026
+## 0.12.134 RSS-uusintajulkaisun XML-muotoiluvälien vertailu — 5.12.2026
 
-- RSS-itemin GUID-sisältövertailu normalisoi `content:encoded`-kentän HTML-entiteetit ennen tiivisteen laskemista. Esimerkiksi `&nbsp;` ja vastaava Unicode-välilyönti (U+00A0) ovat vertailussa sama HTML-sisältö.
-- Normalisointi koskee vain vertailutiivistettä. Aiemmin julkaistua RSS-itemiä ei kirjoiteta uudelleen.
-- Saman GUIDin todellinen sisältömuutos hylätään edelleen virheenä. Uusintakäsittely semanttisesti samalle sisällölle on idempotentti.
-- Regressiotesti kattaa entiteettimuodon ja Unicode-merkin välisen eron. Tuotantoketju varmennetaan seuraavassa normaalissa orkestraatioajossa; manuaalista tuotantoajoa ei tehdä.
+- RSS-itemin GUID-sisältövertailu poistaa `content:encoded`-kentän lopusta XML-sarjoituksen lisäämän tyhjän rivinvaihto- ja sisennysvälilyönnin ennen tiivisteen laskemista.
+- Tämä muotoiluväli voi syntyä syötteen aiemmassa käsittelyssä eikä ole osa HTML-fragmentin merkityksellistä sisältöä. Vertailu ei muuta julkaistua itemiä.
+- Saman GUIDin todellinen sisältömuutos hylätään edelleen. Regressiotesti kattaa loppuun lisätyn XML-muotoiluvälin.
+- HTML-entiteettien normalisointi säilytetään, mutta se ei ollut tämän tuotantovirheen juurisyy.
