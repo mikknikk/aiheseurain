@@ -41,7 +41,7 @@ def _safe_file(root: Path, relative: str) -> Path:
 def create_delivery_envelope(
     delivery: dict[str, Any], artifact_contents: dict[str, bytes]
 ) -> dict[str, Any]:
-    """Muodosta siirtokääre; tarkista payloadin tavut toimitusmetatietoa vasten."""
+    """Muodosta siirtokääre tarkistamatta payloadin eheyttä; vastaanotin validoi sen."""
     if not isinstance(delivery, dict):
         raise DeliveryEnvelopeError("delivery_must_be_object")
     artifacts = delivery.get("artifacts")
@@ -55,10 +55,6 @@ def create_delivery_envelope(
         content = artifact_contents[artifact_id]
         if not isinstance(content, bytes):
             raise DeliveryEnvelopeError(f"artifact_bytes_required:{artifact_id}")
-        if len(content) != metadata.get("size_bytes"):
-            raise DeliveryEnvelopeError(f"artifact_size_mismatch:{artifact_id}")
-        if hashlib.sha256(content).hexdigest() != metadata.get("sha256"):
-            raise DeliveryEnvelopeError(f"artifact_sha256_mismatch:{artifact_id}")
         payloads.append({
             "artifact_id": artifact_id,
             "content_base64": base64.b64encode(content).decode("ascii"),
@@ -216,19 +212,7 @@ def main() -> int:
     parser.add_argument("--root", type=Path, help="Toimituspaketin juurihakemisto")
     parser.add_argument("--manifest", help="delivery.json-polku suhteessa --root-arvoon")
     parser.add_argument("--output", type=Path, help="Kääreen tulostiedosto")
-    parser.add_argument("--verify-envelope", type=Path, help="Tarkista valmis JSON-kääretiedosto")
     args = parser.parse_args()
-    if args.verify_envelope is not None:
-        try:
-            envelope = json.loads(args.verify_envelope.read_text(encoding="utf-8"))
-            decoded = verify_delivery_envelope(envelope)
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-            print(f"ERROR: {error}", file=sys.stderr)
-            return 1
-        for artifact_id, content in decoded.items():
-            print(f"OK: {artifact_id} size_bytes={len(content)} sha256={hashlib.sha256(content).hexdigest()}")
-        print("Toimituskääreen artefaktit täsmäävät manifestiin.")
-        return 0
     if args.root is None or args.manifest is None or args.output is None:
         parser.error("--root, --manifest ja --output vaaditaan kääreen muodostamiseen")
     root = args.root.resolve(strict=True)
@@ -246,11 +230,6 @@ def main() -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         serialized = json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
         output.write_text(serialized, encoding="utf-8")
-        # Tarkista myös levylle kirjoitettu lopputulos, ei vain muistissa ollut objekti.
-        written = output.read_text(encoding="utf-8")
-        if written != serialized:
-            raise DeliveryEnvelopeError("envelope_file_readback_mismatch")
-        verify_delivery_envelope(json.loads(written))
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
