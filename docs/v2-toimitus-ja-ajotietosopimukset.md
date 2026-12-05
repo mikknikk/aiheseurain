@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.49  
+**Versio:** 1.0.50  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -413,6 +413,15 @@ Tuottaja luo tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Yhden u
 Vastaanotin tunnistaa versionoidun kääreen, tarkistaa sen rakenteen, artefaktien yksilöllisyyden, base64-koodauksen, tavukoot ja SHA-256-tiivisteet sekä muodostaa paikalliseen inbox-checkoutiin nykyisen sisäisen toimituspaketin (delivery.json ja artefaktitiedostot). Tämän jälkeen nykyinen toimituksen skeema-, viite-, sisältö-, arkistointi- ja julkaisuprosessi jatkuu ennallaan. Arkistoon tallennetaan vastaanottimen validoima sisäinen toimituspaketti, ei siirtokäärettä. Vanhojen hakemistomuotoisten toimitusten vastaanotto säilyy yhteensopivana.
 
 Yhden JSON-tiedoston commit on atominen: vastaanotin näkee joko koko kääreen tai ei sitä lainkaan. Se ei tarkoita, että usean erillisen tiedoston kirjoittaminen olisi atomista; siksi tuottajan toimituspolku sisältää vain yhden tiedoston.
+
+## 1.0.50 JSON-toimituskääreen paikallinen ja etäeheystarkistus — 5.12.2026
+
+Tuottajan `delivery_envelope.py` tarkistaa muodostetun kääreen uudelleen levylle kirjoittamisen jälkeen. Uusi `--verify-envelope`-tila lukee valmiin JSON-tiedoston, dekoodaa jokaisen base64-payloadin ja vertaa dekoodattua tavukokoa sekä SHA-256-tiivistettä toimitusmanifestiin. Tarkistus voidaan suorittaa myös GitHubista takaisin luetulle JSON-tiedostolle. Näin voidaan erottaa kääreen muodostus, paikallinen serialisointi ja etäpalveluun tallennetun sisällön eheys.
+
+Tuottajan on luettava Contents API -luonnin jälkeen tiedosto takaisin inbox-haarasta, verrattava takaisin luetun JSON:n UTF-8-tavuja lähetyksessä käytettyihin tavuihin ja tarkistettava takaisin luetun kääreen jokainen artefakti `--verify-envelope`-tilassa. `artifact-integrity` voidaan merkitä hyväksytyksi vasta, kun sekä paikallinen että etäluettu kääre läpäisevät koko- ja SHA-256-tarkistukset ja JSON-sisältö täsmää tavutasolla. Pelkkä commitin onnistuminen ei osoita artefaktien eheyttä.
+
+Jos takaisinluetun payloadin koko tai tiiviste poikkeaa manifestista, toimitusta ei ilmoiteta onnistuneeksi eikä olemassa olevaa inbox-tiedostoa ylikirjoiteta. Ristiriita raportoidaan täsmällisesti ja vastaanottajan nykyinen eheystarkistus hylkää paketin.
+
 
 
 
