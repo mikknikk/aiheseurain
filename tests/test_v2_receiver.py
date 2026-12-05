@@ -145,6 +145,26 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertNotIn("producer_delivery_handoff", [event["event_type"] for event in events])
             self.assertTrue((archive / "deliveries" / run_id / delivery["delivery_id"] / "delivery.json").is_file())
 
+    def test_partial_tracking_result_is_accepted_as_publishable_delivery(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            delivery["class_result"]["result_status"] = "partial"
+
+            result = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{delivery['delivery_id']}/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+
+            self.assertEqual(result["status"], "accepted")
+            self.assertEqual(result["run"]["receiver_status"], "accepted")
+            self.assertEqual(result["run"]["producer_status"], "partial")
+            self.assertEqual(result["run"]["outcome"], "partial")
+            self.assertEqual(result["run"]["task_lifecycle"], "completed")
+            self.assertEqual(result["run"]["accepted_delivery_id"], delivery["delivery_id"])
+
     def test_valid_delivery_is_accepted_and_event_sequence_is_contiguous(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
