@@ -72,7 +72,7 @@ class ProductionEndToEndTests(unittest.TestCase):
         self.pages = self.base / "pages"
         self.manifest = self.base / "publication-manifest.json"
         self.stages: list[dict[str, str]] = []
-        self.started_at = datetime.now().astimezone().replace(microsecond=0)
+        self.started_at = datetime.now().astimezone().replace(microsecond=0) - timedelta(minutes=2)
         self.completed_at = self.started_at + timedelta(minutes=1)
         shutil.copytree(FIXTURE / "instance", self.main)
         self.software_revision = git(ROOT, "rev-parse", "HEAD")
