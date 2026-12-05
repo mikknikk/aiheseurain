@@ -78,9 +78,10 @@ def persist_publication_intent(archive_root: Path, entry: dict[str, Any]) -> Non
     destination.parent.mkdir(parents=True, exist_ok=True)
     encoded = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if destination.exists():
+        existing_bytes = destination.read_bytes()
         try:
-            existing = json.loads(destination.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            existing = json.loads(existing_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise PublicationError("publication_intent_invalid") from error
         # An RSS intent identifies one immutable GUID item, while its staged
         # payload is the complete feed. The feed digest necessarily changes
@@ -98,9 +99,11 @@ def persist_publication_intent(archive_root: Path, entry: dict[str, Any]) -> Non
             for field in ("payload_sha256", "payload_digest")
         ):
             raise PublicationError("publication_intent_immutable_conflict")
+        expected_bytes = existing_bytes
     else:
         destination.write_bytes(encoded)
-    if not destination.is_file():
+        expected_bytes = encoded
+    if destination.read_bytes() != expected_bytes:
         raise PublicationError("publication_intent_readback_mismatch")
 
 
