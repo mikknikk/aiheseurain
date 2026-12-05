@@ -217,8 +217,6 @@ class RssPublicationAdapter:
             for field in ("title", "description", "pubDate", "guid", CONTENT_ENCODED):
                 if len(supplied_item.findall(field)) != 1 or not (supplied_item.findtext(field) or "").strip():
                     raise PublicationError("rss_item_required_field_missing")
-            if not _valid_rss_guid(publication_id):
-                raise PublicationError("rss_publication_id_invalid")
             if not _valid_rss_guid(supplied_item.findtext("guid", "").strip()):
                 raise PublicationError("rss_item_guid_invalid")
             if supplied_item.findtext("guid", "").strip() != publication_id:
@@ -234,6 +232,9 @@ class RssPublicationAdapter:
                 raise PublicationError("rss_xml_character_invalid")
         else:
             raise PublicationError("rss_artifact_format_not_supported")
+
+        if not _valid_rss_guid(publication_id):
+            raise PublicationError("rss_publication_id_invalid")
 
         settings = target.get("settings", {})
         if not isinstance(settings, dict):
@@ -292,7 +293,7 @@ class RssPublicationAdapter:
             ET.SubElement(item, CONTENT_ENCODED).text = html_fragment
         supersedes_id = request.get("supersedes_publication_id")
         if supersedes_id is not None:
-            if not isinstance(supersedes_id, str) or not (_valid_rss_guid(supersedes_id) if media_type == "application/xml" else _valid_publication_id(supersedes_id)):
+            if not isinstance(supersedes_id, str) or not _valid_rss_guid(supersedes_id):
                 raise PublicationError("rss_supersedes_publication_id_invalid")
             ET.SubElement(
                 item,
