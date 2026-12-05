@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.131  
+**Versio:** 0.12.132  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1105,11 +1105,12 @@ Tuottajan loppuraportti kuvaa vain oman ajon tuloksen sekä todennetut Aiheseura
 ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n Scheduled-näkymässä. Tuottajaprompti ei voi taata, ettei alustan oma taustatoiminto muuta tehtävän tilaa; se voi ainoastaan rajata tuottajan oman toiminnan ja raportoinnin. Jos tehtävä on jo keskeytetty, käyttäjän on tarkistettava ja tarvittaessa jatkettava sitä käyttöliittymästä.
 
 
-## 0.12.131 RSS-kanavan metatiedot ja snapshot-yhteensopivuus — 5.12.2026
+## 0.12.132 RSS-syötteissä ei käytetä link-elementtejä — 5.12.2026
 
-- RSS-syötteen kanavametatietoihin kuuluvat atom:link rel="self", generator ja lastBuildDate. Itseviittauksen HTTPS-osoite annetaan instanssin julkaisukohteen self_url-asetuksessa; sitä ei kovakoodata jaettavaan ohjelmistoon.
-- lastBuildDate kuvaa uusimman syöteitemin julkaisuajankohtaa ja päivittyy uuden itemin yhteydessä. Uudelleenyritys ei muuta jo julkaistun itemin sisältöä.
-- Vanha syöte voidaan täydentää uusilla kanavametatiedoilla julkaisun yhteydessä ilman aiempien itemien muuttamista. Muuttumaton, ennen self_url-asetusta muodostettu aktiivinen tehtäväsnapshot saa julkaista ilman atom-itseviittausta; uusi määrityssnapshot lisää sen seuraavasta julkaisusta lähtien.
+- RSS-syötteessä ei saa esiintyä RSS:n `<link>`-elementtiä eikä Atomin `atom:link`-elementtiä missään kohdassa.
+- Lähteiden URL-osoitteet kuuluvat raportin HTML-sisällön `<a>`-elementteihin `content:encoded`-kentässä.
+- `content:encoded` sisältää HTML-fragmentin XML-tekstinä enkoodattuna. Esimerkiksi HTML:n `<p>` näkyy raaka-XML:ssä muodossa `&lt;p&gt;`; XML-jäsennin palauttaa sen tekstiksi `<p>`. Tämä ei ole kaksinkertaista enkoodausta eikä CDATA-aluetta.
+- RSS:n kanavassa säilytetään `generator` ja `lastBuildDate`. Vanhoista syötteistä poistetaan RSS- ja Atom-linkkielementit seuraavan julkaisukäsittelyn yhteydessä, aiempia item-sisältöjä muuttamatta. XML sarjoitetaan sisennettynä ja rivitettynä.
 
 ## 0.12.129 Tyhjien arkistojen käsittely jonotuksen validoinnissa
 
