@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts.archive_terminal_v2_run import finalize_archive, prepare_archive
 from scripts.build_pages import build_pages
@@ -190,9 +191,12 @@ class ProductionEndToEndTests(unittest.TestCase):
         # 5. Run the actual inbox receiver. It loads the immutable task with git show,
         #    validates the package and artifacts, and archives the delivery.
         def receive():
-            result = process_inbox(
-                self.inbox, self.archive, inbox_revision, main_root=self.main
-            )
+            # Keep receiver time aligned with this test's fixed task timestamps.
+            # Otherwise a later calendar date can expire the fixture before it is received.
+            with patch("scripts.process_v2_inbox.utc_now", return_value=COMPLETED_AT):
+                result = process_inbox(
+                    self.inbox, self.archive, inbox_revision, main_root=self.main
+                )
             run = read_json(self.main / "data/producer/runs" / run_id / "run.json")
             self.assertEqual(result["outcomes"], [{
                 "delivery_id": DELIVERY_ID, "run_id": run_id, "status": "accepted"
