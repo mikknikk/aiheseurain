@@ -464,3 +464,8 @@ Toimituksen `instance_revision` ei enää ole pakollinen eikä sitä verrata teh
 ## 1.0.57 RSS-item-artefaktin tyyppinimen yhteensopivuus — 5.12.2026
 
 RSS-item-XML-artefaktin ensisijainen tyyppinimi on `rss_item`. Julkaisuadapteri hyväksyy yhteensopivuuden vuoksi myös aiemmin toimitetun muodon `rss-item`, koska yleinen artefaktiskeema sallii molemmat tunnisteet. Molemmat muodot käsitellään samalla tavalla, kun media_type on `application/xml`. Tuottajaprompti ohjeistaa käyttämään jatkossa ensisijaista `rss_item`-muotoa. Regressiotesti kattaa myös aiemman yhdysmerkillisen muodon.
+
+
+## 1.0.58 RSS-itemin GUID on yksinomaan UUIDv4 — 5.12.2026
+
+RSS-itemin `<guid>`-elementin sisältö on täsmälleen julkaisupyynnön `publication_id`-arvo, joka on UUIDv4-merkkijono ilman etuliitettä tai muuta lisäosaa. Nimestä muodostettu slug kuuluu vain HTML-julkaisun tunnisteeksi eikä sitä hyväksytä RSS-itemin GUID-arvoksi. RSS-julkaisuadapteri tarkistaa UUIDv4-muodon sekä uudelle itemille että olemassa olevan syötteen GUID-arvoille; HTML-julkaisun slug-tunnisteiden tuki säilyy erillisenä. Tuottajaprompti ja regressiotestit vastaavat tätä erottelua.
