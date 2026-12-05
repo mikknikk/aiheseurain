@@ -19,7 +19,13 @@ class DeliveryEnvelopeError(ValueError):
 
 
 def _safe_file(root: Path, relative: str) -> Path:
-    if not isinstance(relative, str) or not relative or relative.startswith("/"):
+    if (
+        not isinstance(relative, str)
+        or not relative
+        or relative.startswith("/")
+        or ".." in Path(relative).parts
+        or "." in Path(relative).parts
+    ):
         raise DeliveryEnvelopeError("invalid_delivery_path")
     candidate = root / relative
     try:
