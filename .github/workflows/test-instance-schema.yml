@@ -37,6 +37,7 @@ jobs:
         with:
           repository: mikknikk/aiheseuranta
           ref: main
+          fetch-depth: 0
           path: instance
           persist-credentials: false
       - name: Ota Python käyttöön
