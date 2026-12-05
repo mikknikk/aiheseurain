@@ -428,3 +428,8 @@ Jos takaisinluetun payloadin koko tai tiiviste poikkeaa manifestista, toimitusta
 ## 1.0.48 Tuottajan RSS-item-XML:n hyväksyminen julkaisuadapterissa — 5.12.2026
 
 RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin artefaktina (`artifact_type: rss_item`, `media_type: application/xml`). Julkaisuadapteri validoi itemin XML-rakenteen, pakolliset kentät, GUID-tunnisteen ja `content:encoded`-HTML-fragmentin sekä lisää validoidun itemin kanoniseen RSS-syötteeseen. Itemissä ei sallita `link`-elementtiä. Julkaisuadapteri vastaa syötteen kanavametatiedoista, aggregoinnista ja idempotentista julkaisusta. Aiempi HTML-artefaktin syöttötapa säilyy yhteensopivana vanhoille toimituksille.
+
+
+## 1.0.51 Partial-tuloksen kattavuuskynnyksen täsmennys — 5.12.2026
+
+`partial`-tulosta käytetään, kun tehtävän kannalta olennainen osa tiedonkeruusta jäi tosiasiallisesti tekemättä tai kattavuus jäi merkittävästi tehtävän määriteltyä scopea heikommaksi. Yleinen epävarmuus siitä, ettei kaikkien maailman kielten kattavaa hakua voida taata, ei yksinään edellytä `partial`-tilaa. Tavanomaiset haun rajat kuvataan tarvittaessa raportissa tai epävarmuuksissa, ja tulos voi silti olla `success`. `partial` edellyttää konkreettista, tehtävän kannalta olennaista kattavuuspuutetta, kuten merkittävän kieli-, alue-, lähde- tai ajanjakson jäämistä tosiasiassa tutkimatta. Osittainen raportti julkaistaan edelleen normaalisti, kun tehtävän määritys edellyttää julkaisua.
