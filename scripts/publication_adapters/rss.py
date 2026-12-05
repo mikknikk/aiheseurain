@@ -23,7 +23,7 @@ def _valid_publication_id(value: str) -> bool:
     return bool(PUBLICATION_UUID4.fullmatch(value) or (len(value) <= 120 and PUBLICATION_SLUG.fullmatch(value)))
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 CONTENT_ENCODED = f"{{{CONTENT_NS}}}encoded"
-ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language", "self_url"}  # legacy link settings are ignored
+ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language", "self_url"}  # link and self_url are accepted only in old snapshots
 
 
 def _valid_xml_text(value: str) -> bool:
