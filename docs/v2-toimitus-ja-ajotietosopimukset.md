@@ -1,8 +1,8 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.38  
+**Versio:** 1.0.39  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
-**Päivitetty:** 4.12.2026
+**Päivitetty:** 5.12.2026
 
 ## 1. Tavoite
 
@@ -244,9 +244,9 @@ Saman publication_id:n uudelleenyritys on idempotentti: jos kohteessa oleva sis�
 
 ### 4.3.3 RSS 2.0 -julkaisuadapteri
 
-RSS-adapteri muodostaa RSS 2.0 -syötteen tehtäväpyynnön resolved_config.publication_targets-snapshotin perusteella. Kohteen settings sisältää topic_id:n, task_type_id:n, kanavan title-, link-, description- ja language-arvot. Aihe- tai tehtävätyyppikohtaisia ohjelmistokoodin haaroja ei ole. Syötetiedoston nimi sisältää molemmat tunnisteet: feeds/{topic_id}/{task_type_id}.xml. Jokaiselle aihe–tehtävätyyppi-yhdistelmälle on oma syöte.
+RSS-adapteri muodostaa RSS 2.0 -syötteen tehtäväpyynnön resolved_config.publication_targets-snapshotin perusteella. Kohteen settings sisältää topic_id:n, task_type_id:n, kanavan title-, link-, description- ja language-arvot sekä syötteen täsmällisen julkisen HTTPS-osoitteen self_url-kentässä. Osoite tallennetaan instanssin aihekohtaiseen julkaisukohteeseen; ohjelmistoon ei kovakoodata instanssin Pages-osoitetta. Aihe- tai tehtävätyyppikohtaisia ohjelmistokoodin haaroja ei ole. Syötetiedoston nimi sisältää molemmat tunnisteet: feeds/{topic_id}/{task_type_id}.xml. Jokaiselle aihe–tehtävätyyppi-yhdistelmälle on oma syöte.
 
-Jokainen RSS-julkaisupyyntö muodostaa yhden RSS-itemin. Item sisältää title-, description-, pubDate-, guid- ja content:encoded-elementit sekä tarvittaessa korjaussuhteen category-metatiedon. Item-tason link-elementtiä ei tuoteta; lähdelinkit ovat HTML-sisällössä. content:encoded sisältää turvalliseksi validoidun HTML-fragmentin. RSS-kanavan link on HTTPS-osoite. RSS/XML 1.0:ssa kielletyt ohjausmerkit, DTD/entity-määritykset, virheelliset syötteet ja turvattomat asetukset hylätään.
+Jokainen RSS-julkaisupyyntö muodostaa yhden RSS-itemin. Item sisältää title-, description-, pubDate-, guid- ja content:encoded-elementit sekä tarvittaessa korjaussuhteen category-metatiedon. Item-tason link-elementtiä ei tuoteta; lähdelinkit ovat HTML-sisällössä. content:encoded sisältää turvalliseksi validoidun HTML-fragmentin. RSS-kanavan link ja atom:link rel=\"self\" ovat HTTPS-osoitteita. Kanavan metatietoihin lisätään vakioitu generator-arvo Aiheseurain sekä lastBuildDate, joka kuvaa uusimman itemin julkaisuajankohtaa ja päivittyy uuden itemin yhteydessä. Atom-itseviittaus sisältää syötteen oman URL:n ja MIME-tyypin application/rss+xml. Metatiedot ovat kanavatasolla; raporttikohtaiset tiedot pysyvät item-elementissä. Vanha syöte täydennetään metatiedoilla seuraavan julkaisukäsittelyn yhteydessä ilman aiempien itemien muuttamista. RSS/XML 1.0:ssa kielletyt ohjausmerkit, DTD/entity-määritykset, virheelliset syötteet ja turvattomat asetukset hylätään.
 
 Toimitusskeemassa 2.2.0 tuottaja antaa julkaisupyynnössä pakollisen `publication_id`-tunnisteen. Se muodostetaan julkaisun nimestä deterministiseksi ASCII-slugiksi ilman päivämäärää, ajo- tai toimitustunnistetta. Sama tutkimus samassa aihe–tehtävätyyppi-kokonaisuudessa käyttää kaikissa myöhemmissä ajoissa samaa tunnistetta, jolloin uusi ajo laajentaa aiempaa tutkimusta. UUIDv4 säilyy vanhojen toimitusskeemaversioiden ja vanhojen julkaisujen yhteensopivana tunnisteena; uudet 2.2.0-julkaisut käyttävät slugia sekä HTML-polussa että RSS-GUIDissa.
 
@@ -365,6 +365,6 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 - **1.0.0 – 1.12.2026:** määriteltiin yleinen v2-toimitus, 0..N-artefaktit ja julkaisut, luokkakohtaiset tulokset, kanoninen run-tietue, tapahtumahistoria sekä v1/v2-yhteensopivuus ja toteutusjärjestys.
 
 
-## 13. Main-haaran operatiivisen tallennuksen toteutustilanne
+## 1.0.39 RSS-kanavan metatiedot — 5.12.2026\n\nRSS-syötteisiin lisätään atom:link rel=\"self\", generator ja lastBuildDate. Syötteen itseosoite annetaan julkaisukohteen self_url-asetuksena, jotta jaettava ohjelmisto ei sisällä instanssikohtaista Pages-osoitetta. lastBuildDate vastaa uusimman itemin pubDate-arvoa. Olemassa olevat syötteet täydennetään seuraavan julkaisukäsittelyn yhteydessä; aiempia item-elementtejä ei muuteta.\n\n## 13. Main-haaran operatiivisen tallennuksen toteutustilanne
 
 V2:n aktiivisen tehtävän yksinkertaistettu tallennusmalli on toteutettu ohjelmistorepossa. Aktiivinen tehtävä on suoraan data/producer/tehtava.json-tiedostossa, jonottavat ehdokkaat ovat data/producer/tehtavajono/-hakemistossa ja run-/event-tiedot säilyvät data/producer/runs/-hakemistossa. Tehtävän revision tallennetaan runin task_request.revision-kenttään; erillistä aktiivisen tehtävän manifestia tai main-haaran run-kohtaista snapshot-hakemistoa ei ole. Vastaanotto, julkaisu ja terminaaliarkistointi lukevat nyt tehtävän aktiivisesta tai arkistoidusta sijainnista. Instanssin työnkulut käyttävät ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Tehtävän ja ajon `software_revision` voi säilyä diagnostiikkatietona, mutta sillä ei ole yhteensopivuustarkistuksen roolia.
