@@ -146,6 +146,18 @@ class RssPublicationAdapterTests(unittest.TestCase):
             digest("<p>One \n  <strong>two</strong></p>"),
             digest("<p>One <strong>two</strong></p>"),
         )
+        self.assertEqual(
+            digest("<p>One &amp; two</p>"),
+            digest("<p>One &#38; two</p>"),
+        )
+        self.assertEqual(
+            digest('<p><a href="https://example.com" title="Source">Link</a></p>'),
+            digest('<p><a title="Source" href="https://example.com">Link</a></p>'),
+        )
+        self.assertNotEqual(
+            digest('<p><a href="https://example.com/one">Link</a></p>'),
+            digest('<p><a href="https://example.com/two">Link</a></p>'),
+        )
 
     def test_digest_preserves_preformatted_whitespace(self):
         def digest(fragment):
