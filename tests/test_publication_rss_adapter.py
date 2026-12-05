@@ -115,6 +115,13 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertNotEqual(first.content, second.content)
         self.assertEqual(second_root.findtext("./channel/lastBuildDate"), "Wed, 02 Dec 2026 09:00:03 +0200")
 
+    def test_last_build_date_tracks_newest_item_date(self):
+        first = self.prepare()
+        self.request["published_at"] = "2026-12-03T10:15:00+02:00"
+        second = self.prepare("223e4567-e89b-42d3-a456-426614174000", existing_content=first.content)
+        channel = self.parse(second.content).find("channel")
+        self.assertEqual(channel.findtext("lastBuildDate"), "Thu, 03 Dec 2026 10:15:00 +0200")
+
     def test_same_guid_and_item_retry_is_idempotent(self):
         first = self.prepare()
         retry = self.prepare(existing_content=first.content)
