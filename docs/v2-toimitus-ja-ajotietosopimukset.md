@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.47  
+**Versio:** 1.0.49  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -404,7 +404,7 @@ Vastaanoton XML-tarkistus ei enää tulkitse nimiavaruuden tunniste-URI:a HTTP-l
 
 ## 1.0.49 Yhden JSON-tiedoston atominen inbox-toimitus — 5.12.2026
 
-Tuottaja toimittaa koko paketin yhtenä uutena JSON-tiedostona polkuun `deliveries/{delivery_id}.json`. Kääre sisältää `envelope_version`-version, alkuperäisen toimitusmetadatan `delivery`-kentässä sekä artefaktien tavut `artifacts`-taulukossa base64-koodattuina. Jokainen artefakti yksilöidään `artifact_id`-arvolla. Kääreen skeema on `schemas/delivery/delivery-envelope-v1.schema.json`.
+Tuottaja toimittaa koko paketin yhtenä uutena JSON-tiedostona polkuun `deliveries/{delivery_id}/delivery.json`. Kääre sisältää `envelope_version`-version, alkuperäisen toimitusmetadatan `delivery`-kentässä sekä artefaktien tavut `artifacts`-taulukossa base64-koodattuina. Jokainen artefakti yksilöidään `artifact_id`-arvolla. Kääreen skeema on `schemas/delivery/delivery-envelope-v1.schema.json`.
 
 Artefaktien alkuperäinen media_type säilyy toimitusmetadatassa. Tekstimuotoinen XML (mukaan lukien RSS-itemin `application/xml`) kulkee JSON-merkkijonon sisällä base64-koodattuna UTF-8-tavujonona; JSON-kääre ei muuta eikä uudelleenkoodaa artefaktin sisältöä. Myös muut teksti- ja binääriartefaktit kulkevat samoina tavuina. SHA-256 ja size_bytes viittaavat aina dekoodattuihin alkuperäisiin artefaktitavuihin.
 
