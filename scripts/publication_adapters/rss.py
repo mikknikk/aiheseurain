@@ -74,7 +74,7 @@ def _item_digest(item: ET.Element) -> str:
             # Older publications may have decoded HTML named entities (for
             # example &nbsp;) before storing the fragment in XML. Compare the
             # HTML meaning, not that representational difference.
-            element.text = html.unescape(element.text)
+            element.text = html.unescape(element.text).rstrip()
         if element.text is not None and not element.text.strip():
             element.text = None
         if element.tail is not None and not element.tail.strip():
