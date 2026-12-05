@@ -99,7 +99,7 @@ class _StrictFragmentParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.stack: list[str] = []
         self.output: list[str] = []
-        self.heading_level = 1
+        self.heading_level: int | None = None
         self.anchor_text_flags: list[bool] = []
 
     def _fail(self, code: str) -> None:
@@ -171,7 +171,9 @@ class _StrictFragmentParser(HTMLParser):
             self._fail("html_fragment_h1_not_allowed")
         if tag.startswith("h") and len(tag) == 2 and tag[1].isdigit():
             level = int(tag[1])
-            if level > self.heading_level + 1:
+            # A fragment may begin at any heading level from h2 to h6.
+            # Enforce no skipped levels only after its first heading.
+            if self.heading_level is not None and level > self.heading_level + 1:
                 self._fail("html_heading_level_skipped")
             self.heading_level = level
         rendered_attrs = self._validate_attributes(tag, attrs)
