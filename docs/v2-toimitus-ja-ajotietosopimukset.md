@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.41  
+**Versio:** 1.0.42  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -372,3 +372,8 @@ RSS-syötteisiin lisätään atom:link rel="self", generator ja lastBuildDate. I
 ## 13. Main-haaran operatiivisen tallennuksen toteutustilanne
 
 V2:n aktiivisen tehtävän yksinkertaistettu tallennusmalli on toteutettu ohjelmistorepossa. Aktiivinen tehtävä on suoraan data/producer/tehtava.json-tiedostossa, jonottavat ehdokkaat ovat data/producer/tehtavajono/-hakemistossa ja run-/event-tiedot säilyvät data/producer/runs/-hakemistossa. Tehtävän revision tallennetaan runin task_request.revision-kenttään; erillistä aktiivisen tehtävän manifestia tai main-haaran run-kohtaista snapshot-hakemistoa ei ole. Vastaanotto, julkaisu ja terminaaliarkistointi lukevat nyt tehtävän aktiivisesta tai arkistoidusta sijainnista. Instanssin työnkulut käyttävät ohjelmistorepon `main`-haaraa ilman erillistä ohjelmistokiinnitystä. Tehtävän ja ajon `software_revision` voi säilyä diagnostiikkatietona, mutta sillä ei ole yhteensopivuustarkistuksen roolia.
+
+
+## 1.0.42 RSS-itemin semanttinen sisältövertailu — 5.12.2026
+
+RSS-itemin GUID-sisällön tiiviste normalisoi `content:encoded`-kentän HTML-entiteetit ennen vertailua. Näin esimerkiksi `&nbsp;` ja Unicode NBSP (U+00A0) tunnistetaan samaksi HTML-sisällöksi. Normalisointi vaikuttaa vain vertailuun: olemassa olevaa itemiä ei muokata. Saman GUIDin aidosti muuttunut sisältö hylätään edelleen. Tämä tekee vanhojen julkaistujen sisältöjen uusintakäsittelystä idempotenttia myös silloin, kun aiempi adapteriversio on tallentanut HTML-entiteetit Unicode-merkkeinä.
