@@ -419,7 +419,7 @@ class V2ReceiverTests(unittest.TestCase):
             delivery, task, run = self.fixture(inbox)
             git_metadata = inbox / ".git"
             git_metadata.mkdir()
-            (git_metadata / "HEAD").write_text("ref: refs/heads/main\\n", encoding="utf-8")
+            (git_metadata / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
             (git_metadata / "objects").mkdir()
             result = receive_delivery(
                 delivery, task, run,
@@ -1121,7 +1121,7 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
                 artifact_path.unlink()
             envelope = create_delivery_envelope(delivery, artifact_contents)
             metadata_path = inbox / "deliveries" / delivery["delivery_id"] / "delivery.json"
-            metadata_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            metadata_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
             self.git(archive, "init", "-b", "main")
             self.git(archive, "config", "user.name", "Aiheseurain tests")
