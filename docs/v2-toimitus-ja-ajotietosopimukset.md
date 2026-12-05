@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.43  
+**Versio:** 1.0.44  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -377,3 +377,7 @@ V2:n aktiivisen tehtävän yksinkertaistettu tallennusmalli on toteutettu ohjelm
 ## 1.0.43 RSS-itemin XML-muotoiluvälien normalisointi — 5.12.2026
 
 RSS-itemin GUID-sisällön tiiviste poistaa `content:encoded`-kentän lopusta XML-sarjoituksen lisäämän rivinvaihdon ja sisennysvälilyönnit ennen vertailua. Nämä eivät ole osa HTML-fragmentin merkityksellistä sisältöä. Normalisointi vaikuttaa vain vertailutiivisteeseen: olemassa olevaa itemiä ei muokata. Saman GUIDin aidosti muuttunut sisältö hylätään edelleen. HTML-entiteettien normalisointi on lisäksi käytössä, mutta se ei ollut tämän tuotantovirheen juurisyy.
+
+## 1.0.44 RSS-itemin HTML-whitespace-normalisointi — 5.12.2026
+
+RSS-itemin GUID-sisältövertailu muodostaa `content:encoded`-kentän HTML-fragmentista normalisoidun tokeniesityksen. Tavallisen tekstin HTML-whitespace (`välilyönti`, tabulaattori, rivinvaihto ja form feed) tiivistetään yhdeksi välilyönniksi. `pre`- ja `textarea`-elementtien sisältö säilytetään täsmälleen. Elementtien nimet, järjestys ja attribuutit osallistuvat vertailuun. Normalisointi koskee vain tiivisteen muodostamista; julkaistua itemiä ei muokata. Saman GUIDin todellinen sisältömuutos hylätään edelleen.
