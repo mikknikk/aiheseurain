@@ -151,16 +151,22 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "html_link_text_required"):
             validate_html_fragment(b'<p><a href="https://example.com"></a></p>')
 
-    def test_accepts_fragment_starting_with_h3(self):
-        result = self.prepare(b"<h3>First section</h3><p>Text</p><h4>Subsection</h4>")
-        self.assertIn("<h3>First section</h3>", result.content)
+    def test_normalizes_fragment_heading_levels_for_page_hierarchy(self):
+        result = self.prepare(b"<h3>First section</h3><p>Text</p><h5>Subsection</h5><h6>Detail</h6>")
+        self.assertIn("<h1>Testiraportti</h1>", result.content)
+        self.assertIn("<h2>First section</h2>", result.content)
+        self.assertIn("<h3>Subsection</h3>", result.content)
+        self.assertIn("<h4>Detail</h4>", result.content)
+
+    def test_normalizes_skipped_heading_levels_instead_of_rejecting_publication(self):
+        rendered = validate_html_fragment(b"<h2>Title</h2><h4>Skipped level</h4><h6>Another skip</h6>")
+        self.assertEqual(rendered, "<h2>Title</h2><h3>Skipped level</h3><h4>Another skip</h4>")
 
     def test_rejects_malformed_html_duplicate_attributes_and_heading_skips(self):
         cases = [
             (b"<p>unclosed", "html_unclosed_element"),
             (b"<p><strong>x</p></strong>", "html_malformed_nesting"),
             (b'<p id="one" id="two">duplicate</p>', "html_duplicate_attribute"),
-            (b"<h2>Title</h2><h4>Skipped</h4>", "html_heading_level_skipped"),
             (b"<ul><p>not a list item</p></ul>", "html_invalid_list_structure"),
         ]
         for content, expected in cases:
