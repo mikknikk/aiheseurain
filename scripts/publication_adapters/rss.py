@@ -192,11 +192,38 @@ class RssPublicationAdapter:
         if len(artifacts) != 1:
             raise PublicationError("rss_adapter_requires_single_artifact")
         artifact_id, artifact = next(iter(artifacts.items()))
-        if artifact.manifest.get("media_type") != "text/html":
-            raise PublicationError("rss_adapter_requires_text_html")
-        html_fragment = validate_html_fragment(artifact.content)
-        if not _valid_xml_text(html_fragment):
-            raise PublicationError("rss_xml_character_invalid")
+        media_type = artifact.manifest.get("media_type")
+        supplied_item: ET.Element | None = None
+        if media_type == "application/xml" and artifact.manifest.get("artifact_type") == "rss_item":
+            if re.search(br"<!\\s*(DOCTYPE|ENTITY)", artifact.content, re.IGNORECASE):
+                raise PublicationError("rss_item_doctype_or_entity_not_allowed")
+            try:
+                supplied_item = ET.fromstring(artifact.content)
+            except ET.ParseError as error:
+                raise PublicationError("rss_item_invalid_xml") from error
+            if supplied_item.tag != "item":
+                raise PublicationError("rss_item_root_invalid")
+            if any(element.tag.rsplit("}", 1)[-1] == "link" for element in supplied_item.iter()):
+                raise PublicationError("rss_item_link_not_allowed")
+            allowed_item_fields = {"title", "description", "pubDate", "guid", CONTENT_ENCODED, "category"}
+            if any(child.tag not in allowed_item_fields for child in list(supplied_item)):
+                raise PublicationError("rss_item_field_not_supported")
+            for field in ("title", "description", "pubDate", "guid", CONTENT_ENCODED):
+                if len(supplied_item.findall(field)) != 1 or not (supplied_item.findtext(field) or "").strip():
+                    raise PublicationError("rss_item_required_field_missing")
+            if supplied_item.findtext("guid", "").strip() != publication_id:
+                raise PublicationError("rss_item_guid_conflict")
+            supplied_pub_date = supplied_item.findtext("pubDate")
+            _rfc822_date_to_datetime(supplied_pub_date)
+            html_fragment = validate_html_fragment((supplied_item.findtext(CONTENT_ENCODED) or "").encode("utf-8"))
+            if not _valid_xml_text(html_fragment):
+                raise PublicationError("rss_xml_character_invalid")
+        elif media_type == "text/html":
+            html_fragment = validate_html_fragment(artifact.content)
+            if not _valid_xml_text(html_fragment):
+                raise PublicationError("rss_xml_character_invalid")
+        else:
+            raise PublicationError("rss_artifact_format_not_supported")
 
         settings = target.get("settings", {})
         if not isinstance(settings, dict):
@@ -222,23 +249,37 @@ class RssPublicationAdapter:
             raise PublicationError("rss_xml_character_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("rss_language_invalid")
-        if not isinstance(artifact.manifest.get("title"), str) or not artifact.manifest["title"].strip():
+        item_title = (supplied_item.findtext("title") if supplied_item is not None else artifact.manifest.get("title")) or ""
+        if not isinstance(item_title, str) or not item_title.strip():
             raise PublicationError("rss_item_title_required")
-        item_title = artifact.manifest["title"].strip()
-        item_description = artifact.manifest.get("description") or item_title
+        item_title = item_title.strip()
+        item_description = (supplied_item.findtext("description") if supplied_item is not None else artifact.manifest.get("description")) or item_title
         if not isinstance(item_description, str) or len(item_description) > 4000:
             raise PublicationError("rss_item_description_invalid")
         item_description = item_description.strip()
         if not _valid_xml_text(item_title) or not _valid_xml_text(item_description):
             raise PublicationError("rss_xml_character_invalid")
-        pub_date = _rfc822_date(request.get("published_at"))
+        pub_date = (
+            supplied_item.findtext("pubDate")
+            if supplied_item is not None
+            else _rfc822_date(request.get("published_at"))
+        )
 
-        item = ET.Element("item")
-        ET.SubElement(item, "title").text = item_title
-        ET.SubElement(item, "description").text = item_description
-        ET.SubElement(item, "pubDate").text = pub_date
-        ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = publication_id
-        ET.SubElement(item, CONTENT_ENCODED).text = html_fragment
+        if supplied_item is not None:
+            item = copy.deepcopy(supplied_item)
+            guid = item.find("guid")
+            guid.set("isPermaLink", "false")
+            item.find(CONTENT_ENCODED).text = html_fragment
+            # Canonicalize only the item envelope; the producer's content remains intact.
+            item.find("title").text = item_title
+            item.find("description").text = item_description
+        else:
+            item = ET.Element("item")
+            ET.SubElement(item, "title").text = item_title
+            ET.SubElement(item, "description").text = item_description
+            ET.SubElement(item, "pubDate").text = pub_date
+            ET.SubElement(item, "guid", {"isPermaLink": "false"}).text = publication_id
+            ET.SubElement(item, CONTENT_ENCODED).text = html_fragment
         supersedes_id = request.get("supersedes_publication_id")
         if supersedes_id is not None:
             if not isinstance(supersedes_id, str) or not _valid_publication_id(supersedes_id):
