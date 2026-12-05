@@ -1124,16 +1124,6 @@ class V2ReceiverWorkflowTests(V2ReceiverTests):
             metadata_path = inbox / "deliveries" / delivery["delivery_id"] / "delivery.json"
             metadata_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-            # Uusi tuottaja toimittaa vain yhden JSON-kääretiedoston.
-            artifact_contents = {}
-            for artifact in delivery["artifacts"]:
-                artifact_path = inbox / artifact["path"]
-                artifact_contents[artifact["artifact_id"]] = artifact_path.read_bytes()
-                artifact_path.unlink()
-            envelope = create_delivery_envelope(delivery, artifact_contents)
-            metadata_path = inbox / "deliveries" / delivery["delivery_id"] / "delivery.json"
-            metadata_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
             self.git(archive, "init", "-b", "main")
             self.git(archive, "config", "user.name", "Aiheseurain tests")
             self.git(archive, "config", "user.email", "tests@example.invalid")
