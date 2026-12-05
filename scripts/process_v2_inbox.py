@@ -20,7 +20,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from typing import Any
 
-from scripts.v2_operational_store import persist_main_run_state
+from scripts.delivery_envelope import DeliveryEnvelopeError, unpack_delivery_envelope\nfrom scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import (
     ReceiverError,
     archive_delivery,
@@ -276,8 +276,9 @@ def process_inbox(
             quarantine(metadata_path, "delivery_metadata_size_limit")
             continue
         try:
+            unpack_delivery_envelope(inbox_root, delivery_path)
             delivery = read_json(metadata_path)
-        except ReceiverError as error:
+        except (ReceiverError, DeliveryEnvelopeError) as error:
             quarantine(metadata_path, str(error))
             continue
 
