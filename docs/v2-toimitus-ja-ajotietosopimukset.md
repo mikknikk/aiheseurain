@@ -439,7 +439,7 @@ RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin
 
 Tuottajan `quality_checks`-taulukkoon ei lisätä `artifact-integrity`- eikä `envelope-roundtrip`-tarkistusta. Siirtokääreen ja artefaktien teknisen eheyden tarkistaa vastaanotin.
 
-## 1.0.54 Hylätyn toimituksen korjattu uudelleenlähetys — 5.12.2026
+## 1.0.54 Hylätyn toimituksen korjattu uudelleenlähetys — 5.12.2026 (revisiotarkistuksen osalta korvattu versiossa 1.0.56)
 
 Hylätty toimitus säilytetään muuttumattomana. Jos saman ajon kaikki aiemmat toimitukset on kirjattu hylätyiksi, tehtävän määräaika ei ole umpeutunut eikä inboxissa ole vielä vastaanottamatonta toimitusta, tuottaja saa lähettää korjatun toimituksen samalla `run_id`-tunnisteella mutta uudella `delivery_id`-tunnisteella ja uudella polulla. Vastaanotin säilyttää molemmat toimitusmerkinnät historiassa. `supersedes_delivery_id` asetetaan vain, kun uusi toimitus korvaa aiemmin hyväksytyn toimituksen. Jo vastaanotetun tai hyväksytyn toimituksen jälkeen samaa ajoa ei toimiteta uudelleen.
 
