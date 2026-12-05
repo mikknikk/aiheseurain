@@ -102,7 +102,7 @@ class _HtmlWhitespaceNormalizer(HTMLParser):
         if any(tag in self._PRESERVE for tag in self.stack):
             normalized = data
         else:
-            normalized = re.sub(r"[ \\t\\n\\r\\f]+", " ", data)
+            normalized = re.sub(r"[ \t\n\r\f]+", " ", data)
         if normalized:
             self.tokens.append(("text", normalized))
 
