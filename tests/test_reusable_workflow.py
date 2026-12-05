@@ -133,23 +133,16 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn('GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py', step["run"])
         self.assertIn('--expected-repository "$EXPECTED_REPOSITORY"', step["run"])
 
-    def test_every_cas_retry_revalidates_through_shared_startup_workflow(self) -> None:
-        queue = yaml.load(QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-        start = yaml.load(WORKFLOW_PATH.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-        queue_job = queue["jobs"]["validate"]
-        self.assertEqual(queue_job["uses"], "./.github/workflows/instance-start.yml")
-        self.assertEqual(queue_job["needs"], None)
-        start_steps = start["jobs"]["validate"]["steps"]
-        snapshot_step = next(
-            step for step in start_steps
-            if step.get("name") == "Validoi aktiivinen tehtävä snapshotissaan tai nykyinen instanssi"
-        )
-        self.assertIn("prepare_task_snapshot.py", snapshot_step["run"])
-        self.assertIn("validate_instance_functional.py", snapshot_step["run"])
-        queue_content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn("validation_output=$(validate_current_snapshot", queue_content)
-        self.assertIn("validate: instance-start.yml", queue_content)
-        self.assertNotIn('git archive "$v2_task_instance_revision"', queue_content)
+    def test_every_cas_retry_revalidates_the_latest_instance_snapshot(self) -> None:
+        content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
+        self.assertIn("validate_current_snapshot()", content)
+        self.assertIn("validation_output=$(validate_current_snapshot", content)
+        self.assertIn("prepare_task_snapshot.py", content)
+        self.assertIn("validate_instance_functional.py", content)
+        self.assertIn("validate_instance_configs.py", content)
+        self.assertIn('if [ ! -f data/producer/tehtava.json ]; then', content)
+        self.assertNotIn("changed_task_inputs=$(git diff", content)
+        self.assertNotIn("changed_v2_trigger_inputs=$(git diff", content)
 
     def test_active_task_uses_its_immutable_instance_snapshot(self) -> None:
         start = WORKFLOW_PATH.read_text(encoding="utf-8")
