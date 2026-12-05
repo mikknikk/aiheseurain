@@ -7,6 +7,7 @@ import unittest
 
 from scripts.v2_publication import ArtifactInput, PublicationError
 from scripts.publication_adapters.rss import (
+    ATOM_NS,
     CONTENT_ENCODED,
     RssPublicationAdapter,
 )
@@ -37,6 +38,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
                 "link": "https://example.com/topics/example-topic-v2",
                 "description": "Example feed for the V2 contract.",
                 "language": "fi",
+                "self_url": "https://example.com/feeds/example-topic-v2/research.xml",
             },
         }
         self.request = {
@@ -67,6 +69,10 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(channel.findtext("title"), "Example topic")
         self.assertEqual(channel.findtext("link"), "https://example.com/topics/example-topic-v2")
         self.assertEqual(channel.findtext("language"), "fi")
+        self.assertEqual(channel.findtext("generator"), "Aiheseurain")
+        self.assertEqual(channel.findtext("lastBuildDate"), "Wed, 02 Dec 2026 09:00:03 +0200")
+        self_link = channel.find(f"{{{ATOM_NS}}}link")
+        self.assertEqual(self_link.attrib, {"href": self.target["settings"]["self_url"], "rel": "self", "type": "application/rss+xml"})
         self.assertEqual(result.path, "feeds/example-topic-v2/research.xml")
         self.assertEqual(result.media_type, "application/rss+xml")
         items = channel.findall("item")
@@ -107,6 +113,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(ET.tostring(items[1], encoding="utf-8"), previous_item)
         self.assertEqual(first.path, second.path)
         self.assertNotEqual(first.content, second.content)
+        self.assertEqual(second_root.findtext("./channel/lastBuildDate"), "Wed, 02 Dec 2026 09:00:03 +0200")
 
     def test_same_guid_and_item_retry_is_idempotent(self):
         first = self.prepare()
@@ -163,6 +170,10 @@ class RssPublicationAdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(PublicationError, "rss_channel_link_must_be_https"):
             self.prepare()
         self.target["settings"]["link"] = "https://example.com"
+        self.target["settings"]["self_url"] = "http://example.com/feed.xml"
+        with self.assertRaisesRegex(PublicationError, "rss_self_url_must_be_https"):
+            self.prepare()
+        self.target["settings"]["self_url"] = "https://example.com/feeds/example-topic-v2/research.xml"
         self.target["settings"]["topic_id"] = "../private"
         with self.assertRaisesRegex(PublicationError, "rss_topic_id_invalid"):
             self.prepare()
@@ -207,6 +218,26 @@ class RssPublicationAdapterTests(unittest.TestCase):
                 target=self.target,
                 artifacts={"one": self.artifact, "two": self.artifact},
             )
+
+    def test_existing_feed_is_upgraded_with_channel_metadata_without_changing_items(self):
+        first = self.prepare()
+        root = self.parse(first.content)
+        channel = root.find("channel")
+        for field in ("generator", "lastBuildDate"):
+            element = channel.find(field)
+            if element is not None:
+                channel.remove(element)
+        self_link = channel.find(f"{{{ATOM_NS}}}link")
+        if self_link is not None:
+            channel.remove(self_link)
+        legacy = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        upgraded = self.prepare(existing_content=legacy)
+        upgraded_root = self.parse(upgraded.content)
+        upgraded_channel = upgraded_root.find("channel")
+        self.assertEqual(upgraded_channel.findtext("generator"), "Aiheseurain")
+        self.assertIsNotNone(upgraded_channel.find("lastBuildDate"))
+        self.assertEqual(upgraded_channel.find(f"{{{ATOM_NS}}}link").get("href"), self.target["settings"]["self_url"])
+        self.assertEqual(ET.tostring(upgraded_channel.find("item"), encoding="utf-8"), ET.tostring(channel.find("item"), encoding="utf-8"))
 
     def test_path_uses_configured_topic_and_task_type_without_hardcoding(self):
         self.target["settings"]["topic_id"] = "special-topic"
