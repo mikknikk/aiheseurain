@@ -56,10 +56,8 @@ class V2PublicationTests(unittest.TestCase):
                     "topic_id": "example-topic-v2",
                     "task_type_id": "research",
                     "title": "Example topic",
-                    "link": "https://example.com/topics/example-topic-v2",
                     "description": "Example feed for the V2 contract.",
                     "language": "fi",
-                    "self_url": "https://example.com/feeds/example-topic-v2/research.xml",
                 },
             },
         ]
