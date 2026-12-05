@@ -98,6 +98,7 @@ class _StrictFragmentParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.stack: list[str] = []
+        self.rendered_tag_stack: list[str] = []
         self.output: list[str] = []
         self.heading_level: int | None = None
         self.anchor_text_flags: list[bool] = []
@@ -169,19 +170,22 @@ class _StrictFragmentParser(HTMLParser):
             self._fail("html_nested_anchor")
         if tag == "h1":
             self._fail("html_fragment_h1_not_allowed")
+        rendered_tag = tag
         if tag.startswith("h") and len(tag) == 2 and tag[1].isdigit():
-            level = int(tag[1])
-            # A fragment may begin at any heading level from h2 to h6.
-            # Enforce no skipped levels only after its first heading.
-            if self.heading_level is not None and level > self.heading_level + 1:
-                self._fail("html_heading_level_skipped")
+            requested_level = int(tag[1])
+            # The published page already has an h1 title. Start fragment
+            # headings at h2 and compress skipped levels instead of rejecting
+            # otherwise publishable content.
+            level = 2 if self.heading_level is None else min(requested_level, self.heading_level + 1)
+            rendered_tag = f"h{level}"
             self.heading_level = level
         rendered_attrs = self._validate_attributes(tag, attrs)
         if tag in VOID_TAGS:
-            self.output.append(f"<{tag}{rendered_attrs}>")
+            self.output.append(f"<{rendered_tag}{rendered_attrs}>")
             return
-        self.output.append(f"<{tag}{rendered_attrs}>")
+        self.output.append(f"<{rendered_tag}{rendered_attrs}>")
         self.stack.append(tag)
+        self.rendered_tag_stack.append(rendered_tag)
         if tag == "a":
             self.anchor_text_flags.append(False)
 
@@ -195,7 +199,8 @@ class _StrictFragmentParser(HTMLParser):
                 self._fail("html_link_text_required")
             self.anchor_text_flags.pop()
         self.stack.pop()
-        self.output.append(f"</{tag}>")
+        rendered_tag = self.rendered_tag_stack.pop()
+        self.output.append(f"</{rendered_tag}>")
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag not in VOID_TAGS:
@@ -236,7 +241,7 @@ class _StrictFragmentParser(HTMLParser):
 
 
 def validate_html_fragment(content: bytes) -> str:
-    """Tarkista ja sarjoita turvallinen HTML-fragmentti deterministisesti."""
+    """Tarkista, normalisoi otsikkohierarkia ja sarjoita HTML-fragmentti."""
     try:
         source = content.decode("utf-8")
     except UnicodeDecodeError as error:
