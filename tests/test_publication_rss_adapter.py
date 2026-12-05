@@ -1,7 +1,6 @@
 """RSS 2.0 -julkaisuadapterin XML-, GUID- ja palautumistestit."""
 from __future__ import annotations
 
-import hashlib
 import xml.etree.ElementTree as ET
 import unittest
 
