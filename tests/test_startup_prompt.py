@@ -43,6 +43,8 @@ class StartupPromptTests(unittest.TestCase):
         self.assertNotIn("version:", text)
         self.assertNotIn("mikknikk/aiheseuranta", text)
         self.assertNotIn("raportit-inbox", text)
+        self.assertIn("kaikki aiemmat saman ajon toimitukset on kirjattu hylätyiksi", text)
+        self.assertIn("täsmälleen merkki merkiltä", text)
 
     def test_prompts_are_topic_independent(self):
         for path in (BOOTSTRAP, STARTUP, PRODUCER):
