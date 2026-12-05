@@ -246,6 +246,14 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(upgraded_channel.find(f"{{{ATOM_NS}}}link").get("href"), self.target["settings"]["self_url"])
         self.assertEqual(ET.tostring(upgraded_channel.find("item"), encoding="utf-8"), ET.tostring(channel.find("item"), encoding="utf-8"))
 
+    def test_legacy_task_snapshot_without_self_url_still_publishes(self):
+        self.target["settings"].pop("self_url")
+        result = self.prepare()
+        channel = self.parse(result.content).find("channel")
+        self.assertEqual(channel.findtext("generator"), "Aiheseurain")
+        self.assertIsNotNone(channel.find("lastBuildDate"))
+        self.assertIsNone(channel.find(f"{{{ATOM_NS}}}link"))
+
     def test_path_uses_configured_topic_and_task_type_without_hardcoding(self):
         self.target["settings"]["topic_id"] = "special-topic"
         self.target["settings"]["task_type_id"] = "specialized-output"
