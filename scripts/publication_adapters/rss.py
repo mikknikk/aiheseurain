@@ -217,10 +217,9 @@ class RssPublicationAdapter:
             for field in ("title", "description", "pubDate", "guid", CONTENT_ENCODED):
                 if len(supplied_item.findall(field)) != 1 or not (supplied_item.findtext(field) or "").strip():
                     raise PublicationError("rss_item_required_field_missing")
-            if not _valid_rss_guid(supplied_item.findtext("guid", "").strip()):
-                raise PublicationError("rss_item_guid_invalid")
-            if supplied_item.findtext("guid", "").strip() != publication_id:
-                raise PublicationError("rss_item_guid_conflict")
+            # The publication request is authoritative. Normalize producer-supplied
+            # GUIDs to its UUIDv4 so the public RSS item always has a UUID-only GUID.
+            supplied_item.find("guid").text = publication_id
             supplied_pub_date = supplied_item.findtext("pubDate")
             _rfc822_date_to_datetime(supplied_pub_date)
             html_fragment = validate_html_fragment((supplied_item.findtext(CONTENT_ENCODED) or "").encode("utf-8"))
