@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import html
 import re
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from datetime import datetime
 from email.utils import format_datetime
 from typing import Any
@@ -67,14 +67,63 @@ def _xml_bytes(root: ET.Element) -> bytes:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True, short_empty_elements=True)
 
 
+class _HtmlWhitespaceNormalizer(HTMLParser):
+    """Build a stable HTML token stream with normal-flow whitespace collapsed."""
+
+    _PRESERVE = {"pre", "textarea"}
+    _VOID = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    }
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tokens: list[tuple[Any, ...]] = []
+        self.stack: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.tokens.append(("start", tag, tuple(sorted(attrs))))
+        if tag not in self._VOID:
+            self.stack.append(tag)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.tokens.append(("empty", tag, tuple(sorted(attrs))))
+
+    def handle_endtag(self, tag: str) -> None:
+        self.tokens.append(("end", tag))
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index] == tag:
+                del self.stack[index:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        if not data:
+            return
+        if any(tag in self._PRESERVE for tag in self.stack):
+            normalized = data
+        else:
+            normalized = re.sub(r"[ \\t\\n\\r\\f]+", " ", data)
+        if normalized:
+            self.tokens.append(("text", normalized))
+
+    def handle_comment(self, data: str) -> None:
+        self.tokens.append(("comment", data))
+
+
+def _normalize_html_whitespace(fragment: str) -> tuple[tuple[Any, ...], ...]:
+    parser = _HtmlWhitespaceNormalizer()
+    parser.feed(fragment.strip())
+    parser.close()
+    return tuple(parser.tokens)
+
+
 def _item_digest(item: ET.Element) -> str:
     normalized = copy.deepcopy(item)
     for element in normalized.iter():
         if element.tag == CONTENT_ENCODED and element.text is not None:
-            # Older publications may have decoded HTML named entities (for
-            # example &nbsp;) before storing the fragment in XML. Compare the
-            # HTML meaning, not that representational difference.
-            element.text = html.unescape(element.text).rstrip()
+            # Compare HTML text semantics, not source formatting. Normal-flow
+            # whitespace collapses; preformatted and textarea content is kept.
+            element.text = repr(_normalize_html_whitespace(element.text))
         if element.text is not None and not element.text.strip():
             element.text = None
         if element.tail is not None and not element.tail.strip():
