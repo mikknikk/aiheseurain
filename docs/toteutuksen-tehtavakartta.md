@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.140  
+**Versio:** 0.1.141  
 **Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
 
@@ -56,7 +56,9 @@ Lähdehaku voi käyttää lähderekisterin ulkopuolisia lähteitä kyseisessä a
 
 ## Aktiivisen tehtävän snapshot-validointi
 
-Aktiivista V2-tehtävää ei hylätä nykyisen instanssirevision myöhempien muutosten vuoksi. Käynnistysvalidointi palauttaa tehtävän `instance_revision`-revisiosta väliaikaisen snapshotin ja tarkistaa tehtävän sekä run-tietueen sitä vasten. Nykyiset määritykset validoidaan normaalisti vasta, kun aktiivista tehtävää ei ole ja jono muodostaa seuraavan tehtävän. Toteutus ja regressiotestit: [#351](https://github.com/mikknikk/aiheseurain/issues/351).
+Aktiivista V2-tehtävää ei hylätä nykyisen instanssirevision myöhempien muutosten vuoksi. Snapshotin muodostus on keskitetty ohjelmistorepon `scripts/prepare_task_snapshot.py`-apuriin, jota käyttävät käynnistysvalidointi, jonotus ja CI:n instanssivalidointi. Apuohjelma palauttaa aktiivisen tehtävän alkuperäisen `instance_revision`-revisiosta snapshotin, kopioi siihen aktiivisen tehtävän ja sen run-tietueen sekä kirjoittaa validoinnin revisiometatiedot. Ilman aktiivista tehtävää se palauttaa nykyisen instanssihakemiston ja nykyisen revision. Näin snapshotin muodostusta ja revisiometatietojen käsittelyä ei toteuteta erikseen eri työnkuluissa.
+
+Nykyiset määritykset validoidaan normaalisti vasta, kun aktiivista tehtävää ei ole ja jono muodostaa seuraavan tehtävän. Sama rajaus koskee CI:n instanssivalidointia. Apuohjelmalle on omat testit sekä työnkulkujen sopimustestit. Toteutus ja regressiotestit: [#351](https://github.com/mikknikk/aiheseurain/issues/351).
 
 ## Varmennettu tila
 
