@@ -132,11 +132,11 @@ class RssPublicationAdapterTests(unittest.TestCase):
         root = self.parse(first.content)
         item = root.find("./channel/item")
         encoded = item.find(CONTENT_ENCODED)
-        encoded.text = encoded.text.replace("&nbsp;", "\\u00a0")
+        encoded.text = encoded.text.replace("&nbsp;", "\u00a0")
         legacy_feed = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         retry = self.prepare(existing_content=legacy_feed)
         retry_item = self.parse(retry.content).find("./channel/item")
-        self.assertEqual(retry_item.findtext(CONTENT_ENCODED), " <p>Value: 200\\u00a0000</p>".strip())
+        self.assertEqual(retry_item.findtext(CONTENT_ENCODED), " <p>Value: 200\u00a0000</p>".strip())
         self.assertEqual(retry.content_digest, first.content_digest)
 
     def test_same_guid_with_changed_content_is_rejected(self):
