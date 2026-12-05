@@ -77,11 +77,30 @@ def persist_publication_intent(archive_root: Path, entry: dict[str, Any]) -> Non
     destination = safe_path(archive_root, relative, must_exist=False)
     destination.parent.mkdir(parents=True, exist_ok=True)
     encoded = (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if destination.exists() and destination.read_bytes() != encoded:
-        raise PublicationError("publication_intent_immutable_conflict")
-    if not destination.exists():
+    if destination.exists():
+        try:
+            existing = json.loads(destination.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise PublicationError("publication_intent_invalid") from error
+        # An RSS intent identifies one immutable GUID item, while its staged
+        # payload is the complete feed. The feed digest necessarily changes
+        # when later items are appended, so only the logical item digest and
+        # publication identity are immutable for RSS.
+        immutable_fields = (
+            "schema_version", "run_id", "publication_id",
+            "publication_request_id", "delivery_id", "target_id",
+            "format", "path", "content_digest",
+        )
+        if any(existing.get(field) != record.get(field) for field in immutable_fields):
+            raise PublicationError("publication_intent_immutable_conflict")
+        if record["format"] != "rss" and any(
+            existing.get(field) != record.get(field)
+            for field in ("payload_sha256", "payload_digest")
+        ):
+            raise PublicationError("publication_intent_immutable_conflict")
+    else:
         destination.write_bytes(encoded)
-    if destination.read_bytes() != encoded:
+    if not destination.is_file():
         raise PublicationError("publication_intent_readback_mismatch")
 
 
