@@ -80,11 +80,32 @@ def safe_path(root: Path, relative: str, *, must_exist: bool = True) -> Path:
     return resolved
 
 
-def _scan_bytes(data: bytes, path: str) -> list[dict[str, str]]:
+def _scan_bytes(data: bytes, path: str, *, scan_http: bool = True) -> list[dict[str, str]]:
     findings: list[dict[str, str]] = []
     for pattern, severity, code in SECRET_PATTERNS:
+        if code == "insecure_http_url" and not scan_http:
+            continue
         if pattern.search(data):
             findings.append({"severity": severity, "code": code, "path": path})
+    return findings
+
+
+def _scan_xml_values(root: ET.Element, path: str) -> list[dict[str, str]]:
+    """Tarkista XML:n sisältö ja attribuuttiarvot, älä nimiavaruuksien tunniste-URI:ja."""
+    findings: list[dict[str, str]] = []
+    http_pattern = re.compile(r"(?i)\\bhttp://")
+
+    def inspect(value: str | None) -> None:
+        if isinstance(value, str) and http_pattern.search(value):
+            finding = {"severity": "warning", "code": "insecure_http_url", "path": path}
+            if finding not in findings:
+                findings.append(finding)
+
+    for element in root.iter():
+        inspect(element.text)
+        inspect(element.tail)
+        for value in element.attrib.values():
+            inspect(value)
     return findings
 
 
@@ -132,7 +153,8 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
                 errors.append(f"{path_text}:sha256_mismatch")
                 continue
             data = path.read_bytes()
-            findings = _scan_bytes(data, path_text)
+            is_xml = artifact.get("media_type") in ("application/xml", "text/xml", "image/svg+xml")
+            findings = _scan_bytes(data, path_text, scan_http=not is_xml)
             blocking = [item for item in findings if item["severity"] in ("critical", "high")]
             warnings = [item for item in findings if item["severity"] == "warning"]
             notes = [item for item in findings if item["severity"] == "note"]
@@ -151,12 +173,19 @@ def verify_artifacts(delivery: dict[str, Any], instance_root: Path,
                 if structured:
                     errors.extend(f"{path_text}:{item['code']}:{item['severity']}" for item in structured)
                     continue
-            elif artifact.get("media_type") in ("application/xml", "text/xml", "image/svg+xml"):
+            elif is_xml:
                 try:
-                    ET.fromstring(data)
+                    xml_root = ET.fromstring(data)
                 except ET.ParseError:
                     errors.append(f"{path_text}:invalid_xml")
                     continue
+                findings.extend(_scan_xml_values(xml_root, path_text))
+                errors.extend(
+                    f"{path_text}:warning:{item['code']}"
+                    for item in findings
+                    if item["severity"] == "warning"
+                    and f"{path_text}:warning:{item['code']}" not in errors
+                )
             checks.append({"artifact_id": artifact.get("artifact_id"), "status": "passed"})
         except (OSError, ReceiverError) as error:
             errors.append(f"{path_text}:{error}")
