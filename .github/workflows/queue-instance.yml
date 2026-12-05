@@ -156,6 +156,8 @@ jobs:
             # Näin myös concurrency-jonossa odottanut ajo voi turvallisesti jatkaa.
             validate_current_snapshot() {
               local revision="$1"
+              # Empty archive directories are valid; unmatched globs must produce no iterations.
+              shopt -s nullglob
               GITHUB_TOKEN="$GITHUB_TOKEN" python ../software/scripts/validate_instance.py \
                 --instance config/instance.json \
                 --schema ../software/schemas/definitions/instance.schema.json \
@@ -166,8 +168,6 @@ jobs:
                 python ../software/scripts/validate_instance_configs.py \
                   --instance-root . --allow-candidate-errors || return 1
   
-                shopt -s nullglob
-                shopt -s nullglob
                 for request in data/maintenance-requests/*.json; do
                   if ! python ../software/scripts/validate_schemas.py \
                     --schema ../software/schemas/receiver/maintenance-request.schema.json "$request"; then
