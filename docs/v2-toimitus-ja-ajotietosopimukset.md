@@ -469,3 +469,8 @@ RSS-item-XML-artefaktin ensisijainen tyyppinimi on `rss_item`. Julkaisuadapteri 
 ## 1.0.58 RSS-itemin GUID on yksinomaan UUIDv4 — 5.12.2026
 
 RSS-itemin `<guid>`-elementin sisältö on täsmälleen julkaisupyynnön `publication_id`-arvo, joka on UUIDv4-merkkijono ilman etuliitettä tai muuta lisäosaa. Nimestä muodostettu slug kuuluu vain HTML-julkaisun tunnisteeksi eikä sitä hyväksytä RSS-itemin GUID-arvoksi. RSS-julkaisuadapteri vaatii julkaisupyynnön tunnisteeksi UUIDv4:n ja asettaa sen itemin GUID-arvoksi myös silloin, kun tuottajan itemissä on virheellinen tai eri GUID. Näin vastaanotin korjaa tuottajan tunnisteen eikä julkaise virheellistä GUID-arvoa. Olemassa olevan syötteen GUID-arvojen on oltava UUIDv4-muotoisia. HTML-julkaisun slug-tunnisteiden tuki säilyy erillisenä. Tuottajaprompti ja regressiotestit vastaavat tätä erottelua.
+
+
+## 1.0.59 HTML-fragmentin ensimmäinen otsikkotaso — 5.12.2026
+
+HTML-julkaisun sisältöfragmentti saa alkaa millä tahansa otsikkotasolla h2–h6. Otsikkotasojen väliin jäävien tasojen tarkistus tehdään vasta ensimmäisen otsikon jälkeen. Näin RSS-itemin tavanomainen h3-alkuinen `content:encoded` hyväksytään, mutta myöhemmät virheelliset tasohypyt estetään edelleen. Lisätty regressiotesti h3-alkuiselle fragmentille.
