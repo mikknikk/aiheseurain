@@ -285,7 +285,7 @@ class V2PublicationTests(unittest.TestCase):
                 prepare_publications(
                     delivery, task, first["run"], root, registry,
                     prior_events=history,
-                    existing_content_by_target={"rss-public": b"<rss><channel></channel></rss>"},
+                    existing_content_by_target={"rss-public": b'<?xml version="1.0"?><rss version="2.0"><channel><title>Example topic</title><description>Example feed for the V2 contract.</description><language>fi</language></channel></rss>'},
                 )
 
     def test_rss_adapter_publishes_through_generic_layer(self):
