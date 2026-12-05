@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.55  
+**Versio:** 1.0.56  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -42,7 +42,7 @@ V2-toimituksen yhteiset kentät:
 | run_id | tehtäväpyynnön ajo |
 | delivery_id | toimituksen pysyvä tunniste |
 | supersedes_delivery_id | valinnainen aiempi toimitus, jonka tämä nimenomaisesti korvaa |
-| software_revision, instance_revision | ohjelmistorevisio on informatiivinen luontitieto; instanssirevisio yksilöi tehtävän asetussnapshotin |
+| software_revision, instance_revision | ohjelmistorevisio on informatiivinen luontitieto; toimituksen instance_revision on vanhoissa toimituksissa valinnainen metatieto |
 | task_ref | tehtäväluokkakohtaiset tunnisteet |
 | producer | tuottajan tunniste ja versio; mallin ja palveluntarjoajan tiedot ovat valinnaisia |
 | result | tuottajan tulos ja aikaleimat |
@@ -82,7 +82,7 @@ Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtä
 
 Artefaktimanifestin pakolliset `size_bytes`- ja `sha256`-metatiedot muodostetaan ohjelmallisesti lopullisista artefaktitiedostoista työkalulla `scripts/finalize_delivery_manifest.py`. Tämä tuottaa manifestiin vastaanottajan tarvitsemat odotusarvot; se ei ole toimituksen eheysvalidointi. Tuottaja ei suorita työkalun `--check`-tilaa eikä tarkista muodostettua siirtokäärettä tai GitHubiin lähetettyä tiedostoa takaisinlukemalla. Vastaanottaja dekoodaa vastaanotetut tavut ja vertaa niitä manifestin koko- ja SHA-256-arvoihin ennen toimituksen hyväksymistä. Tiivisteitä ei arvioida, päätellä tekstipituudesta tai kirjoiteta käsin.
 
-Artefaktimanifestiin ei tallenneta sen sisältävän commitin SHA:ta, koska commit ei voi sisältää omaa lopullista tunnistettaan ilman itseviittausta. Koko toimituspaketin sisältävän commitin SHA tallennetaan run-tietueen deliveries[].revision-kenttään. Vastaanottaja lukee artefaktien polut tästä revisiosta ja tarkistaa niiden koon sekä SHA-256-summan. software_revision on informatiivinen tehtävän luontirevisio, eikä sitä verrata vastaanottimen tai myöhempien käsittelyvaiheiden ohjelmistorevisioon. instance_revision yksilöi tehtävän instanssimääritysten lähtörevision. Run-tietueen `task_request.revision` osoittaa täsmälliseen arkistohaaran commitiin, jossa kyseinen tehtäväpyyntötiedosto luotiin. `instance_revision` on erillinen instanssimääritysten lähderevisio, ja sen on vastattava tehtäväpyynnön sekä toimituksen `instance_revision`-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
+Artefaktimanifestiin ei tallenneta sen sisältävän commitin SHA:ta, koska commit ei voi sisältää omaa lopullista tunnistettaan ilman itseviittausta. Koko toimituspaketin sisältävän commitin SHA tallennetaan run-tietueen deliveries[].revision-kenttään. Vastaanottaja lukee artefaktien polut tästä revisiosta ja tarkistaa niiden koon sekä SHA-256-summan. software_revision on informatiivinen tehtävän luontirevisio, eikä sitä verrata vastaanottimen tai myöhempien käsittelyvaiheiden ohjelmistorevisioon. instance_revision yksilöi tehtävän instanssimääritysten lähtörevision. Run-tietueen `task_request.revision` osoittaa täsmälliseen arkistohaaran commitiin, jossa kyseinen tehtäväpyyntötiedosto luotiin. `instance_revision` on erillinen instanssimääritysten lähderevisio. Se säilyy tehtäväpyynnössä ja run-tietueessa snapshotin muodostamista varten; toimituksen vastaavaa kenttää ei vaadita eikä sen vastaavuutta tarkisteta. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
 ### 3.3 Julkaisupyynnöt ja adapterit
 
@@ -138,7 +138,7 @@ V2-run-tietue on vastaanottajan ylläpitämä nykytila yhdelle ajolle. Se ei kop
 
 Yhteiset tietoryhmät:
 
-1. **Identiteetti:** schema_version, run_id, task_class, task_ref, software_revision ja instance_revision.
+1. **Identiteetti:** schema_version, run_id, task_class, task_ref ja software_revision. Vanhojen toimitusten instance_revision-kenttä on valinnainen metatieto.
 2. **Tehtävän käynnistys:** issued_at, trigger, deadline_at ja alkuperäisen tehtäväpyynnön viite.
 3. **Tuottaja ja toimitukset:** tuottajan ilmoittama tulos, toimitusten tunnisteet, toimitusten tilat, hyväksytty toimitus ja yritys-/uudelleenyritystiedot. Run-tietueessa toimitukset ovat deliveries-taulukossa ja accepted_delivery_id osoittaa hyväksytyn toimituksen.
 4. **Vastaanotto ja validointi:** vastaanoton tila, tarkistusajot, hyväksyntä/hylkäys ja virheet.
@@ -443,7 +443,7 @@ Tuottajan `quality_checks`-taulukkoon ei lisätä `artifact-integrity`- eikä `e
 
 Hylätty toimitus säilytetään muuttumattomana. Jos saman ajon kaikki aiemmat toimitukset on kirjattu hylätyiksi, tehtävän määräaika ei ole umpeutunut eikä inboxissa ole vielä vastaanottamatonta toimitusta, tuottaja saa lähettää korjatun toimituksen samalla `run_id`-tunnisteella mutta uudella `delivery_id`-tunnisteella ja uudella polulla. Vastaanotin säilyttää molemmat toimitusmerkinnät historiassa. `supersedes_delivery_id` asetetaan vain, kun uusi toimitus korvaa aiemmin hyväksytyn toimituksen. Jo vastaanotetun tai hyväksytyn toimituksen jälkeen samaa ajoa ei toimiteta uudelleen.
 
-Toimituksen `instance_revision` kopioidaan tehtäväpyynnöstä täsmälleen 40-merkkisenä. Sitä ei saa lyhentää eikä sekoittaa run-tietueen `task_request.revision`-arvoon, joka yksilöi tehtävätiedoston commitin.
+Toimituksen `instance_revision`-kenttää ei vaadita. Vastaanotin ei vertaa toimituksen revisiometatietoa tehtävän tai run-tietueen arvoihin. Tehtävän muuttumaton sisältö yksilöidään edelleen `run.task_request.revision`-kentällä; tehtävän inputs- ja instructions-viitteiden revision-arvoja käytetään niiden sisältöjen noutamiseen.
 
 ## 1.0.53 Tuottajan käynnistysohjeen yhdenmukaistaminen — 5.12.2026
 
@@ -454,3 +454,8 @@ Yhteinen käynnistysohje yhdenmukaistettiin yleisen tuottajapromptin kanssa: tuo
 Tuottaja ei validoi toimituksen teknistä eheyttä eikä lue GitHubiin kirjoitettua JSON-tiedostoa takaisin. Se muodostaa manifestin pakolliset koko- ja SHA-256-metatiedot artefaktien lopullisista tavuista, paketoi artefaktit base64-muodossa ja lähettää yhden JSON-tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Kääreen muodostustyökalu ei vertaa payloadien kokoja tai tiivisteitä manifestiin eikä tarkista levylle kirjoitettua käärettä uudelleen.
 
 Tuottaja ei merkitse `artifact-integrity`-tarkistusta hyväksytyksi. Vastaanotin vastaa koko toimituksen teknisestä validoinnista: se tarkistaa kääreen rakenteen, base64-koodauksen, artefaktien yksilöllisyyden, dekoodatut tavukoot ja SHA-256-tiivisteet sekä toimituksen skeeman, viitteet ja sisällön. Virheellinen toimitus hylätään vastaanotossa. GitHubin onnistunut tiedostonluonti vahvistaa vain lähetyksen, ei toimituksen eheyttä tai hyväksyntää. Jos toimituspolku on jo olemassa tai tiedostonluonnin tulos jää epäselväksi, tuottaja ei lue tai ylikirjoita sitä vaan jättää tilan vastaanottajan selvitettäväksi.
+
+
+## 1.0.56 Toimituksen instanssirevision tarkistuksen poistaminen — 5.12.2026
+
+Toimituksen `instance_revision` ei enää ole pakollinen eikä sitä verrata tehtäväpyynnön tai run-tietueen arvoihin. Kenttä säilyy valinnaisena, väljänä metatietona vanhojen toimitusten yhteensopivuuden vuoksi. Tuottaja ei kopioi sitä toimitukseen eikä tarkista sen pituutta tai vastaavuutta. Näin yksittäinen kopiointivirhe ei hylkää muuten kelvollista toimitusta. Tehtäväpyynnön `instance_revision` ja syöte-/ohjeviitteiden revision-arvot säilyvät snapshotin noutamista varten; runin `task_request.revision` yksilöi muuttumattoman tehtävätiedoston. Näitä tehtävän muodostamisen ja noutamisen revision-viitteitä ei poistettu.
