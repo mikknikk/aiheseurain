@@ -476,7 +476,10 @@ class V2ReceiverTests(unittest.TestCase):
             root = Path(temp)
             delivery, task, run = self.fixture(root)
             original_id = delivery["delivery_id"]
-            delivery["instance_revision"] = "f" * 40
+            # Toimituksen valinnainen revisiometatieto voi poiketa tehtävän snapshotista.
+            # Sen ei pidä estää vastaanottoa; tehtävän snapshot sidotaan run.task_request.revision-kentällä.
+            delivery["instance_revision"] = "f" * 39
+            delivery["artifacts"][0]["sha256"] = "0" * 64
             rejected = receive_delivery(
                 delivery, task, run,
                 delivery_path=f"deliveries/{original_id}/delivery.json",
@@ -488,7 +491,9 @@ class V2ReceiverTests(unittest.TestCase):
             corrected = copy.deepcopy(delivery)
             corrected_id = "9a2c4e6f-8b10-4d2a-9c4e-6f8b10d2a9c4"
             corrected["delivery_id"] = corrected_id
-            corrected["instance_revision"] = task["instance_revision"]
+            corrected["artifacts"][0]["sha256"] = hashlib.sha256(
+                (root / corrected["artifacts"][0]["path"]).read_bytes()
+            ).hexdigest()
             corrected.pop("supersedes_delivery_id", None)
             for artifact in corrected["artifacts"]:
                 old_path = artifact["path"]
