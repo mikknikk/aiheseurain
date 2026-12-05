@@ -1,6 +1,6 @@
 # Aiheseuraimen vaatimusmäärittely – uudistettu tavoitetila
 
-**Versio:** 0.12.128  
+**Versio:** 0.12.129  
 **Tila:** V2-only-vaatimusmäärittely; aktiivinen toteutus ja instanssin määritykset validoitu 4.12.2026; Muumi-seurannan ensimmäinen V2-pilotti aktivoitu  
 **Päiväys:** 5.12.2026  
 **Raporttituottaja:** tuottajariippumaton  
@@ -1103,3 +1103,10 @@ Raportintuottaja on sisällön tuottaja, ei ajastusten tai automaatioiden ylläp
 Tuottajan loppuraportti kuvaa vain oman ajon tuloksen sekä todennetut Aiheseuraimen toimitus-, vastaanotto- ja julkaisutilat. Se ei saa päätellä ajastuksen tilaa eikä väittää sitä aktiiviseksi tai keskeytetyksi ilman luotettavaa tilatietoa. Se ei myöskään kehota aktivoimaan ajastusta uudelleen osana normaalia raporttia. Havaittu ajastuksen keskeytys kirjataan erilliseksi ylläpitäjälle tarkoitetuksi huomioksi; tilan palauttaminen kuuluu käyttäjälle.
 
 ChatGPT:n ajastettujen tehtävien tila tarkistetaan ja sitä hallitaan ChatGPT:n Scheduled-näkymässä. Tuottajaprompti ei voi taata, ettei alustan oma taustatoiminto muuta tehtävän tilaa; se voi ainoastaan rajata tuottajan oman toiminnan ja raportoinnin. Jos tehtävä on jo keskeytetty, käyttäjän on tarkistettava ja tarvittaessa jatkettava sitä käyttöliittymästä.
+
+
+## 0.12.129 Tyhjien arkistojen käsittely jonotuksen validoinnissa — 5.12.2026
+
+- Arkistohaaran tyhjyys on sallittu alkutila eikä saa estää aktiivisen tehtävän validointia tai seuraavan tehtävän jonotusta.
+- Shellin tiedostokuvioiden on tuotettava nolla iteraatiota, kun arkistossa ei ole vastaavia tiedostoja. Jonotuksen validointifunktio ottaa `nullglob`-asetuksen käyttöön ennen arkistotiedostojen läpikäyntiä.
+- Tyhjän arkistohaaran regressiotesti lisätään työnkulun sopimustesteihin. Korjaus varmennetaan CI:ssä ja seuraavassa normaalissa cron-ajossa; tuotantotyönkulkua ei käynnistetä manuaalisesti.
