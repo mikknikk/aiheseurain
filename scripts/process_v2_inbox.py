@@ -20,7 +20,8 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from typing import Any
 
-from scripts.delivery_envelope import DeliveryEnvelopeError, unpack_delivery_envelope\nfrom scripts.v2_operational_store import persist_main_run_state
+from scripts.delivery_envelope import DeliveryEnvelopeError, unpack_delivery_envelope
+from scripts.v2_operational_store import persist_main_run_state
 from scripts.v2_receiver import (
     ReceiverError,
     archive_delivery,
