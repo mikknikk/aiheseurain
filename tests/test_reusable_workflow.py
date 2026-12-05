@@ -147,11 +147,10 @@ class ReusableWorkflowTests(unittest.TestCase):
     def test_active_task_uses_its_immutable_instance_snapshot(self) -> None:
         start = WORKFLOW_PATH.read_text(encoding="utf-8")
         queue = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
-        self.assertIn('git -C ../instance archive "$TASK_REVISION"', start)
-        self.assertIn('git archive "$v2_task_instance_revision"', queue)
+        self.assertIn("prepare_task_snapshot.py", start)
+        self.assertIn("prepare_task_snapshot.py", queue)
         for content in (start, queue):
-            self.assertIn("aiheseurain-task-snapshot", content)
-            self.assertIn("instance_revision", content)
+            self.assertNotIn("git archive", content)
             self.assertNotIn("git merge-base --is-ancestor", content)
             self.assertNotIn("git diff --name-only", content)
         self.assertIn("if [ ! -f ../instance/data/producer/tehtava.json ]; then", start)
@@ -161,7 +160,7 @@ class ReusableWorkflowTests(unittest.TestCase):
         content = WORKFLOW_PATH.read_text(encoding="utf-8")
         valid_printf = r"""printf '{"software":"%s","instance":"%s"}\n'"""
         invalid_printf = r"""printf '{"software":"%s","instance":"%s"}\\n'"""
-        self.assertEqual(content.count(valid_printf), 2)
+        self.assertEqual(content.count(valid_printf), 1)
         self.assertNotIn(invalid_printf, content)
 
     def test_validation_race_is_recorded_through_the_failure_path(self) -> None:
