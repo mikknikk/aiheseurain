@@ -136,6 +136,8 @@ class ReusableWorkflowTests(unittest.TestCase):
     def test_every_cas_retry_revalidates_the_latest_instance_snapshot(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("validate_current_snapshot()", content)
+        self.assertIn("shopt -s nullglob", content)
+        self.assertLess(content.index("shopt -s nullglob"), content.index("for task_file in ../archive/tasks/*/task.json"))
         self.assertIn("validation_output=$(validate_current_snapshot", content)
         self.assertIn("prepare_task_snapshot.py", content)
         self.assertIn("validate_instance_functional.py", content)
