@@ -80,7 +80,7 @@ Jokaisen artefaktin `repository` on `instance` ja `path` osoittaa saman toimitus
 
 Artefaktin tyyppiä ei rajata yleisessä skeemassa suljettuun luetteloon. Tehtävätyyppi voi määritellä omat sallitut artefaktityyppinsä ja pakolliset tulokset. MIME-tyyppi kuvaa tiedostomuodon; semanttinen tyyppi kuvaa artefaktin tarkoituksen.
 
-Tuottajan on laskettava artefaktin `size_bytes` ja `sha256` lopullisesta tiedostosta ohjelmallisesti. Ohjelmistorepon `scripts/finalize_delivery_manifest.py` viimeistelee manifestin tiedostojen todellisista tavuista ja `--check`-tila varmistaa arvot muuttamatta tiedostoja. Toimitusta ei saa merkitä eheystarkistuksen osalta hyväksytyksi eikä lähettää ennen kuin molemmat vaiheet onnistuvat. Tiivisteitä ei saa arvioida, päätellä tekstipituudesta tai kirjoittaa käsin.
+Artefaktimanifestin pakolliset `size_bytes`- ja `sha256`-metatiedot muodostetaan ohjelmallisesti lopullisista artefaktitiedostoista työkalulla `scripts/finalize_delivery_manifest.py`. Tämä tuottaa manifestiin vastaanottajan tarvitsemat odotusarvot; se ei ole toimituksen eheysvalidointi. Tuottaja ei suorita työkalun `--check`-tilaa eikä tarkista muodostettua siirtokäärettä tai GitHubiin lähetettyä tiedostoa takaisinlukemalla. Vastaanottaja dekoodaa vastaanotetut tavut ja vertaa niitä manifestin koko- ja SHA-256-arvoihin ennen toimituksen hyväksymistä. Tiivisteitä ei arvioida, päätellä tekstipituudesta tai kirjoiteta käsin.
 
 Artefaktimanifestiin ei tallenneta sen sisältävän commitin SHA:ta, koska commit ei voi sisältää omaa lopullista tunnistettaan ilman itseviittausta. Koko toimituspaketin sisältävän commitin SHA tallennetaan run-tietueen deliveries[].revision-kenttään. Vastaanottaja lukee artefaktien polut tästä revisiosta ja tarkistaa niiden koon sekä SHA-256-summan. software_revision on informatiivinen tehtävän luontirevisio, eikä sitä verrata vastaanottimen tai myöhempien käsittelyvaiheiden ohjelmistorevisioon. instance_revision yksilöi tehtävän instanssimääritysten lähtörevision. Run-tietueen `task_request.revision` osoittaa täsmälliseen arkistohaaran commitiin, jossa kyseinen tehtäväpyyntötiedosto luotiin. `instance_revision` on erillinen instanssimääritysten lähderevisio, ja sen on vastattava tehtäväpyynnön sekä toimituksen `instance_revision`-arvoa. Artefaktin sisältö on muuttumaton. Muutettu sisältö toimitetaan uutena artefaktina. Aiemman artefaktin tunnistetta tai tarkistussummaa ei kirjoiteta uudelleen.
 
@@ -414,13 +414,13 @@ Vastaanotin tunnistaa versionoidun kääreen, tarkistaa sen rakenteen, artefakti
 
 Yhden JSON-tiedoston commit on atominen: vastaanotin näkee joko koko kääreen tai ei sitä lainkaan. Se ei tarkoita, että usean erillisen tiedoston kirjoittaminen olisi atomista; siksi tuottajan toimituspolku sisältää vain yhden tiedoston.
 
-## 1.0.50 JSON-toimituskääreen paikallinen ja etäeheystarkistus — 5.12.2026
+## 1.0.50 Aiempi tuottajan paikallinen ja etäeheystarkistusmalli — 5.12.2026 (korvattu versiossa 1.0.52)
 
-Tuottajan `delivery_envelope.py` tarkistaa muodostetun kääreen uudelleen levylle kirjoittamisen jälkeen. Uusi `--verify-envelope`-tila lukee valmiin JSON-tiedoston, dekoodaa jokaisen base64-payloadin ja vertaa dekoodattua tavukokoa sekä SHA-256-tiivistettä toimitusmanifestiin. Tarkistus voidaan suorittaa myös GitHubista takaisin luetulle JSON-tiedostolle. Näin voidaan erottaa kääreen muodostus, paikallinen serialisointi ja etäpalveluun tallennetun sisällön eheys.
+Alkuperäinen toteutus edellytti tuottajalta paikallisen ja takaisinluetun siirtokääreen tavutason tarkistamista. Tämä toimintamalli on myöhemmin korvattu: tuottaja ei validoi siirtokääreen tai lähetettyjen artefaktien teknistä eheyttä.
 
-Tuottajan on luettava Contents API -luonnin jälkeen tiedosto takaisin inbox-haarasta, verrattava takaisin luetun JSON:n UTF-8-tavuja lähetyksessä käytettyihin tavuihin ja tarkistettava takaisin luetun kääreen jokainen artefakti `--verify-envelope`-tilassa. `artifact-integrity` voidaan merkitä hyväksytyksi vasta, kun sekä paikallinen että etäluettu kääre läpäisevät koko- ja SHA-256-tarkistukset ja JSON-sisältö täsmää tavutasolla. Pelkkä commitin onnistuminen ei osoita artefaktien eheyttä.
+Alkuperäinen ohjeistus vaati tuottajaa lukemaan tiedoston takaisin GitHubista sekä vertaamaan JSON- ja artefaktitavuja. Tämä vaatimus on poistettu versiossa 1.0.52. Tuottaja ei tee `artifact-integrity`-tarkistusta eikä merkitse sitä hyväksytyksi; tarkistuksen suorittaa vastaanotin.
 
-Jos takaisinluetun payloadin koko tai tiiviste poikkeaa manifestista, toimitusta ei ilmoiteta onnistuneeksi eikä olemassa olevaa inbox-tiedostoa ylikirjoiteta. Ristiriita raportoidaan täsmällisesti ja vastaanottajan nykyinen eheystarkistus hylkää paketin.
+Jos vastaanottajan tarkistuksessa payloadin koko tai tiiviste poikkeaa manifestista, vastaanotin hylkää toimituksen. Tuottaja ei tee tätä päätelmää.
 
 
 
@@ -433,3 +433,10 @@ RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin
 ## 1.0.51 Partial-tuloksen kattavuuskynnyksen täsmennys — 5.12.2026
 
 `partial`-tulosta käytetään, kun tehtävän kannalta olennainen osa tiedonkeruusta jäi tosiasiallisesti tekemättä tai kattavuus jäi merkittävästi tehtävän määriteltyä scopea heikommaksi. Yleinen epävarmuus siitä, ettei kaikkien maailman kielten kattavaa hakua voida taata, ei yksinään edellytä `partial`-tilaa. Tavanomaiset haun rajat kuvataan tarvittaessa raportissa tai epävarmuuksissa, ja tulos voi silti olla `success`. `partial` edellyttää konkreettista, tehtävän kannalta olennaista kattavuuspuutetta, kuten merkittävän kieli-, alue-, lähde- tai ajanjakson jäämistä tosiasiassa tutkimatta. Osittainen raportti julkaistaan edelleen normaalisti, kun tehtävän määritys edellyttää julkaisua.
+
+
+## 1.0.52 Toimituksen validointivastuu vastaanottajalle — 5.12.2026
+
+Tuottaja ei validoi toimituksen teknistä eheyttä eikä lue GitHubiin kirjoitettua JSON-tiedostoa takaisin. Se muodostaa manifestin pakolliset koko- ja SHA-256-metatiedot artefaktien lopullisista tavuista, paketoi artefaktit base64-muodossa ja lähettää yhden JSON-tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Kääreen muodostustyökalu ei vertaa payloadien kokoja tai tiivisteitä manifestiin eikä tarkista levylle kirjoitettua käärettä uudelleen.
+
+Tuottaja ei merkitse `artifact-integrity`-tarkistusta hyväksytyksi. Vastaanotin vastaa koko toimituksen teknisestä validoinnista: se tarkistaa kääreen rakenteen, base64-koodauksen, artefaktien yksilöllisyyden, dekoodatut tavukoot ja SHA-256-tiivisteet sekä toimituksen skeeman, viitteet ja sisällön. Virheellinen toimitus hylätään vastaanotossa. GitHubin onnistunut tiedostonluonti vahvistaa vain lähetyksen, ei toimituksen eheyttä tai hyväksyntää. Jos toimituspolku on jo olemassa tai tiedostonluonnin tulos jää epäselväksi, tuottaja ei lue tai ylikirjoita sitä vaan jättää tilan vastaanottajan selvitettäväksi.
