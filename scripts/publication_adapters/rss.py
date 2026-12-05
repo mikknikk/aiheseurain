@@ -293,6 +293,7 @@ class RssPublicationAdapter:
                     content=_xml_bytes(root),
                     media_type="application/rss+xml",
                     content_digest=logical_item_digest,
+                    existing_publication_verified=True,
                 )
 
         last_build = channel.find("lastBuildDate")
