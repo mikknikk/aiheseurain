@@ -96,7 +96,7 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
     # Remove legacy RSS and Atom link elements from every level of the feed.
     for parent in root.iter():
         for child in list(parent):
-            if child.tag == "link" or child.tag == f"{{{ATOM_NS}}}link":
+            if child.tag.rsplit("}", 1)[-1] == "link":
                 parent.remove(child)
     generators = channel.findall("generator")
     if len(generators) > 1 or (generators and generators[0].text != "Aiheseurain"):
@@ -114,8 +114,6 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
             raise PublicationError("rss_existing_item_guid_invalid")
         if guid in existing_items:
             raise PublicationError("rss_existing_duplicate_guid")
-        if item.find("link") is not None:
-            raise PublicationError("rss_item_link_not_allowed")
         existing_items[guid] = item
     return root, channel, existing_items
 
