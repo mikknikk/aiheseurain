@@ -170,6 +170,23 @@ class RssPublicationAdapterTests(unittest.TestCase):
         item = self.parse(result.content).find("./channel/item")
         self.assertEqual(item.findtext("guid"), "123e4567-e89b-42d3-a456-426614174000")
 
+    def test_normalizes_producer_guid_to_publication_uuid(self):
+        publication_id = "123e4567-e89b-42d3-a456-426614174000"
+        xml = (
+            f'<item><title>Title</title><description>Description</description>'
+            f'<pubDate>Wed, 02 Dec 2026 09:00:03 +0200</pubDate>'
+            f'<guid isPermaLink="false">wakaliwood-b828c518-2ad9-4f4f-bc26-bd142df6aeb5</guid>'
+            f'<content:encoded xmlns:content="{CONTENT_NS}">&lt;p&gt;Body&lt;/p&gt;</content:encoded></item>'
+        ).encode()
+        self.artifact = ArtifactInput(
+            manifest={"artifact_id": "research-report", "artifact_type": "rss_item", "media_type": "application/xml"},
+            content=xml,
+        )
+        result = self.prepare(publication_id)
+        item = self.parse(result.content).find("./channel/item")
+        self.assertEqual(item.findtext("guid"), publication_id)
+        self.assertEqual(item.find("guid").get("isPermaLink"), "false")
+
     def test_appends_new_item_without_mutating_previous_item(self):
         first = self.prepare()
         first_root = self.parse(first.content)
