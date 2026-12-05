@@ -7,7 +7,6 @@ import unittest
 
 from scripts.v2_publication import ArtifactInput, PublicationError
 from scripts.publication_adapters.rss import (
-    ATOM_NS,
     CONTENT_ENCODED,
     RssPublicationAdapter,
 )
@@ -35,10 +34,8 @@ class RssPublicationAdapterTests(unittest.TestCase):
                 "topic_id": "example-topic-v2",
                 "task_type_id": "research",
                 "title": "Example topic",
-                "link": "https://example.com/topics/example-topic-v2",
                 "description": "Example feed for the V2 contract.",
                 "language": "fi",
-                "self_url": "https://example.com/feeds/example-topic-v2/research.xml",
             },
         }
         self.request = {
@@ -60,19 +57,16 @@ class RssPublicationAdapterTests(unittest.TestCase):
     def parse(self, content):
         return ET.fromstring(content)
 
-    def test_creates_valid_rss_2_with_guid_content_encoded_and_no_item_link(self):
+    def test_creates_valid_rss_2_without_any_link_elements(self):
         result = self.prepare()
         root = self.parse(result.content)
         channel = root.find("channel")
         self.assertEqual(root.tag, "rss")
         self.assertEqual(root.get("version"), "2.0")
         self.assertEqual(channel.findtext("title"), "Example topic")
-        self.assertEqual(channel.findtext("link"), "https://example.com/topics/example-topic-v2")
         self.assertEqual(channel.findtext("language"), "fi")
         self.assertEqual(channel.findtext("generator"), "Aiheseurain")
         self.assertEqual(channel.findtext("lastBuildDate"), "Wed, 02 Dec 2026 09:00:03 +0200")
-        self_link = channel.find(f"{{{ATOM_NS}}}link")
-        self.assertEqual(self_link.attrib, {"href": self.target["settings"]["self_url"], "rel": "self", "type": "application/rss+xml"})
         self.assertEqual(result.path, "feeds/example-topic-v2/research.xml")
         self.assertEqual(result.media_type, "application/rss+xml")
         items = channel.findall("item")
@@ -81,7 +75,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         guid = item.find("guid")
         self.assertEqual(guid.text, "123e4567-e89b-42d3-a456-426614174000")
         self.assertEqual(guid.get("isPermaLink"), "false")
-        self.assertIsNone(item.find("link"))
+        self.assertFalse([element for element in root.iter() if element.tag.split("}")[-1] == "link"])
         self.assertEqual(item.findtext("title"), "Research report")
         self.assertEqual(item.findtext("description"), "A concise report summary.")
         self.assertTrue(item.findtext("pubDate").endswith("+0200"))
@@ -91,6 +85,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
             hashlib.sha256(ET.tostring(item, encoding="utf-8")).hexdigest(),
         )
         self.assertIn(b"xmlns:content=", result.content)
+        self.assertIn(b"\n  <channel>", result.content)
 
     def test_accepts_name_derived_publication_slug_as_guid(self):
         result = self.prepare("jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
@@ -173,14 +168,6 @@ class RssPublicationAdapterTests(unittest.TestCase):
             self.prepare("223e4567-e89b-42d3-a456-426614174000", existing_content=first.content)
 
     def test_rejects_invalid_target_settings_and_published_at(self):
-        self.target["settings"]["link"] = "http://example.com"
-        with self.assertRaisesRegex(PublicationError, "rss_channel_link_must_be_https"):
-            self.prepare()
-        self.target["settings"]["link"] = "https://example.com"
-        self.target["settings"]["self_url"] = "http://example.com/feed.xml"
-        with self.assertRaisesRegex(PublicationError, "rss_self_url_must_be_https"):
-            self.prepare()
-        self.target["settings"]["self_url"] = "https://example.com/feeds/example-topic-v2/research.xml"
         self.target["settings"]["topic_id"] = "../private"
         with self.assertRaisesRegex(PublicationError, "rss_topic_id_invalid"):
             self.prepare()
@@ -234,17 +221,38 @@ class RssPublicationAdapterTests(unittest.TestCase):
             element = channel.find(field)
             if element is not None:
                 channel.remove(element)
-        self_link = channel.find(f"{{{ATOM_NS}}}link")
-        if self_link is not None:
-            channel.remove(self_link)
         legacy = ET.tostring(root, encoding="utf-8", xml_declaration=True)
         upgraded = self.prepare(existing_content=legacy)
         upgraded_root = self.parse(upgraded.content)
         upgraded_channel = upgraded_root.find("channel")
         self.assertEqual(upgraded_channel.findtext("generator"), "Aiheseurain")
         self.assertIsNotNone(upgraded_channel.find("lastBuildDate"))
-        self.assertEqual(upgraded_channel.find(f"{{{ATOM_NS}}}link").get("href"), self.target["settings"]["self_url"])
+        self.assertFalse([element for element in upgraded_root.iter() if element.tag.split("}")[-1] == "link"])
         self.assertEqual(ET.tostring(upgraded_channel.find("item"), encoding="utf-8"), ET.tostring(channel.find("item"), encoding="utf-8"))
+
+    def test_legacy_channel_and_item_links_are_removed(self):
+        first = self.prepare()
+        root = self.parse(first.content)
+        channel = root.find("channel")
+        legacy_channel_link = ET.Element("link")
+        legacy_channel_link.text = "https://www.moomin.com/"
+        channel.insert(1, legacy_channel_link)
+        legacy_item_link = ET.Element("link")
+        legacy_item_link.text = "https://example.com/item"
+        channel.find("item").insert(0, legacy_item_link)
+        legacy_atom_link = ET.Element("{http://www.w3.org/2005/Atom}link", {"href": "https://example.com/feed.xml", "rel": "self"})
+        channel.insert(2, legacy_atom_link)
+        legacy = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        upgraded = self.prepare("223e4567-e89b-42d3-a456-426614174000", existing_content=legacy)
+        upgraded_root = self.parse(upgraded.content)
+        self.assertFalse([element for element in upgraded_root.iter() if element.tag.split("}")[-1] == "link"])
+        self.assertEqual(len(upgraded_root.findall("./channel/item")), 2)
+
+    def test_legacy_channel_link_setting_is_ignored(self):
+        self.target["settings"]["link"] = "https://www.moomin.com/"
+        result = self.prepare()
+        root = self.parse(result.content)
+        self.assertFalse([element for element in root.iter() if element.tag.split("}")[-1] == "link"])
 
     def test_legacy_task_snapshot_without_self_url_still_publishes(self):
         self.target["settings"].pop("self_url")
@@ -252,7 +260,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         channel = self.parse(result.content).find("channel")
         self.assertEqual(channel.findtext("generator"), "Aiheseurain")
         self.assertIsNotNone(channel.find("lastBuildDate"))
-        self.assertIsNone(channel.find(f"{{{ATOM_NS}}}link"))
+        self.assertFalse([element for element in self.parse(result.content).iter() if element.tag.split("}")[-1] == "link"])
 
     def test_path_uses_configured_topic_and_task_type_without_hardcoding(self):
         self.target["settings"]["topic_id"] = "special-topic"
