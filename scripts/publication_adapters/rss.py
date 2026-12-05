@@ -25,7 +25,7 @@ def _valid_publication_id(value: str) -> bool:
     return bool(PUBLICATION_UUID4.fullmatch(value) or (len(value) <= 120 and PUBLICATION_SLUG.fullmatch(value)))
 LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2})?$")
 CONTENT_ENCODED = f"{{{CONTENT_NS}}}encoded"
-ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language", "self_url"}
+ALLOWED_SETTINGS = {"topic_id", "task_type_id", "title", "link", "description", "language", "self_url"}  # legacy link settings are ignored
 
 
 def _valid_xml_text(value: str) -> bool:
@@ -76,6 +76,7 @@ def _rfc822_date_to_datetime(value: str | None) -> datetime | None:
 
 
 def _xml_bytes(root: ET.Element) -> bytes:
+    ET.indent(root, space="  ")
     return ET.tostring(root, encoding="utf-8", xml_declaration=True, short_empty_elements=True)
 
 
@@ -96,24 +97,18 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
     if len(channels) != 1 or len(list(root)) != 1:
         raise PublicationError("rss_existing_feed_channel_invalid")
     channel = channels[0]
-    for field in ("title", "link", "description", "language"):
+    for field in ("title", "description", "language"):
         values = channel.findall(field)
         if len(values) != 1 or (values[0].text or "") != settings[field]:
             raise PublicationError("rss_channel_metadata_conflict")
+    # Remove legacy RSS and Atom link elements from every level of the feed.
+    for parent in root.iter():
+        for child in list(parent):
+            if child.tag == "link" or child.tag == f"{{{ATOM_NS}}}link":
+                parent.remove(child)
     generators = channel.findall("generator")
     if len(generators) > 1 or (generators and generators[0].text != "Aiheseurain"):
         raise PublicationError("rss_channel_metadata_conflict")
-    self_links = channel.findall(f"{{{ATOM_NS}}}link")
-    if len(self_links) > 1:
-        raise PublicationError("rss_channel_metadata_conflict")
-    if self_links:
-        self_link = self_links[0]
-        if self_link.get("rel") != "self" or self_link.get("type") != "application/rss+xml":
-            raise PublicationError("rss_channel_metadata_conflict")
-        if "self_url" in settings and self_link.get("href") != settings["self_url"]:
-            raise PublicationError("rss_channel_metadata_conflict")
-        if not _https_url(self_link.get("href")):
-            raise PublicationError("rss_channel_metadata_conflict")
     build_dates = channel.findall("lastBuildDate")
     if len(build_dates) > 1:
         raise PublicationError("rss_channel_metadata_conflict")
@@ -166,10 +161,8 @@ class RssPublicationAdapter:
         topic_id = settings.get("topic_id")
         task_type_id = settings.get("task_type_id")
         title = settings.get("title")
-        link = settings.get("link")
         description = settings.get("description")
         language = settings.get("language", "fi")
-        self_url = settings.get("self_url")
         if not isinstance(topic_id, str) or not IDENTIFIER.fullmatch(topic_id):
             raise PublicationError("rss_topic_id_invalid")
         if not isinstance(task_type_id, str) or not IDENTIFIER.fullmatch(task_type_id):
@@ -178,13 +171,9 @@ class RssPublicationAdapter:
             raise PublicationError("rss_channel_title_required")
         if not _valid_xml_text(title):
             raise PublicationError("rss_xml_character_invalid")
-        if not _https_url(link):
-            raise PublicationError("rss_channel_link_must_be_https")
-        if self_url is not None and not _https_url(self_url):
-            raise PublicationError("rss_self_url_must_be_https")
         if not isinstance(description, str) or not description.strip() or len(description) > 4000:
             raise PublicationError("rss_channel_description_required")
-        if not _valid_xml_text(link) or not _valid_xml_text(description) or (self_url is not None and not _valid_xml_text(self_url)):
+        if not _valid_xml_text(description):
             raise PublicationError("rss_xml_character_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("rss_language_invalid")
@@ -218,23 +207,16 @@ class RssPublicationAdapter:
 
         channel_settings = {
             "title": title.strip(),
-            "link": link,
             "description": description.strip(),
             "language": language,
         }
-        if self_url is not None:
-            channel_settings["self_url"] = self_url
         if existing_content is None:
             root = ET.Element("rss", {"version": "2.0"})
             channel = ET.SubElement(root, "channel")
-            for field in ("title", "link", "description", "language"):
+            for field in ("title", "description", "language"):
                 ET.SubElement(channel, field).text = channel_settings[field]
             ET.SubElement(channel, "generator").text = "Aiheseurain"
             ET.SubElement(channel, "lastBuildDate").text = pub_date
-            if self_url is not None:
-                ET.SubElement(channel, f"{{{ATOM_NS}}}link", {
-                    "href": self_url, "rel": "self", "type": "application/rss+xml"
-                })
             existing_items: dict[str, ET.Element] = {}
         else:
             root, channel, existing_items = _validate_existing_feed(existing_content, channel_settings)
@@ -257,10 +239,6 @@ class RssPublicationAdapter:
                 last_build.text = format_datetime(latest) if latest else pub_date
                 channel.insert(metadata_index, last_build)
                 metadata_index += 1
-            if self_url is not None and not channel.findall(f"{{{ATOM_NS}}}link"):
-                channel.insert(metadata_index, ET.Element(f"{{{ATOM_NS}}}link", {
-                    "href": self_url, "rel": "self", "type": "application/rss+xml"
-                }))
             existing = existing_items.get(publication_id)
             if existing is not None:
                 if _item_digest(existing) != logical_item_digest:
