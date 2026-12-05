@@ -1,21 +1,19 @@
 """Yleiskäyttöinen RSS 2.0 -julkaisuadapteri."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from email.utils import format_datetime
 from typing import Any
-from urllib.parse import urlsplit
 
 from scripts.v2_publication import ArtifactInput, PublicationError, PublicationPayload
 from scripts.publication_adapters.html import validate_html_fragment
 
 CONTENT_NS = "http://purl.org/rss/1.0/modules/content/"
-ATOM_NS = "http://www.w3.org/2005/Atom"
 ET.register_namespace("content", CONTENT_NS)
-ET.register_namespace("atom", ATOM_NS)
 
 IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9_-]{0,99}$")
 PUBLICATION_UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
@@ -35,18 +33,6 @@ def _valid_xml_text(value: str) -> bool:
         or 0xE000 <= ord(char) <= 0xFFFD
         or 0x10000 <= ord(char) <= 0x10FFFF
         for char in value
-    )
-
-
-def _https_url(value: Any) -> bool:
-    if not isinstance(value, str) or not value or any(char.isspace() for char in value):
-        return False
-    parsed = urlsplit(value)
-    return (
-        parsed.scheme == "https"
-        and bool(parsed.netloc)
-        and parsed.username is None
-        and parsed.password is None
     )
 
 
@@ -81,7 +67,13 @@ def _xml_bytes(root: ET.Element) -> bytes:
 
 
 def _item_digest(item: ET.Element) -> str:
-    return hashlib.sha256(ET.tostring(item, encoding="utf-8")).hexdigest()
+    normalized = copy.deepcopy(item)
+    for element in normalized.iter():
+        if element.text is not None and not element.text.strip():
+            element.text = None
+        if element.tail is not None and not element.tail.strip():
+            element.tail = None
+    return hashlib.sha256(ET.tostring(normalized, encoding="utf-8")).hexdigest()
 
 
 def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[ET.Element, ET.Element, dict[str, ET.Element]]:
