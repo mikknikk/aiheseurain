@@ -7,6 +7,7 @@ import unittest
 from scripts.v2_publication import ArtifactInput, PublicationError
 from scripts.publication_adapters.rss import (
     CONTENT_ENCODED,
+    CONTENT_NS,
     RssPublicationAdapter,
     _item_digest,
 )
