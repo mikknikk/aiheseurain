@@ -85,6 +85,17 @@ class DeliveryEnvelopeTests(unittest.TestCase):
         restored_artifact = self.root / self.delivery["artifacts"][0]["path"]
         self.assertEqual(restored_artifact.read_bytes(), self.artifact)
 
+    def test_creation_does_not_validate_integrity_metadata(self):
+        delivery = json.loads(json.dumps(self.delivery))
+        delivery["artifacts"][0]["size_bytes"] += 6
+        delivery["artifacts"][0]["sha256"] = "0" * 64
+
+        envelope = create_delivery_envelope(delivery, {"rss-item": self.artifact})
+
+        # Tuottaja muodostaa kääreen; vastaanottajan tarkistus hylkää ristiriidan.
+        with self.assertRaises(DeliveryEnvelopeError):
+            verify_delivery_envelope(envelope)
+
     def test_verifies_serialized_envelope_payload_size_and_digest(self):
         envelope = create_delivery_envelope(self.delivery, {"rss-item": self.artifact})
         decoded = verify_delivery_envelope(json.loads(json.dumps(envelope)))
