@@ -199,7 +199,8 @@
           "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
         },
         "instance_revision": {
-          "$ref": "https://schemas.aiheseurain/common/primitives.schema.json#/$defs/gitSha"
+          "type": "string",
+          "maxLength": 100
         },
         "producer": {
           "$ref": "https://schemas.aiheseurain/delivery/delivery-metadata-v2.schema.json#/$defs/producer"
@@ -234,7 +235,6 @@
         "run_id",
         "delivery_id",
         "software_revision",
-        "instance_revision",
         "producer",
         "result",
         "artifacts",
