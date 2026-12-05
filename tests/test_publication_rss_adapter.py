@@ -123,21 +123,18 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(retry.content, first.content)
         self.assertEqual(retry.content_digest, first.content_digest)
 
-    def test_same_guid_with_equivalent_html_entities_is_idempotent(self):
-        self.artifact = ArtifactInput(
-            manifest=self.artifact.manifest,
-            content=b"<p>Value: 200&nbsp;000</p>",
-        )
+    def test_same_guid_with_xml_formatting_whitespace_is_idempotent(self):
         first = self.prepare()
         root = self.parse(first.content)
-        item = root.find("./channel/item")
-        encoded = item.find(CONTENT_ENCODED)
-        encoded.text = encoded.text.replace("&nbsp;", "\u00a0")
-        legacy_feed = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-        retry = self.prepare(existing_content=legacy_feed)
-        retry_item = self.parse(retry.content).find("./channel/item")
-        self.assertEqual(retry_item.findtext(CONTENT_ENCODED), " <p>Value: 200\u00a0000</p>".strip())
+        encoded = root.find("./channel/item/" + CONTENT_ENCODED)
+        encoded.text += "\n      "
+        formatted_feed = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+        retry = self.prepare(existing_content=formatted_feed)
         self.assertEqual(retry.content_digest, first.content_digest)
+        self.assertEqual(
+            self.parse(retry.content).findtext("./channel/item/" + CONTENT_ENCODED),
+            self.parse(first.content).findtext("./channel/item/" + CONTENT_ENCODED),
+        )
 
     def test_same_guid_with_changed_content_is_rejected(self):
         first = self.prepare()
