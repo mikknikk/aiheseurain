@@ -669,6 +669,35 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertEqual(rejected["run"]["approval"][0]["status"], "rejected")
             self.assertEqual(rejected["events"][-1]["event_type"], "delivery_rejected")
 
+    def test_xml_namespace_http_uri_is_not_reported_as_insecure_link(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, _, _ = self.fixture(root)
+            artifact = delivery["artifacts"][0]
+            artifact["media_type"] = "application/xml"
+            target = root / artifact["path"]
+
+            namespace_only = (
+                b'<rss xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+                b'<channel><title>Example</title></channel></rss>'
+            )
+            target.write_bytes(namespace_only)
+            artifact["size_bytes"] = len(namespace_only)
+            artifact["sha256"] = hashlib.sha256(namespace_only).hexdigest()
+            _, errors = verify_artifacts(delivery, root)
+            self.assertFalse(any("insecure_http_url" in error for error in errors), errors)
+
+            actual_http_link = (
+                b'<rss xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+                b'<channel><content:encoded>&lt;a href="http://example.invalid"&gt;source'
+                b'&lt;/a&gt;</content:encoded></channel></rss>'
+            )
+            target.write_bytes(actual_http_link)
+            artifact["size_bytes"] = len(actual_http_link)
+            artifact["sha256"] = hashlib.sha256(actual_http_link).hexdigest()
+            _, errors = verify_artifacts(delivery, root)
+            self.assertTrue(any("insecure_http_url" in error for error in errors), errors)
+
     def test_note_finding_is_recorded_without_human_approval(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
