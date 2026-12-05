@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.142  
+**Versio:** 0.1.143  
 **Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
 
@@ -91,6 +91,6 @@ Raportintuottajan toimivaltaraja ja loppuraportointi on täsmennetty yleisprompt
 Raportintuottajan promptiin lisättiin ehdoton kielto hallita ChatGPT:n ajoitettuja tehtäviä tai ulkoisia automaatioita. Tuottaja ei saa myöskään päätellä ajastuksen tilaa ajon jälkeisistä tapahtumista tai ehdottaa sen uudelleenaktivointia normaalissa loppuraportissa. Vaatimus on kirjattu vaatimusmäärittelyyn. Alustan omaa ajastuksen tilanhallintaa ei voida estää pelkällä tuottajapromptilla; käyttäjä tarkistaa ja palauttaa tarvittaessa keskeytyneen tehtävän Scheduled-näkymässä.
 
 
-## 0.1.142 Tyhjän arkistohaaran validointi — 5.12.2026
+## 0.1.143 RSS-kanavan metatiedot — 5.12.2026\n\nRSS-adapteri tuottaa kanavatasolla atom:link rel=\"self\" -itseviittauksen, generator-arvon Aiheseurain ja lastBuildDate-aikaleiman. Itseviittauksen osoite asetetaan instanssin julkaisukohteessa self_url-kenttään. Adapteri täydentää vanhan syötteen puuttuvat metatiedot seuraavan julkaisun yhteydessä eikä muuta aiempia item-elementtejä. Adapterin yksikkö- ja sopimustestit kattavat metatiedot, idempotenssin ja vanhan syötteen päivityksen.\n\n## 0.1.142 Tyhjän arkistohaaran validointi — 5.12.2026
 
 Cronin käynnistämä orkestraatio #225 epäonnistui, koska `arkisto`-haara oli tyhjä ja jonotuksen shell-glob `../archive/tasks/*/task.json` jäi kirjaimelliseksi poluksi. `nullglob` oli asetettu vain silloin, kun aktiivista tehtävää ei ollut, joten aktiivisen tehtävän validoinnissa tyhjä arkisto aiheutti `FileNotFoundError`-virheen. Jonotus asettaa nyt `nullglob`-asetuksen validointifunktion alussa, jolloin tyhjät arkistohakemistot ohitetaan oikein. Sopimustesti varmistaa asetuksen ennen arkistolooppeja. Korjaus odottaa CI-ajoa ja seuraavaa normaalia cron-ajoa.
