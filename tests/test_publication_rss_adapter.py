@@ -87,6 +87,52 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertIn(b"xmlns:content=", result.content)
         self.assertIn(b"\n  <channel>", result.content)
 
+    def test_accepts_producer_rss_item_xml_and_preserves_content(self):
+        publication_id = "123e4567-e89b-42d3-a456-426614174000"
+        html = '<p>XML item &amp; source.</p><p><a href="https://example.com/source">Source</a></p>'
+        item_xml = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<item><title>Producer title</title>'
+            '<description>Producer description</description>'
+            '<pubDate>Wed, 02 Dec 2026 09:00:03 +0200</pubDate>'
+            f'<guid isPermaLink="false">{publication_id}</guid>'
+            f'<content:encoded xmlns:content="{CONTENT_NS}">{__import__("xml.sax.saxutils", fromlist=["escape"]).escape(html)}</content:encoded>'
+            '</item>'
+        ).encode("utf-8")
+        self.artifact = ArtifactInput(
+            manifest={
+                "artifact_id": "research-report",
+                "artifact_type": "rss_item",
+                "media_type": "application/xml",
+                "title": "Producer title",
+                "description": "Producer description",
+            },
+            content=item_xml,
+        )
+        result = self.prepare(publication_id)
+        root = self.parse(result.content)
+        item = root.find("./channel/item")
+        self.assertEqual(item.findtext("title"), "Producer title")
+        self.assertEqual(item.findtext("description"), "Producer description")
+        self.assertEqual(item.findtext("guid"), publication_id)
+        self.assertEqual(item.find(CONTENT_ENCODED).text, html)
+        self.assertFalse([element for element in root.iter() if element.tag.split("}")[-1] == "link"])
+
+    def test_rejects_producer_rss_item_with_link_element(self):
+        publication_id = "123e4567-e89b-42d3-a456-426614174000"
+        xml = (
+            f'<item><title>Title</title><description>Description</description>'
+            f'<pubDate>Wed, 02 Dec 2026 09:00:03 +0200</pubDate><guid>{publication_id}</guid>'
+            f'<content:encoded xmlns:content="{CONTENT_NS}">&lt;p&gt;Body&lt;/p&gt;</content:encoded>'
+            '<link>https://example.com</link></item>'
+        ).encode()
+        self.artifact = ArtifactInput(
+            manifest={"artifact_id": "research-report", "artifact_type": "rss_item", "media_type": "application/xml"},
+            content=xml,
+        )
+        with self.assertRaisesRegex(PublicationError, "rss_item_link_not_allowed"):
+            self.prepare(publication_id)
+
     def test_accepts_name_derived_publication_slug_as_guid(self):
         result = self.prepare("jakalien-kaytto-ravintona-ja-ravintoaineiden-lahteena")
         item = self.parse(result.content).find("./channel/item")
