@@ -104,10 +104,14 @@ def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[E
     if len(generators) > 1 or (generators and generators[0].text != "Aiheseurain"):
         raise PublicationError("rss_channel_metadata_conflict")
     self_links = channel.findall(f"{{{ATOM_NS}}}link")
-    if len(self_links) > 1 or (self_links and self_links[0].attrib != {
-        "href": settings["self_url"], "rel": "self", "type": "application/rss+xml"
-    }):
+    if len(self_links) > 1:
         raise PublicationError("rss_channel_metadata_conflict")
+    if self_links:
+        expected = {"rel": "self", "type": "application/rss+xml"}
+        if "self_url" in settings:
+            expected["href"] = settings["self_url"]
+        if self_links[0].attrib != expected:
+            raise PublicationError("rss_channel_metadata_conflict")
     build_dates = channel.findall("lastBuildDate")
     if len(build_dates) > 1:
         raise PublicationError("rss_channel_metadata_conflict")
@@ -174,11 +178,11 @@ class RssPublicationAdapter:
             raise PublicationError("rss_xml_character_invalid")
         if not _https_url(link):
             raise PublicationError("rss_channel_link_must_be_https")
-        if not _https_url(self_url):
+        if self_url is not None and not _https_url(self_url):
             raise PublicationError("rss_self_url_must_be_https")
         if not isinstance(description, str) or not description.strip() or len(description) > 4000:
             raise PublicationError("rss_channel_description_required")
-        if not _valid_xml_text(link) or not _valid_xml_text(description) or not _valid_xml_text(self_url):
+        if not _valid_xml_text(link) or not _valid_xml_text(description) or (self_url is not None and not _valid_xml_text(self_url)):
             raise PublicationError("rss_xml_character_invalid")
         if not isinstance(language, str) or not LANGUAGE.fullmatch(language):
             raise PublicationError("rss_language_invalid")
@@ -215,8 +219,9 @@ class RssPublicationAdapter:
             "link": link,
             "description": description.strip(),
             "language": language,
-            "self_url": self_url,
         }
+        if self_url is not None:
+            channel_settings["self_url"] = self_url
         if existing_content is None:
             root = ET.Element("rss", {"version": "2.0"})
             channel = ET.SubElement(root, "channel")
@@ -224,9 +229,10 @@ class RssPublicationAdapter:
                 ET.SubElement(channel, field).text = channel_settings[field]
             ET.SubElement(channel, "generator").text = "Aiheseurain"
             ET.SubElement(channel, "lastBuildDate").text = pub_date
-            ET.SubElement(channel, f"{{{ATOM_NS}}}link", {
-                "href": self_url, "rel": "self", "type": "application/rss+xml"
-            })
+            if self_url is not None:
+                ET.SubElement(channel, f"{{{ATOM_NS}}}link", {
+                    "href": self_url, "rel": "self", "type": "application/rss+xml"
+                })
             existing_items: dict[str, ET.Element] = {}
         else:
             root, channel, existing_items = _validate_existing_feed(existing_content, channel_settings)
@@ -249,7 +255,7 @@ class RssPublicationAdapter:
                 last_build.text = format_datetime(latest) if latest else pub_date
                 channel.insert(metadata_index, last_build)
                 metadata_index += 1
-            if not channel.findall(f"{{{ATOM_NS}}}link"):
+            if self_url is not None and not channel.findall(f"{{{ATOM_NS}}}link"):
                 channel.insert(metadata_index, ET.Element(f"{{{ATOM_NS}}}link", {
                     "href": self_url, "rel": "self", "type": "application/rss+xml"
                 }))
