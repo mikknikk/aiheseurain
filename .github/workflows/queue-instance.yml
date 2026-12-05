@@ -273,39 +273,16 @@ jobs:
                   --queue-checks-jsonl data/queue-checks.jsonl || return 1
               fi
 
-              if [ -f data/producer/tehtava.json ]; then
-                # Validoi aktiivinen tehtävä alkuperäisen instanssirevisionsa
-                # määrityksiä ja ohjeita vasten. Myöhemmät muutokset eivät vaikuta.
-                v2_task_instance_revision=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])') || return 1
-                git cat-file -e "$v2_task_instance_revision^{commit}" || {
-                  echo "Aktiivisen tehtävän alkuperäinen instanssirevisio puuttuu Git-historiasta."
-                  return 1
-                }
-                task_snapshot="$RUNNER_TEMP/aiheseurain-task-snapshot"
-                mkdir -p "$task_snapshot"
-                git archive "$v2_task_instance_revision" | tar -x -C "$task_snapshot"
-                mkdir -p "$task_snapshot/data/producer"
-                cp data/producer/tehtava.json "$task_snapshot/data/producer/tehtava.json"
-                task_run_id=$(python -c 'import json; print(json.load(open("data/producer/tehtava.json", encoding="utf-8"))["run_id"])') || return 1
-                if [ -d "data/producer/runs/$task_run_id" ]; then
-                  mkdir -p "$task_snapshot/data/producer/runs"
-                  cp -a "data/producer/runs/$task_run_id" "$task_snapshot/data/producer/runs/"
-                fi
-                printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$v2_task_instance_revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
-                python ../software/scripts/validate_instance_functional.py \
-                  --instance-root "$task_snapshot" \
-                  --software-root ../software \
-                  --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
-                  --allow-candidate-errors || return 1
-              else
-                # Ilman aktiivista tehtävää validoidaan nykyiset määritykset.
-                printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$revision" > "$RUNNER_TEMP/aiheseurain-revisions.json"
-                python ../software/scripts/validate_instance_functional.py \
-                  --instance-root . \
-                  --software-root ../software \
-                  --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
-                  --allow-candidate-errors || return 1
-              fi
+              validation_root=$(python ../software/scripts/prepare_task_snapshot.py \
+                --instance-root . \
+                --software-revision "$SOFTWARE_REVISION" \
+                --revisions-output "$RUNNER_TEMP/aiheseurain-revisions.json" \
+                --snapshot-root "$RUNNER_TEMP/aiheseurain-task-snapshot") || return 1
+              python ../software/scripts/validate_instance_functional.py \
+                --instance-root "$validation_root" \
+                --software-root ../software \
+                --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
+                --allow-candidate-errors || return 1
             }
 
             set +e
