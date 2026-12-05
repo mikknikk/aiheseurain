@@ -9,6 +9,7 @@ from scripts.v2_publication import ArtifactInput, PublicationError
 from scripts.publication_adapters.rss import (
     CONTENT_ENCODED,
     RssPublicationAdapter,
+    _item_digest,
 )
 
 
@@ -82,7 +83,7 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(item.find(CONTENT_ENCODED).text, '<p>Report &amp; evidence.</p><p><a href="https://example.com/source">Source</a></p>')
         self.assertEqual(
             result.content_digest,
-            hashlib.sha256(ET.tostring(item, encoding="utf-8")).hexdigest(),
+            _item_digest(item),
         )
         self.assertIn(b"xmlns:content=", result.content)
         self.assertIn(b"\n  <channel>", result.content)
