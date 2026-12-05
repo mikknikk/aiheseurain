@@ -119,6 +119,33 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(item.find(CONTENT_ENCODED).text, html)
         self.assertFalse([element for element in root.iter() if element.tag.split("}")[-1] == "link"])
 
+    def test_accepts_hyphenated_rss_item_artifact_type_from_existing_delivery(self):
+        publication_id = "123e4567-e89b-42d3-a456-426614174000"
+        html = '<p>Wakaliwood report &amp; source.</p>'
+        from xml.sax.saxutils import escape
+        item_xml = (
+            '<item><title>Wakaliwood report</title>'
+            '<description>Wakaliwood report summary</description>'
+            '<pubDate>Sat, 05 Dec 2026 20:07:00 +0200</pubDate>'
+            f'<guid isPermaLink="false">{publication_id}</guid>'
+            f'<content:encoded xmlns:content="{CONTENT_NS}">{escape(html)}</content:encoded>'
+            '</item>'
+        ).encode("utf-8")
+        self.artifact = ArtifactInput(
+            manifest={
+                "artifact_id": "wakaliwood-news-item",
+                "artifact_type": "rss-item",
+                "media_type": "application/xml",
+                "title": "Wakaliwood report",
+                "description": "Wakaliwood report summary",
+            },
+            content=item_xml,
+        )
+        result = self.prepare(publication_id)
+        item = self.parse(result.content).find("./channel/item")
+        self.assertEqual(item.findtext("guid"), publication_id)
+        self.assertEqual(item.find(CONTENT_ENCODED).text, html)
+
     def test_rejects_producer_rss_item_with_link_element(self):
         publication_id = "123e4567-e89b-42d3-a456-426614174000"
         xml = (
