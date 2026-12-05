@@ -162,7 +162,7 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
         rendered = validate_html_fragment(b"<h2>Title</h2><h4>Skipped level</h4><h6>Another skip</h6>")
         self.assertEqual(rendered, "<h2>Title</h2><h3>Skipped level</h3><h4>Another skip</h4>")
 
-    def test_rejects_malformed_html_duplicate_attributes_and_heading_skips(self):
+    def test_rejects_malformed_html_and_duplicate_attributes(self):
         cases = [
             (b"<p>unclosed", "html_unclosed_element"),
             (b"<p><strong>x</p></strong>", "html_malformed_nesting"),
