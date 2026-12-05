@@ -151,6 +151,8 @@ class V2ReceiverTests(unittest.TestCase):
             root = Path(temp)
             delivery, task, run = self.fixture(root)
             delivery["class_result"]["result_status"] = "partial"
+            metadata = root / "deliveries" / delivery["delivery_id"] / "delivery.json"
+            metadata.write_text(json.dumps(delivery), encoding="utf-8")
 
             result = receive_delivery(
                 delivery, task, run,
