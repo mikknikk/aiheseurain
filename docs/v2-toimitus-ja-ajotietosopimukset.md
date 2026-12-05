@@ -386,3 +386,8 @@ RSS-itemin GUID-sisältövertailu muodostaa `content:encoded`-kentän HTML-fragm
 ## 1.0.45 Vanhan RSS-julkaisun tiivisteyhteensopivuus — 5.12.2026
 
 Julkaisuhistorian uudelleenkäsittelyssä uusi RSS-HTML-whitespace-normalisointi voi tuottaa aiemmin tallennetusta `content_digest`-arvosta poikkeavan tiivisteen, vaikka GUID-itemin sisältö on sama. Aiemman julkaisun tiivistettä ei muuteta. Ero hyväksytään vain, kun julkaisutietueen tila on `published`, RSS-adapteri löytää saman GUID-itemin olemassa olevasta syötteestä ja varmistaa sen vastaavan nykyistä sisältöä uudella semanttisella vertailulla. Julkaisupolun on pysyttävä samana. Jos itemiä ei löydy tai sisältö ei vastaa, ristiriita hylätään. Uuden julkaisun tiivisteet muodostetaan nykyisellä algoritmilla.
+
+
+## 1.0.46 RSS-julkaisuaikeen ja syöteaggregaatin tiivisteiden erottaminen — 5.12.2026
+
+RSS-julkaisuaie yksilöi muuttumattoman GUID-itemin, mutta sen valmisteltu payload on koko kumuloituva syöte. Siksi myöhemmät item-lisäykset voivat muuttaa syötteen `payload_sha256`- ja `payload_digest`-arvoja ilman, että aiempi julkaisu muuttuu. Olemassa olevaa RSS-julkaisuaietta verrataan tällöin pysyvän identiteetin, polun ja item-kohtaisen `content_digest`-arvon perusteella; alkuperäistä aietiedostoa ei kirjoiteta uudelleen. HTML-julkaisuissa koko payload pysyy muuttumattomana, joten sen payload-tiivisteiden ristiriita hylätään edelleen.
