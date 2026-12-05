@@ -194,7 +194,7 @@ class RssPublicationAdapter:
         artifact_id, artifact = next(iter(artifacts.items()))
         media_type = artifact.manifest.get("media_type")
         supplied_item: ET.Element | None = None
-        if media_type == "application/xml" and artifact.manifest.get("artifact_type") == "rss_item":
+        if media_type == "application/xml" and artifact.manifest.get("artifact_type") in {"rss_item", "rss-item"}:
             if re.search(br"<!\s*(DOCTYPE|ENTITY)", artifact.content, re.IGNORECASE):
                 raise PublicationError("rss_item_doctype_or_entity_not_allowed")
             try:
