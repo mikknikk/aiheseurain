@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import html
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
@@ -69,6 +70,11 @@ def _xml_bytes(root: ET.Element) -> bytes:
 def _item_digest(item: ET.Element) -> str:
     normalized = copy.deepcopy(item)
     for element in normalized.iter():
+        if element.tag == CONTENT_ENCODED and element.text is not None:
+            # Older publications may have decoded HTML named entities (for
+            # example &nbsp;) before storing the fragment in XML. Compare the
+            # HTML meaning, not that representational difference.
+            element.text = html.unescape(element.text)
         if element.text is not None and not element.text.strip():
             element.text = None
         if element.tail is not None and not element.tail.strip():
