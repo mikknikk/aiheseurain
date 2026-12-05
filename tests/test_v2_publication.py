@@ -241,6 +241,53 @@ class V2PublicationTests(unittest.TestCase):
                 b"publish-tracking-reportpublish-findings-dataset",
             )
 
+    def test_published_rss_retry_preserves_legacy_digest_after_algorithm_upgrade(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["target_id"] = "rss-public"
+            registry = AdapterRegistry()
+            registry.register("rss", RssPublicationAdapter())
+            first = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            publication_id = first["plans"][0].publication_id
+            first["run"]["publications"][0]["status"] = "published"
+            legacy_digest = "a" * 64
+            history = events + first["events"]
+            history[-1]["details"]["content_digest"] = legacy_digest
+            retry = prepare_publications(
+                delivery, task, first["run"], root, registry,
+                prior_events=history,
+                existing_content_by_target={
+                    "rss-public": first["plans"][0].payload.content
+                },
+            )
+            self.assertEqual(retry["events"], [])
+            self.assertEqual(retry["plans"][0].publication_id, publication_id)
+            self.assertEqual(retry["plans"][0].content_digest, legacy_digest)
+            self.assertTrue(retry["plans"][0].already_published)
+
+    def test_published_rss_retry_rejects_digest_upgrade_without_matching_guid(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run, events = self.fixture(root)
+            delivery["publication_requests"][0]["target_id"] = "rss-public"
+            registry = AdapterRegistry()
+            registry.register("rss", RssPublicationAdapter())
+            first = prepare_publications(
+                delivery, task, run, root, registry, prior_events=events,
+            )
+            first["run"]["publications"][0]["status"] = "published"
+            history = events + first["events"]
+            history[-1]["details"]["content_digest"] = "a" * 64
+            with self.assertRaisesRegex(PublicationError, "publication_payload_conflict"):
+                prepare_publications(
+                    delivery, task, first["run"], root, registry,
+                    prior_events=history,
+                    existing_content_by_target={"rss-public": b"<rss><channel></channel></rss>"},
+                )
+
     def test_rss_adapter_publishes_through_generic_layer(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
