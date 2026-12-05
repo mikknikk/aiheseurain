@@ -1,6 +1,6 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
-**Versio:** 0.1.144  
+**Versio:** 0.1.145  
 **Päiväys:** 5.12.2026  
 **Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
 
@@ -91,9 +91,10 @@ Raportintuottajan toimivaltaraja ja loppuraportointi on täsmennetty yleisprompt
 Raportintuottajan promptiin lisättiin ehdoton kielto hallita ChatGPT:n ajoitettuja tehtäviä tai ulkoisia automaatioita. Tuottaja ei saa myöskään päätellä ajastuksen tilaa ajon jälkeisistä tapahtumista tai ehdottaa sen uudelleenaktivointia normaalissa loppuraportissa. Vaatimus on kirjattu vaatimusmäärittelyyn. Alustan omaa ajastuksen tilanhallintaa ei voida estää pelkällä tuottajapromptilla; käyttäjä tarkistaa ja palauttaa tarvittaessa keskeytyneen tehtävän Scheduled-näkymässä.
 
 
-## 0.1.144 RSS-kanavan metatiedot — 5.12.2026
+## 0.1.145 RSS-linkkielementtien poistaminen ja XML-muotoilu — 5.12.2026
 
-RSS-adapteri tuottaa kanavatasolla atom:link rel="self" -itseviittauksen, generator-arvon Aiheseurain ja lastBuildDate-aikaleiman. Itseviittauksen osoite asetetaan uusien tehtäväsnapshotien instanssin julkaisukohteessa self_url-kenttään. Ennen asetusta muodostettu muuttumaton aktiivinen tehtävä voi julkaista ilman itseviittausta; adapteri ei estä sen käsittelyä. Uusi määrityssnapshot lisää itseviittauksen. Adapterin yksikkö- ja sopimustestit kattavat metatiedot, idempotenssin, vanhan syötteen päivityksen ja vanhan tehtäväsnapshotin yhteensopivuuden.
+RSS-adapteri ei enää tuota RSS:n `<link>`- eikä Atomin `atom:link`-elementtejä. Vanhan syötteen kaikki link-elementit poistetaan seuraavan julkaisun yhteydessä; vanhojen itemien sisältö säilyy. Vanhojen muuttumattomien tehtäväsnapshotien link- ja self_url-asetukset hyväksytään yhteensopivuuden vuoksi mutta ohitetaan. Uusista Muumi-määrityksistä asetukset on poistettu. XML sarjoitetaan sisennettynä; item-tiiviste normalisoi sarjoituksen sisennysvälit, jotta idempotenssi ja muuttumattomuus säilyvät. Testit kattavat kanava- ja item-linkit, Atom-linkin, vanhojen asetusten ohittamisen sekä muotoilun.
+
 
 ## 0.1.142 Tyhjän arkistohaaran validointi — 5.12.2026
 
