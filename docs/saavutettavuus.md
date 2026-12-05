@@ -32,8 +32,8 @@ Automaation käynnistyskehotteet tallennetaan `prompts/`-hakemistoon `.txt`-tied
 - Huomioi vaalea ja tumma tila sekä pakotetut värit.
 
 ## RSS ja artikkelien HTML
-- Koko uutis- tai näytösraportti kuuluu RSS-itemin `content:encoded`-elementtiin CDATA-alueen sisällä semanttisena HTML:nä. `description` on valinnainen eikä korvaa `content:encoded`-elementtiä.
-- Älä käytä RSS-itemin sisällä item-kohtaista `<link>`-elementtiä. Kanavatason `<link>` ja Atomin kanavatason `atom:link rel="self"` ovat sallittuja.
+- Koko uutis- tai näytösraportti kuuluu RSS-itemin `content:encoded`-elementtiin semanttisena HTML:nä. HTML on XML:ssä enkoodattu elementin tekstisisällöksi (esimerkiksi `<p>` muodossa `&lt;p&gt;`); sisältö ei ole CDATA-aluetta. `description` on valinnainen eikä korvaa `content:encoded`-elementtiä.
+- RSS-syötteessä ei saa olla RSS:n `<link>`-elementtiä eikä Atomin `atom:link`-elementtiä missään kohdassa. Lähdelinkit esitetään ainoastaan `content:encoded`-elementin HTML-sisällön `<a>`-elementteinä.
 - Lisää jokaisen itemin loppuun otsikoitu lähdeluettelo ja kuvaavat lähdelinkit. Näytösrivin linkit eivät korvaa lähdeluetteloa.
 - Näytösraportissa elokuvan nimi on otsikko ja paikkakunnat sen alaotsikoita. Käytä listoja semanttisesti.
 
