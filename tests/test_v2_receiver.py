@@ -471,6 +471,14 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertTrue(paths)
 
 
+    def test_delivery_instance_revision_is_optional_nonblocking_metadata(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            delivery["instance_revision"] = "f" * 39
+            validation = validate_delivery_packet(delivery, task, run, root)
+            self.assertEqual(validation["status"], "passed", validation["errors"])
+
     def test_corrected_delivery_after_rejection_is_accepted_with_same_run_id(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
