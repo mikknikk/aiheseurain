@@ -402,6 +402,20 @@ Tracking-tehtävän käyttökelpoinen `partial`-tulos julkaistaan samalla tavall
 Vastaanoton XML-tarkistus ei enää tulkitse nimiavaruuden tunniste-URI:a HTTP-linkiksi. XML:n tekstisisällöt ja attribuuttiarvot tarkistetaan edelleen, joten varsinainen epävarma HTTP-linkki aiheuttaa yhä varoituksen.
 
 
+## 1.0.49 Yhden JSON-tiedoston atominen inbox-toimitus — 5.12.2026
+
+Tuottaja toimittaa koko paketin yhtenä uutena JSON-tiedostona polkuun `deliveries/{delivery_id}.json`. Kääre sisältää `envelope_version`-version, alkuperäisen toimitusmetadatan `delivery`-kentässä sekä artefaktien tavut `artifacts`-taulukossa base64-koodattuina. Jokainen artefakti yksilöidään `artifact_id`-arvolla. Kääreen skeema on `schemas/delivery/delivery-envelope-v1.schema.json`.
+
+Artefaktien alkuperäinen media_type säilyy toimitusmetadatassa. Tekstimuotoinen XML (mukaan lukien RSS-itemin `application/xml`) kulkee JSON-merkkijonon sisällä base64-koodattuna UTF-8-tavujonona; JSON-kääre ei muuta eikä uudelleenkoodaa artefaktin sisältöä. Myös muut teksti- ja binääriartefaktit kulkevat samoina tavuina. SHA-256 ja size_bytes viittaavat aina dekoodattuihin alkuperäisiin artefaktitavuihin.
+
+Tuottaja luo tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Yhden uuden tiedoston luonti muodostaa yhden commitin eikä vaadi inbox-haaran nykyisen Git-puun SHA:ta. GitHub säilyttää haaran muut tiedostot. Polku on toimitustunnistekohtainen eikä sitä päivitetä. Jos vastaava polku on jo olemassa, tuottaja lukee sen: täsmälleen sama sisältö merkitsee aiemman toimituksen onnistuneeksi; eri sisältö on ristiriita, jota ei ylikirjoiteta. Tuottaja ei enää rakenna toimitusta usean blobin, puun ja commitin Git Data API -ketjuna.
+
+Vastaanotin tunnistaa versionoidun kääreen, tarkistaa sen rakenteen, artefaktien yksilöllisyyden, base64-koodauksen, tavukoot ja SHA-256-tiivisteet sekä muodostaa paikalliseen inbox-checkoutiin nykyisen sisäisen toimituspaketin (delivery.json ja artefaktitiedostot). Tämän jälkeen nykyinen toimituksen skeema-, viite-, sisältö-, arkistointi- ja julkaisuprosessi jatkuu ennallaan. Arkistoon tallennetaan vastaanottimen validoima sisäinen toimituspaketti, ei siirtokäärettä. Vanhojen hakemistomuotoisten toimitusten vastaanotto säilyy yhteensopivana.
+
+Yhden JSON-tiedoston commit on atominen: vastaanotin näkee joko koko kääreen tai ei sitä lainkaan. Se ei tarkoita, että usean erillisen tiedoston kirjoittaminen olisi atomista; siksi tuottajan toimituspolku sisältää vain yhden tiedoston.
+
+
+
 ## 1.0.48 Tuottajan RSS-item-XML:n hyväksyminen julkaisuadapterissa — 5.12.2026
 
 RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin artefaktina (`artifact_type: rss_item`, `media_type: application/xml`). Julkaisuadapteri validoi itemin XML-rakenteen, pakolliset kentät, GUID-tunnisteen ja `content:encoded`-HTML-fragmentin sekä lisää validoidun itemin kanoniseen RSS-syötteeseen. Itemissä ei sallita `link`-elementtiä. Julkaisuadapteri vastaa syötteen kanavametatiedoista, aggregoinnista ja idempotentista julkaisusta. Aiempi HTML-artefaktin syöttötapa säilyy yhteensopivana vanhoille toimituksille.
