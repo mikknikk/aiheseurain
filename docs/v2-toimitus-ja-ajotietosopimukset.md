@@ -400,3 +400,8 @@ RSS-julkaisuaie yksilöi muuttumattoman GUID-itemin, mutta sen valmisteltu paylo
 Tracking-tehtävän käyttökelpoinen `partial`-tulos julkaistaan samalla tavalla kuin `success`-tulos, kun raportoitavia havaintoja ja tehtävän mukainen julkaisukohde on olemassa. Raportissa kuvataan tiedonkeruun rajoitteet. `no_report` tarkoittaa, ettei julkaistavaa sisältöä ole.
 
 Vastaanoton XML-tarkistus ei enää tulkitse nimiavaruuden tunniste-URI:a HTTP-linkiksi. XML:n tekstisisällöt ja attribuuttiarvot tarkistetaan edelleen, joten varsinainen epävarma HTTP-linkki aiheuttaa yhä varoituksen.
+
+
+## 1.0.48 Tuottajan RSS-item-XML:n hyväksyminen julkaisuadapterissa — 5.12.2026
+
+RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin artefaktina (`artifact_type: rss_item`, `media_type: application/xml`). Julkaisuadapteri validoi itemin XML-rakenteen, pakolliset kentät, GUID-tunnisteen ja `content:encoded`-HTML-fragmentin sekä lisää validoidun itemin kanoniseen RSS-syötteeseen. Itemissä ei sallita `link`-elementtiä. Julkaisuadapteri vastaa syötteen kanavametatiedoista, aggregoinnista ja idempotentista julkaisusta. Aiempi HTML-artefaktin syöttötapa säilyy yhteensopivana vanhoille toimituksille.
