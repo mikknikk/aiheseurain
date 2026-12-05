@@ -156,12 +156,13 @@ class ReusableWorkflowTests(unittest.TestCase):
         self.assertIn("if [ ! -f ../instance/data/producer/tehtava.json ]; then", start)
         self.assertIn("if [ ! -f data/producer/tehtava.json ]; then", queue)
 
-    def test_revision_metadata_is_written_as_valid_json_line(self) -> None:
-        content = WORKFLOW_PATH.read_text(encoding="utf-8")
-        valid_printf = r"""printf '{"software":"%s","instance":"%s"}\n'"""
-        invalid_printf = r"""printf '{"software":"%s","instance":"%s"}\\n'"""
-        self.assertEqual(content.count(valid_printf), 1)
-        self.assertNotIn(invalid_printf, content)
+    def test_revision_metadata_is_delegated_to_shared_helper(self) -> None:
+        helper = (ROOT / "scripts/prepare_task_snapshot.py").read_text(encoding="utf-8")
+        self.assertIn('"software": software_revision', helper)
+        self.assertIn('"instance": instance_revision', helper)
+        self.assertIn("revisions_output.write_text", helper)
+        for workflow in (WORKFLOW_PATH, QUEUE_WORKFLOW_PATH):
+            self.assertIn("prepare_task_snapshot.py", workflow.read_text(encoding="utf-8"))
 
     def test_validation_race_is_recorded_through_the_failure_path(self) -> None:
         content = QUEUE_WORKFLOW_PATH.read_text(encoding="utf-8")
