@@ -254,8 +254,8 @@ class RssPublicationAdapterTests(unittest.TestCase):
         root = self.parse(result.content)
         self.assertFalse([element for element in root.iter() if element.tag.split("}")[-1] == "link"])
 
-    def test_legacy_task_snapshot_without_self_url_still_publishes(self):
-        self.target["settings"].pop("self_url")
+    def test_legacy_task_snapshot_with_self_url_still_publishes_without_links(self):
+        self.target["settings"]["self_url"] = "https://example.com/feed.xml"
         result = self.prepare()
         channel = self.parse(result.content).find("channel")
         self.assertEqual(channel.findtext("generator"), "Aiheseurain")
