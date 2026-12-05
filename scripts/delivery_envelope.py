@@ -213,10 +213,24 @@ def unpack_delivery_envelope(inbox_root: Path, delivery_path: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Muodosta yhden tiedoston inbox-toimituskääre.")
-    parser.add_argument("--root", type=Path, required=True, help="Toimituspaketin juurihakemisto")
-    parser.add_argument("--manifest", required=True, help="delivery.json-polku suhteessa --root-arvoon")
-    parser.add_argument("--output", type=Path, required=True, help="Kääreen tulostiedosto")
+    parser.add_argument("--root", type=Path, help="Toimituspaketin juurihakemisto")
+    parser.add_argument("--manifest", help="delivery.json-polku suhteessa --root-arvoon")
+    parser.add_argument("--output", type=Path, help="Kääreen tulostiedosto")
+    parser.add_argument("--verify-envelope", type=Path, help="Tarkista valmis JSON-kääretiedosto")
     args = parser.parse_args()
+    if args.verify_envelope is not None:
+        try:
+            envelope = json.loads(args.verify_envelope.read_text(encoding="utf-8"))
+            decoded = verify_delivery_envelope(envelope)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+            print(f"ERROR: {error}", file=sys.stderr)
+            return 1
+        for artifact_id, content in decoded.items():
+            print(f"OK: {artifact_id} size_bytes={len(content)} sha256={hashlib.sha256(content).hexdigest()}")
+        print("Toimituskääreen artefaktit täsmäävät manifestiin.")
+        return 0
+    if args.root is None or args.manifest is None or args.output is None:
+        parser.error("--root, --manifest ja --output vaaditaan kääreen muodostamiseen")
     root = args.root.resolve(strict=True)
     manifest_path = _safe_file(root, args.manifest)
     try:
