@@ -161,7 +161,7 @@ class V2ReceiverTests(unittest.TestCase):
                 received_at="2026-12-02T10:00:00+02:00",
             )
 
-            self.assertEqual(result["status"], "accepted")
+            self.assertEqual(result["status"], "accepted", result.get("validation"))
             self.assertEqual(result["run"]["receiver_status"], "accepted")
             self.assertEqual(result["run"]["producer_status"], "partial")
             self.assertEqual(result["run"]["outcome"], "partial")
