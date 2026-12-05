@@ -470,6 +470,49 @@ class V2ReceiverTests(unittest.TestCase):
             self.assertFalse((archive / "runs" / run["run_id"] / "events.jsonl").exists())
             self.assertTrue(paths)
 
+
+    def test_corrected_delivery_after_rejection_is_accepted_with_same_run_id(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            delivery, task, run = self.fixture(root)
+            original_id = delivery["delivery_id"]
+            delivery["instance_revision"] = "f" * 40
+            rejected = receive_delivery(
+                delivery, task, run,
+                delivery_path=f"deliveries/{original_id}/delivery.json",
+                delivery_revision="b" * 40, instance_root=root,
+                received_at="2026-12-02T10:00:00+02:00",
+            )
+            self.assertEqual(rejected["status"], "rejected")
+
+            corrected = copy.deepcopy(delivery)
+            corrected_id = "9a2c4e6f-8b10-4d2a-9c4e-6f8b10d2a9c4"
+            corrected["delivery_id"] = corrected_id
+            corrected["instance_revision"] = task["instance_revision"]
+            corrected.pop("supersedes_delivery_id", None)
+            for artifact in corrected["artifacts"]:
+                old_path = artifact["path"]
+                artifact["path"] = old_path.replace(original_id, corrected_id)
+                source = root / old_path
+                target = root / artifact["path"]
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(source.read_bytes())
+
+            accepted = receive_delivery(
+                corrected, task, rejected["run"],
+                delivery_path=f"deliveries/{corrected_id}/delivery.json",
+                delivery_revision="c" * 40, instance_root=root,
+                prior_events=rejected["events"],
+                received_at="2026-12-02T10:05:00+02:00",
+            )
+            self.assertEqual(accepted["status"], "accepted", accepted["validation"]["errors"])
+            self.assertEqual(accepted["run"]["run_id"], run["run_id"])
+            receipts = {item["delivery_id"]: item for item in accepted["run"]["deliveries"]}
+            self.assertEqual(receipts[original_id]["status"], "rejected")
+            self.assertEqual(receipts[corrected_id]["status"], "accepted")
+            self.assertNotIn("supersedes_delivery_id", receipts[corrected_id])
+            self.assertEqual(accepted["run"]["accepted_delivery_id"], corrected_id)
+
     def test_rejected_delivery_is_archived_with_full_validation_history(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
