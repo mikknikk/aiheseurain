@@ -178,28 +178,13 @@ jobs:
       - name: Validoi aktiivinen tehtävä snapshotissaan tai nykyinen instanssi
         working-directory: software
         run: |
-          if [ -f ../instance/data/producer/tehtava.json ]; then
-            TASK_REVISION=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["instance_revision"])')
-            TASK_SNAPSHOT="$RUNNER_TEMP/aiheseurain-task-snapshot"
-            mkdir -p "$TASK_SNAPSHOT"
-            git -C ../instance archive "$TASK_REVISION" | tar -x -C "$TASK_SNAPSHOT"
-            mkdir -p "$TASK_SNAPSHOT/data/producer"
-            cp ../instance/data/producer/tehtava.json "$TASK_SNAPSHOT/data/producer/tehtava.json"
-            RUN_ID=$(python -c 'import json; print(json.load(open("../instance/data/producer/tehtava.json", encoding="utf-8"))["run_id"])')
-            if [ -d "../instance/data/producer/runs/$RUN_ID" ]; then
-              mkdir -p "$TASK_SNAPSHOT/data/producer/runs"
-              cp -a "../instance/data/producer/runs/$RUN_ID" "$TASK_SNAPSHOT/data/producer/runs/"
-            fi
-            printf '{"software":"%s","instance":"%s"}\n' "$SOFTWARE_REVISION" "$TASK_REVISION" > "$RUNNER_TEMP/aiheseurain-revisions.json"
-            python scripts/validate_instance_functional.py \
-              --instance-root "$TASK_SNAPSHOT" \
-              --software-root . \
-              --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
-              --allow-candidate-errors
-          else
-            python scripts/validate_instance_functional.py \
-              --instance-root ../instance \
-              --software-root . \
-              --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
-              --allow-candidate-errors
-          fi
+          VALIDATION_ROOT=$(python scripts/prepare_task_snapshot.py \
+            --instance-root ../instance \
+            --software-revision "$SOFTWARE_REVISION" \
+            --revisions-output "$RUNNER_TEMP/aiheseurain-revisions.json" \
+            --snapshot-root "$RUNNER_TEMP/aiheseurain-task-snapshot")
+          python scripts/validate_instance_functional.py \
+            --instance-root "$VALIDATION_ROOT" \
+            --software-root . \
+            --revisions "$RUNNER_TEMP/aiheseurain-revisions.json" \
+            --allow-candidate-errors
