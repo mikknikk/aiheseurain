@@ -174,7 +174,7 @@ def main() -> int:
         envelope = create_delivery_envelope(delivery, contents)
         output = args.output
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        output.write_text(json.dumps(envelope, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
