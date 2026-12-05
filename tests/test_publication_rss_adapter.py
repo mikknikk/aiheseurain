@@ -123,6 +123,19 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.assertEqual(retry.content, first.content)
         self.assertEqual(retry.content_digest, first.content_digest)
 
+    def test_same_guid_with_equivalent_html_whitespace_preserves_published_item(self):
+        first = self.prepare()
+        first_item = self.parse(first.content).find("./channel/item")
+        original_html = first_item.findtext(CONTENT_ENCODED)
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b'<p>Report  &amp;\n evidence.</p><p><a href="https://example.com/source">Source</a></p>',
+        )
+        retry = self.prepare(existing_content=first.content)
+        retry_item = self.parse(retry.content).find("./channel/item")
+        self.assertEqual(retry.content_digest, first.content_digest)
+        self.assertEqual(retry_item.findtext(CONTENT_ENCODED), original_html)
+
     def test_same_guid_with_xml_formatting_whitespace_is_idempotent(self):
         first = self.prepare()
         root = self.parse(first.content)
@@ -176,6 +189,15 @@ class RssPublicationAdapterTests(unittest.TestCase):
         self.artifact = ArtifactInput(
             manifest={**self.artifact.manifest, "title": "Changed report"},
             content=self.artifact.content,
+        )
+        with self.assertRaisesRegex(PublicationError, "rss_guid_content_conflict"):
+            self.prepare(existing_content=first.content)
+
+    def test_same_guid_with_changed_html_text_is_rejected(self):
+        first = self.prepare()
+        self.artifact = ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=b'<p>Report &amp; changed evidence.</p><p><a href="https://example.com/source">Source</a></p>',
         )
         with self.assertRaisesRegex(PublicationError, "rss_guid_content_conflict"):
             self.prepare(existing_content=first.content)
