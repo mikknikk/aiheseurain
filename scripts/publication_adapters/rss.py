@@ -132,7 +132,7 @@ def _item_digest(item: ET.Element) -> str:
 
 
 def _validate_existing_feed(content: bytes, settings: dict[str, Any]) -> tuple[ET.Element, ET.Element, dict[str, ET.Element]]:
-    if re.search(br"<!\s*(DOCTYPE|ENTITY)", content, re.IGNORECASE):
+            if re.search(br"<!\s*(DOCTYPE|ENTITY)", artifact.content, re.IGNORECASE):
         raise PublicationError("rss_doctype_or_entity_not_allowed")
     try:
         root = ET.fromstring(content)
@@ -195,7 +195,7 @@ class RssPublicationAdapter:
         media_type = artifact.manifest.get("media_type")
         supplied_item: ET.Element | None = None
         if media_type == "application/xml" and artifact.manifest.get("artifact_type") == "rss_item":
-            if re.search(br"<!\\s*(DOCTYPE|ENTITY)", artifact.content, re.IGNORECASE):
+            if re.search(br"<!\s*(DOCTYPE|ENTITY)", artifact.content, re.IGNORECASE):
                 raise PublicationError("rss_item_doctype_or_entity_not_allowed")
             try:
                 supplied_item = ET.fromstring(artifact.content)
