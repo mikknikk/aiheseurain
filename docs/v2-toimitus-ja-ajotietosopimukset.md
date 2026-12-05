@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.57  
+**Versio:** 1.0.60  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -474,3 +474,8 @@ RSS-itemin `<guid>`-elementin sisältö on täsmälleen julkaisupyynnön `public
 ## 1.0.59 HTML-fragmentin ensimmäinen otsikkotaso — 5.12.2026
 
 HTML-julkaisun sisältöfragmentti saa alkaa millä tahansa otsikkotasolla h2–h6. Otsikkotasojen väliin jäävien tasojen tarkistus tehdään vasta ensimmäisen otsikon jälkeen. Näin RSS-itemin tavanomainen h3-alkuinen `content:encoded` hyväksytään, mutta myöhemmät virheelliset tasohypyt estetään edelleen. Lisätty regressiotesti h3-alkuiselle fragmentille.
+
+
+## 1.0.60 HTML-otsikkohierarkian saavutettavuus ja julkaisun jatkuvuus — 5.12.2026
+
+HTML-tuottajaprompti ohjeistaa tavoittelemaan saavutettavaa semanttista rakennetta, kuvaavia linkkitekstejä ja loogista otsikkohierarkiaa. HTML-julkaisija normalisoi sisältöfragmentin otsikot julkaisusivun h1-otsikon jälkeen alkavaksi hierarkiaksi: ensimmäinen sisältöotsikko muutetaan h2-tasolle ja myöhempi tasohyppy tiivistetään enintään yhden tason nousuksi. Otsikkotasojen hyppy ei siten estä julkaisua. Normalisointi muuttaa vain otsikkoelementtien tasoja; muu sisältö säilyy. HTML:n turvallisuus-, syntaksi- ja rakennetarkistukset ovat edelleen voimassa.
