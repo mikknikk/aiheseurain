@@ -400,13 +400,13 @@ Tracking-tehtävän käyttökelpoinen `partial`-tulos julkaistaan samalla tavall
 Vastaanoton XML-tarkistus ei enää tulkitse nimiavaruuden tunniste-URI:a HTTP-linkiksi. XML:n tekstisisällöt ja attribuuttiarvot tarkistetaan edelleen, joten varsinainen epävarma HTTP-linkki aiheuttaa yhä varoituksen.
 
 
-## 1.0.49 Yhden JSON-tiedoston atominen inbox-toimitus — 5.12.2026
+## 1.0.49 Yhden JSON-tiedoston atominen inbox-toimitus — 5.12.2026 (olemassa olevan polun käsittely korvattu versiossa 1.0.52)
 
 Tuottaja toimittaa koko paketin yhtenä uutena JSON-tiedostona polkuun `deliveries/{delivery_id}/delivery.json`. Kääre sisältää `envelope_version`-version, alkuperäisen toimitusmetadatan `delivery`-kentässä sekä artefaktien tavut `artifacts`-taulukossa base64-koodattuina. Jokainen artefakti yksilöidään `artifact_id`-arvolla. Kääreen skeema on `schemas/delivery/delivery-envelope-v1.schema.json`.
 
 Artefaktien alkuperäinen media_type säilyy toimitusmetadatassa. Tekstimuotoinen XML (mukaan lukien RSS-itemin `application/xml` kulkee JSON-merkkijonon sisällä base64-koodattuna UTF-8-tavujonona; JSON-kääre ei muuta eikä uudelleenkoodaa artefaktin sisältöä. Myös muut teksti- ja binääriartefaktit kulkevat samoina tavuina. SHA-256 ja size_bytes viittaavat aina dekoodattuihin alkuperäisiin artefaktitavuihin.
 
-Tuottaja luo tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Yhden uuden tiedoston luonti muodostaa yhden commitin eikä vaadi inbox-haaran nykyisen Git-puun SHA:ta. GitHub säilyttää haaran muut tiedostot. Polku on toimitustunnistekohtainen eikä sitä päivitetä. Jos vastaava polku on jo olemassa, tuottaja lukee sen: täsmälleen sama sisältö merkitsee aiemman toimituksen onnistuneeksi; eri sisältö on ristiriita, jota ei ylikirjoiteta. Tuottaja ei enää rakenna toimitusta usean blobin, puun ja commitin Git Data API -ketjuna.
+Tuottaja luo tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Yhden uuden tiedoston luonti muodostaa yhden commitin eikä vaadi inbox-haaran nykyisen Git-puun SHA:ta. GitHub säilyttää haaran muut tiedostot. Polku on toimitustunnistekohtainen eikä sitä päivitetä. Alkuperäisessä mallissa tuottaja luki olemassa olevan polun takaisin; tämä toimintatapa poistettiin versiossa 1.0.52. Nykyisessä mallissa olemassa olevaa polkua ei lueta eikä ylikirjoiteta, vaan toimituksen tila jätetään vastaanottajan selvitettäväksi. Tuottaja ei rakenna toimitusta usean blobin, puun ja commitin Git Data API -ketjuna.
 
 Vastaanotin tunnistaa versionoidun kääreen, tarkistaa sen rakenteen, artefaktien yksilöllisyyden, base64-koodauksen, tavukoot ja SHA-256-tiivisteet sekä muodostaa paikalliseen inbox-checkoutiin nykyisen sisäisen toimituspaketin (delivery.json ja artefaktitiedostot). Tämän jälkeen nykyinen toimituksen skeema-, viite-, sisältö-, arkistointi- ja julkaisuprosessi jatkuu ennallaan. Arkistoon tallennetaan vastaanottimen validoima sisäinen toimituspaketti, ei siirtokäärettä. Vanhojen hakemistomuotoisten toimitusten vastaanotto säilyy yhteensopivana.
 
@@ -443,13 +443,13 @@ Hylätty toimitus säilytetään muuttumattomana. Jos saman ajon kaikki aiemmat 
 
 Toimituksen `instance_revision`-kenttää ei vaadita. Vastaanotin ei vertaa toimituksen revisiometatietoa tehtävän tai run-tietueen arvoihin. Tehtävän muuttumaton sisältö yksilöidään edelleen `run.task_request.revision`-kentällä; tehtävän inputs- ja instructions-viitteiden revision-arvoja käytetään niiden sisältöjen noutamiseen.
 
-## 1.0.53 Tuottajan käynnistysohjeen yhdenmukaistaminen — 5.12.2026
+## 1.0.53 Tuottajan käynnistysohjeen yhdenmukaistaminen — 5.12.2026 (paikallinen JSON-syntaksitarkistus lisätty versiossa 1.0.61)
 
-Yhteinen käynnistysohje yhdenmukaistettiin yleisen tuottajapromptin kanssa: tuottaja ei validoi siirtokäärettä paikallisesti, lue GitHubiin lähetettyä tiedostoa takaisin eikä tarkista teknistä eheyttä. Olemassa oleva tai epäselvä toimitus jätetään vastaanottajan selvitettäväksi. Päästä päähän -testin toimituspohjasta poistettiin tuottajalle kuulumatonta `artifact-integrity`-hyväksyntää kuvaava tarkistus.
+Yhteinen käynnistysohje yhdenmukaistettiin yleisen tuottajapromptin kanssa: tuottaja ei validoi siirtokääreen skeemaa tai teknistä eheyttä eikä lue GitHubiin lähetettyä tiedostoa takaisin. Olemassa oleva tai epäselvä toimitus jätetään vastaanottajan selvitettäväksi. Paikallinen JSON-syntaksin tarkistus lisättiin myöhemmin versiossa 1.0.61. Päästä päähän -testin toimituspohjasta poistettiin tuottajalle kuulumatonta `artifact-integrity`-hyväksyntää kuvaava tarkistus.
 
-## 1.0.52 Toimituksen validointivastuu vastaanottajalle — 5.12.2026
+## 1.0.52 Toimituksen validointivastuu vastaanottajalle — 5.12.2026 (paikallinen JSON-syntaksitarkistus lisätty versiossa 1.0.61)
 
-Tuottaja ei validoi toimituksen teknistä eheyttä eikä lue GitHubiin kirjoitettua JSON-tiedostoa takaisin. Se muodostaa manifestin pakolliset koko- ja SHA-256-metatiedot artefaktien lopullisista tavuista, paketoi artefaktit base64-muodossa ja lähettää yhden JSON-tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Kääreen muodostustyökalu ei vertaa payloadien kokoja tai tiivisteitä manifestiin eikä tarkista levylle kirjoitettua käärettä uudelleen.
+Tuottaja ei validoi toimituksen teknistä eheyttä eikä lue GitHubiin kirjoitettua JSON-tiedostoa takaisin. Se muodostaa manifestin pakolliset koko- ja SHA-256-metatiedot artefaktien lopullisista tavuista, paketoi artefaktit base64-muodossa ja lähettää yhden JSON-tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Kääreen muodostustyökalu ei vertaa payloadien kokoja tai tiivisteitä manifestiin. Paikallisen lopullisen JSON-tiedoston syntaksin jäsentäminen lisättiin erikseen versiossa 1.0.61.
 
 Tuottaja ei merkitse `artifact-integrity`-tarkistusta hyväksytyksi. Vastaanotin vastaa koko toimituksen teknisestä validoinnista: se tarkistaa kääreen rakenteen, base64-koodauksen, artefaktien yksilöllisyyden, dekoodatut tavukoot ja SHA-256-tiivisteet sekä toimituksen skeeman, viitteet ja sisällön. Virheellinen toimitus hylätään vastaanotossa. GitHubin onnistunut tiedostonluonti vahvistaa vain lähetyksen, ei toimituksen eheyttä tai hyväksyntää. Jos toimituspolku on jo olemassa tai tiedostonluonnin tulos jää epäselväksi, tuottaja ei lue tai ylikirjoita sitä vaan jättää tilan vastaanottajan selvitettäväksi.
 
