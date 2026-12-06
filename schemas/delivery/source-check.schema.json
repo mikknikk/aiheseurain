@@ -51,6 +51,7 @@
       "enum": [
         "readable",
         "partial",
+        "search_excerpt",
         "unreadable",
         "not_assessed"
       ]
