@@ -21,7 +21,7 @@ Ohjelmistorepo `mikknikk/aiheseurain` sisältää yhteisen koodin, skeemat, test
 2. Tuottaja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox`-haaraan. Se tarkistaa lopullisen JSON-tiedoston syntaksin, mutta ei validoi kääreen teknistä eheyttä.
 3. Ulkoinen Linux-cron käynnistää GitHub Actions -orkestroinnin 15 minuutin välein `workflow_dispatch`-pyynnöllä. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä.
 4. Vastaanottaja purkaa ja validoi toimituksen, arkistoi sen sekä päivittää run- ja tapahtumatiedot.
-5. Julkaisukerros julkaisee hyväksytyt artefaktit, varmentaa Pages-sisällön ja poistaa inboxista vain täsmälleen varmennetut toimituspolut.
+5. Inbox-siivous poistaa hylätyt ja karanteeniin siirretyt toimitukset vasta, kun arkiston lopputilamerkintä ja alkuperäiset tavut on varmennettu. Hyväksytyt toimitukset poistetaan vasta julkaisun ja main-revision varmennuksen jälkeen.
 6. Terminaalitilaan päätynyt ajo arkistoidaan ja sen operatiivinen tila vapautetaan seuraavaa tehtävää varten.
 
 ## Pilotin ja tuotannon nykytila
