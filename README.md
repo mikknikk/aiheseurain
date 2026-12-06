@@ -18,6 +18,9 @@ Aiheseurain on raporttituottajariippumaton, yleiskäyttöinen tiedonkeruu-, käs
 - [JSON Schema -hakemiston ohje](schemas/README.md) kuvaa yhteiset tietosopimukset, skeemojen URI-tunnisteet ja versioinnin.
 - [Instanssin määritysten validointiohje](docs/instance-config.md) kuvaa rakenteellisen ja toiminnallisen validoinnin.
 - [Ulkoisen cron-ajastuksen ohje](docs/external-cron-trigger.md) kuvaa instanssin GitHub Actions -työnkulun ulkoisen käynnistyksen.
+- [Tehtäväpyyntö](docs/task-request.md) ja [tehtäväjono](docs/task-queue.md) kuvaavat yhteisen tehtäväelinkaaren.
+- [V2-toimitus- ja ajotietosopimukset](docs/v2-toimitus-ja-ajotietosopimukset.md) määrittelevät toimituksen, vastaanoton, arkistoinnin ja julkaisemisen.
+- [Tuottajan käynnistys ja elinkaari](docs/v2-tuottajan-kaynnistys-ja-elinkaari.md) erottaa ChatGPT-tuottajan ja ulkoisen cron-orkestroinnin vastuut.
 - [Tietoturvailmoitukset](SECURITY.md) kertoo haavoittuvuuksien turvallisesta ilmoittamisesta.
 
 Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan. Sitä ei oteta vakavaan tuotantokäyttöön eikä haarasuojausta oteta käyttöön. Testit, tietoturvatarkistukset, dokumentaation laaduntarkistus ja julkaisukohtaiset validoinnit säilyvät.
