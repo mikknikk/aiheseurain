@@ -179,5 +179,63 @@ class PublishedInboxCleanupTests(unittest.TestCase):
             self.assertTrue(envelope_path.is_file())
 
 
+    def test_removes_rejected_delivery_only_after_archive_and_receipt_match(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, accepted_id = self.fixture(Path(temp))
+            rejected_id = "323e4567-e89b-42d3-a456-426614174000"
+            artifact = b"<p>rejected report</p>"
+            delivery = {
+                "delivery_id": rejected_id, "run_id": "run-1",
+                "artifacts": [{
+                    "artifact_id": "report",
+                    "path": f"deliveries/{rejected_id}/artifacts/report.html",
+                    "size_bytes": len(artifact),
+                    "sha256": hashlib.sha256(artifact).hexdigest(),
+                }],
+            }
+            inbox_package = inbox / "deliveries" / rejected_id
+            inbox_package.mkdir(parents=True)
+            (inbox_package / "delivery.json").write_text(
+                json.dumps(create_delivery_envelope(delivery, {"report": artifact})),
+                encoding="utf-8",
+            )
+            archived_package = archive / "deliveries" / "run-1" / rejected_id
+            archived_package.mkdir(parents=True)
+            (archived_package / "delivery.json").write_text(
+                json.dumps(delivery), encoding="utf-8"
+            )
+            (archived_package / "artifacts").mkdir()
+            (archived_package / "artifacts" / "report.html").write_bytes(artifact)
+            run_path = archive / "runs" / "run-1" / "run.json"
+            run = json.loads(run_path.read_text(encoding="utf-8"))
+            run["deliveries"].append({"delivery_id": rejected_id, "status": "rejected"})
+            run_path.write_text(json.dumps(run), encoding="utf-8")
+
+            cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertFalse(inbox_package.exists())
+
+    def test_removes_quarantine_only_after_record_and_original_bytes_match(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, accepted_id = self.fixture(Path(temp))
+            quarantined_id = "423e4567-e89b-42d3-a456-426614174000"
+            inbox_package = inbox / "deliveries" / quarantined_id
+            inbox_package.mkdir(parents=True)
+            original = b'{"envelope_version":"broken"'
+            (inbox_package / "delivery.json").write_bytes(original)
+            quarantine_dir = archive / "quarantine" / quarantined_id / ("a" * 40)
+            quarantine_dir.mkdir(parents=True)
+            (quarantine_dir / "delivery.json").write_bytes(original)
+            (quarantine_dir / "quarantine.json").write_text(
+                json.dumps({
+                    "status": "quarantined", "delivery_id": quarantined_id,
+                    "files": ["delivery.json"],
+                }),
+                encoding="utf-8",
+            )
+
+            cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertFalse(inbox_package.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
