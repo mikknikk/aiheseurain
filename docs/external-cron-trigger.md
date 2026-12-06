@@ -2,7 +2,7 @@
 
 ## Tarkoitus ja toimintamalli
 
-Aiheseuraimen ulkoinen Linux-cron on tuotantokäsittelyn ainoa automaattinen käynnistäjä. Se käynnistää jokaisella ajastuskerralla yhden käsittelykierroksen. Nykyisessä GitHub-toteutuksessa cron lähettää yhden `workflow_dispatch`-pyynnön instanssirepositorion `.github/workflows/orchestrate-v2.yml`-työnkululle.
+Aiheseuraimen ulkoinen Linux-cron on GitHub Actions -orkestroinnin ainoa automaattinen käynnistäjä. ChatGPT-tuottajan erillinen ajoitettu tehtävä käynnistää tutkimus- ja raportointityön. Se käynnistää jokaisella ajastuskerralla yhden käsittelykierroksen. Nykyisessä GitHub-toteutuksessa cron lähettää yhden `workflow_dispatch`-pyynnön instanssirepositorion `.github/workflows/orchestrate-v2.yml`-työnkululle.
 
 Työnkulku kutsuu ohjelmistorepositorion orkestroijaa. Orkestroija suorittaa saman kierroksen sisällä seuraavat vaiheet järjestyksessä:
 
