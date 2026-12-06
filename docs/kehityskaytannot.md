@@ -75,7 +75,7 @@ Tätä label-mallia noudatetaan kaikessa uudessa kehitystyössä, tehtävien luo
 
 ## GitHub-haarasuojauksen rajaus ensimmäisessä versiossa
 
-Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan eikä sitä oteta vakavaan tuotantokäyttöön. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Pull Request -menettelyä voidaan käyttää vapaaehtoisesti katselmointiin ja ihmisen hyväksyntään, mutta hyväksyntää tai CI-tarkistuksia ei pakoteta GitHubin haarasäännöillä.
+Ensimmäinen versio pysyy kehitysvaiheessa koko elinkaarensa ajan eikä sitä oteta vakavaan tuotantokäyttöön. Haarasuojausta ei oteta käyttöön ensimmäisessä versiossa. Suorat kehitysvaiheen kirjoitukset sallitaan käyttäjän valtuutuksella. Erillistä Pull Request -prosessia ei käytetä ensimmäisessä versiossa; kehitysmuutokset tehdään suoraan `main`-haaraan. PR-menettely voidaan ottaa uudelleen käyttöön vain erillisellä päätöksellä.
 
 Haarasuojauksen puuttuminen ei poista CI-tarkistuksia, testejä, dokumentaation laaduntarkistuksia tai julkaisukohtaisia validointeja. Tarkistusten todelliset tulokset on käsiteltävä niiden määriteltyjen sääntöjen mukaisesti. Haarasuojaus ja vahvemmat tekniset oikeusrajat voidaan arvioida myöhemmässä versiossa, jos käyttötarkoitus muuttuu vakavaksi tuotantokäytöksi.
 
