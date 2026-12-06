@@ -1,8 +1,8 @@
 # Aiheseuraimen toteutuksen tehtäväkartta
 
 **Versio:** 0.1.149  
-**Päiväys:** 5.12.2026  
-**Tila:** V2-only-migraatio valmis; Muumi-seuranta aktivoitu; ensimmäinen V2-tehtävä muodostettu ja pilotin toimitusketju varmennettavana.
+**Päiväys:** 6.12.2026  
+**Tila:** V2-only-migraatio valmis; Muumi-pilotin toimitus vastaanotettu ja julkaistu main-haaraan; Pages-varmennus ja terminaaliarkistointi odottavat inbox-siivouksen korjauksen tuotantovarmennusta.
 
 ## Nykyinen toimintamalli
 
@@ -14,13 +14,13 @@ Aiheseurain käyttää yhtä V2-tehtäväelinkaarta kaikille tehtäväluokille:
 
 Kaikki tehtäväluokat käyttävät samaa tehtäväpyyntöä, jonoa, run-tietuetta, tapahtumahistoriaa, toimituskuorta, vastaanottoa, arkistointia ja julkaisuketjua. V1:n aktiiviset runtime-skeemat, tehtäväpolut, validointi- ja workflow-toteutukset on poistettu. Git-historia säilyy; vanhat ajo- ja arkistotiedot voidaan poistaa ennen V2-käyttöönottoa.
 
-V2-only-migraation tavoitetila ja sopimukset ovat dokumentissa [V2-only-migraatio](v2-only-migraatio.md).
+V2-only-migraation toteutunut tila ja jäljellä oleva pilotin varmennus kuvataan dokumentissa [V2-only-migraatio](v2-only-migraatio.md).
 
 ## Käytössä oleva ajoketju
 
 1. Ulkoinen Linux-cron käynnistää instanssin `orchestrate-v2.yml`-työnkulun 15 minuutin välein.
 2. Jonotus muodostaa enintään yhden aktiivisen V2-tehtävän.
-3. ChatGPT-tuottaja lukee aktiivisen tehtävän ja toimittaa muuttumattoman toimituspaketin `inbox`-haaraan.
+3. ChatGPT-tuottaja lukee aktiivisen tehtävän ja toimittaa koko toimituksen yhtenä JSON-tiedostona `inbox`-haaraan.
 4. Vastaanotto validoi toimituksen ja arkistoi sen.
 5. Julkaisukerros julkaisee hyväksytyt artefaktit ja RSS-syötteet.
 6. Terminaaliarkistointi vapauttaa tehtävän vasta, kun arkistoinnin sisältö on varmennettu.
@@ -32,7 +32,8 @@ Nykyiset tallennuspaikat:
 - run- ja tapahtumatiedot: `data/producer/runs/{run_id}/`;
 - käsittelemättömät toimitukset: `inbox`-haara;
 - terminaalitilaan päätyneet ajot ja toimitukset: `arkisto`-haara;
-- julkaistut artefaktit: `publications/{topic}/{task_type}/{publication-id}/`.
+- HTML-julkaisut: `publications/{topic}/{task_type}/{publication-id}/`;
+- RSS-syötteet: `feeds/{topic}/{task_type}.xml`.
 
 Ulkoinen cron ja sen aikavyöhyke säilytettiin ennallaan. Ajoitettu ChatGPT-raportintuottaja on jo käytössä päivittäin noin klo 18 Suomen aikaa; sen ajastusta tai kohdekeskustelua ei muutettu eikä rinnakkaista tehtävää luotu.
 
