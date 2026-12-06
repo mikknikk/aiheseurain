@@ -32,12 +32,16 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
             "settings": {"language": "fi"},
         }
 
-    def prepare(self, publication_id="123e4567-e89b-42d3-a456-426614174000", **kwargs):
+    def prepare(self, publication_id="123e4567-e89b-42d3-a456-426614174000", content=None, **kwargs):
+        artifact = self.artifact if content is None else ArtifactInput(
+            manifest=self.artifact.manifest,
+            content=content,
+        )
         return self.adapter.prepare(
             publication_id=publication_id,
             request={"publication_request_id": "html-report", "target_id": "html-public", "artifact_ids": ["research-report"], "topic_id": "testiaihe", "task_type": "research"},
             target=self.target,
-            artifacts={"research-report": self.artifact},
+            artifacts={"research-report": artifact},
             **kwargs,
         )
 
@@ -152,7 +156,7 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
             validate_html_fragment(b'<p><a href="https://example.com"></a></p>')
 
     def test_normalizes_fragment_heading_levels_for_page_hierarchy(self):
-        result = self.prepare(b"<h3>First section</h3><p>Text</p><h5>Subsection</h5><h6>Detail</h6>")
+        result = self.prepare(content=b"<h3>First section</h3><p>Text</p><h5>Subsection</h5><h6>Detail</h6>")
         self.assertIn("<h1>Testiraportti</h1>", result.content)
         self.assertIn("<h2>First section</h2>", result.content)
         self.assertIn("<h3>Subsection</h3>", result.content)
