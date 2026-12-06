@@ -92,12 +92,12 @@ def prepare_snapshot(
             task_reference["revision"] = current_revision
             target_run.mkdir(parents=True, exist_ok=True)
             (target_run / "run.json").write_text(
-                json.dumps(staged_run, ensure_ascii=False, indent=2) + "\\n",
+                json.dumps(staged_run, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
             (target_run / "events.jsonl").write_text(
                 "".join(
-                    json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n"
+                    json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\n"
                     for event in staged_events
                 ),
                 encoding="utf-8",
