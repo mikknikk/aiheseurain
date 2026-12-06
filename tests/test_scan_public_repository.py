@@ -116,6 +116,30 @@ class PublicRepositoryScanTests(unittest.TestCase):
         with self.assertRaises(ScanError):
             self._scan()
 
+    def test_quarantined_invalid_delivery_envelope_does_not_block_history_scan(self):
+        data = b'{"envelope_version":"1.0"} trailing-brace}'
+        paths = {
+            "deliveries/delivery-id/delivery.json",
+            "quarantine/delivery-id/inbox-revision/delivery.json",
+        }
+        findings = _scan_blob(data, paths, "synthetic-blob")
+        self.assertFalse(any(item["code"] == "unparseable_structured_content" for item in findings))
+
+    def test_quarantined_invalid_delivery_envelope_still_scans_raw_secrets(self):
+        token = b"ghp_" + b"A" * 36
+        data = b'{"token":"' + token + b'"} trailing-brace}'
+        paths = {
+            "deliveries/delivery-id/delivery.json",
+            "quarantine/delivery-id/inbox-revision/delivery.json",
+        }
+        findings = _scan_blob(data, paths, "synthetic-blob")
+        self.assertTrue(any(item["code"] == "github_token" for item in findings))
+        self.assertFalse(any(item["code"] == "unparseable_structured_content" for item in findings))
+
+    def test_invalid_json_outside_quarantine_still_blocks_scan(self):
+        findings = _scan_blob(b'{"broken": }', {"data/config.json"}, "synthetic-blob")
+        self.assertTrue(any(item["code"] == "unparseable_structured_content" for item in findings))
+
     def test_private_structured_field_blocks_scan(self):
         self._write("config.json", json.dumps({"email": "private@example.invalid"}))
         self._commit("add synthetic private field")
