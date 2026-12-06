@@ -128,6 +128,13 @@ def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, s
             continue
         findings.append({"severity": "high", "code": "personal_email_address", "blob": object_id, "path": sorted(paths)[0]})
         break
+    # Vastaanottimen karanteeniin siirtämä virheellinen delivery-envelope säilyy
+    # muuttumattomana historiassa. Sen JSON-syntaksin tarkisti jo vastaanotin;
+    # historiallinen raakasisältö skannataan silti yllä salaisuuksien varalta.
+    quarantined_delivery_envelope = any(
+        re.fullmatch(r"quarantine/[^/]+/[^/]+/delivery\\.json", path)
+        for path in paths
+    )
     structured_paths = [path for path in paths if path.lower().endswith((".json", ".jsonl"))]
     for path in structured_paths:
         try:
@@ -137,6 +144,8 @@ def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, s
             else:
                 structured_values = [json.loads(decoded)]
         except (UnicodeDecodeError, json.JSONDecodeError):
+            if quarantined_delivery_envelope and path.lower().endswith("/delivery.json"):
+                continue
             findings.append({"severity": "high", "code": "unparseable_structured_content", "blob": object_id, "path": path})
             continue
         for structured in structured_values:
