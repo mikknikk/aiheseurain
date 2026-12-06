@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.64  
+**Versio:** 1.0.65  
 **Tila:** aktiivinen yhteinen toimitus- ja ajotietosopimus kaikille tehtäväluokille  
 **Päivitetty:** 6.12.2026
 
@@ -111,6 +111,7 @@ Maintenance-tehtävän julkaisupyyntöjen oletusarvo on tyhjä. Mahdollinen julk
 - task_ref: tracking_id, topic_id ja task_type.
 - class_result.period on pakollinen. Tehtäväpyynnön avoin period.to=null ratkaistaan toimituksessa konkreettiseksi päättymisaikaleimaksi, joka kuvaa kyseisen raportin todellista tiedonkeruun päättymishetkeä. Seuraavan saman seurannan tehtävän period.from on edellisen hyväksytyn toimituksen class_result.period.to; ajon issued_at- tai completed_at-aikaa ei käytetä jakson rajana.
 - Lähde- ja kanavatarkistukset, havainnot, kategoriayhteenvedot ja laadunvarmistus säilyvät tracking-luokan alla.
+- `source_checks[].readability` sallii arvot `readable`, `partial`, `search_excerpt`, `unreadable` ja `not_assessed`. `search_excerpt` tarkoittaa, että lähdesivu ei avautunut mutta hakutuloksen katkelma oli luettavissa; tällöin `open_result` on `failed`. `partial` tarkoittaa avatun lähdesivun osittaista luettavuutta. Tuottajaprompti luettelee sallitut arvot ja niiden käyttötarkoitukset.
 - Tulostilat säilyvät: success, partial, no_report ja failed.
 - partial on julkaistava tulos: kun käyttökelpoisia raportoitavia havaintoja on, niistä muodostetaan normaali raporttiartefakti ja tehtävän määrityksen mukainen julkaisupyyntö. Raportissa kerrotaan tiedonkeruun kattavuuden rajoitteet. partial ei itsessään estä hyväksyntää tai julkaisua.
 - no_report tarkoittaa, ettei raportoitavaa sisältöä syntynyt; siitä ei muodosteta tyhjää raporttia tai julkaisupyyntöä.
@@ -501,3 +502,8 @@ Täsmennettiin, että V2-toimitus- ja ajotietosopimus on aktiivinen kaikille teh
 ## 1.0.64 JSON-kääreen huomioivan inbox-siivouksen tuotantovarmennus — 6.12.2026
 
 Cron-ajo #322 onnistui koko käsittelyketjussa. Inbox-siivous purki yhden tiedoston JSON-kääreen, vertasi purettua sisältöä arkistopakettiin ja poisti täsmälleen varmennetut `delivery.json`- ja artefaktipolut. Sama ajo varmisti Pages-julkaisun ja arkistoi terminaalitilaan päätyneen Wakaliwood-runin. Seuraava cron-ajo #323 muodosti uuden aktiivisen Wakaliwood-seurantatehtävän. Tämä vahvisti 1.0.62:ssa kuvatun siivouskorjauksen todellisessa instanssissa.
+
+
+## 1.0.65 Lähdekatkelmien luettavuus ja käsiteltyjen inbox-toimitusten siivous — 6.12.2026
+
+Lähdetarkistuksen readability-enumiin lisättiin `search_excerpt`, jotta hakutuloksen katkelmasta luettu mutta avaamatta jäänyt lähdesivu voidaan kuvata täsmällisesti. Tuottajaprompti määrittelee nyt kaikki sallitut arvot ja niiden käytön. Inbox-siivous poistaa myös hylätyt ja karanteeniin arkistoidut toimitukset, mutta vasta kun arkistomerkintä ja alkuperäiset tavut on varmennettu. Hyväksyttyjen toimitusten julkaisun varmennus säilyy ennallaan.
