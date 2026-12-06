@@ -1,7 +1,7 @@
 # Aiheseuraimen toteutussuunnitelma
 
 **Päivitetty:** 6.12.2026  
-**Tila:** V2-only-toimintamalli on käytössä; ensimmäisen Muumi-pilotin tuotantoketjun viimeinen varmennus odottaa seuraavaa normaalia cron-kierrosta.
+**Tila:** V2-only-toimintamalli on käytössä. Cron-ajo #322 varmisti Muumi- ja Wakaliwood-julkaisuketjun, JSON-kääreen inbox-siivouksen ja terminaaliarkistoinnin; ajo #323 muodosti seuraavan Wakaliwood-tehtävän.
 
 ## Tavoite
 
