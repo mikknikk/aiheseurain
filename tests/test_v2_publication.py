@@ -10,7 +10,6 @@ from pathlib import Path
 from scripts.v2_receiver import receive_delivery
 from scripts.publication_adapters.html import HtmlPublicationAdapter
 from scripts.v2_publication import ArtifactInput
-from scripts.v2_publication import ArtifactInput
 from scripts.publication_adapters.rss import RssPublicationAdapter
 from scripts.v2_publication import (
     AdapterRegistry,
