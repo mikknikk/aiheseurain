@@ -24,7 +24,7 @@ Käynnistimen ja promptien sisältöä ylläpidetään repositoriossa. Niiden p�
 
 1. Tuottaja lukee instanssirepon `main-haarasta aktiivisen tehtävän `data/producer/tehtava.json`.
 2. Se lukee tehtävän `run_id-tunnistetta vastaavan run-tietueen ja hakee tehtävän muuttumattoman sisällön sen `task_request.revision-viitteestä. Tehtävän syötteet ja ohjeet haetaan omista täsmällisistä repository-, path- ja revision-viitteistään.
-3. Ennen tutkimusta tuottaja tarkistaa saman ajon toimitustilanteen `inbox-haarasta ja run-tietueesta. Jo toimitettua tai vastaanottoa odottavaa työtä ei tehdä uudelleen.
+3. Ennen tutkimusta tuottaja tarkistaa saman ajon toimitustilanteen `inbox`-haarasta ja run-tietueesta. Jo toimitettua tai vastaanottoa odottavaa työtä ei tehdä uudelleen.
 4. Tuottaja tekee tehtäväpyynnön mukaisen tutkimus- tai tuotantotyön ja muodostaa toimitusmetadatan sekä artefaktit.
 5. Tuottaja muodostaa koko toimituksesta yhden JSON-siirtokääreen polkuun `deliveries/{delivery_id}/delivery.json`. Se tarkistaa valmiin paikallisen tiedoston JSON-syntaksin JSON-jäsentimellä ja luo GitHub Contents API:lla yhden uuden tiedoston.
 6. Tuottajan työ päättyy, kun GitHub on vahvistanut tiedoston luonnin. Tuottaja ei käynnistä vastaanottoa, arkistointia tai julkaisua eikä odota niiden valmistumista.
