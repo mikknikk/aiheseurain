@@ -108,7 +108,7 @@ Ensimmäinen kehitysversio toteuttaa yleiskäyttöisen perusrakenteen, mutta ei 
 
 Vaatimukset:
 - aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu erotetaan toisistaan;
-- `tracking`-, `production`- ja `maintenance)-tehtävät käyttävät samaa tehtäväelinkaarta;
+- `tracking`-, `production`- ja `maintenance`-tehtävät käyttävät samaa tehtäväelinkaarta;
 - kertaluonteinen sisällöntuotanto voidaan mallintaa ilman keinotekoista seurantajaksoa tai ylläpitotehtävän käyttöä;
 - yhteinen toimitus voi sisältää tyypitettyjä aineistoja ja nolla tai useita julkaisuja;
 - RSS, itsenäinen HTML ja tarkoitukseen määritelty rakenteinen JSON ovat tuettuja aineisto- tai julkaisumuotoja;
