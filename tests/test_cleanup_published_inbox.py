@@ -202,7 +202,7 @@ class PublishedInboxCleanupTests(unittest.TestCase):
             archived_package = archive / "deliveries" / "run-1" / rejected_id
             archived_package.mkdir(parents=True)
             (archived_package / "delivery.json").write_text(
-                json.dumps(delivery), encoding="utf-8"
+                json.dumps(delivery, indent=2) + "\n", encoding="utf-8"
             )
             (archived_package / "artifacts").mkdir()
             (archived_package / "artifacts" / "report.html").write_bytes(artifact)
