@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -40,6 +41,75 @@ class PrepareTaskSnapshotTests(unittest.TestCase):
             self.assertEqual(
                 json.loads(output.read_text(encoding="utf-8")),
                 {"software": "software-sha", "instance": revision},
+            )
+
+    def test_active_task_uses_queue_staging_record_before_run_finalization(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "instance"
+            root.mkdir()
+            revision = self.make_repository(root)
+            task = {
+                "schema_version": "2.0.0",
+                "instance_revision": revision,
+                "run_id": "run-staging",
+            }
+            task_path = root / "data/producer/tehtava.json"
+            task_path.parent.mkdir(parents=True)
+            task_bytes = (json.dumps(task, separators=(",", ":")) + "\\n").encode()
+            task_path.write_bytes(task_bytes)
+
+            staging_path = root / "data/producer/.queue-staging/run-staging.json"
+            staging_path.parent.mkdir(parents=True)
+            staging = {
+                "schema_version": "1.0.0",
+                "run": {
+                    "run_id": "run-staging",
+                    "task_request": {
+                        "repository": "instance",
+                        "path": "data/producer/tehtava.json",
+                        "revision": "0" * 40,
+                    },
+                },
+                "events": [{"run_id": "run-staging", "sequence": 1}],
+                "task_sha256": hashlib.sha256(task_bytes).hexdigest(),
+            }
+            staging_path.write_text(json.dumps(staging), encoding="utf-8")
+            subprocess.run(
+                ["git", "-C", str(root), "add", "."],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(root), "commit", "-m", "stage task activation"],
+                check=True,
+                capture_output=True,
+            )
+            staging_revision = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "HEAD"],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+
+            output = Path(directory) / "revisions.json"
+            snapshot = Path(directory) / "snapshot"
+            result = prepare_snapshot(root, "software-sha", output, snapshot)
+
+            self.assertEqual(result, snapshot.resolve())
+            staged_run = json.loads(
+                (snapshot / "data/producer/runs/run-staging/run.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(
+                staged_run["task_request"]["revision"],
+                staging_revision,
+            )
+            self.assertEqual(
+                (snapshot / "data/producer/runs/run-staging/events.jsonl").read_text(
+                    encoding="utf-8"
+                ),
+                '{"run_id":"run-staging","sequence":1}\\n',
             )
 
     def test_active_task_uses_pinned_files_and_current_task_run(self) -> None:
