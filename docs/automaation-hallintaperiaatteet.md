@@ -2,7 +2,7 @@
 
 Tämä dokumentti määrittää kaikkia Aiheseuraimen nykyisiä ja tulevia ChatGPT:n ajastettuja seurantatehtäviä sekä niiden kanssa toimivia ylläpitoprosesseja koskevat hallintasäännöt. Sääntöjä sovelletaan riippumatta siitä, seurataanko yhtä aihetta vai useita aiheita yhteisellä toimintamallilla.
 
-Dokumentti koskee automaatioiden hallintaa, ei niiden tutkimussisällön tai GitHubissa ylläpidettävien aihekohtaisten määritysten normaalia käsittelyä. Uudistettu vaatimusmäärittely on edelleen luonnos, eikä tämä dokumentti hyväksy tai käynnistä sen mukaista toteutusta.
+Dokumentti koskee automaatioiden hallintaa, ei niiden tutkimussisällön tai GitHubissa ylläpidettävien aihekohtaisten määritysten normaalia käsittelyä. Aiheseuraimen nykyiset toiminnalliset vaatimukset on kuvattu [vaatimusmäärittelyssä](vaatimusmaarittely-uudistus.md); tämä dokumentti määrittää erikseen automaatioiden ajastusten ja asetusten muuttamisen valtuutusrajat.
 
 ## Perussääntö
 
