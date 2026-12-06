@@ -78,7 +78,15 @@ def prepare_snapshot(
                 raise ValueError("queue staging task digest does not match active task")
             staged_run = staging.get("run")
             staged_events = staging.get("events")
-            if not isinstance(staged_run, dict) or not isinstance(staged_events, list):
+            if (
+                not isinstance(staged_run, dict)
+                or staged_run.get("run_id") != run_id
+                or not isinstance(staged_events, list)
+                or any(
+                    not isinstance(event, dict) or event.get("run_id") != run_id
+                    for event in staged_events
+                )
+            ):
                 raise ValueError("queue staging record has no valid run/events")
             task_reference = staged_run.get("task_request")
             if not isinstance(task_reference, dict):
