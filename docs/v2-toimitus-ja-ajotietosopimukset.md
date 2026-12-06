@@ -2,7 +2,7 @@
 
 **Versio:** 1.0.61  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
-**Päivitetty:** 5.12.2026
+**Päivitetty:** 6.12.2026
 
 ## 1. Tavoite
 
