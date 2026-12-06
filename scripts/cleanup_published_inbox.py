@@ -12,6 +12,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts.delivery_envelope import DeliveryEnvelopeError, unpack_delivery_envelope
 from scripts.process_v2_inbox import read_json
 from scripts.v2_receiver import ReceiverError, cleanup_inbox_after_archive, safe_path
 
@@ -144,6 +145,18 @@ def cleanup_published_inbox(
                 continue
             if inbox_package.is_symlink():
                 raise ReceiverError("inbox_delivery_package_symlink")
+
+            # Inbox-haaran alkuperäinen toimitus on nykyisessä sopimuksessa yksi
+            # JSON-kääretiedosto. Pura se samaan paikalliseen pakettimuotoon kuin
+            # vastaanotossa ennen arkistosisällön vertaamista. Vanha hakemistomuoto
+            # palauttaa False ja jatkaa suoraan vertailuun.
+            try:
+                unpack_delivery_envelope(
+                    inbox_root,
+                    f"deliveries/{cleanup_delivery_id}/delivery.json",
+                )
+            except DeliveryEnvelopeError as error:
+                raise ReceiverError("inbox_delivery_envelope_invalid") from error
 
             archived_files = sorted(p for p in archived_package.rglob("*") if p.is_file())
             if not archived_files:
