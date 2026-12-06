@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.61  
+**Versio:** 1.0.62  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 6.12.2026
 
@@ -486,3 +486,10 @@ HTML-tuottajaprompti ohjeistaa tavoittelemaan saavutettavaa semanttista rakennet
 Tuottaja validoi valmiin paikallisen yhden tiedoston siirtokääreen JSON-syntaksin ennen GitHubiin lähettämistä. Tarkistus jäsentää täsmälleen lopullisen tiedoston JSON-jäsentimellä. Se ei tarkista kääreen skeemaa tai rakennetta eikä artefaktien base64-sisältöjä, tavukokoja tai SHA-256-tiivisteitä; nämä jäävät vastaanottajan vastuulle. GitHubiin lähetettyä tiedostoa ei lueta takaisin.
 
 A16:n koko Git-historian tietoturvaskannaus säilyttää raakasisällön salaisuus- ja henkilötietoskannauksen myös vastaanottajan karanteeniin siirtämille toimituksille. Jos sama virheellinen `delivery.json`-siirtokääre esiintyy karanteenipolussa, sen JSON-jäsennysvirhe ei yksin estä julkaisua. Muiden JSON- ja JSONL-tiedostojen jäsennysvirheet estävät edelleen tarkistuksen. Karanteenin alkuperäisiä tiedostoja tai Git-historiaa ei muuteta.
+
+
+## 1.0.62 Inbox-siivous yhden JSON-tiedoston toimitusmallissa — 6.12.2026
+
+Julkaisun jälkeinen inbox-siivous käsittelee nykyisen yhden tiedoston toimitussopimuksen mukaiset toimitukset oikein. Inbox-haarassa oleva `deliveries/{delivery_id}/delivery.json` on JSON-siirtokääre, kun taas arkistossa säilytetään vastaanottimen purkama sisäinen paketti. Ennen sisältövertailua siivous purkaa inboxin kääreen paikalliseen väliaikaiseen checkoutiin samalla vastaanottimen purkutoiminnolla, joka tarkistaa base64-payloadit, koot ja SHA-256-tiivisteet. Sen jälkeen arkiston ja inboxin puretun paketin tiedostot sekä tavut verrataan täsmällisesti.
+
+Vasta tämän vertailun, hyväksytyn toimitustilan, arkistoidun julkaisutilan ja varmennetun julkisen main-revision jälkeen inbox-paketin tiedostot voidaan poistaa. Virheellinen kääre, puuttuva arkistotiedosto, sisältöero tai julkaisuvarmennuksen epäonnistuminen pysäyttää siivouksen turvallisesti eikä poista inbox-toimitusta. Vanha hakemistomuotoinen inbox-toimitus säilyy yhteensopivana. Regressiotestit käyttävät ensisijaisesti nykyistä JSON-kääremuotoa ja kattavat myös virheellisen kääreen sekä arkisto-/inbox-sisältöeron.
