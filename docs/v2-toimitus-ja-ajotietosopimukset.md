@@ -294,7 +294,7 @@ V2-tapahtumaskeema määrittelee yhteisen envelope-rakenteen ja ehdolliset viitt
 - muutoksen soveltaminen, palautus ja varmennus;
 - tekninen yritys ja uudelleenyritys.
 
-Tuottajan claim-, lease-, heartbeat- ja handoff-tapahtumia ei käytetä. Tuottajan toimituksesta kirjataan vastaanottajan tapahtumahistoriaan normaali toimituksen vastaanotto (`delivery_received`) ja sitä seuraavat validointi-, arkistointi- ja julkaisuvaiheet. Tapahtumat ovat append-only; tuottajan tutkimustyö ei päivitä vastaanottajan run- tai tapahtumatietoja.
+Tuottajan claim-, lease-, heartbeat- ja handoff-tapahtumia ei käytetä. Tuottajan toimituksesta kirjataan vastaanottajan tapahtumahistoriaan normaali toimituksen vastaanotto (`delivery_received` ja sitä seuraavat validointi-, arkistointi- ja julkaisuvaiheet. Tapahtumat ovat append-only; tuottajan tutkimustyö ei päivitä vastaanottajan run- tai tapahtumatietoja.
 
 ## 6. Säilytys ja yhteensopivuus
 
@@ -335,9 +335,9 @@ Vaiheet voidaan valmistella osittain rinnakkain, mutta production-tehtävää ei
 - **1.0.29 – 3.12.2026:** toimitusskeema 2.2.0 lisää julkaisupyyntöön pakollisen, julkaisun nimestä johdetun `publication_id`-slugin. Tuottaja muodostaa saman tunnisteen saman aihe–tehtävätyyppi-kokonaisuuden samannimiselle tutkimukselle kaikissa ajoissa. HTML käyttää sitä pysyvänä hakemistona ja RSS GUIDina; vanhat UUID-tunnisteet säilyvät yhteensopivina.
 
 
-- **1.0.28 – 3.12.2026:** inboxin siivous tarkistaa julkaisun main-commitin olevan nykyisen main-HEADin esi-isä (`git merge-base --is-ancestor`) ja varmentaa julkaisutiedoston SHA-256:n. Myöhemmät, julkaisua muuttamattomat main-commitit eivät estä turvallista siivousta.
+- **1.0.28 – 3.12.2026:** inboxin siivous tarkistaa julkaisun main-commitin olevan nykyisen main-HEADin esi-isä (`git merge-base --is-ancestor` ja varmentaa julkaisutiedoston SHA-256:n. Myöhemmät, julkaisua muuttamattomat main-commitit eivät estä turvallista siivousta.
 
-- **1.0.27 – 3.12.2026:** Pages-varmennustyön arkisto-CAS-kirjoituksen odotettu HEAD luetaan nyt arkistorepositorion työhakemistossa (`git rev-parse origin/arkisto`), ei virheellisesti alihakemiston polulla. Näin julkisen sisällön onnistuneen SHA-256-varmennuksen tulos saadaan kirjattua kanoniseen run- ja tapahtumahistoriaan.
+- **1.0.27 – 3.12.2026:** Pages-varmennustyön arkisto-CAS-kirjoituksen odotettu HEAD luetaan nyt arkistorepositorion työhakemistossa (`git rev-parse origin/arkisto`, ei virheellisesti alihakemiston polulla. Näin julkisen sisällön onnistuneen SHA-256-varmennuksen tulos saadaan kirjattua kanoniseen run- ja tapahtumahistoriaan.
 
 - **1.0.25 – 3.12.2026:** inboxin poisto siirrettiin vastaanotosta julkaisuvaiheeseen. Uusi `cleanup_published_inbox.py` tarkistaa arkiston hyväksytyn toimituksen, kanonisen julkaisutilan, main-haaran täsmällisen commitin ja julkaisutiedoston SHA-256:n sekä arkiston ja inboxin toimitustiedostojen tavutason yhtäpitävyyden. Inbox-commit tehdään CAS-suojatusti vasta kaikkien tarkistusten jälkeen; virheessä inbox säilyy.
 - **1.0.26 – 3.12.2026:** korvaavan toimituksen vastaanotto merkitsee aiemmat hyväksytyt toimitukset superseded-tilaan ja niiden keskeneräiset julkaisut superseded-tilaan. Run-viittausten tarkistus sallii nämä arkistoidut historialliset julkaisuviitteet mutta vaatii aktiivisen julkaisun viittaavan nykyiseen hyväksyttyyn toimitukseen. Superseded-tilan skeema ja vastaanottotestit lisättiin.
@@ -404,7 +404,7 @@ Vastaanoton XML-tarkistus ei enää tulkitse nimiavaruuden tunniste-URI:a HTTP-l
 
 Tuottaja toimittaa koko paketin yhtenä uutena JSON-tiedostona polkuun `deliveries/{delivery_id}/delivery.json`. Kääre sisältää `envelope_version`-version, alkuperäisen toimitusmetadatan `delivery`-kentässä sekä artefaktien tavut `artifacts`-taulukossa base64-koodattuina. Jokainen artefakti yksilöidään `artifact_id`-arvolla. Kääreen skeema on `schemas/delivery/delivery-envelope-v1.schema.json`.
 
-Artefaktien alkuperäinen media_type säilyy toimitusmetadatassa. Tekstimuotoinen XML (mukaan lukien RSS-itemin `application/xml`) kulkee JSON-merkkijonon sisällä base64-koodattuna UTF-8-tavujonona; JSON-kääre ei muuta eikä uudelleenkoodaa artefaktin sisältöä. Myös muut teksti- ja binääriartefaktit kulkevat samoina tavuina. SHA-256 ja size_bytes viittaavat aina dekoodattuihin alkuperäisiin artefaktitavuihin.
+Artefaktien alkuperäinen media_type säilyy toimitusmetadatassa. Tekstimuotoinen XML (mukaan lukien RSS-itemin `application/xml` kulkee JSON-merkkijonon sisällä base64-koodattuna UTF-8-tavujonona; JSON-kääre ei muuta eikä uudelleenkoodaa artefaktin sisältöä. Myös muut teksti- ja binääriartefaktit kulkevat samoina tavuina. SHA-256 ja size_bytes viittaavat aina dekoodattuihin alkuperäisiin artefaktitavuihin.
 
 Tuottaja luo tiedoston GitHub Contents API:n tiedostonluontitoiminnolla. Yhden uuden tiedoston luonti muodostaa yhden commitin eikä vaadi inbox-haaran nykyisen Git-puun SHA:ta. GitHub säilyttää haaran muut tiedostot. Polku on toimitustunnistekohtainen eikä sitä päivitetä. Jos vastaava polku on jo olemassa, tuottaja lukee sen: täsmälleen sama sisältö merkitsee aiemman toimituksen onnistuneeksi; eri sisältö on ristiriita, jota ei ylikirjoiteta. Tuottaja ei enää rakenna toimitusta usean blobin, puun ja commitin Git Data API -ketjuna.
 
@@ -425,7 +425,7 @@ Jos vastaanottajan tarkistuksessa payloadin koko tai tiiviste poikkeaa manifesti
 
 ## 1.0.48 Tuottajan RSS-item-XML:n hyväksyminen julkaisuadapterissa — 5.12.2026
 
-RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin artefaktina (`artifact_type: rss_item`, `media_type: application/xml`). Julkaisuadapteri validoi itemin XML-rakenteen, pakolliset kentät, GUID-tunnisteen ja `content:encoded`-HTML-fragmentin sekä lisää validoidun itemin kanoniseen RSS-syötteeseen. Itemissä ei sallita `link`-elementtiä. Julkaisuadapteri vastaa syötteen kanavametatiedoista, aggregoinnista ja idempotentista julkaisusta. Aiempi HTML-artefaktin syöttötapa säilyy yhteensopivana vanhoille toimituksille.
+RSS-tuottaja toimittaa RSS-julkaisua varten yhden itsenäisen `<item>`-elementin artefaktina (`artifact_type: rss_item`, `media_type: application/xml`. Julkaisuadapteri validoi itemin XML-rakenteen, pakolliset kentät, GUID-tunnisteen ja `content:encoded`-HTML-fragmentin sekä lisää validoidun itemin kanoniseen RSS-syötteeseen. Itemissä ei sallita `link`-elementtiä. Julkaisuadapteri vastaa syötteen kanavametatiedoista, aggregoinnista ja idempotentista julkaisusta. Aiempi HTML-artefaktin syöttötapa säilyy yhteensopivana vanhoille toimituksille.
 
 
 ## 1.0.51 Partial-tuloksen kattavuuskynnyksen täsmennys — 5.12.2026
