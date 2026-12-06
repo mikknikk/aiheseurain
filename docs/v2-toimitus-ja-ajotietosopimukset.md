@@ -1,7 +1,7 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.62  
-**Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
+**Versio:** 1.0.63  
+**Tila:** aktiivinen yhteinen toimitus- ja ajotietosopimus kaikille tehtäväluokille  
 **Päivitetty:** 6.12.2026
 
 ## 1. Tavoite
@@ -12,7 +12,7 @@ Toimitusten `task_ref`-rakenteessa välitetään määrityksen kanoninen tunnist
 
 Tämä dokumentti määrittelee yleiskäyttöisen tiedonkeruu- ja julkaisualustan v2-toimituksen, tulosartefaktit, julkaisupyynnöt, kanonisen ajotietueen ja tapahtumahistorian.
 
-Tehtäväpyynnön v2 (#310–#311) erottaa jo tracking-, production- ja maintenance-tehtäväluokat. Nykyiset toimitus- ja ajotietosopimukset ovat kuitenkin v1-mallia, jossa tracking ja maintenance ovat erikseen kuvattuja mutta production-luokkaa ei voida esittää täydellisesti.
+Tehtäväpyyntö- ja run-sopimukset ovat versiota 2.0.0, tapahtumasopimus on versiota 2.0.0 ja toimitussopimus on versiota 2.3.0. Kaikki kolme tehtäväluokkaa käyttävät samaa toimitus- ja ajotietomallia; tehtäväluokka määrää vain luokkakohtaisen tulosrakenteen.
 
 V2:n tarkoitus ei ole tehdä RSS:stä yleisen järjestelmän ydintä. Yksi ajo voi tuottaa rakenteisia aineistoja, dokumentteja, HTML-sivuja, kuvia tai muita tyypitettyjä artefakteja sekä nolla tai useita julkaisuja eri kohteisiin.
 
@@ -190,15 +190,13 @@ Vastaanottaja käsittelee toimituksen ja päivittää aktiivisen runin main-haar
 
 Haarojen välinen siirto ei ole atominen. Arkistokopiointi ja sen CAS-commit tehdään ensin; main-cleanup vasta arkistokopion takaisinluvun ja tiivisteiden varmennuksen jälkeen. Jos arkistocommit onnistuu mutta cleanup epäonnistuu, mainin operatiiviset tietueet säilyvät ja sama arkistointi voidaan varmentaa idempotentisti uudelleen. Vasta onnistunut cleanup vapauttaa jonon seuraavalle tehtävälle.
 
-**Käyttöönoton rajaus:** ohjelmistorepon toteutus on päivitetty tähän malliin. Instanssirepon ohjelmistokiinnitys ja aktiivisen tehtävän migraatio päivitetään erikseen. ChatGPT:n ajoitettua tehtävää ei ole luotu eikä tuottajaa aktivoitu. V1 ja ulkoinen cron pysyvät ennallaan.
+**Nykytila 6.12.2026:** V2-only-migraatio on tehty ja ChatGPT-tuottajatehtävä sekä ulkoinen cron ovat käytössä. Ensimmäisen Muumi-pilotin tuotantoketjussa on korjattu JSON-siirtokääreen ja inbox-siivouksen yhteensopivuus. Korjauksen tuotantovarmennus odottaa seuraavaa normaalia cron-kierrosta. Katso [V2-only-migraatio](v2-only-migraatio.md) ja [ulkoinen cron](external-cron-trigger.md).
 
 #### 4.3.1 Haarojen välinen julkaisuprotokolla
 
 Julkaisu toteutetaan pysyvään intentioon perustuvana, eteenpäin palautuvana monivaiheisena protokollana. Kahden haaran välille ei väitetä muodostuvan atomista transaktiota. Uuden main-tallennusmallin tehtävä/run/event-tila pysyy main-haarassa terminaaliarkistointiin asti; arkistohaara sisältää erillisen julkaisuintention ja muuttumattomat toimituspaketit.
 
 
-
-Julkaisu toteutetaan pysyvään intentioon perustuvana, eteenpäin palautuvana monivaiheisena protokollana. Kahden haaran välille ei väitetä muodostuvan atomista transaktiota. Aktiivisen tehtävän run- ja tapahtumatila säilyy main-haarassa koko julkaisuketjun ajan. Arkistohaaraan tallennetaan erillinen muuttumaton julkaisuaie sekä jo käsittelyn aikana arkistoidut toimituspaketit.
 
 1. **Valmistele julkaisu ja arkistoi intentio.** Julkaisuvalmistelu lukee aktiivisen runin ja tapahtumat main-haarasta sekä hyväksytyn toimituspaketin arkistohaarasta. Se tarkistaa hyväksynnän, julkaisukohteen, artefaktiviittaukset, julkisuusrajat ja adapterin. Se muodostaa julkaisuyksikön käyttäen tehtävän instance_revision-määrityssnapshotia sekä tallentaa content_digest-tiivisteen. Ohjelmistokoodi luetaan aina ohjelmistorepon main-haarasta. HTML-julkaisussa yksikkö on koko muuttumaton tiedosto; RSS-julkaisussa se on yksittäinen GUIDilla yksilöity item. Adapteri voi lisäksi palauttaa payload_digest-tiivisteen aggregaattitiedostolle. Runin publication-tila ja `publication_started`-tapahtuma päivitetään main-haarassa. Erillinen intentiotietue `publication-intents/{publication_id}.json` tallennetaan arkistohaaraan ja varmennetaan ennen julkista kirjoitusta. Intentio ei sisällä tehtävän runia tai tapahtumahistoriaa. RSS-adapterissa publication_id luodaan UUIDv4-tunnisteena ja sitä käytetään myös RSS-itemin GUIDina.
 
@@ -228,14 +226,14 @@ Vastaanoton kokorajat voidaan kiinnittää tehtäväpyynnön `resolved_config.re
 
 Nykyinen vastaanoton sisältöportti tarkistaa yleiset salaisuus- ja tunnistemallit, yksityiset rakenteiset kentät, vaaralliset URL-skeemat, JSON-muodon sekä XML/SVG-muodon. Se toimii fail-closed-periaatteella. XML:n HTTP-osoitteet tarkistetaan jäsennetystä sisällöstä ja attribuuttiarvoista; XML-nimiavaruuksien tunniste-URI:t eivät ole linkkejä eivätkä aiheuta varoitusta. Varsinaiset HTTP-linkit havaitaan edelleen. Löydökset luokitellaan: critical/high estävät hyväksynnän, warning vaatii ihmisen päätöksen ja note tallennetaan informatiivisena havaintona. A16:n koko julkisen repositorion, Git-historian, riippuvuuksien ja lopullisten julkaisuartefaktien tarkistus on edelleen erillinen julkaisuvaiheen portti vaiheessa 11.
 
-Tämä malli ei aktivoi v2-tehtäväjonoa tai tuottajaa eikä muuta v1:n `main`-haaran tehtäväpyyntöä, ajastuksia tai promptteja.
+Orkestrointi ja tuottaja ovat käytössä erillisinä prosesseina. Tuottaja toimittaa vain `inbox`-haaraan; ulkoinen cron käynnistää vastaanoton, julkaisun ja terminaaliarkistoinnin.
 
 
 ### 4.3.2 Itsenäinen HTML-julkaisuadapteri
 
 HTML-adapteri muodostaa yhdestä hyväksytystä text/html-artefaktista itsenäisen HTML5-julkaisun. Se ei tarvitse RSS-itemiä tai syötetiedostoa. Julkaisupolku on aina `publications/{topic_id}/{task_type}/{publication_id}/index.html`. Aihe- ja tehtävätyyppitunnisteet tulevat toimituspaketin `task_ref`-objektista; tuotantotoimituksen `topic_id` on pakollinen toimitusskeemassa 2.1.0. Tunnisteet validoidaan turvallisiksi hakemistokomponenteiksi. Täysi publication_id säilyy kanonisessa run-tietueessa ja HTML-metatiedoissa. Toimitusskeemassa 2.2.0 HTML-julkaisun `publication_id` johdetaan tutkimuksen nimestä. Sama tutkimus samassa aihe–tehtävätyyppi-kokonaisuudessa säilyttää saman tunnisteen myös myöhemmissä ajoissa: uusi ajo laajentaa samaa HTML-sivua samaan polkuun. Päivitetty tiedosto kirjoitetaan uutena main-commitina, joten aiemmat versiot säilyvät Git-historiassa ja alkuperäiset toimitusartefaktit arkistossa. Saman ajon retry tarkistaa edelleen julkaisuintention sisältötiivisteen ja hylkää muuttuneen payloadin. HTML-adapteri tarkistaa lisäksi, että slug vastaa julkaisun näkyvää otsikkoa; jos eri otsikot tuottaisivat saman slug-polun, julkaisu pysähtyy törmäysvirheeseen eikä korvaa toista tutkimusta. Vanhojen toimitusskeemaversioiden UUID-julkaisut säilyvät luettavina. RSS-itemit käyttävät erillisiä UUIDv4-publication_id-tunnisteita ja pysyvät append-only; myöhempi tutkimuspäivitys tuottaa uuden RSS-itemin.
 
-Tuottajan HTML-artefakti on fragmentti, ei kokonainen HTML-dokumentti. Adapteri hyväksyy vain koodissa ja testeissä määritellyn semanttisten elementtien ja attribuuttien allowlistin. Scriptit, tyylit, kuvat, SVG, iframe-kehykset, lomakkeet, tapahtumankäsittelijät, tuntemattomat attribuutit ja ulkoiset resurssit hylätään. Linkeissä sallitaan HTTPS, mailto, sivunsisäiset ankkurit ja turvalliset suhteelliset polut; HTTP-, javascript-, data- ja traversal-polut hylätään. Linkillä on oltava näkyvä tekstisisältö. Otsikkotasoja ei saa hypätä, fragmentissa ei sallita h1-elementtiä, ja virheellinen sisäkkäisyys tai sulkematon elementti hylätään.
+Tuottajan HTML-artefakti on fragmentti, ei kokonainen HTML-dokumentti. Adapteri hyväksyy vain koodissa ja testeissä määritellyn semanttisten elementtien ja attribuuttien allowlistin. Scriptit, tyylit, kuvat, SVG, iframe-kehykset, lomakkeet, tapahtumankäsittelijät, tuntemattomat attribuutit ja ulkoiset resurssit hylätään. Linkeissä sallitaan HTTPS, mailto, sivunsisäiset ankkurit ja turvalliset suhteelliset polut; HTTP-, javascript-, data- ja traversal-polut hylätään. Linkillä on oltava näkyvä tekstisisältö. Fragmentissa ei sallita h1-elementtiä. Julkaisija muuntaa ensimmäisen sisältöotsikon h2-tasolle ja tiivistää myöhemmät otsikkotasohypyt enintään yhden tason nousuksi. Otsikkotasohypyt eivät estä julkaisua; muu virheellinen sisäkkäisyys tai sulkematon elementti hylätään.
 
 Adapteri ei korjaa virheellistä HTML:ää hiljaisesti. Se jäsentää fragmentin, tarkistaa rakenteen ja attribuutit, pakenee tekstin ja attribuutit sekä sarjoittaa tuloksen deterministisesti. Se muodostaa turvallisen sivurungon, jossa on kielimääritys, viewport, tiukka Content-Security-Policy, ohita sisältöön -linkki, yksi h1, semanttinen main/article-rakenne, luettava typografia ja taulukoiden perustyylit. Ulkoisia skriptejä, fontteja tai kuvia ei ladata.
 
@@ -471,7 +469,7 @@ RSS-item-XML-artefaktin ensisijainen tyyppinimi on `rss_item`. Julkaisuadapteri 
 RSS-itemin `<guid>`-elementin sisältö on täsmälleen julkaisupyynnön `publication_id`-arvo, joka on UUIDv4-merkkijono ilman etuliitettä tai muuta lisäosaa. Nimestä muodostettu slug kuuluu vain HTML-julkaisun tunnisteeksi eikä sitä hyväksytä RSS-itemin GUID-arvoksi. RSS-julkaisuadapteri vaatii julkaisupyynnön tunnisteeksi UUIDv4:n ja asettaa sen itemin GUID-arvoksi myös silloin, kun tuottajan itemissä on virheellinen tai eri GUID. Näin vastaanotin korjaa tuottajan tunnisteen eikä julkaise virheellistä GUID-arvoa. Olemassa olevan syötteen GUID-arvojen on oltava UUIDv4-muotoisia. HTML-julkaisun slug-tunnisteiden tuki säilyy erillisenä. Tuottajaprompti ja regressiotestit vastaavat tätä erottelua.
 
 
-## 1.0.59 HTML-fragmentin ensimmäinen otsikkotaso — 5.12.2026
+## 1.0.59 HTML-fragmentin ensimmäinen otsikkotaso — 5.12.2026 (korvattu versiossa 1.0.60)
 
 HTML-julkaisun sisältöfragmentti saa alkaa millä tahansa otsikkotasolla h2–h6. Otsikkotasojen väliin jäävien tasojen tarkistus tehdään vasta ensimmäisen otsikon jälkeen. Näin RSS-itemin tavanomainen h3-alkuinen `content:encoded` hyväksytään, mutta myöhemmät virheelliset tasohypyt estetään edelleen. Lisätty regressiotesti h3-alkuiselle fragmentille.
 
@@ -493,3 +491,8 @@ A16:n koko Git-historian tietoturvaskannaus säilyttää raakasisällön salaisu
 Julkaisun jälkeinen inbox-siivous käsittelee nykyisen yhden tiedoston toimitussopimuksen mukaiset toimitukset oikein. Inbox-haarassa oleva `deliveries/{delivery_id}/delivery.json` on JSON-siirtokääre, kun taas arkistossa säilytetään vastaanottimen purkama sisäinen paketti. Ennen sisältövertailua siivous purkaa inboxin kääreen paikalliseen väliaikaiseen checkoutiin samalla vastaanottimen purkutoiminnolla, joka tarkistaa base64-payloadit, koot ja SHA-256-tiivisteet. Sen jälkeen arkiston ja inboxin puretun paketin tiedostot sekä tavut verrataan täsmällisesti.
 
 Vasta tämän vertailun, hyväksytyn toimitustilan, arkistoidun julkaisutilan ja varmennetun julkisen main-revision jälkeen inbox-paketin tiedostot voidaan poistaa. Virheellinen kääre, puuttuva arkistotiedosto, sisältöero tai julkaisuvarmennuksen epäonnistuminen pysäyttää siivouksen turvallisesti eikä poista inbox-toimitusta. Vanha hakemistomuotoinen inbox-toimitus säilyy yhteensopivana. Regressiotestit käyttävät ensisijaisesti nykyistä JSON-kääremuotoa ja kattavat myös virheellisen kääreen sekä arkisto-/inbox-sisältöeron.
+
+
+## 1.0.63 Nykyisen toimintamallin dokumentaation yhtenäistäminen — 6.12.2026
+
+Täsmennettiin, että V2-toimitus- ja ajotietosopimus on aktiivinen kaikille tehtäväluokille. Päivitettiin käyttöönoton tila vastaamaan käytössä olevaa ChatGPT-tuottajatehtävää ja ulkoista cron-orkestrointia. HTML-julkaisun otsikkotasojen normalisointi kuvataan toteutuksen mukaisesti: tasohypyt normalisoidaan eivätkä ne estä julkaisua. Aiempi rinnakkaisen V1/V2-käyttöönoton kuvaus poistettiin aktiivisesta osuudesta.
