@@ -43,11 +43,11 @@ Aktiivisen tehtävän muodostamisen jälkeen tehdyt muutokset nykyiseen instanss
 - Ohjelmistorepositorio `mikknikk/aiheseurain` sisältää yhteisen koodin, skeemat, testit, promptit, käyttöliittymät ja uudelleenkäytettävät työnkulut.
 - Instanssirepositorio `mikknikk/aiheseuranta` sisältää kyseisen instanssin määritykset, tehtävät, toimitukset, ajohistorian ja julkaisut.
 - Instanssin työnkulut käyttävät ohjelmistorepon `main)-haaraa `@main)-viittauksella. Käytetty ohjelmistorevisio kirjataan tehtävän muodostamisen yhteydessä.
-- Instanssikohtaista repositorion nimeä ei tallenneta yhteisiin ohjelmistopromptteihin; tuottajan käynnistimessä käytetään yhtä `INSTANCE_REPOSITORY)-asetusta.
+- Instanssikohtaista repositorion nimeä ei tallenneta yhteisiin ohjelmistopromptteihin; tuottajan käynnistimessä käytetään yhtä `INSTANCE_REPOSITORY`-asetusta.
 
 ## 6. Tuottaja ja toimitus
 
-ChatGPT:n ajoitettu tehtävä toimii nykyisenä raportintuottajana. Tuottaja lukee aktiivisen tehtävän, tekee tehtävän mukaisen työn ja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox)-haaraan.
+ChatGPT:n ajoitettu tehtävä toimii nykyisenä raportintuottajana. Tuottaja lukee aktiivisen tehtävän, tekee tehtävän mukaisen työn ja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox`-haaraan.
 
 Tuottajan vastuut:
 - tehtävän laajuuden ja asetusten noudattaminen;
@@ -80,9 +80,9 @@ Virhe pysäyttää myöhemmät vaiheet. Seuraava normaali cron-kerta jatkaa tall
 Julkaisu on vastaanottajan toiminto. Yksi ajo voi tuottaa nolla tai useita julkaisuja eri kohteisiin. Julkaisematon artefakti voidaan silti arkistoida.
 
 RSS on yksi julkaisumuoto:
-- RSS-itemin `guid)-elementin sisältö on täsmälleen UUIDv4-julkaisun tunniste ilman etuliitettä tai muuta lisäosaa.
-- RSS-item ei sisällä `link)-elementtiä; lähdelinkit sisällytetään itemin sisältöön.
-- Itemin HTML-sisältö tallennetaan `content:encoded)-kenttään.
+- RSS-itemin `guid`-elementin sisältö on täsmälleen UUIDv4-julkaisun tunniste ilman etuliitettä tai muuta lisäosaa.
+- RSS-item ei sisällä `link`-elementtiä; lähdelinkit sisällytetään itemin sisältöön.
+- Itemin HTML-sisältö tallennetaan `content:encoded`-kenttään.
 - Aiemmat itemit säilyvät muuttumattomina. Korjaus tai täydennys julkaistaan uutena iteminä.
 
 HTML-julkaisun sisältö tarkistetaan turvallisen semanttisen rakenteen varmistamiseksi. Otsikkotasohypyt normalisoidaan julkaisussa eivätkä ne yksin estä julkaisemista.
