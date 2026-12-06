@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import subprocess
@@ -57,10 +58,50 @@ def prepare_snapshot(
 
         run_id = task["run_id"]
         source_run = instance_root / "data/producer/runs" / run_id
+        target_run = snapshot_root / "data/producer/runs" / run_id
+        target_run.parent.mkdir(parents=True, exist_ok=True)
         if source_run.is_dir():
-            target_run = snapshot_root / "data/producer/runs" / run_id
-            target_run.parent.mkdir(parents=True, exist_ok=True)
             shutil.copytree(source_run, target_run)
+        else:
+            staging_path = (
+                instance_root
+                / "data/producer/.queue-staging"
+                / f"{run_id}.json"
+            )
+            if not staging_path.is_file():
+                raise FileNotFoundError(
+                    f"active task run is missing and no queue staging record exists: {run_id}"
+                )
+            staging = json.loads(staging_path.read_text(encoding="utf-8"))
+            task_digest = hashlib.sha256(task_path.read_bytes()).hexdigest()
+            if staging.get("task_sha256") != task_digest:
+                raise ValueError("queue staging task digest does not match active task")
+            staged_run = staging.get("run")
+            staged_events = staging.get("events")
+            if not isinstance(staged_run, dict) or not isinstance(staged_events, list):
+                raise ValueError("queue staging record has no valid run/events")
+            task_reference = staged_run.get("task_request")
+            if not isinstance(task_reference, dict):
+                raise ValueError("queue staging run has no task_request")
+            if (
+                task_reference.get("repository") != "instance"
+                or task_reference.get("path") != "data/producer/tehtava.json"
+                or task_reference.get("revision") not in {"0" * 40, current_revision}
+            ):
+                raise ValueError("queue staging run has an invalid task reference")
+            task_reference["revision"] = current_revision
+            target_run.mkdir(parents=True, exist_ok=True)
+            (target_run / "run.json").write_text(
+                json.dumps(staged_run, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            (target_run / "events.jsonl").write_text(
+                "".join(
+                    json.dumps(event, ensure_ascii=False, separators=(",", ":")) + "\\n"
+                    for event in staged_events
+                ),
+                encoding="utf-8",
+            )
 
         validation_root = snapshot_root
 
