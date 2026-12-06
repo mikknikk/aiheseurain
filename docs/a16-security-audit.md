@@ -24,6 +24,8 @@ Arkistohaaran allowlist sisältää muuttumattomat toimituspaketit, tehtävä-/r
 
 Skannaus tunnistaa muun muassa salaisuuksia, JSON- ja JSONL-aineistojen yksityisiä kenttiä, tarkistussummalla validoitavia suomalaisia henkilötunnuksia, puhelinnumeroita, sähköpostiosoitteita ja yksityisverkon URL-osoitteita. Se estää myös symboliset linkit, alirepositorion viitteet, suoritettavat tiedostot, Git LFS -sisällöt sekä liian suuret tai binääriset tarkistamattomat tiedostot.
 
+Rajattu yhteensopivuuspoikkeus koskee vain virheellistä JSON-syntaksia sisältävää toimitustiedostoa `quarantine/{delivery_id}/{revision}/delivery.json`, kun sama blob on myös arkistoitu kyseiseen quarantine-polkuun. Tällainen jo hylätty toimitus ei yksin estä julkaisua. Raakasisällön salaisuus- ja henkilötietoskannaus tehdään silti normaalisti, ja virheellinen JSON muissa poluissa estää tarkistuksen.
+
 Kriittiset ja korkeat löydökset estävät tarkistuksen. Raportti sisältää löydöksen koodin, vakavuuden, polun ja blob-tunnisteen, ei löydetyn salaisuuden tai henkilötiedon arvoa. Skanneri ei korjaa aineistoa eikä kirjoita Git-historiaa uudelleen.
 
 ## 3. Riippuvuudet ja GitHub Actions
