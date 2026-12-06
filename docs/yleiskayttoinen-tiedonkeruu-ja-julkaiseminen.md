@@ -1,8 +1,8 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
 **Versio:** 1.0.8  
-**Päiväys:** 4.12.2026  
-**Tila:** hyväksytty arkkitehtuuriperiaate; V2 on ainoa aktiivinen tavoite- ja toteutusmalli, ja V1:n poistaminen etenee dokumentin [V2-only-migraatio](v2-only-migraatio.md) mukaisesti  
+**Päiväys:** 6.12.2026  
+**Tila:** hyväksytty arkkitehtuuriperiaate; V2 on ainoa aktiivinen toimintamalli ja V1:n aktiivinen toteutus on poistettu dokumentin [V2-only-migraatio](v2-only-migraatio.md) mukaisesti  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
 ## 1. Tarkoitus
