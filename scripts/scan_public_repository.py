@@ -132,7 +132,7 @@ def _scan_blob(data: bytes, paths: set[str], object_id: str) -> list[dict[str, s
     # muuttumattomana historiassa. Sen JSON-syntaksin tarkisti jo vastaanotin;
     # historiallinen raakasisältö skannataan silti yllä salaisuuksien varalta.
     quarantined_delivery_envelope = any(
-        re.fullmatch(r"quarantine/[^/]+/[^/]+/delivery\\.json", path)
+        re.fullmatch(r"quarantine/[^/]+/[^/]+/delivery\.json", path)
         for path in paths
     )
     structured_paths = [path for path in paths if path.lower().endswith((".json", ".jsonl"))]
