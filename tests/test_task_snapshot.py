@@ -55,7 +55,7 @@ class PrepareTaskSnapshotTests(unittest.TestCase):
             }
             task_path = root / "data/producer/tehtava.json"
             task_path.parent.mkdir(parents=True)
-            task_bytes = (json.dumps(task, separators=(",", ":")) + "\\n").encode()
+            task_bytes = (json.dumps(task, separators=(",", ":")) + "\n").encode()
             task_path.write_bytes(task_bytes)
 
             staging_path = root / "data/producer/.queue-staging/run-staging.json"
@@ -109,7 +109,7 @@ class PrepareTaskSnapshotTests(unittest.TestCase):
                 (snapshot / "data/producer/runs/run-staging/events.jsonl").read_text(
                     encoding="utf-8"
                 ),
-                '{"run_id":"run-staging","sequence":1}\\n',
+                '{"run_id":"run-staging","sequence":1}\n',
             )
 
     def test_active_task_uses_pinned_files_and_current_task_run(self) -> None:
