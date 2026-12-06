@@ -34,7 +34,7 @@ Tehtäväluokan valinta määrää luokkakohtaisen tulosrakenteen. Yleinen sisä
 
 Instanssin määritykset erottavat aiheen, tehtävätyypin, profiilin, lähderekisterin, production-tehtävän ja maintenance-tehtävän. Niiden väliset suhteet määritellään tunnisteilla ja validoiduilla viitteillä.
 
-Jonotus muodostaa kaikille tehtäväluokille saman tehtäväpyynnön ja run-tietueen. Kerrallaan on enintään yksi aktiivinen tehtävä. Tehtäväpyyntö sisältää ratkaistut asetukset ja muuttumattomiin instanssirevisioihin sidotut syöte- ja ohjeviitteet.
+Jonotus muodostaa kaikille tehtäväluokille saman tehtäväpyynnön ja run-tietueen. Kerrallaan on enintään yksi aktiivinen tehtävä. Tehtäväpyyntö sisältää ratkaistut asetukset ja muuttumattomiin instanssirevisioihin sidotut syöte- ja ohjeviitteet. Lähdehaku voi käyttää lähderekisterin ulkopuolisia lähteitä, jos tehtävän asetukset sen sallivat. Pysyvät lähderekisterimuutokset edellyttävät erillistä ihmisen hyväksyntää; tuottaja ei muuta rekisteriä automaattisesti.
 
 Aktiivisen tehtävän muodostamisen jälkeen tehdyt muutokset nykyiseen instanssihaaraan eivät muuta jo muodostettua tehtävää. Muutokset vaikuttavat seuraaviin tehtäviin.
 
