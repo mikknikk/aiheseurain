@@ -84,7 +84,7 @@ Tavoiteltavat periaatteet:
 - Tehtävän alkuperäinen tavoite ja rajaus säilyvät lähtökohtana. Jos niitä muutetaan, muutos kuvataan erikseen eikä sitä esitetä pelkkänä aineiston täydennyksenä.
 - Uuden ajon on erotettava aidosti uusi tieto aiemmasta toistetusta sisällöstä ja tuotava esiin myös aiempien johtopäätösten mahdolliset muutokset sekä niiden perusteet.
 
-Tämä on jatkokehitykseen kirjattu ominaisuus, ei nykyisen V2-toteutuksen tai käynnissä olevan jäkälätutkimuksen vaatimus. Sen toteutus edellyttää myöhemmin täsmennettävää tehtäväpyynnön syöteviittausten, aineistojen alkuperäketjun, julkaisujen versioinnin ja käyttöliittymien suunnittelua. Ominaisuus on luetteloitu keskitettyyn [Jatkokehitysrekisteriin](jatkokehitysrekisteri.md), joka on myöhempien ominaisuuksien kanoninen luettelo. Tämä periaate ei muuta nykyisiä tehtäväpyyntöjä, automaatioita tai julkaisuja.
+Tämä on jatkokehitykseen kirjattu ominaisuus, ei nykyisen V2-toteutuksen tai nykyisen toteutuksen vaatimus. Sen toteutus edellyttää myöhemmin täsmennettävää tehtäväpyynnön syöteviittausten, aineistojen alkuperäketjun, julkaisujen versioinnin ja käyttöliittymien suunnittelua. Ominaisuus on luetteloitu keskitettyyn [Jatkokehitysrekisteriin](jatkokehitysrekisteri.md), joka on myöhempien ominaisuuksien kanoninen luettelo. Tämä periaate ei muuta nykyisiä tehtäväpyyntöjä, automaatioita tai julkaisuja.
 
 Julkiseen Pages-sivustoon viedään vain erikseen muodostettu ja validoitu julkinen julkaisu- ja käyttöliittymäaineisto. Raakoja toimituksia, sisäisiä ajotietoja, lähderekisterin mahdollisesti ei-julkisia tietoja tai muita sisäisiä tiedostoja ei julkaista sellaisinaan. Julkaisun muodostaminen ja tietoturvatarkistus kuuluvat deterministiseen vastaanotto- ja julkaisukerrokseen.
 
