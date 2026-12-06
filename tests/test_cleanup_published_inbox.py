@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 from scripts.cleanup_published_inbox import cleanup_published_inbox
+from scripts.delivery_envelope import create_delivery_envelope
 from scripts.v2_receiver import ReceiverError
 
 
@@ -23,33 +24,47 @@ class PublishedInboxCleanupTests(unittest.TestCase):
         delivery_id = "123e4567-e89b-42d3-a456-426614174000"
         run_id = "run-1"
         publication_id = "223e4567-e89b-42d3-a456-426614174000"
+        artifact = b"<p>report</p>"
         delivery = {
             "delivery_id": delivery_id,
             "run_id": run_id,
             "artifacts": [{
                 "artifact_id": "report",
                 "path": f"deliveries/{delivery_id}/artifacts/report.html",
+                "size_bytes": len(artifact),
+                "sha256": hashlib.sha256(artifact).hexdigest(),
             }],
         }
-        files = {
-            "delivery.json": json.dumps(delivery, indent=2) + "\n",
-            "artifacts/report.html": "<p>report</p>",
-        }
         archived_package = archive / "deliveries" / run_id / delivery_id
+        archived_package.mkdir(parents=True)
+        (archived_package / "delivery.json").write_text(
+            json.dumps(delivery, indent=2) + "\n", encoding="utf-8"
+        )
+        artifact_path = archived_package / "artifacts" / "report.html"
+        artifact_path.parent.mkdir()
+        artifact_path.write_bytes(artifact)
+
+        # Inboxissa on vain nykyisen sopimuksen mukainen JSON-kääre.
         inbox_package = inbox / "deliveries" / delivery_id
-        for relative, value in files.items():
-            for package in (archived_package, inbox_package):
-                path = package / relative
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(value, encoding="utf-8")
+        inbox_package.mkdir(parents=True)
+        envelope = create_delivery_envelope(delivery, {"report": artifact})
+        (inbox_package / "delivery.json").write_text(
+            json.dumps(envelope, indent=2) + "\n", encoding="utf-8"
+        )
 
         superseded_id = "aabbccdd-eeff-4a11-8b22-334455667788"
+        superseded_delivery = {"delivery_id": superseded_id, "run_id": run_id, "artifacts": []}
         superseded_archive = archive / "deliveries" / run_id / superseded_id
+        superseded_archive.mkdir(parents=True)
+        (superseded_archive / "delivery.json").write_text(
+            json.dumps(superseded_delivery, indent=2) + "\n", encoding="utf-8"
+        )
         superseded_inbox = inbox / "deliveries" / superseded_id
-        for package in (superseded_archive, superseded_inbox):
-            path = package / "delivery.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"delivery_id": superseded_id, "run_id": run_id}), encoding="utf-8")
+        superseded_inbox.mkdir(parents=True)
+        superseded_envelope = create_delivery_envelope(superseded_delivery, {})
+        (superseded_inbox / "delivery.json").write_text(
+            json.dumps(superseded_envelope, indent=2) + "\n", encoding="utf-8"
+        )
 
         public_path = "publications/topic-a/research/" + publication_id + "/index.html"
         public_file = public / public_path
@@ -95,10 +110,9 @@ class PublishedInboxCleanupTests(unittest.TestCase):
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
         return archive, public, inbox, manifest_path, main_revision, delivery_id
 
-    def test_removes_inbox_only_after_archive_and_main_match(self):
+    def test_removes_json_envelopes_only_after_archive_and_main_match(self):
         with tempfile.TemporaryDirectory() as temp:
-            values = self.fixture(Path(temp))
-            archive, public, inbox, manifest, revision, delivery_id = values
+            archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
             removed = cleanup_published_inbox(archive, public, inbox, manifest, revision)
             self.assertEqual(len(removed), 3)
             self.assertFalse((inbox / "deliveries" / delivery_id).exists())
@@ -146,13 +160,23 @@ class PublishedInboxCleanupTests(unittest.TestCase):
                 cleanup_published_inbox(archive, public, inbox, manifest, revision)
             self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
 
-    def test_archive_inbox_mismatch_preserves_inbox(self):
+    def test_archive_inbox_payload_mismatch_preserves_envelope(self):
         with tempfile.TemporaryDirectory() as temp:
             archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
-            (inbox / "deliveries" / delivery_id / "artifacts" / "report.html").write_text("tampered")
+            archive_artifact = next((archive / "deliveries" / "run-1" / delivery_id).rglob("report.html"))
+            archive_artifact.write_text("tampered archive", encoding="utf-8")
             with self.assertRaisesRegex(ReceiverError, "inbox_archive_content_mismatch"):
                 cleanup_published_inbox(archive, public, inbox, manifest, revision)
             self.assertTrue((inbox / "deliveries" / delivery_id / "delivery.json").is_file())
+
+    def test_invalid_inbox_envelope_preserves_inbox(self):
+        with tempfile.TemporaryDirectory() as temp:
+            archive, public, inbox, manifest, revision, delivery_id = self.fixture(Path(temp))
+            envelope_path = inbox / "deliveries" / delivery_id / "delivery.json"
+            envelope_path.write_text('{"envelope_version":"1.0"}}', encoding="utf-8")
+            with self.assertRaisesRegex(ReceiverError, "inbox_delivery_envelope_invalid"):
+                cleanup_published_inbox(archive, public, inbox, manifest, revision)
+            self.assertTrue(envelope_path.is_file())
 
 
 if __name__ == "__main__":
