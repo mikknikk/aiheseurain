@@ -157,10 +157,11 @@ class HtmlPublicationAdapterTests(unittest.TestCase):
 
     def test_normalizes_fragment_heading_levels_for_page_hierarchy(self):
         result = self.prepare(content=b"<h3>First section</h3><p>Text</p><h5>Subsection</h5><h6>Detail</h6>")
-        self.assertIn("<h1>Testiraportti</h1>", result.content)
-        self.assertIn("<h2>First section</h2>", result.content)
-        self.assertIn("<h3>Subsection</h3>", result.content)
-        self.assertIn("<h4>Detail</h4>", result.content)
+        document = result.content.decode("utf-8")
+        self.assertIn("<h1>Testiraportti</h1>", document)
+        self.assertIn("<h2>First section</h2>", document)
+        self.assertIn("<h3>Subsection</h3>", document)
+        self.assertIn("<h4>Detail</h4>", document)
 
     def test_normalizes_skipped_heading_levels_instead_of_rejecting_publication(self):
         rendered = validate_html_fragment(b"<h2>Title</h2><h4>Skipped level</h4><h6>Another skip</h6>")
