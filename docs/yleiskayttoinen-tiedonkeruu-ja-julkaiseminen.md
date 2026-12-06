@@ -1,7 +1,6 @@
 # Yleiskäyttöinen tiedonkeruu ja julkaiseminen
 
-**Versio:** 1.0.8  
-**Päiväys:** 6.12.2026  
+**Päivitetty:** 6.12.2026  
 **Tila:** hyväksytty arkkitehtuuriperiaate; V2 on ainoa aktiivinen toimintamalli ja V1:n aktiivinen toteutus on poistettu dokumentin [V2-only-migraatio](v2-only-migraatio.md) mukaisesti  
 **Soveltamisala:** ohjelmistorepositorio ja kaikki Aiheseurain-instanssit
 
@@ -101,21 +100,21 @@ Nykyinen viiden komponentin rakenne säilyy:
 
 Valvomon tehtävä- ja ajonäkymät eivät saa olettaa, että kaikki tehtävät ovat toistuvia seurantatehtäviä tai että jokaisesta ajosta syntyy RSS-julkaisu. Julkaisun esikatselu tai avaaminen määräytyy julkaisumuodon perusteella.
 
-V1:ssä ei rakenneta yleistä visuaalista julkaisueditoria eikä kaikkien mahdollisten tiedostomuotojen rajatonta yleislukijaa. Lukija tukee kuitenkin Aiheseuraimen tuottamia ja julkisiksi lukuaineistoiksi määriteltyjä formaatteja laajennettavilla formaattikohtaisilla lukijoilla. Sisäisiä toimituspaketteja ja arkistoaineistoja ei näytetä. Etusivun, Valvomon ja Lukijan yhteinen ohjelmistokoodi ei sisällä yhden aiheen tai julkaisutyypin kovakoodattuja oletuksia.
+Ensimmäisessä kehitysversiossa ei rakenneta yleistä visuaalista julkaisueditoria eikä kaikkien mahdollisten tiedostomuotojen rajatonta yleislukijaa. Lukija tukee kuitenkin Aiheseuraimen tuottamia ja julkisiksi lukuaineistoiksi määriteltyjä formaatteja laajennettavilla formaattikohtaisilla lukijoilla. Sisäisiä toimituspaketteja ja arkistoaineistoja ei näytetä. Etusivun, Valvomon ja Lukijan yhteinen ohjelmistokoodi ei sisällä yhden aiheen tai julkaisutyypin kovakoodattuja oletuksia.
 
-## 7. Ensimmäisen version rajaus
+## 7. Ensimmäisen kehitysversion rajaus
 
-V1:n on mahdollistettava yleiskäyttöinen arkkitehtuuri, mutta se ei toteuta kaikkia mahdollisia käyttötapauksia.
+Ensimmäinen kehitysversio toteuttaa yleiskäyttöisen perusrakenteen, mutta ei kaikkia mahdollisia käyttötapauksia.
 
-V1:n rakenteelliset vaatimukset:
+Vaatimukset:
 - aihe, tehtävätyyppi, suoritustapa, tulosaineisto ja julkaisu erotetaan toisistaan;
+- `tracking`-, `production`- ja `maintenance)-tehtävät käyttävät samaa tehtäväelinkaarta;
 - kertaluonteinen sisällöntuotanto voidaan mallintaa ilman keinotekoista seurantajaksoa tai ylläpitotehtävän käyttöä;
-- yhteinen toimitus voi sisältää validoituja rakenteisia aineistoja ja nolla tai useita julkaisuja;
-- RSS on yksi adapteri muiden rinnalla;
-- JSON-aineisto ja itsenäinen HTML-julkaisu tarjoavat vähintään yhden todellisen ei-RSS-käyttötapauksen;
-- julkaisujen validointi, jäljitettävyys, muuttumattomuus ja julkisen aineiston rajaus säilyvät.
+- yhteinen toimitus voi sisältää tyypitettyjä aineistoja ja nolla tai useita julkaisuja;
+- RSS, itsenäinen HTML ja tarkoitukseen määritelty rakenteinen JSON ovat tuettuja aineisto- tai julkaisumuotoja;
+- validointi, jäljitettävyys, muuttumaton historia ja julkisen aineiston rajaus säilyvät.
 
-V1:ssä ei vaadita:
+Ensimmäisessä kehitysversiossa ei vaadita:
 - kaikkien mahdollisten tiedostomuotojen tai julkaisukanavien toteuttamista;
 - erillistä tietokantaa tai hakukonetta ilman perusteltua tarvetta;
 - rinnakkaisia ajoja tai batch-orkestrointia;
@@ -126,33 +125,15 @@ V1:ssä ei vaadita:
 
 ## 8. Muutosten hallinta ja yhteensopivuus
 
-Määritysten ja tehtäväpyynnön yksityiskohtainen v1/v2-yhteensopivuus, kenttämatriisi ja vaiheiden 3–5 toteutusjako on määritelty dokumentissa [Yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimukset](yleiskayttoisyyden-maaritys-ja-tehtavapyyntosopimukset.md). Suunnittelutiketti [#308](https://github.com/mikknikk/aiheseurain/issues/308) on ratkaistu; toteutustyö etenee riippuvuuksien mukaisesti issueissa [#309](https://github.com/mikknikk/aiheseurain/issues/309)–[#311](https://github.com/mikknikk/aiheseurain/issues/311).
+V2 on Aiheseuraimen ainoa aktiivinen runtime. Tehtäväpyynnön, run-tietueen, tapahtumahistorian ja toimituksen ajantasaiset sopimukset kuvataan niiden kanonisissa dokumenteissa:
+- [Instanssin määritykset](instance-config.md);
+- [Tehtäväpyyntö](task-request.md);
+- [Tehtäväjono](task-queue.md);
+- [Toimitus- ja ajotietosopimukset](v2-toimitus-ja-ajotietosopimukset.md).
 
+Kaikki tehtäväluokat käyttävät samaa V2-tehtäväelinkaarta. Luokkakohtaiset erot määritellään tehtäväpyynnön ja toimituksen tietosopimuksissa, ei erillisissä rinnakkaisissa runtime-polkuissa.
 
-Nykyiset JSON-skeemat ja tietosopimukset kuvaavat nykyistä RSS- ja tracking-painotteista toteutusvaihetta. Tätä tavoitetta ei saa tulkita niin, että nykyiset sopimukset olisivat jo laajentuneet. Yleiskäyttöisyyden toteuttaminen edellyttää erikseen suunniteltuja, versioituja muutoksia määritysskeemoihin, tehtäväpyyntöön, toimitusmetatietoihin, tulosaineistoihin, julkaisuihin ja niiden validointiin.
+Skeemaan tai tietosopimukseen tehtävä muutos päivitetään samassa kokonaisuudessa esimerkkeihin, validointiin, testeihin, promptteihin ja dokumentaatioon. Muutoksen yhteydessä varmistetaan myös nykyisen instanssin yhteensopivuus. Julkaistuja sisältöjä, hyväksyttyjä artefakteja tai ajohistoriaa ei muuteta takautuvasti; korjaus muodostaa uuden jäljitettävän tietueen.
 
-Yhteensopimattomat muutokset tehdään hallitusti. Skeemojen ja tietosopimusten versioita nostetaan niiden semanttisen versionhallinnan mukaisesti. Instanssin määritykset, esimerkit, promptit, validointi, testit ja dokumentaatio päivitetään samassa toteutuskokonaisuudessa. Vanhoja julkaisuja tai ajohistoriaa ei migroida muuttamalla niiden alkuperäistä sisältöä.
+Aiheseuraimen ensimmäinen kehitysversio pysyy kehitysvaiheessa koko elinkaarensa ajan. Se ei ole vakavaan tuotantokäyttöön tarkoitettu eikä edellytä haarasuojausta tai erillistä PR-prosessia nykyisessä kehitysvaiheessa.
 
-Ennen toteutusta tarkistetaan erityisesti:
-- nykyisten `tracking`- ja `maintenance`-tehtävien säilyvä yhteensopivuus;
-- kertaluonteisen sisällöntuotannon tehtäväluokka ja käynnistysmalli;
-- `period`- ja `history`-kenttien ehdollisuus;
-- tyypitettyjen tulosaineistojen ja artefaktien viittausmalli;
-- usean julkaisun ja usean formaatin toimitus;
-- RSS-adapterin vastuut sekä HTML-julkaisun turvallinen muodostaminen;
-- Valvomon ja etusivun julkisen aineiston rajat.
-
-Tämä dokumentti määrittelee hyväksytyn tavoiteperiaatteen ja v1:n vähimmäisvaatimukset. Se ei itsessään muuta aktiivisia automaatioita, instanssin ajastuksia, promptien käyttöönottoa, tehtäväpyyntöjä tai nykyisiä skeemoja. Toteutus tehdään ohjelmistorepositorion tehtäväkartassa vaiheistettuna työnä suoraan `main`-haaraan sovitun kehityskäytännön mukaisesti.
-
-## 9. Muutoshistoria
-
-- **1.0.7 – 3.12.2026:** nimettiin RSS-lukija uudelleen Lukijaksi ja laajennettiin se lukemaan Aiheseuraimen tuottamat julkisiksi lukuaineistoiksi määritellyt tiedostomuodot. Vähimmäistueksi kirjattiin RSS, itsenäinen HTML ja erikseen julkiseksi lukuaineistoksi määritelty rakenteinen JSON; sisäiset toimituspaketit ja arkistoaineistot rajattiin pois.
-
-- **1.0.6 – 2.12.2026:** linkitettiin production-tuotosten vaiheittaisen laajentamisen yksityiskohtainen periaate keskitettyyn jatkokehitysrekisteriin.
-
-- **1.0.5 – 2.12.2026:** kirjattiin jatkokehitykseen production-tuotosten vaiheittainen laajentaminen myöhemmissä ajoissa, aiempien aineistojen eksplisiittinen syöttäminen, alkuperäketju ja muuttumattomien julkaisujen versiointi.
-- **1.0.4 – 1.12.2026:** linkitettiin yleiskäyttöisyyden määritys- ja tehtäväpyyntösopimusten tarkempi suunnitteluratkaisu.
-- **1.0.3 – 1.12.2026:** täsmennettiin production-tehtävän käynnistystavat ja poistettiin toistuva tehtäväluokan kuvaus.
-
-- **1.0.2 – 1.12.2026:** täsmennettiin suoritustavan ja tehtäväluokan erillisyys sekä tuotantotehtävien manuaalinen, ajastettu ja tapahtumaperusteinen käynnistys.
-- **1.0.1 – 1.12.2026:** täsmennettiin yleiskäyttöisen sisällöntuotannon omaksi `production`-tehtäväluokaksi. Erotettiin tehtäväluokka tehtävätyypistä ja suoritustavasta.
