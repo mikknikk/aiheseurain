@@ -14,6 +14,7 @@ from scripts.delivery_envelope import (
     create_delivery_envelope,
     unpack_delivery_envelope,
     verify_delivery_envelope,
+    validate_json_syntax,
 )
 
 
@@ -84,6 +85,18 @@ class DeliveryEnvelopeTests(unittest.TestCase):
         self.assertEqual(restored, self.delivery)
         restored_artifact = self.root / self.delivery["artifacts"][0]["path"]
         self.assertEqual(restored_artifact.read_bytes(), self.artifact)
+
+    def test_local_json_syntax_validation_accepts_valid_envelope_file(self):
+        envelope = create_delivery_envelope(self.delivery, {"rss-item": self.artifact})
+        path = self.root / "valid-envelope.json"
+        path.write_text(json.dumps(envelope), encoding="utf-8")
+        validate_json_syntax(path)
+
+    def test_local_json_syntax_validation_rejects_malformed_file(self):
+        path = self.root / "malformed-envelope.json"
+        path.write_text('{"envelope_version":"1.0"}}', encoding="utf-8")
+        with self.assertRaisesRegex(DeliveryEnvelopeError, "generated_delivery_envelope_invalid_json"):
+            validate_json_syntax(path)
 
     def test_creation_does_not_validate_integrity_metadata(self):
         delivery = json.loads(json.dumps(self.delivery))
