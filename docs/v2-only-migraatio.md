@@ -59,4 +59,4 @@ V1:n poistaminen ei tarkoittanut Git-historian uudelleenkirjoittamista. Aiemmat 
 - V1:n aktiivisia työnkulkuja, koodipolkuja, skeemoja tai konfiguraatioita ei ole jäljellä.
 - Aiempi Git-historia ja julkaistut sisällöt säilyvät muuttumattomina.
 - Ulkoisen cronin nykyinen käynnistysrytmi säilyy.
-- Testit osoittavat koko V2-ketjun toiminnan; Muumi-pilotin ensimmäisen raportin vastaanotto ja julkaisu varmennetaan issueessa #342.
+- Cron-ajo #322 varmisti Muumi-pilotin toimituksen vastaanoton, julkaisun, Pages-sisällön varmennuksen ja terminaaliarkistoinnin. Issue #342 on tämän näytön perusteella valmis suljettavaksi.
