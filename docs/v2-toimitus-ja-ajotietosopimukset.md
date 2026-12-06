@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.60  
+**Versio:** 1.0.61  
 **Tila:** aktiivisen järjestelmän ainoa toimitus- ja ajotietosopimus; V2-only-migraation mukaiset tracking- ja maintenance-tehtävien siirrot ovat työn alla  
 **Päivitetty:** 5.12.2026
 
@@ -479,3 +479,10 @@ HTML-julkaisun sisältöfragmentti saa alkaa millä tahansa otsikkotasolla h2–
 ## 1.0.60 HTML-otsikkohierarkian saavutettavuus ja julkaisun jatkuvuus — 5.12.2026
 
 HTML-tuottajaprompti ohjeistaa tavoittelemaan saavutettavaa semanttista rakennetta, kuvaavia linkkitekstejä ja loogista otsikkohierarkiaa. HTML-julkaisija normalisoi sisältöfragmentin otsikot julkaisusivun h1-otsikon jälkeen alkavaksi hierarkiaksi: ensimmäinen sisältöotsikko muutetaan h2-tasolle ja myöhempi tasohyppy tiivistetään enintään yhden tason nousuksi. Otsikkotasojen hyppy ei siten estä julkaisua. Normalisointi muuttaa vain otsikkoelementtien tasoja; muu sisältö säilyy. HTML:n turvallisuus-, syntaksi- ja rakennetarkistukset ovat edelleen voimassa.
+
+
+## 1.0.61 Tuottajan JSON-syntaksitarkistus ja karanteenin historiaskannaus — 6.12.2026
+
+Tuottaja validoi valmiin paikallisen yhden tiedoston siirtokääreen JSON-syntaksin ennen GitHubiin lähettämistä. Tarkistus jäsentää täsmälleen lopullisen tiedoston JSON-jäsentimellä. Se ei tarkista kääreen skeemaa tai rakennetta eikä artefaktien base64-sisältöjä, tavukokoja tai SHA-256-tiivisteitä; nämä jäävät vastaanottajan vastuulle. GitHubiin lähetettyä tiedostoa ei lueta takaisin.
+
+A16:n koko Git-historian tietoturvaskannaus säilyttää raakasisällön salaisuus- ja henkilötietoskannauksen myös vastaanottajan karanteeniin siirtämille toimituksille. Jos sama virheellinen `delivery.json`-siirtokääre esiintyy karanteenipolussa, sen JSON-jäsennysvirhe ei yksin estä julkaisua. Muiden JSON- ja JSONL-tiedostojen jäsennysvirheet estävät edelleen tarkistuksen. Karanteenin alkuperäisiä tiedostoja tai Git-historiaa ei muuteta.
