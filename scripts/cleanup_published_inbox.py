@@ -176,6 +176,101 @@ def cleanup_published_inbox(
             if len(inbox_files) != len(archived_files):
                 raise ReceiverError("inbox_archive_file_set_mismatch")
 
+    # Also remove terminally rejected deliveries and quarantined packages.
+    # Inbox is a queue, not a second archive: deletion is allowed only after
+    # the exact bytes and the terminal receiver record have been verified.
+    deliveries_root = inbox_root / "deliveries"
+    if deliveries_root.exists():
+        for package in sorted(p for p in deliveries_root.iterdir() if p.is_dir()):
+            delivery_id = package.name
+            package_files = sorted(p for p in package.rglob("*") if p.is_file())
+            if not package_files:
+                continue
+            if any(p.is_symlink() for p in package.rglob("*")):
+                raise ReceiverError("inbox_delivery_symlink")
+
+            # Quarantine preserves the original, possibly invalid JSON envelope.
+            quarantine_matches = []
+            for record_path in (archive_root / "quarantine" / delivery_id).glob("*/quarantine.json"):
+                try:
+                    record = json.loads(record_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if record.get("status") != "quarantined" or record.get("delivery_id") != delivery_id:
+                    continue
+                listed = record.get("files")
+                if not isinstance(listed, list) or any(not isinstance(x, str) for x in listed):
+                    continue
+                if set(listed) != {p.relative_to(package).as_posix() for p in package_files}:
+                    continue
+                verified = True
+                for relative in listed:
+                    archived = safe_path(record_path.parent, relative)
+                    original = safe_path(package, relative)
+                    if archived.is_symlink() or not archived.is_file() or archived.read_bytes() != original.read_bytes():
+                        verified = False
+                        break
+                if verified:
+                    quarantine_matches.append(record_path)
+            if quarantine_matches:
+                # A matching quarantine record plus exact archived bytes is sufficient.
+                cleanup_paths.extend(
+                    p.relative_to(inbox_root).as_posix() for p in package_files
+                )
+                continue
+
+            # Normal rejected deliveries have a run receipt and an archived package.
+            metadata = package / "delivery.json"
+            if not metadata.is_file():
+                continue
+            try:
+                unpack_delivery_envelope(
+                    inbox_root, f"deliveries/{delivery_id}/delivery.json"
+                )
+                delivery = read_json(metadata)
+            except (DeliveryEnvelopeError, ReceiverError, OSError, ValueError):
+                continue
+            run_id = delivery.get("run_id")
+            if delivery.get("delivery_id") != delivery_id or not isinstance(run_id, str):
+                continue
+            main_run_path = (
+                main_root / "data/producer/runs" / run_id / "run.json"
+                if main_root else None
+            )
+            if main_run_path is not None and main_run_path.is_file():
+                run = read_json(safe_path(main_root, f"data/producer/runs/{run_id}/run.json"))
+            else:
+                archived_run_path = safe_path(archive_root, f"runs/{run_id}/run.json", must_exist=False)
+                if not archived_run_path.is_file():
+                    continue
+                run = read_json(archived_run_path)
+            receipt = next(
+                (item for item in run.get("deliveries", [])
+                 if item.get("delivery_id") == delivery_id),
+                None,
+            )
+            if not receipt or receipt.get("status") not in {"rejected", "duplicate", "conflict"}:
+                continue
+            archived_package = safe_path(
+                archive_root, f"deliveries/{run_id}/{delivery_id}", must_exist=False
+            )
+            if not archived_package.is_dir() or archived_package.is_symlink():
+                raise ReceiverError("archived_rejected_delivery_missing")
+            archived_files = sorted(p for p in archived_package.rglob("*") if p.is_file())
+            inbox_files = sorted(p for p in package.rglob("*") if p.is_file())
+            if {p.relative_to(package).as_posix() for p in inbox_files} != {
+                p.relative_to(archived_package).as_posix() for p in archived_files
+            }:
+                raise ReceiverError("rejected_inbox_archive_file_set_mismatch")
+            for archived in archived_files:
+                if archived.is_symlink():
+                    raise ReceiverError("archived_rejected_delivery_symlink")
+                relative = archived.relative_to(archived_package).as_posix()
+                original = safe_path(package, relative)
+                if archived.read_bytes() != original.read_bytes():
+                    raise ReceiverError("rejected_inbox_archive_content_mismatch")
+                cleanup_paths.append(original.relative_to(inbox_root).as_posix())
+
     if cleanup_paths:
         cleanup_inbox_after_archive(inbox_root, sorted(set(cleanup_paths)))
     return sorted(set(cleanup_paths))
