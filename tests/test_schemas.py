@@ -124,6 +124,22 @@ class SchemaContractTests(unittest.TestCase):
         candidate["class_result"]["period"]["to"] = None
         self.assertTrue(validate_data(candidate, schema, self.catalog, "tracking-delivery-v2"))
 
+    def test_source_check_accepts_search_excerpt_but_rejects_unknown_readability(self):
+        candidate = {
+            "check_attempt_id": "123e4567-e89b-42d3-a456-426614174000",
+            "source_id": "nile-post",
+            "channel_id": "news",
+            "run_id": "run-1",
+            "attempted_at": "2026-12-06T10:13:00+02:00",
+            "requested_url": "https://example.com/article",
+            "open_result": "failed",
+            "readability": "search_excerpt",
+        }
+        schema = SCHEMAS / "delivery/source-check.schema.json"
+        self.assertEqual(validate_data(candidate, schema, self.catalog, "source-check"), [])
+        candidate["readability"] = "made_up_value"
+        self.assertTrue(validate_data(candidate, schema, self.catalog, "source-check"))
+
     def test_source_discovery_modes_match_runtime_contract(self):
         for relative in (
             "configuration/task-type-config/news-report.schema.json",
