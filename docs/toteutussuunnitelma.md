@@ -45,7 +45,7 @@ ChatGPT:n päivittäinen ajoitettu tehtävä toimii ainoana raportintuottajana. 
 
 Instanssin ulkoinen Linux-cron käynnistää orkestroinnin 15 minuutin välein `workflow_dispatch)-pyynnöllä. Orkestrointi suorittaa jonotuksen, inbox-vastaanoton, julkaisun ja terminaaliarkistoinnin. GitHub Actionsin omaa `schedule)-ajastusta ei käytetä tähän käsittelyketjuun.
 
-Nykyisen Muumi-pilotin toimitusketjussa korjattiin inbox-siivouksen virhe, joka johtui yhden tiedoston JSON-kääreen ja arkistossa puretun toimituspaketin rakenteiden vertaamisesta. Korjaus on ohjelmistorepon `main)-haarassa; sen tuotantovarmennus tehdään seuraavalla normaalilla cron-kierroksella.
+Muumi- ja Wakaliwood-toimitusten käsittelyketju varmennettiin cron-ajossa #322. Se osoitti, että inbox-siivous purkaa yhden tiedoston JSON-kääreen ennen vertailua arkistossa purettuun toimituspakettiin ja poistaa vain täsmälleen varmennetut polut. Sama ajo varmisti Pages-julkaisun ja terminaaliarkistoinnin. Seuraava cron-ajo #323 muodosti uuden Wakaliwood-seurantatehtävän, joka odottaa raportintuottajaa.
 
 ## Julkaiseminen
 
