@@ -2,7 +2,7 @@
 
 **Versio:** 0.1.149  
 **Päiväys:** 6.12.2026  
-**Tila:** V2-only-migraatio valmis; Muumi-pilotin toimitus vastaanotettu ja julkaistu main-haaraan; Pages-varmennus ja terminaaliarkistointi odottavat inbox-siivouksen korjauksen tuotantovarmennusta.
+**Tila:** V2-only-migraatio valmis; cron-ajo #322 varmisti julkaisun, JSON-kääreen inbox-siivouksen, Pages-varmennuksen ja terminaaliarkistoinnin; cron-ajo #323 muodosti seuraavan Wakaliwood-tehtävän.
 
 ## Nykyinen toimintamalli
 
