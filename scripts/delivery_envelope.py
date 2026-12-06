@@ -67,6 +67,20 @@ def create_delivery_envelope(
 
 
 
+def validate_json_syntax(path: Path) -> None:
+    """Varmista valmiin paikallisen siirtokääretiedoston JSON-syntaksi, ei sen eheyttä."""
+    try:
+        serialized = path.read_text(encoding="utf-8")
+        json.loads(
+            serialized,
+            parse_constant=lambda value: (_ for _ in ()).throw(
+                ValueError(f"non_standard_json_constant:{value}")
+            ),
+        )
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise DeliveryEnvelopeError("generated_delivery_envelope_invalid_json") from error
+
+
 def verify_delivery_envelope(envelope: dict[str, Any]) -> dict[str, bytes]:
     """Tarkista valmiin JSON-kääreen payloadit manifestin kokoja ja tiivisteitä vasten."""
     if not isinstance(envelope, dict) or set(envelope) != {
@@ -230,6 +244,9 @@ def main() -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         serialized = json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
         output.write_text(serialized, encoding="utf-8")
+        # Tarkista vain tiedoston JSON-syntaksi. Vastaanotin tarkistaa rakenteen,
+        # base64-payloadit, koot, tiivisteet ja toimituksen sisällön.
+        validate_json_syntax(output)
     except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
