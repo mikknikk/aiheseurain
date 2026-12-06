@@ -127,7 +127,7 @@ Saman toimituksen tekninen uudelleenlähetys käyttää samaa delivery_id:tä ja
 
 6. Toimitus
 
-Muodosta koko toimituksesta yksi JSON-siirtokääre, joka sisältää valmiin toimitusmanifestin ja jokaisen artefaktin alkuperäiset tavut base64-koodattuina. Kääreen rakenne on `schemas/delivery/delivery-envelope-v1.schema.json): `envelope_version: "1.0"`, `delivery) ja `artifacts)-taulukko, jonka alkiot sisältävät `artifact_id)-arvon ja `content_base64)-kentän. Käytä ohjelmistorepon työkalua:
+Muodosta koko toimituksesta yksi JSON-siirtokääre, joka sisältää valmiin toimitusmanifestin ja jokaisen artefaktin alkuperäiset tavut base64-koodattuina. Kääreen rakenne on `schemas/delivery/delivery-envelope-v1.schema.json`: `envelope_version: "1.0"`, `delivery` ja `artifacts`-taulukko, jonka alkiot sisältävät `artifact_id`-arvon ja `content_base64`-kentän. Käytä ohjelmistorepon työkalua:
 
 ```bash
 python scripts/delivery_envelope.py --root <inbox-checkout> --manifest deliveries/<delivery_id>/delivery.json --output deliveries/<delivery_id>/delivery.json
@@ -135,13 +135,13 @@ python scripts/delivery_envelope.py --root <inbox-checkout> --manifest deliverie
 
 Työkalu lukee artefaktien tavut, muodostaa kääreen ja tarkistaa valmiin paikallisen tiedoston JSON-syntaksin. Jos muodostat kääreen muulla tavalla, jäsennä täsmälleen lähetettävä lopullinen JSON-tiedosto JSON-jäsentimellä ennen lähetystä. Korjaa virheellinen JSON ennen lähettämistä.
 
-Tämä paikallinen tarkistus koskee vain JSON-syntaksia. Älä validoi tuottajan vastuulla kääreen skeemaa tai rakennetta, base64-sisältöjä, artefaktien kokoja tai SHA-256-tiivisteitä äläkä tee muita teknisiä eheystarkistuksia. Älä muuta manifestin koko- tai tiivistemetatietoja äläkä lisää `artifact-integrity)- tai `envelope-roundtrip)-tarkistuksia `quality_checks)-taulukkoon. Vastaanotin vastaa näistä tarkistuksista.
+Tämä paikallinen tarkistus koskee vain JSON-syntaksia. Älä validoi tuottajan vastuulla kääreen skeemaa tai rakennetta, base64-sisältöjä, artefaktien kokoja tai SHA-256-tiivisteitä äläkä tee muita teknisiä eheystarkistuksia. Älä muuta manifestin koko- tai tiivistemetatietoja äläkä lisää `artifact-integrity`- tai `envelope-roundtrip`-tarkistuksia `quality_checks`-taulukkoon. Vastaanotin vastaa näistä tarkistuksista.
 
-Tallenna kääre uutena tiedostona polkuun `deliveries/{delivery_id}/delivery.json) instanssirepon `inbox)-haaraan yhdellä GitHub Contents API:n tiedostonluontitoiminnolla. Älä käytä Git Data API:n blob-, tree-, commit- tai ref-päivitysketjua äläkä lue inbox-haaran nykyisen puun SHA:ta.
+Tallenna kääre uutena tiedostona polkuun `deliveries/{delivery_id}/delivery.json` instanssirepon `inbox`-haaraan yhdellä GitHub Contents API:n tiedostonluontitoiminnolla. Älä käytä Git Data API:n blob-, tree-, commit- tai ref-päivitysketjua äläkä lue inbox-haaran nykyisen puun SHA:ta.
 
-Jos kohdepolku on jo olemassa tai GitHubin vastauksesta ei selviä, syntyikö commit, pysähdy. Älä lue tiedostoa takaisin, vertaa sitä lähetykseen tai ylikirjoita sitä; jätä tilan selvittäminen vastaanottajalle. Jos tiedostonluonnin tiedetään epäonnistuneen ennen commitin syntymistä ja uudelleenyritys on turvallinen, käytä samaa `delivery_id)-tunnistetta ja täsmälleen samoja JSON-tavuja. GitHubin onnistunut tiedostonluontivastaus vahvistaa vain lähetyksen, ei vastaanottoa, eheyttä tai julkaisua.
+Jos kohdepolku on jo olemassa tai GitHubin vastauksesta ei selviä, syntyikö commit, pysähdy. Älä lue tiedostoa takaisin, vertaa sitä lähetykseen tai ylikirjoita sitä; jätä tilan selvittäminen vastaanottajalle. Jos tiedostonluonnin tiedetään epäonnistuneen ennen commitin syntymistä ja uudelleenyritys on turvallinen, käytä samaa `delivery_id`-tunnistetta ja täsmälleen samoja JSON-tavuja. GitHubin onnistunut tiedostonluontivastaus vahvistaa vain lähetyksen, ei vastaanottoa, eheyttä tai julkaisua.
 
-Kun uusi inbox-tiedosto on luotu onnistuneesti, työsi on valmis. Älä odota vastaanottoa, arkistointia tai julkaisua. Älä kirjoita itse `main)- tai `arkisto)-haaraan, hyväksy tai julkaise toimitusta äläkä muuta tehtäväpyyntöä, run-tietuetta, ajastuksia, aikavyöhykettä tai kohdekeskustelua.
+Kun uusi inbox-tiedosto on luotu onnistuneesti, työsi on valmis. Älä odota vastaanottoa, arkistointia tai julkaisua. Älä kirjoita itse `main`- tai `arkisto`-haaraan, hyväksy tai julkaise toimitusta äläkä muuta tehtäväpyyntöä, run-tietuetta, ajastuksia, aikavyöhykettä tai kohdekeskustelua.
 
 7. Lopullinen vastaus
 
