@@ -1,6 +1,6 @@
 # Yleiskäyttöiset v2-toimitus- ja ajotietosopimukset
 
-**Versio:** 1.0.63  
+**Versio:** 1.0.64  
 **Tila:** aktiivinen yhteinen toimitus- ja ajotietosopimus kaikille tehtäväluokille  
 **Päivitetty:** 6.12.2026
 
@@ -190,7 +190,7 @@ Vastaanottaja käsittelee toimituksen ja päivittää aktiivisen runin main-haar
 
 Haarojen välinen siirto ei ole atominen. Arkistokopiointi ja sen CAS-commit tehdään ensin; main-cleanup vasta arkistokopion takaisinluvun ja tiivisteiden varmennuksen jälkeen. Jos arkistocommit onnistuu mutta cleanup epäonnistuu, mainin operatiiviset tietueet säilyvät ja sama arkistointi voidaan varmentaa idempotentisti uudelleen. Vasta onnistunut cleanup vapauttaa jonon seuraavalle tehtävälle.
 
-**Nykytila 6.12.2026:** V2-only-migraatio on tehty ja ChatGPT-tuottajatehtävä sekä ulkoinen cron ovat käytössä. Ensimmäisen Muumi-pilotin tuotantoketjussa on korjattu JSON-siirtokääreen ja inbox-siivouksen yhteensopivuus. Korjauksen tuotantovarmennus odottaa seuraavaa normaalia cron-kierrosta. Katso [V2-only-migraatio](v2-only-migraatio.md) ja [ulkoinen cron](external-cron-trigger.md).
+**Nykytila 6.12.2026:** V2-only-migraatio on tehty ja ChatGPT-tuottajatehtävä sekä ulkoinen cron ovat käytössä. Cron-ajo #322 varmisti JSON-siirtokääreen purkamisen, arkistopaketin ja inboxin tavutarkan vertailun sekä varmennettujen polkujen poiston. Sama ajo julkaisi ja varmisti Pages-sisällön sekä arkistoi terminaalitilaisen Wakaliwood-ajon. Cron-ajo #323 muodosti seuraavan Wakaliwood-tehtävän. Katso [V2-only-migraatio](v2-only-migraatio.md) ja [ulkoinen cron](external-cron-trigger.md).
 
 #### 4.3.1 Haarojen välinen julkaisuprotokolla
 
@@ -496,3 +496,8 @@ Vasta tämän vertailun, hyväksytyn toimitustilan, arkistoidun julkaisutilan ja
 ## 1.0.63 Nykyisen toimintamallin dokumentaation yhtenäistäminen — 6.12.2026
 
 Täsmennettiin, että V2-toimitus- ja ajotietosopimus on aktiivinen kaikille tehtäväluokille. Päivitettiin käyttöönoton tila vastaamaan käytössä olevaa ChatGPT-tuottajatehtävää ja ulkoista cron-orkestrointia. HTML-julkaisun otsikkotasojen normalisointi kuvataan toteutuksen mukaisesti: tasohypyt normalisoidaan eivätkä ne estä julkaisua. Aiempi rinnakkaisen V1/V2-käyttöönoton kuvaus poistettiin aktiivisesta osuudesta.
+
+
+## 1.0.64 JSON-kääreen huomioivan inbox-siivouksen tuotantovarmennus — 6.12.2026
+
+Cron-ajo #322 onnistui koko käsittelyketjussa. Inbox-siivous purki yhden tiedoston JSON-kääreen, vertasi purettua sisältöä arkistopakettiin ja poisti täsmälleen varmennetut `delivery.json`- ja artefaktipolut. Sama ajo varmisti Pages-julkaisun ja arkistoi terminaalitilaan päätyneen Wakaliwood-runin. Seuraava cron-ajo #323 muodosti uuden aktiivisen Wakaliwood-seurantatehtävän. Tämä vahvisti 1.0.62:ssa kuvatun siivouskorjauksen todellisessa instanssissa.
