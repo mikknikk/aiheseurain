@@ -13,13 +13,13 @@ Yhteisen ohjelmiston komponentit ovat:
 - `etusivu`
 - `kehitysymparisto`
 
-Ohjelmistorepo `mikknikk/aiheseurain` sisältää yhteisen koodin, skeemat, testit, promptit ja uudelleenkäytettävät työnkulut. Instanssirepo `mikknikk/aiheseuranta` sisältää aiheet, määritykset, tehtävät, toimitukset, ajohistorian ja julkaisut. Instanssin työnkulut käyttävät ohjelmistorepon `main)-haaraa.
+Ohjelmistorepo `mikknikk/aiheseurain` sisältää yhteisen koodin, skeemat, testit, promptit ja uudelleenkäytettävät työnkulut. Instanssirepo `mikknikk/aiheseuranta` sisältää aiheet, määritykset, tehtävät, toimitukset, ajohistorian ja julkaisut. Instanssin työnkulut käyttävät ohjelmistorepon `main`-haaraa.
 
 ## Ajoketju
 
 1. ChatGPT:n päivittäinen ajoitettu tehtävä lukee yhden aktiivisen tehtävän ja tuottaa raportin.
-2. Tuottaja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox)-haaraan. Se tarkistaa lopullisen JSON-tiedoston syntaksin, mutta ei validoi kääreen teknistä eheyttä.
-3. Ulkoinen Linux-cron käynnistää GitHub Actions -orkestroinnin 15 minuutin välein `workflow_dispatch)-pyynnöllä. GitHub Actionsin omaa `schedule)-ajastusta ei käytetä.
+2. Tuottaja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox`-haaraan. Se tarkistaa lopullisen JSON-tiedoston syntaksin, mutta ei validoi kääreen teknistä eheyttä.
+3. Ulkoinen Linux-cron käynnistää GitHub Actions -orkestroinnin 15 minuutin välein `workflow_dispatch`-pyynnöllä. GitHub Actionsin omaa `schedule`-ajastusta ei käytetä.
 4. Vastaanottaja purkaa ja validoi toimituksen, arkistoi sen sekä päivittää run- ja tapahtumatiedot.
 5. Julkaisukerros julkaisee hyväksytyt artefaktit, varmentaa Pages-sisällön ja poistaa inboxista vain täsmälleen varmennetut toimituspolut.
 6. Terminaalitilaan päätynyt ajo arkistoidaan ja sen operatiivinen tila vapautetaan seuraavaa tehtävää varten.
@@ -28,14 +28,14 @@ Ohjelmistorepo `mikknikk/aiheseurain` sisältää yhteisen koodin, skeemat, test
 
 - **Cron-ajo #322** [onnistui kokonaan](https://github.com/mikknikk/aiheseuranta/actions/runs/47620638367). Se vastaanotti ja arkistoi toimitukset, julkaisi hyväksytyt aineistot, varmisti julkiset syötteet ja Pages-sisällön sekä poisti inboxista täsmälleen varmennetun JSON-kääreen ja sen artefaktipolut. Poistetut polut olivat `deliveries/8d4a0a13-3b4e-4c8f-9a2d-6e7f1b3c5d90/delivery.json` ja `deliveries/8d4a0a13-3b4e-4c8f-9a2d-6e7f1b3c5d90/artifacts/item.xml`. Samassa ajossa arkistoitiin terminaalitilainen Wakaliwood-run.
 - **Cron-ajo #323** [onnistui](https://github.com/mikknikk/aiheseuranta/actions/runs/47621912802) ja muodosti seuraavan Wakaliwood-seurantatehtävän.
-- Nykyinen aktiivinen tehtävä on `20261206-091546-p0200-wakaliwood-news-report`. Sen run-tietue ja tapahtumahistoria ovat instanssin `main)-haarassa. Tehtävä odottaa raportintuottajaa.
+- Nykyinen aktiivinen tehtävä on `20261206-091546-p0200-wakaliwood-news-report`. Sen run-tietue ja tapahtumahistoria ovat instanssin `main`-haarassa. Tehtävä odottaa raportintuottajaa.
 - Muumi- ja Wakaliwood-syötteet on julkaistu ja varmennettu. Muumi-syöte: [news-report.xml](https://mikknikk.github.io/aiheseuranta/feeds/muumit/news-report.xml).
 
 ## Aktiivisen tehtävän snapshot-validointi
 
-Aktiivisen tehtävän validointi käyttää tehtävän muodostamishetken `instance_revision)-snapshotia. Snapshotin muodostus on keskitetty ohjelmistorepon `scripts/prepare_task_snapshot.py)-apuriin.
+Aktiivisen tehtävän validointi käyttää tehtävän muodostamishetken `instance_revision`-snapshotia. Snapshotin muodostus on keskitetty ohjelmistorepon `scripts/prepare_task_snapshot.py`-apuriin.
 
-Jos tehtävän kaksivaiheinen aktivointi on vielä kesken, apuri tarkistaa `.queue-staging)-tietueen tehtävätiivisteen ja muodostaa validointisnapshotiin väliaikaisen run- ja tapahtumatietueen. Tämä estää samanaikaisen CI-ajon tulkitsemasta normaalia CAS-välivaihetta virheelliseksi aktiiviseksi tehtäväksi. Jos staging-tietue puuttuu tai sen sisältö ei vastaa aktiivista tehtävää, validointi epäonnistuu.
+Jos tehtävän kaksivaiheinen aktivointi on vielä kesken, apuri tarkistaa `.queue-staging`-tietueen tehtävätiivisteen ja muodostaa validointisnapshotiin väliaikaisen run- ja tapahtumatietueen. Tämä estää samanaikaisen CI-ajon tulkitsemasta normaalia CAS-välivaihetta virheelliseksi aktiiviseksi tehtäväksi. Jos staging-tietue puuttuu tai sen sisältö ei vastaa aktiivista tehtävää, validointi epäonnistuu.
 
 ## Tikettien tila
 
@@ -54,7 +54,7 @@ Muu avoin jatkokehitystyö:
 
 - Hyväksytyt arkkitehtuuri- ja toimintapäätökset kirjataan dokumentaatioon heti.
 - Kunkin toteutusmuutoksen testit tehdään ja dokumentoidaan saman muutoksen yhteydessä.
-- Kehityksen aikana muutokset tehdään suoraan ohjelmistorepon `main)-haaraan; erillistä PR- tai haarasuojausprosessia ei ylläpidetä.
+- Kehityksen aikana muutokset tehdään suoraan ohjelmistorepon `main`-haaraan; erillistä PR- tai haarasuojausprosessia ei ylläpidetä.
 - Ensimmäinen kehitysversio pysyy kehitysvaiheessa eikä ole tarkoitettu vakavaan tuotantokäyttöön.
 - Ulkoisen cronin aikataulua, palvelimen aikavyöhykettä, ChatGPT-tuottajan ajastusta tai kohdekeskustelua ei muuteta ilman erillistä pyyntöä.
 - Aiemmin julkaistuja RSS-itemeitä ja artefakteja ei muokata takautuvasti; korjaukset ja olennaiset lisätiedot julkaistaan uusina kohteina.
