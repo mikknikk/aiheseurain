@@ -15,7 +15,7 @@ Tämä dokumentti kuvaa nykyisen toteutusmallin ja ohjaa kehitystyötä. Yksityi
 
 - Ohjelmistorepo: `mikknikk/aiheseurain`. Se sisältää yhteisen koodin, skeemat, testit, promptit, käyttöliittymät ja uudelleenkäytettävät GitHub Actions -työnkulut.
 - Instanssirepo: `mikknikk/aiheseuranta`. Se sisältää aiheet, tehtävätyypit, profiilit, lähderekisterin, instanssin asetukset, tehtävä- ja ajotiedot, toimitukset sekä julkaisut.
-- Instanssin työnkulut käyttävät ohjelmistorepon `main)-haaraa `@main)-viittauksella. Tehtävän muodostuksessa tallennetaan käytetyn ohjelmistocheckoutin todellinen commit-SHA `software_revision)-arvoksi. Erillistä ohjelmistokiinnitystä ei ylläpidetä.
+- Instanssin työnkulut käyttävät ohjelmistorepon `main`-haaraa `@main)-viittauksella. Tehtävän muodostuksessa tallennetaan käytetyn ohjelmistocheckoutin todellinen commit-SHA `software_revision)-arvoksi. Erillistä ohjelmistokiinnitystä ei ylläpidetä.
 
 ### Komponentit
 
@@ -41,7 +41,7 @@ V1:n vanhoja runtime-skeemoja, tehtäväpolkuja tai toteutushaaroja ei ylläpide
 
 ## Tuottaja ja orkestrointi
 
-ChatGPT:n päivittäinen ajoitettu tehtävä toimii ainoana raportintuottajana. Se lukee aktiivisen tehtävän ja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox)-haaraan. Tuottaja tarkistaa valmiin JSON-tiedoston syntaksin, mutta vastaanottaja vastaa kääreen rakenteen, artefaktien, tiivisteiden ja sisällön teknisestä validoinnista. Tuottaja ei kirjoita `main)- tai `arkisto)-haaraan eikä käynnistä vastaanottoa tai julkaisua.
+ChatGPT:n päivittäinen ajoitettu tehtävä toimii ainoana raportintuottajana. Se lukee aktiivisen tehtävän ja toimittaa koko tuloksen yhtenä JSON-tiedostona instanssin `inbox)-haaraan. Tuottaja tarkistaa valmiin JSON-tiedoston syntaksin, mutta vastaanottaja vastaa kääreen rakenteen, artefaktien, tiivisteiden ja sisällön teknisestä validoinnista. Tuottaja ei kirjoita `main`- tai `arkisto)-haaraan eikä käynnistä vastaanottoa tai julkaisua.
 
 Instanssin ulkoinen Linux-cron käynnistää orkestroinnin 15 minuutin välein `workflow_dispatch)-pyynnöllä. Orkestrointi suorittaa jonotuksen, inbox-vastaanoton, julkaisun ja terminaaliarkistoinnin. GitHub Actionsin omaa `schedule)-ajastusta ei käytetä tähän käsittelyketjuun.
 
@@ -51,14 +51,14 @@ Muumi- ja Wakaliwood-toimitusten käsittelyketju varmennettiin cron-ajossa #322.
 
 Julkaisukerros käsittelee artefakteja tehtävätyypin ja julkaisukohteen mukaan. Nykyiset HTML- ja RSS-adapterit ovat yhteisen julkaisukerroksen osia.
 
-- RSS-itemin `guid) on täsmälleen UUIDv4-julkaisun tunniste; etuliitteitä tai slug-osia ei sallita.
-- RSS-item ei sisällä `link)-elementtiä. Lähdelinkit ovat itemin sisällössä.
+- RSS-itemin `guid` on täsmälleen UUIDv4-julkaisun tunniste; etuliitteitä tai slug-osia ei sallita.
+- RSS-item ei sisällä `link`-elementtiä. Lähdelinkit ovat itemin sisällössä.
 - RSS-itemit ja aiemmat julkaisut säilytetään muuttumattomina. Korjaus julkaistaan uutena jäljitettävänä iteminä.
 - HTML-julkaisija normalisoi otsikkotasot sivun rakenteeseen sopiviksi. Otsikkotasohyppy ei estä julkaisua; muut sisältö- ja turvallisuustarkistukset säilyvät.
 
 ## Kehityksen ja testauksen rajat
 
-Aiheseuraimen ensimmäinen kehitysversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä ole tarkoitettu vakavaan tuotantokäyttöön. Haarasuojausta tai erillistä PR-prosessia ei edellytetä nykyisessä kehitysvaiheessa. Hyväksytyt dokumentaatiomuutokset voidaan tehdä suoraan `main)-haaraan.
+Aiheseuraimen ensimmäinen kehitysversio pysyy kehitysvaiheessa koko elinkaarensa ajan, eikä sitä ole tarkoitettu vakavaan tuotantokäyttöön. Haarasuojausta tai erillistä PR-prosessia ei edellytetä nykyisessä kehitysvaiheessa. Hyväksytyt dokumentaatiomuutokset voidaan tehdä suoraan `main`-haaraan.
 
 Jokaisen toteutusmuutoksen yhteydessä lisätään tai päivitetään muutoksen kannalta olennaiset testit. Laajat järjestelmätason testikokonaisuudet, kuten kattava päästä päähän -testaus, palautumistestaus ja tietoturvan kokonaisvarmennus, eivät ole yksittäisten toteutustikettien automaattisia hyväksymisesteitä. Näppäimistö- ja ruudunlukijatestauksen kaltaiset ympäristöriippuvaiset saavutettavuustestit eivät ole ensimmäisen kehitysversion toteutustikettien estäviä vaatimuksia.
 
