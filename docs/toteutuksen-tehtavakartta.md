@@ -43,7 +43,7 @@ Seuraavat avoimet tiketit ovat toteutuksen ja tuotantovarmennuksen perusteella v
 
 - [#342 – Ota V2 käyttöön ja varmista Muumi-seurannan todellinen pilotti](https://github.com/mikknikk/aiheseurain/issues/342): pilotti vastaanotettu, julkaistu ja varmennettu cron-ajossa #322.
 - [#345 – Migroi Aiheseurain kokonaan V2-only-toimintamalliin](https://github.com/mikknikk/aiheseurain/issues/345): V2-only-migraatio valmis ja tuotantoketju varmennettu.
-- [#354 – RSS-itemin HTML-whitespace-normalisointi](https://github.com/mikknikk/aiheseurain/issues/354): regressiotestit läpäisty ja RSS-uusintajulkaisu sekä Pages-varmennus onnistuivat cron-ajossa #322.
+- [#354 – RSS-itemin HTML-whitespace-normalisointi](https://github.com/mikknikk/aiheseurain/issues/354): samat kolme publication_id-tunnistetta julkaistiin uudelleen ajossa #322 ajon #321 jälkeen; olemassa olevien GUID-itemien vertailu, regressiotestit ja Pages-varmennus onnistuivat.
 
 Muu avoin jatkokehitystyö:
 - [#334 – Suunnittele älykkään ylläpidon ehdotus- ja hyväksyntäketju](https://github.com/mikknikk/aiheseurain/issues/334): myöhempi erillinen ominaisuus; ei estä rekisterin ulkopuolisten lähteiden käyttöä yksittäisessä ajossa.
