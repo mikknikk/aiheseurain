@@ -1,6 +1,6 @@
 # A16 – julkisen repositorion ja julkaisuartefaktien tietoturvatarkistus
 
-**Tila:** issueet #330–#332 toteutettu ja suljettu. Pakollinen A16-portti on kytketty V2:n Pages-julkaisutyönkulkuun ja se läpäistiin aidon hyväksytyn V2-julkaisun yhteydessä 3.12.2026. #344:n uudet arkiston polut (`publication-intents/` ja `run-archives/`) on lisätty haarakohtaiseen allowlistiin; ne on tarkistettava uudelleen ennen uuden ohjelmistorevision käyttöönottoa instanssissa.
+**Tila:** pakollinen A16-portti on kytketty V2:n Pages-julkaisutyönkulkuun ja se on läpäissyt aidon hyväksytyn V2-julkaisun. Portti tarkistaa jokaisella julkaisukerralla kaikki instanssihaarat, julkisen Git-historian, määritykset, riippuvuudet ja lopulliset julkaisuartefaktit. Haarakohtainen allowlist päivitetään aina, kun instanssin pysyviä tiedostopolkuja lisätään tai muutetaan.
 
 ## 1. Tarkistuksen kohteet
 
@@ -93,11 +93,7 @@ Testit kattavat muun muassa:
 - useiden RSS-julkaisujen sitomisen lopullisen aggregaattitiedoston tiivisteeseen;
 - julkaisutyönkulun oikean tarkistusjärjestyksen ja sen, ettei main-kirjoitus tai Pages-artifaktin lataus ohita porttia.
 
-Testien salaisuudet ja henkilötiedot ovat synteettisiä.
-
-Viimeisin varmennus 2.12.2026:
-- A16:n kohdennetut testit: 41 testiä onnistui [ajossa 46901423261](https://github.com/mikknikk/aiheseurain/actions/runs/46901423261).
-- Ohjelmistorepositorion koko yksikkö- ja sopimustestikokonaisuus: 385 testiä onnistui [ajossa 46901423444](https://github.com/mikknikk/aiheseurain/actions/runs/46901423444).
+Testien salaisuudet ja henkilötiedot ovat synteettisiä. A16:n skanneri- ja asetustarkistukset ovat ohjelmistorepon yksikkö- ja sopimustestien osia; tuotantopolun järjestys varmennetaan erillisellä synteettisellä päästä päähän -testillä. Testien ajantasaiset tulokset löytyvät GitHub Actionsin testaus- ja tietoturvatyönkuluista.
 - Instanssirepositorion lopullinen auditointi [46902024955](https://github.com/mikknikk/aiheseuranta/actions/runs/46902024955) tarkisti 679 committia, 17 949 puupolkua ja 335 yksilöllistä blobia; estäviä löydöksiä ei ollut. Molempien repositorioiden Actions- ja riippuvuusmääritykset läpäisivät, eikä pip-audit löytänyt tunnettuja haavoittuvuuksia kummastakaan Python-vaatimusmanifestista.
 - Instanssirepon `publish-pages.yml` ja `security-audit.yml` on kiinnitetty ohjelmistorevision `2cef5ef2fd200a2368a7ccd0fb362792717ed275` A16-porttiin ja tarkistustyökaluihin.
 
