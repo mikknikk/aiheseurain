@@ -19,12 +19,12 @@ Aiheseuraimen repositoriot
 - `aiheseurain-publications`: raporteista kootut RSS-syötteet
 - `aiheseurain`: sisältää kaiken muun
 
-Avoin tehtävä on aiheseurain-repositorion tiedostossa `/tasks/current_task.json`.
+Avoin tehtävä on aiheseurain-repositorion tiedostossa `/tasks/current-task.json`.
 Se sisältää `task_id`:n, `topic_id`:n ja `task_type_id`:n.
 Aiheseurain-inboxissa on `/<task_id>/item.xml`, joka sisältää RSS-itemin sisällön.
 Syöte on aiheseurain-publicationsissa tiedostossa `/feeds/<topic_id>/<task_type_id>.xml`.
 
-GitHub Actions workflow aktivoituu, kun `aiheseurain-inbox`in kansioon `/<task_id>` tallennetaan tiedosto `task_completed`:
+GitHub Actions workflow aktivoituu, kun `aiheseurain-inbox`in kansioon `/<task_id>` tallennetaan tiedosto `task-completed`:
 1. Kopioidaan `aiheseurain-inbox`issa oleva RSS item oikeaan syötteeseen uudeksi itemiksi.
 2. Kopioidaan `aiheseurain-inbox`ista kansio `<task_id>` `aiheseurain-archive`en.
 3. Poistetaan kansio `<task_id>` `aiheseurain-inbox`ista.

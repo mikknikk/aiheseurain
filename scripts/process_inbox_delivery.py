@@ -26,7 +26,7 @@ def validate_identifier(value, name):
 
 
 def read_task(task_id):
-    task_file = CORE / "tasks" / "current_task.json"
+    task_file = CORE / "tasks" / "current-task.json"
 
     with task_file.open(encoding="utf-8") as file:
         task = json.load(file)
