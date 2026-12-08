@@ -1,5 +1,6 @@
 {
         "task_id": "testitehtava001",
         "topic_id": "muumit",
-        "task_type_id":	"news_report"
+        "task_type_id":	"news_report",
+	"period_start": "2026-12-01T00:00:00+02:00"
 }
