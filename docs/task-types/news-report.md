@@ -7,7 +7,8 @@ Tehtävätyyppi määrittelee yleisen uutisraportoinnin käsittelyn. Se ei mää
 Hae tehtävässä määritellystä alkupäivästä alkaen uutisia tehtävän määrittelyssä annetusta aiheesta ja koosta niistä raportti.
 Hakusanoina ja lähteinä voit käyttää tilanteeseen sopivasti eri kieliä, mutta valmis raportti täytyy koostaa suomeksi.
 Raportin ei tarvitse olla lyhyt, mutta älä tee siitä väkisin pitkää, jos raportoitavaa asiaa löytyy vähän.
-Painota luotettavia lähteitä, mutta voit sisällyttää myös vahvistamattomia huhuja ja juoruja, kunhan mainitset raportissa tiedon epävarmuudesta.
+Painota luotettavia lähteitä, mutta jos niitä ei löydy, voit käyttää myös vähemmän luotettavia, kunhan varoitat asiasta ja merkitset lähteet.
+Voit sisällyttää raporttiin myös vahvistamattomia huhuja ja juoruja, kunhan mainitset raportissa tiedon epävarmuudesta.
 Jokainen raporttiin tuleva tieto täytyy lähteistää linkillä alkuperäiseen artikkeliin.
 Lähdelinkit voidaan laittaa raportoitavan asian yhteyteen tai koostaa raportin loppuun lähdeluetteloksi.
 
