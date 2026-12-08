@@ -4,7 +4,7 @@ import re
 import shutil
 import uuid
 from datetime import datetime
-from email.utils import format_datetime, parsedate_to_datetime
+from email.utils import format_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
@@ -21,6 +21,11 @@ TIMEZONE = ZoneInfo("Europe/Helsinki")
 
 IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 TASK_ID_PATTERN = re.compile(r"^[A-Za-z0-9._+-]+$")
+
+CONTENT_NAMESPACE = "http://purl.org/rss/1.0/modules/content/"
+
+# Preserve the conventional content: prefix when serializing XML.
+ET.register_namespace("content", CONTENT_NAMESPACE)
 
 
 def validate_identifier(value, name):
@@ -127,7 +132,7 @@ def prepare_rss_item(item_file, metadata):
     item_text = item_file.read_text(encoding="utf-8-sig").strip()
 
     wrapped_content = (
-        '<item xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+        f'<item xmlns:content="{CONTENT_NAMESPACE}">'
         + item_text
         + '</item>'
     )
@@ -214,8 +219,6 @@ def main():
 
     archive_dir = ARCHIVE / task_id
 
-    # If the task is already in history, the queue rotation has
-    # already been committed. Use the historical task information.
     completed_task = read_completed_task(task_id)
 
     if completed_task is not None:
