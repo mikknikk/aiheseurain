@@ -1,0 +1,25 @@
+# Uutisraportoinnin tehtävätyyppi
+
+Tehtävätyyppi määrittelee yleisen uutisraportoinnin käsittelyn. Se ei määritä seurattavaa aihetta, alueellista rajausta, hakusanoja, raportointiväliä eikä julkaisukanavaa; ne kuuluvat aihekohtaiseen määritykseen.
+
+## Ohjeet
+
+Hae tehtävässä määritellystä alkupäivästä alkaen uutisia tehtävän määrittelyssä annetusta aiheesta ja koosta niistä raportti.
+Hakusanoina ja lähteinä voit käyttää tilanteeseen sopivasti eri kieliä, mutta valmis raportti täytyy koostaa suomeksi.
+Raportin ei tarvitse olla lyhyt, mutta älä tee siitä väkisin pitkää, jos raportoitavaa asiaa löytyy vähän.
+Painota luotettavia lähteitä, mutta voit sisällyttää myös vahvistamattomia huhuja ja juoruja, kunhan mainitset raportissa tiedon epävarmuudesta.
+Jokainen raporttiin tuleva tieto täytyy lähteistää linkillä alkuperäiseen artikkeliin.
+Lähdelinkit voidaan laittaa raportoitavan asian yhteyteen tai koostaa raportin loppuun lähdeluetteloksi.
+
+## Tekninen toteutus
+
+- Tee tiedosto `metadata.json`, johon täytät tiedot `period_start` ja `period_end` formaatissa ISO 8601.
+- Suorita aihekohtaiset uutishaut ja koosta tulokset saavutettavaksi raportiksi tiedostoon `item.xml`.
+  - Aiheseurain tulee sijoittamaan tiedoston sisällön RSS-syötteen `item`-elementtiin. Käytä seuraavia elementtejä:
+    - `title`
+    - `description`: Lyhyt tiivistelmä raportista
+    - `content:encoded`: Raportin sisältö tähän
+    - Lisäksi raportin sisällössä saat käyttää tavallisimpia html-elementtejä. Pääotsikon otsikkotaso on `h2`.
+  - Älä käytä `link`-elementtejä.
+  - Aiheseurain lisää myöhemmin kentät `pubDate` ja `guid`, joten niitäkään ei tarvitse käyttää tässä vaiheessa.
+- Jos raportoitavaa sisältöä ei löydy, tee tyhjä tiedosto nimeltä `no_report`.

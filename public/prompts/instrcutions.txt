@@ -1,0 +1,7 @@
+- Seuraavan tehtävän tiedot löytyvät tältä palvelimelta osoitteesta /tasks/current_task.json
+- current_task.jsonista löytyy task_type_id ja topic_id
+- Lue tehtävätyyppikohtaiset ohjeet tämän palvelimen tiedostosta /docs/task_types/<task_type_id>.md
+- Lue aihekohtaiset ohjeet tämän palvelimen tiedostosta /docs/topics/<topic_id>.md
+- Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
+- Kun vaaditut tiedostot on tallennettu kansioon, tallenna samaan kansion myös tiedosto, jonka nimeksi tulee ready-to-transfer.
+- Lopeta heti kun ready-to-transfer on tallennettu main-haaraan.
