@@ -5,5 +5,12 @@
     "task_type_id": "news-report",
     "period_start": "2026-12-01T00:00:00+02:00",
     "published_at": "2026-12-08T21:26:37+02:00"
+  },
+  {
+    "task_id": "wakaliwood_news-report_2026-12-08",
+    "topic_id": "wakaliwood",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-01T00:00:00+02:00",
+    "published_at": "2026-12-08T23:43:47+02:00"
   }
 ]
