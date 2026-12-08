@@ -1,6 +1,6 @@
 {
         "task_id": "muumit_news-report_2026-12-08",
         "topic_id": "muumit",
-        "task_type_id":	"news-report",
+        "task-type_id":	"news-report",
 	"period_start": "2026-12-01T00:00:00+02:00"
 }
