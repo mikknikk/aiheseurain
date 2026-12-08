@@ -1,1 +1,1 @@
-Noudata ohjeita, jotka löytyvät osoitteesta https://<palvelin>/prompts/instrcutions.txt
+Noudata ohjeita, jotka löytyvät osoitteesta https://<palvelin>/prompts/instructions.txt
