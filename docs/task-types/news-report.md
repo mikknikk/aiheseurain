@@ -15,10 +15,10 @@ Lähdelinkit voidaan laittaa raportoitavan asian yhteyteen tai koostaa raportin 
 
 - Tee tiedosto `metadata.json`, johon täytät tiedot `period_start` ja `period_end` formaatissa ISO 8601.
 - Suorita aihekohtaiset uutishaut ja koosta tulokset saavutettavaksi raportiksi tiedostoon `item.xml`.
-  - Aiheseurain tulee sijoittamaan tiedoston sisällön RSS-syötteen `item`-elementtiin. Käytä seuraavia elementtejä:
+  - Aiheseurain tulee sijoittamaan tiedoston sisällön RSS-syötteen `item`-elementtiin. Älä siis ympäröi sisältöä `item`-tageilla, vaan kirjoita ainoastaan sisältö. Käytä seuraavia elementtejä:
     - `title`
-    - `description`: Lyhyt tiivistelmä raportista
-    - `content:encoded`: Raportin sisältö tähän
+    - `description`: Lyhyt tiivistelmä raportista.
+    - `content:encoded`: Raportin sisältö tähän.
     - Lisäksi raportin sisällössä saat käyttää tavallisimpia html-elementtejä. Pääotsikon otsikkotaso on `h2`.
   - Älä käytä `link`-elementtejä.
   - Aiheseurain lisää myöhemmin kentät `pubDate` ja `guid`, joten niitäkään ei tarvitse käyttää tässä vaiheessa.
