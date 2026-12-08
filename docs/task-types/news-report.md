@@ -22,4 +22,4 @@ Lähdelinkit voidaan laittaa raportoitavan asian yhteyteen tai koostaa raportin 
     - Lisäksi raportin sisällössä saat käyttää tavallisimpia html-elementtejä. Pääotsikon otsikkotaso on `h2`.
   - Älä käytä `link`-elementtejä.
   - Aiheseurain lisää myöhemmin kentät `pubDate` ja `guid`, joten niitäkään ei tarvitse käyttää tässä vaiheessa.
-- Jos raportoitavaa sisältöä ei löydy, tee tyhjä tiedosto nimeltä `no_report`.
+- Jos raportoitavaa sisältöä ei löydy, tee tyhjä tiedosto nimeltä `no-report`.

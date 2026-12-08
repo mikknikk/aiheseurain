@@ -213,7 +213,7 @@ def main():
     validate_task_id(task_id)
 
     item_file = task_dir / "item.xml"
-    no_report_file = task_dir / "no_report"
+    no_report_file = task_dir / "no-report"
 
     has_item = item_file.is_file()
     has_no_report = no_report_file.is_file()
