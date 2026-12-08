@@ -191,7 +191,7 @@ def publish_item(item_text, feed_file, guid):
 
 def main():
     # Find ready markers directly inside task directories.
-    ready_files = list(INBOX.glob("*/ready"))
+    ready_files = list(INBOX.glob("*/task-completed"))
 
     if not ready_files:
         print("No ready marker found.")
