@@ -1,11 +1,10 @@
-
 import json
 import os
 import re
 import shutil
 import uuid
 from datetime import datetime
-from email.utils import format_datetime
+from email.utils import format_datetime, parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
@@ -18,7 +17,10 @@ CORE = WORKSPACE / "aiheseurain"
 ARCHIVE = WORKSPACE / "aiheseurain-archive"
 PUBLICATIONS = WORKSPACE / "aiheseurain-publications"
 
+TIMEZONE = ZoneInfo("Europe/Helsinki")
+
 IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
+TASK_ID_PATTERN = re.compile(r"^[A-Za-z0-9._+-]+$")
 
 
 def validate_identifier(value, name):
@@ -26,11 +28,43 @@ def validate_identifier(value, name):
         raise ValueError(f"Invalid {name}: {value!r}")
 
 
-def read_task(task_id):
-    task_file = CORE / "tasks" / "current-task.json"
+def validate_task_id(value):
+    if not isinstance(value, str) or not TASK_ID_PATTERN.fullmatch(value):
+        raise ValueError(f"Invalid task_id: {value!r}")
 
-    with task_file.open(encoding="utf-8") as file:
-        task = json.load(file)
+
+def load_json(path):
+    with path.open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+def read_completed_task(task_id):
+    history_file = CORE / "tasks" / "completed-tasks.json"
+
+    if not history_file.is_file():
+        return None
+
+    history = load_json(history_file)
+
+    if not isinstance(history, list):
+        raise ValueError("completed-tasks.json must contain a JSON array.")
+
+    matches = [
+        task for task in history
+        if isinstance(task, dict) and task.get("task_id") == task_id
+    ]
+
+    if len(matches) > 1:
+        raise ValueError(
+            f"Task appears more than once in completed history: {task_id}"
+        )
+
+    return matches[0] if matches else None
+
+
+def read_active_task(task_id):
+    task_file = CORE / "tasks" / "current-task.json"
+    task = load_json(task_file)
 
     if task.get("task_id") != task_id:
         raise ValueError(
@@ -57,20 +91,20 @@ def get_publication_metadata(task_dir, archive_dir, task_id,
                 f"Archive exists without publication metadata: {task_id}"
             )
 
-        with metadata_file.open(encoding="utf-8") as file:
-            metadata = json.load(file)
+        metadata = load_json(metadata_file)
 
         if (
             metadata["task_id"] != task_id
             or metadata["topic_id"] != topic_id
             or metadata["task_type_id"] != task_type_id
         ):
-            raise RuntimeError("Archive metadata does not match current task.")
+            raise RuntimeError(
+                "Archive metadata does not match the delivery."
+            )
 
         return metadata
 
-    # Generate publication metadata once.
-    now = datetime.now(ZoneInfo("Europe/Helsinki"))
+    now = datetime.now(TIMEZONE)
 
     metadata = {
         "task_id": task_id,
@@ -80,7 +114,6 @@ def get_publication_metadata(task_dir, archive_dir, task_id,
         "pubDate": format_datetime(now),
     }
 
-    # Archive the complete original delivery.
     shutil.copytree(task_dir, archive_dir)
 
     with metadata_file.open("w", encoding="utf-8") as file:
@@ -93,7 +126,6 @@ def get_publication_metadata(task_dir, archive_dir, task_id,
 def prepare_rss_item(item_file, metadata):
     item_text = item_file.read_text(encoding="utf-8-sig").strip()
 
-    # Parse the supplied item content inside a temporary root element.
     wrapped_content = (
         '<item xmlns:content="http://purl.org/rss/1.0/modules/content/">'
         + item_text
@@ -102,14 +134,12 @@ def prepare_rss_item(item_file, metadata):
 
     item = ET.fromstring(wrapped_content)
 
-    # Add publication metadata.
     guid = ET.SubElement(item, "guid", {"isPermaLink": "false"})
     guid.text = metadata["guid"]
 
     pub_date = ET.SubElement(item, "pubDate")
     pub_date.text = metadata["pubDate"]
 
-    # Serialize the complete RSS item.
     return ET.tostring(item, encoding="unicode")
 
 
@@ -130,7 +160,6 @@ def publish_item(item_text, feed_file, guid):
     if channel is None:
         raise ValueError("RSS document has no channel element.")
 
-    # Check whether this delivery has already been published.
     for existing in channel.findall("item"):
         existing_guid = existing.findtext("guid")
 
@@ -138,7 +167,6 @@ def publish_item(item_text, feed_file, guid):
             print(f"Item already published: {guid}")
             return
 
-    # Insert the new item without reserializing the existing feed.
     closing_channel = re.search(
         r"</channel\s*>",
         feed_text,
@@ -156,16 +184,13 @@ def publish_item(item_text, feed_file, guid):
         + feed_text[closing_channel.start():]
     )
 
-    # Validate the complete feed before writing it.
     ET.fromstring(updated_feed)
-
     feed_file.write_text(updated_feed, encoding="utf-8")
 
     print(f"Published item: {guid}")
 
 
 def main():
-    # Find ready markers directly inside task directories.
     ready_files = list(INBOX.glob("*/task-completed"))
 
     if not ready_files:
@@ -180,18 +205,30 @@ def main():
     task_dir = ready_files[0].parent
     task_id = task_dir.name
 
-    validate_identifier(task_id, "task_id")
+    validate_task_id(task_id)
 
     item_file = task_dir / "item.xml"
 
     if not item_file.is_file():
         raise FileNotFoundError(item_file)
 
-    # Read the active task configuration.
-    topic_id, task_type_id = read_task(task_id)
-
-    # Determine archive and publication destinations.
     archive_dir = ARCHIVE / task_id
+
+    # If the task is already in history, the queue rotation has
+    # already been committed. Use the historical task information.
+    completed_task = read_completed_task(task_id)
+
+    if completed_task is not None:
+        topic_id = completed_task["topic_id"]
+        task_type_id = completed_task["task_type_id"]
+
+        validate_identifier(topic_id, "topic_id")
+        validate_identifier(task_type_id, "task_type_id")
+
+        print(f"Task already completed: {task_id}")
+
+    else:
+        topic_id, task_type_id = read_active_task(task_id)
 
     feed_file = (
         PUBLICATIONS
@@ -200,7 +237,6 @@ def main():
         / f"{task_type_id}.xml"
     )
 
-    # Generate or reuse stable publication metadata.
     metadata = get_publication_metadata(
         task_dir,
         archive_dir,
@@ -209,7 +245,14 @@ def main():
         task_type_id
     )
 
-    # Prepare and publish the RSS item.
+    if (
+        metadata["topic_id"] != topic_id
+        or metadata["task_type_id"] != task_type_id
+    ):
+        raise RuntimeError(
+            "Publication metadata does not match the task configuration."
+        )
+
     item_text = prepare_rss_item(item_file, metadata)
 
     publish_item(
@@ -218,12 +261,10 @@ def main():
         metadata["guid"]
     )
 
-    # Remove the delivery only after successful processing.
     shutil.rmtree(task_dir)
 
     print(f"Processed delivery: {task_id}")
 
-    # Export information for the workflow commit steps.
     with open(os.environ["GITHUB_OUTPUT"], "a") as output:
         output.write(f"task_id={task_id}\n")
         output.write(f"topic_id={topic_id}\n")
