@@ -1,3 +1,4 @@
+
 import json
 import os
 import re
@@ -92,50 +93,24 @@ def get_publication_metadata(task_dir, archive_dir, task_id,
 def prepare_rss_item(item_file, metadata):
     item_text = item_file.read_text(encoding="utf-8-sig").strip()
 
-    item = ET.fromstring(item_text)
-
-    if item.tag != "item":
-        raise ValueError("item.xml must contain an RSS item element.")
-
-    if item.find("guid") is not None:
-        raise ValueError("Incoming item must not contain a guid.")
-
-    if item.find("pubDate") is not None:
-        raise ValueError("Incoming item must not contain a pubDate.")
-
-    # Remove an optional XML declaration.
-    item_text = re.sub(
-        r"^\s*<\?xml[^?]*\?>",
-        "",
-        item_text,
-        count=1
-    ).strip()
-
-    # Add publication metadata without reserializing the original XML.
-    closing_item = re.search(
-        r"</item\s*>",
-        item_text,
-        re.IGNORECASE
+    # Parse the supplied item content inside a temporary root element.
+    wrapped_content = (
+        '<item xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+        + item_text
+        + '</item>'
     )
 
-    if closing_item is None:
-        raise ValueError("Could not find closing item element.")
+    item = ET.fromstring(wrapped_content)
 
-    publication_fields = (
-        f"\n<guid isPermaLink=\"false\">{metadata['guid']}</guid>"
-        f"\n<pubDate>{metadata['pubDate']}</pubDate>\n"
-    )
+    # Add publication metadata.
+    guid = ET.SubElement(item, "guid", {"isPermaLink": "false"})
+    guid.text = metadata["guid"]
 
-    item_text = (
-        item_text[:closing_item.start()]
-        + publication_fields
-        + item_text[closing_item.start():]
-    )
+    pub_date = ET.SubElement(item, "pubDate")
+    pub_date.text = metadata["pubDate"]
 
-    # Validate the resulting item.
-    ET.fromstring(item_text)
-
-    return item_text
+    # Serialize the complete RSS item.
+    return ET.tostring(item, encoding="unicode")
 
 
 def publish_item(item_text, feed_file, guid):
