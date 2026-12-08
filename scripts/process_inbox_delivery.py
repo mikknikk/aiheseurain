@@ -24,7 +24,6 @@ TASK_ID_PATTERN = re.compile(r"^[A-Za-z0-9._+-]+$")
 
 CONTENT_NAMESPACE = "http://purl.org/rss/1.0/modules/content/"
 
-# Preserve the conventional content: prefix when serializing XML.
 ET.register_namespace("content", CONTENT_NAMESPACE)
 
 
@@ -220,8 +219,8 @@ def main():
 
     if has_item == has_no_report:
         raise ValueError(
-            f"Delivery must contain exactly one of item.xml or no_report: "
-            f"{task_id}"
+            f"Delivery must contain exactly one of item.xml or "
+            f"no-report: {task_id}"
         )
 
     archive_dir = ARCHIVE / task_id

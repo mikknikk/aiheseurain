@@ -23,14 +23,6 @@ IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z0-9._-]+$")
 TASK_ID_PATTERN = re.compile(r"^[A-Za-z0-9._+-]+$")
 
 
-EMPTY_TASK = {
-    "task_id": None,
-    "topic_id": None,
-    "task_type_id": None,
-    "period_start": None,
-}
-
-
 def validate_identifier(value, name):
     if not isinstance(value, str) or not IDENTIFIER_PATTERN.fullmatch(value):
         raise ValueError(f"Invalid {name}: {value!r}")
@@ -199,7 +191,8 @@ def main():
     for queued_task in task_queue:
         validate_task(queued_task)
 
-    # Move the first queued task to the active position.
+    # Activate the next queued task, or repeat the completed task
+    # immediately if the queue is empty.
     if task_queue:
         next_task_data = task_queue.pop(0)
         activation_time = datetime.now(TIMEZONE)
@@ -215,11 +208,30 @@ def main():
             "period_start": next_task_data["period_start"],
         }
 
-    else:
-        # No queued tasks remain. Set the active task to empty.
-        next_task = EMPTY_TASK.copy()
+        # Put the completed task at the end of the queue.
+        # Its next reporting period starts at the publication time.
+        task_queue.append({
+            "topic_id": topic_id,
+            "task_type_id": task_type_id,
+            "period_start": published_at,
+        })
 
-    # Append the completed task to the end of the history.
+    else:
+        # No other tasks are queued. Repeat the completed task directly.
+        activation_time = datetime.now(TIMEZONE)
+
+        next_task = {
+            "task_id": make_task_id(
+                topic_id,
+                task_type_id,
+                activation_time
+            ),
+            "topic_id": topic_id,
+            "task_type_id": task_type_id,
+            "period_start": published_at,
+        }
+
+    # Append the completed task to history.
     completed_tasks.append(completed_entry)
 
     # These files are committed together by the workflow.
@@ -228,6 +240,7 @@ def main():
     write_json(COMPLETED_TASKS_FILE, completed_tasks)
 
     print(f"Completed task added to history: {task_id}")
+    print(f"Next task period_start: {next_task['period_start']}")
     print(f"Next active task: {next_task['task_id']}")
 
 
