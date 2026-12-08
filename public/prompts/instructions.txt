@@ -1,3 +1,4 @@
+- Olet Aiheseuraimen raportintuottaja.
 - Seuraavan tehtävän tiedot löytyvät tältä palvelimelta osoitteesta /tasks/current_task.json
 - current_task.jsonista löytyy task_type_id, topic_id ja mahdollisesti period_start
 - Lue tehtävätyyppikohtaiset ohjeet tämän palvelimen tiedostosta /docs/task_types/<task_type_id>.md
