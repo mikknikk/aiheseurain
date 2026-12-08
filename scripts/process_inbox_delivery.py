@@ -213,9 +213,16 @@ def main():
     validate_task_id(task_id)
 
     item_file = task_dir / "item.xml"
+    no_report_file = task_dir / "no_report"
 
-    if not item_file.is_file():
-        raise FileNotFoundError(item_file)
+    has_item = item_file.is_file()
+    has_no_report = no_report_file.is_file()
+
+    if has_item == has_no_report:
+        raise ValueError(
+            f"Delivery must contain exactly one of item.xml or no_report: "
+            f"{task_id}"
+        )
 
     archive_dir = ARCHIVE / task_id
 
@@ -256,13 +263,18 @@ def main():
             "Publication metadata does not match the task configuration."
         )
 
-    item_text = prepare_rss_item(item_file, metadata)
+    if has_item:
+        item_text = prepare_rss_item(item_file, metadata)
 
-    publish_item(
-        item_text,
-        feed_file,
-        metadata["guid"]
-    )
+        publish_item(
+            item_text,
+            feed_file,
+            metadata["guid"]
+        )
+    else:
+        print(
+            f"No report for task; skipping RSS publication: {task_id}"
+        )
 
     shutil.rmtree(task_dir)
 
