@@ -1,1 +1,3 @@
 Noudata ohjeita, jotka löytyvät osoitteesta https://<palvelin>/prompts/instructions.txt
+
+Huomaa, että no_report-tulos ei ole virhe, etkä saa missään tapauksessa ottaa automaatiota pois käytöstä.
