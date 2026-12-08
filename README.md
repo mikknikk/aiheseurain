@@ -9,7 +9,7 @@ Aiheseuraimella seurataan aiheita ja julkaistaan niistä ulkoisen raportintuotta
 3. Raportintuottaja lukee seuraavan tehtävän ja siihen liittyvät ohjeet.
 4. Raportintuottaja toimittaa valmiin raportin metatietoineen inboxiin.
 5. Aiheseurain käsittelee valmiin toimituksen, tekee mahdolliset rekisterimuutokset ja julkaisut sekä siirtää toimituksen inboxista arkistoon.
-6. Kun tehtävä on käsitelty, Aiheseurain muodostaa uuden tehtäväpyynnön ja jää odottamaan seuraavaa raporttia.
+6. Kun tehtävä on käsitelty, Aiheseurain siirtää tehtävän tehtäväjonon perälle, valitsee jonon ensimmäisen tehtävän seuraavaksi tehtäväksi ja jää odottamaan seuraavaa raporttia.
 
 ## Rakenne
 
