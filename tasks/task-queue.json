@@ -1,10 +1,5 @@
 [
   {
-    "topic_id": "wakaliwood",
-    "task_type_id": "news-report",
-    "period_start": "2026-12-08T23:43:47+02:00"
-  },
-  {
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "period_start": "2026-12-08T23:57:48+02:00"
@@ -13,5 +8,10 @@
     "topic_id": "tolkien",
     "task_type_id": "news-report",
     "period_start": "2026-12-09T00:04:10+02:00"
+  },
+  {
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-09T08:24:58+02:00"
   }
 ]
