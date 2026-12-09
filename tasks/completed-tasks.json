@@ -54,5 +54,12 @@
     "task_type_id": "news-report",
     "period_start": "2026-12-09T00:04:10+02:00",
     "published_at": "2026-12-09T10:11:20+02:00"
+  },
+  {
+    "task_id": "muumit_news-report_2026-12-09T10-11-22+0200",
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-09T08:24:58+02:00",
+    "published_at": "2026-12-09T15:16:47+02:00"
   }
 ]
