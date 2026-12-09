@@ -40,5 +40,12 @@
     "task_type_id": "news-report",
     "period_start": "2026-12-08T23:43:47+02:00",
     "published_at": "2026-12-09T09:27:10+02:00"
+  },
+  {
+    "task_id": "shakkidraamat_news-report_2026-12-09T09-27-11+0200",
+    "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-08T23:57:48+02:00",
+    "published_at": "2026-12-09T09:36:28+02:00"
   }
 ]
