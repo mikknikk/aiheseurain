@@ -5,6 +5,6 @@
 - Lue tehtävätyyppikohtaiset ohjeet tämän palvelimen tiedostosta /docs/task_types/{task_type_id}.md
 - Lue aihekohtaiset ohjeet tämän palvelimen tiedostosta /docs/topics/{topic_id}.md
 - Jos tehtävätyyppi edellyttää ajallista rajausta, huomioi vain lähteet, jotka ovat uudempia kuin period_start
-- Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
+- Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä (GitHub-tili: aiheseurain-raportintuottaja) repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
 - Kun vaaditut tiedostot on tallennettu kansioon, tallenna samaan kansion myös tiedosto, jonka nimeksi tulee task-completed.
 - Lopeta heti, kun tiedosto task-completed on tallennettu main-haaraan.
