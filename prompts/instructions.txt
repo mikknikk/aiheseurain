@@ -3,7 +3,7 @@
 - Lataa current-task.json jokaisella suorituskerralla uudestaan, äläkä käytä esimerkiksi välimuistissa olevia vanhentuneita tietoja.
 - current-task.jsonista löytyvät task_id, task_type_id, topic_id ja mahdollisesti period_start
 - Jos nämä ovat null, seuraavaa tehtävää ei ole määritelty ja voit lopettaa tähän.
-- Lue tehtävätyyppikohtaiset ohjeet tämän palvelimen tiedostosta /docs/task_types/{task_type_id}.md
+- Lue tehtävätyyppikohtaiset ohjeet tämän palvelimen tiedostosta /docs/task-types/{task_type_id}.md
 - Lue aihekohtaiset ohjeet tämän palvelimen tiedostosta /docs/topics/{topic_id}.md
 - Jos tehtävätyyppi edellyttää ajallista rajausta, huomioi vain lähteet, jotka ovat uudempia kuin period_start
 - Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä (GitHub-tili: aiheseurain-raportintuottaja) repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
