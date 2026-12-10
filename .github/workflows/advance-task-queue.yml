@@ -1,0 +1,57 @@
+name: Advance task queue
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiheseurain-task-queue
+  cancel-in-progress: false
+
+jobs:
+  advance:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Aiheseurain
+        uses: actions/checkout@v5
+        with:
+          path: aiheseurain
+
+      - name: Checkout archive
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/aiheseurain-archive
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          path: aiheseurain-archive
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+
+      - name: Advance task queue
+        working-directory: aiheseurain
+        run: |
+          python3 scripts/update_task_queue.py
+
+      - name: Commit and push task state
+        working-directory: aiheseurain
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- \
+            tasks/current-task.json \
+            tasks/task-queue.json \
+            tasks/completed-tasks.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Manually advance task queue"
+            git push
+          else
+            echo "No task queue changes to commit."
+          fi
+
