@@ -31,22 +31,30 @@ def save_json(path, data):
         file.write("\n")
 
 
-def get_publication_metadata(task_id):
-    metadata_file = ARCHIVE_DIR / f"{task_id}.publication.json"
+def get_task_metadata(task_id):
+    task_dir = ARCHIVE_DIR / task_id
+    publication_file = task_dir / ".publication.json"
+    metadata_file = task_dir / "metadata.json"
 
-    if not metadata_file.exists():
+    if not publication_file.is_file():
         raise FileNotFoundError(
-            f"Publication metadata not found: {metadata_file}"
+            f"Publication metadata not found: {publication_file}"
         )
 
-    metadata = load_json(metadata_file)
+    if not metadata_file.is_file():
+        raise FileNotFoundError(
+            f"Task metadata not found: {metadata_file}"
+        )
 
-    if metadata.get("task_id") != task_id:
+    publication_metadata = load_json(publication_file)
+    task_metadata = load_json(metadata_file)
+
+    if publication_metadata.get("task_id") != task_id:
         raise ValueError(
             "Publication metadata task_id does not match the completed task."
         )
 
-    return metadata
+    return publication_metadata, task_metadata
 
 
 def get_publication_time(metadata):
@@ -77,14 +85,14 @@ def get_period_end(metadata, fallback):
 
     if not isinstance(period_end, str):
         raise ValueError(
-            "Publication metadata period_end must be a string."
+            "Task metadata period_end must be a string."
         )
 
     try:
         parsed_period_end = datetime.fromisoformat(period_end)
     except ValueError as error:
         raise ValueError(
-            "Publication metadata period_end is not a valid ISO 8601 timestamp."
+            "Task metadata period_end is not a valid ISO 8601 timestamp."
         ) from error
 
     if parsed_period_end.tzinfo is None:
@@ -145,23 +153,23 @@ def main():
     )
     task_id = get_task_id(current_task)
 
-    metadata = get_publication_metadata(task_id)
+    publication_metadata, task_metadata = get_task_metadata(task_id)
 
-    if metadata.get("topic_id") != current_task.get("topic_id"):
+    if publication_metadata.get("topic_id") != current_task.get("topic_id"):
         raise ValueError(
             "Publication metadata topic_id does not match the current task."
         )
 
-    if metadata.get("task_type_id") != current_task.get("task_type_id"):
+    if publication_metadata.get("task_type_id") != current_task.get("task_type_id"):
         raise ValueError(
             "Publication metadata task_type_id does not match the current task."
         )
 
-    publication_time = get_publication_time(metadata)
+    publication_time = get_publication_time(publication_metadata)
     published_at = publication_time.isoformat(timespec="seconds")
 
     period_end = get_period_end(
-        metadata,
+        task_metadata,
         publication_time,
     ).isoformat(timespec="seconds")
 
@@ -208,7 +216,7 @@ def main():
     completed_data.append(completed_entry)
 
     # Valmistunut tehtävä palautetaan jonoon seuraavaa kierrosta varten.
-    # Uusi period_start tulee julkaisun metatietojen period_end-kentästä.
+    # Uusi period_start tulee tehtävän metatietojen period_end-kentästä.
     repeated_task = current_task.copy()
     repeated_task.pop("task_id", None)
     repeated_task.pop("activated_at", None)
@@ -243,3 +251,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
