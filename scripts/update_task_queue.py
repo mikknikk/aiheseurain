@@ -83,6 +83,25 @@ def get_publication_time(metadata):
     return publication_time.astimezone(TIMEZONE)
 
 
+def get_period_end(metadata):
+    period_end = metadata.get("period_end")
+
+    if not isinstance(period_end, str):
+        raise ValueError("Publication metadata has no valid period_end.")
+
+    try:
+        parsed_period_end = datetime.fromisoformat(period_end)
+    except ValueError as error:
+        raise ValueError(
+            "Publication metadata period_end is not a valid ISO 8601 timestamp."
+        ) from error
+
+    if parsed_period_end.tzinfo is None:
+        raise ValueError("period_end must include timezone information.")
+
+    return parsed_period_end.astimezone(TIMEZONE)
+
+
 def make_task_id(topic_id, task_type_id, activation_time):
     timestamp = activation_time.strftime("%Y-%m-%dT%H-%M-%S%z")
     return f"{topic_id}_{task_type_id}_{timestamp}"
@@ -123,6 +142,8 @@ def main():
 
     publication_time = get_publication_time(metadata)
     published_at = publication_time.isoformat(timespec="seconds")
+
+    period_end = get_period_end(metadata).isoformat(timespec="seconds")
 
     current_task = load_json(CURRENT_TASK_FILE)
     task_queue = load_json(TASK_QUEUE_FILE)
@@ -209,11 +230,11 @@ def main():
         }
 
         # Put the completed task at the end of the queue.
-        # Its next reporting period starts at the publication time.
+        # Its next reporting period starts at the previous task's period_end.
         task_queue.append({
             "topic_id": topic_id,
             "task_type_id": task_type_id,
-            "period_start": published_at,
+            "period_start": period_end,
         })
 
     else:
@@ -228,7 +249,7 @@ def main():
             ),
             "topic_id": topic_id,
             "task_type_id": task_type_id,
-            "period_start": published_at,
+            "period_start": period_end,
         }
 
     # Append the completed task to history.
