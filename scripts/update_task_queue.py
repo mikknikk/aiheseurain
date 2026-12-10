@@ -32,7 +32,9 @@ def save_json(path, data):
 
 
 def get_task_metadata(task_id):
+    """Lukee tehtävän julkaisu- ja ajanjaksometatiedot arkistosta."""
     task_dir = ARCHIVE_DIR / task_id
+
     publication_file = task_dir / ".publication.json"
     metadata_file = task_dir / "metadata.json"
 
@@ -51,23 +53,26 @@ def get_task_metadata(task_id):
 
     if publication_metadata.get("task_id") != task_id:
         raise ValueError(
-            "Publication metadata task_id does not match the completed task."
+            "Publication metadata task_id does not match the current task."
         )
 
     return publication_metadata, task_metadata
 
 
-def get_publication_time(metadata):
-    pub_date = metadata.get("pubDate")
+def get_publication_time(publication_metadata):
+    """Palauttaa julkaisupäivän Suomen aikavyöhykkeellä."""
+    pub_date = publication_metadata.get("pubDate")
 
     if not isinstance(pub_date, str):
-        raise ValueError("Publication metadata has no valid pubDate.")
+        raise ValueError(
+            "Publication metadata has no valid pubDate."
+        )
 
     try:
         publication_time = parsedate_to_datetime(pub_date)
     except (TypeError, ValueError) as error:
         raise ValueError(
-            "Publication metadata pubDate is not a valid date."
+            f"Invalid publication pubDate: {pub_date}"
         ) from error
 
     if publication_time.tzinfo is None:
@@ -76,23 +81,27 @@ def get_publication_time(metadata):
     return publication_time.astimezone(TIMEZONE)
 
 
-def get_period_end(metadata, fallback):
-    period_end = metadata.get("period_end")
+def get_period_end(task_metadata, publication_time):
+    """
+    Palauttaa tehtävän period_end-arvon.
 
-    # Jos period_end puuttuu tai on null, käytetään julkaisuaikaa.
+    Jos period_end puuttuu tai on null, käytetään julkaisuaikaa.
+    """
+    period_end = task_metadata.get("period_end")
+
     if period_end is None:
-        return fallback
+        return publication_time
 
     if not isinstance(period_end, str):
         raise ValueError(
-            "Task metadata period_end must be a string."
+            "Task metadata period_end must be a string or null."
         )
 
     try:
         parsed_period_end = datetime.fromisoformat(period_end)
     except ValueError as error:
         raise ValueError(
-            "Task metadata period_end is not a valid ISO 8601 timestamp."
+            f"Invalid ISO 8601 period_end: {period_end}"
         ) from error
 
     if parsed_period_end.tzinfo is None:
@@ -123,12 +132,10 @@ def validate_task(task, require_task_id=False):
         if not isinstance(value, str) or not value:
             raise ValueError(f"Task has no valid {field}.")
 
-    # period_start on tehtävän ylimmän tason kenttä.
-    # Null on sallittu esimerkiksi uuden tehtävän aloituksessa.
     period_start = task.get("period_start")
 
     if period_start is not None and not isinstance(period_start, str):
-        raise ValueError("Task has no valid period_start.")
+        raise ValueError("Task period_start must be a string or null.")
 
     return task
 
@@ -137,7 +144,6 @@ def activate_task(task):
     activation_time = datetime.now(TIMEZONE).replace(microsecond=0)
 
     task["activated_at"] = activation_time.isoformat(timespec="seconds")
-
     task["task_id"] = (
         f"{task['topic_id']}_{task['task_type_id']}_"
         f"{activation_time.strftime('%Y-%m-%dT%H-%M-%S%z')}"
@@ -151,27 +157,27 @@ def main():
         load_json(CURRENT_TASK_FILE),
         require_task_id=True,
     )
+
     task_id = get_task_id(current_task)
 
+    # Luetaan julkaisu- ja tehtävämetatiedot erillisistä tiedostoista.
     publication_metadata, task_metadata = get_task_metadata(task_id)
 
-    if publication_metadata.get("topic_id") != current_task.get("topic_id"):
+    if publication_metadata.get("topic_id") != current_task["topic_id"]:
         raise ValueError(
-            "Publication metadata topic_id does not match the current task."
+            "Publication metadata topic_id does not match current task."
         )
 
-    if publication_metadata.get("task_type_id") != current_task.get("task_type_id"):
+    if publication_metadata.get("task_type_id") != current_task["task_type_id"]:
         raise ValueError(
-            "Publication metadata task_type_id does not match the current task."
+            "Publication metadata task_type_id does not match current task."
         )
 
     publication_time = get_publication_time(publication_metadata)
-    published_at = publication_time.isoformat(timespec="seconds")
+    period_end = get_period_end(task_metadata, publication_time)
 
-    period_end = get_period_end(
-        task_metadata,
-        publication_time,
-    ).isoformat(timespec="seconds")
+    published_at = publication_time.isoformat(timespec="seconds")
+    next_period_start = period_end.isoformat(timespec="seconds")
 
     queue_data = load_json(TASK_QUEUE_FILE)
     completed_data = load_json(COMPLETED_TASKS_FILE)
@@ -182,7 +188,7 @@ def main():
     if not isinstance(completed_data, list):
         raise ValueError("Completed tasks must be a JSON array.")
 
-    # Tarkistetaan, onko tehtävä jo käsitelty.
+    # Estetään saman tehtävän käsittely useammin kuin kerran.
     completed_ids = {
         entry.get("task_id")
         for entry in completed_data
@@ -193,7 +199,7 @@ def main():
         print(f"Task {task_id} has already been processed.")
         return
 
-    # Varmistetaan, ettei tehtävä ole jo jonossa.
+    # Varmistetaan, ettei valmistunutta tehtävää ole jo jonossa.
     queued_ids = {
         entry.get("task_id")
         for entry in queue_data
@@ -205,47 +211,40 @@ def main():
             f"Completed task {task_id} is already present in the queue."
         )
 
-    # Tallennetaan valmistuneen tehtävän tiedot historiaan.
-    completed_entry = {
+    # Lisätään valmistunut tehtävä suoritushistoriaan.
+    completed_data.append({
         "task_id": task_id,
         "topic_id": current_task["topic_id"],
         "task_type_id": current_task["task_type_id"],
         "published_at": published_at,
-    }
+    })
 
-    completed_data.append(completed_entry)
-
-    # Valmistunut tehtävä palautetaan jonoon seuraavaa kierrosta varten.
-    # Uusi period_start tulee tehtävän metatietojen period_end-kentästä.
+    # Palautetaan tehtävä jonoon seuraavaa kierrosta varten.
     repeated_task = current_task.copy()
     repeated_task.pop("task_id", None)
     repeated_task.pop("activated_at", None)
-    repeated_task["period_start"] = period_end
+    repeated_task["period_start"] = next_period_start
 
     if queue_data:
-        # Otetaan jonon ensimmäinen tehtävä aktiiviseksi.
+        # Aktivoidaan jonon seuraava tehtävä.
         next_task = validate_task(queue_data.pop(0))
-
-        # Luodaan tehtävälle uusi tunniste aktivoinnin yhteydessä.
         current_task = activate_task(next_task)
 
-        # Lisätään valmistunut tehtävä jonon loppuun.
+        # Lisätään toistuva tehtävä jonon loppuun.
         queue_data.append(repeated_task)
 
     else:
-        # Jos jono on tyhjä, sama tehtävä aktivoidaan uudelleen.
-        # Myös tässä tapauksessa luodaan uusi task_id.
-        repeated_task = activate_task(repeated_task)
-        current_task = repeated_task
+        # Tyhjän jonon tapauksessa aktivoidaan sama tehtävä uudelleen.
+        current_task = activate_task(repeated_task)
 
-    # Tallennetaan päivitetyt tiedot.
+    # Tallennetaan kaikki muutokset.
     save_json(CURRENT_TASK_FILE, current_task)
     save_json(TASK_QUEUE_FILE, queue_data)
     save_json(COMPLETED_TASKS_FILE, completed_data)
 
     print(f"Completed task: {task_id}")
     print(f"Published at: {published_at}")
-    print(f"Next period start: {period_end}")
+    print(f"Next period start: {next_period_start}")
     print(f"New current task: {get_task_id(current_task)}")
 
 
