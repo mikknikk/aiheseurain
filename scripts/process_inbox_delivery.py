@@ -5,6 +5,7 @@ import shutil
 import uuid
 from datetime import datetime
 from email.utils import format_datetime
+from html.entities import html5
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
@@ -127,8 +128,42 @@ def get_publication_metadata(task_dir, archive_dir, task_id,
     return metadata
 
 
-def prepare_rss_item(item_file, metadata):
+XML_PREDEFINED_ENTITIES = frozenset({"amp", "lt", "gt", "apos", "quot"})
+HTML_ENTITY_PATTERN = re.compile(r"&([A-Za-z][A-Za-z0-9]+);")
+CDATA_PATTERN = re.compile(r"(<!\[CDATA\[.*?\]\]>)", re.DOTALL)
+
+
+def normalize_html_entities(xml_text):
+    """Convert known HTML named entities to numeric XML character references."""
+
+    def replace_entity(match):
+        name = match.group(1)
+
+        if name in XML_PREDEFINED_ENTITIES:
+            return match.group(0)
+
+        value = html5.get(f"{name};")
+
+        if value is None:
+            # Leave unknown entities untouched so the XML parser reports them.
+            return match.group(0)
+
+        return "".join(f"&#{ord(character)};" for character in value)
+
+    # CDATA sections are plain text from the XML parser's perspective.
+    # Do not rewrite entity-looking strings inside them.
+    parts = CDATA_PATTERN.split(xml_text)
+
+    for index, part in enumerate(parts):
+        if not part.startswith("<![CDATA["):
+            parts[index] = HTML_ENTITY_PATTERN.sub(replace_entity, part)
+
+    return "".join(parts)
+
+
+def parse_rss_item(item_file):
     item_text = item_file.read_text(encoding="utf-8-sig").strip()
+    item_text = normalize_html_entities(item_text)
 
     wrapped_content = (
         f'<item xmlns:content="{CONTENT_NAMESPACE}">'
@@ -136,8 +171,16 @@ def prepare_rss_item(item_file, metadata):
         + '</item>'
     )
 
-    item = ET.fromstring(wrapped_content)
+    try:
+        return ET.fromstring(wrapped_content)
+    except ET.ParseError as error:
+        raise ValueError(
+            f"Invalid XML in {item_file}: {error}. "
+            "Use XML entities (for example &#160; instead of &nbsp;)."
+        ) from error
 
+
+def prepare_rss_item(item, metadata):
     guid = ET.SubElement(item, "guid", {"isPermaLink": "false"})
     guid.text = metadata["guid"]
 
@@ -246,6 +289,9 @@ def main():
         / f"{task_type_id}.xml"
     )
 
+    # Parse and validate the report before creating or changing its archive copy.
+    parsed_item = parse_rss_item(item_file) if has_item else None
+
     metadata = get_publication_metadata(
         task_dir,
         archive_dir,
@@ -263,7 +309,10 @@ def main():
         )
 
     if has_item:
-        item_text = prepare_rss_item(item_file, metadata)
+        # Keep the archive copy in sync when a failed delivery is corrected and retried.
+        shutil.copy2(item_file, archive_dir / "item.xml")
+
+        item_text = prepare_rss_item(parsed_item, metadata)
 
         publish_item(
             item_text,
@@ -287,4 +336,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
