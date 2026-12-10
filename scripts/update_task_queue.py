@@ -1,6 +1,5 @@
 import json
 import os
-import re
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -103,11 +102,12 @@ def get_task_id(task):
     return task_id
 
 
-def validate_task(task):
+def validate_task(task, require_task_id=False):
     if not isinstance(task, dict):
         raise ValueError("Task must be a JSON object.")
 
-    get_task_id(task)
+    if require_task_id:
+        get_task_id(task)
 
     for field in ("topic_id", "task_type_id"):
         value = task.get(field)
@@ -115,25 +115,34 @@ def validate_task(task):
         if not isinstance(value, str) or not value:
             raise ValueError(f"Task has no valid {field}.")
 
-    period = task.get("period")
+    # period_start on tehtävän ylimmän tason kenttä.
+    # Null on sallittu esimerkiksi uuden tehtävän aloituksessa.
+    period_start = task.get("period_start")
 
-    if not isinstance(period, dict):
-        raise ValueError("Task has no valid period object.")
-
-    period_start = period.get("from")
-
-    if not isinstance(period_start, str):
-        raise ValueError("Task period has no valid from value.")
+    if period_start is not None and not isinstance(period_start, str):
+        raise ValueError("Task has no valid period_start.")
 
     return task
 
 
-def get_activation_time():
-    return datetime.now(TIMEZONE).isoformat(timespec="seconds")
+def activate_task(task):
+    activation_time = datetime.now(TIMEZONE).replace(microsecond=0)
+
+    task["activated_at"] = activation_time.isoformat(timespec="seconds")
+
+    task["task_id"] = (
+        f"{task['topic_id']}_{task['task_type_id']}_"
+        f"{activation_time.strftime('%Y-%m-%dT%H-%M-%S%z')}"
+    )
+
+    return task
 
 
 def main():
-    current_task = validate_task(load_json(CURRENT_TASK_FILE))
+    current_task = validate_task(
+        load_json(CURRENT_TASK_FILE),
+        require_task_id=True,
+    )
     task_id = get_task_id(current_task)
 
     metadata = get_publication_metadata(task_id)
@@ -198,29 +207,28 @@ def main():
 
     completed_data.append(completed_entry)
 
+    # Valmistunut tehtävä palautetaan jonoon seuraavaa kierrosta varten.
+    # Uusi period_start tulee julkaisun metatietojen period_end-kentästä.
+    repeated_task = current_task.copy()
+    repeated_task.pop("task_id", None)
+    repeated_task.pop("activated_at", None)
+    repeated_task["period_start"] = period_end
+
     if queue_data:
         # Otetaan jonon ensimmäinen tehtävä aktiiviseksi.
         next_task = validate_task(queue_data.pop(0))
 
-        # Aktivoidaan seuraava tehtävä.
-        next_task["activated_at"] = get_activation_time()
+        # Luodaan tehtävälle uusi tunniste aktivoinnin yhteydessä.
+        current_task = activate_task(next_task)
 
-        # Valmistunut tehtävä lisätään jonon loppuun seuraavaa kierrosta varten.
-        repeated_task = current_task.copy()
-        repeated_task["period"] = current_task["period"].copy()
-        repeated_task["period"]["from"] = period_end
-        repeated_task.pop("activated_at", None)
-
+        # Lisätään valmistunut tehtävä jonon loppuun.
         queue_data.append(repeated_task)
 
-        current_task = next_task
-
     else:
-        # Jos jono on tyhjä, sama tehtävä asetetaan uudelleen aktiiviseksi.
-        # Sen period_start määräytyy valmistuneen tehtävän period_end-arvosta.
-        current_task["period"] = current_task["period"].copy()
-        current_task["period"]["from"] = period_end
-        current_task["activated_at"] = get_activation_time()
+        # Jos jono on tyhjä, sama tehtävä aktivoidaan uudelleen.
+        # Myös tässä tapauksessa luodaan uusi task_id.
+        repeated_task = activate_task(repeated_task)
+        current_task = repeated_task
 
     # Tallennetaan päivitetyt tiedot.
     save_json(CURRENT_TASK_FILE, current_task)
