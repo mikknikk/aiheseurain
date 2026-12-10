@@ -1,5 +1,10 @@
 [
   {
+    "topic_id": "ohjelmoitava-elektroniikka",
+    "task_type_id": "practical-guide",
+    "period_start": null
+  },
+  {
     "topic_id": "muumit",
     "task_type_id": "news-report",
     "period_start": "2026-12-09T15:16:47+02:00"
