@@ -6,6 +6,11 @@
 - Lue tehtävätyyppikohtaiset ohjeet tämän palvelimen tiedostosta /docs/task-types/{task_type_id}.md
 - Lue aihekohtaiset ohjeet tämän palvelimen tiedostosta /docs/topics/{topic_id}.md
 - Jos tehtävätyyppi edellyttää ajallista rajausta, huomioi vain lähteet, jotka ovat uudempia kuin period_start
+- RSS-julkaisun item.xml-tiedoston on oltava hyvin muodostettu XML-fragmentti, joka sisältää RSS:n <item>-elementin sisällön. Älä lisää tiedostoon ulompaa <item>-elementtiä tai XML-määritysriviä, sillä julkaisuskripti lisää <item>-elementin itse.
+- XML:ssä saa käyttää vain XML:n ennalta määriteltyjä entiteettejä (&amp;, &lt;, &gt;, &apos; ja &quot;) sekä numeerisia merkintöjä. Älä käytä HTML:n nimettyjä entiteettejä, kuten &nbsp;, &ndash; tai &eacute;, koska ne eivät ole XML:ssä automaattisesti määriteltyjä.
+- Käytä sitomattomaan välilyöntiin kirjaimellista Unicode-välilyöntiä tai numeerista XML-merkintää &#160;. Esimerkiksi 25&nbsp;000 pitää kirjoittaa muodossa 25&#160;000. Huomioi sama mahdollisissa muissa samoja ongelmia aiheuttavissa merkeissä.
+- Muista suojata tekstin erikoismerkit XML:n mukaisesti: esimerkiksi tavallinen tekstissä esiintyvä & kirjoitetaan &amp; ja < kirjoitetaan &lt;. Älä kuitenkaan HTML- tai XML-koodaa koko fragmenttia toistamiseen.
+- Tarkista ennen task-completed-tiedoston tallentamista, ettei item.xml sisällä HTML-entiteettejä eikä suojaamattomia XML-erikoismerkkejä. Älä merkitse toimitusta valmiiksi, jos XML:n oikeellisuudesta on epävarmuutta.
 - Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä (GitHub-tili: aiheseurain-raportintuottaja) repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
 - Kun vaaditut tiedostot on tallennettu kansioon, tallenna samaan kansion myös tiedosto, jonka nimeksi tulee task-completed.
 - Lopeta heti, kun tiedosto task-completed on tallennettu main-haaraan.
