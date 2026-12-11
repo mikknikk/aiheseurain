@@ -165,6 +165,7 @@ def parse_rss_item(item_file):
     item_text = item_file.read_text(encoding="utf-8-sig").strip()
     item_text = normalize_html_entities(item_text)
 
+    # The namespace declaration is needed here only for parsing the item.
     wrapped_content = (
         f'<item xmlns:content="{CONTENT_NAMESPACE}">'
         + item_text
@@ -187,7 +188,45 @@ def prepare_rss_item(item, metadata):
     pub_date = ET.SubElement(item, "pubDate")
     pub_date.text = metadata["pubDate"]
 
-    return ET.tostring(item, encoding="unicode")
+    item_text = ET.tostring(item, encoding="unicode")
+
+    # The content namespace will be declared on the RSS root element instead.
+    item_text = re.sub(
+        rf'\s+xmlns:content="{re.escape(CONTENT_NAMESPACE)}"',
+        "",
+        item_text,
+        count=1
+    )
+
+    return item_text
+
+
+def ensure_content_namespace(feed_text):
+    """Declare the content namespace on the RSS root element."""
+
+    rss_tag_match = re.search(
+        r"<rss\b[^>]*>",
+        feed_text,
+        re.IGNORECASE
+    )
+
+    if rss_tag_match is None:
+        raise ValueError("Could not find RSS root element.")
+
+    rss_tag = rss_tag_match.group(0)
+
+    if re.search(r'\bxmlns:content\s*=', rss_tag):
+        return feed_text
+
+    updated_rss_tag = rss_tag[:-1] + (
+        f' xmlns:content="{CONTENT_NAMESPACE}">'
+    )
+
+    return (
+        feed_text[:rss_tag_match.start()]
+        + updated_rss_tag
+        + feed_text[rss_tag_match.end():]
+    )
 
 
 def publish_item(item_text, feed_file, guid):
@@ -197,6 +236,10 @@ def publish_item(item_text, feed_file, guid):
         )
 
     feed_text = feed_file.read_text(encoding="utf-8-sig")
+
+    # Declare the content namespace on the RSS root, not on individual items.
+    feed_text = ensure_content_namespace(feed_text)
+
     feed_root = ET.fromstring(feed_text)
 
     if feed_root.tag != "rss":
@@ -231,7 +274,9 @@ def publish_item(item_text, feed_file, guid):
         + feed_text[closing_channel.start():]
     )
 
+    # Validate the complete RSS document before writing it.
     ET.fromstring(updated_feed)
+
     feed_file.write_text(updated_feed, encoding="utf-8")
 
     print(f"Published item: {guid}")
