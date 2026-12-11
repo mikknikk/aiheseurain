@@ -123,5 +123,11 @@
     "topic_id": "muumit",
     "task_type_id": "news-report",
     "published_at": "2026-12-12T01:21:23+02:00"
+  },
+  {
+    "task_id": "wakaliwood_news-report_2026-12-12T01-21-26+0200",
+    "topic_id": "wakaliwood",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-12T01:25:39+02:00"
   }
 ]
