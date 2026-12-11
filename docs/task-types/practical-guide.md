@@ -251,7 +251,8 @@ Varmista, että:
     - `title`
     - `description`: Lyhyt tiivistelmä raportista.
     - `content:encoded`: Raportin sisältö tähän.
-  - Lisäksi raportin sisällössä saat käyttää tavallisimpia html-elementtejä. Pääotsikon otsikkotaso on `h2`.
+  - Lisäksi raportin sisällössä saat käyttää tavallisimpia html-elementtejä.
+  - Älä käytä otsikkotasoa `h1`, koska pääotsikko tulee `title`-elementtiin.
   - Älä käytä `link`-elementtejä.
   - Aiheseurain lisää myöhemmin kentät `pubDate` ja `guid`, joten niitäkään ei tarvitse käyttää tässä vaiheessa.
 - Jos raportoitavaa sisältöä ei löydy, tee tyhjä tiedosto nimeltä `no-report`.
