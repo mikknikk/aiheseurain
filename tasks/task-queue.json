@@ -1,10 +1,5 @@
 [
   {
-    "topic_id": "muumit",
-    "task_type_id": "news-report",
-    "period_start": "2026-12-10T15:20:31+02:00"
-  },
-  {
     "topic_id": "wakaliwood",
     "task_type_id": "news-report",
     "period_start": "2026-12-10T22:09:24+02:00"
@@ -18,5 +13,10 @@
     "topic_id": "tolkien",
     "task_type_id": "news-report",
     "period_start": "2026-12-11T15:12:43+02:00"
+  },
+  {
+    "topic_id": "ohjelmoitava-elektroniikka",
+    "task_type_id": "practical-guide",
+    "period_start": "2026-12-11T22:16:47+02:00"
   }
 ]
