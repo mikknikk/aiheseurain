@@ -99,5 +99,11 @@
     "topic_id": "wakaliwood",
     "task_type_id": "news-report",
     "published_at": "2026-12-10T22:10:03+02:00"
+  },
+  {
+    "task_id": "shakkidraamat_news-report_2026-12-10T22-10-04+0200",
+    "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-11T08:08:20+02:00"
   }
 ]
