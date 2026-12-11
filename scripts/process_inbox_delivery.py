@@ -161,6 +161,64 @@ def normalize_html_entities(xml_text):
     return "".join(parts)
 
 
+def parse_xml(xml_text, source):
+    """Parse XML and report the source file and exact error location."""
+
+    try:
+        return ET.fromstring(xml_text)
+    except ET.ParseError as error:
+        location = ""
+
+        if getattr(error, "position", None):
+            line, column = error.position
+            location = f" (line {line}, column {column})"
+
+        raise ValueError(
+            f"Invalid XML in {source}{location}: {error}"
+        ) from error
+
+
+def validate_rss_document(feed_text, feed_file):
+    """Validate XML syntax and the required RSS 2.0 channel structure."""
+
+    feed_text = ensure_content_namespace(feed_text)
+    root = parse_xml(feed_text, feed_file)
+
+    if root.tag != "rss":
+        raise ValueError(
+            f"Invalid RSS document in {feed_file}: "
+            "root element must be <rss>."
+        )
+
+    if root.get("version") != "2.0":
+        raise ValueError(
+            f"Invalid RSS document in {feed_file}: "
+            'the rss element must have version="2.0".'
+        )
+
+    channels = root.findall("channel")
+
+    if len(channels) != 1:
+        raise ValueError(
+            f"Invalid RSS document in {feed_file}: "
+            "the document must contain exactly one <channel> element."
+        )
+
+    channel = channels[0]
+
+    for element_name in ("title", "link", "description"):
+        element = channel.find(element_name)
+
+        if element is None or not (element.text or "").strip():
+            raise ValueError(
+                f"Invalid RSS document in {feed_file}: "
+                f"<channel> must contain a non-empty "
+                f"<{element_name}> element."
+            )
+
+    return root, feed_text
+
+
 def parse_rss_item(item_file):
     item_text = item_file.read_text(encoding="utf-8-sig").strip()
     item_text = normalize_html_entities(item_text)
@@ -175,8 +233,14 @@ def parse_rss_item(item_file):
     try:
         return ET.fromstring(wrapped_content)
     except ET.ParseError as error:
+        location = ""
+
+        if getattr(error, "position", None):
+            line, column = error.position
+            location = f" (line {line}, column {column})"
+
         raise ValueError(
-            f"Invalid XML in {item_file}: {error}. "
+            f"Invalid XML in {item_file}{location}: {error}. "
             "Use XML entities (for example &#160; instead of &nbsp;)."
         ) from error
 
@@ -229,7 +293,9 @@ def ensure_content_namespace(feed_text):
     )
 
 
-def publish_item(item_text, feed_file, guid):
+def validate_destination_feed(feed_file):
+    """Read and validate the destination feed before modifying the archive."""
+
     if not feed_file.is_file():
         raise FileNotFoundError(
             f"Destination feed does not exist: {feed_file}"
@@ -237,18 +303,15 @@ def publish_item(item_text, feed_file, guid):
 
     feed_text = feed_file.read_text(encoding="utf-8-sig")
 
-    # Declare the content namespace on the RSS root, not on individual items.
-    feed_text = ensure_content_namespace(feed_text)
+    root, feed_text = validate_rss_document(feed_text, feed_file)
 
-    feed_root = ET.fromstring(feed_text)
+    return root, feed_text
 
-    if feed_root.tag != "rss":
-        raise ValueError("Destination is not an RSS document.")
+
+def publish_item(item_text, feed_file, guid):
+    feed_root, feed_text = validate_destination_feed(feed_file)
 
     channel = feed_root.find("channel")
-
-    if channel is None:
-        raise ValueError("RSS document has no channel element.")
 
     for existing in channel.findall("item"):
         existing_guid = existing.findtext("guid")
@@ -275,7 +338,7 @@ def publish_item(item_text, feed_file, guid):
     )
 
     # Validate the complete RSS document before writing it.
-    ET.fromstring(updated_feed)
+    validate_rss_document(updated_feed, feed_file)
 
     feed_file.write_text(updated_feed, encoding="utf-8")
 
@@ -334,8 +397,12 @@ def main():
         / f"{task_type_id}.xml"
     )
 
-    # Parse and validate the report before creating or changing its archive copy.
+    # Validate the report before creating or changing its archive copy.
     parsed_item = parse_rss_item(item_file) if has_item else None
+
+    # Validate the destination feed before creating the archive copy.
+    if has_item:
+        validate_destination_feed(feed_file)
 
     metadata = get_publication_metadata(
         task_dir,
