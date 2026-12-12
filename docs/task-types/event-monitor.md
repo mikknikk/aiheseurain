@@ -214,6 +214,6 @@ RSS-toimituksen rakennevaatimukset:
 - Älä lisää `guid`- tai `pubDate`-elementtejä. Aiheseurain lisää ne julkaisuvaiheessa.
 - Varmista, että toimitettava XML on kelvollista ja että HTML-erikoismerkit on käsitelty XML:n vaatimalla tavalla.
 
-Jos raportoitavaa sisältöä ei löydy asianmukaisen tiedonhaun jälkeen, tee tyhjä tiedosto nimeltä `no-report`.
+Jos raportoitavaa sisältöä ei löydy asianmukaisen tiedonhaun jälkeen, tee tyhjä tiedosto nimeltä `no-report`. Siinä tapauksessa älä tee ollenkaan äsken kuvailtua tiedostoa `item.xml`. Jos on kuitenkin jotain asiaan liittyvää kommentoitavaa, voit kirjoittaa sen `no-report`-tiedostoon.
 
 Käytä `no-report`-tiedostoa vain silloin, kun tiedonhaun perusteella ei ole raportoitavaa sisältöä. Tiedonhaun epäonnistuminen tai raportin tuottamisen tekninen ongelma ei ole peruste käyttää sitä.
