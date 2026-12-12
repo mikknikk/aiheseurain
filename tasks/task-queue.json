@@ -1,12 +1,6 @@
 [
   {
     "topic_id": "intialaiset-elokuvat",
-    "task_type_id": "news-report",
-    "profiles": ["intialaiset-elokuvantekijat"],
-    "period_start": "2026-12-01T00:00:00+02:00"
-  },
-  {
-    "topic_id": "intialaiset-elokuvat",
     "task_type_id": "screening-monitor",
     "period_start": "2026-12-01T00:00:00+02:00"
   },
@@ -29,5 +23,10 @@
     "topic_id": "ohjelmoitava-elektroniikka",
     "task_type_id": "practical-guide",
     "period_start": "2026-12-12T22:18:49+02:00"
+  },
+  {
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-12T23:36:53+02:00"
   }
 ]
