@@ -1,0 +1,546 @@
+# Screening monitor
+
+## 1. Tehtävän tarkoitus
+
+Tehtävän tarkoituksena on etsiä ja koota tehtävän aiheeseen liittyvien elokuvien Suomessa järjestettävät näytökset.
+
+Raportin tulee antaa mahdollisimman kattava ja ajantasainen kuva löydetyistä näytöksistä. Se sisältää sekä tulevat näytökset että hiljattain menneet näytökset, joita ei ole vielä aikaisemmissa raporteissa ilmoitettu.
+
+Tehtävä tuottaa kaksi tiedostoa:
+
+- `item.xml`: RSS-julkaisu, jossa näytökset esitetään helposti luettavana luettelona.
+- `screenings.json`: rakenteinen JSON-raportti, jossa jokainen näytös tallennetaan omana tietueenaan myöhempää tietokantaan tallentamista ja jatkokäsittelyä varten.
+
+Tehtävä ei itse ylläpidä yhteistä tietokantaa eikä päivitä aiempien tehtäväkertojen JSON-tiedostoja.
+
+## 2. Alueellinen kattavuus
+
+Seuranta kattaa koko Suomen.
+
+Älä rajoita hakua suuriin kaupunkeihin tai tunnettuihin elokuvateatteriketjuihin. Huomioi myös pienemmät paikkakunnat ja paikalliset tapahtumapaikat.
+
+Näytöspaikkoja voivat olla esimerkiksi:
+
+- elokuvateatterit
+- elokuvafestivaalit
+- elokuvakerhot
+- museot ja kulttuurikeskukset
+- ulkoilmanäytökset
+- pop-up-näytökset ja muut tilapäiset tapahtumapaikat
+- muut julkiset tai yleisölle avoimet näytökset.
+
+Mukaan otetaan myös yksittäiset erikoisnäytökset ja tavallisesta ohjelmistosta poikkeavat näytökset.
+
+Pelkästään verkossa katsottavat elokuvat eivät kuulu tehtävään.
+
+## 3. Lähteet ja tiedonhaku
+
+Käytä useita lähdetyyppejä, jotta näytöksiä ei jää löytymättä.
+
+Ensisijaisia lähteitä ovat:
+
+- elokuvateatterien omat ohjelmisto- ja näytössivut
+- festivaalien ja tapahtumien ohjelmistot
+- elokuvakerhojen ja muiden järjestäjien sivut
+- elokuvien levittäjien ja virallisten edustajien sivut
+- näytöspaikkojen omat lipunmyynti- ja varauspalvelut.
+
+Täydennä hakua tarvittaessa seuraavilla lähteillä:
+
+- kolmannen osapuolen elokuvateatteri- ja näytöstietokannat
+- lipunmyyntipalvelut
+- tapahtumakalenterit
+- paikallismediat
+- muut elokuvanäytöksiä kokoavat palvelut.
+
+Älä tyydy pelkästään virallisten elokuvateatterien ohjelmistoihin. Kolmannen osapuolen palveluita tulee käyttää myös uusien näytösten löytämiseen.
+
+Varmista löydetty näytös ensisijaisesta lähteestä aina, kun se on mahdollista. Jos näytös löytyy vain kolmannen osapuolen lähteestä, sen voi ottaa mukaan, mutta älä esitä tietoa ensisijaisesta lähteestä varmennettuna.
+
+Suosi suoraa linkkiä yksittäisen näytöksen tietoihin. Jos sellaista ei ole saatavilla, käytä kyseisen elokuvan tai näytöspaikan ohjelmistosivua.
+
+## 4. Näytösten tunnistaminen ja tietosisältö
+
+Jokaisesta näytöksestä pyritään selvittämään seuraavat tiedot:
+
+- elokuvan nimi
+- elokuvan alkuperäinen nimi, jos saatavilla
+- valmistumisvuosi, jos saatavilla
+- näytöksen päivämäärä ja alkamisaika
+- paikkakunta
+- näytöspaikan nimi
+- näytöspaikan osoite, jos saatavilla
+- elokuvan puhekieli
+- tekstityskielet
+- linkki näytöksen tietoihin
+- linkki lipunmyyntiin, jos saatavilla.
+
+Älä päättele puhe- tai tekstityskieliä elokuvan nimen, alkuperämaan tai muiden epäsuorien tietojen perusteella.
+
+Jos kielitietoa ei löydy, merkitse se puuttuvaksi. Älä arvaa.
+
+Erota toisistaan eri ajankohtina tai eri paikoissa järjestettävät näytökset. Sama elokuva voi siis esiintyä raportissa useita kertoja.
+
+Jos sama näytös löytyy useasta lähteestä, käsittele sitä yhtenä näytöksenä ja yhdistä siihen liittyvät lähdetiedot.
+
+## 5. Ajankohdat ja aikavyöhyke
+
+Esitä kaikki näytösajat Suomen paikallisessa ajassa.
+
+JSON-tiedoston aikaleimoissa käytetään ISO 8601 -muotoa ja Suomen kulloinkin voimassa olevaa UTC-offsetia.
+
+Aikavyöhykkeen tunniste on:
+
+`Europe/Helsinki`
+
+Esimerkiksi:
+
+`2026-12-12T18:30:00+02:00`
+
+Huomioi kesä- ja talviajan vaihtelut. Älä käytä kiinteää UTC-offsetia kaikille vuoden päiville.
+
+Jos näytöksen alkamisaika ei ole tiedossa, älä keksi sitä. Puuttuva tieto tallennetaan JSONiin arvolla `null`.
+
+## 6. Näytösten kielitiedot
+
+Tallenna JSON-raportin kielitiedot ISO 639 -standardin mukaisina kielikoodeina.
+
+Käytä ensisijaisesti kaksikirjaimista ISO 639-1 -koodia. Jos kielellä ei ole ISO 639-1 -koodia, käytä ISO 639-2/T -koodia.
+
+Koodit kirjoitetaan pienillä kirjaimilla.
+
+Esimerkkejä:
+
+| Kieli | Koodi |
+|---|---|
+| suomi | `fi` |
+| ruotsi | `sv` |
+| englanti | `en` |
+| japani | `ja` |
+| saksa | `de` |
+| ranska | `fr` |
+| italia | `it` |
+| espanja | `es` |
+| venäjä | `ru` |
+| kiina | `zh` |
+
+Puhekieli tallennetaan yhtenä kielikoodina tai arvona `null`, jos tieto ei ole saatavilla.
+
+Tekstityskielet tallennetaan kielikoodien taulukkona. Jos tekstityskieliä ei ole tai niitä koskevaa tietoa ei ole saatavilla, käytä tyhjää taulukkoa.
+
+RSS-julkaisussa kielikoodit muunnetaan luettaviksi suomenkielisiksi kielten nimiksi.
+
+## 7. Hiljattain menneet näytökset
+
+Ota mukaan myös hiljattain menneitä näytöksiä, jos niitä ei ole vielä ilmoitettu aiemmissa raporteissa.
+
+Tämä koskee esimerkiksi tilanteita, joissa:
+
+- näytös löytyy vasta sen järjestämisen jälkeen
+- näytöksen tiedot ovat tulleet julkisesti saataville myöhässä
+- näytös on jäänyt aiemmassa raportissa huomaamatta.
+
+Näytös voidaan ottaa mukaan, vaikka sen ajankohta olisi ennen tehtävän `period_start`-ajankohtaa, jos kyseessä on uusi, aiemmin raportoimaton löytö.
+
+Tarkoituksena ei ole muodostaa rajatonta historiallista näytösluetteloa. Keskity hiljattain järjestettyihin näytöksiin ja aiemmin ilmoittamatta jääneisiin löydöksiin.
+
+Merkitse JSONissa mennyt näytös tilaan `completed`.
+
+RSS-julkaisussa ilmaise selvästi, että näytös on mennyt, esimerkiksi merkinnällä "Mennyt näytös".
+
+Älä toista jo aiemmin ilmoitettuja menneitä näytöksiä ilman olennaista uutta tietoa tai korjausta.
+
+## 8. Aiemmat julkaisut ja muutokset
+
+Tarkista ennen raportin muodostamista aiemmat julkaisut seuraavasta tiedostosta:
+
+`mikknikk/aiheseurain-publications/feeds/{topic_id}/screening-monitor.xml`
+
+Vertaa löydettyjä näytöksiä aikaisemmin julkaistuihin tietoihin.
+
+Tunnista erityisesti:
+
+- kokonaan uudet näytökset
+- aiemmin ilmoitettujen näytösten muuttuneet ajat
+- uudet näytöspaikat
+- peruuntuneet näytökset
+- aiemmin ilmoittamatta jääneet menneet näytökset.
+
+Uusi näytösaika on uusi tieto, vaikka sama elokuva olisi jo aiemmin ilmoitettu.
+
+RSS-julkaisun tarkoituksena on esittää ajantasainen tilanne. Poista tulevien näytösten luettelosta jo menneet ja peruuntuneet näytökset. Aiemmin ilmoittamatta jääneet menneet näytökset voidaan kuitenkin julkaista kohdan 7 mukaisesti.
+
+Älä jätä vanhoja tietoja mukaan vain siksi, että ne ovat olleet aikaisemmassa RSS-julkaisussa.
+
+## 9. RSS-julkaisun rakenne
+
+RSS-julkaisu ryhmitellään ensisijaisesti elokuvan mukaan ja sen sisällä paikkakunnan mukaan.
+
+Näytökset esitetään seuraavassa järjestyksessä:
+
+1. Pääkaupunkiseutu
+2. Muut paikkakunnat aakkosjärjestyksessä.
+
+Pääkaupunkiseutu käsitellään yhtenä ryhmänä, johon kuuluvat:
+
+- Helsinki
+- Espoo
+- Vantaa
+- Kauniainen.
+
+Älä listaa näitä kuntia uudelleen erillisinä ryhminä pääkaupunkiseudun jälkeen.
+
+Muut kunnat järjestetään aakkosjärjestykseen virallisen kuntanimen mukaan.
+
+Kunkin elokuvan alla esitetään näytökset paikkakunnittain. Jokaisesta näytöksestä ilmoitetaan mahdollisuuksien mukaan:
+
+- päivämäärä ja alkamisaika
+- näytöspaikka
+- puhekieli
+- tekstityskielet
+- linkki näytöksen tietoihin.
+
+Menneet näytökset merkitään selvästi menneiksi.
+
+Käytä RSS-sisällössä seuraavaa otsikkotasojen rakennetta:
+
+- elokuvien otsikot: `h2`
+- paikkakuntien otsikot: `h3`.
+
+Älä käytä `h1`-otsikkoa. RSS-julkaisun pääotsikko on jo RSS-itemin `title`-kentässä, joten älä toista sitä sisällön ensimmäisenä otsikkona.
+
+Näytöksen linkki sijoitetaan `content:encoded`-sisältöön. Älä lisää RSS-itemiin erillistä `link`-elementtiä.
+
+## 10. JSON-raportti
+
+RSS-julkaisun lisäksi tehtävä tuottaa `screenings.json`-tiedoston.
+
+JSON-raportti sisältää kaikki tehtävän aikana löydetyt olennaiset näytökset rakenteisessa muodossa.
+
+Tiedoston tarkoituksena on mahdollistaa näytöstietojen myöhempi kokoaminen tietokantaan esimerkiksi GitHub Actions -automaatiolla.
+
+JSON ei ole RSS-sisällön kopio, vaan itsenäinen rakenteinen tietoaineisto.
+
+### 10.1 Ylätason rakenne
+
+JSON-tiedoston ylätason rakenne:
+
+```json
+{
+  "schema_version": "1.0",
+  "topic_id": "esimerkkiaihe",
+  "task_type_id": "screening-monitor",
+  "generated_at": "2026-12-12T14:00:00+02:00",
+  "period_start": "2026-12-11T00:00:00+02:00",
+  "period_end": "2026-12-12T14:00:00+02:00",
+  "screenings": []
+}
+```
+
+Kentät:
+
+- `schema_version`: JSON-rakenteen versionumero.
+- `topic_id`: tehtävän aihe.
+- `task_type_id`: tehtävätyypin tunniste, aina `screening-monitor`.
+- `generated_at`: JSON-tiedoston muodostamisajankohta.
+- `period_start`: tehtävän seurantajakson alku.
+- `period_end`: tehtävän seurantajakson loppu.
+- `screenings`: löydettyjen näytösten taulukko.
+
+Aikaleimat tallennetaan ISO 8601 -muodossa Suomen aikavyöhykkeen offsetilla.
+
+### 10.2 Yksittäisen näytöksen rakenne
+
+Jokainen näytös tallennetaan omana objektinaan.
+
+Esimerkki:
+
+```json
+{
+  "screening_id": null,
+  "film": {
+    "title": "Esimerkkielokuva",
+    "original_title": "Example Film",
+    "year": 2024
+  },
+  "starts_at": "2026-12-15T18:30:00+02:00",
+  "timezone": "Europe/Helsinki",
+  "status": "scheduled",
+  "venue": {
+    "name": "Esimerkkiteatteri",
+    "municipality": "Helsinki",
+    "address": "Esimerkkikatu 1",
+    "region": "Pääkaupunkiseutu"
+  },
+  "language": {
+    "dialogue": "ja",
+    "subtitles": ["fi", "sv"]
+  },
+  "urls": {
+    "screening": "https://example.com/screening",
+    "ticket": "https://example.com/tickets",
+    "film": "https://example.com/film"
+  },
+  "sources": [
+    {
+      "url": "https://example.com/screening",
+      "type": "theater",
+      "accessed_at": "2026-12-12T14:00:00+02:00"
+    }
+  ],
+  "observed_at": "2026-12-12T14:00:00+02:00",
+  "notes": null
+}
+```
+
+### 10.3 Kenttien määrittely
+
+**`screening_id`**
+
+- Lähteen tarjoama pysyvä näytöstunniste, jos sellainen on saatavilla.
+- Muussa tapauksessa `null`.
+- Älä luo satunnaista tunnistetta jokaisella raportointikerralla.
+
+**`film`**
+
+- `title`: elokuvan nimi.
+- `original_title`: alkuperäinen nimi, jos saatavilla; muuten `null`.
+- `year`: valmistumisvuosi, jos saatavilla; muuten `null`.
+
+**`starts_at`**
+
+- Näytöksen alkamisaika ISO 8601 -muodossa Suomen paikallisella UTC-offsetilla.
+- Jos tarkkaa alkamisaikaa ei tiedetä, käytä arvoa `null`.
+
+**`timezone`**
+
+- Aikavyöhykkeen tunniste.
+- Käytä arvoa `Europe/Helsinki`.
+
+**`status`**
+
+Sallitut arvot:
+
+- `scheduled`: tuleva näytös.
+- `completed`: jo järjestetty näytös.
+- `cancelled`: peruuntunut näytös.
+- `unknown`: tilaa ei pystytä selvittämään.
+
+**`venue`**
+
+- `name`: näytöspaikan nimi.
+- `municipality`: kunta.
+- `address`: katuosoite, jos saatavilla; muuten `null`.
+- `region`: alueellinen ryhmittely.
+
+Käytä `region`-kentässä arvoa `Pääkaupunkiseutu`, jos kunta on Helsinki, Espoo, Vantaa tai Kauniainen. Muussa tapauksessa käytä kunnan nimeä.
+
+**`language`**
+
+- `dialogue`: elokuvan puhekielen ISO 639 -koodi tai `null`.
+- `subtitles`: tekstityskielten ISO 639 -koodit taulukkona.
+
+Käytä ensisijaisesti ISO 639-1 -koodeja. Jos kielellä ei ole ISO 639-1 -koodia, käytä ISO 639-2/T -koodia.
+
+Koodit kirjoitetaan pienillä kirjaimilla. Älä tallenna kielten nimiä tähän rakenteeseen.
+
+Esimerkiksi:
+
+```json
+{
+  "dialogue": "ja",
+  "subtitles": ["fi", "sv", "en"]
+}
+```
+
+Jos puhekieltä ei tiedetä:
+
+```json
+{
+  "dialogue": null,
+  "subtitles": []
+}
+```
+
+Älä päättele puuttuvia kielitietoja.
+
+**`urls`**
+
+- `screening`: suora linkki näytöksen tietoihin.
+- `ticket`: lipunmyyntilinkki, jos saatavilla.
+- `film`: elokuvan oma tietosivu, jos saatavilla.
+
+Jos linkkiä ei ole saatavilla, käytä arvoa `null`.
+
+**`sources`**
+
+Taulukko lähteistä, joista näytöksen tiedot on löydetty tai varmennettu.
+
+Jokaisessa lähdeobjektissa:
+
+- `url`: lähteen URL-osoite.
+- `type`: lähteen tyyppi.
+- `accessed_at`: ajankohta, jolloin lähdettä tarkasteltiin.
+
+Sallitut lähdetyypit:
+
+- `theater`
+- `distributor`
+- `organizer`
+- `ticketing`
+- `event_calendar`
+- `other`
+
+Lisää kaikki olennaiset lähteet. Älä merkitse kolmannen osapuolen lähdettä teatterin tai järjestäjän omaksi lähteeksi.
+
+**`observed_at`**
+
+Ajankohta, jolloin näytös havaittiin tämän tehtäväkerran aikana.
+
+Tämä ei ole näytöksen ajankohta.
+
+**`notes`**
+
+Mahdolliset lisätiedot, joita muille kentille ei ole luontevaa paikkaa.
+
+Jos lisätietoja ei ole, käytä arvoa `null`.
+
+### 10.4 JSON-tietojen käsittelysäännöt
+
+- Jokainen yksittäinen näytös on oma objektinsa.
+- Älä yhdistä eri aikoina tai eri paikoissa järjestettäviä näytöksiä.
+- Älä lisää samaa näytöstä useaan kertaan, vaikka se löytyisi useasta lähteestä.
+- Lisää saman näytöksen eri lähteet saman objektin `sources`-taulukkoon.
+- Käytä puuttuvissa yksittäisissä arvoissa `null`.
+- Käytä puuttuvissa tekstityskielissä tyhjää taulukkoa.
+- Älä päättele tai keksi puuttuvia tietoja.
+- Käytä `status`-kenttää erottamaan tulevat, menneet ja peruuntuneet näytökset.
+- Sisällytä myös hiljattain menneet, aiemmin raportoimattomat näytökset.
+- Peruuntunut näytös voidaan säilyttää JSONissa tilassa `cancelled`, mutta sitä ei esitetä tulevana näytöksenä.
+- Älä poista JSONista menneitä näytöksiä vain siksi, että niiden ajankohta on ohitettu.
+- Älä luo satunnaisia tunnisteita `screening_id`-kenttään.
+- `observed_at` kertoo tiedon löytämisajankohdan, ei näytöksen ajankohtaa.
+
+JSON-tiedoston tulee olla kelvollista JSONia. Älä lisää siihen Markdown-muotoilua, kommentteja tai muuta JSON-syntaksin ulkopuolista sisältöä.
+
+## 11. Laadunvarmistus
+
+Ennen tiedostojen muodostamista ja julkaisemista varmista seuraavat asiat:
+
+- Haku kattaa koko Suomen.
+- Käytössä on useita lähdetyyppejä.
+- Kolmansien osapuolten lähteitä on hyödynnetty myös uusien näytösten löytämiseen.
+- Näytösten tiedot on varmennettu mahdollisuuksien mukaan.
+- Samoja näytöksiä ei ole kahteen kertaan.
+- Eri ajankohtien näytökset on erotettu toisistaan.
+- Päivämäärät ja kellonajat ovat oikein.
+- Aikavyöhykkeen käsittely on oikein.
+- Kieliä ei ole päätelty ilman lähdetietoa.
+- JSONin kielikoodit noudattavat ISO 639 -standardia.
+- Linkit johtavat mahdollisimman suoraan näytöksen tietoihin.
+- RSS:n paikkakuntaryhmittely ja järjestys ovat oikein.
+- Pääkaupunkiseutu on yksi ryhmä ja esitetään ensimmäisenä.
+- Hiljattain menneet, aiemmin ilmoittamattomat näytökset on huomioitu.
+- RSS- ja JSON-tiedostojen tiedot vastaavat toisiaan.
+- JSON on syntaktisesti kelvollista.
+
+Älä anna puuttuvan yksittäisen tiedon estää muuten kelvollisen näytöksen julkaisemista. Käytä puuttuville tiedoille edellä määriteltyjä arvoja.
+
+## 12. Tekninen toimitus
+
+Tehtävä tuottaa seuraavat tiedostot:
+
+- `metadata.json`
+- `item.xml`
+- `screenings.json`
+
+### metadata.json
+
+Sisältää tehtävän metatiedot, kuten:
+
+- `period_start`
+- `period_end`
+
+Ajankohdat tallennetaan ISO 8601 -muodossa.
+
+### item.xml
+
+Sisältää RSS-julkaisun itemin sisällön.
+
+Tiedosto ei sisällä valmista RSS-`item`-elementtiä, vaan sen sisältö koostuu itemin kentistä:
+
+- `title`
+- `description`
+- `content:encoded`
+
+Sisällössä voidaan käyttää tavallista HTML-merkintää.
+
+Älä lisää tiedostoon seuraavia elementtejä:
+
+- `link`
+- `pubDate`
+- `guid`
+
+Vastaanottava järjestelmä vastaa RSS-itemin muodostamisesta sekä `guid`- ja `pubDate`-arvojen luomisesta.
+
+Älä lisää sisältöön erillistä pääotsikkoa `h1`-elementillä. RSS-itemin `title` toimii julkaisun pääotsikkona.
+
+### screenings.json
+
+Sisältää kaikki tehtävän aikana löydetyt näytökset kohdassa 10 määritellyssä rakenteessa.
+
+Tiedoston tulee olla itsenäinen, kelvollinen JSON-tiedosto.
+
+Älä lisää Markdown-muotoilua tai kommentteja.
+
+## 13. Ei raportoitavaa sisältöä
+
+Jos kattavan haun jälkeen ei löydy uusia tai muuten raportoitavia näytöksiä, käsittele tilanne normaalina `no-report`-tapauksena.
+
+Luo silti `screenings.json` normaalilla ylätason rakenteella ja tyhjällä `screenings`-taulukolla.
+
+Esimerkiksi:
+
+```json
+{
+  "schema_version": "1.0",
+  "topic_id": "esimerkkiaihe",
+  "task_type_id": "screening-monitor",
+  "generated_at": "2026-12-12T14:00:00+02:00",
+  "period_start": "2026-12-11T00:00:00+02:00",
+  "period_end": "2026-12-12T14:00:00+02:00",
+  "screenings": []
+}
+```
+
+Luo lisäksi tyhjä `no-report`-tiedosto tehtävän normaalin toimituskäytännön mukaisesti.
+
+Älä tulkitse teknistä virhettä, epäonnistunutta hakua tai puutteellista tiedonsaantia tilanteeksi, jossa ei ole raportoitavaa sisältöä. `no-report` tarkoittaa, että haku on suoritettu asianmukaisesti eikä raportoitavia näytöksiä löytynyt.
+
+## 14. Raportoinnin periaatteet
+
+Raportin tulee olla mahdollisimman kattava, mutta samalla täsmällinen.
+
+Älä lisää näytöksiä vain täyttääksesi raportin pituutta. Älä myöskään jätä pois pienillä paikkakunnilla järjestettäviä näytöksiä niiden vähäisen näkyvyyden vuoksi.
+
+Erota toisistaan varmennetut tiedot, kolmannen osapuolen lähteisiin perustuvat tiedot ja epävarmat tiedot.
+
+Puuttuva tieto on parempi jättää ilmoittamatta kuin täydentää arvauksella.
+
+RSS-julkaisun ensisijainen tehtävä on tarjota ihmiselle helposti luettava ja ajantasainen näytöslista. JSON-raportin ensisijainen tehtävä on tarjota näytöstiedot rakenteisessa muodossa myöhempää automaattista käsittelyä varten.
+
+## 15. Jatkokäsittelyn rajaus
+
+`screenings.json` on suunniteltu myöhempää tietokantaan kokoamista varten.
+
+Tämä tehtävä ei kuitenkaan:
+
+- ylläpidä yhteistä näytöstietokantaa
+- lue tai päivitä muiden tehtäväkertojen JSON-tiedostoja
+- muodosta pysyvää tietokantatunnistetta näytöksille
+- vastaa tietokantaan tallentamisesta
+- muodosta erillistä näytöshistoriaa.
+
+Jokainen tehtäväkerta tuottaa itsenäisen JSON-tiedoston.
+
+Myöhempi tietokantaan kokoava automaatio vastaa eri tehtäväkertojen tietueiden yhdistämisestä, pysyvistä tunnisteista ja mahdollisten päällekkäisyyksien käsittelystä.
