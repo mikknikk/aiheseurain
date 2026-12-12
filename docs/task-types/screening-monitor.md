@@ -546,7 +546,7 @@ Esimerkiksi:
 }
 ```
 
-Luo lisäksi tyhjä `no-report`-tiedosto tehtävän normaalin toimituskäytännön mukaisesti.
+Luo lisäksi `no-report`-tiedosto tehtävän normaalin toimituskäytännön mukaisesti. Siinä tapauksessa älä tee ollenkaan aiemmin kuvailtua tiedostoa `item.xml`. Jos on kuitenkin jotain asiaan liittyvää kommentoitavaa, voit kirjoittaa sen `no-report`-tiedostoon.
 
 Älä tulkitse teknistä virhettä, epäonnistunutta hakua tai puutteellista tiedonsaantia tilanteeksi, jossa ei ole raportoitavaa sisältöä. `no-report` tarkoittaa, että haku on suoritettu asianmukaisesti eikä raportoitavia näytöksiä löytynyt.
 
