@@ -160,6 +160,16 @@ def main():
 
     task_id = get_task_id(current_task)
 
+    # Varmistetaan, että workflow käsittelee samaa tehtävää,
+    # joka on tällä hetkellä aktiivisena.
+    expected_task_id = os.environ.get("TASK_ID")
+
+    if expected_task_id and expected_task_id != task_id:
+        raise ValueError(
+            f"Task ID mismatch: workflow={expected_task_id}, "
+            f"current_task={task_id}"
+        )
+
     # Luetaan julkaisu- ja tehtävämetatiedot erillisistä tiedostoista.
     publication_metadata, task_metadata = get_task_metadata(task_id)
 
@@ -250,4 +260,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
