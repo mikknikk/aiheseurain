@@ -123,6 +123,34 @@ Vertailtavia näkökulmia voivat olla esimerkiksi:
 
 Kerro, millaisiin tarpeisiin eri vaihtoehdot soveltuvat ja mitä niiden valinnassa kannattaa huomioida.
 
+### Tekniset ja fyysiset toteutukset
+
+Kun projektiin liittyy ohjelmoitavia laitteita, elektroniikkaa, koneita, työkaluja tai muita fyysisiä järjestelmiä, käsittele toteutuksen tekniset edellytykset riittävän konkreettisesti.
+
+Kerro soveltuvin osin:
+- Mitä laitteita, komponentteja, materiaaleja ja työkaluja tarvitaan?
+- Mitkä osat ovat välttämättömiä ja mitkä valinnaisia?
+- Mitkä laitteet tai komponentit ovat keskenään yhteensopivia?
+- Miten osat liitetään toisiinsa?
+- Millainen virransyöttö, liitäntä tai muu tekninen infrastruktuuri tarvitaan?
+- Mitä ohjelmistoja, ohjelmointikieliä, kirjastoja tai laiteohjelmistoja käytetään?
+- Miten järjestelmä konfiguroidaan ja otetaan käyttöön?
+- Miten toteutus testataan ja sen toiminta varmistetaan?
+
+Jos projekti sisältää ohjelmakoodia, esitä tarpeellinen koodi tai linkitä sen alkuperäiseen lähteeseen. Selitä koodin tehtävä ja mahdolliset muutettavat asetukset. Älä esitä testaamatonta koodia toimivaksi varmennettuna.
+
+Ohjelmoitavan elektroniikan ja muiden laitteistoprojektien kohdalla huomioi tarvittaessa esimerkiksi:
+- Kehitysalustan ja sen tekniset ominaisuudet.
+- Anturit, moottorit, näytöt ja muut komponentit.
+- Liitäntätavat ja tarvittavat pinnit.
+- Käyttöjännitteet, virrankulutus ja virransyötön riittävyys.
+- Tiedonsiirtoprotokollat ja verkkoyhteydet.
+- Ohjelmointiympäristön ja tarvittavat kirjastot.
+- Koteloinnin, kiinnityksen ja fyysisen sijoittelun.
+- Järjestelmän käynnistyksen, testauksen ja vianetsinnän.
+
+Älä sisällytä kaikkia teknisiä yksityiskohtia jokaiseen projektiin. Valitse ne, jotka ovat toteutuksen onnistumisen ja toistettavuuden kannalta olennaisia.
+
 ## 5. Käytännön toteutusten arviointi
 
 Älä tyydy vain esittelemään projektin työvaiheita. Arvioi mahdollisuuksien mukaan myös sitä, kuinka käyttökelpoinen ja toteuttamiskelpoinen projekti on.
@@ -236,6 +264,7 @@ Varmista, että:
 - Toteutuneet käyttötapaukset on erotettu ehdotuksista ja kokeellisista ideoista.
 - Ohjeet ovat ymmärrettäviä ja riittävän konkreettisia.
 - Vaikeustasot, aika-arviot ja kustannukset on esitetty realistisesti silloin, kun ne ovat relevantteja.
+- Teknisten toteutusten laitteet, osat, ohjelmistot ja yhteensopivuus on kuvattu riittävästi.
 - Turvallisuuteen, laillisuuteen ja käyttöehtoihin liittyvät rajoitukset on huomioitu.
 - Linkit johtavat oikeisiin ja hyödyllisiin sisältöihin.
 - Raportti on sujuvaa, ymmärrettävää ja hyvää suomen kieltä.
@@ -251,7 +280,7 @@ Varmista, että:
     - `title`
     - `description`: Lyhyt tiivistelmä raportista.
     - `content:encoded`: Raportin sisältö tähän.
-  - Lisäksi raportin sisällössä saat käyttää tavallisimpia html-elementtejä.
+  - Lisäksi raportin sisällössä saat käyttää tavallisimpia HTML-elementtejä.
   - Älä käytä otsikkotasoa `h1`, koska pääotsikko tulee `title`-elementtiin. Älä siis myöskään toista pääotsikkoa otsikkotasolla `h2`.
   - Älä käytä `link`-elementtejä.
   - Aiheseurain lisää myöhemmin kentät `pubDate` ja `guid`, joten niitäkään ei tarvitse käyttää tässä vaiheessa.
