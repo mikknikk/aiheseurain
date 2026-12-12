@@ -1,10 +1,10 @@
 # Ohjelmoitava elektroniikka
 
-Aihe kattaa ohjelmoitavan elektroniikan, mikrokontrollerit, yksikorttitietokoneet sekä niihin liittyvät laitteet, ohjelmistot ja käytännön projektit.
+Aihe kattaa ohjelmoitavan elektroniikan, mikrokontrollerit, yksikorttitietokoneet sekä niihin liittyvät laitteet, ohjelmistot ja sovellusalueet.
 
 Seurannan keskiössä ovat välineet ja teknologiat, joissa ohjelmointi yhdistyy fyysiseen maailmaan: elektroniikkakomponentteihin, antureihin, moottoreihin, näyttöihin, langattomaan tiedonsiirtoon ja muihin laitteisiin.
 
-Tarkoituksena on seurata sekä teknologioiden ja laitteiden kehitystä että sitä, mitä niillä voidaan käytännössä rakentaa ja toteuttaa.
+Seuranta kattaa sekä teknologioiden ja laitteiden kehityksen että niiden ympärille syntyvän harrastus-, kehitys- ja sovellustoiminnan.
 
 ## Seurannan kohteet
 
@@ -57,18 +57,18 @@ Keskeisiä teknologioita ovat esimerkiksi:
 
 Aiheeseen kuuluvat myös ohjelmistojen, laiteajurien, kehitystyökalujen ja ohjelmointikirjastojen ominaisuudet sekä niiden yhteensopivuus eri alustojen kanssa.
 
-### Käytännön projektit ja sovellukset
+### Käyttökohteet ja sovellusalueet
 
-Seuraa toteutuksia, joissa ohjelmointi ja elektroniikka yhdistyvät.
+Seuraa ohjelmoitavan elektroniikan käyttökohteita ja sovelluksia, joissa ohjelmointi ja fyysinen elektroniikka yhdistyvät.
 
-Erityisen kiinnostavia käyttökohteita ovat:
+Erityisen kiinnostavia alueita ovat:
 
 - Kodin automaatio ja älykoti.
 - Ympäristön ja olosuhteiden mittaus.
 - Sääasemat ja mittausjärjestelmät.
 - Robotiikka ja liikkuvat laitteet.
 - IoT-laitteet ja verkkoyhteydellä toimivat järjestelmät.
-- Ääni-, valo- ja musiikkiprojektit.
+- Ääni-, valo- ja musiikkilaitteet.
 - Pelit, peliohjaimet ja interaktiiviset laitteet.
 - Puettavat laitteet ja henkilökohtaiset apuvälineet.
 - Puutarhanhoito, viljely ja kastelun automaatio.
@@ -76,7 +76,7 @@ Erityisen kiinnostavia käyttökohteita ovat:
 - Kamerat, konenäkö ja kuvantunnistus.
 - Tekoälyn hyödyntäminen fyysisissä laitteissa.
 - 3D-tulostuksen ja ohjelmoitavan elektroniikan yhdistäminen.
-- Erilaiset DIY-projektit ja harrastajien omat keksinnöt.
+- Muut DIY-projektit ja harrastajien omat keksinnöt.
 
 Huomioi myös epätavalliset ja luovat käyttötavat, joita ei välttämättä löydy valmistajien esimerkeistä.
 
@@ -88,57 +88,19 @@ Kiinnostavia sisältöjä ovat esimerkiksi:
 - Avoimen lähdekoodin laitteisto- ja ohjelmistoprojektit.
 - GitHubissa ja muissa kehityspalveluissa julkaistut projektit.
 - Harrastajien omat rakennelmat ja kokeilut.
-- Maker-yhteisöjen projektit ja tapahtumat.
+- Maker-yhteisöjen toiminta ja tapahtumat.
 - Hackathonit, kilpailut ja näyttelyt.
 - Opetusmateriaalit ja yhteisölliset oppimisprojektit.
 - Uudet työkalut, kirjastot ja yhteisöjen ylläpitämät ohjelmistot.
 
-## Käytännön oppaiden painotus
-
-Aiheen keskeinen tavoite on selvittää, mitä ohjelmoitavalla elektroniikalla voidaan tehdä. Seurannan tulee siksi sisältää myös käytännön toteutuksia, projekteja ja tutoriaaleja, ei ainoastaan laite- ja ohjelmistouutisia.
-
-Erityisen kiinnostavia ovat:
-- Arduino-, Raspberry Pi-, ESP32- ja micro:bit-projektit.
-- Elektroniikan ja ohjelmoinnin yhdistävät DIY-projektit.
-- Vaiheittaiset tutoriaalit.
-- Anturien, moottorien ja muiden komponenttien käytännön sovellukset.
-- Kodin automaatio ja IoT.
-- Robotiikka ja muut liikkuvat laitteet.
-- Tekoälyn ja konenäön yhdistäminen fyysisiin laitteisiin.
-- Eri alustojen vertailut ja vaihtoehtoiset toteutustavat.
-
-Pyri huomioimaan eri taitotasot: aloittelijat, harrastajat ja edistyneet käyttäjät.
-
-Käytännön oppaissa ei pidä keskittyä vain uusimpiin laitteisiin. Myös vanhemmat ja edelleen käyttökelpoiset alustat ovat kiinnostavia, jos niillä voi toteuttaa hyödyllisiä tai luovia projekteja.
-
-Kun aiheena on yksittäinen projekti tai tutoriaali, sen kiinnostavuus perustuu ennen kaikkea siihen, mitä sillä voidaan toteuttaa ja millaisia taitoja tai välineitä se edellyttää.
-
-## Käytännön projektien sisältö
-
-Projektia tai tutoriaalia käsiteltäessä olennaisia tietoja ovat mahdollisuuksien mukaan:
-
-- Mitä projektilla saadaan aikaan?
-- Mihin käyttötarkoitukseen se soveltuu?
-- Mitä kehitysalustaa ja komponentteja tarvitaan?
-- Mitä ohjelmointikieltä ja ohjelmistoja käytetään?
-- Millainen osaaminen on tarpeen?
-- Kuinka vaikea ja pitkä toteutus on?
-- Mitä projekti suunnilleen maksaa?
-- Miten projekti toteutetaan?
-- Miten toteutusta voi muokata tai laajentaa?
-
-Huomioi vaihtoehtoiset toteutustavat. Sama projekti voidaan joskus toteuttaa esimerkiksi Arduinolla, ESP32:lla tai Raspberry Pi Picolla.
-
-Tuo tällöin esiin alustojen väliset erot, kuten suorituskyky, virrankulutus, liitännät, ohjelmointikielet ja käytön helppous.
-
 ## Aiheen rajaus
 
-Aiheeseen kuuluvat laitteet, ohjelmistot ja projektit silloin, kun niissä yhdistyvät ohjelmointi ja fyysinen elektroniikka tai laitteiden ohjaaminen.
+Aiheeseen kuuluvat laitteet, ohjelmistot ja sovellukset silloin, kun niissä yhdistyvät ohjelmointi ja fyysinen elektroniikka tai laitteiden ohjaaminen.
 
 Aiheeseen eivät lähtökohtaisesti kuulu:
 - Tavallinen tietokoneohjelmointi ilman yhteyttä elektroniikkaan tai fyysisiin laitteisiin.
 - Yleinen kuluttajaelektroniikka, jos tuotteessa ei ole aiheeseen liittyvää ohjelmoitavuutta tai kehitysalustaa.
-- Tavalliset tietokoneet ja palvelimet muuten kuin silloin, kun niitä käytetään osana ohjelmoitavan elektroniikan projektia.
+- Tavalliset tietokoneet ja palvelimet muuten kuin silloin, kun niitä käytetään osana ohjelmoitavan elektroniikan järjestelmää.
 - Yleinen tekoäly- tai ohjelmistokehitys ilman yhteyttä fyysisiin laitteisiin.
 
 Rajatapauksissa huomioi sisältö, jos se tarjoaa kiinnostavia mahdollisuuksia ohjelmoitavan elektroniikan näkökulmasta.
@@ -151,7 +113,7 @@ Mikrokontrollerit, kuten Arduino ja Raspberry Pi Pico, soveltuvat tyypillisesti 
 
 Raspberry Pi -tietokoneet puolestaan mahdollistavat esimerkiksi Linux-ohjelmistojen, palvelimien, kameroiden, tietokantojen ja vaativampien sovellusten käyttämisen.
 
-Seuraa myös näiden alustojen yhdistämistä samaan projektiin.
+Seuraa myös näiden alustojen yhdistämistä samaan järjestelmään.
 
 ## Lähteitä
 
@@ -166,23 +128,21 @@ Esimerkkejä hyödyllisistä lähteistä:
 - [Espressif](https://www.espressif.com/) – ESP32- ja ESP8266-alustat.
 - [Espressif Documentation](https://docs.espressif.com/) – tekninen dokumentaatio ja kehitystyökalut.
 - [BBC micro:bit](https://microbit.org/) – micro:bit-alusta ja opetusmateriaalit.
-- [Adafruit Learning System](https://learn.adafruit.com/) – elektroniikka-, ohjelmointi- ja projektiohjeet.
-- [SparkFun Learn](https://learn.sparkfun.com/) – elektroniikan ja ohjelmoitavan laitteiston oppimateriaalit.
+- [Adafruit Learning System](https://learn.adafruit.com/) – elektroniikka-, ohjelmointi- ja projektimateriaalit.
+- [SparkFun Learn](https://learn.sparkfun.com/) – elektroniikan ja ohjelmoitavan laitteiston materiaalit.
 - [Seeed Studio](https://www.seeedstudio.com/) – kehitysalustat, komponentit ja projektit.
 
 Älä rajoitu näihin lähteisiin. Huomioi myös muut aiheeseen erikoistuneet lähteet, avoimet projektit ja uudet yhteisöt.
 
-## Seurannan tasapaino
+## Seurannan painotukset
 
 Aihe on laaja ja kehittyy jatkuvasti. Älä anna yksittäisten valmistajien tai tuoteperheiden hallita kaikkea sisältöä.
 
-Pyri tasapainoon:
-- Eri kehitysalustojen välillä.
-- Laitteiston ja ohjelmistojen välillä.
-- Uusien teknologioiden ja käytännön projektien välillä.
-- Aloittelijoille ja edistyneille suunnattujen sisältöjen välillä.
-- Ammattimaisten ja harrastajien toteutusten välillä.
+Pyri kattamaan tasapainoisesti:
+- Eri kehitysalustat ja valmistajat.
+- Laitteisto ja ohjelmistot.
+- Uudet teknologiat ja niiden sovellusalueet.
+- Ammattimainen kehitys ja harrastajayhteisöjen toiminta.
+- Uudet tuotteet ja jo käytössä olevien alustojen kehitys.
 
-Huomioi myös vanhempien alustojen ympärille syntyneet uudet käyttötavat. Uusi projekti voi olla kiinnostava, vaikka siinä käytettäisiin jo vuosia markkinoilla ollutta laitetta.
-
-Seuraa teknologioita ja niiden käyttötapoja niiden oman merkityksen perusteella, älä pelkästään niiden suosion tai kaupallisen näkyvyyden perusteella.
+Huomioi myös vanhempien alustojen ympärille syntyvät uudet käyttötavat ja sovellukset. Seuraa teknologioita niiden merkityksen perusteella, älä pelkästään niiden suosion tai kaupallisen näkyvyyden perusteella.
