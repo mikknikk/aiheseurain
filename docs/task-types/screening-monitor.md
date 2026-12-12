@@ -1,4 +1,4 @@
-# Screening monitor
+# Näytösvahti
 
 ## 1. Tehtävän tarkoitus
 
@@ -66,6 +66,8 @@ Jokaisesta näytöksestä pyritään selvittämään seuraavat tiedot:
 - elokuvan nimi
 - elokuvan alkuperäinen nimi, jos saatavilla
 - valmistumisvuosi, jos saatavilla
+- elokuvan TMDB-tunniste, jos saatavilla
+- elokuvan IMDb-tunniste, jos saatavilla
 - näytöksen päivämäärä ja alkamisaika
 - paikkakunta
 - näytöspaikan nimi
@@ -74,6 +76,17 @@ Jokaisesta näytöksestä pyritään selvittämään seuraavat tiedot:
 - tekstityskielet
 - linkki näytöksen tietoihin
 - linkki lipunmyyntiin, jos saatavilla.
+
+Elokuvan tunnisteet tulee selvittää ensisijaisesti seuraavista tietokannoista:
+
+- The Movie Database (TMDB)
+- Internet Movie Database (IMDb).
+
+Varmista, että tunnisteet viittaavat juuri kyseiseen elokuvaan. Käytä tunnistamisessa apuna elokuvan alkuperäistä nimeä, valmistumisvuotta ja muita saatavilla olevia tietoja.
+
+Älä sekoita samannimisiä elokuvia keskenään. Älä myöskään käytä esimerkiksi uusintaversion tunnistetta alkuperäisen elokuvan tunnisteena.
+
+Jos oikeaa tunnistetta ei löydy tai sitä ei pystytä luotettavasti varmistamaan, jätä kyseinen tunniste puuttuvaksi eli käytä JSONissa arvoa `null`.
 
 Älä päättele puhe- tai tekstityskieliä elokuvan nimen, alkuperämaan tai muiden epäsuorien tietojen perusteella.
 
@@ -261,7 +274,9 @@ Esimerkki:
   "film": {
     "title": "Esimerkkielokuva",
     "original_title": "Example Film",
-    "year": 2024
+    "year": 2024,
+    "tmdb_id": 123456,
+    "imdb_id": "tt1234567"
   },
   "starts_at": "2026-12-15T18:30:00+02:00",
   "timezone": "Europe/Helsinki",
@@ -293,6 +308,8 @@ Esimerkki:
 }
 ```
 
+Esimerkin TMDB- ja IMDb-tunnisteet ovat havainnollistavia esimerkkejä.
+
 ### 10.3 Kenttien määrittely
 
 **`screening_id`**
@@ -306,6 +323,16 @@ Esimerkki:
 - `title`: elokuvan nimi.
 - `original_title`: alkuperäinen nimi, jos saatavilla; muuten `null`.
 - `year`: valmistumisvuosi, jos saatavilla; muuten `null`.
+- `tmdb_id`: elokuvan The Movie Database (TMDB) -tunniste kokonaislukuna, jos luotettavasti tunnistettavissa; muuten `null`.
+- `imdb_id`: elokuvan IMDb-tunniste merkkijonona, esimerkiksi `tt1234567`, jos luotettavasti tunnistettavissa; muuten `null`.
+
+TMDB- ja IMDb-tunnisteiden tulee viitata juuri kyseiseen elokuvaan, eivät yksittäiseen näytökseen.
+
+Selvitä tunnisteet mahdollisuuksien mukaan TMDB:stä ja IMDb:stä. Varmista oikea elokuva vertaamalla esimerkiksi alkuperäistä nimeä, valmistumisvuotta ja muita saatavilla olevia tietoja.
+
+Älä valitse tunnistetta pelkän samankaltaisen nimen perusteella. Älä sekoita samannimisiä elokuvia tai eri versioita keskenään.
+
+Jos oikeaa tunnistetta ei pystytä luotettavasti varmistamaan, käytä arvoa `null`. Tunnisteen puuttuminen ei saa estää muuten kelvollisen näytöksen julkaisemista.
 
 **`starts_at`**
 
@@ -420,6 +447,9 @@ Jos lisätietoja ei ole, käytä arvoa `null`.
 - Älä poista JSONista menneitä näytöksiä vain siksi, että niiden ajankohta on ohitettu.
 - Älä luo satunnaisia tunnisteita `screening_id`-kenttään.
 - `observed_at` kertoo tiedon löytämisajankohdan, ei näytöksen ajankohtaa.
+- Tallenna elokuvan TMDB- ja IMDb-tunnisteet aina, kun ne voidaan luotettavasti varmistaa.
+- Älä käytä epävarmoja tai väärään elokuvaan kuuluvia TMDB- tai IMDb-tunnisteita.
+- Jos jompikumpi tunniste puuttuu, tallenna kyseiseen kenttään `null`. Toisen tunnisteen puuttuminen ei estä toisen tallentamista.
 
 JSON-tiedoston tulee olla kelvollista JSONia. Älä lisää siihen Markdown-muotoilua, kommentteja tai muuta JSON-syntaksin ulkopuolista sisältöä.
 
@@ -437,6 +467,9 @@ Ennen tiedostojen muodostamista ja julkaisemista varmista seuraavat asiat:
 - Aikavyöhykkeen käsittely on oikein.
 - Kieliä ei ole päätelty ilman lähdetietoa.
 - JSONin kielikoodit noudattavat ISO 639 -standardia.
+- Elokuvan TMDB- ja IMDb-tunnisteet on selvitetty mahdollisuuksien mukaan.
+- TMDB- ja IMDb-tunnisteet vastaavat oikeaa elokuvaa.
+- Epävarmat tunnisteet on jätetty arvoon `null`.
 - Linkit johtavat mahdollisimman suoraan näytöksen tietoihin.
 - RSS:n paikkakuntaryhmittely ja järjestys ovat oikein.
 - Pääkaupunkiseutu on yksi ryhmä ja esitetään ensimmäisenä.
