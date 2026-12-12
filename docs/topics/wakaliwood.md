@@ -1,34 +1,42 @@
 # Wakaliwood
 
-Seuranta kattaa maailmanlaajuisesti kaikki löydettävissä olevat merkittävät Wakaliwoodiin liittyvät uutiset ja tapahtumat. Älä rajaa seurantaa Ugandaan tai englanninkielisiin lähteisiin. Hyödynnä myös paikallisia, alueellisia ja muunkielisiä lähteitä.
+Seuranta kattaa ugandalaisen Wakaliwood-elokuvateollisuuden, sen elokuvantekijät, tuotannot, näyttelijät, fanikulttuurin ja kansainvälisen huomion. Painopiste on alan kehityksessä, uusissa tuotannoissa, tekijöiden toiminnassa sekä ilmiöissä, jotka liittyvät Wakaliwoodin omaleimaiseen elokuvakulttuuriin.
 
-Seurannan kohteet
+## Seurannan kohteet
 
-Seuraa erityisesti seuraavia kokonaisuuksia:
+- **Elokuvatuotannot:** uudet elokuvat, trailerit, kuvaukset, tuotantojen eteneminen, julkaisut ja esitykset.
+- **Keskeiset tekijät:** elokuvaohjaajat, tuottajat, näyttelijät, käsikirjoittajat ja muut Wakaliwoodiin liittyvät henkilöt.
+- **Tuotantoyhtiöt ja yhteisöt:** erityisesti Ramon Film Productions ja muut Wakaliwoodin toimintaan liittyvät organisaatiot ja ryhmät.
+- **Kansainvälinen näkyvyys:** haastattelut, dokumentit, festivaalit, elokuvanäytökset, lehdistöjutut ja muu kansainvälinen huomio.
+- **Yhteistyö ja rahoitus:** kansainväliset yhteistyöhankkeet, joukkorahoitus, tuotantokumppanuudet ja muut elokuvien toteuttamiseen vaikuttavat järjestelyt.
+- **Yleisö ja fanikulttuuri:** merkittävät fanitapahtumat, yhteisöjen toiminta ja Wakaliwood-elokuvien vastaanotto.
 
-* Wakaliwood ja Wakaligan elokuvayhteisö: toiminta, kehitys, hankkeet ja yhteisön merkittävät tapahtumat.
-* Ramon Film Productions: tuotantoyhtiön elokuvat, muut tuotannot, yhteistyöhankkeet ja liiketoiminnan kehitys.
-* Keskeiset tekijät: erityisesti Nabwana I. G. G. sekä muut ohjaajat, näyttelijät, tuottajat ja elokuvantekijät. Seuraa heidän uusia hankkeitaan, haastattelujaan ja merkittäviä uramuutoksiaan.
-* Elokuvatuotanto: uudet elokuvat ja muut audiovisuaaliset teokset, käsikirjoitukset, tuotantojen käynnistyminen, kuvaukset, jälkituotanto ja julkaisut.
-* Levitys ja esittäminen: ensi-illat, elokuvateatteri- ja erikoisnäytökset, festivaalit, kansainväliset esitykset, suoratoistopalvelut ja muu levitys.
-* Rahoitus ja yhteistyö: rahoitushankkeet, kansainväliset kumppanuudet, yhteistuotannot ja muut merkittävät yhteistyöjärjestelyt.
-* Kansainvälinen näkyvyys: Wakaliwoodin saama mediahuomio, kansainväliset tunnustukset, elokuvakulttuurinen vaikutus ja yhteydet muihin elokuvayhteisöihin.
-* Video joker -kulttuuri: video jokereiden toiminta, uudet tekijät ja tuotannot sekä kulttuurin kehitys. Seuraa erityisesti VJ Emmyä ja muita keskeisiä video jokereita.
+## Esimerkkejä seurattavista ilmiöistä
 
-Seuranta ei rajoitu yksittäiseen tuotantoyhtiöön tai henkilöihin, vaan kattaa myös ugandalaisen toimintaelokuvakulttuurin ja sen kansainväliset yhteydet silloin, kun niillä on olennainen yhteys Wakaliwoodiin.
+Seurannassa voidaan huomioida esimerkiksi:
 
-Uutiskriteerit
+- Wakaliwoodin uusien elokuvien ja tuotantojen eteneminen.
+- Ohjaaja ja tuottaja Nabwana I.G.G:n sekä muiden keskeisten tekijöiden uudet hankkeet.
+- *Who Killed Captain Alex?* -elokuvan ja muiden tunnettujen tuotantojen saama uusi huomio.
+- Wakaliwoodin kansainväliset yhteistyöhankkeet ja mahdolliset levityssopimukset.
+- Elokuvien esitykset kansainvälisillä festivaaleilla ja erikoisnäytöksissä.
+- Wakaliwoodin asema ugandalaisessa ja laajemmin afrikkalaisessa elokuvakulttuurissa.
+- Uudet tekijät, tuotantotavat ja ilmaisulliset kokeilut, jotka liittyvät Wakaliwoodin tyyliin.
 
-Nosta esiin erityisesti:
+Esimerkit eivät ole tyhjentävä lista eivätkä rajaa seurantaa vain nimettyihin henkilöihin tai elokuviin.
 
-* uudet tuotannot ja merkittävät tuotantovaiheet
-* julkaisut, ensi-illat ja tulevat esitykset
-* kansainväliset festivaalit, levityssopimukset ja yhteistyöhankkeet
-* merkittävät haastattelut ja tekijöiden omat ilmoitukset
-* yhteisön, tuotantoyhtiöiden tai keskeisten tekijöiden toimintaan vaikuttavat muutokset
-* video joker -kulttuurin merkittävät uudet ilmiöt ja hankkeet
-* tapahtumat, jotka osoittavat Wakaliwoodin tai ugandalaisen toimintaelokuvan vaikutuksen leviämistä.
+## Uutiskriteerit
 
-Yksittäinen maininta Wakaliwoodista, vanhan elokuvan yleinen esittely tai aiemmin tunnetun tuotannon uudelleenjulkaiseminen ilman uutta olennaista tietoa ei yksinään ole uutinen. Vanhempaan tuotantoon liittyvä uutinen voidaan kuitenkin ottaa mukaan, jos siihen liittyy uusi tapahtuma, julkaisu, esitys, haastattelu tai muu merkittävä kehitys.
+- Painota uusia ja konkreettisia tapahtumia, kuten tuotantojen käynnistymistä, julkaisuja, sopimuksia, yhteistyöhankkeita ja merkittäviä esiintymisiä.
+- Seuraa myös pienempiä uutisia, jos ne kertovat Wakaliwoodin toiminnan jatkuvuudesta, uusista mahdollisuuksista tai alan kehityksestä.
+- Käsittele vanhempia elokuvia ja tapahtumia uutisina vain silloin, kun niihin liittyy uutta tietoa tai ajankohtainen syy nostaa ne esiin.
+- Älä rajoita seurantaa englanninkieliseen uutisointiin. Huomioi myös ugandalaiset ja muut paikalliset lähteet silloin, kun niistä löytyy olennaista tietoa.
+- Erota vahvistetut tiedot, tekijöiden omat ilmoitukset ja epävarmat huhut toisistaan.
 
-Arvioi uutisen merkittävyyttä suhteessa Wakaliwoodin toiminnan kokoon ja luonteeseen. Pienimuotoinenkin tapahtuma voi olla huomionarvoinen, jos se kertoo olennaisesta uudesta kehityksestä.
+## Lähdekriittisyys
+
+Hyödynnä ensisijaisesti elokuvantekijöiden, tuotantoyhtiöiden, festivaalien ja muiden suoraan asiaan liittyvien tahojen omia tiedotteita ja julkaisuja. Täydennä niitä luotettavalla journalistisella uutisoinnilla ja muilla riippumattomilla lähteillä.
+
+Sosiaalisen median julkaisuja voidaan käyttää uutislähteinä erityisesti silloin, kun ne ovat suoraan tekijöiden tai tuotantojen virallisia kanavia. Varmista kuitenkin merkittävät väitteet mahdollisuuksien mukaan toisesta lähteestä.
+
+Ilmoita lähteet ja linkit selkeästi. Älä esitä vahvistamattomia tietoja tosiasioina.
