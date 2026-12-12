@@ -378,6 +378,9 @@ def main():
 
     completed_task = read_completed_task(task_id)
 
+    # Kaksoistoimitus ei saa käynnistää tehtäväkiertoa.
+    advance_queue = completed_task is None
+
     if completed_task is not None:
         topic_id = completed_task["topic_id"]
         task_type_id = completed_task["task_type_id"]
@@ -444,6 +447,7 @@ def main():
         output.write(f"task_id={task_id}\n")
         output.write(f"topic_id={topic_id}\n")
         output.write(f"task_type_id={task_type_id}\n")
+        output.write(f"advance_queue={'true' if advance_queue else 'false'}\n")
 
 
 if __name__ == "__main__":
