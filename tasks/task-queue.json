@@ -1,5 +1,16 @@
 [
   {
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "news-report",
+    "profiles": ["intialaiset-elokuvantekijat"],
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "screening-monitor",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
     "topic_id": "wakaliwood",
     "task_type_id": "news-report",
     "period_start": "2026-12-12T01:24:28+02:00"
