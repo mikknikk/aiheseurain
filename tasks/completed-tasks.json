@@ -135,5 +135,11 @@
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "published_at": "2026-12-12T08:07:02+02:00"
+  },
+  {
+    "task_id": "tolkien_news-report_2026-12-12T08-07-05+0200",
+    "topic_id": "tolkien",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-12T15:30:01+02:00"
   }
 ]
