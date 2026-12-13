@@ -175,6 +175,8 @@ Erota toisistaan:
 
 Älä myöskään tyydy toteamaan, että kohde on hyvä tai huono. Selitä, miksi näin on ja millä perusteilla arvio muodostuu.
 
+Päätä jokainen arvostelu arvosanaan, jossa 0 tähteä on huonoin ja 5 tähteä paras mahdollinen arvosana.
+
 ### Vertailu muihin kohteisiin
 
 Voit käyttää muita teoksia, tuotteita tai vastaavia kohteita vertailukohtina.
