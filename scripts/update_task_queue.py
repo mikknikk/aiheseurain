@@ -5,6 +5,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from archive import find_archived_task
+
 TIMEZONE = ZoneInfo("Europe/Helsinki")
 WORKSPACE = Path(os.environ.get("GITHUB_WORKSPACE", "."))
 INSTANCE_DIR = WORKSPACE / "aiheseurain"
@@ -27,7 +29,13 @@ def save_json(path, data):
 
 
 def get_task_metadata(task_id):
-    task_dir = ARCHIVE_DIR / task_id
+    task_dir = find_archived_task(ARCHIVE_DIR, task_id)
+
+    if task_dir is None:
+        raise FileNotFoundError(
+            f"Archived task directory not found for task_id: {task_id}"
+        )
+
     marker = task_dir / "task-completed"
     publication_file = task_dir / ".publication.json"
     metadata_file = task_dir / "metadata.json"

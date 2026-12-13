@@ -10,6 +10,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import xml.etree.ElementTree as ET
 
+from archive import find_archived_task, path_for_timestamp
+
 WORKSPACE = Path(os.environ["GITHUB_WORKSPACE"])
 INBOX = WORKSPACE
 CORE = WORKSPACE / "aiheseurain"
@@ -39,52 +41,67 @@ def load_json(path):
 
 def read_current_task():
     task = load_json(CORE / "tasks" / "current-task.json")
+
     if not isinstance(task, dict):
         raise ValueError("current-task.json must contain a JSON object.")
+
     task_id = task.get("task_id")
     validate_task_id(task_id)
+
     topic_id = task.get("topic_id")
     task_type_id = task.get("task_type_id")
+
     validate_identifier(topic_id, "topic_id")
     validate_identifier(task_type_id, "task_type_id")
+
     return task_id, topic_id, task_type_id, task
 
 
 def read_completed_task(task_id):
     history_file = CORE / "tasks" / "completed-tasks.json"
+
     if not history_file.is_file():
         return None
+
     history = load_json(history_file)
+
     if not isinstance(history, list):
         raise ValueError("completed-tasks.json must contain a JSON array.")
+
     matches = [
         entry for entry in history
         if isinstance(entry, dict) and entry.get("task_id") == task_id
     ]
+
     if len(matches) > 1:
         raise ValueError(
             f"Task appears more than once in completed history: {task_id}"
         )
+
     return matches[0] if matches else None
 
 
 def read_active_task(task_id):
     active_id, topic_id, task_type_id, task = read_current_task()
+
     if active_id != task_id:
         raise ValueError(
             f"Task ID mismatch: inbox={task_id}, current_task={active_id}"
         )
+
     return topic_id, task_type_id, task
 
 
 def validate_task_metadata(task_dir, task_type_id, active_task=None):
     metadata_file = task_dir / "metadata.json"
+
     if not metadata_file.is_file():
         raise FileNotFoundError(
             f"Required task metadata not found: {metadata_file}"
         )
 
     metadata = load_json(metadata_file)
+
     if not isinstance(metadata, dict):
         raise ValueError("metadata.json must contain a JSON object.")
 
@@ -93,6 +110,7 @@ def validate_task_metadata(task_dir, task_type_id, active_task=None):
 
         for field in ("period_start", "period_end"):
             value = metadata.get(field)
+
             if not isinstance(value, str):
                 raise ValueError(
                     f"metadata.json must contain {field} as an ISO 8601 string."
@@ -145,7 +163,14 @@ def validate_task_metadata(task_dir, task_type_id, active_task=None):
     return metadata
 
 
-def write_outputs(task_id, topic_id, task_type_id, publish_item, advance_queue):
+def write_outputs(
+    task_id,
+    topic_id,
+    task_type_id,
+    publish_item,
+    advance_queue,
+    archive_path=None
+):
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"task_id={task_id}\n")
         output.write(f"topic_id={topic_id}\n")
@@ -153,11 +178,19 @@ def write_outputs(task_id, topic_id, task_type_id, publish_item, advance_queue):
         output.write(f"publish_item={'true' if publish_item else 'false'}\n")
         output.write(f"advance_queue={'true' if advance_queue else 'false'}\n")
 
+        if archive_path is not None:
+            output.write(f"archive_path={archive_path}\n")
+
 
 def recover_archived_current_task():
     """Finish queue/inbox cleanup when the active task is already archived."""
     task_id, topic_id, task_type_id, _ = read_current_task()
-    archive_dir = ARCHIVE / task_id
+
+    archive_dir = find_archived_task(ARCHIVE, task_id)
+
+    if archive_dir is None:
+        return False
+
     marker = archive_dir / "task-completed"
 
     if not marker.is_file():
@@ -165,7 +198,10 @@ def recover_archived_current_task():
 
     # The marker is the durable proof that publication/archive processing
     # reached its completion point. Metadata still has to identify this task.
-    archived_metadata = validate_task_metadata(archive_dir, task_type_id)
+    archived_metadata = validate_task_metadata(
+        archive_dir,
+        task_type_id
+    )
 
     if archived_metadata.get("topic_id") not in (None, topic_id):
         raise RuntimeError(
@@ -178,6 +214,7 @@ def recover_archived_current_task():
         )
 
     publication_file = archive_dir / ".publication.json"
+
     if not publication_file.is_file():
         raise FileNotFoundError(
             f"Archived completed task has no .publication.json: {task_id}"
@@ -221,8 +258,8 @@ def recover_archived_current_task():
             item.findtext("guid") == guid
             for item in channel.findall("item")
         ):
-            # This also protects archives created by older workflow versions,
-            # which copied task-completed before the RSS push had succeeded.
+            # A completion marker alone is insufficient if the RSS item
+            # is missing. Continue with normal delivery processing.
             return False
 
     inbox_dir = INBOX / task_id
@@ -238,7 +275,8 @@ def recover_archived_current_task():
         topic_id,
         task_type_id,
         False,
-        True
+        True,
+        archive_dir.relative_to(ARCHIVE).as_posix()
     )
 
     return True
@@ -434,7 +472,8 @@ def get_publication_metadata(
     archive_dir,
     task_id,
     topic_id,
-    task_type_id
+    task_type_id,
+    publication_time=None
 ):
     metadata_file = archive_dir / ".publication.json"
 
@@ -455,7 +494,7 @@ def get_publication_metadata(
 
         return metadata
 
-    now = datetime.now(TIMEZONE)
+    now = publication_time or datetime.now(TIMEZONE)
 
     metadata = {
         "task_id": task_id,
@@ -465,6 +504,7 @@ def get_publication_metadata(
         "pubDate": format_datetime(now),
     }
 
+    archive_dir.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(task_dir, archive_dir)
 
     # The inbox marker is not an archive completion marker. Keep it out of
@@ -500,8 +540,11 @@ def recover_stale_completed_inbox():
         ):
             continue
 
+        archived_dir = find_archived_task(ARCHIVE, task_id)
+
         if (
-            (ARCHIVE / task_id / "task-completed").is_file()
+            archived_dir is not None
+            and (archived_dir / "task-completed").is_file()
             and read_completed_task(task_id) is not None
         ):
             stale.append(ready_file.parent)
@@ -518,14 +561,19 @@ def recover_stale_completed_inbox():
     task_dir = stale[0]
     task_id = task_dir.name
 
-    metadata = load_json(ARCHIVE / task_id / "metadata.json")
+    archive_dir = find_archived_task(ARCHIVE, task_id)
+
+    if archive_dir is None:
+        raise FileNotFoundError(f"Archived task not found: {task_id}")
+
+    metadata = load_json(archive_dir / "metadata.json")
     topic_id = metadata.get("topic_id")
     task_type_id = metadata.get("task_type_id")
 
     # Some producer metadata files omit these fields; use publication metadata
     # as the authoritative task identity in that case.
     publication = load_json(
-        ARCHIVE / task_id / ".publication.json"
+        archive_dir / ".publication.json"
     )
 
     if publication.get("task_id") != task_id:
@@ -569,7 +617,8 @@ def recover_stale_completed_inbox():
         topic_id,
         task_type_id,
         False,
-        False
+        False,
+        archive_dir.relative_to(ARCHIVE).as_posix()
     )
 
     return True
@@ -618,16 +667,24 @@ def main():
             f"Delivery must contain exactly one of item.xml or no-report: {task_id}"
         )
 
-    archive_dir = ARCHIVE / task_id
+    archive_timestamp = datetime.now(TIMEZONE)
+    archive_dir = find_archived_task(ARCHIVE, task_id)
+
+    if archive_dir is None:
+        archive_dir = path_for_timestamp(
+            ARCHIVE,
+            archive_timestamp
+        ) / task_id
+
+    archive_path = archive_dir.relative_to(ARCHIVE).as_posix()
+
     task_metadata = validate_task_metadata(
         task_dir,
         task_type_id,
         active_task
     )
 
-    # An old-version marker may predate the successful RSS push. If recovery
-    # could not verify the item's GUID in the feed, remove that stale marker;
-    # the workflow will recreate it only after the publication push succeeds.
+    # Remove a stale completion marker before retrying publication.
     old_marker = archive_dir / "task-completed"
 
     if old_marker.is_file():
@@ -673,7 +730,8 @@ def main():
         archive_dir,
         task_id,
         topic_id,
-        task_type_id
+        task_type_id,
+        publication_time=archive_timestamp
     )
 
     if (
@@ -711,7 +769,8 @@ def main():
         topic_id,
         task_type_id,
         has_item,
-        True
+        True,
+        archive_path
     )
 
 
