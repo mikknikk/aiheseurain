@@ -28,7 +28,7 @@ Erityistä huomiota:
 - sarjan historiaan liittyvät julkaisut ja juhlatapahtumat
 - hahmot, näyttelijät ja tuotantohenkilöstö
 - elokuvat, erikoisjaksot ja crossover-tuotannot
-- sarjan kansainväliset sovitukset ja vaikutukset
+- sarjan kansainväliset sovitukset ja vaikutukset (esim. Power Rangers)
 
 ### Kamen Rider
 
