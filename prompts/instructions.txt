@@ -55,6 +55,24 @@ Ennen raportin tuottamista tarkista, onko sama task_id jo käsitelty.
 
 Älä päättele tehtävän valmistumista pelkästään siitä, että samasta aiheesta on julkaistu aikaisempi raportti. Tehtävän tunnisteen pitää täsmätä.
 
+### Arkistosta etsiminen
+
+Arkistorepositorion `mikknikk/aiheseurain-archive` hakemistorakenne on:
+
+```text
+/YYYY/MM/<task_id>/
+```
+
+- Vuosi ja kuukausi määräytyvät toimituksen arkistointihetken Helsinki-aikavyöhykkeen mukaan.
+- Älä etsi toimitusta vanhan, arkiston juureen sijoitetun `<task_id>`-kansion perusteella.
+- Etsi tehtävää sen täsmällisellä `task_id`-tunnisteella kaikista arkiston vuosihakemistoista ja niiden kuukausihakemistoista.
+- Älä oleta, että tehtävän arkistointivuosi tai -kuukausi vastaa tehtävätunnisteessa olevaa päivämäärää.
+- Tarkista löytyneen tehtävän kansiosta `task-completed`-tiedoston olemassaolo.
+- Jos sama `task_id` löytyy useammasta kuin yhdestä kansiosta, älä päättele automaattisesti, mikä niistä on oikea. Käsittele tilanne epäselvänä ja ilmoita siitä.
+- Käytät arkiston tarkistamiseen GitHub-yhteyttä `aiheseurain`, koska arkiston tarkistamiseen käytettävän GitHub-yhteyden on pystyttävä lukemaan koko arkistorepositorio.
+
+Jos arkistorepositorion lukeminen epäonnistuu esimerkiksi käyttöoikeusvirheen, 404-vastauksen tai tiedonsaantiongelman vuoksi, älä tulkitse tilannetta siten, ettei tehtävää ole arkistossa. Älä myöskään tuota uutta toimitusta tai `task-completed`-merkintää. Ilmoita tarkasti, että arkistotarkistus epäonnistui teknisesti tai käyttöoikeusrajoituksen vuoksi.
+
 ## 5. Raportin tuottaminen
 
 - Tuota tehtävätyypin ja aiheen ohjeiden mukainen tulos.
