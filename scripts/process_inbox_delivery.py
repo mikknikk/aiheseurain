@@ -477,6 +477,21 @@ def main():
     )
 
     if archive_dir.exists():
+        # A previous failed run may have left an incomplete archive copy.
+        # Restore the required delivery metadata from the still-present inbox
+        # before validating the archive. Do not overwrite an existing file:
+        # mismatches must remain visible as errors.
+        archived_metadata_file = archive_dir / "metadata.json"
+
+        if not archived_metadata_file.is_file():
+            shutil.copy2(
+                task_dir / "metadata.json",
+                archived_metadata_file
+            )
+            print(
+                f"Restored missing metadata.json in archive: {task_id}"
+            )
+
         archived_task_metadata = validate_task_metadata(
             archive_dir,
             task_type_id
