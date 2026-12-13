@@ -412,7 +412,52 @@ def validate_destination_feed(feed_file):
     )
 
 
+def normalize_content_encoded(item):
+    """
+    Convert literal HTML child elements in content:encoded into text.
+
+    Existing entity-escaped HTML and CDATA content are already text and
+    therefore remain unchanged. Literal child elements are serialized as
+    HTML/XML markup and moved into the element's text node. The outer RSS
+    serializer then escapes that text exactly once for XML.
+    """
+    content = item.find(f"{{{CONTENT_NAMESPACE}}}encoded")
+
+    if content is None or len(content) == 0:
+        return
+
+    parts = []
+
+    if content.text:
+        parts.append(content.text)
+
+    for child in list(content):
+        tail = child.tail
+
+        # ElementTree includes an element's tail in tostring(). Temporarily
+        # remove it so it can be appended separately and only once.
+        child.tail = None
+
+        parts.append(
+            ET.tostring(
+                child,
+                encoding="unicode",
+                method="xml"
+            )
+        )
+
+        if tail:
+            parts.append(tail)
+
+        content.remove(child)
+
+    content.text = "".join(parts)
+
+
 def prepare_rss_item(item, metadata):
+    # Normalize HTML before adding publication metadata and serializing.
+    normalize_content_encoded(item)
+
     guid = ET.SubElement(
         item,
         "guid",
