@@ -195,5 +195,11 @@
     "topic_id": "tokusatsu",
     "task_type_id": "news-report",
     "published_at": "2026-12-13T15:55:16+02:00"
+  },
+  {
+    "task_id": "tokusatsu_review_2026-12-13T15-55-19+0200",
+    "topic_id": "tokusatsu",
+    "task_type_id": "review",
+    "published_at": "2026-12-13T17:46:14+02:00"
   }
 ]
