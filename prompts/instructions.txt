@@ -13,7 +13,7 @@
 - Muista suojata tekstin erikoismerkit XML:n mukaisesti: esimerkiksi tavallinen tekstissä esiintyvä & kirjoitetaan &amp; ja < kirjoitetaan &lt;. Älä kuitenkaan HTML- tai XML-koodaa koko fragmenttia toistamiseen.
 - Tarkista ennen task-completed-tiedoston tallentamista, ettei item.xml sisällä HTML-entiteettejä eikä suojaamattomia XML-erikoismerkkejä. Älä merkitse toimitusta valmiiksi, jos XML:n oikeellisuudesta on epävarmuutta.
 - Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä (GitHub-tili: aiheseurain-raportintuottaja) repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
-- Kun vaaditut tiedostot on tallennettu kansioon, tallenna samaan kansion myös tiedosto, jonka nimeksi tulee task-completed.
+- Kun tehtävätyypin vaatimat tiedostot (yleensä metatiedot.json sekä joko item.xml tai no-report) on tallennettu kansioon, tallenna samaan kansion myös tiedosto, jonka nimeksi tulee task-completed.
 - Lopeta heti, kun tiedosto task-completed on tallennettu main-haaraan.
 
 Muistutus: Tehtävätyypin vaatimat tiedostot
