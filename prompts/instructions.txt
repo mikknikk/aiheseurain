@@ -15,3 +15,9 @@
 - Tee tehtävätyypin ohjeissa vaaditut tiedostot ja tallenna ne olemassaolevalla GitHub-yhteydellä (GitHub-tili: aiheseurain-raportintuottaja) repositorion mikknikk/aiheseurain-inbox main-haaraan uuteen kansioon, jonka nimi on task.json-tiedostosta löytyvä task_id.
 - Kun vaaditut tiedostot on tallennettu kansioon, tallenna samaan kansion myös tiedosto, jonka nimeksi tulee task-completed.
 - Lopeta heti, kun tiedosto task-completed on tallennettu main-haaraan.
+
+Muistutus: Tehtävätyypin vaatimat tiedostot
+- Lue tehtävätyypin dokumentaatio kokonaan ja tuota kaikki siinä määritellyt pakolliset tiedostot. Tämä koskee myös tilanteita, joissa tehtävän tulos on no-report.
+- no-report ei tarkoita, että tehtävän tekniset toimitusvaatimukset voisi ohittaa. Jos tehtävätyypin dokumentaatio vaatii esimerkiksi metadata.json-tiedoston, se on tuotettava myös silloin, kun varsinaista raporttia ei synny.
+- Noudata aina tehtävätyypin dokumentaatiossa määriteltyjä ehtoja siitä, mitkä tiedostot kuuluvat normaaliin raporttiin ja mitkä no-report-toimitukseen. Älä tuota keskenään ristiriitaisia tiedostoja.
+- Tarkista ennen task-completed-tiedoston luomista, että kaikki kyseisen tuloksen edellyttämät tiedostot ovat toimituskansiossa ja niiden sisältö on ohjeiden mukaista. Luo task-completed vasta tämän tarkistuksen jälkeen.
