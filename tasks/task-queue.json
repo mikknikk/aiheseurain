@@ -1,5 +1,35 @@
 [
   {
+    "topic_id": "uutiset",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
+    "topic_id": "tokusatsu",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
+    "topic_id": "tokusatsu",
+    "task_type_id": "review",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
+    "topic_id": "taylor-swift",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
+    "topic_id": "gurmeet-ram-rahim",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
+    "topic_id": "avaruus",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
     "topic_id": "tolkien",
     "task_type_id": "news-report",
     "period_start": "2026-12-12T15:29:08+02:00"
