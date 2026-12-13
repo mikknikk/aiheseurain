@@ -83,7 +83,81 @@ def read_active_task(task_id):
     validate_identifier(topic_id, "topic_id")
     validate_identifier(task_type_id, "task_type_id")
 
-    return topic_id, task_type_id
+    return topic_id, task_type_id, task
+
+
+def validate_task_metadata(task_dir, task_type_id, active_task=None):
+    """Validate required delivery metadata before the delivery is archived."""
+    metadata_file = task_dir / "metadata.json"
+
+    if not metadata_file.is_file():
+        raise FileNotFoundError(
+            f"Required task metadata not found: {metadata_file}"
+        )
+
+    metadata = load_json(metadata_file)
+
+    if not isinstance(metadata, dict):
+        raise ValueError("metadata.json must contain a JSON object.")
+
+    # news-report requires both reporting-period boundaries,
+    # including for no-report.
+    if task_type_id == "news-report":
+        parsed = {}
+
+        for field in ("period_start", "period_end"):
+            value = metadata.get(field)
+
+            if not isinstance(value, str):
+                raise ValueError(
+                    f"metadata.json must contain {field} as an ISO 8601 string."
+                )
+
+            try:
+                parsed_value = datetime.fromisoformat(value)
+            except ValueError as error:
+                raise ValueError(
+                    f"Invalid ISO 8601 {field} in metadata.json: {value}"
+                ) from error
+
+            if parsed_value.tzinfo is None:
+                raise ValueError(
+                    f"metadata.json {field} must include timezone information."
+                )
+
+            parsed[field] = parsed_value
+
+        if parsed["period_end"] < parsed["period_start"]:
+            raise ValueError(
+                "metadata.json period_end must not precede period_start."
+            )
+
+        if active_task is not None:
+            active_period_start = active_task.get("period_start")
+
+            if not isinstance(active_period_start, str):
+                raise ValueError(
+                    "The active news-report task has no valid period_start."
+                )
+
+            try:
+                expected_start = datetime.fromisoformat(active_period_start)
+            except ValueError as error:
+                raise ValueError(
+                    f"Invalid current-task period_start: {active_period_start}"
+                ) from error
+
+            if expected_start.tzinfo is None:
+                raise ValueError(
+                    "The active task period_start must include timezone information."
+                )
+
+            if parsed["period_start"] != expected_start:
+                raise ValueError(
+                    "metadata.json period_start does not match current-task period_start."
+                )
+
+    return metadata
 
 
 def get_publication_metadata(task_dir, archive_dir, task_id,
@@ -381,6 +455,8 @@ def main():
     # Kaksoistoimitus ei saa käynnistää tehtäväkiertoa.
     advance_queue = completed_task is None
 
+    active_task = None
+
     if completed_task is not None:
         topic_id = completed_task["topic_id"]
         task_type_id = completed_task["task_type_id"]
@@ -391,7 +467,26 @@ def main():
         print(f"Task already completed: {task_id}")
 
     else:
-        topic_id, task_type_id = read_active_task(task_id)
+        topic_id, task_type_id, active_task = read_active_task(task_id)
+
+    # Validate metadata before creating an archive or publishing anything.
+    task_metadata = validate_task_metadata(
+        task_dir,
+        task_type_id,
+        active_task
+    )
+
+    if archive_dir.exists():
+        archived_task_metadata = validate_task_metadata(
+            archive_dir,
+            task_type_id
+        )
+
+        for field in ("period_start", "period_end"):
+            if archived_task_metadata.get(field) != task_metadata.get(field):
+                raise RuntimeError(
+                    f"Archived metadata {field} does not match the inbox delivery."
+                )
 
     feed_file = (
         PUBLICATIONS
@@ -447,6 +542,7 @@ def main():
         output.write(f"task_id={task_id}\n")
         output.write(f"topic_id={topic_id}\n")
         output.write(f"task_type_id={task_type_id}\n")
+        output.write(f"publish_item={'true' if has_item else 'false'}\n")
         output.write(f"advance_queue={'true' if advance_queue else 'false'}\n")
 
 
