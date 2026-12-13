@@ -1,10 +1,5 @@
 [
   {
-    "topic_id": "tokusatsu",
-    "task_type_id": "review",
-    "period_start": "2026-12-01T00:00:00+02:00"
-  },
-  {
     "topic_id": "taylor-swift",
     "task_type_id": "news-report",
     "period_start": "2026-12-01T00:00:00+02:00"
@@ -66,5 +61,10 @@
     "topic_id": "uutiset",
     "task_type_id": "news-report",
     "period_start": "2026-12-13T14:55:00+02:00"
+  },
+  {
+    "topic_id": "tokusatsu",
+    "task_type_id": "news-report",
+    "period_start": "2026-12-13T15:54:19+02:00"
   }
 ]
