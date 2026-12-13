@@ -1,3 +1,3 @@
-Noudata ohjeita, jotka löytyvät osoitteesta https://<palvelin>/prompts/instructions.txt
+Noudata ohjeita, jotka löytyvät osoitteesta https://<palvelin>/prompts/instructions.md
 
 Huomaa, että no-report ei ole virhe, etkä saa missään tapauksessa ottaa automaatiota pois käytöstä.
