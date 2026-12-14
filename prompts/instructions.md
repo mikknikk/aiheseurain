@@ -50,6 +50,20 @@ Jos verkkohaku, tutkimustyökalu tai muu tarpeellinen toiminto ei ole käytettä
 - Jos tehtävän tulos voidaan muodostaa luotettavasti käytettävissä olevasta aineistosta, toimita se tehtävätyypin sallimalla tavalla.
 - Jos rajoitus estää tehtävän asianmukaisen suorittamisen kokonaan, ilmoita siitä suorituksen yhteydessä. Älä merkitse keskeneräistä työtä onnistuneesti valmiiksi.
 
+**Osittaisen raportin toimittaminen käyttörajan tai teknisen keskeytyksen yhteydessä**
+
+Jos tiedonhaku keskeytyy käyttörajan täyttymisen, työkalun käyttörajoituksen tai muun teknisen ongelman vuoksi ja olet jo löytänyt riittävästi olennaista, luotettavasti varmennettua raportoitavaa aineistoa, siirry ensisijaisesti raportin koostamiseen ja toimittamiseen. Älä jatka uusien hakujen tekemistä tai raportin täydentämistä, jos se vaarantaa jo löydetyn aineiston toimittamisen.
+
+- Toimita löydetty ja riittävästi varmennettu aineisto osittaisena raporttina.
+- Älä odota täydellistä kattavuustarkistusta, jos sen tekeminen ei ole enää mahdollista.
+- Kerro raportissa selkeästi, että se on osittainen ja että tiedonhaku tai kattavuustarkistus keskeytyi teknisen rajoituksen vuoksi.
+- Älä esitä osittaista raporttia koko raportointijakson kattavana.
+- Älä käytä `no-report`-tulosta silloin, kun raportoitavaa aineistoa on jo löydetty.
+- Älä sisällytä raporttiin tietoja, joita et ole ehtinyt riittävästi varmistaa. Voit mainita epävarmat tiedot vain, jos niiden epävarmuus ja lähteet ilmaistaan selvästi.
+- Noudata osittaisenkin raportin toimituksessa tehtävätyypin tiedosto-, metatieto- ja XML-vaatimuksia.
+
+Osittaisen raportin tulee olla itsenäisesti ymmärrettävä ja hyödyllinen. Älä kuitenkaan julkaise keskeneräistä tai epäluotettavaa aineistoa vain siksi, että jokin raportti saataisiin toimitettua.
+
 Älä käytä keinotekoista vähimmäistyöskentelyaikaa. Tavoitteena on riittävä tiedonhaku ja tarkistaminen, ei tietyn minuuttimäärän täyttäminen.
 
 ## 4. Aikakenttien käsittely
