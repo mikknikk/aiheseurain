@@ -202,3 +202,7 @@ Seurannan tarkoituksena ei ole kerätä kaikkia mahdollisia uutisia, vaan tunnis
 - Ristiriitaisista tapahtumista pyritään esittämään eri osapuolten olennaiset näkemykset.
 - Uutisten lähteiden luotettavuuteen, riippumattomuuteen ja mahdollisiin sidonnaisuuksiin kiinnitetään huomiota.
 - Vanha tapahtuma voi olla edelleen uutisarvoinen, jos siihen liittyy uusi käänne, päätös tai merkittävä seuraus.
+
+## Tehtävätyyppikohtaiset ohjeet
+
+Jos teet tästä aiheesta uutisraporttia (tehtävätyyppi `news-report`), kiinnitä huomiota, että ilmoitat aina käsittelemäsi uutisen yhteydessä päivämäärän, jolloin raportoitava asia on tapahtunut.
