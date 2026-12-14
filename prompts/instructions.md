@@ -85,7 +85,7 @@ Tarkista ennen toimitusta, että `metadata.json`-tiedoston aikakentät vastaavat
 Ennen raportin tuottamista tarkista, onko sama `task_id` jo käsitelty.
 
 - Tarkista `completed-tasks.json`.
-- Tarkista aiheseurain-archive-repositorion arkistosta, löytyykö sama `task_id`.
+- Tarkista `aiheseurain`-GitHub-yhteyttä käyttäen `aiheseurain-archive`-repositorion arkistosta, löytyykö sama `task_id`.
 - Jos arkistossa on kyseisen tehtävän kansiossa `task-completed`-tiedosto, tehtävä on jo käsitelty onnistuneesti.
 - Älä tuota tai julkaise samaa tehtävää uudelleen.
 - Älä luo uudelleen jo valmistuneen tehtävän inbox-toimitusta.
