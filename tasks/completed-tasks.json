@@ -327,5 +327,11 @@
     "topic_id": "ohjelmoitava-elektroniikka",
     "task_type_id": "practical-guide",
     "published_at": "2026-12-14T22:56:22+02:00"
+  },
+  {
+    "task_id": "muumit_news-report_2026-12-14T22-56-26+0200",
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-14T23:01:02+02:00"
   }
 ]
