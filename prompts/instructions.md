@@ -58,7 +58,7 @@ Ennen raportin tuottamista tarkista, onko sama task_id jo käsitelty.
 
 ### Arkistosta etsiminen
 
-Arkistorepositorion `mikknikk/aiheseurain-archive` hakemistorakenne on:
+Käytä arkistosta etsimiseen `aiheseurain`-GitHub-yhteyttä. Arkistorepositorion `mikknikk/aiheseurain-archive` hakemistorakenne on:
 
 ```text
 /YYYY/MM/<task_id>/
