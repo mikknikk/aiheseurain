@@ -243,5 +243,11 @@
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "news-report",
     "published_at": "2026-12-14T12:41:21+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_screening-monitor_2026-12-14T12-41-25+0200",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "screening-monitor",
+    "published_at": "2026-12-14T15:53:19+02:00"
   }
 ]
