@@ -8,6 +8,12 @@
     "period_start": "2026-12-01T00:00:00+02:00"
   },
   {
+    "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-01T00:00:00+02:00"
+  },
+  {
     "topic_id": "tokusatsu",
     "task_type_id": "review",
     "profiles": [],
