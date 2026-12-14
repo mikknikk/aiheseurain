@@ -1,11 +1,5 @@
 [
   {
-    "topic_id": "uutiset",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-13T14:55:00+02:00"
-  },
-  {
     "topic_id": "tokusatsu",
     "task_type_id": "news-report",
     "profiles": [],
@@ -78,5 +72,11 @@
     "task_type_id": "event-monitor",
     "profiles": [],
     "period_start": null
+  },
+  {
+    "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-14T18:10:36+02:00"
   }
 ]
