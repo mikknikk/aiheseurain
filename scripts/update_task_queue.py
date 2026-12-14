@@ -16,6 +16,8 @@ CURRENT_TASK_FILE = TASKS_DIR / "current-task.json"
 TASK_QUEUE_FILE = TASKS_DIR / "task-queue.json"
 COMPLETED_TASKS_FILE = TASKS_DIR / "completed-tasks.json"
 
+NEWS_REPORT_TASK_TYPE = "news-report"
+
 
 def load_json(path):
     with path.open("r", encoding="utf-8") as file:
@@ -144,9 +146,24 @@ def validate_task(task, require_task_id=False):
     return task
 
 
+def normalize_task(task):
+    """
+    period_start belongs only to news-report tasks.
+
+    Other task types must not carry a reporting-period start,
+    regardless of what an older queue entry or current-task file contains.
+    """
+    task = task.copy()
+
+    if task["task_type_id"] != NEWS_REPORT_TASK_TYPE:
+        task["period_start"] = None
+
+    return task
+
+
 def activate_task(task):
     activation_time = datetime.now(TIMEZONE).replace(microsecond=0)
-    task = task.copy()
+    task = normalize_task(task)
 
     task["activated_at"] = activation_time.isoformat(timespec="seconds")
     task["task_id"] = (
@@ -155,6 +172,19 @@ def activate_task(task):
     )
 
     return task
+
+
+def get_next_period_start(current_task, metadata, publication_time):
+    """
+    Calculate the next reporting period only for news-report tasks.
+    """
+    if current_task["task_type_id"] != NEWS_REPORT_TASK_TYPE:
+        return None
+
+    return get_period_end(
+        metadata,
+        publication_time
+    ).isoformat(timespec="seconds")
 
 
 def main():
@@ -187,10 +217,11 @@ def main():
 
     publication_time = get_publication_time(publication)
 
-    next_period_start = get_period_end(
+    next_period_start = get_next_period_start(
+        current_task,
         metadata,
         publication_time
-    ).isoformat(timespec="seconds")
+    )
 
     published_at = publication_time.isoformat(timespec="seconds")
 
@@ -223,7 +254,8 @@ def main():
                 )
 
         print(
-            f"Recovering queue update for task already in completed history: {task_id}"
+            "Recovering queue update for task already in completed history: "
+            f"{task_id}"
         )
     else:
         completed.append({
@@ -238,8 +270,9 @@ def main():
     repeated.pop("activated_at", None)
     repeated["period_start"] = next_period_start
 
-    # Do not append the same next iteration twice if a prior execution already
-    # staged that queue state. Compare task identity and period, not transient IDs.
+    # Do not append the same next iteration twice if a prior execution
+    # already staged that queue state. Compare task identity and period,
+    # not transient task IDs.
     already_queued = any(
         isinstance(entry, dict)
         and entry.get("topic_id") == repeated["topic_id"]
@@ -255,11 +288,13 @@ def main():
         if not already_queued:
             queue.append(repeated)
     else:
-        # If the completed history exists but the current task still has this
-        # ID, the queue update was not committed. Re-activate the same topic.
+        # If the completed history exists but the current task still has
+        # this ID, the queue update was not committed. Reactivate the same
+        # topic with its correctly normalized period_start.
         new_current = activate_task(repeated)
 
-    # GitHub Actions commits these three files together in one repository commit.
+    # GitHub Actions commits these three files together in one repository
+    # commit.
     save_json(TASK_QUEUE_FILE, queue)
     save_json(COMPLETED_TASKS_FILE, completed)
     save_json(CURRENT_TASK_FILE, new_current)
