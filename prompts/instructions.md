@@ -45,13 +45,14 @@ Tarkista ennen toimitusta, että metadata.json-tiedoston aikakentät vastaavat t
 
 Ennen raportin tuottamista tarkista, onko sama task_id jo käsitelty.
 
-- Tarkista completed-tasks.json.
-- Tarkista aiheseurain-archive-repositorion arkistosta, löytyykö sama task_id.
+- Tarkista `completed-tasks.json`.
+- Tarkista aiheseurain-archive-repositorion arkistosta, löytyykö sama `task_id`.
 - Jos arkistossa on kyseisen tehtävän kansiossa task-completed-tiedosto, tehtävä on jo käsitelty onnistuneesti.
 - Älä tuota tai julkaise samaa tehtävää uudelleen.
 - Älä luo uudelleen jo valmistuneen tehtävän inbox-toimitusta.
-- Älä muuta itse tehtäväjonoa, current-task.json-tiedostoa tai completed-tasks.json-tiedostoa.
-- Jos tehtävä on jo valmistunut, lopeta sen käsittely. Vastaanottavan automaation vastuulla on mahdollisen kaksoistoimituksen poistaminen ja tehtäväkierron edistäminen.
+- Älä muuta itse tehtäväjonoa, `current-task.json`-tiedostoa tai completed-tasks.json-tiedostoa.
+- Jos tehtävä on jo valmistunut, lataa `current-task.json` uudestaan ja katso, onko siinä edelleen sama tehtäväpyyntö. Jos siinä on eri tehtäväpyyntö, yritä käsitellä sitä aiemman lukemasi tehtäväpyynnön sijaan.
+- Jos tehtävä on tämänkin jälkeen sama ja se on jo valmistunut, lopeta sen käsittely. Vastaanottavan automaation vastuulla on mahdollisen kaksoistoimituksen poistaminen ja tehtäväkierron edistäminen.
 
 Älä päättele tehtävän valmistumista pelkästään siitä, että samasta aiheesta on julkaistu aikaisempi raportti. Tehtävän tunnisteen pitää täsmätä.
 
