@@ -10,33 +10,44 @@ Muokkaa alla olevia listoja vapaasti. Poista tarpeettomat esimerkkirivit ja lis�
 
 ## Seurattavat striimaajat ja kanavat
 
-Lisää tähän striimaajat, sisällöntuottajat ja kanavat, joita haluat seurattavan erityisen tarkasti.
-
-Kirjaa mahdollisuuksien mukaan myös alusta, kanavan nimi, käyttäjätunnus ja vaihtoehtoiset nimet. Näin samannimiset henkilöt ja kanavat voidaan erottaa toisistaan.
-
-- **Nimi:**
-  - Alusta(t):
-  - Kanava / käyttäjätunnus:
-  - Vaihtoehtoiset nimet:
-  - Huomioitavaa:
+- Adam Chase
+- akaNemsko
+- Alexandra Botez
+- Andrea Botez
+- Anna Cramling
+- Anna Rudolf
+- Ben Doyle
+- Ben Finegold
+- Daniel Rensch
+- Emilycc
+- Eric Rosen
+- GeoWizard
+- Gotham Chess
+- Hera
+- Hikaru Nakamura
+- Jet Lag the Game
+- Ludwig
+- Michelle Khare
+- MrBeast
+- Pokimane
+- QTCinderella
+- Rainbolt
+- Sam Denby
+- Toby Hendy
+- Tom Scott
+- The Viper
+- Wirtual
+- xQc
 
 ## Kiinnostavat striimien aiheet
 
-Lisää tähän sisältöaiheet, lajityypit ja teemat, joita haluat seurattavan riippumatta siitä, kuka niitä käsittelee.
-
-- **Aihe:**
-  - Tarkennus:
-  - Kiinnostavat näkökulmat tai sisältömuodot:
-  - Hakusanat ja vaihtoehtoiset nimitykset:
+- Age of Empires
+- Shakki
+- Straight line mission
 
 ## Kiinnostavat yhteisöt ja ilmiöt
 
-Lisää tähän striimaajien ympärille muodostuneita yhteisöjä, tapahtumia, internet-ilmiöitä tai muita seurattavia kokonaisuuksia.
-
-- **Nimi tai ilmiö:**
-  - Alusta / yhteisö:
-  - Mikä siinä kiinnostaa:
-  - Vaihtoehtoiset nimet ja hakusanat:
+- Kaikki yhteiskunnallisesti merkittävät aiheeseen liittyvät ilmiöt
 
 ## Seurannan toimintaperiaatteet
 
@@ -65,4 +76,4 @@ Esimerkit eivät rajoita profiilin käyttöä muihin tehtävätyyppeihin.
 
 Listatut striimaajat, kanavat, aiheet ja yhteisöt ovat erityisiä kiinnostuksen kohteita. Niihin liittyvät olennaiset löydökset tulee huomioida, vaikka ne eivät olisi striimauskulttuurin laajimpia uutisia.
 
-Profiili ei kuitenkaan rajaa seurantaa vain listattuihin kohteisiin: myös muu aihekuvauksen piiriin kuuluva merkittävä kehitys tulee huomioida.
+Profiili ei kuitenkaan rajaa seurantaa vain listattuihin kohteisiin: myös muu aihekuvauksen piiriin kuuluva merkittävä ja mielenkiintoinen kehitys tulee huomioida.
