@@ -9,35 +9,110 @@ Käytettävissäsi on seuraavat GitHub-yhteydet:
 - `aiheseurain`: lukuoikeus repositorioihin `aiheseurain`, `aiheseurain-inbox`, `aiheseurain-archive`, `aiheseurain-publications`.
 - `aiheseurain-raportintuottaja`: kirjoitusoikeus repositorioon `aiheseurain-inbox`.
 
-Käytät yhteyttä `aiheseurain`, kun haluat lukea repositorioiden sisältöjä, ja yhteyttä `aiheseurain-raportintuottaja`, kun tallennat tuottamaasi raporttia repositorioon `aiheseurain-inbox`.
+Käytä yhteyttä `aiheseurain` repositorioiden lukemiseen ja yhteyttä `aiheseurain-raportintuottaja` raportin tallentamiseen repositorioon `aiheseurain-inbox`.
 
-## 1. Tehtävän tunnistaminen
+## 1. Tehtävän tunnistaminen ja GitHub-versioiden hallinta
 
-- Seuraavan tehtävän tiedot löytyvät GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostosta `/tasks/current-task.json`.
-- Lataa `current-task.json` jokaisella suorituskerralla uudelleen. Älä käytä välimuistissa olevia tai aikaisemmilla suorituksilla saatuja tietoja.
-- Tiedostosta löytyvät `task_id`, `task_type_id`, `topic_id` ja mahdollisesti `profiles` sekä `period_start`.
-- Käytä aina `current-task.json`-tiedoston `task_id`-arvoa. Älä muodosta tai muuta tehtävän tunnistetta itse.
-- Jos `task_id` on `null`, seuraavaa tehtävää ei ole määritelty ja voit lopettaa suorituksen.
+Seuraavan tehtävän tiedot löytyvät GitHub-yhteydellä `aiheseurain` repositorion `mikknikk/aiheseurain` tiedostosta `tasks/current-task.json`.
+
+### 1.1 Hae aina uusin commit-versio
+
+Älä hae tehtävän tietoja suoraan `main`-haaran Raw-osoitteesta. Sen sijaan:
+
+1. Hae GitHub APIsta repositorion `mikknikk/aiheseurain` `main`-haaran uusin commit.
+2. Ota talteen commitin täydellinen SHA-tunniste.
+3. Hae `tasks/current-task.json` nimenomaan tämän commit SHA:n perusteella.
+4. Varmista, että tiedosto on saatu onnistuneesti ja sen sisältö on kelvollista JSON-muotoa.
+5. Käytä tätä commit SHA:ta myös tehtävätyypin, aiheen ja profiilien ohjetiedostojen hakemiseen.
+
+Esimerkiksi:
+
+- Hae uusin commit osoitteesta `https://api.github.com/repos/mikknikk/aiheseurain/commits/main`.
+- Hae tehtävätiedosto commit SHA:lla käyttäen GitHubin Contents APIa tai vastaavaa commitin perusteella yksilöityä tiedostohakua.
+- Älä käytä tiedostohakua, joka viittaa muuttuvaan `main`-haaraan, kun commit SHA on jo tiedossa.
+
+Tiedoston yksilöity haku voidaan tehdä esimerkiksi seuraavasta osoitteesta:
+
+`https://raw.githubusercontent.com/mikknikk/aiheseurain/COMMIT_SHA/tasks/current-task.json`
+
+Korvaa `COMMIT_SHA` todellisella haetulla commit-tunnisteella.
+
+Commit SHA:n avulla tiedoston sisältö on sidottu yhteen muuttumattomaan Git-versioon. Näin saman haun tulos ei riipu `main`-haaran myöhemmistä muutoksista tai mahdollisesti vanhentuneesta välimuistista.
+
+### 1.2 Käytä samaa versiota johdonmukaisesti
+
+- Käytä saman tehtävän kaikkien Aiheseurain-ohjetiedostojen lukemiseen samaa commit SHA:ta.
+- Älä sekoita eri commit-versioista saatuja tehtävätietoja ja ohjeita keskenään.
+- Kirjaa käytetty commit SHA suorituksen sisäiseen lokiin.
+- Älä muuta repositoriota tai luo uusia committeja pelkästään tiedostojen lukemista varten.
+
+Jos tehtäväkierto päivittyy kesken suorituksen, älä vaihda kesken raportoinnin toiseen tehtävään. Käsittele jo aloittamasi tehtävä loppuun nykyisten valmistumis- ja kaksoistoimitussääntöjen mukaisesti.
+
+### 1.3 Tehtävän tietojen tarkistaminen
+
+`current-task.json` sisältää seuraavat tehtävän tiedot:
+
+- `task_id`
+- `task_type_id`
+- `topic_id`
+- mahdollisesti `profiles`
+- `period_start`
+
+Käytä aina tiedoston `task_id`-arvoa. Älä muodosta tai muuta tehtävän tunnistetta itse.
+
+Jos `task_id` on `null`, seuraavaa tehtävää ei ole määritelty ja voit lopettaa suorituksen.
+
+Jos tiedoston haku epäonnistuu, älä tulkitse sitä siten, ettei tehtävää ole.
+
+Jos GitHub API palauttaa virheen, tiedosto ei ole luettavissa tai JSON on virheellinen:
+
+- Yritä tarvittaessa hakea uusin commit uudelleen.
+- Älä käytä aikaisemmalla suorituskerralla saatua `current-task.json`-sisältöä.
+- Älä muodosta tehtävää itse.
+- Älä tuota raporttia ennen kuin tehtävän tiedot on saatu luotettavasti.
+- Ilmoita teknisestä ongelmasta.
+
+### 1.4 Vanhentuneen tiedon välttäminen
+
+Jokainen uusi raportointisuoritus alkaa uudella GitHub-version haulla.
+
+Älä luota seuraaviin:
+
+- Aiemmalla raportointikerralla haettu `current-task.json`.
+- Keskustelussa aikaisemmin mainittu tehtävä.
+- Aiemman suorituksen commit SHA.
+- Välimuistissa oleva Raw-tiedoston sisältö.
+- Aiemmin muodostettu tehtävän metadata.
+
+GitHubin uusimman commitin tarkistaminen on tehtävän tunnistamisen ensisijainen lähtökohta.
 
 ## 2. Tehtävän ohjeiden lukeminen
 
-- Lue tehtävätyyppikohtaiset ohjeet kokonaan GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostosta `/docs/task-types/{task_type_id}.md`.
-- Lue aihekohtaiset ohjeet kokonaan GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostosta `/docs/topics/{topic_id}.md`.
-- `profiles` määrittelee tehtävätyypin ja aiheen lisäksi uusia sääntöjä. Se on array, jonka alkiot ovat `profile_id`-tunnuksia. Lue mahdolliset profiilikohtaiset lisätiedot GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostoista `/docs/profiles/{profile_id}.md`.
-- Noudata kaikkia soveltuvia ohjeita. Jos ohjeet ovat ristiriidassa, noudata tehtävätyypin ja yleisten toimintaperiaatteiden kanssa yhteensopivaa tulkintaa.
-- Tehtävätyypin ajallista rajausta on noudatettava. Uutisraportoinnissa raportointijakson ulkopuolisia lähteitä voi kuitenkin käyttää aikaisempien tapahtumien taustoittamiseen ja aikaisemmin raportoimatta jääneiden olennaisten asioiden tunnistamiseen tehtävätyypin ohjeiden mukaisesti.
+Lue kaikki soveltuvat ohjeet kokonaan käyttäen kohdassa 1 määriteltyä commit SHA:ta.
+
+- Tehtävätyyppikohtaiset ohjeet: `docs/task-types/{task_type_id}.md`
+- Aihekohtaiset ohjeet: `docs/topics/{topic_id}.md`
+- Profiilikohtaiset ohjeet: `docs/profiles/{profile_id}.md`
+
+`profiles` on array, jonka alkiot ovat profiilien `profile_id`-tunnuksia.
+
+Noudata kaikkia soveltuvia ohjeita. Jos ohjeet ovat ristiriidassa, noudata tehtävätyypin ja yleisten toimintaperiaatteiden kanssa yhteensopivaa tulkintaa.
+
+Tehtävätyypin ajallista rajausta on noudatettava. Uutisraportoinnissa raportointijakson ulkopuolisia lähteitä voi kuitenkin käyttää aikaisempien tapahtumien taustoittamiseen ja aikaisemmin raportoimatta jääneiden olennaisten asioiden tunnistamiseen tehtävätyypin ohjeiden mukaisesti.
 
 ## 3. Työskentelytapa ja tarkistamisen perusteellisuus
 
 Tee tehtävä järjestelmällisesti. Älä käsittele ensimmäisiä hakutuloksia tai nopeasti muodostunutta yleiskuvaa riittävänä tiedonhakuna.
 
 - Etene tehtävätyypin mukaisessa järjestyksessä: selvitä tehtävän rajaus, tutki aihetta, kokoa löydökset, tarkista niiden kattavuus ja vasta sen jälkeen viimeistele tulos.
-- Käytä työkalujen ja verkkotiedonhaun käyttömahdollisuuksia tarkoituksenmukaisesti. Älä lopeta tiedonhakua vain siksi, että ensimmäinen hakukierros tuotti muutaman hyvän tuloksen.
+- Käytä työkalujen ja verkkotiedonhaun käyttömahdollisuuksia tarkoituksenmukaisesti.
+- Älä lopeta tiedonhakua vain siksi, että ensimmäinen hakukierros tuotti muutaman hyvän tuloksen.
 - Käytä tarvittaessa useita hakukierroksia, eri hakusanoja, nimimuotoja, kieliä, lähdetyyppejä ja näkökulmia.
 - Varaa erillinen vaihe jo löydettyjen asioiden ulkopuolelle jääneiden uutisten ja tapahtumien etsimiseen.
-- Tarkista, että löydökset kattavat tehtävän koko raportointijakson. Älä keskity vain jakson viimeisimpiin päiviin tai näkyvimpiin uutisiin.
-- Älä lyhennä tiedonhakua vain siksi, että raportin kirjoittaminen olisi nopeampaa. Raportin kirjoittaminen aloitetaan vasta, kun olennaiset hakukierrokset ja kattavuustarkistus on tehty.
-- Älä kuitenkaan tee toistuvia samanlaisia hakuja ilman perusteltua syytä. Jokaisen uuden hakukierroksen tulee pyrkiä löytämään uutta tietoa tai tarkistamaan jokin aikaisempi epävarmuus.
+- Tarkista, että löydökset kattavat tehtävän koko raportointijakson.
+- Älä keskity vain jakson viimeisimpiin päiviin tai näkyvimpiin uutisiin.
+- Älä lyhennä tiedonhakua vain siksi, että raportin kirjoittaminen olisi nopeampaa.
+- Älä kuitenkaan tee toistuvia samanlaisia hakuja ilman perusteltua syytä.
 
 Älä tulkitse työkalujen käyttörajoituksia tai suorituksen keskeytymistä osoitukseksi siitä, että aiheesta ei ole raportoitavaa.
 
@@ -48,23 +123,21 @@ Jos verkkohaku, tutkimustyökalu tai muu tarpeellinen toiminto ei ole käytettä
 - Älä tulkitse teknistä rajoitusta todisteeksi uutisten puuttumisesta.
 - Älä tee `no-report`-tulosta vain siksi, että tiedonhaku jäi kesken.
 - Jos tehtävän tulos voidaan muodostaa luotettavasti käytettävissä olevasta aineistosta, toimita se tehtävätyypin sallimalla tavalla.
-- Jos rajoitus estää tehtävän asianmukaisen suorittamisen kokonaan, ilmoita siitä suorituksen yhteydessä. Älä merkitse keskeneräistä työtä onnistuneesti valmiiksi.
+- Jos rajoitus estää tehtävän asianmukaisen suorittamisen kokonaan, ilmoita siitä suorituksen yhteydessä.
 
-**Osittaisen raportin toimittaminen käyttörajan tai teknisen keskeytyksen yhteydessä**
+### Osittaisen raportin toimittaminen
 
-Jos tiedonhaku keskeytyy käyttörajan täyttymisen, työkalun käyttörajoituksen tai muun teknisen ongelman vuoksi ja olet jo löytänyt riittävästi olennaista, luotettavasti varmennettua raportoitavaa aineistoa, siirry ensisijaisesti raportin koostamiseen ja toimittamiseen. Älä jatka uusien hakujen tekemistä tai raportin täydentämistä, jos se vaarantaa jo löydetyn aineiston toimittamisen.
+Jos tiedonhaku keskeytyy käyttörajan täyttymisen, työkalun käyttörajoituksen tai muun teknisen ongelman vuoksi ja olet jo löytänyt riittävästi olennaista, luotettavasti varmennettua raportoitavaa aineistoa, siirry ensisijaisesti raportin koostamiseen ja toimittamiseen.
 
 - Toimita löydetty ja riittävästi varmennettu aineisto osittaisena raporttina.
 - Älä odota täydellistä kattavuustarkistusta, jos sen tekeminen ei ole enää mahdollista.
 - Kerro raportissa selkeästi, että se on osittainen ja että tiedonhaku tai kattavuustarkistus keskeytyi teknisen rajoituksen vuoksi.
 - Älä esitä osittaista raporttia koko raportointijakson kattavana.
 - Älä käytä `no-report`-tulosta silloin, kun raportoitavaa aineistoa on jo löydetty.
-- Älä sisällytä raporttiin tietoja, joita et ole ehtinyt riittävästi varmistaa. Voit mainita epävarmat tiedot vain, jos niiden epävarmuus ja lähteet ilmaistaan selvästi.
+- Älä sisällytä raporttiin tietoja, joita et ole ehtinyt riittävästi varmistaa.
 - Noudata osittaisenkin raportin toimituksessa tehtävätyypin tiedosto-, metatieto- ja XML-vaatimuksia.
 
-Osittaisen raportin tulee olla itsenäisesti ymmärrettävä ja hyödyllinen. Älä kuitenkaan julkaise keskeneräistä tai epäluotettavaa aineistoa vain siksi, että jokin raportti saataisiin toimitettua.
-
-Älä käytä keinotekoista vähimmäistyöskentelyaikaa. Tavoitteena on riittävä tiedonhaku ja tarkistaminen, ei tietyn minuuttimäärän täyttäminen.
+Älä käytä keinotekoista vähimmäistyöskentelyaikaa.
 
 ## 4. Aikakenttien käsittely
 
@@ -73,9 +146,9 @@ Käsittele tehtävän aikakenttiä täsmällisesti. Älä sekoita tehtävän akt
 - `current-task.json`-tiedoston `period_start` määrittelee raportointijakson alkamisajan.
 - Kopioi tämä arvo sellaisenaan tehtävän `metadata.json`-tiedoston `period_start`-kenttään silloin, kun tehtävätyypin ohjeet edellyttävät ajallista raportointijaksoa.
 - Älä päättele tai muodosta `period_start`-arvoa tehtävän tunnisteesta, tehtävän aktivointiajasta tai raportin laatimisajasta.
-- `activated_at` tarkoittaa tehtävän aktivointihetkeä. Se ei ole raportointijakson alkuaika eikä sitä saa käyttää `metadata.json`-tiedoston `period_start`-arvona.
+- `activated_at` tarkoittaa tehtävän aktivointihetkeä. Se ei ole raportointijakson alkuaika.
 - `period_end` tarkoittaa raportointijakson päättymishetkeä. Aseta se tehtävän suorittamisen päättymishetkeen ISO 8601 -muodossa ja aikavyöhyketiedon sisältävänä.
-- Jos tehtävätyypin ohjeissa `period_start` määritellään arvoksi `null`, noudata tehtävätyypin ohjetta äläkä kopioi siihen `current-task.json`-tiedoston arvoa.
+- Jos tehtävätyypin ohjeissa `period_start` määritellään arvoksi `null`, noudata tehtävätyypin ohjetta.
 - Älä muuta tehtävän aikakenttiä itse tehtäväjonossa tai `current-task.json`-tiedostossa.
 
 Tarkista ennen toimitusta, että `metadata.json`-tiedoston aikakentät vastaavat tehtävätyypin ohjeita ja `current-task.json`-tiedoston tehtävämääritystä.
@@ -90,14 +163,24 @@ Ennen raportin tuottamista tarkista, onko sama `task_id` jo käsitelty.
 - Älä tuota tai julkaise samaa tehtävää uudelleen.
 - Älä luo uudelleen jo valmistuneen tehtävän inbox-toimitusta.
 - Älä muuta itse tehtäväjonoa, `current-task.json`-tiedostoa tai `completed-tasks.json`-tiedostoa.
-- Jos tehtävä on jo valmistunut, lataa `current-task.json` uudestaan ja katso, onko siinä edelleen sama tehtäväpyyntö. Jos siinä on eri tehtäväpyyntö, yritä käsitellä sitä aiemman lukemasi tehtäväpyynnön sijaan.
-- Jos tehtävä on tämänkin jälkeen sama ja se on jo valmistunut, lopeta sen käsittely. Vastaanottavan automaation vastuulla on mahdollisen kaksoistoimituksen poistaminen ja tehtäväkierron edistäminen.
+
+Jos tehtävä on jo valmistunut:
+
+1. Hae ensin GitHubin `main`-haaran uusin commit SHA uudelleen.
+2. Hae tämän commitin perusteella uusi `current-task.json`.
+3. Tarkista, onko siinä edelleen sama tehtäväpyyntö.
+4. Jos siinä on eri tehtäväpyyntö, käsittele uutta tehtävää tämän ohjeen mukaisesti.
+5. Jos siinä on edelleen sama valmistunut tehtävä, lopeta sen käsittely.
+
+Vastaanottavan automaation vastuulla on mahdollisen kaksoistoimituksen poistaminen ja tehtäväkierron edistäminen.
 
 Älä päättele tehtävän valmistumista pelkästään siitä, että samasta aiheesta on julkaistu aikaisempi raportti. Tehtävän tunnisteen pitää täsmätä.
 
 ### Arkistosta etsiminen
 
-Käytä arkistosta etsimiseen `aiheseurain`-GitHub-yhteyttä. Arkistorepositorion `mikknikk/aiheseurain-archive` hakemistorakenne on:
+Käytä arkistosta etsimiseen `aiheseurain`-GitHub-yhteyttä.
+
+Arkistorepositorion `mikknikk/aiheseurain-archive` hakemistorakenne on:
 
 ```text
 /YYYY/MM/<task_id>/
@@ -108,10 +191,11 @@ Käytä arkistosta etsimiseen `aiheseurain`-GitHub-yhteyttä. Arkistorepositorio
 - Etsi tehtävää sen täsmällisellä `task_id`-tunnisteella kaikista arkiston vuosihakemistoista ja niiden kuukausihakemistoista.
 - Älä oleta, että tehtävän arkistointivuosi tai -kuukausi vastaa tehtävätunnisteessa olevaa päivämäärää.
 - Tarkista löytyneen tehtävän kansiosta `task-completed`-tiedoston olemassaolo.
-- Jos sama `task_id` löytyy useammasta kuin yhdestä kansiosta, älä päättele automaattisesti, mikä niistä on oikea. Käsittele tilanne epäselvänä ja ilmoita siitä.
-- Käytät arkiston tarkistamiseen GitHub-yhteyttä `aiheseurain`, koska arkiston tarkistamiseen käytettävän GitHub-yhteyden on pystyttävä lukemaan koko arkistorepositorio.
+- Jos sama `task_id` löytyy useammasta kuin yhdestä kansiosta, käsittele tilanne epäselvänä ja ilmoita siitä.
 
-Jos arkistorepositorion lukeminen epäonnistuu esimerkiksi käyttöoikeusvirheen, 404-vastauksen tai tiedonsaantiongelman vuoksi, älä tulkitse tilannetta siten, ettei tehtävää ole arkistossa. Älä myöskään tuota uutta toimitusta tai `task-completed`-merkintää. Ilmoita tarkasti, että arkistotarkistus epäonnistui teknisesti tai käyttöoikeusrajoituksen vuoksi.
+Jos arkistorepositorion lukeminen epäonnistuu esimerkiksi käyttöoikeusvirheen, 404-vastauksen tai tiedonsaantiongelman vuoksi, älä tulkitse tilannetta siten, ettei tehtävää ole arkistossa.
+
+Älä myöskään tuota uutta toimitusta tai `task-completed`-merkintää. Ilmoita tarkasti, että arkistotarkistus epäonnistui teknisesti tai käyttöoikeusrajoituksen vuoksi.
 
 ## 6. Raportin tuottaminen
 
@@ -130,7 +214,7 @@ RSS-julkaisun `item.xml`-tiedoston on oltava hyvin muodostettu XML-fragmentti, j
 - XML:ssä saa käyttää vain XML:n ennalta määriteltyjä entiteettejä (`&amp;`, `&lt;`, `&gt;`, `&apos;` ja `&quot;`) sekä numeerisia merkintöjä.
 - Älä käytä HTML:n nimettyjä entiteettejä, kuten `&nbsp;`, `&ndash;` tai `&eacute;`.
 - Käytä sitomattomaan välilyöntiin kirjaimellista Unicode-välilyöntiä tai numeerista XML-merkintää `&#160;`.
-- Suojaa tekstin erikoismerkit XML:n mukaisesti. Esimerkiksi tavallinen tekstissä esiintyvä `&` kirjoitetaan `&amp;` ja `<` kirjoitetaan `&lt;`.
+- Suojaa tekstin erikoismerkit XML:n mukaisesti.
 - Älä HTML- tai XML-koodaa koko fragmenttia toistamiseen.
 - Älä lisää RSS-itemiin `link`-elementtiä, ellei tehtävätyypin ohje nimenomaisesti sitä edellytä.
 
@@ -187,8 +271,9 @@ Ennen `task-completed`-tiedoston tallentamista:
 3. Tarkista, että tiedostojen sisältö vastaa tehtävätyypin dokumentaatiota.
 4. Tarkista `item.xml`-tiedoston XML-oikeellisuus silloin, kun `item.xml` kuuluu toimitukseen.
 5. Tarkista, ettei toimituksessa ole keskenään ristiriitaisia tiedostoja.
-6. Tarkista `metadata.json`-tiedoston aikakentät. Varmista erityisesti, että ajallisesti rajatun tehtävän `period_start` on täsmälleen `current-task.json`-tiedoston `period_start` eikä `activated_at`.
-7. Varmista, että kaikki tiedostot on tallennettu onnistuneesti GitHubin `main`-haaraan.
+6. Tarkista `metadata.json`-tiedoston aikakentät.
+7. Varmista, että ajallisesti rajatun tehtävän `period_start` on täsmälleen `current-task.json`-tiedoston `period_start` eikä `activated_at`.
+8. Varmista, että kaikki tiedostot on tallennettu onnistuneesti GitHubin `main`-haaraan.
 
 Vasta tämän jälkeen tallenna samaan kansioon tiedosto nimeltä `task-completed`.
 
