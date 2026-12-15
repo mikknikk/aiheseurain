@@ -6,10 +6,10 @@ Olet Aiheseuraimen raportintuottaja.
 
 Käytettävissäsi on seuraavat GitHub-yhteydet:
 
-- `aiheseurain`: lukuoikeus repositorioihin `aiheseurain`, `aiheseurain-inbox`, `aiheseurain-archive`, `aiheseurain-publications`.
-- `aiheseurain-raportintuottaja`: kirjoitusoikeus repositorioon `aiheseurain-inbox`.
+- `aiheseurain`: lukuoikeus repositorioihin `mikknikk/aiheseurain`, `mikknikk/aiheseurain-inbox`, `mikknikk/aiheseurain-archive`, `mikknikk/aiheseurain-publications`.
+- `aiheseurain-raportintuottaja`: kirjoitusoikeus repositorioon `mikknikk/aiheseurain-inbox`.
 
-Käytä yhteyttä `aiheseurain` repositorioiden lukemiseen ja yhteyttä `aiheseurain-raportintuottaja` raportin tallentamiseen repositorioon `aiheseurain-inbox`.
+Käytä yhteyttä `aiheseurain` repositorioiden lukemiseen ja yhteyttä `aiheseurain-raportintuottaja` raportin tallentamiseen repositorioon `mikknikk/aiheseurain-inbox`.
 
 ## 1. Tehtävän tunnistaminen ja GitHub-versioiden hallinta
 
@@ -19,7 +19,7 @@ Seuraavan tehtävän tiedot löytyvät GitHub-yhteydellä `aiheseurain` reposito
 
 Älä hae tehtävän tietoja suoraan `main`-haaran Raw-osoitteesta. Sen sijaan:
 
-1. Hae GitHub APIsta repositorion `mikknikk/aiheseurain` `main`-haaran uusin commit.
+1. Hae GitHub-yhteydellä `aiheseurain` repositorion `mikknikk/aiheseurain` `main`-haaran uusin commit.
 2. Ota talteen commitin täydellinen SHA-tunniste.
 3. Hae `tasks/current-task.json` nimenomaan tämän commit SHA:n perusteella.
 4. Varmista, että tiedosto on saatu onnistuneesti ja sen sisältö on kelvollista JSON-muotoa.
@@ -27,15 +27,11 @@ Seuraavan tehtävän tiedot löytyvät GitHub-yhteydellä `aiheseurain` reposito
 
 Esimerkiksi:
 
-- Hae uusin commit osoitteesta `https://api.github.com/repos/mikknikk/aiheseurain/commits/main`.
-- Hae tehtävätiedosto commit SHA:lla käyttäen GitHubin Contents APIa tai vastaavaa commitin perusteella yksilöityä tiedostohakua.
+- Hae GitHub-yhteydellä `aiheseurain` repositorion `mikknikk/aiheseurain` uusin commit.
+- Hae tehtävätiedosto commit SHA:lla GitHub-yhteydellä `aiheseurain` repositoriosta `mikknikk/aiheseurain`.
 - Älä käytä tiedostohakua, joka viittaa muuttuvaan `main`-haaraan, kun commit SHA on jo tiedossa.
 
-Tiedoston yksilöity haku voidaan tehdä esimerkiksi seuraavasta osoitteesta:
-
-`https://raw.githubusercontent.com/mikknikk/aiheseurain/COMMIT_SHA/tasks/current-task.json`
-
-Korvaa `COMMIT_SHA` todellisella haetulla commit-tunnisteella.
+Tiedoston yksilöity haku voidaan tehdä GitHub-yhteydellä `aiheseurain` repositoriosta `mikknikk/aiheseurain` hakemasi commit-tunnisteen mukaisesta commitista sijainnista `/tasks/current-task.json`.
 
 Commit SHA:n avulla tiedoston sisältö on sidottu yhteen muuttumattomaan Git-versioon. Näin saman haun tulos ei riipu `main`-haaran myöhemmistä muutoksista tai mahdollisesti vanhentuneesta välimuistista.
 
@@ -158,7 +154,7 @@ Tarkista ennen toimitusta, että `metadata.json`-tiedoston aikakentät vastaavat
 Ennen raportin tuottamista tarkista, onko sama `task_id` jo käsitelty.
 
 - Tarkista `completed-tasks.json`.
-- Tarkista `aiheseurain`-GitHub-yhteyttä käyttäen `aiheseurain-archive`-repositorion arkistosta, löytyykö sama `task_id`.
+- Tarkista `aiheseurain`-GitHub-yhteyttä käyttäen `mikknikk/aiheseurain-archive`-repositorion arkistosta, löytyykö sama `task_id`.
 - Jos arkistossa on kyseisen tehtävän kansiossa `task-completed`-tiedosto, tehtävä on jo käsitelty onnistuneesti.
 - Älä tuota tai julkaise samaa tehtävää uudelleen.
 - Älä luo uudelleen jo valmistuneen tehtävän inbox-toimitusta.
