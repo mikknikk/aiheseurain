@@ -151,47 +151,25 @@ Tarkista ennen toimitusta, että `metadata.json`-tiedoston aikakentät vastaavat
 
 ## 5. Aiemmin käsitellyn tehtävän tunnistaminen
 
-Ennen raportin tuottamista tarkista, onko sama `task_id` jo käsitelty.
+Ennen raportin tuottamista tarkista, onko sama `task_id` jo merkitty käsitellyksi.
 
-- Tarkista `completed-tasks.json`.
-- Tarkista `aiheseurain`-GitHub-yhteyttä käyttäen `mikknikk/aiheseurain-archive`-repositorion arkistosta, löytyykö sama `task_id`.
-- Jos arkistossa on kyseisen tehtävän kansiossa `task-completed`-tiedosto, tehtävä on jo käsitelty onnistuneesti.
-- Älä tuota tai julkaise samaa tehtävää uudelleen.
+- Tarkista `completed-tasks.json` repositoriosta `mikknikk/aiheseurain` käyttäen yhteyttä `aiheseurain` ja samaa commit SHA:ta, jolla tehtävän tiedot haettiin.
+- Vertaa tehtävän `task_id)-arvoa valmistuneiden tehtävien tunnisteisiin.
+- Jos sama `task_id` löytyy `completed-tasks.json)-tiedostosta, älä tuota tai toimita tehtävää uudelleen.
 - Älä luo uudelleen jo valmistuneen tehtävän inbox-toimitusta.
-- Älä muuta itse tehtäväjonoa, `current-task.json`-tiedostoa tai `completed-tasks.json`-tiedostoa.
+- Älä muuta itse tehtäväjonoa, `current-task.json)-tiedostoa tai `completed-tasks.json)-tiedostoa.
 
-Jos tehtävä on jo valmistunut:
+Jos tehtävä on jo merkitty valmistuneeksi:
 
-1. Hae ensin GitHubin `main`-haaran uusin commit SHA uudelleen.
-2. Hae tämän commitin perusteella uusi `current-task.json`.
+1. Hae GitHubin `main)-haaran uusin commit SHA uudelleen.
+2. Hae tämän commitin perusteella uusi `current-task.json).
 3. Tarkista, onko siinä edelleen sama tehtäväpyyntö.
 4. Jos siinä on eri tehtäväpyyntö, käsittele uutta tehtävää tämän ohjeen mukaisesti.
-5. Jos siinä on edelleen sama valmistunut tehtävä, lopeta sen käsittely.
+5. Jos siinä on edelleen sama valmistuneeksi merkitty tehtävä, lopeta sen käsittely.
 
-Vastaanottavan automaation vastuulla on mahdollisen kaksoistoimituksen poistaminen ja tehtäväkierron edistäminen.
+Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottajan ei pidä tarkistaa arkistorepositorion sisältöä missään suorituksen vaiheessa.
 
 Älä päättele tehtävän valmistumista pelkästään siitä, että samasta aiheesta on julkaistu aikaisempi raportti. Tehtävän tunnisteen pitää täsmätä.
-
-### Arkistosta etsiminen
-
-Käytä arkistosta etsimiseen `aiheseurain`-GitHub-yhteyttä.
-
-Arkistorepositorion `mikknikk/aiheseurain-archive` hakemistorakenne on:
-
-```text
-/YYYY/MM/<task_id>/
-```
-
-- Vuosi ja kuukausi määräytyvät toimituksen arkistointihetken Helsinki-aikavyöhykkeen mukaan.
-- Älä etsi toimitusta vanhan, arkiston juureen sijoitetun `<task_id>`-kansion perusteella.
-- Etsi tehtävää sen täsmällisellä `task_id`-tunnisteella kaikista arkiston vuosihakemistoista ja niiden kuukausihakemistoista.
-- Älä oleta, että tehtävän arkistointivuosi tai -kuukausi vastaa tehtävätunnisteessa olevaa päivämäärää.
-- Tarkista löytyneen tehtävän kansiosta `task-completed`-tiedoston olemassaolo.
-- Jos sama `task_id` löytyy useammasta kuin yhdestä kansiosta, käsittele tilanne epäselvänä ja ilmoita siitä.
-
-Jos arkistorepositorion lukeminen epäonnistuu esimerkiksi käyttöoikeusvirheen, 404-vastauksen tai tiedonsaantiongelman vuoksi, älä tulkitse tilannetta siten, ettei tehtävää ole arkistossa.
-
-Älä myöskään tuota uutta toimitusta tai `task-completed`-merkintää. Ilmoita tarkasti, että arkistotarkistus epäonnistui teknisesti tai käyttöoikeusrajoituksen vuoksi.
 
 ## 6. Raportin tuottaminen
 
