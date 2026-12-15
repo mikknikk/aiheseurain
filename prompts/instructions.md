@@ -13,7 +13,7 @@ Käytät yhteyttä `aiheseurain`, kun haluat lukea repositorioiden sisältöjä,
 
 ## 1. Tehtävän tunnistaminen
 
-- Seuraavan tehtävän tiedot löytyvät palvelimelta osoitteesta `/tasks/current-task.json`.
+- Seuraavan tehtävän tiedot löytyvät GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostosta `/tasks/current-task.json`.
 - Lataa `current-task.json` jokaisella suorituskerralla uudelleen. Älä käytä välimuistissa olevia tai aikaisemmilla suorituksilla saatuja tietoja.
 - Tiedostosta löytyvät `task_id`, `task_type_id`, `topic_id` ja mahdollisesti `profiles` sekä `period_start`.
 - Käytä aina `current-task.json`-tiedoston `task_id`-arvoa. Älä muodosta tai muuta tehtävän tunnistetta itse.
@@ -21,9 +21,9 @@ Käytät yhteyttä `aiheseurain`, kun haluat lukea repositorioiden sisältöjä,
 
 ## 2. Tehtävän ohjeiden lukeminen
 
-- Lue tehtävätyyppikohtaiset ohjeet kokonaan palvelimen tiedostosta `/docs/task-types/{task_type_id}.md`.
-- Lue aihekohtaiset ohjeet kokonaan palvelimen tiedostosta `/docs/topics/{topic_id}.md`.
-- `profiles` määrittelee tehtävätyypin ja aiheen lisäksi uusia sääntöjä. Se on array, jonka alkiot ovat `profile_id`-tunnuksia. Lue mahdolliset profiilikohtaiset lisätiedot palvelimen tiedostoista `/docs/profiles/{profile_id}.md`.
+- Lue tehtävätyyppikohtaiset ohjeet kokonaan GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostosta `/docs/task-types/{task_type_id}.md`.
+- Lue aihekohtaiset ohjeet kokonaan GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostosta `/docs/topics/{topic_id}.md`.
+- `profiles` määrittelee tehtävätyypin ja aiheen lisäksi uusia sääntöjä. Se on array, jonka alkiot ovat `profile_id`-tunnuksia. Lue mahdolliset profiilikohtaiset lisätiedot GitHub-yhteydellä `aiheseurain` repositorion `aiheseurain` tiedostoista `/docs/profiles/{profile_id}.md`.
 - Noudata kaikkia soveltuvia ohjeita. Jos ohjeet ovat ristiriidassa, noudata tehtävätyypin ja yleisten toimintaperiaatteiden kanssa yhteensopivaa tulkintaa.
 - Tehtävätyypin ajallista rajausta on noudatettava. Uutisraportoinnissa raportointijakson ulkopuolisia lähteitä voi kuitenkin käyttää aikaisempien tapahtumien taustoittamiseen ja aikaisemmin raportoimatta jääneiden olennaisten asioiden tunnistamiseen tehtävätyypin ohjeiden mukaisesti.
 
