@@ -1,11 +1,5 @@
 [
   {
-    "topic_id": "muumit",
-    "task_type_id": "event-monitor",
-    "profiles": [],
-    "period_start": null
-  },
-  {
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "profiles": [],
@@ -92,5 +86,11 @@
     "task_type_id": "screening-monitor",
     "profiles": [],
     "period_start": null
+  },
+  {
+    "topic_id": "wakaliwood",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-15T07:46:31+02:00"
   }
 ]
