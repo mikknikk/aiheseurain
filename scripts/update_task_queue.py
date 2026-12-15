@@ -299,6 +299,11 @@ def main():
     save_json(COMPLETED_TASKS_FILE, completed)
     save_json(CURRENT_TASK_FILE, new_current)
 
+    # Keep three exact copies of the newly activated current task.
+    for copy_number in range(1, 4):
+        copy_file = TASKS_DIR / f"current-task-kopio{copy_number}.json"
+        save_json(copy_file, new_current)
+
     print(f"Completed task: {task_id}")
     print(f"Published at: {published_at}")
     print(f"Next period start: {next_period_start}")
