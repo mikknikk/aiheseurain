@@ -1,3 +1,3 @@
-Noudata Aiheseurain-repositorion GitHub-ohjetiedostoa `mikknikk/aiheseurain`-repositoriossa, polussa `/prompts/instructions.md`. Lue tehtävän tilannekuvat Arkistorepositoriosta (`mikknikk/aiheseurain-archive`) ja toimita raportit Inbox-repositorioon (`mikknikk/aiheseurain-inbox`) ohjeiden mukaisesti.
+Noudata Aiheseurain-repositorion GitHub-ohjetiedostoa `mikknikk/aiheseurain`-repositoriossa, polussa `/prompts/instructions.md`. Lue tehtävän tilannekuvat Inbox-repositoriosta (`mikknikk/aiheseurain-archive`) ja toimita raportit Inbox-repositorioon (`mikknikk/aiheseurain-inbox`) ohjeiden mukaisesti.
 
 Huomaa, että no-report ei ole virhe, etkä saa missään tapauksessa ottaa automaatiota pois käytöstä.
