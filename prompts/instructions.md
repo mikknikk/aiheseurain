@@ -64,7 +64,7 @@ Jokainen uusi raportointisuoritus alkaa uudella arkistorepositorion commit-haull
 
 ## 2. Tehtävän ohjeiden lukeminen
 
-Lue kaikki soveltuvat ohjeet kokonaan käyttäen kohdassa 1 määriteltyä commit SHA:ta.
+Lue kaikki soveltuvat ohjeet kokonaan käyttäen kohdassa 1.2 määriteltyä ydinrepositoriossa commit SHA:ta.
 
 - Tehtävätyyppikohtaiset ohjeet: `docs/task-types/{task_type_id}.md`
 - Aihekohtaiset ohjeet: `docs/topics/{topic_id}.md`
@@ -135,7 +135,7 @@ Tämä osio on pakollinen ennen tiedonhakua ja uudelleen juuri ennen inboxiin ki
 
 ### 5.1 Tarkista valmistuneet tehtävät
 
-- Hae arkistorepositorion `mikknikk/aiheseurain-archive` juuritason `completed-tasks.json` käyttäen samaa arkistocommitin SHA:ta kuin `current-task.json)-tiedoston haussa.
+- Hae arkistorepositorion `mikknikk/aiheseurain-archive` juuritason `completed-tasks.json` käyttäen samaa arkistocommitin SHA:ta kuin `current-task.json`-tiedoston haussa.
 - Vertaa täsmälleen nykyisen `current-task.json`-tiedoston `task_id`-arvoa valmistuneiden tehtävien tunnisteisiin.
 - Jos sama tunniste löytyy, älä tuota tai toimita tehtävää uudelleen.
 - Älä muuta itse tehtäväjonoa, `current-task.json`-tiedostoa tai `completed-tasks.json`-tiedostoa.
@@ -150,7 +150,7 @@ Käytä yhteyttä `aiheseurain` repositorion `mikknikk/aiheseurain-inbox` lukemi
 - Jos GitHub-haku epäonnistuu, palauttaa käyttöoikeus-/palvelinvirheen tai tulos on muuten epäselvä, älä tulkitse sitä puuttuvaksi kansioksi. Älä aloita kirjoittamista ennen kuin tila voidaan varmistaa.
 - Älä käytä eri GitHub-yhteyttä tai Raw-välimuistia tarkistuksen korvikkeena.
 
-Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta tai inboxista, hae uusimman commitin SHA uudelleen ja tarkista `current-task.json`. Jos siinä on eri `task_id`, käsittele uutta tehtävää tämän ohjeen mukaisesti. Jos siinä on sama tunniste, lopeta kyseisen tehtävän käsittely.
+Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta tai inboxista, hae arkistorepositorion uusin commit SHA uudelleen ja tarkista samasta commitista `current-task.json`. Jos siinä on eri `task_id`, käsittele uutta tehtävää tämän ohjeen mukaisesti. Jos siinä on sama tunniste, lopeta kyseisen tehtävän käsittely.
 
 ### 5.3 Tunnisteen muuttumattomuus ja toimituksen jatkaminen
 
@@ -165,7 +165,7 @@ Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta t
 
 `no-report` on normaali valmis tehtävätulos samalla tavoin kuin varsinainen raportti. Se ei oikeuta tehtävän uudelleensuorittamiseen eikä automaation keskeyttämiseen tai poistamiseen käytöstä.
 
-Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottaja lukee arkistorepositorion juuresta ainoastaan `current-task.json)- ja `completed-tasks.json)-tilatiedostot; se ei saa tutkia arkiston vuosihakemistoja tai yksittäisiä arkistotoimituksia.
+Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottaja lukee arkistorepositorion juuresta ainoastaan `current-task.json`- ja `completed-tasks.json`-tilatiedostot; se ei saa tutkia arkiston vuosihakemistoja tai yksittäisiä arkistotoimituksia.
 
 ## 6. Tehtävätilannekuvan tallentaminen inboxiin
 
