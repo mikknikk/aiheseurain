@@ -93,7 +93,7 @@ def read_active_task(task_id):
 
 
 def validate_task_metadata(
-    task_dir, task_type_id, active_task=None, task_id=None, require_task_id=False
+    task_dir, task_type_id, active_task=None, task_id=None
 ):
     metadata_file = task_dir / "metadata.json"
 
@@ -107,16 +107,8 @@ def validate_task_metadata(
     if not isinstance(metadata, dict):
         raise ValueError("metadata.json must contain a JSON object.")
 
-    # The inbox directory name is the delivery identity. If producer metadata
-    # also carries task_id, it must agree; never let a second identifier create
-    # a parallel archive entry for the same delivery.
-    metadata_task_id = metadata.get("task_id")
-    if require_task_id and not isinstance(metadata_task_id, str):
-        raise ValueError("metadata.json must contain the exact task_id.")
-    if metadata_task_id is not None and metadata_task_id != task_id:
-        raise ValueError(
-            f"metadata.json task_id does not match inbox task_id: {metadata_task_id!r}"
-        )
+    # The inbox directory name is the sole source of task_id. Producer
+    # metadata is not required to contain a task_id field.
 
     if task_type_id == "news-report":
         parsed = {}
@@ -818,28 +810,6 @@ def main():
         archive_failed_delivery(task_dir, task_id, current_task_id)
         return
 
-    metadata_file = task_dir / "metadata.json"
-    if metadata_file.is_file():
-        metadata_for_identity = load_json(metadata_file)
-        metadata_task_id = (
-            metadata_for_identity.get("task_id")
-            if isinstance(metadata_for_identity, dict)
-            else None
-        )
-        if metadata_task_id != task_id:
-            archive_failed_delivery(
-                task_dir,
-                task_id,
-                current_task_id,
-                failure_reason=(
-                    "metadata.json task_id is missing or does not match "
-                    f"the inbox folder task_id '{task_id}' "
-                    f"(found {metadata_task_id!r}). "
-                    "Delivery rejected before RSS publication."
-                )
-            )
-            return
-
     if read_completed_task(task_id) is not None:
         raise RuntimeError(
             f"Task {task_id} is in completed history but its archive "
@@ -872,8 +842,7 @@ def main():
         task_dir,
         task_type_id,
         active_task,
-        task_id=task_id,
-        require_task_id=True
+        task_id=task_id
     )
 
     # Remove a stale completion marker before retrying publication.
