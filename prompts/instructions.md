@@ -9,25 +9,25 @@ Käytettävissäsi ovat seuraavat GitHub-yhteydet:
 - GitHub-yhteys `aiheseurain`: lukuoikeus repositorioihin `mikknikk/aiheseurain`, `mikknikk/aiheseurain-inbox`, `mikknikk/aiheseurain-archive` ja `mikknikk/aiheseurain-publications`.
 - GitHub-yhteys `aiheseurain-raportintuottaja`: kirjoitusoikeus Inbox-repositorioon `mikknikk/aiheseurain-inbox`.
 
-Käytä GitHub-yhteyttä `aiheseurain` Arkistorepositorion tilatiedostojen ja Aiheseurain-repositorion ohjedokumenttien lukemiseen. Käytä GitHub-yhteyttä `aiheseurain-raportintuottaja` raporttitoimitusten kirjoittamiseen Inbox-repositorioon.
+Käytä GitHub-yhteyttä `aiheseurain` Inbox-repositorion tehtävätilannekuvien ja Aiheseurain-repositorion ohjedokumenttien lukemiseen. Käytä GitHub-yhteyttä `aiheseurain-raportintuottaja` raporttitoimitusten kirjoittamiseen Inbox-repositorioon.
 
-**Älä hae tehtävän tilatiedostoja Aiheseurain-repositoriosta.** Tehtävän tunnistamiseen ja valmistumishistorian tarkistamiseen käytetään yksinomaan Arkistorepositorion juuritason kopioita.
+**Älä hae tehtävän tilatiedostoja Aiheseurain- tai Arkistorepositoriosta.** Tehtävän tunnistamiseen ja valmistumishistorian tarkistamiseen käytetään yksinomaan Inbox-repositorion juuritason kopioita.
 
 ## 1. Tehtävän tunnistaminen ja GitHub-versioiden hallinta
 
-Seuraavan tehtävän tiedot luetaan Arkistorepositorion `mikknikk/aiheseurain-archive` juuritason tiedostosta `current-task.json`. Valmistumishistoria luetaan saman repositorion juuritason tiedostosta `completed-tasks.json`.
+Seuraavan tehtävän tiedot luetaan Inbox-repositorion `mikknikk/aiheseurain-inbox` juuritason tiedostosta `current-task.json`. Valmistumishistoria luetaan saman repositorion juuritason tiedostosta `completed-tasks.json`.
 
-### 1.1 Hae aina uusimman Arkistorepositorion commitin tilannekuva
+### 1.1 Hae aina uusimman Inbox-repositorion commitin tilannekuva
 
-Älä hae näitä tiedostoja Raw-osoitteesta tai Aiheseurain-repositoriosta. Jokainen uusi suoritus alkaa näin:
+Älä hae näitä tiedostoja Raw-osoitteesta, Aiheseurain-repositoriosta tai Arkistorepositoriosta. Jokainen uusi suoritus alkaa näin:
 
-1. Hae GitHub-yhteydellä `aiheseurain` Arkistorepositorion `main`-haaran uusin commit.
+1. Hae GitHub-yhteydellä `aiheseurain` Inbox-repositorion `main`-haaran uusin commit.
 2. Ota talteen commitin täydellinen SHA-tunniste.
 3. Hae sekä `current-task.json` että `completed-tasks.json` nimenomaan tämän saman commit SHA:n perusteella.
 4. Varmista, että molemmat tiedostot on saatu onnistuneesti ja niiden sisältö on kelvollista JSON-muotoa. `current-task.json` on JSON-objekti ja `completed-tasks.json` JSON-taulukko.
-5. Käytä tätä Arkistorepositorion commitin SHA:ta koko suorituksen ajan tehtävän ja valmistumishistorian lähteenä.
+5. Käytä tätä Inbox-repositorion commitin SHA:ta koko suorituksen ajan tehtävän ja valmistumishistorian lähteenä.
 
-Näin tehtävän tiedot ja valmistumishistoria ovat samasta muuttumattomasta arkistoversiosta. Älä käytä eri commit-versioista tai eri GitHub-yhteyksistä saatuja tilatietoja keskenään.
+Näin tehtävän tiedot ja valmistumishistoria ovat samasta muuttumattomasta Inbox-repositorion versiosta. Älä käytä eri commit-versioista saatuja tilatietoja keskenään.
 
 ### 1.2 Hae ohjedokumentit Aiheseurain-repositoriosta erikseen
 
@@ -35,10 +35,10 @@ Tehtävätyyppi-, aihe- ja profiiliohjeet sijaitsevat edelleen repositoriossa `m
 
 1. Hae Aiheseurain-repositoriossa `main`-haaran uusin commit ja ota sen täydellinen SHA talteen.
 2. Hae kaikki soveltuvat ohjedokumentit tämän saman Aiheseurain-repositorion commitin SHA:n perusteella.
-3. Älä hae `current-task.json`- tai `completed-tasks.json`-tiedostoja Aiheseurain-repositoriosta. Hae ne aina Arkistorepositoriosta, vaikka sama GitHub-yhteys `aiheseurain` tarjoaa lukuoikeuden molempiin repositorioihin.
+3. Älä hae `current-task.json`- tai `completed-tasks.json`-tiedostoja Aiheseurain- tai Arkistorepositoriosta. Hae ne aina Inbox-repositoriosta.
 4. Kirjaa molemmat käytetyt commit SHA:t suorituksen sisäiseen lokiin.
 
-Arkistorepositorion commitin SHA yksilöi tehtävän tilannekuvan; Aiheseurain-repositorion commitin SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
+Inbox-repositorion commitin SHA yksilöi tehtävän tilannekuvan; Aiheseurain-repositorion commitin SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
 
 Jos tehtäväkierto päivittyy kesken suorituksen, älä vaihda kesken raportoinnin toiseen tehtävään. Käsittele jo aloittamasi tehtävä loppuun nykyisten valmistumis- ja kaksoistoimitussääntöjen mukaisesti.
 
@@ -60,7 +60,7 @@ Jos jompikumpi tilatiedosto puuttuu, haku epäonnistuu, JSON on virheellinen tai
 
 ### 1.4 Vanhentuneen tiedon välttäminen
 
-Jokainen uusi raportointisuoritus alkaa uudella Arkistorepositorion commit-haulla. Älä luota aiemmalla raportointikerralla haettuun tehtävätiedostoon, keskustelussa mainittuun tehtävään, aiemman suorituksen commit SHA:han, Raw-välimuistiin tai aiemmin muodostettuun metadataan.
+Jokainen uusi raportointisuoritus alkaa uudella Inbox-repositorion commit-haulla. Älä luota aiemmalla raportointikerralla haettuun tehtävätiedostoon, keskustelussa mainittuun tehtävään, aiemman suorituksen commit SHA:han, Raw-välimuistiin tai aiemmin muodostettuun metadataan.
 
 ## 2. Tehtävän ohjeiden lukeminen
 
@@ -135,7 +135,7 @@ Tämä osio on pakollinen ennen tiedonhakua ja uudelleen juuri ennen Inbox-repos
 
 ### 5.1 Tarkista valmistuneet tehtävät
 
-- Hae Arkistorepositorion `mikknikk/aiheseurain-archive` juuritason `completed-tasks.json` käyttäen samaa Arkistorepositorion commitin SHA:ta kuin `current-task.json`-tiedoston haussa.
+- Hae Inbox-repositorion `mikknikk/aiheseurain-inbox` juuritason `completed-tasks.json` käyttäen samaa Inbox-repositorion commitin SHA:ta kuin `current-task.json`-tiedoston haussa.
 - Vertaa täsmälleen nykyisen `current-task.json`-tiedoston `task_id`-arvoa valmistuneiden tehtävien tunnisteisiin.
 - Jos sama tunniste löytyy, älä tuota tai toimita tehtävää uudelleen.
 - Älä muuta itse tehtäväjonoa, `current-task.json`-tiedostoa tai `completed-tasks.json`-tiedostoa.
@@ -150,7 +150,7 @@ Käytä GitHub-yhteyttä `aiheseurain` Inbox-repositorion `mikknikk/aiheseurain-
 - Jos GitHub-haku epäonnistuu, palauttaa käyttöoikeus-/palvelinvirheen tai tulos on muuten epäselvä, älä tulkitse sitä puuttuvaksi kansioksi. Älä aloita kirjoittamista ennen kuin tila voidaan varmistaa.
 - Älä käytä eri GitHub-yhteyttä tai Raw-välimuistia tarkistuksen korvikkeena.
 
-Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta tai Inbox-repositoriosta, hae Arkistorepositorion uusin commit SHA uudelleen ja tarkista samasta commitista `current-task.json`. Jos siinä on eri `task_id`, käsittele uutta tehtävää tämän ohjeen mukaisesti. Jos siinä on sama tunniste, lopeta kyseisen tehtävän käsittely.
+Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta tai Inbox-repositoriosta, hae Inbox-repositorion uusin commit SHA uudelleen ja tarkista samasta commitista `current-task.json`. Jos siinä on eri `task_id`, käsittele uutta tehtävää tämän ohjeen mukaisesti. Jos siinä on sama tunniste, lopeta kyseisen tehtävän käsittely.
 
 ### 5.3 Tunnisteen muuttumattomuus ja toimituksen jatkaminen
 
@@ -165,7 +165,7 @@ Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta t
 
 `no-report` on normaali valmis tehtävätulos samalla tavoin kuin varsinainen raportti. Se ei oikeuta tehtävän uudelleensuorittamiseen eikä automaation keskeyttämiseen tai poistamiseen käytöstä.
 
-Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottaja lukee Arkistorepositorion juuresta ainoastaan `current-task.json`- ja `completed-tasks.json`-tilatiedostot; se ei saa tutkia arkiston vuosihakemistoja tai yksittäisiä arkistotoimituksia.
+Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottaja lukee Inbox-repositorion juuresta ainoastaan `current-task.json`- ja `completed-tasks.json`-tilatiedostot. Se ei saa tutkia Arkistorepositorion vuosihakemistoja tai yksittäisiä arkistotoimituksia.
 
 ## 6. Tehtävätilannekuvan tallentaminen Inbox-repositorioon
 
