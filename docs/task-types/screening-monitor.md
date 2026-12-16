@@ -481,7 +481,7 @@ Ennen tiedostojen muodostamista ja julkaisemista varmista seuraavat asiat:
 
 ## 12. Tekninen toimitus
 
-Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen Arkistorepositorion `current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta Inbox-repositorion toimituskansion nimeen ja hylkää ristiriitaisen toimituksen.
 
 Tehtävä tuottaa seuraavat tiedostot:
 
