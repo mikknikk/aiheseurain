@@ -22,7 +22,7 @@ Raportin ei tarvitse sisältää kaikkia edellä mainittuja sisältötyyppejä j
 
 ## 2. Aikaisemmat julkaisut ja sisällön jatkuvuus
 
-Lue ennen uuden raportin suunnittelua ja koostamista mahdolliset aikaisemmat julkaisut repositoriosta `mikknikk/aiheseurain-publications` tiedostosta `/feeds/{topic_id}/practical-guide.xml`.
+Lue ennen uuden raportin suunnittelua ja koostamista mahdolliset aikaisemmat julkaisut Julkaisurepositoriosta (`mikknikk/aiheseurain-publications`) tiedostosta `/feeds/{topic_id}/practical-guide.xml`.
 
 Aikaisempien julkaisujen tarkastelun tarkoituksena on välttää saman asian tarpeetonta esittelyä uudelleen ja varmistaa, että raporttien sisältö kehittyy julkaisukierroksesta toiseen.
 
@@ -272,7 +272,7 @@ Varmista, että:
 
 ## 12. Tekninen toteutus
 
-- Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+- Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen Arkistorepositorion `current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta Inbox-repositorion toimituskansion nimeen ja hylkää ristiriitaisen toimituksen.
 
 Tee tiedosto `metadata.json`, johon täytät tiedot `period_start` ja `period_end` formaatissa ISO 8601.
   - Aihe ei ole ajallisesti rajattu, joten `period_start` on aina `null`.
