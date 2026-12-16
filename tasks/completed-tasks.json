@@ -669,5 +669,11 @@
     "topic_id": "striimauskulttuuri",
     "task_type_id": "news-report",
     "published_at": "2026-12-16T19:16:53+02:00"
+  },
+  {
+    "task_id": "euroviisut_news-report_2026-12-16T19-16-58+0200",
+    "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-16T19:20:46+02:00"
   }
 ]
