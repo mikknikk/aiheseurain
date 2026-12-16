@@ -34,11 +34,11 @@ Näin tehtävän tiedot ja valmistumishistoria ovat samasta muuttumattomasta ark
 Tehtävätyyppi-, aihe- ja profiiliohjeet sijaitsevat edelleen repositoriossa `mikknikk/aiheseurain`.
 
 1. Hae ydinrepositoriossa `main`-haaran uusin commit ja ota sen täydellinen SHA talteen.
-2. Hae kaikki soveltuvat ohjedokumentit tämän saman ydinrepositoriossa commit SHA:n perusteella.
-3. Älä käytä ydinrepositoriossa yhteyttä tai sen tiedostoja `current-task.json`- tai `completed-tasks.json`-tiedostojen lähteenä.
+2. Hae kaikki soveltuvat ohjedokumentit tämän saman ydinrepositorio-commitin SHA:n perusteella.
+3. Älä käytä ydinrepositorio-yhteyttä tai sen tiedostoja `current-task.json`- tai `completed-tasks.json`-tiedostojen lähteenä.
 4. Kirjaa molemmat käytetyt commit SHA:t suorituksen sisäiseen lokiin.
 
-Arkistocommitin SHA yksilöi tehtävän tilannekuvan; ydinrepositoriossa commit SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
+Arkistocommitin SHA yksilöi tehtävän tilannekuvan; ydinrepositorio-commitin SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
 
 Jos tehtäväkierto päivittyy kesken suorituksen, älä vaihda kesken raportoinnin toiseen tehtävään. Käsittele jo aloittamasi tehtävä loppuun nykyisten valmistumis- ja kaksoistoimitussääntöjen mukaisesti.
 
