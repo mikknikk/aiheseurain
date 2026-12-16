@@ -48,7 +48,7 @@ Käytä aiheeseen sopivia hakusanoja, tapahtumatyyppejä, paikkakuntia, tapahtum
 
 ## 4. Aikaisemmat julkaisut ja seurannan jatkuvuus
 
-Lue aikaisemmat julkaisut repositoriosta `mikknikk/aiheseurain-publications` tiedostosta:
+Lue aikaisemmat julkaisut Julkaisurepositoriosta (`mikknikk/aiheseurain-publications`) tiedostosta:
 
 `/feeds/{topic_id}/event-monitor.xml`
 
@@ -195,7 +195,7 @@ Jos tiedonhaku on ollut puutteellista tai epäonnistunut, älä anna raportin pe
 
 Tee tehtävän toimituskansioon tiedosto `metadata.json`
 
-Lisää metatietoihin myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+Lisää metatietoihin myös `task_id` täsmälleen Arkistorepositorion `current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta Inbox-repositorion toimituskansion nimeen ja hylkää ristiriitaisen toimituksen.
 , johon täytät seuraavat tiedot:
 - `period_start`: tehtävän määrityksessä annettu alkuaika ISO 8601 -muodossa.
 - `period_end`: raportin laatimishetki ISO 8601 -muodossa.
