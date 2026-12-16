@@ -165,7 +165,7 @@ RSS-julkaisussa ilmaise selvästi, että näytös on mennyt, esimerkiksi merkinn
 
 ## 8. Aiemmat julkaisut ja muutokset
 
-Tarkista ennen raportin muodostamista aiemmat julkaisut seuraavasta tiedostosta:
+Tarkista ennen raportin muodostamista aiemmat julkaisut Julkaisurepositorion (`mikknikk/aiheseurain-publications`) seuraavasta tiedostosta:
 
 `mikknikk/aiheseurain-publications/feeds/{topic_id}/screening-monitor.xml`
 
