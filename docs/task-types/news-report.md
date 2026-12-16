@@ -20,7 +20,7 @@ Tavoitteena ei ole kerätä mahdollisimman paljon linkkejä, vaan tunnistaa mahd
 
 ## 2. Raportointijakso ja aikaisemmat julkaisut
 
-Lue aikaisemmat julkaisut repositoriosta `mikknikk/aiheseurain-publications` tiedostosta:
+Lue aikaisemmat julkaisut Julkaisurepositoriosta (`mikknikk/aiheseurain-publications`) tiedostosta:
 
 `/feeds/{topic_id}/news-report.xml`
 
@@ -348,7 +348,7 @@ Jos raportoitavaa sisältöä ei löytynyt mutta tiedonhaku jäi olennaisesti ke
 
 Tee tehtävän toimituskansioon tiedosto `metadata.json`
 
-Lisää metatietoihin myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+Lisää metatietoihin myös `task_id` täsmälleen Arkistorepositorion `current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta Inbox-repositorion toimituskansion nimeen ja hylkää ristiriitaisen toimituksen.
 , johon täytät seuraavat tiedot:
 
 - `period_start`: raportointijakson alkuaika ISO 8601 -muodossa.
