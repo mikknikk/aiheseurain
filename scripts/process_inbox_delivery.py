@@ -39,28 +39,6 @@ def load_json(path):
         return json.load(file)
 
 
-def write_task_snapshot(archive_dir, task):
-    """Preserve the exact active task request alongside its archived delivery."""
-    if not isinstance(task, dict):
-        raise ValueError("Cannot archive a task snapshot that is not a JSON object.")
-
-    task_id = task.get("task_id")
-    validate_task_id(task_id)
-
-    snapshot_file = archive_dir / ".task.json"
-    if snapshot_file.is_file():
-        existing = load_json(snapshot_file)
-        if not isinstance(existing, dict) or existing.get("task_id") != task_id:
-            raise RuntimeError(
-                f"Existing .task.json does not match archived task: {task_id}"
-            )
-        return
-
-    with snapshot_file.open("w", encoding="utf-8") as file:
-        json.dump(task, file, ensure_ascii=False, indent=2)
-        file.write("\n")
-
-
 def read_current_task():
     task = load_json(CORE / "tasks" / "current-task.json")
 
@@ -773,12 +751,9 @@ def archive_failed_delivery(
     archived_failed = archive_dir / "task-failed"
     archived_failed.write_text(reason + "\n", encoding="utf-8")
 
-    # A current-task snapshot belongs to this delivery only when its task_id
-    # matches the inbox folder. Never attach a newer, unrelated task to a
-    # stale/mismatched delivery.
-    if isinstance(active_task, dict) and active_task.get("task_id") == task_id:
-        write_task_snapshot(archive_dir, active_task)
-
+    # .task.json is created by the producer in the inbox delivery itself.
+    # copytree above preserves that original task request without consulting
+    # the potentially newer current-task.json.
     failure = {
         "task_id": task_id,
         "expected_task_id": current_task_id,
@@ -949,9 +924,22 @@ def main():
         publication_time=archive_timestamp
     )
 
-    # Preserve the checked-out current-task.json before the workflow advances
-    # the queue. The snapshot is written only once and is never refreshed.
-    write_task_snapshot(archive_dir, active_task)
+    # .task.json was supplied with the inbox delivery and is already included
+    # in the archive copy. Never reconstruct it from current-task.json.
+    inbox_task_snapshot = task_dir / ".task.json"
+    if not inbox_task_snapshot.is_file():
+        raise FileNotFoundError(
+            f"Required task snapshot not found: {inbox_task_snapshot}"
+        )
+    snapshot = load_json(inbox_task_snapshot)
+    if not isinstance(snapshot, dict):
+        raise ValueError(".task.json must contain a JSON object.")
+    validate_identifier(snapshot.get("topic_id"), "topic_id")
+    validate_identifier(snapshot.get("task_type_id"), "task_type_id")
+
+    archived_snapshot = archive_dir / ".task.json"
+    if not archived_snapshot.is_file():
+        shutil.copy2(inbox_task_snapshot, archived_snapshot)
 
     if (
         publication.get("topic_id") != topic_id
