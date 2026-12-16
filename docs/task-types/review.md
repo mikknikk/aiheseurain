@@ -51,7 +51,7 @@ Valitse yksi kohde, joka tarjoaa hyvän perustan kiinnostavalle arvostelulle.
 
 ## 3. Aikaisemmat julkaisut ja käsittelemättömien kohteiden tunnistaminen
 
-Lue aikaisemmat arvostelut repositoriosta `mikknikk/aiheseurain-publications` tiedostosta:
+Lue aikaisemmat arvostelut Julkaisurepositoriosta (`mikknikk/aiheseurain-publications`) tiedostosta:
 
 `/feeds/{topic_id}/review.xml`
 
@@ -327,7 +327,7 @@ Varmista, että:
 
 ## 12. Tekninen toimitus
 
-Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen Arkistorepositorion `current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta Inbox-repositorion toimituskansion nimeen ja hylkää ristiriitaisen toimituksen.
 
 Tee tehtävän toimituskansioon tiedosto `metadata.json`, johon täytät seuraavat tiedot:
 
