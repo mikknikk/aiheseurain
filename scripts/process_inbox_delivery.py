@@ -213,7 +213,7 @@ def write_outputs(
 
 def recover_archived_current_task():
     """Finish queue/inbox cleanup when the active task is already archived."""
-    task_id, topic_id, task_type_id, _ = read_current_task()
+    task_id, topic_id, task_type_id, active_task = read_current_task()
 
     archive_dir = find_archived_task(ARCHIVE, task_id)
 
@@ -262,6 +262,10 @@ def recover_archived_current_task():
             raise RuntimeError(
                 f"Archived publication metadata {key} does not match current task."
             )
+
+    # Repair a missing snapshot only when the active task ID still matches
+    # the archived delivery. Existing snapshots are never overwritten.
+    write_task_snapshot(archive_dir, active_task)
 
     archived_item = archive_dir / "item.xml"
     archived_no_report = archive_dir / "no-report"
