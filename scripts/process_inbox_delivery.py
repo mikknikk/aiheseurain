@@ -771,7 +771,7 @@ def main():
     if recover_stale_completed_inbox():
         return
 
-    ready_files = list(INBOX.glob("*/task-completed"))
+    ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
 
     if not ready_files:
         print("No ready marker found.")
