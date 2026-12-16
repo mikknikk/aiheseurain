@@ -682,9 +682,9 @@ def recover_stale_completed_inbox():
 
 
 
-def archive_failed_delivery(task_dir, task_id, current_task_id):
-    """Move a stale/mismatched inbox delivery to the archive as a failure."""
-    reason = (
+def archive_failed_delivery(task_dir, task_id, current_task_id, failure_reason=None):
+    """Archive a failed inbox delivery without requiring its metadata task_id to match."""
+    reason = failure_reason or (
         f"Inbox task_id mismatch: folder task_id '{task_id}' does not match "
         f"current-task.json task_id '{current_task_id}'. "
         "Delivery rejected before RSS publication."
@@ -696,7 +696,9 @@ def archive_failed_delivery(task_dir, task_id, current_task_id):
         inbox_completed.replace(inbox_failed)
         inbox_failed.write_text(reason + "\n", encoding="utf-8")
     elif inbox_failed.is_file():
-        reason = inbox_failed.read_text(encoding="utf-8").strip() or reason
+        existing_reason = inbox_failed.read_text(encoding="utf-8").strip()
+        reason = failure_reason or existing_reason or reason
+        inbox_failed.write_text(reason + "\n", encoding="utf-8")
     else:
         raise RuntimeError(
             f"Cannot fail delivery without task-completed/task-failed marker: {task_id}"
@@ -810,9 +812,33 @@ def main():
         archive_failed_delivery(task_dir, task_id, current_task_id)
         return
 
+    # A failed delivery is archived as evidence, not validated as a successful
+    # delivery. Its metadata task_id may be missing or incorrect.
     if (task_dir / "task-failed").is_file():
-        reason = (task_dir / "task-failed").read_text(encoding="utf-8").strip()
-        raise RuntimeError(f"Delivery is already marked failed: {reason}")
+        archive_failed_delivery(task_dir, task_id, current_task_id)
+        return
+
+    metadata_file = task_dir / "metadata.json"
+    if metadata_file.is_file():
+        metadata_for_identity = load_json(metadata_file)
+        metadata_task_id = (
+            metadata_for_identity.get("task_id")
+            if isinstance(metadata_for_identity, dict)
+            else None
+        )
+        if metadata_task_id != task_id:
+            archive_failed_delivery(
+                task_dir,
+                task_id,
+                current_task_id,
+                failure_reason=(
+                    "metadata.json task_id is missing or does not match "
+                    f"the inbox folder task_id '{task_id}' "
+                    f"(found {metadata_task_id!r}). "
+                    "Delivery rejected before RSS publication."
+                )
+            )
+            return
 
     if read_completed_task(task_id) is not None:
         raise RuntimeError(
