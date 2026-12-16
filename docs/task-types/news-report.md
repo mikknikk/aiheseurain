@@ -332,7 +332,10 @@ Jos raportoitavaa sisältöä ei löytynyt mutta tiedonhaku jäi olennaisesti ke
 
 ## 13. Tekninen toimitus
 
-Tee tehtävän toimituskansioon tiedosto `metadata.json`, johon täytät seuraavat tiedot:
+Tee tehtävän toimituskansioon tiedosto `metadata.json`
+
+Lisää metatietoihin myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+, johon täytät seuraavat tiedot:
 
 - `period_start`: raportointijakson alkuaika ISO 8601 -muodossa.
 - `period_end`: raportointijakson päättymisaika ISO 8601 -muodossa.
