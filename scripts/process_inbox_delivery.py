@@ -832,7 +832,7 @@ def main():
     # delivery. Its metadata task_id may be missing or incorrect.
     if (task_dir / "task-failed").is_file():
         archive_failed_delivery(
-            task_dir, task_id, current_task_id, active_task=active_task
+            task_dir, task_id, current_task_id
         )
         return
 
