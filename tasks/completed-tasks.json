@@ -561,5 +561,11 @@
     "topic_id": "uutiset",
     "task_type_id": "news-report",
     "published_at": "2026-12-16T06:48:39+02:00"
+  },
+  {
+    "task_id": "tokusatsu_news-report_2026-12-16T06-48-42+0200",
+    "topic_id": "tokusatsu",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-16T06:49:54+02:00"
   }
 ]
