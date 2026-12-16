@@ -708,6 +708,16 @@ def archive_failed_delivery(
     topic_id = metadata.get("topic_id")
     task_type_id = metadata.get("task_type_id")
 
+    # The producer's task snapshot is authoritative for failed-delivery
+    # identity too; it was saved before report production began.
+    snapshot_file = task_dir / ".task.json"
+    if snapshot_file.is_file():
+        snapshot = load_json(snapshot_file)
+        if not isinstance(snapshot, dict):
+            raise ValueError(".task.json must contain a JSON object.")
+        topic_id = topic_id or snapshot.get("topic_id")
+        task_type_id = task_type_id or snapshot.get("task_type_id")
+
     # Producer metadata may omit task identity. The task directory name is
     # authoritative and follows: <topic_id>_<task_type_id>_<timestamp>.
     # Topic and task-type identifiers cannot contain underscores.
