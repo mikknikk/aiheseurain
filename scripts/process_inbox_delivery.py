@@ -57,6 +57,33 @@ def read_current_task():
     return task_id, topic_id, task_type_id, task
 
 
+def read_delivery_task(task_dir):
+    """Load and validate the task snapshot supplied with an inbox delivery."""
+    snapshot_file = task_dir / ".task.json"
+
+    if not snapshot_file.is_file():
+        raise FileNotFoundError(f"Required task snapshot not found: {snapshot_file}")
+
+    task = load_json(snapshot_file)
+
+    if not isinstance(task, dict):
+        raise ValueError(".task.json must contain a JSON object.")
+
+    task_id = task.get("task_id")
+    validate_task_id(task_id)
+
+    if task_id != task_dir.name:
+        raise ValueError(
+            f"Inbox folder/task snapshot mismatch: folder={task_dir.name}, "
+            f".task.json task_id={task_id}"
+        )
+
+    validate_identifier(task.get("topic_id"), "topic_id")
+    validate_identifier(task.get("task_type_id"), "task_type_id")
+
+    return task
+
+
 def read_completed_task(task_id):
     history_file = CORE / "tasks" / "completed-tasks.json"
 
@@ -241,8 +268,16 @@ def recover_archived_current_task():
                 f"Archived publication metadata {key} does not match current task."
             )
 
-    # Existing archives are not retroactively assigned a task snapshot.
-    # New snapshots are preserved from the original inbox delivery.
+    archived_task = read_delivery_task(archive_dir)
+    archived_topic_id = archived_task["topic_id"]
+    archived_task_type_id = archived_task["task_type_id"]
+
+    if archived_metadata.get("topic_id") not in (None, archived_topic_id):
+        raise RuntimeError("Archived metadata topic_id does not match .task.json.")
+
+    if archived_metadata.get("task_type_id") not in (None, archived_task_type_id):
+        raise RuntimeError("Archived metadata task_type_id does not match .task.json.")
+
     archived_item = archive_dir / "item.xml"
     archived_no_report = archive_dir / "no-report"
 
@@ -255,8 +290,8 @@ def recover_archived_current_task():
         feed_file = (
             PUBLICATIONS
             / "feeds"
-            / topic_id
-            / f"{task_type_id}.xml"
+            / archived_topic_id
+            / f"{archived_task_type_id}.xml"
         )
 
         feed_root, _ = validate_destination_feed(feed_file)
@@ -281,8 +316,8 @@ def recover_archived_current_task():
 
     write_outputs(
         task_id,
-        topic_id,
-        task_type_id,
+        archived_topic_id,
+        archived_task_type_id,
         False,
         True,
         archive_dir.relative_to(ARCHIVE).as_posix()
@@ -712,11 +747,13 @@ def archive_failed_delivery(
     # identity too; it was saved before report production began.
     snapshot_file = task_dir / ".task.json"
     if snapshot_file.is_file():
-        snapshot = load_json(snapshot_file)
-        if not isinstance(snapshot, dict):
-            raise ValueError(".task.json must contain a JSON object.")
-        topic_id = topic_id or snapshot.get("topic_id")
-        task_type_id = task_type_id or snapshot.get("task_type_id")
+        try:
+            snapshot = load_json(snapshot_file)
+        except (OSError, json.JSONDecodeError):
+            snapshot = {}
+        if isinstance(snapshot, dict):
+            topic_id = topic_id or snapshot.get("topic_id")
+            task_type_id = task_type_id or snapshot.get("task_type_id")
 
     # Producer metadata may omit task identity. The task directory name is
     # authoritative and follows: <topic_id>_<task_type_id>_<timestamp>.
@@ -799,21 +836,7 @@ def main():
     # Resolve a stale completion marker before counting ready deliveries.
     # This turns an out-of-date task-completed into task-failed and archives it,
     # leaving the current task as the only possible task-completed delivery.
-    current_task_id, _, _, active_task = read_current_task()
-    mismatched_completed = next(
-        (
-            marker for marker in sorted(INBOX.glob("*/task-completed"))
-            if marker.parent.name != current_task_id
-        ),
-        None
-    )
-    if mismatched_completed is not None:
-        archive_failed_delivery(
-            mismatched_completed.parent,
-            mismatched_completed.parent.name,
-            current_task_id
-        )
-        return
+    current_task_id, _, _, _ = read_current_task()
 
     ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
 
@@ -830,13 +853,19 @@ def main():
     task_id = task_dir.name
     validate_task_id(task_id)
 
-    current_task_id, topic_id, task_type_id, active_task = read_current_task()
-
-    if task_id != current_task_id:
+    try:
+        delivery_task = read_delivery_task(task_dir)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
         archive_failed_delivery(
-            task_dir, task_id, current_task_id
+            task_dir,
+            task_id,
+            current_task_id,
+            failure_reason=f"Invalid inbox task snapshot: {error}"
         )
         return
+
+    topic_id = delivery_task["topic_id"]
+    task_type_id = delivery_task["task_type_id"]
 
     # A failed delivery is archived as evidence, not validated as a successful
     # delivery. Its metadata task_id may be missing or incorrect.
@@ -877,9 +906,18 @@ def main():
     task_metadata = validate_task_metadata(
         task_dir,
         task_type_id,
-        active_task,
+        delivery_task,
         task_id=task_id
     )
+
+    for field, expected in (
+        ("topic_id", topic_id),
+        ("task_type_id", task_type_id)
+    ):
+        if task_metadata.get(field) not in (None, expected):
+            raise ValueError(
+                f"metadata.json {field} does not match .task.json."
+            )
 
     # Remove a stale completion marker before retrying publication.
     old_marker = archive_dir / "task-completed"
@@ -899,9 +937,18 @@ def main():
                 f"Restored missing metadata.json in archive: {task_id}"
             )
 
+        archived_task = read_delivery_task(archive_dir)
+
+        if archived_task != delivery_task:
+            raise RuntimeError(
+                "Archived .task.json does not match the inbox task snapshot."
+            )
+
         archived_metadata = validate_task_metadata(
             archive_dir,
-            task_type_id
+            task_type_id,
+            delivery_task,
+            task_id=task_id
         )
 
         for field in ("period_start", "period_end"):
@@ -931,22 +978,13 @@ def main():
         publication_time=archive_timestamp
     )
 
-    # .task.json was supplied with the inbox delivery and is already included
-    # in the archive copy. Never reconstruct it from current-task.json.
-    inbox_task_snapshot = task_dir / ".task.json"
-    if not inbox_task_snapshot.is_file():
-        raise FileNotFoundError(
-            f"Required task snapshot not found: {inbox_task_snapshot}"
+    # get_publication_metadata copies the full inbox folder, including the
+    # validated .task.json snapshot, into the archive.
+    archived_snapshot = read_delivery_task(archive_dir)
+    if archived_snapshot != delivery_task:
+        raise RuntimeError(
+            "Archived .task.json does not match the inbox task snapshot."
         )
-    snapshot = load_json(inbox_task_snapshot)
-    if not isinstance(snapshot, dict):
-        raise ValueError(".task.json must contain a JSON object.")
-    validate_identifier(snapshot.get("topic_id"), "topic_id")
-    validate_identifier(snapshot.get("task_type_id"), "task_type_id")
-
-    archived_snapshot = archive_dir / ".task.json"
-    if not archived_snapshot.is_file():
-        shutil.copy2(inbox_task_snapshot, archived_snapshot)
 
     if (
         publication.get("topic_id") != topic_id
@@ -983,7 +1021,7 @@ def main():
         topic_id,
         task_type_id,
         has_item,
-        True,
+        task_id == current_task_id,
         archive_path
     )
 
