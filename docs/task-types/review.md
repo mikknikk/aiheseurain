@@ -327,6 +327,8 @@ Varmista, että:
 
 ## 12. Tekninen toimitus
 
+Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+
 Tee tehtävän toimituskansioon tiedosto `metadata.json`, johon täytät seuraavat tiedot:
 
 - `period_start`: aina `null`, koska arvostelutehtävä ei ole ajallisesti rajattu.
