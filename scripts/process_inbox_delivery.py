@@ -172,24 +172,24 @@ def validate_task_metadata(
 
             if not isinstance(active_start, str):
                 raise ValueError(
-                    "The active news-report task has no valid period_start."
+                    "The delivery task snapshot has no valid period_start."
                 )
 
             try:
                 expected_start = datetime.fromisoformat(active_start)
             except ValueError as error:
                 raise ValueError(
-                    f"Invalid current-task period_start: {active_start}"
+                    f"Invalid task snapshot period_start: {active_start}"
                 ) from error
 
             if expected_start.tzinfo is None:
                 raise ValueError(
-                    "The active task period_start must include timezone information."
+                    "The task snapshot period_start must include timezone information."
                 )
 
             if parsed["period_start"] != expected_start:
                 raise ValueError(
-                    "metadata.json period_start does not match current-task period_start."
+                    "metadata.json period_start does not match .task.json period_start."
                 )
 
     return metadata
@@ -714,12 +714,9 @@ def recover_stale_completed_inbox():
 def archive_failed_delivery(
     task_dir, task_id, current_task_id, failure_reason=None
 ):
-    """Archive a failed inbox delivery without requiring its metadata task_id to match."""
-    reason = failure_reason or (
-        f"Inbox task_id mismatch: folder task_id '{task_id}' does not match "
-        f"current-task.json task_id '{current_task_id}'. "
-        "Delivery rejected before RSS publication."
-    )
+    """Archive a rejected or producer-failed inbox delivery."""
+
+    reason = failure_reason or "Delivery was marked as failed by the producer."
     inbox_completed = task_dir / "task-completed"
     inbox_failed = task_dir / "task-failed"
 
