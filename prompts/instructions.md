@@ -35,7 +35,7 @@ Tehtävätyyppi-, aihe- ja profiiliohjeet sijaitsevat edelleen repositoriossa `m
 
 1. Hae Aiheseurain-repositoriossa `main`-haaran uusin commit ja ota sen täydellinen SHA talteen.
 2. Hae kaikki soveltuvat ohjedokumentit tämän saman Aiheseurain-repositorion commitin SHA:n perusteella.
-3. Älä käytä Aiheseurain-repositorioon liittyvää GitHub-yhteyttä tai sen tiedostoja `current-task.json`- tai `completed-tasks.json`-tiedostojen lähteenä.
+3. Älä hae `current-task.json`- tai `completed-tasks.json`-tiedostoja Aiheseurain-repositoriosta. Hae ne aina Arkistorepositoriosta, vaikka sama GitHub-yhteys `aiheseurain` tarjoaa lukuoikeuden molempiin repositorioihin.
 4. Kirjaa molemmat käytetyt commit SHA:t suorituksen sisäiseen lokiin.
 
 Arkistorepositorion commitin SHA yksilöi tehtävän tilannekuvan; Aiheseurain-repositorion commitin SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
