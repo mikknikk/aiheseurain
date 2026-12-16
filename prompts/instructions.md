@@ -173,7 +173,7 @@ Ennen varsinaisen tiedonhaun ja raportin tuottamisen aloittamista tallenna nykyi
 
 - Käytä täsmälleen sitä `current-task.json`-sisältöä, jonka hait tämän suorituksen alussa yksilöidystä GitHub-commitista.
 - Tallenna koko JSON-objekti muuttamatta, täydentämättä tai suodattamatta sen kenttiä.
-- Tallenna tiedosto repositorioon `mikknikk/aiheseurain-inbox`, haaraan `main`, kansioon `{task_id}/.task.json`.
+- Tallenna tiedosto Inbox-repositorioon (`mikknikk/aiheseurain-inbox`), haaraan `main`, kansioon `{task_id}/.task.json`.
 - Tee tämä ennen raportin tiedonhakua ja ennen muita varsinaisia toimitustiedostoja. Näin tehtävän alkuperäinen määritys säilyy myös silloin, jos raportin tuottaminen myöhemmin epäonnistuu tai keskeytyy.
 - Älä muodosta `.task.json`-tiedostoa uudelleen myöhemmin äläkä hae sitä varten uutta `current-task.json`-versiota.
 - Jos sama `task_id`-kansio on jo olemassa, jatka sitä äläkä korvaa olemassa olevaa `.task.json`-tiedostoa eri tehtävän tiedoilla.
