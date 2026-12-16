@@ -272,7 +272,9 @@ Varmista, että:
 
 ## 12. Tekninen toteutus
 
-- Tee tiedosto `metadata.json`, johon täytät tiedot `period_start` ja `period_end` formaatissa ISO 8601.
+- Lisää `metadata.json`-tiedostoon myös `task_id` täsmälleen `tasks/current-task.json`-tiedostosta luetulla arvolla. Älä muodosta tai muuta tunnistetta itse. Vastaanottaja vertaa metatiedon tunnistetta inbox-kansion nimeen ja hylkää ristiriitaisen toimituksen.
+
+Tee tiedosto `metadata.json`, johon täytät tiedot `period_start` ja `period_end` formaatissa ISO 8601.
   - Aihe ei ole ajallisesti rajattu, joten `period_start` on aina `null`.
   - `period_end` täytetään ISO 8601 -muodossa.
 - Koosta tulokset saavutettavaksi raportiksi tiedostoon `item.xml`.
