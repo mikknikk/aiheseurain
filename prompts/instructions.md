@@ -187,7 +187,21 @@ Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta t
 
 Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottajan ei pidä tarkistaa arkistorepositorion sisältöä missään suorituksen vaiheessa.
 
-## 6. Raportin tuottaminen
+## 6. Tehtävätilannekuvan tallentaminen inboxiin
+
+Ennen varsinaisen tiedonhaun ja raportin tuottamisen aloittamista tallenna nykyisen tehtävän koko JSON-sisältö sellaisenaan inbox-toimituksen kansioon tiedostoksi `.task.json`.
+
+- Käytä täsmälleen sitä `current-task.json`-sisältöä, jonka hait tämän suorituksen alussa yksilöidystä GitHub-commitista.
+- Tallenna koko JSON-objekti muuttamatta, täydentämättä tai suodattamatta sen kenttiä.
+- Tallenna tiedosto repositorioon `mikknikk/aiheseurain-inbox`, haaraan `main`, kansioon `{task_id}/.task.json`.
+- Tee tämä ennen raportin tiedonhakua ja ennen muita varsinaisia toimitustiedostoja. Näin tehtävän alkuperäinen määritys säilyy myös silloin, jos raportin tuottaminen myöhemmin epäonnistuu tai keskeytyy.
+- Älä muodosta `.task.json`-tiedostoa uudelleen myöhemmin äläkä hae sitä varten uutta `current-task.json)-versiota.
+- Jos sama `task_id`-kansio on jo olemassa, jatka sitä äläkä korvaa olemassa olevaa `.task.json`-tiedostoa eri tehtävän tiedoilla.
+- Varmista tallennuksen jälkeen, että tiedosto on luettavissa ja sen sisältö vastaa täsmälleen haettua tehtäväobjektia.
+
+`.task.json` on toimituksen tehtävätilannekuva. Vastaanottava automaatio kopioi sen arkistoon sellaisenaan. Arkistointivaiheessa sitä ei verrata myöhempään `current-task.json)-tiedostoon eikä muodosteta uudelleen.
+
+## 7. Raportin tuottaminen
 
 - Tuota tehtävätyypin ja aiheen ohjeiden mukainen tulos.
 - Käytä luotettavia lähteitä ja tarkista olennaiset tiedot.
@@ -196,7 +210,7 @@ Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arki
 - Osittainenkin raportti on parempi kuin perusteeton tyhjä tulos, jos raportoitavaa aineistoa on saatavilla.
 - Älä anna raportin tai `no-report`-tuloksen antaa kattavampaa kuvaa tehdystä tiedonhausta kuin mitä tosiasiassa tehtiin.
 
-## 7. RSS-itemin XML-muoto
+## 8. RSS-itemin XML-muoto
 
 RSS-julkaisun `item.xml`-tiedoston on oltava hyvin muodostettu XML-fragmentti, joka sisältää RSS:n `<item>`-elementin sisällön.
 
@@ -215,7 +229,7 @@ Ennen toimituksen valmistumista:
 - Tarkista, ettei siinä ole suojaamattomia XML-erikoismerkkejä.
 - Älä merkitse toimitusta valmiiksi, jos XML:n oikeellisuudesta on epävarmuutta.
 
-## 8. Toimitus GitHubiin
+## 9. Toimitus GitHubiin
 
 Tallenna toimitus olemassa olevalla GitHub-yhteydellä seuraavasti:
 
@@ -228,6 +242,7 @@ Tallenna kaikki tehtävätyypin dokumentaatiossa määritellyt pakolliset tiedos
 
 Tiedostojen nimet ja sisältö määräytyvät tehtävätyypin dokumentaation perusteella. Esimerkiksi:
 
+- `.task.json` (tallennetaan ennen tiedonhakua; sisältää koko alkuperäisen `current-task.json`-objektin)
 - `metadata.json`
 - `item.xml` normaalille raportille
 - `no-report` silloin, kun tehtävän tulos on `no-report`.
@@ -236,7 +251,7 @@ Tiedostojen nimet ja sisältö määräytyvät tehtävätyypin dokumentaation pe
 
 Älä muuta muita repositorioita tai tiedostoja kuin tehtävän suorittaminen edellyttää.
 
-## 9. No-report-tuloksen käsittely
+## 10. No-report-tuloksen käsittely
 
 `no-report` on normaali onnistunut tehtävätulos.
 
@@ -252,11 +267,11 @@ Tuota myös `no-report`-tilanteessa kaikki tehtävätyypin edellyttämät metati
 
 Älä tuota `item.xml`-tiedostoa, jos tehtävätyypin ohjeet edellyttävät `no-report`-tuloksessa ainoastaan `no-report`-tiedostoa.
 
-## 10. Toimituksen valmistumisen tarkistus
+## 11. Toimituksen valmistumisen tarkistus
 
 Ennen `task-completed`-tiedoston tallentamista:
 
-1. Tarkista, että kaikki tehtävätyypin vaatimat tiedostot ovat toimituskansiossa.
+1. Tarkista, että `.task.json` ja kaikki tehtävätyypin vaatimat tiedostot ovat toimituskansiossa.
 2. Tarkista, että niiden nimet ovat oikein.
 3. Tarkista, että tiedostojen sisältö vastaa tehtävätyypin dokumentaatiota.
 4. Tarkista `item.xml`-tiedoston XML-oikeellisuus silloin, kun `item.xml` kuuluu toimitukseen.
@@ -269,7 +284,7 @@ Vasta tämän jälkeen tallenna samaan kansioon tiedosto nimeltä `task-complete
 
 Älä koskaan luo `task-completed`-tiedostoa ennen muiden vaadittujen tiedostojen onnistunutta tallentamista ja tarkistamista.
 
-## 11. Suorituksen päättäminen
+## 12. Suorituksen päättäminen
 
 - Lopeta heti, kun `task-completed` on tallennettu onnistuneesti `main`-haaraan.
 - Älä yritä itse julkaista RSS-syötettä, arkistoida toimitusta tai edistää tehtäväkiertoa. Nämä ovat vastaanottavan automaation vastuulla.
