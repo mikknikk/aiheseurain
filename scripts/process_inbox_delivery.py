@@ -92,7 +92,9 @@ def read_active_task(task_id):
     return topic_id, task_type_id, task
 
 
-def validate_task_metadata(\n    task_dir, task_type_id, active_task=None, task_id=None, require_task_id=False\n):
+def validate_task_metadata(
+    task_dir, task_type_id, active_task=None, task_id=None, require_task_id=False
+):
     metadata_file = task_dir / "metadata.json"
 
     if not metadata_file.is_file():
@@ -116,7 +118,8 @@ def validate_task_metadata(\n    task_dir, task_type_id, active_task=None, task_
             f"metadata.json task_id does not match inbox task_id: {metadata_task_id!r}"
         )
 
-    if task_type_id == "news-report":\n        parsed = {}
+    if task_type_id == "news-report":
+        parsed = {}
 
         for field in ("period_start", "period_end"):
             value = metadata.get(field)
