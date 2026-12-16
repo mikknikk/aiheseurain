@@ -11,7 +11,7 @@ Aiheseurain-järjestelmä koostuu neljästä repositoriosta:
 - **Arkistorepositorio** (`mikknikk/aiheseurain-archive`): käsitellyt toimitukset sekä raportintuottajan käyttämät tehtävätilannekuvat.
 - **Julkaisurepositorio** (`mikknikk/aiheseurain-publications`): julkaistut RSS-syötteet.
 
-Näitä nimiä käytetään dokumentaatiossa johdonmukaisesti. GitHub-yhteyksien nimet, kuten `aiheseurain` ja `aiheseurain-raportintuottaja`, tarkoittavat GitHub-tilejä/yhteyksiä, eivät repositorioita.
+Näitä nimiä käytetään dokumentaatiossa johdonmukaisesti. GitHub-yhteyksien nimet, kuten `aiheseurain` ja `aiheseurain-raportintuottaja`, tarkoittavat GitHub-yhteyksiä, eivät repositorioita.
 
 ## Prosessi
 
