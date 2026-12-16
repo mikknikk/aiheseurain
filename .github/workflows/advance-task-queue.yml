@@ -27,6 +27,13 @@ jobs:
           token: ${{ secrets.CROSS_REPO_TOKEN }}
           path: aiheseurain-archive
 
+      - name: Checkout inbox
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/aiheseurain-inbox
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          path: aiheseurain-inbox
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
@@ -55,8 +62,8 @@ jobs:
             echo "No task queue changes to commit."
           fi
 
-      - name: Publish task state snapshots to archive
-        working-directory: aiheseurain-archive
+      - name: Publish task state snapshots to inbox
+        working-directory: aiheseurain-inbox
         run: |
           set -euo pipefail
 
