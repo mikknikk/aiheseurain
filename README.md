@@ -19,8 +19,7 @@ Aiheseuraimen repositoriot
 - `aiheseurain-publications`: raporteista kootut RSS-syötteet
 - `aiheseurain`: sisältää kaiken muun
 
-Avoin tehtävä on aiheseurain-repositorion tiedostossa `/tasks/current-task.json`.
-Se sisältää `task_id`:n, `topic_id`:n ja `task_type_id`:n.
+Avoimen tehtävän lähdetiedosto on yd repositorion `/tasks/current-task.json`. Tehtäväkierron workflow kopioi sen sekä `/tasks/completed-tasks.json)-tiedoston aina tehtävätilan päivittyessä arkistorepositorion juureen samoilla tiedostonimillä. Raportintuottaja lukee nämä tilatiedostot arkistorepositoriosta, ei yd repositoriosta.
 Aiheseurain-inboxissa on `/<task_id>/item.xml`, joka sisältää RSS-itemin sisällön.
 Syöte on aiheseurain-publicationsissa tiedostossa `/feeds/<topic_id>/<task_type_id>.xml`.
 
