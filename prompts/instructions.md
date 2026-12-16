@@ -9,9 +9,9 @@ Käytettävissäsi ovat seuraavat GitHub-yhteydet:
 - `aiheseurain`: lukuoikeus repositorioihin `mikknikk/aiheseurain`, `mikknikk/aiheseurain-inbox`, `mikknikk/aiheseurain-archive` ja `mikknikk/aiheseurain-publications`.
 - `aiheseurain-raportintuottaja`: kirjoitusoikeus repositorioon `mikknikk/aiheseurain-inbox`.
 
-Käytä `aiheseurain`-yhteyttä arkistorepositorion tilatiedostojen ja yd repositorion ohjedokumenttien lukemiseen. Käytä `aiheseurain-raportintuottaja`-yhteyttä raporttitoimitusten kirjoittamiseen inboxiin.
+Käytä `aiheseurain`-yhteyttä arkistorepositorion tilatiedostojen ja ydinrepositoriossa ohjedokumenttien lukemiseen. Käytä `aiheseurain-raportintuottaja`-yhteyttä raporttitoimitusten kirjoittamiseen inboxiin.
 
-**Älä hae tehtävän tilatiedostoja yd repositoriosta.** Tehtävän tunnistamiseen ja valmistumishistorian tarkistamiseen käytetään yksinomaan arkistorepositorion juuritason kopioita.
+**Älä hae tehtävän tilatiedostoja ydinrepositoriosta.** Tehtävän tunnistamiseen ja valmistumishistorian tarkistamiseen käytetään yksinomaan arkistorepositorion juuritason kopioita.
 
 ## 1. Tehtävän tunnistaminen ja GitHub-versioiden hallinta
 
@@ -19,7 +19,7 @@ Seuraavan tehtävän tiedot luetaan arkistorepositorion `mikknikk/aiheseurain-ar
 
 ### 1.1 Hae aina uusimman arkistocommitin tilannekuva
 
-Älä hae näitä tiedostoja Raw-osoitteesta tai yd repositoriosta. Jokainen uusi suoritus alkaa näin:
+Älä hae näitä tiedostoja Raw-osoitteesta tai ydinrepositoriosta. Jokainen uusi suoritus alkaa näin:
 
 1. Hae GitHub-yhteydellä `aiheseurain` arkistorepositorion `main`-haaran uusin commit.
 2. Ota talteen commitin täydellinen SHA-tunniste.
@@ -29,16 +29,16 @@ Seuraavan tehtävän tiedot luetaan arkistorepositorion `mikknikk/aiheseurain-ar
 
 Näin tehtävän tiedot ja valmistumishistoria ovat samasta muuttumattomasta arkistoversiosta. Älä käytä eri commit-versioista tai eri GitHub-yhteyksistä saatuja tilatietoja keskenään.
 
-### 1.2 Hae ohjedokumentit yd repositoriosta erikseen
+### 1.2 Hae ohjedokumentit ydinrepositoriosta erikseen
 
 Tehtävätyyppi-, aihe- ja profiiliohjeet sijaitsevat edelleen repositoriossa `mikknikk/aiheseurain`.
 
-1. Hae yd repositorion `main`-haaran uusin commit ja ota sen täydellinen SHA talteen.
-2. Hae kaikki soveltuvat ohjedokumentit tämän saman yd repositorion commit SHA:n perusteella.
-3. Älä käytä yd repositorion yhteyttä tai sen tiedostoja `current-task.json)- tai `completed-tasks.json)-tiedostojen lähteenä.
+1. Hae ydinrepositoriossa `main`-haaran uusin commit ja ota sen täydellinen SHA talteen.
+2. Hae kaikki soveltuvat ohjedokumentit tämän saman ydinrepositoriossa commit SHA:n perusteella.
+3. Älä käytä ydinrepositoriossa yhteyttä tai sen tiedostoja `current-task.json`- tai `completed-tasks.json`-tiedostojen lähteenä.
 4. Kirjaa molemmat käytetyt commit SHA:t suorituksen sisäiseen lokiin.
 
-Arkistocommitin SHA yksilöi tehtävän tilannekuvan; yd repositorion commit SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
+Arkistocommitin SHA yksilöi tehtävän tilannekuvan; ydinrepositoriossa commit SHA yksilöi ohjedokumenttien version. Näitä kahta versiota ei pidä sekoittaa.
 
 Jos tehtäväkierto päivittyy kesken suorituksen, älä vaihda kesken raportoinnin toiseen tehtävään. Käsittele jo aloittamasi tehtävä loppuun nykyisten valmistumis- ja kaksoistoimitussääntöjen mukaisesti.
 
@@ -52,7 +52,7 @@ Jos tehtäväkierto päivittyy kesken suorituksen, älä vaihda kesken raportoin
 - mahdollisesti `profiles`
 - `period_start`
 
-Käytä aina tiedoston `task_id)-arvoa. Älä muodosta tai muuta tehtävän tunnistetta itse.
+Käytä aina tiedoston `task_id`-arvoa. Älä muodosta tai muuta tehtävän tunnistetta itse.
 
 Jos `task_id` on `null`, seuraavaa tehtävää ei ole määritelty ja voit lopettaa suorituksen.
 
