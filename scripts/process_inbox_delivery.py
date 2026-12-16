@@ -830,9 +830,9 @@ def main():
     if recover_stale_completed_inbox():
         return
 
-    # Resolve a stale completion marker before counting ready deliveries.
-    # This turns an out-of-date task-completed into task-failed and archives it,
-    # leaving the current task as the only possible task-completed delivery.
+    # The delivery's own .task.json determines whether its folder identity is
+    # valid. current-task.json is used only to decide whether queue advancement
+    # belongs to this delivery.
     current_task_id, _, _, _ = read_current_task()
 
     ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
