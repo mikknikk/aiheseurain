@@ -39,6 +39,28 @@ def load_json(path):
         return json.load(file)
 
 
+def write_task_snapshot(archive_dir, task):
+    """Preserve the exact active task request alongside its archived delivery."""
+    if not isinstance(task, dict):
+        raise ValueError("Cannot archive a task snapshot that is not a JSON object.")
+
+    task_id = task.get("task_id")
+    validate_task_id(task_id)
+
+    snapshot_file = archive_dir / ".task.json"
+    if snapshot_file.is_file():
+        existing = load_json(snapshot_file)
+        if not isinstance(existing, dict) or existing.get("task_id") != task_id:
+            raise RuntimeError(
+                f"Existing .task.json does not match archived task: {task_id}"
+            )
+        return
+
+    with snapshot_file.open("w", encoding="utf-8") as file:
+        json.dump(task, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+
+
 def read_current_task():
     task = load_json(CORE / "tasks" / "current-task.json")
 
@@ -674,7 +696,9 @@ def recover_stale_completed_inbox():
 
 
 
-def archive_failed_delivery(task_dir, task_id, current_task_id, failure_reason=None):
+def archive_failed_delivery(
+    task_dir, task_id, current_task_id, failure_reason=None, active_task=None
+):
     """Archive a failed inbox delivery without requiring its metadata task_id to match."""
     reason = failure_reason or (
         f"Inbox task_id mismatch: folder task_id '{task_id}' does not match "
@@ -745,6 +769,12 @@ def archive_failed_delivery(task_dir, task_id, current_task_id, failure_reason=N
     archived_failed = archive_dir / "task-failed"
     archived_failed.write_text(reason + "\n", encoding="utf-8")
 
+    # A current-task snapshot belongs to this delivery only when its task_id
+    # matches the inbox folder. Never attach a newer, unrelated task to a
+    # stale/mismatched delivery.
+    if isinstance(active_task, dict) and active_task.get("task_id") == task_id:
+        write_task_snapshot(archive_dir, active_task)
+
     failure = {
         "task_id": task_id,
         "expected_task_id": current_task_id,
@@ -782,7 +812,7 @@ def main():
     # Resolve a stale completion marker before counting ready deliveries.
     # This turns an out-of-date task-completed into task-failed and archives it,
     # leaving the current task as the only possible task-completed delivery.
-    current_task_id, _, _, _ = read_current_task()
+    current_task_id, _, _, active_task = read_current_task()
     mismatched_completed = next(
         (
             marker for marker in sorted(INBOX.glob("*/task-completed"))
@@ -794,7 +824,8 @@ def main():
         archive_failed_delivery(
             mismatched_completed.parent,
             mismatched_completed.parent.name,
-            current_task_id
+            current_task_id,
+            active_task=active_task
         )
         return
 
@@ -816,13 +847,17 @@ def main():
     current_task_id, topic_id, task_type_id, active_task = read_current_task()
 
     if task_id != current_task_id:
-        archive_failed_delivery(task_dir, task_id, current_task_id)
+        archive_failed_delivery(
+            task_dir, task_id, current_task_id, active_task=active_task
+        )
         return
 
     # A failed delivery is archived as evidence, not validated as a successful
     # delivery. Its metadata task_id may be missing or incorrect.
     if (task_dir / "task-failed").is_file():
-        archive_failed_delivery(task_dir, task_id, current_task_id)
+        archive_failed_delivery(
+            task_dir, task_id, current_task_id, active_task=active_task
+        )
         return
 
     if read_completed_task(task_id) is not None:
@@ -909,6 +944,10 @@ def main():
         task_type_id,
         publication_time=archive_timestamp
     )
+
+    # Preserve the checked-out current-task.json before the workflow advances
+    # the queue. The snapshot is written only once and is never refreshed.
+    write_task_snapshot(archive_dir, active_task)
 
     if (
         publication.get("topic_id") != topic_id
