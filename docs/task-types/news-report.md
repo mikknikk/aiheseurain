@@ -43,6 +43,18 @@ Erota toisistaan:
 
 Älä raportoi samaa asiaa uudelleen vain siksi, että siitä on julkaistu uusi artikkeli tai toinen lähde on käsitellyt sitä.
 
+#### Pakollinen löydöskohtainen päällekkäisyystarkistus
+
+Tee tämä tarkistus jokaiselle mahdolliselle raporttiin valittavalle uutiselle tai tapahtumalle ennen sen hyväksymistä raporttiin:
+
+1. Avaa ja käy läpi aiemmat julkaisut kyseisen aiheen RSS-syötteestä. Älä luota pelkästään muistiin, hakutulosten päivämääriin tai aikaisempien raporttien yleiskuvaukseen.
+2. Etsi aiemmista julkaisuista sama tapahtuma ja sen vaihtoehtoiset nimet, osapuolet, tuotteen tai teoksen nimi sekä keskeiset tunnistetiedot. Tarkista tarvittaessa sekä otsikot, tiivistelmät että varsinaiset sisältötekstit.
+3. Vertaa löydöstä aiemmin raportoituun: onko kyse täsmälleen samasta tapahtumasta, uudesta tapahtumasta vai saman tapahtuman aidosti uudesta kehitysvaiheesta?
+4. Jos tapahtuma on jo raportoitu, älä sisällytä sitä uudelleen pelkän uuden artikkelin, lähteen, julkaisupäivän tai hakutuloksen vuoksi. Hyväksy se uudelleen raportoitavaksi vain, jos lähteistä voidaan osoittaa olennainen uusi tieto, merkittävä kehitysvaihe, vaikutusten muutos tai aikaisemman tiedon korjaus.
+5. Jos olennaista uutta ei ole, jätä uutinen raportista pois. Jos vertailu jää epävarmaksi, selvitä asia ennen raportin viimeistelyä; älä merkitse vanhaa tapahtumaa uudeksi vain siksi, ettet heti löytänyt aiempaa mainintaa.
+
+Tarkista myös, että aiempi raportointi todella löytyy RSS-syötteen sisällöstä. Älä väitä uutisen jääneen aiemmin raportoimatta ennen kuin olet etsinyt sen aiemmista julkaisuista. Tämä tarkistus koskee jokaista löydöstä erikseen, ei vain raportin yleistä aihetta.
+
 Raportoi kuitenkin uudelleen, jos tapahtumassa on tapahtunut merkittävä muutos, sen vaikutukset ovat muuttuneet tai aikaisempaan tietoon on tullut olennainen korjaus.
 
 Seuraa myös aikaisemmin alkanutta kehitystä, vaikka siitä ei olisi julkaistu kokonaan uusia uutisia. Tuo esiin merkittävät kehitysvaiheet ja niiden yhteys aikaisempiin tapahtumiin.
@@ -276,10 +288,12 @@ Ennen raportin kirjoittamista käy läpi seuraava tarkistus:
 4. Onko tarvittaessa käytetty eri kieliä ja vaihtoehtoisia nimimuotoja?
 5. Onko käytetty aiheeseen sopivia erilaisia lähdetyyppejä?
 6. Onko aikaisemmin raportoitujen tapahtumien kehitys tarkistettu?
-7. Onko raportointijakson eri ajankohdat käyty läpi?
-8. Onko erillinen puuttuvien uutisten etsintäkierros tehty?
-9. Onko löydettyjen asioiden merkittävyys arvioitu ennen niiden jättämistä pois?
-10. Onko tiedonhaun tekniset rajoitukset tai epäonnistumiset tunnistettu?
+7. Onko jokaiselle raporttiin ehdotetulle uutiselle tehty löydöskohtainen vertailu aiempien RSS-julkaisujen otsikoihin, tiivistelmiin ja sisältöihin?
+8. Onko jo raportoitu tapahtuma jätetty pois, ellei sille ole osoitettavissa olennaista uutta kehitystä tai tietoa?
+9. Onko raportointijakson eri ajankohdat käyty läpi?
+10. Onko erillinen puuttuvien uutisten etsintäkierros tehty?
+11. Onko löydettyjen asioiden merkittävyys arvioitu ennen niiden jättämistä pois?
+12. Onko tiedonhaun tekniset rajoitukset tai epäonnistumiset tunnistettu?
 
 Jos jokin olennainen tarkistus jäi tekemättä, jatka tiedonhakua, jos se on mahdollista. Jos se ei ole mahdollista, älä anna ymmärtää, että kattavuus olisi varmistettu.
 
