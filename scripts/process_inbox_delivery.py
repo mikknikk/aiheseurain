@@ -241,10 +241,8 @@ def recover_archived_current_task():
                 f"Archived publication metadata {key} does not match current task."
             )
 
-    # Repair a missing snapshot only when the active task ID still matches
-    # the archived delivery. Existing snapshots are never overwritten.
-    write_task_snapshot(archive_dir, active_task)
-
+    # Existing archives are not retroactively assigned a task snapshot.
+    # New snapshots are preserved from the original inbox delivery.
     archived_item = archive_dir / "item.xml"
     archived_no_report = archive_dir / "no-report"
 
@@ -679,7 +677,7 @@ def recover_stale_completed_inbox():
 
 
 def archive_failed_delivery(
-    task_dir, task_id, current_task_id, failure_reason=None, active_task=None
+    task_dir, task_id, current_task_id, failure_reason=None
 ):
     """Archive a failed inbox delivery without requiring its metadata task_id to match."""
     reason = failure_reason or (
@@ -803,8 +801,7 @@ def main():
         archive_failed_delivery(
             mismatched_completed.parent,
             mismatched_completed.parent.name,
-            current_task_id,
-            active_task=active_task
+            current_task_id
         )
         return
 
@@ -827,7 +824,7 @@ def main():
 
     if task_id != current_task_id:
         archive_failed_delivery(
-            task_dir, task_id, current_task_id, active_task=active_task
+            task_dir, task_id, current_task_id
         )
         return
 
