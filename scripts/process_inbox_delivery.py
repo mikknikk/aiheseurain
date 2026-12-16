@@ -609,12 +609,8 @@ def recover_stale_completed_inbox():
         ):
             stale.append(ready_file.parent)
 
-    if len(stale) > 1:
-        raise RuntimeError(
-            "More than one already-completed inbox delivery needs cleanup; "
-            "refusing to remove multiple tasks in one workflow run."
-        )
-
+    # Clean one already-archived stale copy per workflow run. Other
+    # stale copies remain for subsequent runs; they must not block processing.
     if not stale:
         return False
 
