@@ -703,10 +703,25 @@ def archive_failed_delivery(task_dir, task_id, current_task_id, failure_reason=N
 
     topic_id = metadata.get("topic_id")
     task_type_id = metadata.get("task_type_id")
-    if not isinstance(topic_id, str):
+
+    # Producer metadata may omit task identity. The task directory name is
+    # authoritative and follows: <topic_id>_<task_type_id>_<timestamp>.
+    # Topic and task-type identifiers cannot contain underscores.
+    if not isinstance(topic_id, str) or not topic_id:
         topic_id = ""
-    if not isinstance(task_type_id, str):
+    if not isinstance(task_type_id, str) or not task_type_id:
         task_type_id = ""
+
+    if not topic_id or not task_type_id:
+        identity_parts = task_id.split("_", 2)
+        if len(identity_parts) == 3:
+            topic_id = topic_id or identity_parts[0]
+            task_type_id = task_type_id or identity_parts[1]
+
+    if topic_id:
+        validate_identifier(topic_id, "topic_id")
+    if task_type_id:
+        validate_identifier(task_type_id, "task_type_id")
 
     archive_dir = find_archived_task(ARCHIVE, task_id)
     if archive_dir is None:
