@@ -736,7 +736,9 @@ def main():
     task_metadata = validate_task_metadata(
         task_dir,
         task_type_id,
-        active_task
+        active_task,
+        task_id=task_id,
+        require_task_id=True
     )
 
     # Remove a stale completion marker before retrying publication.
