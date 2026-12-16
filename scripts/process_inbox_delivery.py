@@ -92,7 +92,7 @@ def read_active_task(task_id):
     return topic_id, task_type_id, task
 
 
-def validate_task_metadata(task_dir, task_type_id, active_task=None):
+def validate_task_metadata(task_dir, task_type_id, active_task=None, task_id=None):
     metadata_file = task_dir / "metadata.json"
 
     if not metadata_file.is_file():
@@ -105,8 +105,7 @@ def validate_task_metadata(task_dir, task_type_id, active_task=None):
     if not isinstance(metadata, dict):
         raise ValueError("metadata.json must contain a JSON object.")
 
-    if task_type_id == "news-report":
-        parsed = {}
+    # The inbox directory name is the delivery identity. If producer metadata\n    # also carries task_id, it must agree; never let a second identifier create\n    # a parallel archive entry for the same delivery.\n    metadata_task_id = metadata.get("task_id")\n    if metadata_task_id is not None and metadata_task_id != task_id:\n        raise ValueError(\n            f"metadata.json task_id does not match inbox task_id: {metadata_task_id!r}"\n        )\n\n    if task_type_id == "news-report":\n        parsed = {}
 
         for field in ("period_start", "period_end"):
             value = metadata.get(field)
