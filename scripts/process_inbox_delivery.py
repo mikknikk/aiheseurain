@@ -179,7 +179,8 @@ def write_outputs(
     task_type_id,
     publish_item,
     advance_queue,
-    archive_path=None
+    archive_path=None,
+    task_failed=False
 ):
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"task_id={task_id}\n")
@@ -187,6 +188,7 @@ def write_outputs(
         output.write(f"task_type_id={task_type_id}\n")
         output.write(f"publish_item={'true' if publish_item else 'false'}\n")
         output.write(f"advance_queue={'true' if advance_queue else 'false'}\n")
+        output.write(f"task_failed={'true' if task_failed else 'false'}\n")
 
         if archive_path is not None:
             output.write(f"archive_path={archive_path}\n")
@@ -583,7 +585,7 @@ def get_publication_metadata(
 def recover_stale_completed_inbox():
     """Clean an inbox copy left behind after queue state was already committed."""
     current_task_id, _, _, _ = read_current_task()
-    ready_files = list(INBOX.glob("*/task-completed"))
+    ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
     stale = []
 
     for ready_file in ready_files:
@@ -679,6 +681,87 @@ def recover_stale_completed_inbox():
     return True
 
 
+
+
+def archive_failed_delivery(task_dir, task_id, current_task_id):
+    """Move a stale/mismatched inbox delivery to the archive as a failure."""
+    reason = (
+        f"Inbox task_id mismatch: folder task_id '{task_id}' does not match "
+        f"current-task.json task_id '{current_task_id}'. "
+        "Delivery rejected before RSS publication."
+    )
+    inbox_completed = task_dir / "task-completed"
+    inbox_failed = task_dir / "task-failed"
+
+    if inbox_completed.is_file():
+        inbox_completed.replace(inbox_failed)
+        inbox_failed.write_text(reason + "\n", encoding="utf-8")
+    elif inbox_failed.is_file():
+        reason = inbox_failed.read_text(encoding="utf-8").strip() or reason
+    else:
+        raise RuntimeError(
+            f"Cannot fail delivery without task-completed/task-failed marker: {task_id}"
+        )
+
+    metadata_file = task_dir / "metadata.json"
+    metadata = load_json(metadata_file) if metadata_file.is_file() else {}
+    if not isinstance(metadata, dict):
+        metadata = {}
+
+    topic_id = metadata.get("topic_id")
+    task_type_id = metadata.get("task_type_id")
+    if not isinstance(topic_id, str):
+        topic_id = ""
+    if not isinstance(task_type_id, str):
+        task_type_id = ""
+
+    archive_dir = find_archived_task(ARCHIVE, task_id)
+    if archive_dir is None:
+        archive_dir = path_for_timestamp(
+            ARCHIVE, datetime.now(TIMEZONE)
+        ) / task_id
+
+    archive_dir.parent.mkdir(parents=True, exist_ok=True)
+    if archive_dir.exists():
+        if (archive_dir / "task-completed").is_file():
+            raise RuntimeError(
+                f"Refusing to overwrite a completed archive for mismatched task: {task_id}"
+            )
+        shutil.copytree(task_dir, archive_dir, dirs_exist_ok=True)
+    else:
+        shutil.copytree(task_dir, archive_dir)
+
+    archived_completed = archive_dir / "task-completed"
+    if archived_completed.exists():
+        archived_completed.unlink()
+    archived_failed = archive_dir / "task-failed"
+    archived_failed.write_text(reason + "\n", encoding="utf-8")
+
+    failure = {
+        "task_id": task_id,
+        "expected_task_id": current_task_id,
+        "topic_id": topic_id,
+        "task_type_id": task_type_id,
+        "failed_at": datetime.now(TIMEZONE).isoformat(),
+        "failure_reason": reason,
+    }
+    with (archive_dir / ".failure.json").open("w", encoding="utf-8") as file:
+        json.dump(failure, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+
+    print(f"Archived failed delivery: {task_id}: {reason}")
+    write_outputs(
+        task_id,
+        topic_id,
+        task_type_id,
+        False,
+        False,
+        archive_dir.relative_to(ARCHIVE).as_posix(),
+        task_failed=True
+    )
+    return True
+
+
 def main():
     # Recovery must run before looking for inbox markers: the inbox folder may
     # be missing or may be a stale duplicate after the archive was committed.
@@ -703,7 +786,15 @@ def main():
     task_id = task_dir.name
     validate_task_id(task_id)
 
-    topic_id, task_type_id, active_task = read_active_task(task_id)
+    current_task_id, topic_id, task_type_id, active_task = read_current_task()
+
+    if task_id != current_task_id:
+        archive_failed_delivery(task_dir, task_id, current_task_id)
+        return
+
+    if (task_dir / "task-failed").is_file():
+        reason = (task_dir / "task-failed").read_text(encoding="utf-8").strip()
+        raise RuntimeError(f"Delivery is already marked failed: {reason}")
 
     if read_completed_task(task_id) is not None:
         raise RuntimeError(
