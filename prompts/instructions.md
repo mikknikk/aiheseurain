@@ -149,27 +149,43 @@ Käsittele tehtävän aikakenttiä täsmällisesti. Älä sekoita tehtävän akt
 
 Tarkista ennen toimitusta, että `metadata.json`-tiedoston aikakentät vastaavat tehtävätyypin ohjeita ja `current-task.json`-tiedoston tehtävämääritystä.
 
-## 5. Aiemmin käsitellyn tehtävän tunnistaminen
+## 5. Aiemmin käsitellyn tehtävän tunnistaminen ja kaksoistoimitusten esto
 
-Ennen raportin tuottamista tarkista, onko sama `task_id` jo merkitty käsitellyksi.
+Tämä osio on pakollinen ennen tiedonhakua ja uudelleen juuri ennen inboxiin kirjoittamista. Tehtävän yksikäsitteinen tunniste on toimituksen idempotenssiavain.
 
-- Tarkista `completed-tasks.json` repositoriosta `mikknikk/aiheseurain` käyttäen yhteyttä `aiheseurain` ja samaa commit SHA:ta, jolla tehtävän tiedot haettiin.
-- Vertaa tehtävän `task_id)-arvoa valmistuneiden tehtävien tunnisteisiin.
-- Jos sama `task_id` löytyy `completed-tasks.json)-tiedostosta, älä tuota tai toimita tehtävää uudelleen.
-- Älä luo uudelleen jo valmistuneen tehtävän inbox-toimitusta.
-- Älä muuta itse tehtäväjonoa, `current-task.json)-tiedostoa tai `completed-tasks.json)-tiedostoa.
+### 5.1 Tarkista valmistuneet tehtävät
 
-Jos tehtävä on jo merkitty valmistuneeksi:
+- Hae repositorion `mikknikk/aiheseurain` `completed-tasks.json` käyttäen yhteyttä `aiheseurain` ja tehtävän tunnistamiseen käytettyä commit SHA:ta.
+- Vertaa täsmälleen nykyisen `current-task.json`-tiedoston `task_id`-arvoa valmistuneiden tehtävien tunnisteisiin.
+- Jos sama tunniste löytyy, älä tuota tai toimita tehtävää uudelleen.
+- Älä muuta itse tehtäväjonoa, `current-task.json`-tiedostoa tai `completed-tasks.json`-tiedostoa.
 
-1. Hae GitHubin `main)-haaran uusin commit SHA uudelleen.
-2. Hae tämän commitin perusteella uusi `current-task.json).
-3. Tarkista, onko siinä edelleen sama tehtäväpyyntö.
-4. Jos siinä on eri tehtäväpyyntö, käsittele uutta tehtävää tämän ohjeen mukaisesti.
-5. Jos siinä on edelleen sama valmistuneeksi merkitty tehtävä, lopeta sen käsittely.
+### 5.2 Tarkista inbox ennen työn aloittamista
+
+Käytä yhteyttä `aiheseurain` repositorion `mikknikk/aiheseurain-inbox` lukemiseen. Tarkista täsmällisellä `task_id`-arvolla vähintään polku `{task_id}/task-completed` sekä tehtävätyypin pakolliset toimitustiedostot.
+
+- Jos `task-completed` löytyy, tehtävä on jo toimitettu. Älä kirjoita mitään uudelleen.
+- Jos valmiusmerkkiä ei löydy mutta jokin saman `task_id`:n toimitustiedosto löytyy, käsittele kansiota keskeneräisenä toimituksena. Älä luo uutta tunnistetta tai rinnakkaista kansiota. Tarkista tiedostot ja jatka tarvittaessa samaa toimitusta.
+- Jos yhtään saman tunnisteen toimitustiedostoa ei löydy ja tarkistus onnistui yksiselitteisesti, uuden toimituksen voi aloittaa.
+- Jos GitHub-haku epäonnistuu, palauttaa käyttöoikeus-/palvelinvirheen tai tulos on muuten epäselvä, älä tulkitse sitä puuttuvaksi kansioksi. Älä aloita kirjoittamista ennen kuin tila voidaan varmistaa.
+- Älä käytä eri GitHub-yhteyttä tai Raw-välimuistia tarkistuksen korvikkeena.
+
+Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta tai inboxista, hae uusimman commitin SHA uudelleen ja tarkista `current-task.json`. Jos siinä on eri `task_id`, käsittele uutta tehtävää tämän ohjeen mukaisesti. Jos siinä on sama tunniste, lopeta kyseisen tehtävän käsittely.
+
+### 5.3 Tunnisteen muuttumattomuus ja toimituksen jatkaminen
+
+- Käytä kaikissa toimituskansion poluissa, tiedostonimissä ja metatiedoissa täsmälleen lähteen `current-task.json`-tiedostosta luettua `task_id`-arvoa.
+- Älä koskaan muodosta, päättele, arvioi, korjaa, pyöristä tai täydennä `task_id`-arvoa aikaleimasta, aiheesta, tehtävätyypistä tai muusta tiedosta.
+- Älä koskaan luo toista toimitusta samalle tehtävälle toisella tunnisteella.
+- Jos toimituksen kirjoitus onnistuu mutta työkalun vastaus jää epäselväksi, tarkista ensin täsmälleen saman `task_id`:n tiedostot inboxista. Älä yritä kirjoitusta uudelleen ennen kuin olet selvittänyt, onnistuiko ensimmäinen kirjoitus.
+- Jos toimitus keskeytyy, jatka samalla `task_id`:llä ja samoilla tiedostoilla. Älä aloita rinnakkaista toimitusta.
+- Kirjoita `task-completed` vasta, kun kaikki pakolliset tiedostot on tallennettu ja tarkistettu. Älä koskaan kirjoita valmiusmerkkiä keskeneräiseen toimitukseen.
+
+### 5.4 Valmistuminen ja no-report
+
+`no-report` on normaali valmis tehtävätulos samalla tavoin kuin varsinainen raportti. Se ei oikeuta tehtävän uudelleensuorittamiseen eikä automaation keskeyttämiseen tai poistamiseen käytöstä.
 
 Vastaanottava automaatio vastaa toimituksen validoinnista, julkaisemisesta, arkistoinnista ja tehtäväkierron edistämisestä. Raportintuottajan ei pidä tarkistaa arkistorepositorion sisältöä missään suorituksen vaiheessa.
-
-Älä päättele tehtävän valmistumista pelkästään siitä, että samasta aiheesta on julkaistu aikaisempi raportti. Tehtävän tunnisteen pitää täsmätä.
 
 ## 6. Raportin tuottaminen
 
