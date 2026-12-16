@@ -55,3 +55,22 @@ jobs:
             echo "No task queue changes to commit."
           fi
 
+      - name: Publish task state snapshots to archive
+        working-directory: aiheseurain-archive
+        run: |
+          set -euo pipefail
+
+          cp ../aiheseurain/tasks/current-task.json ./current-task.json
+          cp ../aiheseurain/tasks/completed-tasks.json ./completed-tasks.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- current-task.json completed-tasks.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync task state snapshots"
+            git push
+          else
+            echo "Task state snapshots are already up to date."
+          fi
