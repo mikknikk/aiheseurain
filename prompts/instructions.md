@@ -195,11 +195,11 @@ Ennen varsinaisen tiedonhaun ja raportin tuottamisen aloittamista tallenna nykyi
 - Tallenna koko JSON-objekti muuttamatta, täydentämättä tai suodattamatta sen kenttiä.
 - Tallenna tiedosto repositorioon `mikknikk/aiheseurain-inbox`, haaraan `main`, kansioon `{task_id}/.task.json`.
 - Tee tämä ennen raportin tiedonhakua ja ennen muita varsinaisia toimitustiedostoja. Näin tehtävän alkuperäinen määritys säilyy myös silloin, jos raportin tuottaminen myöhemmin epäonnistuu tai keskeytyy.
-- Älä muodosta `.task.json`-tiedostoa uudelleen myöhemmin äläkä hae sitä varten uutta `current-task.json-versiota.
+- Älä muodosta `.task.json`-tiedostoa uudelleen myöhemmin äläkä hae sitä varten uutta `current-task.json`-versiota.
 - Jos sama `task_id`-kansio on jo olemassa, jatka sitä äläkä korvaa olemassa olevaa `.task.json`-tiedostoa eri tehtävän tiedoilla.
 - Varmista tallennuksen jälkeen, että tiedosto on luettavissa ja sen sisältö vastaa täsmälleen haettua tehtäväobjektia.
 
-`.task.json` on toimituksen tehtävätilannekuva. Vastaanottava automaatio kopioi sen arkistoon sellaisenaan. Arkistointivaiheessa sitä ei verrata myöhempään `current-task.json-tiedostoon eikä muodosteta uudelleen.
+`.task.json` on toimituksen tehtävätilannekuva. Vastaanottava automaatio kopioi sen arkistoon sellaisenaan. Arkistointivaiheessa sitä ei verrata myöhempään `current-task.json`-tiedostoon eikä muodosteta uudelleen.
 
 ## 7. Raportin tuottaminen
 
