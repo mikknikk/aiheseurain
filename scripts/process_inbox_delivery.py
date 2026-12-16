@@ -105,7 +105,18 @@ def validate_task_metadata(\n    task_dir, task_type_id, active_task=None, task_
     if not isinstance(metadata, dict):
         raise ValueError("metadata.json must contain a JSON object.")
 
-    # The inbox directory name is the delivery identity. If producer metadata\n    # also carries task_id, it must agree; never let a second identifier create\n    # a parallel archive entry for the same delivery.\n    metadata_task_id = metadata.get("task_id")\n    if require_task_id and not isinstance(metadata_task_id, str):\n        raise ValueError("metadata.json must contain the exact task_id.")\n    if metadata_task_id is not None and metadata_task_id != task_id:\n        raise ValueError(\n            f"metadata.json task_id does not match inbox task_id: {metadata_task_id!r}"\n        )\n\n    if task_type_id == "news-report":\n        parsed = {}
+    # The inbox directory name is the delivery identity. If producer metadata
+    # also carries task_id, it must agree; never let a second identifier create
+    # a parallel archive entry for the same delivery.
+    metadata_task_id = metadata.get("task_id")
+    if require_task_id and not isinstance(metadata_task_id, str):
+        raise ValueError("metadata.json must contain the exact task_id.")
+    if metadata_task_id is not None and metadata_task_id != task_id:
+        raise ValueError(
+            f"metadata.json task_id does not match inbox task_id: {metadata_task_id!r}"
+        )
+
+    if task_type_id == "news-report":\n        parsed = {}
 
         for field in ("period_start", "period_end"):
             value = metadata.get(field)
