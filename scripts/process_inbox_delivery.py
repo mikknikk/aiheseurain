@@ -771,6 +771,25 @@ def main():
     if recover_stale_completed_inbox():
         return
 
+    # Resolve a stale completion marker before counting ready deliveries.
+    # This turns an out-of-date task-completed into task-failed and archives it,
+    # leaving the current task as the only possible task-completed delivery.
+    current_task_id, _, _, _ = read_current_task()
+    mismatched_completed = next(
+        (
+            marker for marker in sorted(INBOX.glob("*/task-completed"))
+            if marker.parent.name != current_task_id
+        ),
+        None
+    )
+    if mismatched_completed is not None:
+        archive_failed_delivery(
+            mismatched_completed.parent,
+            mismatched_completed.parent.name,
+            current_task_id
+        )
+        return
+
     ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
 
     if not ready_files:
