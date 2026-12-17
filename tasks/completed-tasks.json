@@ -897,5 +897,11 @@
     "topic_id": "tolkien",
     "task_type_id": "news-report",
     "published_at": "2026-12-17T15:53:49+02:00"
+  },
+  {
+    "task_id": "ohjelmoitava-elektroniikka_practical-guide_2026-12-17T15-53-52+0200",
+    "topic_id": "ohjelmoitava-elektroniikka",
+    "task_type_id": "practical-guide",
+    "published_at": "2026-12-17T19:20:48+02:00"
   }
 ]
