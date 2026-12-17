@@ -1,8 +1,10 @@
 {
-  "topic_id": "tokusatsu",
+  "topic_id": "striimauskulttuuri",
   "task_type_id": "news-report",
-  "profiles": [],
-  "period_start": "2026-12-16T15:30:41+02:00",
-  "activated_at": "2026-12-17T07:21:25+02:00",
-  "task_id": "tokusatsu_news-report_2026-12-17T07-21-25+0200"
+  "profiles": [
+    "striimaajat-ja-aiheet"
+  ],
+  "period_start": "2026-12-16T19:15:14+02:00",
+  "activated_at": "2026-12-17T07:22:52+02:00",
+  "task_id": "striimauskulttuuri_news-report_2026-12-17T07-22-52+0200"
 }
