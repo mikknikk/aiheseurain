@@ -14,6 +14,7 @@ from archive import find_archived_task, path_for_timestamp
 
 WORKSPACE = Path(os.environ["GITHUB_WORKSPACE"])
 INBOX = WORKSPACE
+CORE = WORKSPACE / "aiheseurain"
 ARCHIVE = WORKSPACE / "aiheseurain-archive"
 PUBLICATIONS = WORKSPACE / "aiheseurain-publications"
 TIMEZONE = ZoneInfo("Europe/Helsinki")
@@ -39,7 +40,7 @@ def load_json(path):
 
 
 def read_current_task():
-    task = load_json(INBOX / "current-task.json")
+    task = load_json(CORE / "tasks" / "current-task.json")
 
     if not isinstance(task, dict):
         raise ValueError("current-task.json must contain a JSON object.")
@@ -84,7 +85,7 @@ def read_delivery_task(task_dir):
 
 
 def read_completed_task(task_id):
-    history_file = INBOX / "completed-tasks.json"
+    history_file = CORE / "tasks" / "completed-tasks.json"
 
     if not history_file.is_file():
         return None
