@@ -747,5 +747,11 @@
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "published_at": "2026-12-17T07:17:51+02:00"
+  },
+  {
+    "task_id": "uutiset_news-report_2026-12-17T07-17-54+0200",
+    "topic_id": "uutiset",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-17T07:21:21+02:00"
   }
 ]
