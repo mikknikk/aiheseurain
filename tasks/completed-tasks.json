@@ -789,5 +789,11 @@
     "topic_id": "gurmeet-ram-rahim",
     "task_type_id": "news-report",
     "published_at": "2026-12-17T07:32:43+02:00"
+  },
+  {
+    "task_id": "avaruus_news-report_2026-12-17T07-32-46+0200",
+    "topic_id": "avaruus",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-17T07:38:05+02:00"
   }
 ]
