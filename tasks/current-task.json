@@ -1,8 +1,8 @@
 {
-  "topic_id": "ohjelmoitava-elektroniikka",
-  "task_type_id": "practical-guide",
+  "topic_id": "muumit",
+  "task_type_id": "news-report",
   "profiles": [],
-  "period_start": null,
-  "activated_at": "2026-12-17T06:55:14+02:00",
-  "task_id": "ohjelmoitava-elektroniikka_practical-guide_2026-12-17T06-55-14+0200"
+  "period_start": "2026-12-16T07:18:00+02:00",
+  "activated_at": "2026-12-17T06:58:23+02:00",
+  "task_id": "muumit_news-report_2026-12-17T06-58-23+0200"
 }
