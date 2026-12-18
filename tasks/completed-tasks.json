@@ -1125,5 +1125,11 @@
     "topic_id": "muumit",
     "task_type_id": "event-monitor",
     "published_at": "2026-12-18T07:54:55+02:00"
+  },
+  {
+    "task_id": "shakkidraamat_news-report_2026-12-18T07-54-59+0200",
+    "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-18T15:25:46+02:00"
   }
 ]
