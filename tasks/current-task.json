@@ -1,10 +1,8 @@
 {
-  "topic_id": "striimauskulttuuri",
+  "topic_id": "euroviisut",
   "task_type_id": "news-report",
-  "profiles": [
-    "striimaajat-ja-aiheet"
-  ],
-  "period_start": "2026-12-19T08:45:00+02:00",
-  "activated_at": "2026-12-19T16:00:12+02:00",
-  "task_id": "striimauskulttuuri_news-report_2026-12-19T16-00-12+0200"
+  "profiles": [],
+  "period_start": "2026-12-19T07:07:10+02:00",
+  "activated_at": "2026-12-19T19:49:02+02:00",
+  "task_id": "euroviisut_news-report_2026-12-19T19-49-02+0200"
 }
