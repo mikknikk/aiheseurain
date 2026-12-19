@@ -1,8 +1,8 @@
 {
-  "topic_id": "shakkidraamat",
+  "topic_id": "uutiset",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2026-12-18T15:24:26+02:00",
-  "activated_at": "2026-12-19T06:52:34+02:00",
-  "task_id": "shakkidraamat_news-report_2026-12-19T06-52-34+0200"
+  "period_start": "2026-12-18T15:34:00+02:00",
+  "activated_at": "2026-12-19T06:54:45+02:00",
+  "task_id": "uutiset_news-report_2026-12-19T06-54-45+0200"
 }
