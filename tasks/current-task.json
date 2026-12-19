@@ -1,8 +1,8 @@
 {
-  "topic_id": "wakaliwood",
-  "task_type_id": "news-report",
+  "topic_id": "muumit",
+  "task_type_id": "event-monitor",
   "profiles": [],
-  "period_start": "2026-12-19T07:30:00+02:00",
-  "activated_at": "2026-12-19T07:36:43+02:00",
-  "task_id": "wakaliwood_news-report_2026-12-19T07-36-43+0200"
+  "period_start": null,
+  "activated_at": "2026-12-19T07:37:37+02:00",
+  "task_id": "muumit_event-monitor_2026-12-19T07-37-37+0200"
 }
