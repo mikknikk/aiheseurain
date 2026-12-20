@@ -26,3 +26,8 @@ Ensimmäinen käsittely ei lähetä vanhoja ilmoituksia. Tarkista säännöt Val
 ## Testi-ilmoitukset
 
 Aseta halutun webhookin arvoksi `"testi"` tiedostossa `notifications.local.json` (esimerkiksi `"elokuvat": "testi"`). Myös Valvomossa valittu webhook-tunnus `testi` toimii ilman erillistä asetusta. Testi-ilmoitus tallennetaan kansioon `/home/aiheseurain/aiheseurain/test_notifications` jonotunnukseen perustuvana JSON-tiedostona. Se ei lähde Discordiin eikä poistu lähetysjonosta: tietokannan tila pysyy `pending`-tilassa. Jos tiedosto poistetaan, seuraava ajokerta luo sen uudelleen. Kun asetuksen arvoksi vaihdetaan oikea webhook-osoite, jonossa oleva ilmoitus lähetetään Discordiin normaalisti ja merkitään vasta sen jälkeen lähetetyksi. Aiemman toteutuksen `test`-tilaan jääneet jonorivit palautetaan automaattisesti `pending`-tilaan.
+
+
+## Käyttöönoton alkutila
+
+Alkutila muodostetaan erikseen kullekin aktiiviselle ilmoitustyypin ja aiheen yhdistelmälle, kun kyseinen sääntö otetaan ensimmäisen kerran käyttöön. Aiemmat julkaisut merkitään nähdyiksi ilman ilmoitusta. Näytösilmoituksissa jo päättyneet näytökset ohitetaan, mutta tulevista näytöksistä ja elokuvista, joilla on tuleva näytös, voidaan muodostaa ilmoitus heti käyttöönotossa. Tämän jälkeen ilmoitetaan uusista havainnoista normaalisti. Sääntöjen myöhempi lisääminen toiselle aiheelle muodostaa kyseiselle aiheelle oman alkutilan.
