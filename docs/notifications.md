@@ -10,13 +10,14 @@ Luo palvelimelle tiedosto `/home/aiheseurain/aiheseurain/notifications.local.jso
 
 ```json
 {
-  "discord_webhook": "DISCORD_WEBHOOK_URL",
-  "email_from": "SENDER_ADDRESS",
-  "email_to": "RECIPIENT_ADDRESS"
+  "discord_webhooks": {
+    "julkaisut": "DISCORD_WEBHOOK_URL",
+    "elokuvat": "ANOTHER_DISCORD_WEBHOOK_URL"
+  }
 }
 ```
 
-Älä tallenna tiedostoa tai sen sisältöä GitHubiin. Tiedoston tulee olla vain palvelimen ajokäyttäjän luettavissa. Sähköposti käyttää palvelimen sendmail-ohjelmaa.
+Älä tallenna tiedostoa tai sen sisältöä GitHubiin. Tiedoston tulee olla vain palvelimen ajokäyttäjän luettavissa. Sähköpostilähetys ei ole käytössä. Valvomossa valitaan kullekin säännölle webhookin tunnus (esimerkiksi `julkaisut` tai `elokuvat`). Tunnuksen on vastattava asetustiedoston avainta; URL-osoitteita ei syötetä Valvomoon.
 
 Lähettäjä ei käynnisty ilman asetustiedostoa. Tarkista deployn onnistuminen ja cron-ajastus palvelimella. Lähetysjono ja yritykset tallennetaan SQLiteen. Viiden epäonnistuneen yrityksen jälkeen ilmoitus merkitään epäonnistuneeksi.
 
