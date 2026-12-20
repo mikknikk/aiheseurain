@@ -13,7 +13,7 @@ Yksityinen asetustiedosto sijaitsee palvelimella polussa:
 Versionhallinnassa oleva esimerkkitiedosto on `config/notifications.local.json.example`. Kopioi se palvelimella asetustiedostoksi ja lisää oikeat Discord-webhook-osoitteet:
 
 ```sh
-cp /home/aiheseurain/aiheseurain/config/notifications.local.json.example /home/aiheseurain/aiheseurain/config/notifications.local.json
+cp -n /home/aiheseurain/aiheseurain/config/notifications.local.json.example /home/aiheseurain/aiheseurain/config/notifications.local.json
 chmod 600 /home/aiheseurain/aiheseurain/config/notifications.local.json
 ```
 
