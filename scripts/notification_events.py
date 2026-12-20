@@ -46,7 +46,30 @@ def screening_is_future(screening):
     if not value:
         return False
     try:
-        start = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        iso_value = str(value).replace("Z", "+00:00")
+        try:
+            start = datetime.fromisoformat(iso_value)
+        except (AttributeError, ValueError):
+            # datetime.fromisoformat was added in Python 3.7 and had limited
+            # ISO-8601 support initially. Keep compatibility with older hosts.
+            start = None
+            for pattern in (
+                "%Y-%m-%dT%H:%M:%S.%f%z",
+                "%Y-%m-%dT%H:%M:%S%z",
+                "%Y-%m-%d %H:%M:%S%z",
+                "%Y-%m-%dT%H:%M:%S.%f",
+                "%Y-%m-%dT%H:%M:%S",
+                "%Y-%m-%dT%H:%M",
+                "%Y-%m-%d %H:%M",
+                "%Y-%m-%d",
+            ):
+                try:
+                    start = datetime.strptime(iso_value, pattern)
+                    break
+                except ValueError:
+                    continue
+            if start is None:
+                return False
         if start.tzinfo is None:
             # Python versions before 3.9 do not provide zoneinfo. Interpret
             # naive screening times using the server's IANA Helsinki timezone.
