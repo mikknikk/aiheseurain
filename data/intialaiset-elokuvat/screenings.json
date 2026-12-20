@@ -1,0 +1,1220 @@
+{
+  "schema_version": "1.0",
+  "topic_id": "intialaiset-elokuvat",
+  "screenings": [
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-17T18:50:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Plaza Oulu",
+        "municipality": "Oulu",
+        "address": null,
+        "region": "Oulu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-17T19:10:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Turku",
+        "municipality": "Turku",
+        "address": null,
+        "region": "Turku"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-17T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Plevna Tampere",
+        "municipality": "Tampere",
+        "address": null,
+        "region": "Tampere"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-17T19:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-17T20:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Finnkino Itis",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-18T19:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "BioRex Tripla",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-18T20:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-19T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-21T13:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-22T14:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-22T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Plevna Tampere",
+        "municipality": "Tampere",
+        "address": null,
+        "region": "Tampere"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-22T19:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Turku",
+        "municipality": "Turku",
+        "address": null,
+        "region": "Turku"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-22T20:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Finnkino Itis",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-22T20:15:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Omena Espoo",
+        "municipality": "Espoo",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-23T18:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-24T18:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-28T13:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-29T13:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-29T18:55:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Turku",
+        "municipality": "Turku",
+        "address": null,
+        "region": "Turku"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-29T20:20:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Finnkino Itis",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-30T13:50:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-12-01T13:50:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Ramayana",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-12-02T13:50:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": null,
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+        "ticket": null,
+        "film": "https://www.themoviedb.org/movie/656908"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
+          "type": "other",
+          "accessed_at": "2026-12-16T00:04:05+02:00"
+        }
+      ],
+      "observed_at": "2026-12-16T00:04:05+02:00",
+      "notes": "Näytöstieto perustuu Kinoon.fi:n kolmannen osapuolen koontiin; näytöskohtaista teatteriarkistoa ei saatu erikseen varmennettua."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "Namit Malhotra's Ramayana: Rise of a Legend",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-12-03T13:50:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kinopalatsi Helsinki",
+        "municipality": "Helsinki",
+        "address": "Kaisaniemenkatu 2, 00100 Helsinki, Finland",
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN%3A1100",
+        "ticket": null,
+        "film": "https://www.imdb.com/title/tt27988879/"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN%3A1100",
+          "type": "other",
+          "accessed_at": "2026-12-17T08:06:00+02:00"
+        },
+        {
+          "url": "https://www.moviedust.com/en/finland/helsinki/cinemas/finnkino-kinopalatsi-helsinki/2026-12-02",
+          "type": "other",
+          "accessed_at": "2026-12-17T08:06:00+02:00"
+        },
+        {
+          "url": "https://www.imdb.com/title/tt27988879/",
+          "type": "other",
+          "accessed_at": "2026-12-17T08:06:00+02:00"
+        }
+      ],
+      "observed_at": "2026-12-17T08:06:00+02:00",
+      "notes": "Aiemmassa RSS-julkaisussa näytökset oli listattu 2.12. asti. Kinoon.fi:n kolmannen osapuolen ohjelmistotiedossa näkyy lisäksi 3.12. klo 13.50 näytös. Yksittäistä näytöstä ei voitu enää varmentaa teatterin omasta arkistosta; puhe- ja tekstityskieli jätetty ilmoittamatta."
+    },
+    {
+      "screening_id": "1150-9743",
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": "रामायणम्",
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-12-18T19:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "venue": {
+        "name": "Scala Kuopio",
+        "municipality": "Kuopio",
+        "address": null,
+        "region": "Kuopio"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "urls": {
+        "screening": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1150&showtimeId=1150-9743",
+        "film": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/"
+      },
+      "sources": [
+        {
+          "url": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
+          "type": "theater",
+          "accessed_at": "2026-12-18T06:34:28+02:00"
+        },
+        {
+          "url": "https://mmd.bretbernhoft.com/films/ramayana-rise-of-a-legend-2026/",
+          "type": "other",
+          "accessed_at": "2026-12-18T06:34:28+02:00"
+        }
+      ],
+      "observed_at": "2026-12-18T06:34:28+02:00",
+      "notes": "Finnkinon elokuvasivun näytöslistassa näkyi Scala Kuopion näytös tänään klo 19.00. Sivun teatterivalinta oli Scala Kuopio; näytöstunniste 1150-9743. Puhekieli ja englanninkielinen tekstitys ilmoitettiin Finnkinon näytöstiedoissa."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": null,
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-11-07T18:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kino Myyri",
+        "municipality": "Vantaa",
+        "address": "Kinorinne 6, 01600 Vantaa",
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
+        "ticket": null,
+        "film": "https://www.imdb.com/title/tt27988879/"
+      },
+      "sources": [
+        {
+          "url": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
+          "type": "other",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/",
+          "type": "theater",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        }
+      ],
+      "observed_at": "2026-12-18T07:47:52+02:00",
+      "notes": "Rasa Entertainmentin 4.11.2026 julkaisema tapahtumailmoitus. Puhe- ja tekstityskieltä ei ilmoitettu näytöskohtaisesti."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Scene",
+        "original_title": null,
+        "year": 2026,
+        "tmdb_id": null,
+        "imdb_id": "tt38192494"
+      },
+      "starts_at": "2026-11-09T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kino Myyri",
+        "municipality": "Vantaa",
+        "address": "Kinorinne 6, 01600 Vantaa",
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://kinoon.fi/esitysajat/scene?scope=uusimaa",
+        "ticket": null,
+        "film": "https://www.imdb.com/title/tt38192494/"
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/esitysajat/scene?scope=uusimaa",
+          "type": "other",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        },
+        {
+          "url": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
+          "type": "other",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/",
+          "type": "theater",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        }
+      ],
+      "observed_at": "2026-12-18T07:47:52+02:00",
+      "notes": "Kinoon.fi:n koontitieto sekä Rasa Entertainmentin 8.11. julkaisema lipunmyynti-ilmoitus. Puhe- ja tekstityskieltä ei ilmoitettu näytöskohtaisesti."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Scene",
+        "original_title": null,
+        "year": 2026,
+        "tmdb_id": null,
+        "imdb_id": "tt38192494"
+      },
+      "starts_at": "2026-11-13T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kino Myyri",
+        "municipality": "Vantaa",
+        "address": "Kinorinne 6, 01600 Vantaa",
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "screening": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
+        "ticket": null,
+        "film": "https://www.imdb.com/title/tt38192494/"
+      },
+      "sources": [
+        {
+          "url": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
+          "type": "other",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/",
+          "type": "theater",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        }
+      ],
+      "observed_at": "2026-12-18T07:47:52+02:00",
+      "notes": "Rasa Entertainment ilmoitti 10.11. lisänäytöksen suositun kysynnän vuoksi. Puhe- ja tekstityskieltä ei ilmoitettu näytöskohtaisesti."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Saapasrasvaa",
+        "original_title": "Boot Polish",
+        "year": 1954,
+        "tmdb_id": 33544,
+        "imdb_id": "tt0046799"
+      },
+      "starts_at": "2026-11-16T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "venue": {
+        "name": "Kino Kilta",
+        "municipality": "Turku",
+        "address": "Nunnankatu 4, 20700 Turku",
+        "region": "Turku"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "fi",
+          "sv",
+          "en"
+        ]
+      },
+      "urls": {
+        "screening": "https://taiteentalo.fi/tapahtumat/saapasrasvaa/",
+        "ticket": null,
+        "film": "https://www.imdb.com/title/tt0046799/"
+      },
+      "sources": [
+        {
+          "url": "https://taiteentalo.fi/tapahtumat/saapasrasvaa/",
+          "type": "event_calendar",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        },
+        {
+          "url": "https://www.kinokilta.fi/film/saapasrasvaa/",
+          "type": "organizer",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        }
+      ],
+      "observed_at": "2026-12-18T07:47:52+02:00",
+      "notes": "KUVIn aluesarjan 35 mm:n arkistonäytös."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Ramayana: Rise of a Legend",
+        "original_title": null,
+        "year": 2026,
+        "tmdb_id": 656908,
+        "imdb_id": "tt27988879"
+      },
+      "starts_at": "2026-12-18T19:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "venue": {
+        "name": "Finnkino Scala, sali 7",
+        "municipality": "Kuopio",
+        "address": "Ajurinkatu 16, 70110 Kuopio",
+        "region": "Kuopio"
+      },
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "urls": {
+        "screening": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1150&showtimeId=1150-9743",
+        "film": "https://www.imdb.com/title/tt27988879/"
+      },
+      "sources": [
+        {
+          "url": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
+          "type": "theater",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        },
+        {
+          "url": "https://marketplace.epassi.fi/finnkino/info/",
+          "type": "other",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
+        }
+      ],
+      "observed_at": "2026-12-18T07:47:52+02:00",
+      "notes": "Finnkinon virallinen sivu vahvistaa saman päivän näytöksen klo 19.00, hindinkielisen puheen ja englanninkieliset tekstitykset."
+    },
+    {
+      "screening_id": null,
+      "film": {
+        "title": "Athimanoharam",
+        "original_title": "Athimanoharam",
+        "year": 2026,
+        "tmdb_id": 1504729,
+        "imdb_id": null
+      },
+      "starts_at": "2026-12-27T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "venue": {
+        "name": "Kino Myyri",
+        "municipality": "Vantaa",
+        "address": "Kinorinne 6, 01600 Vantaa, Finland",
+        "region": "Pääkaupunkiseutu"
+      },
+      "language": {
+        "dialogue": "ml",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "urls": {
+        "screening": "https://kinomyyri.fi/film/athimanoharam/",
+        "ticket": null,
+        "film": null
+      },
+      "sources": [
+        {
+          "url": "https://kinomyyri.fi/film/athimanoharam/",
+          "type": "theater",
+          "accessed_at": "2026-12-20T07:42:00+02:00"
+        },
+        {
+          "url": "https://valkokangas.app/elokuvat/athimanoharam/",
+          "type": "other",
+          "accessed_at": "2026-12-20T07:42:00+02:00"
+        },
+        {
+          "url": "https://cinegraph.org/movies/l366-unknown",
+          "type": "other",
+          "accessed_at": "2026-12-20T07:42:00+02:00"
+        }
+      ],
+      "observed_at": "2026-12-20T07:42:00+02:00",
+      "notes": "Aiemmassa RSS-raportissa ilmoitettu näytös on edelleen tuleva. IMDb-tunniste jätetty null-arvoon, koska samannimiselle elokuvalle löytyi kaksi ristiriitaista IMDb-tietuetta."
+    }
+  ]
+}
