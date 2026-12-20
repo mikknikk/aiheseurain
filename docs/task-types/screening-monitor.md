@@ -9,7 +9,7 @@ Raportin tulee antaa mahdollisimman kattava ja ajantasainen kuva löydetyistä n
 Tehtävä tuottaa kaksi tiedostoa:
 
 - `item.xml`: RSS-julkaisu, jossa näytökset esitetään helposti luettavana luettelona.
-- `screenings.json`: rakenteinen JSON-raportti, jossa jokainen näytös tallennetaan omana tietueenaan myöhempää tietokantaan tallentamista ja jatkokäsittelyä varten.
+- `screenings.json`: rakenteinen JSON-raportti, jossa jokainen näytös tallennetaan omana tietueenaan myöhempää tietokantaan tallentamista ja jatkokäsittelyä varten. Tiedostoa ei tarvitse toimittaa, jos raportoitavia näytöksiä ei löytynyt.
 
 Tehtävä ei itse ylläpidä yhteistä tietokantaa eikä päivitä aiempien tehtäväkertojen JSON-tiedostoja.
 
@@ -494,7 +494,7 @@ Tehtävä tuottaa seuraavat tiedostot:
 
 - `metadata.json`
 - `item.xml`
-- `screenings.json`
+- `screenings.json` (vain, jos raportoitavia näytöksiä löytyi)
 
 ### metadata.json
 
@@ -529,17 +529,17 @@ Vastaanottava järjestelmä vastaa RSS-itemin muodostamisesta sekä `guid`- ja `
 
 ### screenings.json
 
-Sisältää kaikki tehtävän aikana löydetyt näytökset kohdassa 10 määritellyssä rakenteessa.
+Sisältää kaikki tehtävän aikana löydetyt näytökset kohdassa 10 määritellyssä rakenteessa. Toimita tiedosto vain, jos raportoitavia näytöksiä löytyi.
 
-Tiedoston tulee olla itsenäinen, kelvollinen JSON-tiedosto.
+Jos kattavan haun jälkeen ei löydy uusia tai muuten raportoitavia näytöksiä, `screenings.json`-tiedostoa ei tarvitse luoda eikä toimittaa. Tämä on normaali `no-report`-tilanne, ei toimitusvirhe.
+
+Kun tiedosto toimitetaan, sen tulee olla itsenäinen, kelvollinen JSON-tiedosto.
 
 Älä lisää Markdown-muotoilua tai kommentteja.
 
 ## 13. Ei raportoitavaa sisältöä
 
-Jos kattavan haun jälkeen ei löydy uusia tai muuten raportoitavia näytöksiä, käsittele tilanne normaalina `no-report`-tapauksena.
-
-Luo silti `screenings.json` normaalilla ylätason rakenteella ja tyhjällä `screenings`-taulukolla.
+Jos kattavan haun jälkeen ei löydy uusia tai muuten raportoitavia näytöksiä, käsittele tilanne normaalina `no-report`-tapauksena. Tällöin `screenings.json`-tiedostoa ei tarvitse luoda eikä toimittaa.
 
 Esimerkiksi:
 
@@ -555,7 +555,7 @@ Esimerkiksi:
 }
 ```
 
-Luo lisäksi `no-report`-tiedosto tehtävän normaalin toimituskäytännön mukaisesti. Siinä tapauksessa älä tee ollenkaan aiemmin kuvailtua tiedostoa `item.xml`. Jos on kuitenkin jotain asiaan liittyvää kommentoitavaa, voit kirjoittaa sen `no-report`-tiedostoon.
+Luo lisäksi `no-report`-tiedosto tehtävän normaalin toimituskäytännön mukaisesti. Älä toimita tällöin tiedostoja `item.xml` tai `screenings.json`. Jos on kuitenkin jotain asiaan liittyvää kommentoitavaa, voit kirjoittaa sen `no-report`-tiedostoon.
 
 Älä tulkitse teknistä virhettä, epäonnistunutta hakua tai puutteellista tiedonsaantia tilanteeksi, jossa ei ole raportoitavaa sisältöä. `no-report` tarkoittaa, että haku on suoritettu asianmukaisesti eikä raportoitavia näytöksiä löytynyt.
 
