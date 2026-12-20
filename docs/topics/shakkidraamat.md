@@ -49,10 +49,23 @@ Erityisesti huomioitavia kokonaisuuksia:
 
 Taustauutiset ovat varsinaista draama- ja kiistaseurantaa täydentävää sisältöä. Niiden ei tule muodostaa raportin pääpainoa.
 
+## Somepäivitykset ja kontroversiaalit keskustelut
+
+Tässä aiheessa sosiaalisen median sisältöjen ei tarvitse olla journalistisesti luotettavia tai väitteiltään riippumattomasti vahvistettuja päästäkseen raporttiin. Kiinnostava, riidanhakuinen, sarkastinen, provosoiva tai muuten kontroversiaali julkinen somepäivitys, kommentti, väittely tai reaktio riittää raportointiperusteeksi, jos se liittyy shakkimaailmaan ja on seurannan kannalta kiinnostava.
+
+- Seuraa myös yksittäisiä julkaisuja ja keskusteluketjuja, vaikka niistä ei olisi uutisoitu perinteisessä mediassa.
+- Älä karsi sisältöä vain siksi, että se on kärjekästä, epäasiallista, ironista, sarkastista tai tarkoituksellisesti provosoivaa.
+- Raportoi julkaisu sellaisena kuin se on: kerro kuka sen julkaisi, missä ja milloin, ja kuvaa sen herättämät reaktiot tai keskustelu.
+- Älä esitä julkaisun väitteitä vahvistettuina tosiasioina. Merkitse selvästi, että kyse on julkaisijan väitteestä, mielipiteestä, vitsistä, provokaatiosta tai huhusta.
+- Lähteen luotettavuus ei ole tällaisen somehavainnon sisällyttämisen edellytys, mutta julkaisun aitous, tekijä ja asiayhteys on pyrittävä tarkistamaan. Jos niitä ei voida varmistaa, kerro epävarmuudesta.
+- Myös vähäisen uutisarvon omaava somepäivitys voi olla raportoinnin arvoinen, jos se on poikkeuksellisen kiinnostava tai kuvaa shakkimaailman kiistaa, yhteisödynamiikkaa tai julkista vastakkainasettelua.
+
+Tämä aihekohtainen valintaperuste poikkeaa uutisraportoinnin yleisestä lähdeluotettavuuden ja uutismerkittävyyden painotuksesta. Sitä sovelletaan shakkidraamojen some- ja yhteisökeskusteluihin.
+
 ## Aiheen rajaus
 
 Tavalliset pelitulokset, turnausraportit, pelaajasiirrot ja muut normaalit shakkimaailman uutiset eivät ole itsessään draamaseurannan ydinsisältöä. Ne ovat kuitenkin aiheeseen kuuluvaa tausta-aineistoa silloin, kun ne auttavat ymmärtämään shakkimaailman tilannetta tai liittyvät seurattaviin kiistoihin.
 
-Yksittäinen vähäinen somekommentti tai perusteeton provokaatio ei yksinään muodosta seurannan kannalta merkittävää tapausta.
+Älä rajaa kiinnostavaa somepäivitystä pois vain siksi, että se on yksittäinen julkaisu tai sen väitteitä ei ole vahvistettu. Pelkkä aiheeseen liittymätön tai täysin sisällötön kohina ei kuitenkaan kuulu raporttiin.
 
 Seuraa tapahtumia niiden koko elinkaaren ajan: alkuperäinen tapahtuma, osapuolten reaktiot, mahdolliset tutkinnat ja päätökset sekä myöhemmät seuraukset.
