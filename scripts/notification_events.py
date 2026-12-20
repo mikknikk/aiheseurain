@@ -5,7 +5,8 @@ Run after a complete deploy. The first run establishes a baseline.
 """
 import argparse
 from datetime import datetime
-from zoneinfo import ZoneInfo
+import os
+import time
 import json
 import sqlite3
 import xml.etree.ElementTree as ET
@@ -35,8 +36,6 @@ def schema(db):
 
 def screening_is_future(screening):
     """Return whether a screening has a parseable future start time in Helsinki."""
-    helsinki = ZoneInfo("Europe/Helsinki")
-    now = datetime.now(helsinki)
     value = None
     for key in ("starts_at", "start_at", "start_time", "datetime", "date_time"):
         if screening.get(key):
@@ -49,11 +48,25 @@ def screening_is_future(screening):
     try:
         start = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
         if start.tzinfo is None:
-            start = start.replace(tzinfo=helsinki)
-        return start > now
-    except (TypeError, ValueError):
+            # Python versions before 3.9 do not provide zoneinfo. Interpret
+            # naive screening times using the server's IANA Helsinki timezone.
+            previous_tz = os.environ.get("TZ")
+            had_tz = "TZ" in os.environ
+            try:
+                os.environ["TZ"] = "Europe/Helsinki"
+                time.tzset()
+                start_timestamp = time.mktime(start.timetuple())
+            finally:
+                if had_tz:
+                    os.environ["TZ"] = previous_tz
+                else:
+                    os.environ.pop("TZ", None)
+                time.tzset()
+        else:
+            start_timestamp = start.timestamp()
+        return start_timestamp > time.time()
+    except (TypeError, ValueError, OverflowError):
         return False
-
 
 def events(feeds, data):
     for path in sorted(feeds.glob("*/*.xml")):
