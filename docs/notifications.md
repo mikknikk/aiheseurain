@@ -19,7 +19,7 @@ chmod 600 /home/aiheseurain/aiheseurain/config/notifications.local.json
 
 Jos vanha yksityinen tiedosto on vielä sovelluksen juuressa (`/home/aiheseurain/aiheseurain/notifications.local.json`), deployn cron-asennus siirtää sen automaattisesti uuteen `config/`-hakemistoon, jos uusi tiedosto ei jo ole olemassa. Muussa tapauksessa siirrä se itse ennen cron-asennusta tai poista vanha tiedosto vasta, kun uusi on kunnossa.
 
-Älä tallenna yksityistä tiedostoa tai sen sisältöä GitHubiin. Polku on lisätty repon `.gitignore)-tiedostoon. Tiedoston tulee olla vain palvelimen ajokäyttäjän luettavissa. Sähköpostilähetys ei ole käytössä. Valvomossa valitaan kullekin säännölle webhookin tunnus; URL-osoitteita ei syötetä Valvomoon.
+Älä tallenna yksityistä tiedostoa tai sen sisältöä GitHubiin. Polku on lisätty repon `.gitignore-tiedostoon. Tiedoston tulee olla vain palvelimen ajokäyttäjän luettavissa. Sähköpostilähetys ei ole käytössä. Valvomossa valitaan kullekin säännölle webhookin tunnus; URL-osoitteita ei syötetä Valvomoon.
 
 Lähettäjä ei käynnisty ilman asetustiedostoa. Tarkista deployn onnistuminen ja cron-ajastus palvelimella. Lähetysjono ja yritykset tallennetaan SQLiteen. Viiden epäonnistuneen yrityksen jälkeen ilmoitus merkitään epäonnistuneeksi.
 
