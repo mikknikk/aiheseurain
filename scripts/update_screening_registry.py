@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import unicodedata
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -27,6 +28,16 @@ def slug(value):
 
 def key(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def is_uuid(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        uuid.UUID(value)
+        return True
+    except (ValueError, AttributeError):
+        return False
 
 
 def empty(topic):
@@ -87,12 +98,23 @@ def merge_rows(rows, registry):
         else:
             identity = ["observation", row]
         sid = key(identity)
-        data = {k: v for k, v in row.items() if k not in ("film", "venue", "urls")}
+        data = {k: v for k, v in row.items() if k not in ("film", "venue", "urls", "screening_id")}
         data.update(film_id=fid, venue_id=vid, hall_id=hid, urls=urls)
+        if source_id is not None:
+            data["source_screening_id"] = str(source_id)
         old = registry["screenings"].get(sid)
         if old is None or observed >= timestamp(old["observed_at"]):
-            if old and not hid:
-                data["hall_id"] = old.get("hall_id")
+            if old:
+                internal_id = old.get("screening_id")
+                if not is_uuid(internal_id):
+                    internal_id = str(uuid.uuid4())
+                data["screening_id"] = internal_id
+                if not hid:
+                    data["hall_id"] = old.get("hall_id")
+                if old.get("source_screening_id") and not data.get("source_screening_id"):
+                    data["source_screening_id"] = old["source_screening_id"]
+            else:
+                data["screening_id"] = str(uuid.uuid4())
             registry["screenings"][sid] = data
     return registry
 
@@ -106,6 +128,14 @@ def merge(delivery, registry, topic):
         registry = merge_rows(registry["screenings"], empty(topic))
     if registry.get("schema_version") != "2.0":
         raise ValueError("Invalid registry schema")
+    for record in registry["screenings"].values():
+        if not isinstance(record, dict):
+            raise ValueError("Invalid screening record in registry")
+        legacy_id = record.get("screening_id")
+        if not is_uuid(legacy_id):
+            if legacy_id and not record.get("source_screening_id"):
+                record["source_screening_id"] = str(legacy_id)
+            record["screening_id"] = str(uuid.uuid4())
     if not isinstance(delivery.get("screenings"), list):
         raise ValueError("screenings must be an array")
     return merge_rows(delivery["screenings"], registry)
