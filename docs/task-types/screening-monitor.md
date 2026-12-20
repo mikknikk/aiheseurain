@@ -287,6 +287,7 @@ Esimerkki:
   "status": "scheduled",
   "venue": {
     "name": "Esimerkkiteatteri",
+    "screening": "Sali 1",
     "municipality": "Helsinki",
     "address": "Esimerkkikatu 1",
     "region": "Pääkaupunkiseutu"
@@ -360,6 +361,7 @@ Sallitut arvot:
 **`venue`**
 
 - `name`: näytöspaikan nimi.
+- `screening`: näytössalin nimi tai numero, jos saatavilla; muuten `null`. Tällä tarkoitetaan näytöspaikan sisäistä salia, jossa elokuva esitetään, ei koko näytöstapahtumaa.
 - `municipality`: kunta.
 - `address`: katuosoite, jos saatavilla; muuten `null`.
 - `region`: alueellinen ryhmittely.
@@ -442,7 +444,7 @@ Jos lisätietoja ei ole, käytä arvoa `null`.
 - Älä yhdistä eri aikoina tai eri paikoissa järjestettäviä näytöksiä.
 - Älä lisää samaa näytöstä useaan kertaan, vaikka se löytyisi useasta lähteestä.
 - Lisää saman näytöksen eri lähteet saman objektin `sources`-taulukkoon.
-- Käytä puuttuvissa yksittäisissä arvoissa `null`.
+- Käytä puuttuvissa yksittäisissä arvoissa `null`, myös silloin kun näytössalia ei pystytä selvittämään.
 - Käytä puuttuvissa tekstityskielissä tyhjää taulukkoa.
 - Älä päättele tai keksi puuttuvia tietoja.
 - Käytä `status`-kenttää erottamaan tulevat, menneet ja peruuntuneet näytökset.
@@ -474,6 +476,7 @@ Ennen tiedostojen muodostamista ja julkaisemista varmista seuraavat asiat:
 - Elokuvan TMDB- ja IMDb-tunnisteet on selvitetty mahdollisuuksien mukaan.
 - TMDB- ja IMDb-tunnisteet vastaavat oikeaa elokuvaa.
 - Epävarmat tunnisteet on jätetty arvoon `null`.
+- Näytössalin nimi tai numero on merkitty `venue.screening`-kenttään, jos se on saatavilla.
 - Linkit johtavat mahdollisimman suoraan näytöksen tietoihin.
 - RSS:n paikkakuntaryhmittely ja järjestys ovat oikein.
 - Pääkaupunkiseutu on yksi ryhmä ja esitetään ensimmäisenä.
