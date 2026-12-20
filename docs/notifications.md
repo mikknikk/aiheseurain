@@ -22,3 +22,7 @@ Luo palvelimelle tiedosto `/home/aiheseurain/aiheseurain/notifications.local.jso
 Lähettäjä ei käynnisty ilman asetustiedostoa. Tarkista deployn onnistuminen ja cron-ajastus palvelimella. Lähetysjono ja yritykset tallennetaan SQLiteen. Viiden epäonnistuneen yrityksen jälkeen ilmoitus merkitään epäonnistuneeksi.
 
 Ensimmäinen käsittely ei lähetä vanhoja ilmoituksia. Tarkista säännöt Valvomosta ennen seuraavaa aineistopäivitystä.
+
+## Testi-ilmoitukset
+
+Aseta halutun webhookin arvoksi `"testi"` tiedostossa `notifications.local.json` (esimerkiksi `"elokuvat": "testi"`). Myös Valvomossa valittu webhook-tunnus `testi` toimii ilman erillistä asetusta. Testi-ilmoitus tallennetaan kansioon `/home/aiheseurain/aiheseurain/test_notifications` jonotunnukseen perustuvana JSON-tiedostona. Se ei lähde Discordiin eikä saa tilaa `sent`, vaan tilan `test`. Testitapahtuma käsitellään vain kerran; webhookin vaihtaminen ei lähetä vanhoja testitapahtumia automaattisesti.
