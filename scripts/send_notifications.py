@@ -43,13 +43,13 @@ def main():
     with sqlite3.connect(args.database, timeout=5) as db:
         # Serialize workers, including the delivery attempt.
         db.execute("BEGIN IMMEDIATE")
-        test_dir = args.config.parent / "test_notifications"
+        test_dir = args.config.parent.parent / "test_notifications"
         # Test mode never consumes the queue. Reactivate rows from the older test implementation.
         db.execute("UPDATE notification_queue SET status='pending' WHERE status='test'")
         rows = db.execute("SELECT id,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
         for ident, channel, payload in rows:
             try:
-                result = send(channel, json.loads(payload), config, args.config.parent / "test_notifications", ident)
+                result = send(channel, json.loads(payload), config, test_dir, ident)
             except Exception:
                 db.execute("UPDATE notification_queue SET attempts=attempts+1, status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (ident,))
             else:
