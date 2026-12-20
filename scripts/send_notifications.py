@@ -3,28 +3,20 @@
 import argparse
 import json
 import sqlite3
-import subprocess
 import urllib.request
-from email.message import EmailMessage
 from pathlib import Path
 
 
 def send(channel, payload, config):
     title = payload.get("title") or payload.get("film", {}).get("title") or payload.get("film_id") or "Aiheseurain"
     body = json.dumps(payload, ensure_ascii=False, indent=2)
-    if channel == "discord":
-        url = config["discord_webhook"]
+    if channel.startswith("discord:"):
+        name = channel.split(":", 1)[1]
+        url = config["discord_webhooks"][name]
         data = json.dumps({"content": (str(title) + "\n" + body)[:1900], "allowed_mentions": {"parse": []}}).encode()
         request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "User-Agent": "Aiheseurain/1.0"})
         with urllib.request.urlopen(request, timeout=20) as response:
             response.read()
-    elif channel == "email":
-        message = EmailMessage()
-        message["From"] = config["email_from"]
-        message["To"] = config["email_to"]
-        message["Subject"] = "Aiheseurain: " + str(title).replace("\n", " ").replace("\r", " ")[:150]
-        message.set_content(body)
-        subprocess.run(["/usr/sbin/sendmail", "-t", "-i"], input=message.as_bytes(), check=True, timeout=30)
     else:
         raise ValueError("Unknown notification channel")
 
