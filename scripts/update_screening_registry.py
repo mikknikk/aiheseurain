@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Merge one archived screening-monitor delivery into a per-topic registry."""
+"""Merge schema 1.0 deliveries into a normalized schema 2.0 registry."""
 import argparse
-import hashlib
 import json
-from datetime import datetime
+import re
+import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 def load(path):
@@ -12,78 +14,101 @@ def load(path):
 
 
 def timestamp(value):
-    if not isinstance(value, str):
-        raise ValueError("Expected an ISO 8601 timestamp")
-    parsed = datetime.fromisoformat(value)
-    if parsed.tzinfo is None:
+    dt = datetime.fromisoformat(value)
+    if dt.tzinfo is None:
         raise ValueError("Timestamp must include a timezone")
-    return parsed
+    return dt
 
 
-def identity(row):
-    # Source IDs are scoped to their source; do not assume global uniqueness.
-    source_id = row.get("screening_id")
-    sources = row.get("sources") or []
-    if source_id and sources:
-        from urllib.parse import urlsplit
-        hosts = sorted({urlsplit(s["url"]).netloc.lower() for s in sources if s.get("url")})
-        if hosts:
-            return ("source", hosts[0], str(source_id))
-    film = row.get("film") or {}
-    venue = row.get("venue") or {}
-    start = row.get("starts_at")
-    title = film.get("tmdb_id") or film.get("imdb_id") or film.get("original_title") or film.get("title")
-    if not (title and venue.get("name") and venue.get("municipality") and start):
-        return None
-    return ("slot", str(title).casefold(), str(venue["name"]).casefold(),
-            str(venue["municipality"]).casefold(), timestamp(start).isoformat())
+def slug(value):
+    value = unicodedata.normalize("NFKD", str(value)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
 
 
-def key_for(row):
-    ident = identity(row)
-    if ident is None:
-        return None
-    return hashlib.sha256(json.dumps(ident, ensure_ascii=False).encode()).hexdigest()
+def key(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
-def merge(delivery, registry, topic):
-    if delivery.get("schema_version") != "1.0" or delivery.get("topic_id") != topic or delivery.get("task_type_id") != "screening-monitor":
-        raise ValueError("Invalid screening delivery identity or schema version")
-    rows = delivery.get("screenings")
-    if not isinstance(rows, list):
-        raise ValueError("screenings must be an array")
-    if registry.get("schema_version") != "1.0" or registry.get("topic_id") != topic or not isinstance(registry.get("screenings"), list):
-        raise ValueError("Invalid registry")
-    result = list(registry["screenings"])
-    index = {}
-    for i, row in enumerate(result):
-        key = key_for(row)
-        if key is not None:
-            if key in index:
-                raise ValueError("Duplicate registry identity")
-            index[key] = i
+def empty(topic):
+    return {"schema_version": "2.0", "topic_id": topic, "films": {},
+            "venues": {}, "halls": {}, "screenings": {}}
+
+
+def put(collection, ident, data):
+    collection[ident] = {**collection.get(ident, {}),
+                         **{k: v for k, v in data.items() if v is not None and v != ""}}
+
+
+def merge_rows(rows, registry):
     for row in rows:
         if not isinstance(row, dict) or not isinstance(row.get("film"), dict) or not isinstance(row.get("venue"), dict):
             raise ValueError("Invalid screening record")
         if row.get("status") not in ("scheduled", "completed", "cancelled", "unknown"):
             raise ValueError("Invalid screening status")
-        observed = timestamp(row.get("observed_at"))
-        if row.get("starts_at") is not None:
-            timestamp(row["starts_at"])
-        key = key_for(row)
-        if key is None:
-            # No reliable identity: retain exact observations without guessing.
-            if row not in result:
-                result.append(row)
-            continue
-        if key not in index:
-            index[key] = len(result)
-            result.append(row)
+        observed = timestamp(row["observed_at"])
+        start = timestamp(row["starts_at"]) if row.get("starts_at") else None
+        film = row["film"]
+        if film.get("tmdb_id"):
+            fid = "tmdb-" + str(film["tmdb_id"])
+        elif film.get("imdb_id"):
+            fid = "imdb-" + str(film["imdb_id"])
         else:
-            i = index[key]
-            if observed >= timestamp(result[i].get("observed_at")):
-                result[i] = row
-    return {**registry, "screenings": result}
+            title = film.get("original_title") or film.get("title")
+            if not title:
+                raise ValueError("Film title required")
+            fid = "film-" + key([title, film.get("year")])
+        venue = row["venue"]
+        name, municipality = venue.get("name") or "", venue.get("municipality") or ""
+        match = re.search(r",\s*(?:sali|hall)\s+(\d+)\s*$", name, re.I)
+        hall = "Sali " + match.group(1) if match else None
+        if match:
+            name = name[:match.start()].strip()
+        suffix = " " + municipality
+        if municipality and name.casefold().endswith(suffix.casefold()):
+            name = name[:-len(suffix)].strip()
+        if not slug(name) or not slug(municipality):
+            raise ValueError("Venue name and municipality required")
+        vid = slug(name) + "--" + slug(municipality)
+        hid = vid + "--" + slug(hall) if hall else None
+        put(registry["films"], fid, film)
+        put(registry["venues"], vid, {**venue, "name": name, "municipality": municipality})
+        if hid:
+            put(registry["halls"], hid, {"venue_id": vid, "name": hall})
+        urls = dict(row.get("urls") or {})
+        film_url = urls.pop("film", None)
+        if film_url:
+            put(registry["films"], fid, {"url": film_url})
+        source_id = row.get("screening_id")
+        hosts = sorted({urlsplit(s["url"]).netloc.lower() for s in row.get("sources", []) if s.get("url")})
+        if source_id and hosts:
+            identity = ["source", hosts[0], str(source_id)]
+        elif start:
+            identity = ["slot", fid, vid, start.astimezone(timezone.utc).isoformat()]
+        else:
+            identity = ["observation", row]
+        sid = key(identity)
+        data = {k: v for k, v in row.items() if k not in ("film", "venue", "urls")}
+        data.update(film_id=fid, venue_id=vid, hall_id=hid, urls=urls)
+        old = registry["screenings"].get(sid)
+        if old is None or observed >= timestamp(old["observed_at"]):
+            if old and not hid:
+                data["hall_id"] = old.get("hall_id")
+            registry["screenings"][sid] = data
+    return registry
+
+
+def merge(delivery, registry, topic):
+    if delivery.get("schema_version") != "1.0" or delivery.get("topic_id") != topic or delivery.get("task_type_id") != "screening-monitor":
+        raise ValueError("Invalid delivery identity or schema")
+    if registry.get("topic_id") != topic:
+        raise ValueError("Invalid registry topic")
+    if registry.get("schema_version") == "1.0":
+        registry = merge_rows(registry["screenings"], empty(topic))
+    if registry.get("schema_version") != "2.0":
+        raise ValueError("Invalid registry schema")
+    if not isinstance(delivery.get("screenings"), list):
+        raise ValueError("screenings must be an array")
+    return merge_rows(delivery["screenings"], registry)
 
 
 def main():
@@ -92,20 +117,14 @@ def main():
     parser.add_argument("--topic", required=True)
     parser.add_argument("--root", type=Path, default=Path("data"))
     args = parser.parse_args()
-    import re
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.topic):
         raise ValueError("Invalid topic")
     if not args.delivery.is_file():
         print("No screening data in delivery.")
         return
     target = args.root / args.topic / "screenings.json"
-    registry = load(target) if target.exists() else {
-        "schema_version": "1.0", "topic_id": args.topic, "screenings": []
-    }
+    registry = load(target) if target.exists() else empty(args.topic)
     updated = merge(load(args.delivery), registry, args.topic)
-    if updated == registry:
-        print("Registry unchanged.")
-        return
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
