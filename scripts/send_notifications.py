@@ -7,9 +7,16 @@ import urllib.request
 from pathlib import Path
 
 
-def send(channel, payload, config):
+def send(channel, payload, config, test_dir, queue_id):
     title = payload.get("title") or payload.get("film", {}).get("title") or payload.get("film_id") or "Aiheseurain"
     body = json.dumps(payload, ensure_ascii=False, indent=2)
+    if channel == "discord:testi" or channel == "testi":
+        test_dir.mkdir(parents=True, exist_ok=True)
+        target = test_dir / ("notification-" + str(queue_id) + ".json")
+        temporary = target.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        temporary.replace(target)
+        return "test"
     if channel.startswith("discord:"):
         name = channel.split(":", 1)[1]
         url = config["discord_webhooks"][name]
@@ -19,6 +26,7 @@ def send(channel, payload, config):
             response.read()
     else:
         raise ValueError("Unknown notification channel")
+    return "sent"
 
 
 def main():
@@ -35,11 +43,11 @@ def main():
         rows = db.execute("SELECT id,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
         for ident, channel, payload in rows:
             try:
-                send(channel, json.loads(payload), config)
+                result = send(channel, json.loads(payload), config, args.config.parent / "test_notifications", ident)
             except Exception:
                 db.execute("UPDATE notification_queue SET attempts=attempts+1, status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (ident,))
             else:
-                db.execute("UPDATE notification_queue SET attempts=attempts+1,status='sent' WHERE id=?", (ident,))
+                db.execute("UPDATE notification_queue SET attempts=attempts+1,status=? WHERE id=?", (result, ident))
 
 
 if __name__ == "__main__":
