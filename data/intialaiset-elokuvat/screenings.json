@@ -100,7 +100,7 @@
   },
   "screenings": {
     "[\"slot\",\"tmdb-656908\",\"plaza--oulu\",\"2026-11-17T16:50:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "37d90f5b-7962-4684-9e5c-2d11f3673549",
       "starts_at": "2026-11-17T18:50:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -126,7 +126,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--turku\",\"2026-11-17T17:10:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "188c9e4f-0f28-4f24-b847-ab1889b9fb6f",
       "starts_at": "2026-11-17T19:10:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -152,7 +152,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"plevna--tampere\",\"2026-11-17T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "17bcd404-9214-4984-afe6-8826dd0fbeac",
       "starts_at": "2026-11-17T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -178,7 +178,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-17T17:45:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "482ce243-60a4-453b-ae3c-85304780ce3f",
       "starts_at": "2026-11-17T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -204,7 +204,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-itis--helsinki\",\"2026-11-17T18:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "521f8ff4-ee2f-4c2e-a943-0cadb0ae7a54",
       "starts_at": "2026-11-17T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -230,7 +230,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"biorex-tripla--helsinki\",\"2026-11-18T17:45:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "52ba6400-194f-49ec-a96b-18f6448778c9",
       "starts_at": "2026-11-18T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -258,7 +258,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-18T18:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "0b248690-a083-4057-92b2-d990a44f81ec",
       "starts_at": "2026-11-18T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -284,7 +284,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-19T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "92c72360-2a13-4c52-9bc3-e238e44ec03a",
       "starts_at": "2026-11-19T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -310,7 +310,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-21T11:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "f8017c76-ed8e-4613-8861-831aadc0cd78",
       "starts_at": "2026-11-21T13:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -336,7 +336,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-22T12:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "d0633fc2-54b1-4f1e-800f-e0701b8f544c",
       "starts_at": "2026-11-22T14:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -362,7 +362,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"plevna--tampere\",\"2026-11-22T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "bc910a04-a1b4-4c90-90fb-fd013f1df357",
       "starts_at": "2026-11-22T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -388,7 +388,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--turku\",\"2026-11-22T17:45:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "a06f041e-ba4b-4a54-bdaa-9c1d974d57cc",
       "starts_at": "2026-11-22T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -414,7 +414,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-itis--helsinki\",\"2026-11-22T18:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "4dc87cea-b000-44d7-9c3e-e60482b08914",
       "starts_at": "2026-11-22T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -440,7 +440,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"omena--espoo\",\"2026-11-22T18:15:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "93427e2f-105c-46be-82e5-0b2194b965fc",
       "starts_at": "2026-11-22T20:15:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -466,7 +466,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-23T16:45:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "127766fb-f10c-4650-afaa-8b36b66d18cd",
       "starts_at": "2026-11-23T18:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -492,7 +492,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-24T16:45:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "d7e77fae-bd7b-4b04-ad51-d61999169b0e",
       "starts_at": "2026-11-24T18:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -518,7 +518,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-28T11:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "723b03d5-4a64-4367-90ea-404eb7d2f004",
       "starts_at": "2026-11-28T13:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -544,7 +544,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-29T11:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "fd910540-1788-4d30-ba14-2d4df99b4192",
       "starts_at": "2026-11-29T13:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -570,7 +570,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--turku\",\"2026-11-29T16:55:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "7052caeb-d3e8-4106-be09-e4a270f654f4",
       "starts_at": "2026-11-29T18:55:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -596,7 +596,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-itis--helsinki\",\"2026-11-29T18:20:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "9d416de1-bd52-4b35-bbe8-0fd6fd44788a",
       "starts_at": "2026-11-29T20:20:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -622,7 +622,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-30T11:50:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "5c0fc241-cd79-4c52-9682-e207d2d6704f",
       "starts_at": "2026-11-30T13:50:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -648,7 +648,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-12-01T11:50:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "74192466-6a24-4507-890c-f07e93aadaf5",
       "starts_at": "2026-12-01T13:50:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -674,7 +674,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-12-02T11:50:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "2961d399-cfcd-4aba-a6be-7a5307b9d27f",
       "starts_at": "2026-12-02T13:50:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -700,7 +700,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-12-03T11:50:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "1ae63008-8575-4e20-aa8a-05a142aa797c",
       "starts_at": "2026-12-03T13:50:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -736,7 +736,7 @@
       }
     },
     "[\"source\",\"mmd.bretbernhoft.com\",\"1150-9743\"]": {
-      "screening_id": "1150-9743",
+      "screening_id": "cd6f860a-47aa-41eb-9b91-272a59ecbb53",
       "starts_at": "2026-12-18T19:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
@@ -766,10 +766,11 @@
       "urls": {
         "screening": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1150&showtimeId=1150-9743"
-      }
+      },
+      "source_screening_id": "1150-9743"
     },
     "[\"slot\",\"tmdb-656908\",\"kino-myyri--vantaa\",\"2026-11-07T16:45:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "bcd6ad1e-3a4b-4910-a081-ef99f408606d",
       "starts_at": "2026-11-07T18:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -800,7 +801,7 @@
       }
     },
     "[\"slot\",\"imdb-tt38192494\",\"kino-myyri--vantaa\",\"2026-11-09T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "326c0eb0-751d-4141-85af-593dc100c249",
       "starts_at": "2026-11-09T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -836,7 +837,7 @@
       }
     },
     "[\"slot\",\"imdb-tt38192494\",\"kino-myyri--vantaa\",\"2026-11-13T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "5b22d636-641e-4469-b0ea-911db95fad52",
       "starts_at": "2026-11-13T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -867,7 +868,7 @@
       }
     },
     "[\"slot\",\"tmdb-33544\",\"kino-kilta--turku\",\"2026-11-16T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "adaae104-7b17-4142-8508-3983a1938018",
       "starts_at": "2026-11-16T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "completed",
@@ -902,7 +903,7 @@
       }
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-scala--kuopio\",\"2026-12-18T17:00:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "a0500bfc-d8e2-4265-9916-683a4a39a3b2",
       "starts_at": "2026-12-18T19:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
@@ -935,7 +936,7 @@
       }
     },
     "[\"slot\",\"tmdb-1504729\",\"kino-myyri--vantaa\",\"2026-12-27T17:30:00+00:00\"]": {
-      "screening_id": null,
+      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992",
       "starts_at": "2026-12-27T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
