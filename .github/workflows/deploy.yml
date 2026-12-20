@@ -1,4 +1,5 @@
 name: Deploy main branch to server
+# Deploys repository content and the separately located tasks/data-repository directories.
 
 on:
   push:
