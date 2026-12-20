@@ -89,27 +89,54 @@ def events(feeds, data):
 
 
 def process(db, feeds, data):
-    # Collect and parse everything before committing any changes.
+    # Parse all source data before changing the database.
     observed = list(events(feeds, data))
     with db:
-        initialized = db.execute("SELECT 1 FROM notification_state WHERE name='initialized'").fetchone()
-        rules = db.execute("SELECT event_type, topic_id, channel FROM notification_rules WHERE enabled=1").fetchall()
+        rules = db.execute(
+            "SELECT event_type, topic_id, channel FROM notification_rules WHERE enabled=1"
+        ).fetchall()
+        # Establish a baseline separately for each event type and topic when its
+        # first enabled rule becomes active. This also handles rules added later.
         for key, kind, topic, payload in observed:
-            inserted = db.execute("INSERT OR IGNORE INTO notification_seen(event_key) VALUES (?)", (key,)).rowcount
-            if not inserted:
+            channels = {
+                channel for event_type, topic_id, channel in rules
+                if event_type == kind and (not topic_id or topic_id == topic)
+            }
+            if not channels:
                 continue
-            if not initialized:
-                # Suppress historical publications. Upcoming screenings remain relevant.
+
+            baseline_key = "baseline:" + kind + ":" + topic
+            baseline = db.execute(
+                "SELECT 1 FROM notification_state WHERE name=?", (baseline_key,)
+            ).fetchone() is None
+
+            inserted = db.execute(
+                "INSERT OR IGNORE INTO notification_seen(event_key) VALUES (?)", (key,)
+            ).rowcount
+
+            if baseline:
+                # Publications already present when a rule is first enabled are
+                # historical. Upcoming screenings are still actionable.
                 if kind == "publication-created":
                     continue
                 if kind == "screening-created" and not screening_is_future(payload.get("screening", {})):
                     continue
-            channels = {channel for event_type, topic_id, channel in rules
-                        if event_type == kind and (not topic_id or topic_id == topic)}
+                # movie-first-screening events are yielded only for films with
+                # at least one upcoming scheduled screening.
+            elif not inserted:
+                continue
+
             for channel in channels:
-                db.execute("INSERT OR IGNORE INTO notification_queue(event_key,channel,payload) VALUES (?,?,?)",
-                           (key, channel, json.dumps(payload, ensure_ascii=False)))
-        db.execute("INSERT OR IGNORE INTO notification_state(name,value) VALUES ('initialized','1')")
+                db.execute(
+                    "INSERT OR IGNORE INTO notification_queue(event_key,channel,payload) VALUES (?,?,?)",
+                    (key, channel, json.dumps(payload, ensure_ascii=False))
+                )
+
+            if baseline:
+                db.execute(
+                    "INSERT OR IGNORE INTO notification_state(name,value) VALUES (?, '1')",
+                    (baseline_key,)
+                )
 
 
 def main():
