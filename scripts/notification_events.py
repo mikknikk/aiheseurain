@@ -4,6 +4,8 @@
 Run after a complete deploy. The first run establishes a baseline.
 """
 import argparse
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import json
 import sqlite3
 import xml.etree.ElementTree as ET
@@ -31,6 +33,28 @@ def schema(db):
     """)
 
 
+def screening_is_future(screening):
+    """Return whether a screening has a parseable future start time in Helsinki."""
+    helsinki = ZoneInfo("Europe/Helsinki")
+    now = datetime.now(helsinki)
+    value = None
+    for key in ("starts_at", "start_at", "start_time", "datetime", "date_time"):
+        if screening.get(key):
+            value = screening[key]
+            break
+    if not value and screening.get("date") and screening.get("time"):
+        value = str(screening["date"]) + "T" + str(screening["time"])
+    if not value:
+        return False
+    try:
+        start = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=helsinki)
+        return start > now
+    except (TypeError, ValueError):
+        return False
+
+
 def events(feeds, data):
     for path in sorted(feeds.glob("*/*.xml")):
         root = ET.parse(path).getroot()
@@ -46,18 +70,19 @@ def events(feeds, data):
         if registry.get("schema_version") != "2.0":
             continue
         topic = registry["topic_id"]
-        screened_films = set()
+        upcoming_films = set()
         for screening in registry["screenings"].values():
             sid = screening.get("screening_id")
             fid = screening.get("film_id")
             if not sid or not fid or screening.get("status") != "scheduled":
                 continue
-            screened_films.add(fid)
+            if screening_is_future(screening):
+                upcoming_films.add(fid)
             film = registry["films"].get(fid, {})
             yield ("screening-created:" + topic + ":" + sid, "screening-created", topic,
                    {"topic_id": topic, "screening_id": sid, "film_id": fid, "film": film,
                     "screening": screening, "venue": registry["venues"].get(screening.get("venue_id"), {})})
-        for fid in sorted(screened_films):
+        for fid in sorted(upcoming_films):
             film = registry["films"].get(fid, {})
             yield ("movie-first-screening:" + topic + ":" + fid, "movie-first-screening", topic,
                    {"topic_id": topic, "film_id": fid, "film": film})
@@ -71,8 +96,14 @@ def process(db, feeds, data):
         rules = db.execute("SELECT event_type, topic_id, channel FROM notification_rules WHERE enabled=1").fetchall()
         for key, kind, topic, payload in observed:
             inserted = db.execute("INSERT OR IGNORE INTO notification_seen(event_key) VALUES (?)", (key,)).rowcount
-            if not inserted or not initialized:
+            if not inserted:
                 continue
+            if not initialized:
+                # Suppress historical publications. Upcoming screenings remain relevant.
+                if kind == "publication-created":
+                    continue
+                if kind == "screening-created" and not screening_is_future(payload.get("screening", {})):
+                    continue
             channels = {channel for event_type, topic_id, channel in rules
                         if event_type == kind and (not topic_id or topic_id == topic)}
             for channel in channels:
