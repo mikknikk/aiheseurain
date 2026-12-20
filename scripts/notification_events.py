@@ -47,6 +47,9 @@ def screening_is_future(screening):
         return False
     try:
         iso_value = str(value).replace("Z", "+00:00")
+        # Python 3.6's strptime requires offsets without the colon.
+        if len(iso_value) >= 6 and iso_value[-6] in "+-" and iso_value[-3] == ":":
+            iso_value = iso_value[:-3] + iso_value[-2:]
         try:
             start = datetime.fromisoformat(iso_value)
         except (AttributeError, ValueError):
