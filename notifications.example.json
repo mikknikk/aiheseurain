@@ -1,8 +1,0 @@
-{
-  "discord_webhooks": {
-    "julkaisut": "REPLACE_WITH_DISCORD_WEBHOOK_URL",
-    "naytokset": "REPLACE_WITH_DISCORD_WEBHOOK_URL",
-    "uudet-elokuvat": "REPLACE_WITH_DISCORD_WEBHOOK_URL",
-    "testi": "testi"
-  }
-}
