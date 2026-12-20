@@ -15,9 +15,10 @@ def send(channel, payload, config, test_dir, queue_id, force_test=False):
     if force_test or channel == "testi" or name == "testi" or url == "testi":
         test_dir.mkdir(parents=True, exist_ok=True)
         target = test_dir / ("notification-" + str(queue_id) + ".json")
-        temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(target)
+        if not target.is_file():
+            temporary = target.with_suffix(".tmp")
+            temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
         if not url:
@@ -43,11 +44,8 @@ def main():
         # Serialize workers, including the delivery attempt.
         db.execute("BEGIN IMMEDIATE")
         test_dir = args.config.parent / "test_notifications"
-        # Test records remain in the queue; recreate deleted files locally only.
-        tests = db.execute("SELECT id,channel,payload FROM notification_queue WHERE status='test' ORDER BY id").fetchall()
-        for ident, channel, payload in tests:
-            if not (test_dir / ("notification-" + str(ident) + ".json")).is_file():
-                send(channel, json.loads(payload), config, test_dir, ident, force_test=True)
+        # Test mode never consumes the queue. Reactivate rows from the older test implementation.
+        db.execute("UPDATE notification_queue SET status='pending' WHERE status='test'")
         rows = db.execute("SELECT id,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
         for ident, channel, payload in rows:
             try:
@@ -55,7 +53,8 @@ def main():
             except Exception:
                 db.execute("UPDATE notification_queue SET attempts=attempts+1, status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (ident,))
             else:
-                db.execute("UPDATE notification_queue SET attempts=attempts+1,status=? WHERE id=?", (result, ident))
+                if result == "sent":
+                    db.execute("UPDATE notification_queue SET attempts=attempts+1,status='sent' WHERE id=?", (ident,))
 
 
 if __name__ == "__main__":
