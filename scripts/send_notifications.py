@@ -40,7 +40,7 @@ def main():
     if not args.database.is_file():
         parser.error("Database must already exist")
     config = json.loads(args.config.read_text(encoding="utf-8"))
-    with sqlite3.connect(args.database, timeout=5) as db:
+    with sqlite3.connect(str(args.database), timeout=5) as db:
         # Serialize workers, including the delivery attempt.
         db.execute("BEGIN IMMEDIATE")
         test_dir = args.config.parent.parent / "test_notifications"
