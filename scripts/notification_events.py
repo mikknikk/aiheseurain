@@ -95,18 +95,18 @@ def process(db, feeds, data):
         rules = db.execute(
             "SELECT event_type, topic_id, channel FROM notification_rules WHERE enabled=1"
         ).fetchall()
+        topics = {path.parent.name for path in feeds.glob("*/*.xml")}
+        topics.update(path.parent.name for path in data.glob("*/screenings.json"))
         baseline_scopes = set()
-        for _, kind, topic, _ in observed:
-            matching = any(
-                event_type == kind and (not topic_id or topic_id == topic)
-                for event_type, topic_id, _ in rules
-            )
-            state_key = "baseline:" + kind + ":" + topic
-            exists = db.execute(
-                "SELECT 1 FROM notification_state WHERE name=?", (state_key,)
-            ).fetchone()
-            if matching and not exists:
-                baseline_scopes.add((kind, topic))
+        for event_type, topic_id, _ in rules:
+            rule_topics = {topic_id} if topic_id else topics
+            for topic in rule_topics:
+                state_key = "baseline:" + event_type + ":" + topic
+                exists = db.execute(
+                    "SELECT 1 FROM notification_state WHERE name=?", (state_key,)
+                ).fetchone()
+                if not exists:
+                    baseline_scopes.add((event_type, topic))
 
         for key, kind, topic, payload in observed:
             channels = {
