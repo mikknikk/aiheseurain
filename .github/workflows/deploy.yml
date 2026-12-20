@@ -34,7 +34,7 @@ jobs:
           KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Deploy repository files
@@ -54,21 +54,21 @@ jobs:
 
           # Deploy the rest of the repository to the configured root.
           # The repository's data/ and tasks/ are deployed separately below.
-          rsync -avz \\
-            --exclude='/.git/' \\
-            --exclude='/data/' \\
-            --exclude='/tasks/' \\
-            -e "$SSH" \\
+          rsync -avz \
+            --exclude='/.git/' \
+            --exclude='/data/' \
+            --exclude='/tasks/' \
+            -e "$SSH" \
             ./ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/"
 
           # Deploy version-controlled task configuration and state files.
-          rsync -avz \\
-            -e "$SSH" \\
+          rsync -avz \
+            -e "$SSH" \
             ./tasks/ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/tasks/"
 
           # Deploy repository data outside the server's SQLite data directory.
-          rsync -avz \\
-            -e "$SSH" \\
+          rsync -avz \
+            -e "$SSH" \
             ./data/ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/data-repository/"
 
       - name: Process notification events
@@ -79,7 +79,7 @@ jobs:
           REMOTE_USER: ${{ secrets.REMOTE_USER }}
         run: |
           set -euo pipefail
-          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \\
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
             "python3 '$REMOTE_PATH/scripts/notification_events.py' --database '$REMOTE_PATH/data/database.sqlite3' --feeds '$REMOTE_PATH/public/feeds' --data '$REMOTE_PATH/data-repository'"
 
       - name: Install notification worker schedule
@@ -90,5 +90,5 @@ jobs:
           REMOTE_USER: ${{ secrets.REMOTE_USER }}
         run: |
           set -euo pipefail
-          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \\
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
             "sh '$REMOTE_PATH/scripts/install-notification-cron.sh'"
