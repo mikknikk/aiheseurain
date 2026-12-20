@@ -71,6 +71,9 @@ jobs:
             -e "$SSH" \
             ./data/ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/data-repository/"
 
+          # Migrate the private notification config before any API or worker uses it.
+          $SSH "$REMOTE_USER@$REMOTE_HOST" "mkdir -p '$REMOTE_PATH/config'; if [ -f '$REMOTE_PATH/notifications.local.json' ] && [ ! -e '$REMOTE_PATH/config/notifications.local.json' ]; then mv '$REMOTE_PATH/notifications.local.json' '$REMOTE_PATH/config/notifications.local.json'; fi; if [ -f '$REMOTE_PATH/config/notifications.local.json' ]; then chmod 600 '$REMOTE_PATH/config/notifications.local.json'; fi"
+
       - name: Process notification events
         env:
           REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
