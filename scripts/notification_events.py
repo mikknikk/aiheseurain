@@ -165,7 +165,7 @@ def main():
     args = parser.parse_args()
     if not args.database.is_file() or not args.feeds.is_dir() or not args.data.is_dir():
         parser.error("Database and both source directories must already exist")
-    with sqlite3.connect(args.database, timeout=5) as db:
+    with sqlite3.connect(str(args.database), timeout=5) as db:
         schema(db)
         process(db, args.feeds, args.data)
 
