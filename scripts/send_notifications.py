@@ -10,16 +10,18 @@ from pathlib import Path
 def send(channel, payload, config, test_dir, queue_id):
     title = payload.get("title") or payload.get("film", {}).get("title") or payload.get("film_id") or "Aiheseurain"
     body = json.dumps(payload, ensure_ascii=False, indent=2)
-    if channel == "discord:testi" or channel == "testi":
+    name = channel.split(":", 1)[1] if channel.startswith("discord:") else None
+    url = config.get("discord_webhooks", {}).get(name) if name else None
+    if channel == "testi" or name == "testi" or url == "testi":
         test_dir.mkdir(parents=True, exist_ok=True)
         target = test_dir / ("notification-" + str(queue_id) + ".json")
         temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
-        name = channel.split(":", 1)[1]
-        url = config["discord_webhooks"][name]
+        if not url:
+            raise ValueError("Missing Discord webhook")
         data = json.dumps({"content": (str(title) + "\n" + body)[:1900], "allowed_mentions": {"parse": []}}).encode()
         request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "User-Agent": "Aiheseurain/1.0"})
         with urllib.request.urlopen(request, timeout=20) as response:
