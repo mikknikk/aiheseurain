@@ -71,6 +71,7 @@ Jokaisesta näytöksestä pyritään selvittämään seuraavat tiedot:
 - näytöksen päivämäärä ja alkamisaika
 - paikkakunta
 - näytöspaikan nimi
+- näytössalin nimi tai numero, jos saatavilla
 - näytöspaikan osoite, jos saatavilla
 - elokuvan puhekieli
 - tekstityskielet
@@ -136,6 +137,9 @@ Esimerkkejä:
 | espanja | `es` |
 | venäjä | `ru` |
 | kiina | `zh` |
+| hindi | `hi` |
+| telugu | `te` |
+| tamili | `ta` |
 
 Puhekieli tallennetaan yhtenä kielikoodina tai arvona `null`, jos tieto ei ole saatavilla.
 
