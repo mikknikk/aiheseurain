@@ -46,16 +46,19 @@ def events(feeds, data):
         if registry.get("schema_version") != "2.0":
             continue
         topic = registry["topic_id"]
+        screened_films = set()
         for screening in registry["screenings"].values():
             sid = screening.get("screening_id")
             fid = screening.get("film_id")
             if not sid or not fid or screening.get("status") != "scheduled":
                 continue
+            screened_films.add(fid)
             film = registry["films"].get(fid, {})
             yield ("screening-created:" + topic + ":" + sid, "screening-created", topic,
                    {"topic_id": topic, "screening_id": sid, "film_id": fid, "film": film,
                     "screening": screening, "venue": registry["venues"].get(screening.get("venue_id"), {})})
-        for fid, film in registry["films"].items():
+        for fid in sorted(screened_films):
+            film = registry["films"].get(fid, {})
             yield ("movie-first-screening:" + topic + ":" + fid, "movie-first-screening", topic,
                    {"topic_id": topic, "film_id": fid, "film": film})
 
