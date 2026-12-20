@@ -17,7 +17,7 @@ def send(channel, payload, config, test_dir, queue_id, force_test=False):
         target = test_dir / ("notification-" + str(queue_id) + ".json")
         if not target.is_file():
             temporary = target.with_suffix(".tmp")
-            temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            temporary.write_text(json.dumps({"channel": channel, "content": (str(title) + "\n" + body)[:1900], "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
