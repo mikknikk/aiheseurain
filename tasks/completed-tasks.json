@@ -1371,5 +1371,11 @@
     "topic_id": "avaruus",
     "task_type_id": "news-report",
     "published_at": "2026-12-20T06:55:12+02:00"
+  },
+  {
+    "task_id": "tolkien_news-report_2026-12-20T06-55-15+0200",
+    "topic_id": "tolkien",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-20T06:56:10+02:00"
   }
 ]
