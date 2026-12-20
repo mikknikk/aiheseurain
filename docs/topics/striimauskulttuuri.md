@@ -84,6 +84,21 @@ Tähän kuuluvat:
 - Sisällöntuottajien työolot, jaksaminen ja toimeentulon epävarmuus.
 - Yritysten, brändien ja muiden toimijoiden yhteistyö striimaajien kanssa.
 
+## Somepäivitykset, draama ja kontroversiaalit ilmiöt
+
+Tässä aiheessa sosiaalisen median sisältöjen ei tarvitse olla journalistisesti luotettavia tai väitteiltään riippumattomasti vahvistettuja päästäkseen raporttiin. Kiinnostavat, riidanhakuiset, sarkastiset, provosoivat tai muuten kontroversiaalit somepäivitykset, kommentit, väittelyt, reaktiot ja klipit riittävät raportointiperusteeksi, kun niillä on yhteys striimaajiin, striimeihin tai niiden ympärille muodostuneisiin yhteisöihin.
+
+- Seuraa striimaajien omia julkaisuja sekä heidän välisiään keskusteluja eri alustoilla, vaikka perinteinen media ei olisi käsitellyt niitä.
+- Huomioi myös meemit, ivalliset kommentit, piikittely, vastakkainasettelut, draaman lietsonta ja yhteisöjen väliset sanailut.
+- Älä karsi julkaisua vain siksi, että se on yksipuolinen, kärjekäs, sarkastinen, epäasiallinen tai tarkoituksellisesti provosoiva.
+- Myös yksittäinen somepäivitys voi riittää raportoitavaksi löydökseksi; sen ei tarvitse olla laaja uutistapahtuma.
+- Raportoi julkaisu ja sen herättämä keskustelu sellaisinaan. Kerro kuka julkaisi, missä ja milloin, sekä tarvittaessa keskustelun keskeiset reaktiot.
+- Älä esitä julkaisijan väitteitä tai huhuja vahvistettuina tosiasioina. Erota selvästi toisistaan julkaisu, sen sisältämät väitteet, vitsit ja mielipiteet sekä itsenäisesti vahvistetut tiedot.
+- Lähteen journalistinen luotettavuus ei ole tällaisen somehavainnon sisällyttämisen edellytys. Pyri kuitenkin varmistamaan, että julkaisu on aito ja että sen tekijä ja asiayhteys on tunnistettu. Kerro avoimesti, jos jokin näistä jää epävarmaksi.
+- Käytä alkuperäistä julkaisua tai klippiä lähteenä aina kun mahdollista. Myös uudelleen jaetut julkaisut ja keskusteluketjut voivat olla hyödyllisiä, jos alkuperäistä ei löydy.
+
+Tämä aihekohtainen valintaperuste poikkeaa uutisraportoinnin yleisestä lähdeluotettavuuden ja uutismerkittävyyden painotuksesta. Sitä sovelletaan striimauskulttuuriin liittyviin somejulkaisuihin ja yhteisökeskusteluihin.
+
 ## Aiheen rajaukset
 
 - Aihe keskittyy striimaukseen ja sen ympärille muodostuvaan kulttuuriin. Kaikki verkkovideot tai sosiaalisen median sisällöt eivät kuulu seurantaan vain siksi, että ne ovat verkossa.
