@@ -32,10 +32,10 @@ jobs:
           KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+          printf '%s\\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Deploy files
+      - name: Deploy repository files
         env:
           REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
           REMOTE_PORT: ${{ secrets.REMOTE_PORT }}
@@ -45,8 +45,26 @@ jobs:
           set -euo pipefail
 
           PORT="${REMOTE_PORT:-22}"
+          SSH="ssh -p $PORT"
 
+          # Keep the server-side SQLite data directory untouched.
+          $SSH "$REMOTE_USER@$REMOTE_HOST" "mkdir -p '$REMOTE_PATH' '$REMOTE_PATH/tasks' '$REMOTE_PATH/data-repository'"
+
+          # Deploy the rest of the repository to the configured root.
+          # The repository's data/ and tasks/ are deployed separately below.
           rsync -avz \
-            --exclude='.git/' \
-            -e "ssh -p $PORT" \
+            --exclude='/.git/' \
+            --exclude='/data/' \
+            --exclude='/tasks/' \
+            -e "$SSH" \
             ./ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/"
+
+          # Deploy version-controlled task configuration and state files.
+          rsync -avz \
+            -e "$SSH" \
+            ./tasks/ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/tasks/"
+
+          # Deploy repository data outside the server's SQLite data directory.
+          rsync -avz \
+            -e "$SSH" \
+            ./data/ "$REMOTE_USER@$REMOTE_HOST:$REMOTE_PATH/data-repository/"
