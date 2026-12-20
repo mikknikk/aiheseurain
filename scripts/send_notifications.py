@@ -7,12 +7,12 @@ import urllib.request
 from pathlib import Path
 
 
-def send(channel, payload, config, test_dir, queue_id):
+def send(channel, payload, config, test_dir, queue_id, force_test=False):
     title = payload.get("title") or payload.get("film", {}).get("title") or payload.get("film_id") or "Aiheseurain"
     body = json.dumps(payload, ensure_ascii=False, indent=2)
     name = channel.split(":", 1)[1] if channel.startswith("discord:") else None
     url = config.get("discord_webhooks", {}).get(name) if name else None
-    if channel == "testi" or name == "testi" or url == "testi":
+    if force_test or channel == "testi" or name == "testi" or url == "testi":
         test_dir.mkdir(parents=True, exist_ok=True)
         target = test_dir / ("notification-" + str(queue_id) + ".json")
         temporary = target.with_suffix(".tmp")
@@ -42,6 +42,12 @@ def main():
     with sqlite3.connect(args.database, timeout=5) as db:
         # Serialize workers, including the delivery attempt.
         db.execute("BEGIN IMMEDIATE")
+        test_dir = args.config.parent / "test_notifications"
+        # Test records remain in the queue; recreate deleted files locally only.
+        tests = db.execute("SELECT id,channel,payload FROM notification_queue WHERE status='test' ORDER BY id").fetchall()
+        for ident, channel, payload in tests:
+            if not (test_dir / ("notification-" + str(ident) + ".json")).is_file():
+                send(channel, json.loads(payload), config, test_dir, ident, force_test=True)
         rows = db.execute("SELECT id,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id LIMIT 20").fetchall()
         for ident, channel, payload in rows:
             try:
