@@ -1803,5 +1803,11 @@
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "published_at": "2026-12-21T07:26:06+02:00"
+  },
+  {
+    "task_id": "uutiset_news-report_2026-12-21T07-26-09+0200",
+    "topic_id": "uutiset",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-21T15:50:29+02:00"
   }
 ]
