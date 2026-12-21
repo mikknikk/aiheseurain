@@ -1695,5 +1695,11 @@
     "topic_id": "wakaliwood",
     "task_type_id": "news-report",
     "published_at": "2026-12-21T06:33:33+02:00"
+  },
+  {
+    "task_id": "muumit_event-monitor_2026-12-21T06-33-36+0200",
+    "topic_id": "muumit",
+    "task_type_id": "event-monitor",
+    "published_at": "2026-12-21T06:35:00+02:00"
   }
 ]
