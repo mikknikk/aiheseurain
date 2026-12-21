@@ -264,6 +264,8 @@ Vältä tarpeetonta toistoa. Jos useat uutiset käsittelevät samaa tapahtumaa, 
 
 Älä kuitenkaan yhdistä erillisiä tapahtumia yhdeksi kokonaisuudeksi vain siksi, että ne liittyvät samaan henkilöön, organisaatioon tai aiheeseen.
 
+Älä raportoi siitä, jos jossain seurattavassa asiassa ei ole tapahtunut muutosta sen jälkeen, kun siitä on aiemmin raportoitu.
+
 ## 9. Lähdeviitteet
 
 Lähteistä jokainen raportissa esitetty olennainen tieto. Lisää linkki alkuperäiseen artikkeliin tai muuhun tietolähteeseen.
