@@ -124,6 +124,7 @@ Käsittele tehtävän aikakenttiä täsmällisesti. Älä sekoita tehtävän akt
 - Älä päättele tai muodosta `period_start`-arvoa tehtävän tunnisteesta, tehtävän aktivointiajasta tai raportin laatimisajasta.
 - `activated_at` tarkoittaa tehtävän aktivointihetkeä. Se ei ole raportointijakson alkuaika.
 - `period_end` tarkoittaa raportointijakson päättymishetkeä. Aseta se tehtävän suorittamisen päättymishetkeen ISO 8601 -muodossa ja aikavyöhyketiedon sisältävänä.
+- `period_end` ei saa olla tulevaisuudessa eikä myöhempi kuin raportin todellinen valmistumis- tai julkaisuhetki. Käytä ajantasaista kellonaikaa, älä arvioi tulevaa aikaa. Jos tehtävätyypin ohjeet edellyttävät muuta päättymishetkeä, sen on silti oltava jo saavutettu. Tarkista ennen toimitusta, että `period_start` on enintään `period_end` ja että `period_end` ei ole tulevaisuudessa.
 - Jos tehtävätyypin ohjeissa `period_start` määritellään arvoksi `null`, noudata tehtävätyypin ohjetta.
 - Älä muuta tehtävän aikakenttiä itse tehtäväjonossa tai `current-task.json`-tiedostossa.
 
