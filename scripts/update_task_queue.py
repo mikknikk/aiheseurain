@@ -115,7 +115,15 @@ def get_period_end(metadata, publication_time):
     if parsed.tzinfo is None:
         raise ValueError("period_end must include timezone information.")
 
-    return parsed.astimezone(TIMEZONE)
+    parsed = parsed.astimezone(TIMEZONE)
+    if parsed > publication_time:
+        print(
+            f"Warning: period_end {parsed.isoformat()} is after publication "
+            f"{publication_time.isoformat()}; using publication time instead."
+        )
+        return publication_time
+
+    return parsed
 
 
 def get_task_id(task):
