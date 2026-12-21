@@ -321,6 +321,14 @@ Varmista, että:
 
 Jos tiedonhaku on ollut puutteellista tai epäonnistunut, älä anna raportin perusteella virheellistä kuvaa siitä, ettei aiheesta olisi uutisia.
 
+### Pakollinen jälkitarkastus ennen Inbox-toimitusta
+
+Kaikki tiedonhaun kierrokset (4.1–4.5 soveltuvin osin), lisähaut, lähteiden tarkistukset ja valmiin raportin jälkitarkastus on saatettava loppuun ENNEN kuin mitään toimitetaan Inboxiin. Tämä koskee myös no-report-tulosta. Inboxiin toimittaminen on viimeinen vaihe, ei välivaihe tai tapa käynnistää jälkitarkastus.
+
+Tarkista valmiista raportista erityisesti jokainen nimi, luku, rahasumma, yksikkö, päivämäärä, lainaus ja väite alkuperäislähteestä. Vertaa ristiriitaisia tietoja muihin riippumattomiin lähteisiin ja selvitä ristiriidat ennen toimitusta. Jos ristiriitaa ei voi ratkaista, ilmaise epävarmuus raportissa äläkä esitä lukua varmana. Tarkista myös lähdelinkit, raportointijakso, päällekkäisyydet ja kattavuus.
+
+Jos jälkitarkastus paljastaa virheen tai puuttuvan olennaisen tiedon, korjaa raportti ja tarkista korjaus ennen toimitusta. Älä siirrä tarkistuksia toimituksen jälkeiseen vaiheeseen. Jos tarkistus ei teknisesti onnistu, kerro rajoituksesta äläkä väitä tarkistusta tehdyksi.
+
 ## 12. No-report-tuloksen ehdot
 
 Tee `no-report` vain, jos tehtävän mukainen tiedonhaku ja kattavuustarkistus on tehty eikä niiden perusteella löydy raportoitavaa sisältöä.
