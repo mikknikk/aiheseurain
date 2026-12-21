@@ -1773,5 +1773,11 @@
     "topic_id": "muumit",
     "task_type_id": "news-report",
     "published_at": "2026-12-21T06:59:16+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_news-report_2026-12-21T06-59-19+0200",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-21T07:01:20+02:00"
   }
 ]
