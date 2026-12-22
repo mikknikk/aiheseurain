@@ -1959,5 +1959,11 @@
     "topic_id": "ohjelmoitava-elektroniikka",
     "task_type_id": "practical-guide",
     "published_at": "2026-12-22T14:30:30+02:00"
+  },
+  {
+    "task_id": "muumit_news-report_2026-12-22T14-30-34+0200",
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-22T14:34:21+02:00"
   }
 ]
