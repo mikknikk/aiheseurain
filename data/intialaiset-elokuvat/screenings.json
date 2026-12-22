@@ -26,9 +26,18 @@
     },
     "tmdb-1504729": {
       "title": "Athimanoharam",
-      "original_title": "Athimanoharam",
+      "original_title": "അതിമനോഹരം",
       "year": 2026,
-      "tmdb_id": 1504729
+      "tmdb_id": 1504729,
+      "url": "https://www.themoviedb.org/movie/1504729"
+    },
+    "tmdb-1145110": {
+      "title": "KING",
+      "original_title": "KING",
+      "year": 2026,
+      "tmdb_id": 1145110,
+      "imdb_id": "tt28228084",
+      "url": "https://www.themoviedb.org/movie/1145110"
     }
   },
   "venues": {
@@ -76,7 +85,7 @@
     "kino-myyri--vantaa": {
       "name": "Kino Myyri",
       "municipality": "Vantaa",
-      "address": "Kinorinne 6, 01600 Vantaa, Finland",
+      "address": "Kinorinne 6, 01600 Vantaa",
       "region": "Pääkaupunkiseutu"
     },
     "kino-kilta--turku": {
@@ -90,6 +99,13 @@
       "municipality": "Kuopio",
       "address": "Ajurinkatu 16, 70110 Kuopio",
       "region": "Kuopio"
+    },
+    "finnkino-kinopalatsi--helsinki": {
+      "name": "Finnkino Kinopalatsi",
+      "screen": "Sali 10",
+      "municipality": "Helsinki",
+      "address": "Kaisaniemenkatu 2, 00100 Helsinki",
+      "region": "Pääkaupunkiseutu"
     }
   },
   "halls": {
@@ -936,7 +952,6 @@
       }
     },
     "[\"slot\",\"tmdb-1504729\",\"kino-myyri--vantaa\",\"2026-12-27T17:30:00+00:00\"]": {
-      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992",
       "starts_at": "2026-12-27T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
@@ -950,28 +965,120 @@
         {
           "url": "https://kinomyyri.fi/film/athimanoharam/",
           "type": "theater",
-          "accessed_at": "2026-12-20T07:42:00+02:00"
+          "accessed_at": "2026-12-22T13:51:12+02:00"
         },
         {
           "url": "https://valkokangas.app/elokuvat/athimanoharam/",
           "type": "other",
-          "accessed_at": "2026-12-20T07:42:00+02:00"
+          "accessed_at": "2026-12-22T13:51:12+02:00"
         },
         {
-          "url": "https://cinegraph.org/movies/l366-unknown",
+          "url": "https://www.themoviedb.org/movie/1504729",
           "type": "other",
-          "accessed_at": "2026-12-20T07:42:00+02:00"
+          "accessed_at": "2026-12-22T13:51:12+02:00"
         }
       ],
-      "observed_at": "2026-12-20T07:42:00+02:00",
-      "notes": "Aiemmassa RSS-raportissa ilmoitettu näytös on edelleen tuleva. IMDb-tunniste jätetty null-arvoon, koska samannimiselle elokuvalle löytyi kaksi ristiriitaista IMDb-tietuetta.",
+      "observed_at": "2026-12-22T13:51:12+02:00",
+      "notes": "Jo aiemmassa 19.12.2026 raportissa ilmoitettu näytös; säilytetään ajantasaisessa RSS-tilannekuvassa. IMDb-tunnistetta ei ole voitu varmistaa.",
       "film_id": "tmdb-1504729",
       "venue_id": "kino-myyri--vantaa",
       "hall_id": null,
       "urls": {
         "screening": "https://kinomyyri.fi/film/athimanoharam/",
-        "ticket": null
-      }
+        "ticket": "https://kinomyyri.fi/checkout/10bbfbf0-e45c-48a6-8ff8-15f2a5761b9b/"
+      },
+      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992"
+    },
+    "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-25T17:30:00+00:00\"]": {
+      "starts_at": "2026-12-25T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/en/theatre/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://www.imdb.com/title/tt28228084/",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://www.themoviedb.org/movie/1145110",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        }
+      ],
+      "observed_at": "2026-12-22T13:51:12+02:00",
+      "notes": "Näytösaika ja kielitiedot perustuvat kolmannen osapuolen Kinoafisha-listaukseen; Finnkino vahvistaa elokuvan Suomen ensi-illan. Näytössali on Leffavuoron ohjelmistotiedossa.",
+      "film_id": "tmdb-1145110",
+      "venue_id": "finnkino-kinopalatsi--helsinki",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
+        "ticket": "https://www.finnkino.fi/en/films/king/HO00000745/"
+      },
+      "screening_id": "b7bf6dc3-82ef-474c-b6de-ed250430805a"
+    },
+    "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-31T16:00:00+00:00\"]": {
+      "starts_at": "2026-12-31T18:00:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://www.imdb.com/title/tt28228084/",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        },
+        {
+          "url": "https://www.themoviedb.org/movie/1145110",
+          "type": "other",
+          "accessed_at": "2026-12-22T13:51:12+02:00"
+        }
+      ],
+      "observed_at": "2026-12-22T13:51:12+02:00",
+      "notes": "Näytösaika perustuu kolmannen osapuolen Kinoafisha-listaukseen; Finnkino vahvistaa elokuvan Suomen ensi-illan. Näytössalia ei ole voitu varmistaa.",
+      "film_id": "tmdb-1145110",
+      "venue_id": "finnkino-kinopalatsi--helsinki",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
+        "ticket": "https://www.finnkino.fi/en/films/king/HO00000745/"
+      },
+      "screening_id": "29a3e9fd-044e-4e29-a84a-deeaa8a23f54"
     }
   }
 }
