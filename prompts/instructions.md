@@ -190,6 +190,7 @@ Ennen varsinaisen tiedonhaun ja raportin tuottamisen aloittamista tallenna nykyi
 - Jos uusia raportoitavia asioita ei löydy asianmukaisen tiedonhaun ja tehtävätyypin edellyttämän kattavuustarkistuksen jälkeen, käytä tehtävätyypin mukaista `no-report`-tulosta.
 - Osittainenkin raportti on parempi kuin perusteeton tyhjä tulos, jos raportoitavaa aineistoa on saatavilla.
 - Älä anna raportin tai `no-report`-tuloksen antaa kattavampaa kuvaa tehdystä tiedonhausta kuin mitä tosiasiassa tehtiin.
+- Älä sisällytä julkaistavaan raporttiin mainintoja asioista, joita tiedonhaussa ei löytynyt. Älä raportoi esimerkiksi sitä, ettei tietyltä maantieteelliseltä alueelta, tietystä lähteestä tai tietystä aihepiiristä löytynyt uusia tapahtumia tai uutisia. Jos osa-alueelta ei löydy raportoitavaa, jätä se kokonaan pois raportista. Pakollinen seuranta tarkoittaa tiedonhaun velvollisuutta, ei velvollisuutta raportoida sen negatiivisia tuloksia. Jos koko tehtävästä ei löydy raportoitavaa, käytä `no-report`-tulosta ilman julkaistavaa RSS-raporttia.
 
 ## 8. RSS-itemin XML-muoto
 
