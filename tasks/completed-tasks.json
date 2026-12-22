@@ -1971,5 +1971,11 @@
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "news-report",
     "published_at": "2026-12-22T14:40:26+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_screening-monitor_2026-12-22T14-40-31+0200",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "screening-monitor",
+    "published_at": "2026-12-22T15:23:31+02:00"
   }
 ]
