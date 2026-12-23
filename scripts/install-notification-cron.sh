@@ -29,5 +29,5 @@ if ! crontab -l > "$tmp" 2>"$tmp.err"; then
 fi
 rm -f "$tmp.err"
 sed -i "/# aiheseurain-notification-worker$/d" "$tmp"
-printf '%s\n' "* * * * * test ! -f $config_file || python3 $root/scripts/send_notifications.py --database $root/data/database.sqlite3 --config $config_file >> $root/data/notification-worker.log 2>&1 $marker" >> "$tmp"
+printf '%s\n' "* * * * * test ! -f $config_file || (python3 $root/scripts/notification_events.py --database $root/data/database.sqlite3 --feeds $root/public/feeds --data $root/data-repository && python3 $root/scripts/send_notifications.py --database $root/data/database.sqlite3 --config $config_file) >> $root/data/notification-worker.log 2>&1 $marker" >> "$tmp"
 crontab "$tmp"
