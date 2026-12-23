@@ -27,6 +27,32 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Helsinki", content)
         self.assertIn("Turku", content)
 
+
+    def test_screening_language_and_subtitle_template_fields(self):
+        payload = {
+            "topic_id": "films", "film_id": "a", "film": {"title": "Alfa"},
+            "screening": {
+                "starts_at": "2026-12-25T18:00:00+02:00",
+                "language": {"dialogue": "hi", "subtitles": ["fi", "en"]}
+            },
+            "venue": {"name": "Kino", "city": "Helsinki"}
+        }
+        template = "{{#movies}}{{#cities}}{{#screenings}}{{dialogue_language}}|{{subtitle_languages}}{{/screenings}}{{/cities}}{{/movies}}"
+        content = MODULE.render_template(template, MODULE.screening_context([payload]))
+        self.assertEqual(content, "hi|fi, en")
+
+    def test_default_screening_template_includes_optional_languages(self):
+        payload = {
+            "topic_id": "films", "film_id": "a", "film": {"title": "Alfa"},
+            "screening": {
+                "date": "2026-12-25", "time": "18:00",
+                "language": {"dialogue": "hi", "subtitles": ["fi"]}
+            },
+            "venue": {"name": "Kino", "city": "Helsinki"}
+        }
+        content = MODULE.render_notification("screening-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn(" – hi (tekstitys: fi)", content)
+
     def test_test_webhook_writes_rendered_markdown(self):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
