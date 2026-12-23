@@ -153,8 +153,6 @@ LANGUAGE_NAMES = {
     "nyo": "nyoro",
     "teo": "ateso",
     "xog": "soga",
-    "xom": "komin kieli",
-    "rw": "ruanda", "kin": "ruanda",
     # Saami languages: preserve distinctions between the individual languages.
     "se": "pohjoissaame", "sme": "pohjoissaame",
     "sma": "eteläsaame",
@@ -165,7 +163,6 @@ LANGUAGE_NAMES = {
     "sjd": "kiltinänsaame",
     "sjt": "turjansaame",
     "sju": "uumajansaame",
-    "sva": "länsisaame",
     "am": "amhara", "amh": "amhara",
     "ne": "nepali", "nep": "nepali",
     "si": "sinhala", "sin": "sinhala",
