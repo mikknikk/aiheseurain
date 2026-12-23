@@ -166,10 +166,9 @@ def send(channel, payload, config, test_dir, queue_id, content):
     if channel == "testi" or name == "testi" or url == "testi":
         test_dir.mkdir(parents=True, exist_ok=True)
         target = test_dir / ("notification-" + str(queue_id) + ".json")
-        if not target.is_file():
-            temporary = target.with_suffix(".tmp")
-            temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            temporary.replace(target)
+        temporary = target.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
         if not url:
