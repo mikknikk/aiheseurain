@@ -206,7 +206,9 @@ def main():
                         legacy.unlink()
                 except (OSError, ValueError, TypeError):
                     continue
+        db.execute("CREATE TABLE IF NOT EXISTS notification_messages (id INTEGER PRIMARY KEY, message_key TEXT NOT NULL UNIQUE, event_type TEXT NOT NULL, channel TEXT NOT NULL, topic_id TEXT, content TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', queue_ids TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, sent_at TEXT, attempts INTEGER NOT NULL DEFAULT 0)")
         db.execute("UPDATE notification_queue SET status='pending' WHERE status='test'")
+        db.execute("UPDATE notification_messages SET status='pending' WHERE status='test'")
         templates = load_templates(db)
         rows = db.execute("SELECT id,event_key,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id").fetchall()
         groups = {}
@@ -265,14 +267,31 @@ def main():
                         raise ValueError("Rendered notification is empty")
                     if len(content) > 1900:
                         content = content[:1897] + "…"
+                    queue_ids = [x[0] for x in chunk]
+                    message_key = kind + "|" + channel + "|" + ",".join(str(x) for x in queue_ids)
+                    topic_id = payload.get("topic_id")
+                    db.execute(
+                        "INSERT OR IGNORE INTO notification_messages(message_key,event_type,channel,topic_id,content,status,queue_ids) VALUES (?,?,?,?,?,'pending',?)",
+                        (message_key, kind, channel, topic_id, content, json.dumps(queue_ids)),
+                    )
+                    message_id = db.execute("SELECT id FROM notification_messages WHERE message_key=?", (message_key,)).fetchone()[0]
+                    db.execute(
+                        "UPDATE notification_messages SET content=?, status=CASE WHEN status='sent' THEN status ELSE 'pending' END WHERE id=?",
+                        (content, message_id),
+                    )
                     result = send(channel, payload, config, test_dir, ident, content)
                 except Exception:
                     for row_id, _, _ in chunk:
                         db.execute("UPDATE notification_queue SET attempts=attempts+1, status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (row_id,))
+                    if 'message_id' in locals():
+                        db.execute("UPDATE notification_messages SET attempts=attempts+1,status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (message_id,))
                 else:
                     if result == "sent":
                         for row_id, _, _ in chunk:
                             db.execute("UPDATE notification_queue SET attempts=attempts+1,status='sent' WHERE id=?", (row_id,))
+                        db.execute("UPDATE notification_messages SET status='sent',sent_at=CURRENT_TIMESTAMP,attempts=attempts+1 WHERE id=?", (message_id,))
+                    elif result == "test":
+                        db.execute("UPDATE notification_messages SET status='test',attempts=attempts+1 WHERE id=?", (message_id,))
 
 if __name__ == "__main__":
     main()
