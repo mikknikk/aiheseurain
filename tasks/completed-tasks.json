@@ -2013,5 +2013,11 @@
     "topic_id": "striimauskulttuuri",
     "task_type_id": "news-report",
     "published_at": "2026-12-23T06:21:44+02:00"
+  },
+  {
+    "task_id": "euroviisut_news-report_2026-12-23T06-21-48+0200",
+    "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-23T06:23:37+02:00"
   }
 ]
