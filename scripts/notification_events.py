@@ -161,12 +161,9 @@ def process(db, feeds, data):
             ).rowcount
 
             if baseline:
-                # Suppress historical publications; only upcoming screenings
-                # (and films with upcoming screenings) are initially announced.
-                if kind == "publication-created":
-                    continue
-                if kind == "screening-created" and not screening_is_future(payload.get("screening", {})):
-                    continue
+                # Establish a silent baseline: enabling a rule must not send
+                # previously discovered publications or screenings.
+                continue
             elif not inserted:
                 continue
 
