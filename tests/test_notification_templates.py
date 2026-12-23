@@ -36,12 +36,12 @@ class NotificationTemplateTests(unittest.TestCase):
                 {"discord_webhooks": {"testi": "testi"}},
                 Path(directory),
                 42,
-                content="**Testi-ilmoitus**\\nHelsinki",
+                content="**Testi-ilmoitus**\nHelsinki",
             )
             self.assertEqual(result, "test")
             markdown = Path(directory) / "notification-42.md"
             self.assertTrue(markdown.is_file())
-            self.assertEqual(markdown.read_text(encoding="utf-8"), "**Testi-ilmoitus**\\nHelsinki\\n")
+            self.assertEqual(markdown.read_text(encoding="utf-8"), "**Testi-ilmoitus**\nHelsinki\n")
             self.assertFalse((Path(directory) / "notification-42.json").exists())
 
     def test_publication_is_text_not_json(self):
