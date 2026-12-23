@@ -203,7 +203,7 @@ def _screening_values(payload):
         "dialogue_language": dialogue_language,
         "subtitle_languages": subtitle_languages,
         "venue_name": venue.get("name") or sc.get("venue_name") or sc.get("venue_id") or "",
-        "city": venue.get("city") or sc.get("city") or "Paikkakunta tuntematon",
+        "city": venue.get("municipality") or venue.get("city") or sc.get("municipality") or sc.get("city") or "Paikkakunta tuntematon",
         "venue": venue, "screening": sc,
     }
 
@@ -240,6 +240,11 @@ def event_context(payload):
     context = dict(payload)
     context.setdefault("title", (payload.get("film") or {}).get("title") or payload.get("film_id") or "Aiheseurain")
     context.setdefault("link", "")
+    venue = payload.get("venue")
+    if isinstance(venue, dict):
+        venue = dict(venue)
+        venue.setdefault("city", venue.get("municipality") or "")
+        context["venue"] = venue
     return context
 
 def load_templates(db):
