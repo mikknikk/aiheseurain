@@ -1,0 +1,24 @@
+name: Test notification templates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/send_notifications.py"
+      - "tests/test_notification_templates.py"
+      - ".github/workflows/test-notification-templates.yml"
+  pull_request:
+    paths:
+      - "scripts/send_notifications.py"
+      - "tests/test_notification_templates.py"
+      - ".github/workflows/test-notification-templates.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m unittest discover -s tests -p "test_notification_templates.py" -v
