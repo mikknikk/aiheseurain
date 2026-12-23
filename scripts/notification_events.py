@@ -32,6 +32,11 @@ def schema(db):
         UNIQUE(event_key, channel)
     );
     """)
+    columns = {row[1] for row in db.execute("PRAGMA table_info(notification_rules)")}
+    if "publication_after" not in columns:
+        db.execute("ALTER TABLE notification_rules ADD COLUMN publication_after TEXT")
+    if "screening_after" not in columns:
+        db.execute("ALTER TABLE notification_rules ADD COLUMN screening_after TEXT")
 
 
 def screening_is_future(screening):
