@@ -104,9 +104,8 @@ jobs:
           REMOTE_USER: ${{ secrets.REMOTE_USER }}
         run: |
           set -euo pipefail
-          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
-            "python3 - '$REMOTE_PATH' <<'PY'
-          import os, sqlite3, sys
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" "python3 - '$REMOTE_PATH'" <<'PY'
+          import sqlite3, sys
           from pathlib import Path
           root = Path(sys.argv[1])
           db_path = root / 'data' / 'database.sqlite3'
@@ -121,12 +120,11 @@ jobs:
           print('screening_files:', len(list(data.glob('*/screenings.json'))) if data.is_dir() else 0)
           if db_path.is_file():
               db = sqlite3.connect(str(db_path), timeout=5)
-              tables = {r[0] for r in db.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}
+              tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
               for table in ('notification_rules', 'notification_seen', 'notification_queue'):
                   if table not in tables:
                       print(table + '_table: MISSING')
-                      continue
-                  if table == 'notification_rules':
+                  elif table == 'notification_rules':
                       print('rules_total:', db.execute('SELECT COUNT(*) FROM notification_rules').fetchone()[0])
                       print('rules_enabled:', db.execute('SELECT COUNT(*) FROM notification_rules WHERE enabled=1').fetchone()[0])
                   elif table == 'notification_queue':
