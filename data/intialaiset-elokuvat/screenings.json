@@ -77,11 +77,6 @@
       "municipality": "Espoo",
       "region": "Pääkaupunkiseutu"
     },
-    "scala--kuopio": {
-      "name": "Scala",
-      "municipality": "Kuopio",
-      "region": "Kuopio"
-    },
     "kino-myyri--vantaa": {
       "name": "Kino Myyri",
       "municipality": "Vantaa",
@@ -772,13 +767,18 @@
           "url": "https://mmd.bretbernhoft.com/films/ramayana-rise-of-a-legend-2026/",
           "type": "other",
           "accessed_at": "2026-12-18T06:34:28+02:00"
+        },
+        {
+          "url": "https://marketplace.epassi.fi/finnkino/info/",
+          "type": "other",
+          "accessed_at": "2026-12-18T07:47:52+02:00"
         }
       ],
       "observed_at": "2026-12-18T06:34:28+02:00",
       "notes": "Finnkinon elokuvasivun näytöslistassa näkyi Scala Kuopion näytös tänään klo 19.00. Sivun teatterivalinta oli Scala Kuopio; näytöstunniste 1150-9743. Puhekieli ja englanninkielinen tekstitys ilmoitettiin Finnkinon näytöstiedoissa.",
       "film_id": "tmdb-656908",
-      "venue_id": "scala--kuopio",
-      "hall_id": null,
+      "venue_id": "finnkino-scala--kuopio",
+      "hall_id": "finnkino-scala--kuopio--sali-7",
       "urls": {
         "screening": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1150&showtimeId=1150-9743"
@@ -916,39 +916,6 @@
       "urls": {
         "screening": "https://taiteentalo.fi/tapahtumat/saapasrasvaa/",
         "ticket": null
-      }
-    },
-    "[\"slot\",\"tmdb-656908\",\"finnkino-scala--kuopio\",\"2026-12-18T17:00:00+00:00\"]": {
-      "screening_id": "a0500bfc-d8e2-4265-9916-683a4a39a3b2",
-      "starts_at": "2026-12-18T19:00:00+02:00",
-      "timezone": "Europe/Helsinki",
-      "status": "scheduled",
-      "language": {
-        "dialogue": "hi",
-        "subtitles": [
-          "en"
-        ]
-      },
-      "sources": [
-        {
-          "url": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
-          "type": "theater",
-          "accessed_at": "2026-12-18T07:47:52+02:00"
-        },
-        {
-          "url": "https://marketplace.epassi.fi/finnkino/info/",
-          "type": "other",
-          "accessed_at": "2026-12-18T07:47:52+02:00"
-        }
-      ],
-      "observed_at": "2026-12-18T07:47:52+02:00",
-      "notes": "Finnkinon virallinen sivu vahvistaa saman päivän näytöksen klo 19.00, hindinkielisen puheen ja englanninkieliset tekstitykset.",
-      "film_id": "tmdb-656908",
-      "venue_id": "finnkino-scala--kuopio",
-      "hall_id": "finnkino-scala--kuopio--sali-7",
-      "urls": {
-        "screening": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
-        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1150&showtimeId=1150-9743"
       }
     },
     "[\"slot\",\"tmdb-1504729\",\"kino-myyri--vantaa\",\"2026-12-27T17:30:00+00:00\"]": {
