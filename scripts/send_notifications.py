@@ -12,12 +12,18 @@ DEFAULT_TEMPLATES = {
     "screening-created": (
         "**Uusia elokuvanäytöksiä**\n"
         "{{#movies}}**{{title}}**\n"
+        "{{#film.letterboxd_url}}[Letterboxd]({{film.letterboxd_url}}) · {{/film.letterboxd_url}}"
+        "{{#film.tmdb_url}}[TMDb]({{film.tmdb_url}}) · {{/film.tmdb_url}}"
+        "{{#film.imdb_url}}[IMDb]({{film.imdb_url}}){{/film.imdb_url}}\n"
         "{{#cities}}*{{name}}*\n"
         "{{#screenings}}- {{date}}{{#time}} klo {{time}}{{/time}} – {{venue_name}}{{#room}}, {{room}}{{/room}}{{#dialogue_language}} – {{dialogue_language}}{{/dialogue_language}}{{#subtitle_languages}} (tekstitys: {{subtitle_languages}}){{/subtitle_languages}}\n"
         "{{/screenings}}{{/cities}}{{/movies}}"
     ),
     "movie-first-screening": (
         "**Uusi elokuva: {{film.title}}**\n"
+        "{{#film.letterboxd_url}}[Letterboxd]({{film.letterboxd_url}}) · {{/film.letterboxd_url}}"
+        "{{#film.tmdb_url}}[TMDb]({{film.tmdb_url}}) · {{/film.tmdb_url}}"
+        "{{#film.imdb_url}}[IMDb]({{film.imdb_url}}){{/film.imdb_url}}\n"
         "{{screening.date}}{{#screening.time}} klo {{screening.time}}{{/screening.time}} – "
         "{{venue.name}}, {{venue.city}}{{#screening.room}}, {{screening.room}}{{/screening.room}}"
     ),
@@ -232,7 +238,7 @@ def _screening_values(payload):
 def screening_context(payloads):
     films = {}
     for payload in payloads:
-        film = payload.get("film") or {}
+        film = film_reference_context(payload.get("film") or {})
         film_id = str(payload.get("film_id") or "")
         title = str(film.get("title") or film_id or "Elokuva")
         film_key = (title.casefold(), film_id)
@@ -260,7 +266,8 @@ def screening_context(payloads):
 
 def event_context(payload):
     context = dict(payload)
-    context.setdefault("title", (payload.get("film") or {}).get("title") or payload.get("film_id") or "Aiheseurain")
+    context["film"] = film_reference_context(payload.get("film") or {})
+    context.setdefault("title", context["film"].get("title") or payload.get("film_id") or "Aiheseurain")
     context.setdefault("link", "")
     venue = payload.get("venue")
     if isinstance(venue, dict):
@@ -276,42 +283,31 @@ def load_templates(db):
     stored = dict(db.execute("SELECT event_type, template FROM notification_templates").fetchall())
     return dict((kind, stored.get(kind, default)) for kind, default in DEFAULT_TEMPLATES.items())
 
-def film_reference_links(film):
-    """Build only links backed by verified identifiers in the film registry."""
-    film = film or {}
-    links = []
-    tmdb_id = film.get("tmdb_id")
-    imdb_id = film.get("imdb_id")
+def film_reference_context(film):
+    """Expose verified film reference URLs as optional template variables."""
+    result = dict(film or {})
+    tmdb_id = result.get("tmdb_id")
+    imdb_id = result.get("imdb_id")
     if tmdb_id is not None and str(tmdb_id).strip():
         tmdb_id = str(tmdb_id).strip()
-        links.append("[Letterboxd](https://letterboxd.com/tmdb/" + tmdb_id + ")")
-        links.append("[TMDb](https://www.themoviedb.org/movie/" + tmdb_id + ")")
-    if imdb_id is not None and str(imdb_id).strip():
-        imdb_id = str(imdb_id).strip()
-        if re.fullmatch(r"tt[0-9]+", imdb_id, flags=re.IGNORECASE):
-            links.append("[IMDb](https://www.imdb.com/title/" + imdb_id + "/)")
-    return links
-
+        result["letterboxd_url"] = "https://letterboxd.com/tmdb/" + tmdb_id
+        result["tmdb_url"] = "https://www.themoviedb.org/movie/" + tmdb_id
+    else:
+        result["letterboxd_url"] = ""
+        result["tmdb_url"] = ""
+    if imdb_id is not None and re.fullmatch(r"tt[0-9]+", str(imdb_id).strip(), flags=re.IGNORECASE):
+        result["imdb_url"] = "https://www.imdb.com/title/" + str(imdb_id).strip() + "/"
+    else:
+        result["imdb_url"] = ""
+    return result
 
 def render_notification(kind, payloads, templates):
     if kind == "screening-created":
         context = screening_context(payloads)
-        content = render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
-        link_lines = []
-        for movie in context["movies"]:
-            links = film_reference_links(movie.get("film"))
-            if links:
-                link_lines.append("**" + movie["title"] + " – linkit:** " + " · ".join(links))
-        if link_lines:
-            content += ("\n\n" if content else "") + "\n".join(link_lines)
-        return content
+        return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
 
     context = event_context(payloads[0])
-    content = render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
-    links = film_reference_links(context.get("film"))
-    if links:
-        content += ("\n\n" if content else "") + "Elokuvan linkit: " + " · ".join(links)
-    return content
+    return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
 
 def send(channel, payload, config, test_dir, queue_id, content):
     name = channel.split(":", 1)[1] if channel.startswith("discord:") else None
