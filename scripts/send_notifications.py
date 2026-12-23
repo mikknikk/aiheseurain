@@ -1,45 +1,168 @@
 #!/usr/bin/env python3
-"""Deliver queued notifications. Channel settings are private server configuration."""
+"""Render and deliver queued notifications using editable Mustache-style text templates."""
 import argparse
 import json
+import re
 import sqlite3
 import urllib.request
 from pathlib import Path
 
+DEFAULT_TEMPLATES = {
+    "publication-created": "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}",
+    "screening-created": (
+        "**Uusia elokuvanäytöksiä**\\n"
+        "{{#movies}}**{{title}}**\\n"
+        "{{#cities}}*{{name}}*\\n"
+        "{{#screenings}}- {{date}}{{#time}} klo {{time}}{{/time}} – {{venue_name}}{{#room}}, {{room}}{{/room}}\\n"
+        "{{/screenings}}{{/cities}}{{/movies}}"
+    ),
+    "movie-first-screening": (
+        "**Uusi elokuva: {{film.title}}**\\n"
+        "{{screening.date}}{{#screening.time}} klo {{screening.time}}{{/screening.time}} – "
+        "{{venue.name}}, {{venue.city}}{{#screening.room}}, {{screening.room}}{{/screening.room}}"
+    ),
+}
 
-def screening_content(payloads):
+TOKEN = re.compile(r"{{\\s*([#/]?)([a-zA-Z0-9_.-]+|\\.)\\s*}}")
+
+def _lookup(name, contexts):
+    if name == ".":
+        return contexts[-1]
+    parts = name.split(".")
+    for context in reversed(contexts):
+        value = context
+        found = True
+        for part in parts:
+            if isinstance(value, dict) and part in value:
+                value = value[part]
+            else:
+                found = False
+                break
+        if found:
+            return value
+    return ""
+
+def render_template(template, context):
+    """Render variables and nested Mustache sections; unknown values become empty."""
+    def render_block(source, contexts):
+        result = []
+        pos = 0
+        while True:
+            match = TOKEN.search(source, pos)
+            if not match:
+                result.append(source[pos:])
+                break
+            result.append(source[pos:match.start()])
+            marker, name = match.group(1), match.group(2)
+            if marker == "/":
+                # A closing tag is consumed by the caller's section parser.
+                result.append(match.group(0))
+                pos = match.end()
+                continue
+            if marker == "#":
+                depth = 1
+                scan = match.end()
+                close_start = close_end = None
+                for candidate in TOKEN.finditer(source, scan):
+                    if candidate.group(2) == name and candidate.group(1) == "#":
+                        depth += 1
+                    elif candidate.group(2) == name and candidate.group(1) == "/":
+                        depth -= 1
+                        if depth == 0:
+                            close_start, close_end = candidate.start(), candidate.end()
+                            break
+                if close_start is None:
+                    # An unmatched section is rendered as empty rather than leaking syntax.
+                    pos = match.end()
+                    continue
+                inner = source[match.end():close_start]
+                value = _lookup(name, contexts)
+                if isinstance(value, list):
+                    for item in value:
+                        result.append(render_block(inner, contexts + [item]))
+                elif isinstance(value, dict):
+                    if value:
+                        result.append(render_block(inner, contexts + [value]))
+                elif value:
+                    result.append(render_block(inner, contexts))
+                pos = close_end
+                continue
+            value = _lookup(name, contexts)
+            result.append("" if value is None or isinstance(value, (dict, list)) else str(value))
+            pos = match.end()
+        return "".join(result)
+    rendered = render_block(template or "", [context])
+    # Any malformed unmatched closing tokens are omitted.
+    return TOKEN.sub(lambda m: "" if m.group(1) == "/" else m.group(0), rendered).strip()
+
+def _screening_values(payload):
+    sc = payload.get("screening") or {}
+    venue = payload.get("venue") or {}
+    date = sc.get("date") or sc.get("starts_at") or sc.get("start_at") or sc.get("start_time") or ""
+    clock = sc.get("time") or ""
+    if not clock and isinstance(date, str) and "T" in date:
+        date, clock = date.split("T", 1)
+        clock = clock[:5]
+    room = sc.get("room") or sc.get("hall") or sc.get("auditorium") or ""
+    return {
+        "date": date, "time": clock, "room": room,
+        "venue_name": venue.get("name") or sc.get("venue_name") or sc.get("venue_id") or "",
+        "city": venue.get("city") or sc.get("city") or "Paikkakunta tuntematon",
+        "venue": venue, "screening": sc,
+    }
+
+def screening_context(payloads):
     films = {}
-    for p in payloads:
-        title = (p.get("film") or {}).get("title") or p.get("film_id") or "Elokuva"
-        films.setdefault((str(title), str(p.get("film_id", ""))), []).append(p)
-    lines = ["Uusia elokuvanäytöksiä"]
-    for (title, _), items in sorted(films.items(), key=lambda x: x[0][0].casefold()):
-        lines.append("\n**" + title + "**")
-        def order(p):
-            sc = p.get("screening") or {}
-            return (str(sc.get("date") or sc.get("starts_at") or sc.get("start_time") or ""), str(sc.get("time") or ""))
-        for p in sorted(items, key=order):
-            sc, venue = p.get("screening") or {}, p.get("venue") or {}
-            date = sc.get("date") or sc.get("starts_at") or sc.get("start_time") or ""
-            clock = sc.get("time") or ""
-            room = sc.get("room") or sc.get("hall") or sc.get("auditorium") or ""
-            place = ", ".join(str(v) for v in (venue.get("name") or sc.get("venue_id"), venue.get("city"), room) if v)
-            lines.append("- " + str(date) + (" klo " + str(clock) if clock else "") + (" – " + place if place else ""))
-    return "\n".join(lines)
+    for payload in payloads:
+        film = payload.get("film") or {}
+        film_id = str(payload.get("film_id") or "")
+        title = str(film.get("title") or film_id or "Elokuva")
+        film_key = (title.casefold(), film_id)
+        entry = films.setdefault(film_key, {"title": title, "film": film, "cities": {}})
+        values = _screening_values(payload)
+        city = str(values["city"] or "Paikkakunta tuntematon")
+        city_entry = entry["cities"].setdefault(city, {"name": city, "screenings": []})
+        city_entry["screenings"].append(values)
+    movies = []
+    for key in sorted(films):
+        film = films[key]
+        cities = []
+        for city_name in sorted(film["cities"], key=lambda value: value.casefold()):
+            city = film["cities"][city_name]
+            city["screenings"].sort(key=lambda s: (str(s["date"]), str(s["time"]), str(s["venue_name"])))
+            cities.append(city)
+        movies.append({"title": film["title"], "film": film["film"], "cities": cities})
+    return {"movies": movies, "count": sum(len(c["screenings"]) for m in movies for c in m["cities"])}
 
+def event_context(payload):
+    context = dict(payload)
+    context.setdefault("title", (payload.get("film") or {}).get("title") or payload.get("film_id") or "Aiheseurain")
+    context.setdefault("link", "")
+    return context
 
-def send(channel, payload, config, test_dir, queue_id, force_test=False, content=None):
-    title = payload.get("title") or payload.get("film", {}).get("title") or payload.get("film_id") or "Aiheseurain"
-    body = json.dumps(payload, ensure_ascii=False, indent=2)
-    content = content if content is not None else (str(title) + "\n" + body)[:1900]
+def load_templates(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS notification_templates (
+        event_type TEXT PRIMARY KEY, template TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )""")
+    stored = dict(db.execute("SELECT event_type, template FROM notification_templates").fetchall())
+    return dict((kind, stored.get(kind, default)) for kind, default in DEFAULT_TEMPLATES.items())
+
+def render_notification(kind, payloads, templates):
+    if kind == "screening-created":
+        context = screening_context(payloads)
+    else:
+        context = event_context(payloads[0])
+    return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)[:1900]
+
+def send(channel, payload, config, test_dir, queue_id, content):
     name = channel.split(":", 1)[1] if channel.startswith("discord:") else None
     url = config.get("discord_webhooks", {}).get(name) if name else None
-    if force_test or channel == "testi" or name == "testi" or url == "testi":
+    if channel == "testi" or name == "testi" or url == "testi":
         test_dir.mkdir(parents=True, exist_ok=True)
         target = test_dir / ("notification-" + str(queue_id) + ".json")
         if not target.is_file():
             temporary = target.with_suffix(".tmp")
-            temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
             temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
@@ -49,10 +172,8 @@ def send(channel, payload, config, test_dir, queue_id, force_test=False, content
         request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "User-Agent": "Aiheseurain/1.0"})
         with urllib.request.urlopen(request, timeout=20) as response:
             response.read()
-    else:
-        raise ValueError("Unknown notification channel")
-    return "sent"
-
+        return "sent"
+    raise ValueError("Unknown notification channel")
 
 def main():
     parser = argparse.ArgumentParser()
@@ -63,38 +184,53 @@ def main():
         parser.error("Database must already exist")
     config = json.loads(args.config.read_text(encoding="utf-8"))
     with sqlite3.connect(str(args.database), timeout=5) as db:
-        # Serialize workers, including the delivery attempt.
         db.execute("BEGIN IMMEDIATE")
         test_dir = args.config.parent.parent / "test-notifications"
-        # Preserve existing test payloads when upgrading the directory name.
         old_test_dir = args.config.parent.parent / "test_notifications"
         if old_test_dir.is_dir() and not test_dir.exists():
             old_test_dir.rename(test_dir)
-        # Test mode never consumes the queue. Reactivate rows from the older test implementation.
         db.execute("UPDATE notification_queue SET status='pending' WHERE status='test'")
+        templates = load_templates(db)
         rows = db.execute("SELECT id,event_key,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id").fetchall()
         groups = {}
         for ident, key, channel, raw in rows:
             payload = json.loads(raw)
-            group = ("screenings", channel, payload.get("topic_id")) if key.startswith("screening-created:") else ("single", ident, channel)
+            if key.startswith("screening-created:"):
+                group = ("screening-created", channel, payload.get("topic_id"))
+            else:
+                group = (key.split(":", 1)[0], ident, channel)
             groups.setdefault(group, []).append((ident, channel, payload))
         for group, items in groups.items():
+            kind = group[0]
             chunks = []
-            chunk = []
-            for item in items:
-                candidate = chunk + [item]
-                if group[0] == "screenings" and chunk and len(screening_content([x[2] for x in candidate])) > 1900:
-                    chunks.append(chunk)
-                    chunk = [item]
-                else:
-                    chunk = candidate
-            if chunk:
-                chunks.append(chunk)
+            if kind == "screening-created":
+                # Split only between films so a film's city/screening group stays intact.
+                payloads = [item[2] for item in items]
+                context = screening_context(payloads)
+                movie_payloads = {}
+                for item in items:
+                    p = item[2]
+                    fid = str(p.get("film_id") or "")
+                    movie_payloads.setdefault(fid, []).append(item)
+                current = []
+                for fid in sorted(movie_payloads, key=lambda value: str(((movie_payloads[value][0][2].get("film") or {}).get("title") or value)).casefold()):
+                    candidate = current + movie_payloads[fid]
+                    if current and len(render_notification(kind, [x[2] for x in candidate], templates)) > 1900:
+                        chunks.append(current)
+                        current = list(movie_payloads[fid])
+                    else:
+                        current = candidate
+                if current:
+                    chunks.append(current)
+            else:
+                chunks = [[item] for item in items]
             for chunk in chunks:
                 ident, channel, payload = chunk[0]
-                content = screening_content([x[2] for x in chunk]) if group[0] == "screenings" else None
                 try:
-                    result = send(channel, payload, config, test_dir, ident, content=content)
+                    content = render_notification(kind, [x[2] for x in chunk], templates)
+                    if not content:
+                        raise ValueError("Rendered notification is empty")
+                    result = send(channel, payload, config, test_dir, ident, content)
                 except Exception:
                     for row_id, _, _ in chunk:
                         db.execute("UPDATE notification_queue SET attempts=attempts+1, status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (row_id,))
@@ -102,7 +238,6 @@ def main():
                     if result == "sent":
                         for row_id, _, _ in chunk:
                             db.execute("UPDATE notification_queue SET attempts=attempts+1,status='sent' WHERE id=?", (row_id,))
-
 
 if __name__ == "__main__":
     main()
