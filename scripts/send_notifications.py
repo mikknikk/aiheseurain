@@ -276,12 +276,42 @@ def load_templates(db):
     stored = dict(db.execute("SELECT event_type, template FROM notification_templates").fetchall())
     return dict((kind, stored.get(kind, default)) for kind, default in DEFAULT_TEMPLATES.items())
 
+def film_reference_links(film):
+    """Build only links backed by verified identifiers in the film registry."""
+    film = film or {}
+    links = []
+    tmdb_id = film.get("tmdb_id")
+    imdb_id = film.get("imdb_id")
+    if tmdb_id is not None and str(tmdb_id).strip():
+        tmdb_id = str(tmdb_id).strip()
+        links.append("[Letterboxd](https://letterboxd.com/tmdb/" + tmdb_id + ")")
+        links.append("[TMDb](https://www.themoviedb.org/movie/" + tmdb_id + ")")
+    if imdb_id is not None and str(imdb_id).strip():
+        imdb_id = str(imdb_id).strip()
+        if re.fullmatch(r"tt[0-9]+", imdb_id, flags=re.IGNORECASE):
+            links.append("[IMDb](https://www.imdb.com/title/" + imdb_id + "/)")
+    return links
+
+
 def render_notification(kind, payloads, templates):
     if kind == "screening-created":
         context = screening_context(payloads)
-    else:
-        context = event_context(payloads[0])
-    return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
+        content = render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
+        link_lines = []
+        for movie in context["movies"]:
+            links = film_reference_links(movie.get("film"))
+            if links:
+                link_lines.append("**" + movie["title"] + " – linkit:** " + " · ".join(links))
+        if link_lines:
+            content += ("\\n\\n" if content else "") + "\\n".join(link_lines)
+        return content
+
+    context = event_context(payloads[0])
+    content = render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
+    links = film_reference_links(context.get("film"))
+    if links:
+        content += ("\\n\\n" if content else "") + "Elokuvan linkit: " + " · ".join(links)
+    return content
 
 def send(channel, payload, config, test_dir, queue_id, content):
     name = channel.split(":", 1)[1] if channel.startswith("discord:") else None
