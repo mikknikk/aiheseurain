@@ -121,6 +121,8 @@ jobs:
           if db_path.is_file():
               db = sqlite3.connect(str(db_path), timeout=5)
               tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+              rules = db.execute('SELECT id, enabled, event_type, topic_id, channel, publication_after, screening_after FROM notification_rules ORDER BY id').fetchall()
+              print('rules:', rules)
               for table in ('notification_rules', 'notification_seen', 'notification_queue'):
                   if table not in tables:
                       print(table + '_table: MISSING')
