@@ -100,6 +100,25 @@ def screening_is_future(screening):
     except (TypeError, ValueError, OverflowError):
         return False
 
+def parse_iso_datetime(value):
+    """Parse ISO timestamps on Python 3.6 as well as newer versions."""
+    value = value.strip().replace("Z", "+00:00")
+    if len(value) >= 6 and value[-6] in "+-" and value[-3] == ":":
+        value = value[:-3] + value[-2:]
+    for pattern in (
+        "%Y-%m-%dT%H:%M:%S.%f%z", "%Y-%m-%dT%H:%M:%S%z",
+        "%Y-%m-%dT%H:%M%z", "%Y-%m-%d %H:%M:%S%z",
+        "%Y-%m-%d %H:%M%z", "%Y-%m-%dT%H:%M:%S.%f",
+        "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M",
+        "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
+    ):
+        try:
+            return datetime.strptime(value, pattern)
+        except ValueError:
+            pass
+    raise ValueError("Invalid ISO timestamp")
+
+
 def event_timestamp(kind, payload):
     try:
         if kind == "publication-created":
@@ -114,7 +133,7 @@ def event_timestamp(kind, payload):
                 value = str(screening["date"]) + "T" + str(screening.get("time") or "00:00")
             if not value:
                 return None
-            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            parsed = parse_iso_datetime(value)
         if parsed.tzinfo is not None:
             return parsed.timestamp()
         old = os.environ.get("TZ")
@@ -193,7 +212,7 @@ def process(db, feeds, data):
                     continue
                 if cutoff:
                     try:
-                        parsed = datetime.fromisoformat(cutoff)
+                        parsed = parse_iso_datetime(cutoff)
                         old = os.environ.get("TZ")
                         had = "TZ" in os.environ
                         try:
