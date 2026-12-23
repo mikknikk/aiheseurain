@@ -132,7 +132,13 @@ def screening_context(payloads):
             city["screenings"].sort(key=lambda s: (str(s["date"]), str(s["time"]), str(s["venue_name"])))
             cities.append(city)
         movies.append({"title": film["title"], "film": film["film"], "cities": cities})
-    return {"movies": movies, "count": sum(len(c["screenings"]) for m in movies for c in m["cities"])}
+    first = payloads[0] if payloads else {}
+    return {
+        "movies": movies,
+        "count": sum(len(c["screenings"]) for m in movies for c in m["cities"]),
+        "topic_id": first.get("topic_id", ""),
+        "task_type_id": first.get("task_type_id", ""),
+    }
 
 def event_context(payload):
     context = dict(payload)
