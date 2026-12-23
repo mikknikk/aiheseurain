@@ -33,6 +33,9 @@ def schema(db):
         UNIQUE(event_key, channel)
     );
     """)
+    # Legacy baselines are no longer used. Remove only those state entries.
+    if db.execute("SELECT 1 FROM notification_state WHERE name LIKE 'baseline:%' LIMIT 1").fetchone():
+        db.execute("DELETE FROM notification_state WHERE name LIKE 'baseline:%'")
     columns = {row[1] for row in db.execute("PRAGMA table_info(notification_rules)")}
     if "publication_after" not in columns:
         db.execute("ALTER TABLE notification_rules ADD COLUMN publication_after TEXT")
