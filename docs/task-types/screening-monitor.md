@@ -459,6 +459,14 @@ Jos lisätietoja ei ole, käytä arvoa `null`.
 
 JSON-tiedoston tulee olla kelvollista JSONia. Älä lisää siihen Markdown-muotoilua, kommentteja tai muuta JSON-syntaksin ulkopuolista sisältöä.
 
+### Näytösten ja teatterien yhtenäinen tunnistus
+
+- Käytä saman fyysisen teatterin nimeä ja kuntaa johdonmukaisesti. Finnkinon etuliite ei tarkoita eri teatteria (esimerkiksi Scala ja Finnkino Scala Kuopiossa).
+- Tarkista olemassa olevat teatterit ja näytökset ennen uuden lisäämistä. Vertaa myös lähteen omaa näytöstunnistetta ja näytöskohtaista lipunmyyntilinkkiä.
+- Sama palveluntarjoajan näytöstunniste tarkoittaa samaa näytöstä, vaikka teatterin nimi tai salitieto olisi eri lähteissä erilainen.
+- Puuttuva salitieto ei tarkoita eri näytöstä. Jos elokuva, fyysinen teatteri ja alkamisaika täsmäävät eikä tiedossa ole ristiriitaa, käsittele havainnot samana näytöksenä. Älä yhdistä eri tunnettuja saleja tai eri näytöstunnisteita pelkän ajan perusteella.
+- Yhdistä saman näytöksen lähteet ja säilytä luotettavasti vahvistettu salitieto. Älä keksi puuttuvia tunnisteita.
+
 ## 11. Laadunvarmistus
 
 Ennen tiedostojen muodostamista ja julkaisemista varmista seuraavat asiat:
