@@ -7,7 +7,7 @@ import unicodedata
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 
 
 def load(path):
@@ -50,6 +50,44 @@ def put(collection, ident, data):
                          **{k: v for k, v in data.items() if v is not None and v != ""}}
 
 
+def venue_name(name):
+    # Finnkino branding is not part of the physical venue identity.
+    return re.sub(r"^finnkino\s+", "", name.strip(), flags=re.I)
+
+
+def finnkino_show_id(url):
+    if not url:
+        return None
+    parsed = urlsplit(url)
+    if parsed.hostname not in ("finnkino.fi", "www.finnkino.fi"):
+        return None
+    value = parse_qs(parsed.query).get("showtimeId", [None])[0]
+    return value if value and re.fullmatch(r"\d+-\d+", value) else None
+
+
+def source_identity(record):
+    urls = record.get("urls") or {}
+    show = finnkino_show_id(urls.get("ticket")) or finnkino_show_id(urls.get("screening"))
+    if show:
+        return ("finnkino", show)
+    for source in record.get("sources") or []:
+        show = finnkino_show_id(source.get("url"))
+        if show:
+            return ("finnkino", show)
+    return None
+
+
+def canonical_venue(registry, name, municipality):
+    normalized = slug(venue_name(name))
+    city = slug(municipality)
+    matches = [vid for vid, v in registry["venues"].items()
+               if slug(venue_name(v.get("name", ""))) == normalized
+               and slug(v.get("municipality", "")) == city]
+    # Prefer the branded existing identifier if both variants exist.
+    preferred = slug(name) + "--" + city
+    return preferred if preferred in matches else (sorted(matches)[0] if matches else preferred)
+
+
 def merge_rows(rows, registry):
     for row in rows:
         if not isinstance(row, dict) or not isinstance(row.get("film"), dict) or not isinstance(row.get("venue"), dict):
@@ -79,7 +117,7 @@ def merge_rows(rows, registry):
             name = name[:-len(suffix)].strip()
         if not slug(name) or not slug(municipality):
             raise ValueError("Venue name and municipality required")
-        vid = slug(name) + "--" + slug(municipality)
+        vid = canonical_venue(registry, name, municipality)
         hid = vid + "--" + slug(hall) if hall else None
         put(registry["films"], fid, film)
         put(registry["venues"], vid, {**venue, "name": name, "municipality": municipality})
@@ -102,6 +140,38 @@ def merge_rows(rows, registry):
         data.update(film_id=fid, venue_id=vid, hall_id=hid, urls=urls)
         if source_id is not None:
             data["source_screening_id"] = str(source_id)
+        # A delivery may have a different source key or venue spelling.
+        # Prefer an exact provider show ID; otherwise match the same film,
+        # physical venue and instant, provided known halls do not conflict.
+        incoming_provider = source_identity(row)
+        candidates = []
+        for existing_key, existing in registry["screenings"].items():
+            if existing_key == sid:
+                candidates.append((0, existing_key))
+                continue
+            existing_provider = source_identity(existing)
+            if incoming_provider and existing_provider == incoming_provider:
+                candidates.append((1, existing_key))
+                continue
+            if incoming_provider and existing_provider and incoming_provider != existing_provider:
+                continue
+            if not start or not existing.get("starts_at") or existing.get("film_id") != fid:
+                continue
+            ev = registry["venues"].get(existing.get("venue_id"), {})
+            if not ev or canonical_venue(registry, ev.get("name", ""), ev.get("municipality", "")) != vid:
+                continue
+            if timestamp(existing["starts_at"]) != start:
+                continue
+            # A missing hall is unknown, not a distinct hall.
+            old_hall = registry["halls"].get(existing.get("hall_id"), {}).get("name")
+            if hall and old_hall and slug(hall) != slug(old_hall):
+                continue
+            candidates.append((2, existing_key))
+        if candidates:
+            best = min(rank for rank, _ in candidates)
+            matches = [k for rank, k in candidates if rank == best]
+            if len(matches) == 1:
+                sid = matches[0]
         old = registry["screenings"].get(sid)
         if old is None or observed >= timestamp(old["observed_at"]):
             if old:
@@ -111,6 +181,13 @@ def merge_rows(rows, registry):
                 data["screening_id"] = internal_id
                 if not hid:
                     data["hall_id"] = old.get("hall_id")
+                # Preserve all source references when refreshing a screening.
+                sources = list(old.get("sources") or [])
+                for source in data.get("sources") or []:
+                    if not any(x.get("url") == source.get("url") for x in sources):
+                        sources.append(source)
+                data["sources"] = sources
+                data["urls"] = {**(old.get("urls") or {}), **{k: v for k, v in urls.items() if v}}
                 if old.get("source_screening_id") and not data.get("source_screening_id"):
                     data["source_screening_id"] = old["source_screening_id"]
             else:
