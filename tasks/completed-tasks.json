@@ -2025,5 +2025,11 @@
     "topic_id": "tokusatsu",
     "task_type_id": "review",
     "published_at": "2026-12-23T06:25:30+02:00"
+  },
+  {
+    "task_id": "taylor-swift_news-report_2026-12-23T06-25-33+0200",
+    "topic_id": "taylor-swift",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-23T06:26:57+02:00"
   }
 ]
