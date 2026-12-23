@@ -1,11 +1,5 @@
 [
   {
-    "topic_id": "ohjelmoitava-elektroniikka",
-    "task_type_id": "practical-guide",
-    "profiles": [],
-    "period_start": null
-  },
-  {
     "topic_id": "muumit",
     "task_type_id": "news-report",
     "profiles": [],
@@ -92,5 +86,11 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-24T01:03:46+02:00"
+  },
+  {
+    "topic_id": "tolkien",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-24T01:05:38+02:00"
   }
 ]
