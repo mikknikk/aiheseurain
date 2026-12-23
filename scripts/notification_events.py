@@ -94,6 +94,39 @@ def screening_is_future(screening):
     except (TypeError, ValueError, OverflowError):
         return False
 
+def event_timestamp(kind, payload):
+    try:
+        if kind == "publication-created":
+            value = payload.get("published_at")
+            if not value:
+                return None
+            parsed = parsedate_to_datetime(value)
+        else:
+            screening = payload.get("screening") or {}
+            value = next((str(screening[k]) for k in ("starts_at", "start_at", "start_time", "datetime", "date_time") if screening.get(k)), None)
+            if not value and screening.get("date"):
+                value = str(screening["date"]) + "T" + str(screening.get("time") or "00:00")
+            if not value:
+                return None
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is not None:
+            return parsed.timestamp()
+        old = os.environ.get("TZ")
+        had = "TZ" in os.environ
+        try:
+            os.environ["TZ"] = "Europe/Helsinki"
+            time.tzset()
+            return time.mktime(parsed.timetuple())
+        finally:
+            if had:
+                os.environ["TZ"] = old
+            else:
+                os.environ.pop("TZ", None)
+            time.tzset()
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def events(feeds, data):
     for path in sorted(feeds.glob("*/*.xml")):
         root = ET.parse(path).getroot()
@@ -101,9 +134,10 @@ def events(feeds, data):
             guid = item.findtext("guid")
             if not guid:
                 continue
+            published = item.findtext("pubDate") or item.findtext("{http://purl.org/dc/elements/1.1/}date")
             yield ("publication-created:" + guid, "publication-created", path.parent.name,
                    {"guid": guid, "topic_id": path.parent.name, "task_type_id": path.stem,
-                    "title": item.findtext("title"), "link": item.findtext("link")})
+                    "title": item.findtext("title"), "link": item.findtext("link"), "published_at": published})
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
         if registry.get("schema_version") != "2.0":
@@ -132,12 +166,12 @@ def process(db, feeds, data):
     observed = list(events(feeds, data))
     with db:
         rules = db.execute(
-            "SELECT event_type, topic_id, channel FROM notification_rules WHERE enabled=1"
+            "SELECT event_type, topic_id, channel, publication_after, screening_after FROM notification_rules WHERE enabled=1"
         ).fetchall()
         topics = {path.parent.name for path in feeds.glob("*/*.xml")}
         topics.update(path.parent.name for path in data.glob("*/screenings.json"))
         baseline_scopes = set()
-        for event_type, topic_id, _ in rules:
+        for event_type, topic_id, _, _, _ in rules:
             rule_topics = {topic_id} if topic_id else topics
             for topic in rule_topics:
                 state_key = "baseline:" + event_type + ":" + topic
@@ -148,10 +182,37 @@ def process(db, feeds, data):
                     baseline_scopes.add((event_type, topic))
 
         for key, kind, topic, payload in observed:
-            channels = {
-                channel for event_type, topic_id, channel in rules
-                if event_type == kind and (not topic_id or topic_id == topic)
-            }
+            timestamp = event_timestamp(kind, payload)
+            cutoff_index = 3 if kind == "publication-created" else 4
+            channels = set()
+            for rule in rules:
+                event_type, topic_id, channel = rule[:3]
+                cutoff = rule[cutoff_index]
+                if event_type != kind or (topic_id and topic_id != topic):
+                    continue
+                if cutoff:
+                    try:
+                        parsed = datetime.fromisoformat(cutoff)
+                        old = os.environ.get("TZ")
+                        had = "TZ" in os.environ
+                        try:
+                            if parsed.tzinfo is None:
+                                os.environ["TZ"] = "Europe/Helsinki"
+                                time.tzset()
+                                cutoff_timestamp = time.mktime(parsed.timetuple())
+                            else:
+                                cutoff_timestamp = parsed.timestamp()
+                        finally:
+                            if had:
+                                os.environ["TZ"] = old
+                            else:
+                                os.environ.pop("TZ", None)
+                            time.tzset()
+                        if timestamp is None or timestamp <= cutoff_timestamp:
+                            continue
+                    except (TypeError, ValueError, OverflowError):
+                        continue
+                channels.add(channel)
             if not channels:
                 continue
 
