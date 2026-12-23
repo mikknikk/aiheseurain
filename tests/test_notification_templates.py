@@ -39,7 +39,7 @@ class NotificationTemplateTests(unittest.TestCase):
         }
         template = "{{#movies}}{{#cities}}{{#screenings}}{{dialogue_language}}|{{subtitle_languages}}{{/screenings}}{{/cities}}{{/movies}}"
         content = MODULE.render_template(template, MODULE.screening_context([payload]))
-        self.assertEqual(content, "hi|fi, en")
+        self.assertEqual(content, "hindi|suomi, englanti")
 
     def test_default_screening_template_includes_optional_languages(self):
         payload = {
@@ -51,7 +51,7 @@ class NotificationTemplateTests(unittest.TestCase):
             "venue": {"name": "Kino", "city": "Helsinki"}
         }
         content = MODULE.render_notification("screening-created", [payload], MODULE.DEFAULT_TEMPLATES)
-        self.assertIn(" – hi (tekstitys: fi)", content)
+        self.assertIn(" – hindi (tekstitys: suomi)", content)
 
     def test_test_webhook_writes_rendered_markdown(self):
         import tempfile
