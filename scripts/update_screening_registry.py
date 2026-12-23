@@ -173,6 +173,8 @@ def merge_rows(rows, registry):
             if len(matches) == 1:
                 sid = matches[0]
         old = registry["screenings"].get(sid)
+        if old and old.get("missing_checked_at") and observed < timestamp(old["missing_checked_at"]):
+            continue
         if old is None or observed >= timestamp(old["observed_at"]):
             if old:
                 internal_id = old.get("screening_id")
