@@ -303,14 +303,14 @@ def render_notification(kind, payloads, templates):
             if links:
                 link_lines.append("**" + movie["title"] + " – linkit:** " + " · ".join(links))
         if link_lines:
-            content += ("\\n\\n" if content else "") + "\\n".join(link_lines)
+            content += ("\n\n" if content else "") + "\n".join(link_lines)
         return content
 
     context = event_context(payloads[0])
     content = render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
     links = film_reference_links(context.get("film"))
     if links:
-        content += ("\\n\\n" if content else "") + "Elokuvan linkit: " + " · ".join(links)
+        content += ("\n\n" if content else "") + "Elokuvan linkit: " + " · ".join(links)
     return content
 
 def send(channel, payload, config, test_dir, queue_id, content):
