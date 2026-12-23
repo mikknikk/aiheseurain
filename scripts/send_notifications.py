@@ -261,6 +261,7 @@ def main():
                 chunks = [[item] for item in items]
             for chunk in chunks:
                 ident, channel, payload = chunk[0]
+                message_id = None
                 try:
                     content = render_notification(kind, [x[2] for x in chunk], templates)
                     if not content:
@@ -283,7 +284,7 @@ def main():
                 except Exception:
                     for row_id, _, _ in chunk:
                         db.execute("UPDATE notification_queue SET attempts=attempts+1, status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (row_id,))
-                    if 'message_id' in locals():
+                    if message_id is not None:
                         db.execute("UPDATE notification_messages SET attempts=attempts+1,status=CASE WHEN attempts+1>=5 THEN 'failed' ELSE 'pending' END WHERE id=?", (message_id,))
                 else:
                     if result == "sent":
