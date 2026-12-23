@@ -256,11 +256,14 @@ def main():
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--feeds", required=True, type=Path)
     parser.add_argument("--data", required=True, type=Path)
+    parser.add_argument("--reset-seen", action="store_true", help="Clear the event observation history before processing current sources")
     args = parser.parse_args()
     if not args.database.is_file() or not args.feeds.is_dir() or not args.data.is_dir():
         parser.error("Database and both source directories must already exist")
     with sqlite3.connect(str(args.database), timeout=5) as db:
         schema(db)
+        if args.reset_seen:
+            db.execute("DELETE FROM notification_seen")
         process(db, args.feeds, args.data)
 
 
