@@ -13,7 +13,7 @@ DEFAULT_TEMPLATES = {
         "**Uusia elokuvanäytöksiä**\n"
         "{{#movies}}**{{title}}**\n"
         "{{#cities}}*{{name}}*\n"
-        "{{#screenings}}- {{date}}{{#time}} klo {{time}}{{/time}} – {{venue_name}}{{#room}}, {{room}}{{/room}}\n"
+        "{{#screenings}}- {{date}}{{#time}} klo {{time}}{{/time}} – {{venue_name}}{{#room}}, {{room}}{{/room}}{{#dialogue_language}} – {{dialogue_language}}{{/dialogue_language}}{{#subtitle_languages}} (tekstitys: {{subtitle_languages}}){{/subtitle_languages}}\n"
         "{{/screenings}}{{/cities}}{{/movies}}"
     ),
     "movie-first-screening": (
