@@ -95,3 +95,45 @@ jobs:
           set -euo pipefail
           ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
             "sh '$REMOTE_PATH/scripts/install-notification-cron.sh'"
+
+      - name: Diagnose notification worker and queue
+        env:
+          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+          REMOTE_PORT: ${{ secrets.REMOTE_PORT }}
+          REMOTE_PATH: ${{ secrets.REMOTE_PATH }}
+          REMOTE_USER: ${{ secrets.REMOTE_USER }}
+        run: |
+          set -euo pipefail
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
+            "python3 - '$REMOTE_PATH' <<'PY'
+          import os, sqlite3, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          db_path = root / 'data' / 'database.sqlite3'
+          feeds = root / 'public' / 'feeds'
+          data = root / 'data-repository'
+          config = root / 'config' / 'notifications.local.json'
+          print('NOTIFICATION_DIAGNOSTICS')
+          print('database_exists:', db_path.is_file())
+          print('config_exists:', config.is_file())
+          print('feeds_exists:', feeds.is_dir())
+          print('feed_files:', len(list(feeds.glob('*/*.xml'))) if feeds.is_dir() else 0)
+          print('screening_files:', len(list(data.glob('*/screenings.json'))) if data.is_dir() else 0)
+          if db_path.is_file():
+              db = sqlite3.connect(str(db_path), timeout=5)
+              tables = {r[0] for r in db.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}
+              for table in ('notification_rules', 'notification_seen', 'notification_queue'):
+                  if table not in tables:
+                      print(table + '_table: MISSING')
+                      continue
+                  if table == 'notification_rules':
+                      print('rules_total:', db.execute('SELECT COUNT(*) FROM notification_rules').fetchone()[0])
+                      print('rules_enabled:', db.execute('SELECT COUNT(*) FROM notification_rules WHERE enabled=1').fetchone()[0])
+                  elif table == 'notification_queue':
+                      print('queue_by_status:', db.execute('SELECT status, COUNT(*) FROM notification_queue GROUP BY status ORDER BY status').fetchall())
+                  else:
+                      print('seen_events:', db.execute('SELECT COUNT(*) FROM notification_seen').fetchone()[0])
+              db.close()
+          PY
+          echo 'NOTIFICATION_CRON'
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" "crontab -l 2>/dev/null | grep 'aiheseurain-notification-worker' || true"
