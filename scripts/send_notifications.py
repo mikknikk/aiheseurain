@@ -8,22 +8,22 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_TEMPLATES = {
-    "publication-created": "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}",
+    "publication-created": "**{{title}}**\nAihe: {{topic_id}}\n{{link}}",
     "screening-created": (
-        "**Uusia elokuvanäytöksiä**\\n"
-        "{{#movies}}**{{title}}**\\n"
-        "{{#cities}}*{{name}}*\\n"
-        "{{#screenings}}- {{date}}{{#time}} klo {{time}}{{/time}} – {{venue_name}}{{#room}}, {{room}}{{/room}}\\n"
+        "**Uusia elokuvanäytöksiä**\n"
+        "{{#movies}}**{{title}}**\n"
+        "{{#cities}}*{{name}}*\n"
+        "{{#screenings}}- {{date}}{{#time}} klo {{time}}{{/time}} – {{venue_name}}{{#room}}, {{room}}{{/room}}\n"
         "{{/screenings}}{{/cities}}{{/movies}}"
     ),
     "movie-first-screening": (
-        "**Uusi elokuva: {{film.title}}**\\n"
+        "**Uusi elokuva: {{film.title}}**\n"
         "{{screening.date}}{{#screening.time}} klo {{screening.time}}{{/screening.time}} – "
         "{{venue.name}}, {{venue.city}}{{#screening.room}}, {{screening.room}}{{/screening.room}}"
     ),
 }
 
-TOKEN = re.compile(r"{{\\s*([#/]?)([a-zA-Z0-9_.-]+|\\.)\\s*}}")
+TOKEN = re.compile(r"{{\s*([#/]?)([a-zA-Z0-9_.-]+|\.)\s*}}")
 
 def _lookup(name, contexts):
     if name == ".":
@@ -162,7 +162,7 @@ def send(channel, payload, config, test_dir, queue_id, content):
         target = test_dir / ("notification-" + str(queue_id) + ".json")
         if not target.is_file():
             temporary = target.with_suffix(".tmp")
-            temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
