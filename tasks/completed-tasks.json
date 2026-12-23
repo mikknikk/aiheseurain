@@ -2007,5 +2007,11 @@
     "topic_id": "tokusatsu",
     "task_type_id": "news-report",
     "published_at": "2026-12-22T20:03:26+02:00"
+  },
+  {
+    "task_id": "striimauskulttuuri_news-report_2026-12-22T20-03-29+0200",
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-23T06:21:44+02:00"
   }
 ]
