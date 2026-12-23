@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Detect new publications and screenings; enqueue matching shared rules.
 
-Run after a complete deploy. The first run establishes a baseline.
+Run after a complete deploy. Rule time limits and seen events control delivery.
 """
 import argparse
 from datetime import datetime
@@ -182,17 +182,6 @@ def process(db, feeds, data):
         ).fetchall()
         topics = {path.parent.name for path in feeds.glob("*/*.xml")}
         topics.update(path.parent.name for path in data.glob("*/screenings.json"))
-        baseline_scopes = set()
-        for event_type, topic_id, _, _, _ in rules:
-            rule_topics = {topic_id} if topic_id else topics
-            for topic in rule_topics:
-                state_key = "baseline:" + event_type + ":" + topic
-                exists = db.execute(
-                    "SELECT 1 FROM notification_state WHERE name=?", (state_key,)
-                ).fetchone()
-                if not exists:
-                    baseline_scopes.add((event_type, topic))
-
         for key, kind, topic, payload in observed:
             timestamp = event_timestamp(kind, payload)
             cutoff_index = 3 if kind == "publication-created" else 4
@@ -228,16 +217,11 @@ def process(db, feeds, data):
             if not channels:
                 continue
 
-            baseline = (kind, topic) in baseline_scopes
             inserted = db.execute(
                 "INSERT OR IGNORE INTO notification_seen(event_key) VALUES (?)", (key,)
             ).rowcount
 
-            if baseline:
-                # Establish a silent baseline: enabling a rule must not send
-                # previously discovered publications or screenings.
-                continue
-            elif not inserted:
+            if not inserted:
                 continue
 
             for channel in channels:
@@ -246,11 +230,6 @@ def process(db, feeds, data):
                     (key, channel, json.dumps(payload, ensure_ascii=False))
                 )
 
-        for kind, topic in baseline_scopes:
-            db.execute(
-                "INSERT OR IGNORE INTO notification_state(name,value) VALUES (?, '1')",
-                ("baseline:" + kind + ":" + topic,)
-            )
 
 
 def main():
