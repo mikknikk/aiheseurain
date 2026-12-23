@@ -95,6 +95,90 @@ def render_template(template, context):
     # Any malformed unmatched closing tokens are omitted.
     return TOKEN.sub(lambda m: "" if m.group(1) == "/" else m.group(0), rendered).strip()
 
+# Finnish display names for ISO 639-1 and ISO 639-2/T language codes.
+# Keep the original ISO codes in the source data; translate only notification text.
+LANGUAGE_NAMES = {
+    "fi": "suomi", "fin": "suomi",
+    "sv": "ruotsi", "swe": "ruotsi",
+    "en": "englanti", "eng": "englanti",
+    "ja": "japani", "jpn": "japani",
+    "zh": "kiina", "zho": "kiina", "chi": "kiina",
+    "hi": "hindi", "hin": "hindi",
+    "te": "telugu", "tel": "telugu",
+    "ta": "tamili", "tam": "tamili",
+    "ko": "korea", "kor": "korea",
+    "th": "thai", "tha": "thai",
+    "id": "indonesia", "ind": "indonesia",
+    "ms": "malaiji", "msa": "malaiji", "may": "malaiji",
+    "ar": "arabia", "ara": "arabia",
+    "bn": "bengali", "ben": "bengali",
+    "ur": "urdu", "urd": "urdu",
+    "fa": "persia", "fas": "persia", "per": "persia",
+    "he": "heprea", "heb": "heprea",
+    "tr": "turkki", "tur": "turkki",
+    "ru": "venäjä", "rus": "venäjä",
+    "uk": "ukraina", "ukr": "ukraina",
+    "pl": "puola", "pol": "puola",
+    "cs": "tšekki", "ces": "tšekki", "cze": "tšekki",
+    "sk": "slovakki", "slk": "slovakki", "slo": "slovakki",
+    "de": "saksa", "deu": "saksa", "ger": "saksa",
+    "fr": "ranska", "fra": "ranska", "fre": "ranska",
+    "it": "italia", "ita": "italia",
+    "es": "espanja", "spa": "espanja",
+    "pt": "portugali", "por": "portugali",
+    "nl": "hollanti", "nld": "hollanti", "dut": "hollanti",
+    "da": "tanska", "dan": "tanska",
+    "no": "norja", "nor": "norja", "nb": "norja", "nob": "norja", "nn": "norja", "nno": "norja",
+    "is": "islanti", "isl": "islanti", "ice": "islanti",
+    "el": "kreikka", "ell": "kreikka", "gre": "kreikka",
+    "hu": "unkari", "hun": "unkari",
+    "ro": "romania", "ron": "romania", "rum": "romania",
+    "bg": "bulgaria", "bul": "bulgaria",
+    "hr": "kroatia", "hrv": "kroatia",
+    "sr": "serbia", "srp": "serbia",
+    "sl": "sloveeni", "slv": "sloveeni",
+    "et": "viro", "est": "viro",
+    "lv": "latvia", "lav": "latvia",
+    "lt": "liettua", "lit": "liettua",
+    "sw": "swahili", "swa": "swahili",
+    "am": "amhara", "amh": "amhara",
+    "ne": "nepali", "nep": "nepali",
+    "si": "sinhala", "sin": "sinhala",
+    "my": "burma", "mya": "burma", "bur": "burma",
+    "km": "khmer", "khm": "khmer",
+    "mn": "mongoli", "mon": "mongoli",
+    "yue": "kantoninkiina",
+    "vi": "vietnam", "vie": "vietnam",
+    "tl": "tagalog", "tgl": "tagalog",
+    "fil": "filipino",
+    "pa": "pandžabi", "pan": "pandžabi",
+    "gu": "gudžarati", "guj": "gudžarati",
+    "mr": "marathi", "mar": "marathi",
+    "ml": "malajalam", "mal": "malajalam",
+    "kn": "kannada", "kan": "kannada",
+    "or": "odia", "ori": "odia",
+    "as": "assami", "asm": "assami",
+    "ps": "paštu", "pus": "paštu",
+    "az": "azeri", "aze": "azeri",
+    "ka": "georgia", "kat": "georgia", "geo": "georgia",
+    "hy": "armenia", "hye": "armenia", "arm": "armenia",
+    "sq": "albania", "sqi": "albania", "alb": "albania",
+    "mk": "makedonia", "mkd": "makedonia", "mac": "makedonia",
+    "bs": "bosnia", "bos": "bosnia",
+    "eu": "baski", "eus": "baski", "baq": "baski",
+    "ca": "katalaani", "cat": "katalaani",
+    "gl": "galicia", "glg": "galicia",
+    "cy": "kymri", "cym": "kymri", "wel": "kymri",
+    "ga": "iiri", "gle": "iiri",
+    "la": "latina", "lat": "latina",
+}
+
+def finnish_language_name(value):
+    """Return a Finnish language name for a known ISO code, else preserve it."""
+    code = str(value or "").strip()
+    return LANGUAGE_NAMES.get(code.lower(), code)
+
+
 def _screening_values(payload):
     sc = payload.get("screening") or {}
     venue = payload.get("venue") or {}
@@ -106,14 +190,14 @@ def _screening_values(payload):
     room = sc.get("room") or sc.get("hall") or sc.get("auditorium") or ""
     language = sc.get("language") or {}
     if isinstance(language, dict):
-        dialogue_language = language.get("dialogue") or ""
+        dialogue_language = finnish_language_name(language.get("dialogue")) if language.get("dialogue") else ""
         subtitle_values = language.get("subtitles") or []
     else:
         dialogue_language = str(language) if language else ""
         subtitle_values = sc.get("subtitle_languages") or []
     if isinstance(subtitle_values, str):
         subtitle_values = [subtitle_values] if subtitle_values else []
-    subtitle_languages = ", ".join(str(value) for value in subtitle_values if value)
+    subtitle_languages = ", ".join(finnish_language_name(value) for value in subtitle_values if value)
     return {
         "date": date, "time": clock, "room": room,
         "dialogue_language": dialogue_language,
