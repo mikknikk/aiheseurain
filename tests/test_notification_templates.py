@@ -1,0 +1,38 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "send_notifications.py"
+SPEC = importlib.util.spec_from_file_location("send_notifications", str(SCRIPT))
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class NotificationTemplateTests(unittest.TestCase):
+    def test_nested_sections_and_missing_values(self):
+        template = "{{#movies}}**{{title}}**{{#cities}} {{name}}:{{#screenings}} {{time}}/{{missing}}{{/screenings}}{{/cities}}{{/movies}}"
+        context = {"movies": [{"title": "Film", "cities": [{"name": "Helsinki", "screenings": [{"time": "18:00"}]}]}]}
+        self.assertEqual(MODULE.render_template(template, context), "**Film** Helsinki: 18:00/")
+
+    def test_screening_group_order_and_hall(self):
+        payloads = [
+            {"topic_id": "films", "film_id": "z", "film": {"title": "Zeta"}, "screening": {"date": "2026-12-25", "time": "19:00", "room": "Sali 3"}, "venue": {"name": "Scala", "city": "Turku"}},
+            {"topic_id": "films", "film_id": "a", "film": {"title": "Alfa"}, "screening": {"date": "2026-12-25", "time": "20:00", "room": "Sali 2"}, "venue": {"name": "Rex", "city": "Helsinki"}},
+            {"topic_id": "films", "film_id": "a", "film": {"title": "Alfa"}, "screening": {"date": "2026-12-24", "time": "18:00", "room": "Sali 1"}, "venue": {"name": "Kino", "city": "Helsinki"}},
+        ]
+        content = MODULE.render_notification("screening-created", payloads, MODULE.DEFAULT_TEMPLATES)
+        self.assertLess(content.index("Alfa"), content.index("Zeta"))
+        self.assertLess(content.index("24"), content.index("25"))
+        self.assertIn("Kino, Sali 1", content)
+        self.assertIn("Helsinki", content)
+        self.assertIn("Turku", content)
+
+    def test_publication_is_text_not_json(self):
+        payload = {"title": "Testijulkaisu", "topic_id": "muumit", "link": "https://example.test"}
+        content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertEqual(content, "**Testijulkaisu**\nAihe: muumit\nhttps://example.test")
+        self.assertNotIn("{\n", content)
+
+
+if __name__ == "__main__":
+    unittest.main()
