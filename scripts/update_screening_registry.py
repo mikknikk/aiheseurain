@@ -192,6 +192,9 @@ def merge_rows(rows, registry):
                     data["source_screening_id"] = old["source_screening_id"]
             else:
                 data["screening_id"] = str(uuid.uuid4())
+            if data.get("status") == "scheduled":
+                for field in ("missing_since", "missing_checked_at", "missing_checked_sources"):
+                    data.pop(field, None)
             registry["screenings"][sid] = data
     return registry
 
@@ -215,7 +218,41 @@ def merge(delivery, registry, topic):
             record["screening_id"] = str(uuid.uuid4())
     if not isinstance(delivery.get("screenings"), list):
         raise ValueError("screenings must be an array")
-    return merge_rows(delivery["screenings"], registry)
+    registry = merge_rows(delivery["screenings"], registry)
+    reconcile_missing(delivery.get("missing_screenings", []), registry)
+    return registry
+
+
+def reconcile_missing(entries, registry):
+    """Only explicit, fully checked observations may hide a future screening."""
+    if not isinstance(entries, list):
+        raise ValueError("missing_screenings must be an array")
+    for entry in entries:
+        if not isinstance(entry, dict) or entry.get("all_sources_checked") is not True:
+            raise ValueError("Missing screening requires completed source checks")
+        checked = timestamp(entry["checked_at"])
+        ident = entry.get("screening_id")
+        matches = [r for r in registry["screenings"].values()
+                   if r.get("screening_id") == ident]
+        if len(matches) != 1:
+            raise ValueError("Unknown or ambiguous screening_id")
+        record = matches[0]
+        sources = entry.get("checked_sources")
+        if not isinstance(sources, list) or not sources or not all(
+                isinstance(u, str) and u.startswith(("https://", "http://")) for u in sources):
+            raise ValueError("Missing screening requires checked source URLs")
+        if not record.get("starts_at") or timestamp(record["starts_at"]) <= checked:
+            continue
+        if record.get("status") not in ("scheduled", "unconfirmed"):
+            continue
+        if timestamp(record["observed_at"]) > checked:
+            continue
+        if record.get("missing_checked_at") and timestamp(record["missing_checked_at"]) > checked:
+            continue
+        record["status"] = "unconfirmed"
+        record.setdefault("missing_since", entry["checked_at"])
+        record["missing_checked_at"] = entry["checked_at"]
+        record["missing_checked_sources"] = sources
 
 
 def main():
