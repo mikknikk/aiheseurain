@@ -265,6 +265,8 @@ def main():
         parser.error("Database and both source directories must already exist")
     with sqlite3.connect(str(args.database), timeout=5) as db:
         schema(db)
+        # Remove obsolete baseline state; preserve seen events and queued messages.
+        db.execute("DELETE FROM notification_state WHERE name LIKE 'baseline:%'")
         if args.reset_seen:
             db.execute("DELETE FROM notification_seen")
         process(db, args.feeds, args.data)
