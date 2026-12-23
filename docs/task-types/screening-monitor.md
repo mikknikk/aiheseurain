@@ -594,3 +594,48 @@ Tämä tehtävä ei kuitenkaan:
 Jokainen tehtäväkerta tuottaa itsenäisen JSON-tiedoston.
 
 Myöhempi tietokantaan kokoava automaatio vastaa eri tehtäväkertojen tietueiden yhdistämisestä, pysyvistä tunnisteista ja mahdollisten päällekkäisyyksien käsittelystä.
+
+
+## 16. Aiemmin ilmoitettujen näytösten uudelleentarkistus
+
+Tarkista myös rekisterin tulevat näytökset, ei vain uusia löydöksiä. Käytä
+tunnisteena rekisterin pysyvää UUID-muotoista screening_id-arvoa. Tarkista
+alkuperäiset lähteet ja mahdollisuuksien mukaan teatterin oma ohjelmisto ja
+lipunmyynti. Jos näytös löytyy yhdestäkin luotettavasta lähteestä, säilytä se
+vahvistettuna ja yhdistä lähteet normaalisti.
+
+Jos aiemmin vahvistettu tuleva näytös ei enää löydy mistään tarkistetuista
+olennaisista lähteistä, ilmoita se screenings.json-tiedoston ylimmän tason
+missing_screenings-taulukossa. Tiedoston saa toimittaa myös silloin, kun
+screenings on tyhjä ja missing_screenings sisältää havaintoja. Käytä tällöin
+normaalia item.xml-raporttia ja kuvaa muutos lyhyesti epävarmana, älä
+peruutuksena. Älä käytä no-report-tulosta, jos toimitat muutoksia.
+
+Esimerkki lisäkentästä:
+
+```json
+{
+  "missing_screenings": [
+    {
+      "screening_id": "rekisterin-pysyva-uuid",
+      "checked_at": "2026-12-23T20:00:00+02:00",
+      "all_sources_checked": true,
+      "checked_sources": ["https://example.com/programme"]
+    }
+  ]
+}
+```
+
+Kirjaa tarkistetut olennaiset lähdeosoitteet. Aseta all_sources_checked
+arvoon true vain, jos tarkistus onnistui ja kattoi kyseisen näytöksen
+olennaiset lähteet ja ajankohdan. Sivun latausvirhe, puutteellinen haku,
+rajattu hakutulos tai pelkkä puuttuminen uudesta raportista ei ole näyttö
+näytöksen katoamisesta. Jos tarkistus jää kesken, älä lisää näytöstä
+missing_screenings-taulukkoon.
+
+Vahvistamatta jäänyt näytös merkitään rekisterissä tilaan unconfirmed.
+Tunniste ja aiemmat tiedot säilyvät. Vain nimenomaisesti vahvistettu
+peruutus merkitään cancelled-tilaan. Jos näytös löytyy uudelleen,
+toimita se normaalina scheduled-havaintona; sama rekisteritietue
+palautetaan vahvistetuksi. Älä raportoi jo vahvistamatonta näytöstä
+uudelleen muutoksena ilman uutta olennaista tietoa.
