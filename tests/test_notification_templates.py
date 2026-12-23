@@ -27,6 +27,23 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Helsinki", content)
         self.assertIn("Turku", content)
 
+    def test_test_webhook_writes_rendered_markdown(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            result = MODULE.send(
+                "discord:testi",
+                {"title": "Testi"},
+                {"discord_webhooks": {"testi": "testi"}},
+                Path(directory),
+                42,
+                content="**Testi-ilmoitus**\\nHelsinki",
+            )
+            self.assertEqual(result, "test")
+            markdown = Path(directory) / "notification-42.md"
+            self.assertTrue(markdown.is_file())
+            self.assertEqual(markdown.read_text(encoding="utf-8"), "**Testi-ilmoitus**\\nHelsinki\\n")
+            self.assertFalse((Path(directory) / "notification-42.json").exists())
+
     def test_publication_is_text_not_json(self):
         payload = {"title": "Testijulkaisu", "topic_id": "muumit", "link": "https://example.test"}
         content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
