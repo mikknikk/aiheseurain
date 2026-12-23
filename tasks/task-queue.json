@@ -1,11 +1,5 @@
 [
   {
-    "topic_id": "euroviisut",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-23T07:28:46+02:00"
-  },
-  {
     "topic_id": "tokusatsu",
     "task_type_id": "review",
     "profiles": [],
@@ -90,5 +84,13 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-24T00:49:59+02:00"
+  },
+  {
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "profiles": [
+      "striimaajat-ja-aiheet"
+    ],
+    "period_start": "2026-12-24T00:51:49+02:00"
   }
 ]
