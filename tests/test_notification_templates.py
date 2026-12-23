@@ -53,6 +53,27 @@ class NotificationTemplateTests(unittest.TestCase):
         content = MODULE.render_notification("screening-created", [payload], MODULE.DEFAULT_TEMPLATES)
         self.assertIn(" – hindi (tekstitys: suomi)", content)
 
+
+    def test_film_reference_urls_are_template_variables(self):
+        payload = {
+            "topic_id": "films", "film_id": "a",
+            "film": {"title": "Alfa", "tmdb_id": 123, "imdb_id": "tt456"},
+            "screening": {"date": "2026-12-25"},
+            "venue": {"name": "Kino", "municipality": "Helsinki"}
+        }
+        screening_template = "{{#movies}}{{title}}: {{#film.letterboxd_url}}LB={{film.letterboxd_url}} {{/film.letterboxd_url}}{{#film.tmdb_url}}TMDb={{film.tmdb_url}} {{/film.tmdb_url}}{{#film.imdb_url}}IMDb={{film.imdb_url}}{{/film.imdb_url}}{{/movies}}"
+        content = MODULE.render_notification("screening-created", [payload], {"screening-created": screening_template})
+        self.assertEqual(content, "Alfa: LB=https://letterboxd.com/tmdb/123 TMDb=https://www.themoviedb.org/movie/123 IMDb=https://www.imdb.com/title/tt456/")
+
+    def test_missing_film_identifiers_hide_optional_link_sections(self):
+        payload = {
+            "topic_id": "films", "film_id": "a", "film": {"title": "Alfa"},
+            "screening": {"date": "2026-12-25"}, "venue": {"name": "Kino"}
+        }
+        template = "{{#movies}}{{title}}{{#film.letterboxd_url}} LB{{/film.letterboxd_url}}{{#film.tmdb_url}} TMDb{{/film.tmdb_url}}{{#film.imdb_url}} IMDb{{/film.imdb_url}}{{/movies}}"
+        content = MODULE.render_notification("screening-created", [payload], {"screening-created": template})
+        self.assertEqual(content, "Alfa")
+
     def test_test_webhook_writes_rendered_markdown(self):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
