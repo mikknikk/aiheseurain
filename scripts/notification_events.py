@@ -148,22 +148,28 @@ def events(feeds, data):
         if registry.get("schema_version") != "2.0":
             continue
         topic = registry["topic_id"]
-        upcoming_films = set()
+        upcoming_films = {}
         for screening in registry["screenings"].values():
             sid = screening.get("screening_id")
             fid = screening.get("film_id")
             if not sid or not fid or screening.get("status") != "scheduled":
                 continue
             if screening_is_future(screening):
-                upcoming_films.add(fid)
+                current = upcoming_films.get(fid)
+                candidate_time = str(screening.get("starts_at") or screening.get("date") or "") + str(screening.get("time") or "")
+                current_time = (str(current.get("starts_at") or current.get("date") or "") + str(current.get("time") or "")) if current else None
+                if current is None or candidate_time < current_time:
+                    upcoming_films[fid] = screening
             film = registry["films"].get(fid, {})
             yield ("screening-created:" + topic + ":" + sid, "screening-created", topic,
                    {"topic_id": topic, "screening_id": sid, "film_id": fid, "film": film,
                     "screening": screening, "venue": registry["venues"].get(screening.get("venue_id"), {})})
         for fid in sorted(upcoming_films):
             film = registry["films"].get(fid, {})
+            screening = upcoming_films[fid]
             yield ("movie-first-screening:" + topic + ":" + fid, "movie-first-screening", topic,
-                   {"topic_id": topic, "film_id": fid, "film": film})
+                   {"topic_id": topic, "film_id": fid, "film": film, "screening": screening,
+                    "venue": registry["venues"].get(screening.get("venue_id"), {})})
 
 
 def process(db, feeds, data):
