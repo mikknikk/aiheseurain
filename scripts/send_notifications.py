@@ -104,8 +104,20 @@ def _screening_values(payload):
         date, clock = date.split("T", 1)
         clock = clock[:5]
     room = sc.get("room") or sc.get("hall") or sc.get("auditorium") or ""
+    language = sc.get("language") or {}
+    if isinstance(language, dict):
+        dialogue_language = language.get("dialogue") or ""
+        subtitle_values = language.get("subtitles") or []
+    else:
+        dialogue_language = str(language) if language else ""
+        subtitle_values = sc.get("subtitle_languages") or []
+    if isinstance(subtitle_values, str):
+        subtitle_values = [subtitle_values] if subtitle_values else []
+    subtitle_languages = ", ".join(str(value) for value in subtitle_values if value)
     return {
         "date": date, "time": clock, "room": room,
+        "dialogue_language": dialogue_language,
+        "subtitle_languages": subtitle_languages,
         "venue_name": venue.get("name") or sc.get("venue_name") or sc.get("venue_id") or "",
         "city": venue.get("city") or sc.get("city") or "Paikkakunta tuntematon",
         "venue": venue, "screening": sc,
