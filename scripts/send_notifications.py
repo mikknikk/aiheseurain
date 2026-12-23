@@ -65,7 +65,11 @@ def main():
     with sqlite3.connect(str(args.database), timeout=5) as db:
         # Serialize workers, including the delivery attempt.
         db.execute("BEGIN IMMEDIATE")
-        test_dir = args.config.parent.parent / "test_notifications"
+        test_dir = args.config.parent.parent / "test-notifications"
+        # Preserve existing test payloads when upgrading the directory name.
+        old_test_dir = args.config.parent.parent / "test_notifications"
+        if old_test_dir.is_dir() and not test_dir.exists():
+            old_test_dir.rename(test_dir)
         # Test mode never consumes the queue. Reactivate rows from the older test implementation.
         db.execute("UPDATE notification_queue SET status='pending' WHERE status='test'")
         rows = db.execute("SELECT id,event_key,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id").fetchall()
