@@ -158,7 +158,7 @@ def render_notification(kind, payloads, templates):
         context = screening_context(payloads)
     else:
         context = event_context(payloads[0])
-    return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)[:1900]
+    return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
 
 def send(channel, payload, config, test_dir, queue_id, content):
     name = channel.split(":", 1)[1] if channel.startswith("discord:") else None
@@ -219,12 +219,28 @@ def main():
                     movie_payloads.setdefault(fid, []).append(item)
                 current = []
                 for fid in sorted(movie_payloads, key=lambda value: str(((movie_payloads[value][0][2].get("film") or {}).get("title") or value)).casefold()):
-                    candidate = current + movie_payloads[fid]
+                    film_items = movie_payloads[fid]
+                    candidate = current + film_items
                     if current and len(render_notification(kind, [x[2] for x in candidate], templates)) > 1900:
                         chunks.append(current)
-                        current = list(movie_payloads[fid])
+                        current = []
+                    if len(render_notification(kind, [x[2] for x in film_items], templates)) <= 1900:
+                        current.extend(film_items)
                     else:
-                        current = candidate
+                        # An unusually large single film is split between screenings.
+                        if current:
+                            chunks.append(current)
+                            current = []
+                        subchunk = []
+                        for item in film_items:
+                            proposed = subchunk + [item]
+                            if subchunk and len(render_notification(kind, [x[2] for x in proposed], templates)) > 1900:
+                                chunks.append(subchunk)
+                                subchunk = [item]
+                            else:
+                                subchunk = proposed
+                        if subchunk:
+                            chunks.append(subchunk)
                 if current:
                     chunks.append(current)
             else:
@@ -235,6 +251,8 @@ def main():
                     content = render_notification(kind, [x[2] for x in chunk], templates)
                     if not content:
                         raise ValueError("Rendered notification is empty")
+                    if len(content) > 1900:
+                        content = content[:1897] + "…"
                     result = send(channel, payload, config, test_dir, ident, content)
                 except Exception:
                     for row_id, _, _ in chunk:
