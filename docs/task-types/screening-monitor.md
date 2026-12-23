@@ -145,7 +145,70 @@ Puhekieli tallennetaan yhtenä kielikoodina tai arvona `null`, jos tieto ei ole 
 
 Tekstityskielet tallennetaan kielikoodien taulukkona. Jos tekstityskieliä ei ole tai niitä koskevaa tietoa ei ole saatavilla, käytä tyhjää taulukkoa.
 
-RSS-julkaisussa kielikoodit muunnetaan luettaviksi suomenkielisiksi kielten nimiksi.
+RSS-julkaisussa kielikoodit muunnetaan aina suomenkielisiksi kielten nimiksi. Älä näytä lukijalle ISO-koodeja RSS-sisällössä missään tilanteessa, jossa kieli voidaan tunnistaa.
+
+Muunnos tehdään ennen RSS-sisällön muodostamista erillisellä kielikoodien ja suomenkielisten nimien vastaavuustaulukolla. Tunnista sekä ISO 639-1 -kaksikirjaimiset että ISO 639-2/T -kolmikirjaimiset koodit. Koodit käsitellään kirjainkoosta riippumatta normalisoimalla ne pieniksi kirjaimiksi.
+
+Käytä vähintään seuraavia suomenkielisiä nimiä:
+
+| ISO 639-1 | ISO 639-2/T | Raportissa |
+|---|---|---|
+| fi | fin | suomi |
+| sv | swe | ruotsi |
+| en | eng | englanti |
+| ja | jpn | japani |
+| zh | zho | kiina |
+| hi | hin | hindi |
+| te | tel | telugu |
+| ta | tam | tamili |
+| ko | kor | korea |
+| th | tha | thai |
+| id | ind | indonesia |
+| ms | msa | malaiji |
+| ar | ara | arabia |
+| bn | ben | bengali |
+| ur | urd | urdu |
+| fa | fas | persia |
+| he | heb | heprea |
+| tr | tur | turkki |
+| ru | rus | venäjä |
+| uk | ukr | ukraina |
+| pl | pol | puola |
+| cs | ces | tšekki |
+| sk | slk | slovakki |
+| de | deu | saksa |
+| fr | fra | ranska |
+| it | ita | italia |
+| es | spa | espanja |
+| pt | por | portugali |
+| nl | nld | hollanti |
+| da | dan | tanska |
+| no | nor | norja |
+| is | isl | islanti |
+| el | ell | kreikka |
+| hu | hun | unkari |
+| ro | ron | romania |
+| bg | bul | bulgaria |
+| hr | hrv | kroatia |
+| sr | srp | serbia |
+| sl | slv | sloveeni |
+| et | est | viro |
+| lv | lav | latvia |
+| lt | lit | liettua |
+| sw | swa | swahili |
+| am | amh | amhara |
+| ne | nep | nepali |
+| si | sin | sinhala |
+| my | mya | burma |
+| km | khm | khmer |
+| mn | mon | mongoli |
+| yue | yue | kantoninkiina |
+
+Jos käytetty koodi ei löydy vastaavuustaulukosta, selvitä sen suomenkielinen nimi ISO 639 -koodin perusteella. Jos nimeä ei voida luotettavasti selvittää, säilytä alkuperäinen koodi näkyvissä äläkä jätä kielitietoa pois.
+
+Puhekieli esitetään esimerkiksi muodossa `Puhekieli: japani`. Tekstityskielet esitetään esimerkiksi muodossa `Tekstitys: suomi, ruotsi`. Jos tekstityskieliä on useita, näytä kaikki suomenkieliset nimet pilkuilla eroteltuina. Älä lisää koodia nimen perään sulkeisiin.
+
+JSON-raportin `language.dialogue`- ja `language.subtitles`-kentissä säilytetään edelleen ISO-koodit. Muunnos koskee RSS-julkaisun lukijalle näkyvää esitystapaa, ei rakenteista JSON-aineistoa.
 
 ## 7. Hiljattain menneet näytökset
 
