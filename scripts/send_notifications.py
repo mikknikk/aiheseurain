@@ -165,9 +165,9 @@ def send(channel, payload, config, test_dir, queue_id, content):
     url = config.get("discord_webhooks", {}).get(name) if name else None
     if channel == "testi" or name == "testi" or url == "testi":
         test_dir.mkdir(parents=True, exist_ok=True)
-        target = test_dir / ("notification-" + str(queue_id) + ".json")
+        target = test_dir / ("notification-" + str(queue_id) + ".md")
         temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps({"channel": channel, "content": content, "payload": payload}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.write_text(content.rstrip() + "\n", encoding="utf-8")
         temporary.replace(target)
         return "test"
     if channel.startswith("discord:"):
@@ -194,6 +194,18 @@ def main():
         old_test_dir = args.config.parent.parent / "test_notifications"
         if old_test_dir.is_dir() and not test_dir.exists():
             old_test_dir.rename(test_dir)
+        # Convert legacy JSON test records into plain Markdown message files.
+        if test_dir.is_dir():
+            for legacy in test_dir.glob("notification-*.json"):
+                try:
+                    record = json.loads(legacy.read_text(encoding="utf-8"))
+                    message = record.get("content")
+                    if isinstance(message, str):
+                        markdown = legacy.with_suffix(".md")
+                        markdown.write_text(message.rstrip() + "\n", encoding="utf-8")
+                        legacy.unlink()
+                except (OSError, ValueError, TypeError):
+                    continue
         db.execute("UPDATE notification_queue SET status='pending' WHERE status='test'")
         templates = load_templates(db)
         rows = db.execute("SELECT id,event_key,channel,payload FROM notification_queue WHERE status='pending' ORDER BY id").fetchall()
