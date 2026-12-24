@@ -1,11 +1,5 @@
 [
   {
-    "topic_id": "avaruus",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-24T01:03:46+02:00"
-  },
-  {
     "topic_id": "tolkien",
     "task_type_id": "news-report",
     "profiles": [],
@@ -92,5 +86,11 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-24T07:25:44+02:00"
+  },
+  {
+    "topic_id": "gurmeet-ram-rahim",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-24T07:27:00+02:00"
   }
 ]
