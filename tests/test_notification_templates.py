@@ -127,6 +127,24 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertNotIn("{{", content)
 
 
+    def test_publication_reader_link_targets_the_exact_article(self):
+        payload = {
+            "title": "Julkaisu A", "topic_id": "muumit", "task_type_id": "news-report",
+            "guid": "urn:julkaisu: ääkköset & muut"
+        }
+        publication = MODULE.publication_context([payload])["publications"][0]
+        self.assertEqual(
+            publication["reader_url"],
+            "https://aiheseurain.mikko.click/lukija/?topic=muumit&type=news-report&guid=urn%3Ajulkaisu%3A+%C3%A4%C3%A4kk%C3%B6set+%26+muut",
+        )
+        template = "{{#publications}}{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}}){{/reader_url}}{{/publications}}"
+        content = MODULE.render_notification("publication-created", [payload], {"publication-created": template})
+        self.assertIn("guid=urn%3Ajulkaisu%3A", content)
+
+    def test_publication_without_guid_has_no_reader_link(self):
+        publication = MODULE.publication_context([{"title": "Ilman tunnistetta"}])["publications"][0]
+        self.assertEqual(publication["reader_url"], "")
+
 
 if __name__ == "__main__":
     unittest.main()
