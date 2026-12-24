@@ -127,6 +127,21 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertNotIn("{{", content)
 
 
+
+    def test_publication_metadata_omits_encoded_article_body(self):
+        payload = {
+            "title": "Julkaisu", "topic_id": "uutiset", "task_type_id": "news-report",
+            "metadata_fields": [
+                {"name": "encoded", "value": "<h2>Koko artikkeli</h2>"},
+                {"name": "content_encoded", "value": "<p>Koko artikkeli</p>"},
+                {"name": "dc_rights", "value": "CC BY"},
+            ],
+        }
+        content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertNotIn("Koko artikkeli", content)
+        self.assertNotIn("encoded", content)
+        self.assertIn("CC BY", content)
+
     def test_legacy_publication_url_uses_reader_when_source_missing(self):
         payload = {"title": "Julkaisu", "topic_id": "uutiset",
                    "task_type_id": "news-report", "guid": "urn:test"}
