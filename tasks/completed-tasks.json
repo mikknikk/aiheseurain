@@ -2403,5 +2403,11 @@
     "topic_id": "euroviisut",
     "task_type_id": "news-report",
     "published_at": "2026-12-24T08:03:06+02:00"
+  },
+  {
+    "task_id": "tokusatsu_review_2026-12-24T08-03-09+0200",
+    "topic_id": "tokusatsu",
+    "task_type_id": "review",
+    "published_at": "2026-12-24T08:05:53+02:00"
   }
 ]
