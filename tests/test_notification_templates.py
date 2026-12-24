@@ -113,6 +113,8 @@ class NotificationTemplateTests(unittest.TestCase):
             "metadata_fields": [{"name": "dc_rights", "value": "CC BY"}]
         }
         content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("Uusi julkaisu", content)
+        self.assertNotIn("Uudet julkaisut", content)
         self.assertIn("Julkaisu A", content)
         self.assertIn("Aihe: muumit", content)
         self.assertIn("Tehtävätyyppi: news-report", content)
