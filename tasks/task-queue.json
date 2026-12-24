@@ -1,11 +1,5 @@
 [
   {
-    "topic_id": "tokusatsu",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-24T07:10:15+02:00"
-  },
-  {
     "topic_id": "striimauskulttuuri",
     "task_type_id": "news-report",
     "profiles": [
@@ -89,6 +83,12 @@
   },
   {
     "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-24T07:55:14+02:00"
+  },
+  {
+    "topic_id": "uutiset",
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-24T07:55:14+02:00"
