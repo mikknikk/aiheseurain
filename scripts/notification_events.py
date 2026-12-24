@@ -175,7 +175,14 @@ def events(feeds, data):
         for screening in registry["screenings"].values():
             sid = screening.get("screening_id")
             fid = screening.get("film_id")
-            if not sid or not fid or screening.get("status") != "scheduled":
+            if not sid or not fid:
+                continue
+            film = registry["films"].get(fid, {})
+            payload = {"topic_id": topic, "screening_id": sid, "film_id": fid, "film": film,
+                       "screening": screening, "venue": registry["venues"].get(screening.get("venue_id"), {})}
+            yield ("screening-status:" + topic + ":" + sid, "screening-status", topic,
+                   {"topic_id": topic, "screening_id": sid, "status": screening.get("status")})
+            if screening.get("status") != "scheduled":
                 continue
             if screening_is_future(screening):
                 current = upcoming_films.get(fid)
@@ -183,10 +190,7 @@ def events(feeds, data):
                 current_time = (str(current.get("starts_at") or current.get("date") or "") + str(current.get("time") or "")) if current else None
                 if current is None or candidate_time < current_time:
                     upcoming_films[fid] = screening
-            film = registry["films"].get(fid, {})
-            yield ("screening-created:" + topic + ":" + sid, "screening-created", topic,
-                   {"topic_id": topic, "screening_id": sid, "film_id": fid, "film": film,
-                    "screening": screening, "venue": registry["venues"].get(screening.get("venue_id"), {})})
+            yield ("screening-created:" + topic + ":" + sid, "screening-created", topic, payload)
         for fid in sorted(upcoming_films):
             film = registry["films"].get(fid, {})
             screening = upcoming_films[fid]
@@ -204,7 +208,44 @@ def process(db, feeds, data):
         ).fetchall()
         topics = {path.parent.name for path in feeds.glob("*/*.xml")}
         topics.update(path.parent.name for path in data.glob("*/screenings.json"))
+        deliverable = []
         for key, kind, topic, payload in observed:
+            if kind != "screening-status":
+                deliverable.append((key, kind, topic, payload))
+                continue
+            state_name = "screening-status:" + topic + ":" + payload["screening_id"]
+            previous_row = db.execute("SELECT value FROM notification_state WHERE name=?", (state_name,)).fetchone()
+            previous = previous_row[0] if previous_row else None
+            current = str(payload.get("status") or "unknown")
+            db.execute("INSERT OR REPLACE INTO notification_state(name,value) VALUES (?,?)", (state_name, current))
+            transition = None
+            if previous == "scheduled" and current == "cancelled":
+                transition = "screening-cancelled"
+            elif previous == "scheduled" and current in ("unconfirmed", "unknown"):
+                transition = "screening-unconfirmed"
+            if transition:
+                screening = next((p for k, t, tp, p in observed
+                                  if t == "screening-created" and p.get("screening_id") == payload["screening_id"]
+                                  and tp == topic), None)
+                if screening is None:
+                    # Non-scheduled screenings are not screening-created events; rebuild
+                    # their full context from the current registry below.
+                    for path in sorted(data.glob(topic + "/screenings.json")):
+                        registry = json.loads(path.read_text(encoding="utf-8"))
+                        record = next((item for item in registry.get("screenings", {}).values()
+                                       if item.get("screening_id") == payload["screening_id"]), None)
+                        if record:
+                            fid = record.get("film_id")
+                            screening = {"topic_id": topic, "screening_id": payload["screening_id"],
+                                         "film_id": fid, "film": registry.get("films", {}).get(fid, {}),
+                                         "screening": record,
+                                         "venue": registry.get("venues", {}).get(record.get("venue_id"), {})}
+                            break
+                if screening:
+                    event_key = transition + ":" + topic + ":" + payload["screening_id"]
+                    screening["previous_status"] = previous
+                    deliverable.append((event_key, transition, topic, screening))
+        for key, kind, topic, payload in deliverable:
             timestamp = event_timestamp(kind, payload)
             cutoff_index = 3 if kind == "publication-created" else 4
             channels = set()
