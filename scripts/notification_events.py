@@ -179,7 +179,11 @@ def events(feeds, data):
                 namespace = tag[1:].split("}", 1)[0] if tag.startswith("{") else ""
                 value = (child.text or "").strip()
                 if local_name.lower() == "category" and value:
-                    payload["categories"].append(value)
+                    category_domain = " ".join(str(v) for k, v in child.attrib.items() if k.lower() in ("domain", "scheme")).lower()
+                    if "profile" in category_domain:
+                        payload.setdefault("profiles", []).append(value)
+                    else:
+                        payload["categories"].append(value)
                     for attr, attr_value in child.attrib.items():
                         payload["metadata_fields"].append({"name": "category_" + attr, "value": attr_value})
                 elif local_name.lower() == "profile" and value:
