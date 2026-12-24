@@ -180,6 +180,8 @@ def events(feeds, data):
                 value = (child.text or "").strip()
                 if local_name.lower() == "category" and value:
                     payload["categories"].append(value)
+                    for attr, attr_value in child.attrib.items():
+                        payload["metadata_fields"].append({"name": "category_" + attr, "value": attr_value})
                 elif local_name.lower() == "enclosure":
                     payload["enclosures"].append(dict(child.attrib))
                 elif value and local_name.lower() not in excluded:
@@ -188,6 +190,11 @@ def events(feeds, data):
                     payload.setdefault(field_name, value)
                     if local_name.lower() not in ("pubdate", "date"):
                         payload["metadata_fields"].append({"name": field_name, "value": value})
+                elif child.attrib:
+                    prefix = "dc_" if namespace == "http://purl.org/dc/elements/1.1/" else ""
+                    field_name = prefix + local_name.lower().replace("-", "_")
+                    for attr, attr_value in child.attrib.items():
+                        payload["metadata_fields"].append({"name": field_name + "." + attr, "value": attr_value})
             payload["categories"] = list(dict.fromkeys(payload["categories"]))
             yield ("publication-created:" + guid, "publication-created", path.parent.name, payload)
     for path in sorted(data.glob("*/screenings.json")):
