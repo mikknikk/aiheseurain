@@ -963,6 +963,18 @@ def main():
 
     parsed_item = parse_rss_item(item_file) if has_item else None
 
+    # Include task profiles in the published RSS item for notification consumers.
+    if parsed_item is not None:
+        existing_profiles = {
+            (node.text or "").strip()
+            for node in parsed_item.findall("category")
+            if node.get("domain") == "profile"
+        }
+        for profile in delivery_task.get("profiles") or []:
+            if isinstance(profile, str) and profile.strip() and profile not in existing_profiles:
+                ET.SubElement(parsed_item, "category", {"domain": "profile"}).text = profile
+                existing_profiles.add(profile)
+
     if has_item:
         validate_destination_feed(feed_file)
 
