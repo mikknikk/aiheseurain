@@ -8,7 +8,22 @@ import urllib.request
 from pathlib import Path
 
 DEFAULT_TEMPLATES = {
-    "publication-created": "**{{title}}**\nAihe: {{topic_id}}\n{{link}}",
+    "publication-created": (
+        "**Uudet julkaisut ({{count}})**\n"
+        "{{#publications}}━━━━━━━━━━━━━━━━━━━━\n"
+        "**{{title}}**\n"
+        "{{#description}}{{description}}\n{{/description}}"
+        "**Aihe:** {{topic_id}} · **Tehtävätyyppi:** {{task_type_id}}\n"
+        "{{#published_at}}**Julkaistu:** {{published_at}}\n{{/published_at}}"
+        "{{#author}}**Tekijä:** {{author}}\n{{/author}}"
+        "{{#creator}}**Laatija:** {{creator}}\n{{/creator}}"
+        "{{#categories}}**Kategoriat:** {{#categories}}{{.}} · {{/categories}}\n{{/categories}}"
+        "{{#guid}}**Tunniste:** `{{guid}}`\n{{/guid}}"
+        "{{#link}}[Avaa julkaisu]({{link}})\n{{/link}}"
+        "{{#enclosures}}**Liite:** {{url}}{{#type}} ({{type}}){{/type}}{{#length}} · {{length}} tavua{{/length}}\n{{/enclosures}}"
+        "{{#metadata_fields}}- **{{name}}:** {{value}}\n{{/metadata_fields}}"
+        "{{/publications}}"
+    ),
     "screening-created": (
         "**Uusia elokuvanäytöksiä**\n"
         "{{#movies}}**{{title}}**\n"
@@ -330,9 +345,28 @@ def film_reference_context(film):
         result["imdb_url"] = ""
     return result
 
+def publication_context(payloads):
+    publications = []
+    for payload in payloads:
+        item = dict(payload)
+        item["categories"] = item.get("categories") or []
+        item["enclosures"] = item.get("enclosures") or []
+        item["metadata_fields"] = item.get("metadata_fields") or []
+        publications.append(item)
+    publications.sort(key=lambda item: (
+        str(item.get("published_at") or ""),
+        str(item.get("topic_id") or ""),
+        str(item.get("title") or "").casefold()
+    ), reverse=True)
+    return {"publications": publications, "count": len(publications)}
+
+
 def render_notification(kind, payloads, templates):
     if kind == "screening-created":
         context = screening_context(payloads)
+        return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
+    if kind == "publication-created":
+        context = publication_context(payloads)
         return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
 
     context = event_context(payloads[0])
@@ -394,13 +428,28 @@ def main():
             payload = json.loads(raw)
             if key.startswith("screening-created:"):
                 group = ("screening-created", channel, payload.get("topic_id"))
+            elif key.startswith("publication-created:"):
+                group = ("publication-created", channel)
             else:
                 group = (key.split(":", 1)[0], ident, channel)
             groups.setdefault(group, []).append((ident, channel, payload))
         for group, items in groups.items():
             kind = group[0]
             chunks = []
-            if kind == "screening-created":
+            if kind == "publication-created":
+                # Split only at publication boundaries; every queued item is retained.
+                current = []
+                for item in items:
+                    candidate = current + [item]
+                    rendered = render_notification(kind, [x[2] for x in candidate], templates)
+                    if current and len(rendered) > 1900:
+                        chunks.append(current)
+                        current = [item]
+                    else:
+                        current = candidate
+                if current:
+                    chunks.append(current)
+            elif kind == "screening-created":
                 # Split only between films so a film's city/screening group stays intact.
                 payloads = [item[2] for item in items]
                 context = screening_context(payloads)
