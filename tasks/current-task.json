@@ -1,8 +1,8 @@
 {
-  "topic_id": "muumit",
-  "task_type_id": "event-monitor",
+  "topic_id": "shakkidraamat",
+  "task_type_id": "news-report",
   "profiles": [],
-  "period_start": null,
-  "activated_at": "2026-12-24T06:54:11+02:00",
-  "task_id": "muumit_event-monitor_2026-12-24T06-54-11+0200"
+  "period_start": "2026-12-24T00:32:22+02:00",
+  "activated_at": "2026-12-24T06:55:48+02:00",
+  "task_id": "shakkidraamat_news-report_2026-12-24T06-55-48+0200"
 }
