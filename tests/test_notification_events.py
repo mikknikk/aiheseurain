@@ -26,7 +26,7 @@ class NotificationEventTests(unittest.TestCase):
                     <title>Uutisraportti</title>
                     <link>https://example.test/article</link>
                     <description>Lyhyt kuvaus</description>
-                    <guid>urn:example:1</guid>
+                    <guid isPermaLink="false">urn:example:1</guid>
                     <pubDate>Thu, 25 Dec 2026 00:46:00 +0200</pubDate>
                     <dc:creator>Toimitus</dc:creator>
                     <content:encoded><![CDATA[<h2>Artikkelin koko sisältö</h2><p>Tekstiä</p>]]></content:encoded>
@@ -42,7 +42,7 @@ class NotificationEventTests(unittest.TestCase):
             self.assertEqual(payload["creator"], "Toimitus")
             self.assertNotIn("encoded", payload)
             self.assertNotIn("content", payload)
-            self.assertEqual(payload["metadata_fields"], [])
+            self.assertEqual(payload["metadata_fields"], [{"name": "dc_creator", "value": "Toimitus"}])
 
 
 if __name__ == "__main__":
