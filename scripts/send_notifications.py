@@ -14,12 +14,14 @@ DEFAULT_TEMPLATES = {
         "**{{title}}**\n"
         "{{#description}}{{description}}\n{{/description}}"
         "**Aihe:** {{topic_id}} · **Tehtävätyyppi:** {{task_type_id}}\n"
-        "{{#published_at}}**Julkaistu:** {{published_at}}\n{{/published_at}}"
+        "{{#published_at_fi}}**Julkaistu:** {{published_at_fi}}\n{{/published_at_fi}}"
         "{{#author}}**Tekijä:** {{author}}\n{{/author}}"
         "{{#creator}}**Laatija:** {{creator}}\n{{/creator}}"
+        "{{#profiles_text}}**Profiilit:** {{profiles_text}}\n{{/profiles_text}}"
         "{{#categories_text}}**Kategoriat:** {{categories_text}}\n{{/categories_text}}"
-        "{{#guid}}**Tunniste:** `{{guid}}`\n{{/guid}}"
+        
         "{{#link}}[Avaa julkaisu]({{link}})\n{{/link}}"
+        "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)\n"
         "{{#enclosures}}**Liite:** {{url}}{{#type}} ({{type}}){{/type}}{{#length}} · {{length}} tavua{{/length}}\n{{/enclosures}}"
         "{{#metadata_fields}}- **{{name}}:** {{value}}\n{{/metadata_fields}}"
         "{{/publications}}"
@@ -349,12 +351,39 @@ def film_reference_context(film):
         result["imdb_url"] = ""
     return result
 
+def format_publication_date(value):
+    if not value:
+        return ""
+    try:
+        parsed = parsedate_to_datetime(value)
+        timestamp = parsed.timestamp() if parsed.tzinfo else None
+        if timestamp is not None:
+            previous = os.environ.get("TZ")
+            had_tz = "TZ" in os.environ
+            try:
+                os.environ["TZ"] = "Europe/Helsinki"
+                time.tzset()
+                return time.strftime("%d.%m.%Y klo %H.%M", time.localtime(timestamp))
+            finally:
+                if had_tz:
+                    os.environ["TZ"] = previous
+                else:
+                    os.environ.pop("TZ", None)
+                time.tzset()
+        return parsed.strftime("%d.%m.%Y klo %H.%M")
+    except (TypeError, ValueError, OverflowError):
+        return str(value)
+
+
 def publication_context(payloads):
     publications = []
     for payload in payloads:
         item = dict(payload)
         item["categories"] = item.get("categories") or []
         item["categories_text"] = ", ".join(str(value) for value in item["categories"])
+        item["profiles"] = item.get("profiles") or []
+        item["profiles_text"] = ", ".join(str(value) for value in item["profiles"])
+        item["published_at_fi"] = format_publication_date(item.get("published_at"))
         item["enclosures"] = item.get("enclosures") or []
         item["metadata_fields"] = item.get("metadata_fields") or []
         publications.append(item)
@@ -434,7 +463,7 @@ def main():
             if key.startswith("screening-created:"):
                 group = ("screening-created", channel, payload.get("topic_id"))
             elif key.startswith("publication-created:"):
-                group = ("publication-created", channel)
+                group = ("publication-created", ident, channel)
             else:
                 group = (key.split(":", 1)[0], ident, channel)
             groups.setdefault(group, []).append((ident, channel, payload))
@@ -442,18 +471,8 @@ def main():
             kind = group[0]
             chunks = []
             if kind == "publication-created":
-                # Split only at publication boundaries; every queued item is retained.
-                current = []
-                for item in items:
-                    candidate = current + [item]
-                    rendered = render_notification(kind, [x[2] for x in candidate], templates)
-                    if current and len(rendered) > 1900:
-                        chunks.append(current)
-                        current = [item]
-                    else:
-                        current = candidate
-                if current:
-                    chunks.append(current)
+                # Exactly one Discord message for each new publication.
+                chunks = [[item] for item in items]
             elif kind == "screening-created":
                 # Split only between films so a film's city/screening group stays intact.
                 payloads = [item[2] for item in items]
