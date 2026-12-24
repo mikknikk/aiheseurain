@@ -168,7 +168,7 @@ def events(feeds, data):
                 "title": item.findtext("title"), "link": item.findtext("link"),
                 "published_at": published, "description": item.findtext("description"),
                 "author": item.findtext("author"), "creator": item.findtext("{http://purl.org/dc/elements/1.1/}creator"),
-                "categories": [], "enclosures": [], "metadata_fields": []
+                "categories": [], "enclosures": [], "metadata_fields": [], "rss_metadata": []
             }
             excluded = {"title", "link", "description", "guid", "pubdate", "author", "encoded", "content"}
             for child in list(item):
@@ -190,7 +190,7 @@ def events(feeds, data):
                     else:
                         payload["categories"].append(value)
                     for attr, attr_value in child.attrib.items():
-                        payload["metadata_fields"].append({"name": "category_" + attr, "value": attr_value})
+                        payload["rss_metadata"].append({"name": "category." + attr, "value": attr_value})
                 elif local_name.lower() == "profile" and value:
                     payload.setdefault("profiles", []).append(value)
                 elif local_name.lower() == "profiles":
@@ -210,7 +210,7 @@ def events(feeds, data):
                     prefix = "dc_" if namespace == "http://purl.org/dc/elements/1.1/" else ""
                     field_name = prefix + local_name.lower().replace("-", "_")
                     for attr, attr_value in child.attrib.items():
-                        payload["metadata_fields"].append({"name": field_name + "." + attr, "value": attr_value})
+                        payload["rss_metadata"].append({"name": field_name + "." + attr, "value": attr_value})
             payload["categories"] = list(dict.fromkeys(payload["categories"]))
             payload["profiles"] = list(dict.fromkeys(payload.get("profiles", [])))
             yield ("publication-created:" + guid, "publication-created", path.parent.name, payload)
