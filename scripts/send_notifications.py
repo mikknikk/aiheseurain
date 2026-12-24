@@ -325,6 +325,10 @@ def load_templates(db):
         event_type TEXT PRIMARY KEY, template TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )""")
     stored = dict(db.execute("SELECT event_type, template FROM notification_templates").fetchall())
+    # Upgrade only the untouched legacy default; preserve administrator edits.
+    legacy_publication = "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}"
+    if stored.get("publication-created") == legacy_publication:
+        stored.pop("publication-created", None)
     return dict((kind, stored.get(kind, default)) for kind, default in DEFAULT_TEMPLATES.items())
 
 def film_reference_context(film):
