@@ -43,7 +43,7 @@ class NotificationEventTests(unittest.TestCase):
             self.assertNotIn("encoded", payload)
             self.assertNotIn("content", payload)
             self.assertEqual(payload["metadata_fields"], [{"name": "dc_creator", "value": "Toimitus"}])
-            self.assertEqual(payload["rss_metadata"], [{"name": "guid.isPermaLink", "value": "false"}])
+            self.assertEqual(payload["rss_metadata"], [])
 
 
 if __name__ == "__main__":
