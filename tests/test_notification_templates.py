@@ -104,10 +104,23 @@ class NotificationTemplateTests(unittest.TestCase):
             self.assertEqual(markdown.read_text(encoding="utf-8"), "**Testi-ilmoitus**\nHelsinki\n")
             self.assertFalse((Path(directory) / "notification-42.json").exists())
 
-    def test_publication_is_text_not_json(self):
-        payload = {"title": "Testijulkaisu", "topic_id": "muumit", "link": "https://example.test"}
-        content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
-        self.assertEqual(content, "**Testijulkaisu**\nAihe: muumit\nhttps://example.test")
+    def test_publication_template_lists_all_items_and_metadata(self):
+        payloads = [
+            {"title": "Julkaisu A", "topic_id": "muumit", "task_type_id": "news-report",
+             "published_at": "Wed, 24 Dec 2026 10:00:00 +0200", "author": "Toimittaja",
+             "description": "Kuvausteksti", "guid": "urn:a", "link": "https://example.test/a",
+             "categories": ["Uutiset", "Media"], "metadata_fields": [{"name": "dc_rights", "value": "CC BY"}]},
+            {"title": "Julkaisu B", "topic_id": "tolkien", "task_type_id": "review",
+             "guid": "urn:b", "link": "https://example.test/b"}
+        ]
+        content = MODULE.render_notification("publication-created", payloads, MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("Uudet julkaisut (2)", content)
+        self.assertIn("Julkaisu A", content)
+        self.assertIn("Julkaisu B", content)
+        self.assertIn("CC BY", content)
+        self.assertIn("Toimittaja", content)
+        self.assertIn("Uutiset", content)
+        self.assertIn("https://example.test/a", content)
         self.assertNotIn("{\n", content)
 
 
