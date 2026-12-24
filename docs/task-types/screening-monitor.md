@@ -356,7 +356,8 @@ Sallitut arvot:
 - `scheduled`: tuleva näytös.
 - `completed`: jo järjestetty näytös.
 - `cancelled`: peruuntunut näytös.
-- `unknown`: tilaa ei pystytä selvittämään.
+- `unconfirmed`: näytöksen järjestämistä ei ole vahvistettu.
+- `unknown`: tilaa ei pystytä selvittämään; ilmoituksissa tämä käsitellään vahvistamattomana tilana.
 
 **`venue`**
 
