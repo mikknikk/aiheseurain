@@ -238,7 +238,7 @@ def _screening_values(payload):
         subtitle_values = [subtitle_values] if subtitle_values else []
     subtitle_languages = ", ".join(finnish_language_name(value) for value in subtitle_values if value)
     return {
-        "date": display_date(date), "time": clock, "room": room,
+        "date": display_date(date), "date_sort": date, "time": clock, "room": room,
         "dialogue_language": dialogue_language,
         "subtitle_languages": subtitle_languages,
         "venue_name": venue.get("name") or sc.get("venue_name") or sc.get("venue_id") or "",
@@ -264,7 +264,7 @@ def screening_context(payloads):
         cities = []
         for city_name in sorted(film["cities"], key=lambda value: value.casefold()):
             city = film["cities"][city_name]
-            city["screenings"].sort(key=lambda s: (str(s["date"]), str(s["time"]), str(s["venue_name"])))
+            city["screenings"].sort(key=lambda s: (str(s["date_sort"]), str(s["time"]), str(s["venue_name"])))
             cities.append(city)
         movies.append({"title": film["title"], "film": film["film"], "cities": cities})
     first = payloads[0] if payloads else {}
