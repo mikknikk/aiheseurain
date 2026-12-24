@@ -24,7 +24,7 @@ DEFAULT_TEMPLATES = {
         "{{#profiles_text}}**Profiilit:** {{profiles_text}}\n{{/profiles_text}}"
         "{{#categories_text}}**Kategoriat:** {{categories_text}}\n{{/categories_text}}"
         "{{#link}}[Avaa julkaisu]({{link}})\n{{/link}}"
-        "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)\n"
+        "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}})\\n{{/reader_url}}"
         "{{#enclosures}}**Liite:** {{url}}{{#type}} ({{type}}){{/type}}{{#length}} · {{length}} tavua{{/length}}\n{{/enclosures}}"
         "{{#metadata_fields}}- **{{name}}:** {{value}}\n{{/metadata_fields}}"
         "{{/publications}}"
