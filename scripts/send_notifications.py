@@ -7,6 +7,7 @@ import re
 import sqlite3
 import time
 import urllib.request
+from urllib.parse import urlencode
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -329,6 +330,12 @@ def load_templates(db):
         event_type TEXT PRIMARY KEY, template TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     )""")
     stored = dict(db.execute("SELECT event_type, template FROM notification_templates").fetchall())
+    # Upgrade the old static reader-home link while preserving other admin edits.
+    if "publication-created" in stored:
+        stored["publication-created"] = stored["publication-created"].replace(
+            "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)",
+            "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}}){{/reader_url}}",
+        )
     # Upgrade only the untouched legacy default; preserve administrator edits.
     legacy_publication = "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}"
     if stored.get("publication-created") == legacy_publication:
@@ -386,6 +393,16 @@ def publication_context(payloads):
         item["profiles"] = item.get("profiles") or []
         item["profiles_text"] = ", ".join(str(value) for value in item["profiles"])
         item["published_at_fi"] = format_publication_date(item.get("published_at"))
+        guid = item.get("guid")
+        if guid:
+            reader_params = {
+                "topic": str(item.get("topic_id") or ""),
+                "type": str(item.get("task_type_id") or "rss"),
+                "guid": str(guid),
+            }
+            item["reader_url"] = "https://aiheseurain.mikko.click/lukija/?" + urlencode(reader_params)
+        else:
+            item["reader_url"] = ""
         item["enclosures"] = item.get("enclosures") or []
         item["metadata_fields"] = item.get("metadata_fields") or []
         publications.append(item)
