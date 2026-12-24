@@ -207,6 +207,17 @@ def finnish_language_name(value):
     return LANGUAGE_NAMES.get(code.lower(), code)
 
 
+def display_date(value):
+    """Format ISO calendar dates for notification text, leaving other values intact."""
+    if not isinstance(value, str):
+        return value
+    match = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", value)
+    if not match:
+        return value
+    year, month, day = match.groups()
+    return "{}.{}.{}".format(int(day), int(month), year)
+
+
 def _screening_values(payload):
     sc = payload.get("screening") or {}
     venue = payload.get("venue") or {}
@@ -227,12 +238,12 @@ def _screening_values(payload):
         subtitle_values = [subtitle_values] if subtitle_values else []
     subtitle_languages = ", ".join(finnish_language_name(value) for value in subtitle_values if value)
     return {
-        "date": date, "time": clock, "room": room,
+        "date": display_date(date), "time": clock, "room": room,
         "dialogue_language": dialogue_language,
         "subtitle_languages": subtitle_languages,
         "venue_name": venue.get("name") or sc.get("venue_name") or sc.get("venue_id") or "",
         "city": venue.get("municipality") or venue.get("city") or sc.get("municipality") or sc.get("city") or "Paikkakunta tuntematon",
-        "venue": venue, "screening": sc,
+        "venue": venue, "screening": dict(sc, date=display_date(date)),
     }
 
 def screening_context(payloads):
@@ -269,6 +280,12 @@ def event_context(payload):
     context["film"] = film_reference_context(payload.get("film") or {})
     context.setdefault("title", context["film"].get("title") or payload.get("film_id") or "Aiheseurain")
     context.setdefault("link", "")
+    screening = payload.get("screening")
+    if isinstance(screening, dict):
+        screening = dict(screening)
+        if "date" in screening:
+            screening["date"] = display_date(screening["date"])
+        context["screening"] = screening
     venue = payload.get("venue")
     if isinstance(venue, dict):
         venue = dict(venue)
