@@ -409,7 +409,12 @@ def publication_context(payloads):
         if not item.get("link"):
             item["link"] = item["reader_url"]
         item["enclosures"] = item.get("enclosures") or []
-        item["metadata_fields"] = item.get("metadata_fields") or []
+        # Ignore full article-body fields from legacy/already queued RSS payloads.
+        item["metadata_fields"] = [
+            field for field in (item.get("metadata_fields") or [])
+            if str(field.get("name") or "").lower() not in ("encoded", "content", "content_encoded")
+            and not str(field.get("name") or "").lower().endswith(("_encoded", ":encoded"))
+        ]
         publications.append(item)
     publications.sort(key=lambda item: (
         str(item.get("published_at") or ""),
