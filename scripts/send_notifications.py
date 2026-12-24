@@ -24,7 +24,7 @@ DEFAULT_TEMPLATES = {
         "{{#profiles_text}}**Profiilit:** {{profiles_text}}\n{{/profiles_text}}"
         "{{#categories_text}}**Kategoriat:** {{categories_text}}\n{{/categories_text}}"
         "{{#link}}[Avaa julkaisu]({{link}})\n{{/link}}"
-        "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}})\\n{{/reader_url}}"
+        "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}})\n{{/reader_url}}"
         "{{#enclosures}}**Liite:** {{url}}{{#type}} ({{type}}){{/type}}{{#length}} · {{length}} tavua{{/length}}\n{{/enclosures}}"
         "{{#metadata_fields}}- **{{name}}:** {{value}}\n{{/metadata_fields}}"
         "{{/publications}}"
@@ -411,7 +411,10 @@ def publication_context(payloads):
         str(item.get("topic_id") or ""),
         str(item.get("title") or "").casefold()
     ), reverse=True)
-    return {"publications": publications, "count": len(publications)}
+    # Support both flat admin templates and the legacy publications section.
+    context = dict(publications[0]) if len(publications) == 1 else {}
+    context.update({"publications": publications, "count": len(publications)})
+    return context
 
 
 def render_notification(kind, payloads, templates):
