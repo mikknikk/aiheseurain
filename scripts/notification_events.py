@@ -163,9 +163,33 @@ def events(feeds, data):
             if not guid:
                 continue
             published = item.findtext("pubDate") or item.findtext("{http://purl.org/dc/elements/1.1/}date")
-            yield ("publication-created:" + guid, "publication-created", path.parent.name,
-                   {"guid": guid, "topic_id": path.parent.name, "task_type_id": path.stem,
-                    "title": item.findtext("title"), "link": item.findtext("link"), "published_at": published})
+            payload = {
+                "guid": guid, "topic_id": path.parent.name, "task_type_id": path.stem,
+                "title": item.findtext("title"), "link": item.findtext("link"),
+                "published_at": published, "description": item.findtext("description"),
+                "author": item.findtext("author"), "creator": item.findtext("{http://purl.org/dc/elements/1.1/}creator"),
+                "categories": [], "enclosures": [], "metadata_fields": []
+            }
+            excluded = {"title", "link", "description", "guid", "pubdate", "author"}
+            for child in list(item):
+                tag = child.tag
+                if not isinstance(tag, str):
+                    continue
+                local_name = tag.rsplit("}", 1)[-1]
+                namespace = tag[1:].split("}", 1)[0] if tag.startswith("{") else ""
+                value = (child.text or "").strip()
+                if local_name.lower() == "category" and value:
+                    payload["categories"].append(value)
+                elif local_name.lower() == "enclosure":
+                    payload["enclosures"].append(dict(child.attrib))
+                elif value and local_name.lower() not in excluded:
+                    prefix = "dc_" if namespace == "http://purl.org/dc/elements/1.1/" else ""
+                    field_name = prefix + local_name.lower().replace("-", "_")
+                    payload.setdefault(field_name, value)
+                    if local_name.lower() not in ("pubdate", "date"):
+                        payload["metadata_fields"].append({"name": field_name, "value": value})
+            payload["categories"] = list(dict.fromkeys(payload["categories"]))
+            yield ("publication-created:" + guid, "publication-created", path.parent.name, payload)
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
         if registry.get("schema_version") != "2.0":
