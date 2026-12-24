@@ -127,6 +127,14 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertNotIn("{{", content)
 
 
+    def test_legacy_publication_url_uses_reader_when_source_missing(self):
+        payload = {"title": "Julkaisu", "topic_id": "uutiset",
+                   "task_type_id": "news-report", "guid": "urn:test"}
+        content = MODULE.render_notification("publication-created", [payload],
+            {"publication-created": "[Avaa julkaisu]({{url}})"})
+        self.assertIn("https://aiheseurain.mikko.click/lukija/?topic=uutiset", content)
+        self.assertIn("guid=urn%3Atest", content)
+
     def test_admin_publication_template_uses_single_item_fields(self):
         payload = {"title": "Julkaisu A", "topic_id": "muumit",
                    "task_type_id": "news-report", "guid": "urn:a",
