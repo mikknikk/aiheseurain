@@ -206,7 +206,7 @@ def events(feeds, data):
                     payload.setdefault(field_name, value)
                     if local_name.lower() not in ("pubdate", "date"):
                         payload["metadata_fields"].append({"name": field_name, "value": value})
-                elif child.attrib:
+                elif child.attrib and local_name.lower() not in excluded:
                     prefix = "dc_" if namespace == "http://purl.org/dc/elements/1.1/" else ""
                     field_name = prefix + local_name.lower().replace("-", "_")
                     for attr, attr_value in child.attrib.items():
