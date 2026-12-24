@@ -17,7 +17,7 @@ DEFAULT_TEMPLATES = {
         "{{#published_at}}**Julkaistu:** {{published_at}}\n{{/published_at}}"
         "{{#author}}**Tekijä:** {{author}}\n{{/author}}"
         "{{#creator}}**Laatija:** {{creator}}\n{{/creator}}"
-        "{{#categories}}**Kategoriat:** {{#categories}}{{.}} · {{/categories}}\n{{/categories}}"
+        "{{#categories_text}}**Kategoriat:** {{categories_text}}\n{{/categories_text}}"
         "{{#guid}}**Tunniste:** `{{guid}}`\n{{/guid}}"
         "{{#link}}[Avaa julkaisu]({{link}})\n{{/link}}"
         "{{#enclosures}}**Liite:** {{url}}{{#type}} ({{type}}){{/type}}{{#length}} · {{length}} tavua{{/length}}\n{{/enclosures}}"
@@ -350,6 +350,7 @@ def publication_context(payloads):
     for payload in payloads:
         item = dict(payload)
         item["categories"] = item.get("categories") or []
+        item["categories_text"] = ", ".join(str(value) for value in item["categories"])
         item["enclosures"] = item.get("enclosures") or []
         item["metadata_fields"] = item.get("metadata_fields") or []
         publications.append(item)
