@@ -182,6 +182,13 @@ def events(feeds, data):
                     payload["categories"].append(value)
                     for attr, attr_value in child.attrib.items():
                         payload["metadata_fields"].append({"name": "category_" + attr, "value": attr_value})
+                elif local_name.lower() == "profile" and value:
+                    payload.setdefault("profiles", []).append(value)
+                elif local_name.lower() == "profiles":
+                    nested = [((node.text or "").strip()) for node in list(child)]
+                    payload.setdefault("profiles", []).extend(value for value in nested if value)
+                    if not nested and value:
+                        payload.setdefault("profiles", []).extend(part.strip() for part in value.split(",") if part.strip())
                 elif local_name.lower() == "enclosure":
                     payload["enclosures"].append(dict(child.attrib))
                 elif value and local_name.lower() not in excluded:
@@ -196,6 +203,7 @@ def events(feeds, data):
                     for attr, attr_value in child.attrib.items():
                         payload["metadata_fields"].append({"name": field_name + "." + attr, "value": attr_value})
             payload["categories"] = list(dict.fromkeys(payload["categories"]))
+            payload["profiles"] = list(dict.fromkeys(payload.get("profiles", [])))
             yield ("publication-created:" + guid, "publication-created", path.parent.name, payload)
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
