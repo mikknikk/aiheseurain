@@ -74,6 +74,19 @@ class NotificationTemplateTests(unittest.TestCase):
         content = MODULE.render_notification("screening-created", [payload], {"screening-created": template})
         self.assertEqual(content, "Alfa")
 
+    def test_screening_status_notification_templates(self):
+        payload = {
+            "topic_id": "films", "film_id": "a", "film": {"title": "Alfa"},
+            "screening": {"date": "2026-12-25", "time": "18:00", "urls": {"screening": "https://example.test/show"}},
+            "venue": {"name": "Kino", "city": "Helsinki"}
+        }
+        cancelled = MODULE.render_notification("screening-cancelled", [payload], MODULE.DEFAULT_TEMPLATES)
+        unconfirmed = MODULE.render_notification("screening-unconfirmed", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("Näytös peruttu: Alfa", cancelled)
+        self.assertIn("https://example.test/show", cancelled)
+        self.assertIn("vahvistamattomaksi: Alfa", unconfirmed)
+        self.assertIn("ei ole tällä hetkellä vahvistettu", unconfirmed)
+
     def test_test_webhook_writes_rendered_markdown(self):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
