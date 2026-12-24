@@ -239,14 +239,20 @@ def process(db, feeds, data):
             if not channels:
                 continue
 
-            inserted = db.execute(
-                "INSERT OR IGNORE INTO notification_seen(event_key) VALUES (?)", (key,)
-            ).rowcount
-
-            if not inserted:
-                continue
-
             for channel in channels:
+                # Deduplicate per destination, not globally. Existing queue rows
+                # also cover deliveries made before per-channel tracking.
+                seen_key = json.dumps([key, channel], ensure_ascii=False, separators=(",", ":"))
+                if db.execute(
+                    "SELECT 1 FROM notification_queue WHERE event_key=? AND channel=?",
+                    (key, channel)
+                ).fetchone():
+                    continue
+                inserted = db.execute(
+                    "INSERT OR IGNORE INTO notification_seen(event_key) VALUES (?)", (seen_key,)
+                ).rowcount
+                if not inserted:
+                    continue
                 db.execute(
                     "INSERT OR IGNORE INTO notification_queue(event_key,channel,payload) VALUES (?,?,?)",
                     (key, channel, json.dumps(payload, ensure_ascii=False))
