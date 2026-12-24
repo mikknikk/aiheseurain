@@ -27,6 +27,18 @@ DEFAULT_TEMPLATES = {
         "{{screening.date}}{{#screening.time}} klo {{screening.time}}{{/screening.time}} – "
         "{{venue.name}}, {{venue.city}}{{#screening.room}}, {{screening.room}}{{/screening.room}}"
     ),
+    "screening-cancelled": (
+        "**Näytös peruttu: {{film.title}}**\n"
+        "{{screening.date}}{{#screening.time}} klo {{screening.time}}{{/screening.time}} – "
+        "{{venue.name}}, {{venue.city}}{{#screening.room}}, {{screening.room}}{{/screening.room}}\n"
+        "{{#screening.urls.screening}}{{screening.urls.screening}}{{/screening.urls.screening}}"
+    ),
+    "screening-unconfirmed": (
+        "**Näytöksen tila muuttui vahvistamattomaksi: {{film.title}}**\n"
+        "{{screening.date}}{{#screening.time}} klo {{screening.time}}{{/screening.time}} – "
+        "{{venue.name}}, {{venue.city}}{{#screening.room}}, {{screening.room}}{{/screening.room}}\n"
+        "Näytöksen järjestämistä ei ole tällä hetkellä vahvistettu. Tarkista tiedot järjestäjän sivulta."
+    ),
 }
 
 TOKEN = re.compile(r"{{\s*([#/]?)([a-zA-Z0-9_.-]+|\.)\s*}}")
