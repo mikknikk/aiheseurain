@@ -9,7 +9,7 @@ from pathlib import Path
 
 DEFAULT_TEMPLATES = {
     "publication-created": (
-        "**Uudet julkaisut ({{count}})**\n"
+        "**Uusi julkaisu**\n"
         "{{#publications}}━━━━━━━━━━━━━━━━━━━━\n"
         "**{{title}}**\n"
         "{{#description}}{{description}}\n{{/description}}"
@@ -19,7 +19,6 @@ DEFAULT_TEMPLATES = {
         "{{#creator}}**Laatija:** {{creator}}\n{{/creator}}"
         "{{#profiles_text}}**Profiilit:** {{profiles_text}}\n{{/profiles_text}}"
         "{{#categories_text}}**Kategoriat:** {{categories_text}}\n{{/categories_text}}"
-        
         "{{#link}}[Avaa julkaisu]({{link}})\n{{/link}}"
         "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)\n"
         "{{#enclosures}}**Liite:** {{url}}{{#type}} ({{type}}){{/type}}{{#length}} · {{length}} tavua{{/length}}\n{{/enclosures}}"
