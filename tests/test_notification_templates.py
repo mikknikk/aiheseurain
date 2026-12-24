@@ -120,7 +120,7 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Tehtävätyyppi: news-report", content)
         self.assertIn("Profiilit: toimittajat, analyytikot", content)
         self.assertIn("24.12.2026 klo 10.00", content)
-        self.assertIn("Avaa Lukija", content)
+        self.assertIn("Avaa julkaisu Lukijassa", content)
         self.assertIn("CC BY", content)
         self.assertNotIn("urn:a", content)
         self.assertNotIn("GUID", content)
