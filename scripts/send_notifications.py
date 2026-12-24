@@ -392,6 +392,15 @@ def publication_context(payloads):
         item["categories_text"] = ", ".join(str(value) for value in item["categories"])
         item["profiles"] = item.get("profiles") or []
         item["profiles_text"] = ", ".join(str(value) for value in item["profiles"])
+        # Keep the complete semantic metadata available to custom templates, but
+        # show only useful source/language fields in the default Discord message.
+        source = item.get("dc_source") or item.get("source")
+        language = item.get("dc_language") or item.get("language")
+        item["source_text"] = str(source).strip() if source else ""
+        language_text = str(language).strip() if language else ""
+        if language_text.casefold() in ("fi", "fin", "finnish", "suomi"):
+            language_text = ""
+        item["language_text"] = language_text
         item["published_at_fi"] = format_publication_date(item.get("published_at"))
         guid = item.get("guid")
         if guid:
