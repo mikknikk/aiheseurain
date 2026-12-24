@@ -403,6 +403,11 @@ def publication_context(payloads):
             item["reader_url"] = "https://aiheseurain.mikko.click/lukija/?" + urlencode(reader_params)
         else:
             item["reader_url"] = ""
+        # Older editable templates use url; prefer the source URL, otherwise
+        # open the exact publication in Lukija when a GUID is available.
+        item["url"] = item.get("link") or item["reader_url"]
+        if not item.get("link"):
+            item["link"] = item["reader_url"]
         item["enclosures"] = item.get("enclosures") or []
         item["metadata_fields"] = item.get("metadata_fields") or []
         publications.append(item)
