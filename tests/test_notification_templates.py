@@ -121,12 +121,25 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Profiilit: toimittajat, analyytikot", content)
         self.assertIn("24.12.2026 klo 10.00", content)
         self.assertIn("Avaa julkaisu Lukijassa", content)
-        self.assertIn("CC BY", content)
+        self.assertNotIn("CC BY", content)
+        publication = MODULE.publication_context([payload])["publications"][0]
+        self.assertEqual(publication["metadata_fields"], [{"name": "dc_rights", "value": "CC BY"}])
         self.assertNotIn("urn:a", content)
         self.assertNotIn("GUID", content)
         self.assertNotIn("{{", content)
 
 
+
+    def test_publication_source_and_non_finnish_language_are_shown(self):
+        payload = {"title": "Julkaisu", "dc_source": "Reuters", "dc_language": "en"}
+        content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("Lähde:** Reuters", content)
+        self.assertIn("Kieli:** en", content)
+
+    def test_finnish_language_is_not_repeated_in_default_notification(self):
+        payload = {"title": "Julkaisu", "dc_language": "fi"}
+        content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertNotIn("Kieli:", content)
 
     def test_publication_metadata_omits_encoded_article_body(self):
         payload = {
