@@ -127,6 +127,18 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertNotIn("{{", content)
 
 
+    def test_admin_publication_template_uses_single_item_fields(self):
+        payload = {"title": "Julkaisu A", "topic_id": "muumit",
+                   "task_type_id": "news-report", "guid": "urn:a",
+                   "link": "https://example.test/a", "description": "Kuvaus"}
+        template = "**{{title}}**\\n{{#description}}{{description}}\\n{{/description}}**Aihe:** {{topic_id}} · **Tehtävätyyppi:** {{task_type_id}}\\n{{#link}}[Avaa julkaisu]({{link}}){{/link}}"
+        content = MODULE.render_notification("publication-created", [payload], {"publication-created": template})
+        self.assertIn("Julkaisu A", content)
+        self.assertIn("Kuvaus", content)
+        self.assertIn("Aihe:** muumit", content)
+        self.assertIn("Tehtävätyyppi:** news-report", content)
+        self.assertIn("https://example.test/a", content)
+
     def test_publication_reader_link_targets_the_exact_article(self):
         payload = {
             "title": "Julkaisu A", "topic_id": "muumit", "task_type_id": "news-report",
