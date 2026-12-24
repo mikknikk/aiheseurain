@@ -170,7 +170,7 @@ def events(feeds, data):
                 "author": item.findtext("author"), "creator": item.findtext("{http://purl.org/dc/elements/1.1/}creator"),
                 "categories": [], "enclosures": [], "metadata_fields": []
             }
-            excluded = {"title", "link", "description", "guid", "pubdate", "author"}
+            excluded = {"title", "link", "description", "guid", "pubdate", "author", "encoded", "content"}
             for child in list(item):
                 tag = child.tag
                 if not isinstance(tag, str):
@@ -178,6 +178,11 @@ def events(feeds, data):
                 local_name = tag.rsplit("}", 1)[-1]
                 namespace = tag[1:].split("}", 1)[0] if tag.startswith("{") else ""
                 value = (child.text or "").strip()
+                # RSS content:encoded is the full HTML article body, not notification metadata.
+                # Ignore the Content module entirely so neither its body nor attributes leak
+                # into the generic metadata_fields list.
+                if namespace == "http://purl.org/rss/1.0/modules/content/" or local_name.lower() in ("encoded", "content"):
+                    continue
                 if local_name.lower() == "category" and value:
                     category_domain = " ".join(str(v) for k, v in child.attrib.items() if k.lower() in ("domain", "scheme")).lower()
                     if "profile" in category_domain:
