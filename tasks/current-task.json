@@ -1,8 +1,8 @@
 {
-  "topic_id": "intialaiset-elokuvat",
-  "task_type_id": "screening-monitor",
+  "topic_id": "wakaliwood",
+  "task_type_id": "news-report",
   "profiles": [],
-  "period_start": null,
-  "activated_at": "2026-12-25T07:46:43+02:00",
-  "task_id": "intialaiset-elokuvat_screening-monitor_2026-12-25T07-46-43+0200"
+  "period_start": "2026-12-25T07:05:24+02:00",
+  "activated_at": "2026-12-25T15:47:21+02:00",
+  "task_id": "wakaliwood_news-report_2026-12-25T15-47-21+0200"
 }
