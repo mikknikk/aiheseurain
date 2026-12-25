@@ -187,3 +187,26 @@ Seuraavat main-haarojen commit-SHA:t on tarkistettu 25.12.2026 ennen toteutusmuu
 - RSS-julkaisun seuranta merkitään category-elementtiin, jonka domain on monitor. Koontisyötteen osoite ja GUID säilyvät ennallaan.
 - Vanha aktiivinen tehtävä voi olla jo toimituksessa: puuttuva monitor_id tulkitaan yhteensopivuussyistä aiheen ja tehtävätyypin yhdistelmäksi. Vanhoja toimituksia ei nimetä uudelleen.
 - Käyttöönoton jälkeen tarkista erityisesti Valvomon seurantasuodatus, ilmoitussäännöt ja historiallisten julkaisujen kohdistus. Näiden käyttöliittymä- ja tietokantamuutokset on tehtävä erikseen, jos niitä ei vielä ole toteutettu.
+
+## 18. Nykyisten tunnisteiden uudelleennimeäminen
+
+Nykyisten seurantojen monitor_id on `<topic_id>_<task_type_id>[_<profile_id>...]`. Profiilit liitetään listan järjestyksessä alaviivoilla; tyhjä lista ei lisää loppualaviivaa. Profiilien myöhemmät muutokset eivät muuta pysyvää tunnistetta. Vanhoja task_id-arvoja ei muuteta. Historiallisten tietojen puuttuvat profiilit eivät osoita varmasti alkuperäistä profiilia; nykyisen yksikäsitteisen aihe–tehtävätyyppi-parin perusteella täydennetty tunniste on yhteensopivuuskohdistus. Vanhanmuotoiset tunnisteet hyväksytään kesken olevan toimituksen vertailussa.
+
+| Vanha | Uusi |
+|---|---|
+| `striimauskulttuuri-news-report` | `striimauskulttuuri_news-report_striimaajat-ja-aiheet` |
+| `euroviisut-news-report` | `euroviisut_news-report` |
+| `tokusatsu-review` | `tokusatsu_review` |
+| `taylor-swift-news-report` | `taylor-swift_news-report` |
+| `gurmeet-ram-rahim-news-report` | `gurmeet-ram-rahim_news-report` |
+| `avaruus-news-report` | `avaruus_news-report` |
+| `tolkien-news-report` | `tolkien_news-report` |
+| `ohjelmoitava-elektroniikka-practical-guide` | `ohjelmoitava-elektroniikka_practical-guide` |
+| `muumit-news-report` | `muumit_news-report` |
+| `intialaiset-elokuvat-news-report` | `intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat` |
+| `intialaiset-elokuvat-screening-monitor` | `intialaiset-elokuvat_screening-monitor` |
+| `wakaliwood-news-report` | `wakaliwood_news-report` |
+| `muumit-event-monitor` | `muumit_event-monitor` |
+| `shakkidraamat-news-report` | `shakkidraamat_news-report` |
+| `uutiset-news-report` | `uutiset_news-report` |
+| `tokusatsu-news-report` | `tokusatsu_news-report` |

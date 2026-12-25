@@ -170,7 +170,7 @@ class MonitorIdentityTests(unittest.TestCase):
     def test_legacy_task(self):
         task = self.task("unused", "aasia")
         del task["monitor_id"]
-        self.assertEqual(queue.validate_task(task)["monitor_id"], "uutiset-news-report")
+        self.assertEqual(queue.validate_task(task)["monitor_id"], "uutiset_news-report_aasia")
 
     def test_invalid_monitor(self):
         for value in ("Aasia", "a--b", "a b", "../a"):
@@ -206,7 +206,7 @@ class MonitorIdentityTests(unittest.TestCase):
 
         normalized = queue.normalize_completed_history(history)
 
-        self.assertEqual(normalized[0]["monitor_id"], "uutiset-news-report")
+        self.assertEqual(normalized[0]["monitor_id"], "uutiset_news-report")
         self.assertNotIn("monitor_id", normalized[1])
         self.assertEqual(normalized[2]["monitor_id"], "uutiset-eurooppa")
 
@@ -226,7 +226,7 @@ class MonitorIdentityTests(unittest.TestCase):
 
     def test_legacy_monitor_ids_are_checked_for_duplicates(self):
         current = queue.activate_task(queue.validate_task(self.task("unused", "aasia")))
-        current["monitor_id"] = "uutiset-news-report"
+        current["monitor_id"] = "uutiset_news-report_eurooppa"
         legacy = self.task("unused", "eurooppa")
         del legacy["monitor_id"]
         with self.assertRaisesRegex(ValueError, "Duplicate outstanding monitor_id"):

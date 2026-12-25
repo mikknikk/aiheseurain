@@ -140,7 +140,7 @@ def get_task_id(task):
 def validate_archived_identity(current_task, publication, metadata):
     """Ensure archived publication and task snapshot belong to this monitor."""
     for source_name, source in (("Publication", publication), ("Task metadata", metadata)):
-        if source.get("monitor_id") not in (None, current_task["monitor_id"]):
+        if source.get("monitor_id") not in (None, current_task["monitor_id"], f"{current_task['topic_id']}-{current_task['task_type_id']}"):
             raise ValueError(f"{source_name} monitor_id does not match current task.")
 
     for field in ("topic_id", "task_type_id"):
@@ -163,8 +163,8 @@ def validate_task(task, require_task_id=False):
 
     if not task.get("monitor_id"):
         # Compatibility with tasks activated before monitor IDs were introduced.
-        task = dict(task, monitor_id=f"{task.get('topic_id')}-{task.get('task_type_id')}")
-    if not isinstance(task["monitor_id"], str) or len(task["monitor_id"]) > 80 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", task["monitor_id"]):
+        task = dict(task, monitor_id="_".join([task.get("topic_id"), task.get("task_type_id"), *task.get("profiles", [])]))
+    if not isinstance(task["monitor_id"], str) or len(task["monitor_id"]) > 80 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:_[a-z0-9]+(?:-[a-z0-9]+)*)*", task["monitor_id"]):
         raise ValueError("Invalid monitor_id.")
     for field in ("topic_id", "task_type_id"):
         if not isinstance(task.get(field), str) or not task[field]:
@@ -197,10 +197,10 @@ def normalize_completed_history(completed):
             and isinstance(task_type_id, str)
             and task_type_id
         ):
-            legacy_monitor_id = f"{topic_id}-{task_type_id}"
+            legacy_monitor_id = "_".join([topic_id, task_type_id, *entry.get("profiles", [])])
             if (
                 len(legacy_monitor_id) <= 80
-                and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", legacy_monitor_id)
+                and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:_[a-z0-9]+(?:-[a-z0-9]+)*)*", legacy_monitor_id)
             ):
                 entry["monitor_id"] = legacy_monitor_id
 
@@ -240,7 +240,7 @@ def validate_monitor_registry(registry):
         if (
             not isinstance(monitor_id, str)
             or len(monitor_id) > 80
-            or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", monitor_id)
+            or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*(?:_[a-z0-9]+(?:-[a-z0-9]+)*)*", monitor_id)
         ):
             raise ValueError(f"Invalid monitor_id in registry entry {index}.")
         if monitor_id in indexed:

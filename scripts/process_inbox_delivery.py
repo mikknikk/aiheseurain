@@ -59,7 +59,7 @@ def read_current_task():
 
 def monitor_id_for(task):
     """Legacy snapshots retain their original task ID."""
-    return task.get("monitor_id") or f"{task['topic_id']}-{task['task_type_id']}"
+    return task.get("monitor_id") or "_".join([task["topic_id"], task["task_type_id"], *task.get("profiles", [])])
 
 
 def validate_active_task_snapshot(active_task, delivery_task):
@@ -68,7 +68,7 @@ def validate_active_task_snapshot(active_task, delivery_task):
         if delivery_task.get(field) != active_task.get(field):
             raise ValueError(f"Delivery .task.json {field} does not match current task.")
 
-    if monitor_id_for(delivery_task) != monitor_id_for(active_task):
+    if monitor_id_for(delivery_task) not in (monitor_id_for(active_task), f"{active_task['topic_id']}-{active_task['task_type_id']}"):
         raise ValueError("Delivery .task.json monitor_id does not match current task.")
 
     if delivery_task.get("period_start") != active_task.get("period_start"):
@@ -269,7 +269,7 @@ def recover_archived_current_task():
             "Archived metadata task_type_id does not match current-task.json."
         )
 
-    if archived_metadata.get("monitor_id") not in (None, monitor_id_for(active_task)):
+    if archived_metadata.get("monitor_id") not in (None, monitor_id_for(active_task), f"{active_task['topic_id']}-{active_task['task_type_id']}"):
         raise RuntimeError(
             "Archived metadata monitor_id does not match current-task.json."
         )
@@ -295,7 +295,7 @@ def recover_archived_current_task():
                 f"Archived publication metadata {key} does not match current task."
             )
 
-    if publication.get("monitor_id") not in (None, monitor_id_for(active_task)):
+    if publication.get("monitor_id") not in (None, monitor_id_for(active_task), f"{active_task['topic_id']}-{active_task['task_type_id']}"):
         raise RuntimeError(
             "Archived publication metadata monitor_id does not match current task."
         )
@@ -948,7 +948,7 @@ def main():
         task_id=task_id
     )
 
-    if task_metadata.get("monitor_id") not in (None, monitor_id_for(delivery_task)):
+    if task_metadata.get("monitor_id") not in (None, monitor_id_for(delivery_task), f"{delivery_task['topic_id']}-{delivery_task['task_type_id']}"):
         raise ValueError("metadata.json monitor_id does not match .task.json.")
     for field, expected in (
         ("topic_id", topic_id),
