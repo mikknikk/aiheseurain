@@ -19,7 +19,7 @@ Tunniste annetaan seurannan luonnissa ja säilytetään profiilin tai näyttöni
 
 ### task_id
 
-Muodosta task_id monitor_id:stä ja yksilöllisestä kierrostunnisteesta, esimerkiksi `uutiset-aasia--20261225T180000Z`. Kaksinkertainen yhdysmerkki erottaa osat yksiselitteisesti, koska monitor_id ei saa sisältää sitä. Aikaleima UTC-muodossa on luettava, mutta pelkkä sekuntitarkkuus ei takaa yksilöllisyyttä: varmista atominen varaus ja lisää tarvittaessa satunnainen tai kasvava suffix. Vaihtoehtoisesti käytä UUID:ta kierrososana. Valitse yksi formaatti ja yhteinen muodostusfunktio. Uudelleenyritys säilyttää saman task_id:n, uusi kierros saa uuden. Älä pura monitor_id:tä task_id:stä; välitä se aina omana kenttänään. Vanhoja task_id-arvoja ei muuteta.
+Muodosta task_id monitor_id:stä ja yksilöllisestä kierrostunnisteesta, esimerkiksi `uutiset-aasia--20261225T180000+0200`. Kaksinkertainen yhdysmerkki erottaa osat yksiselitteisesti, koska monitor_id ei saa sisältää sitä. Aikaleima muodostetaan Suomen paikallisajassa aikavyöhykkeellä Europe/Helsinki, muodossa YYYYMMDDTHHMMSS±HHMM (talvella +0200, kesällä +0300). UTC-poikkeama erottaa myös kesäajan päättymisen toistuvan tunnin. Pelkkä sekuntitarkkuus ei takaa yksilöllisyyttä: varmista atominen varaus ja lisää tarvittaessa satunnainen tai kasvava suffix. Vaihtoehtoisesti käytä UUID:ta kierrososana. Valitse yksi formaatti ja yhteinen muodostusfunktio. Uudelleenyritys säilyttää saman task_id:n, uusi kierros saa uuden. Älä pura monitor_id:tä task_id:stä; välitä se aina omana kenttänään. Vanhoja task_id-arvoja ei muuteta.
 
 ## 2. Seurantarekisteri ja profiilit
 
@@ -126,3 +126,22 @@ Päivitä arkkitehtuuri, tietomallit, tunnisteiden muodostus, raportintuottajan 
 8. Aja automaattiset testit ja kokonaisketjun testaus.
 
 Tämä dokumentti on suunnitelma. Toteutus tehdään erikseen inventaarion ja päätösten perusteella.
+
+## 16. Palautuspiste ennen monitor_id-muutosta
+
+Seuraavat main-haarojen commit-SHA:t on tarkistettu 25.12.2026 ennen toteutusmuutoksia. Ne ovat palautuspiste, eivät takuu siitä, että kaikki workflowt tai palvelinympäristö ovat toimivia. Päärepositorion SHA sisältää tämän suunnitelmadokumentin mutta ei monitor_id-toteutusta.
+
+| Repositorio | Commit SHA |
+|---|---|
+| aiheseurain | `3e3a7c5f09d0aecb13eec9d03b734e14c3e5439c` |
+| aiheseurain-inbox | `4d48fad042dc79ef9734e92bc71c2a47e0872bea` |
+| aiheseurain-archive | `57491547bf43bfb1e0d9b6b6e5b9494cca1efe2f` |
+| aiheseurain-publications | `eb08de89631a184d8f4814b157b1f6e22a8f8905` |
+| aiheseurain-ui | `70c01139d272a864699e15d983eb1fcd04d2b63a` |
+
+### Palautuksen huomioita
+
+- Ota ennen toteutusta erillinen varmuuskopio palvelimen SQLite-tietokannasta ja tarvittavista paikallisista asetuksista; Git-commitit eivät sisällä niitä.
+- Pysäytä tai hallitse samanaikaiset automaatiot palautuksen ajaksi ja huomioi palautuspisteen jälkeen syntyneet raportit, tehtävät ja ilmoitukset.
+- Palauta repositoriot yhteensopivaan kokonaisuuteen mieluiten palautuscommiteilla; älä ylikirjoita myöhempiä muutoksia sokkona.
+- Tarkista tietokantamigraatioiden palautettavuus sekä palvelimen julkaisu ja workflowt erikseen.
