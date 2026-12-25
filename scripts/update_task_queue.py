@@ -298,6 +298,8 @@ def reconcile_monitor_queue(current_task, queue, registry):
         if definition is None:
             raise ValueError(f"Queued monitor missing from registry: {monitor_id}.")
         if not definition["active"]:
+            # Preserve the last scheduled period when pausing a queued monitor.
+            definition["resume_period_start"] = task.get("period_start")
             continue
         if any(task[field] != definition[field] for field in ("topic_id", "task_type_id")):
             raise ValueError(f"Monitor identity fields changed: {monitor_id}.")
@@ -311,7 +313,7 @@ def reconcile_monitor_queue(current_task, queue, registry):
             "topic_id": definition["topic_id"],
             "task_type_id": definition["task_type_id"],
             "profiles": list(definition["profiles"]),
-            "period_start": definition.get("initial_period_start"),
+            "period_start": definition.get("resume_period_start", definition.get("initial_period_start")),
         })
         seen.add(monitor_id)
     return result
@@ -449,6 +451,9 @@ def main():
 
     definition = registry[current_task["monitor_id"]]
     repeated = None
+    if not definition["active"]:
+        # Resume from this monitor's own completed period after reactivation.
+        definition["resume_period_start"] = next_period_start
     if definition["active"]:
         repeated = prepare_next_monitor_task(
             current_task, metadata, publication_time
@@ -482,6 +487,7 @@ def main():
 
     # GitHub Actions commits these three files together in one repository
     # commit.
+    save_json(TASKS_DIR / "monitors.json", {"schema_version": 1, "monitors": list(registry.values())})
     save_json(TASK_QUEUE_FILE, queue)
     save_json(COMPLETED_TASKS_FILE, completed)
     save_json(CURRENT_TASK_FILE, new_current)
