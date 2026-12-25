@@ -23,6 +23,7 @@ def main():
 
     monitors_list = load(ROOT / "tasks/monitors.json")["monitors"]
     monitors = {m["monitor_id"]: m for m in monitors_list}
+    monitor_by_pair = {(m["topic_id"], m["task_type_id"]): m for m in monitors_list}
     history = load(ROOT / "tasks/completed-tasks.json")
     history_by_id = {row.get("task_id"): row for row in history if row.get("task_id")}
     queue = load(ROOT / "tasks/task-queue.json")
@@ -36,7 +37,7 @@ def main():
             return
         monitor = monitors[monitor_id]
         for field in ("topic_id", "task_type_id"):
-            if task.get(field) != monitor.get(field):
+            if task.get(field) is not None and task.get(field) != monitor.get(field):
                 errors.append(f"{label}: {field} does not match monitor {monitor_id}")
         if "profiles" in task and task.get("profiles") != monitor.get("profiles"):
             errors.append(f"{label}: profiles do not match monitor {monitor_id}")
@@ -73,9 +74,12 @@ def main():
             errors.append(f"screening {label}: unknown hall_id")
 
     archive_root = args.archive_root.resolve()
-    archived = {}
+    archived_completed = {}
+    failed_tasks = 0
+    metadata_count = 0
+    no_report_count = 0
     for year_dir in sorted(archive_root.iterdir()):
-        if not year_dir.is_dir() or not re.fullmatch(r"\d{4}", year_dir.name):
+        if not year_dir.is_dir() or not re.fullmatch(r"\\d{4}", year_dir.name):
             continue
         for month_dir in sorted(year_dir.iterdir()):
             if not month_dir.is_dir() or not re.fullmatch(r"(0[1-9]|1[0-2])", month_dir.name):
@@ -83,37 +87,85 @@ def main():
             for task_dir in sorted(month_dir.iterdir()):
                 if not task_dir.is_dir():
                     continue
-                metadata_path = task_dir / "metadata.json"
-                if not metadata_path.is_file():
-                    errors.append(f"{task_dir.relative_to(archive_root)}: metadata.json missing")
-                    continue
-                try:
-                    metadata = load(metadata_path)
-                except Exception as exc:
-                    errors.append(f"{metadata_path.relative_to(archive_root)}: invalid JSON: {exc}")
-                    continue
-                task_id = metadata.get("task_id") or task_dir.name
-                if task_id in archived:
-                    errors.append(f"archive: duplicate task_id {task_id}")
-                archived[task_id] = metadata
-                if task_dir.name != task_id:
-                    errors.append(f"{metadata_path.relative_to(archive_root)}: task_id does not match directory")
 
-    for task_id, metadata in archived.items():
-        history_task = history_by_id.get(task_id)
-        if history_task is None:
-            errors.append(f"archive task {task_id}: absent from completed-tasks.json")
-            continue
-        if metadata.get("monitor_id") != history_task.get("monitor_id"):
-            errors.append(f"archive task {task_id}: monitor_id differs from completed history")
-        if metadata.get("monitor_id") not in monitors:
-            errors.append(f"archive task {task_id}: unknown or missing monitor_id")
-        for field in ("topic_id", "task_type_id"):
-            if field in metadata and metadata.get(field) != history_task.get(field):
-                errors.append(f"archive task {task_id}: {field} differs from completed history")
-    for task_id in history_by_id:
-        if task_id not in archived:
-            errors.append(f"completed task {task_id}: archive metadata missing")
+                completed_marker = (task_dir / "task-completed").is_file()
+                failed_marker = (task_dir / "task-failed").is_file()
+                if completed_marker and failed_marker:
+                    errors.append(f"{task_dir.relative_to(archive_root)}: both completion and failure markers exist")
+                    continue
+                if not completed_marker and not failed_marker:
+                    errors.append(f"{task_dir.relative_to(archive_root)}: neither task-completed nor task-failed marker exists")
+                    continue
+
+                metadata_path = task_dir / "metadata.json"
+                publication_path = task_dir / ".publication.json"
+                failure_path = task_dir / ".failure.json"
+                metadata = {}
+                publication = {}
+                if metadata_path.is_file():
+                    try:
+                        metadata = load(metadata_path)
+                        metadata_count += 1
+                    except Exception as exc:
+                        errors.append(f"{metadata_path.relative_to(archive_root)}: invalid JSON: {exc}")
+                        continue
+                if publication_path.is_file():
+                    try:
+                        publication = load(publication_path)
+                    except Exception as exc:
+                        errors.append(f"{publication_path.relative_to(archive_root)}: invalid JSON: {exc}")
+                        continue
+
+                if failed_marker:
+                    failed_tasks += 1
+                    if not failure_path.is_file():
+                        errors.append(f"{task_dir.relative_to(archive_root)}: task-failed marker has no .failure.json")
+                        continue
+                    try:
+                        failure = load(failure_path)
+                    except Exception as exc:
+                        errors.append(f"{failure_path.relative_to(archive_root)}: invalid JSON: {exc}")
+                        continue
+                    failed_id = failure.get("task_id") or task_dir.name
+                    if failed_id != task_dir.name:
+                        errors.append(f"{failure_path.relative_to(archive_root)}: failed task_id does not match directory")
+                    pair = (failure.get("topic_id"), failure.get("task_type_id"))
+                    if pair not in monitor_by_pair:
+                        errors.append(f"{failure_path.relative_to(archive_root)}: failed task has unknown topic/task type")
+                    expected_id = failure.get("expected_task_id")
+                    if expected_id and expected_id in history_by_id:
+                        expected = history_by_id[expected_id]
+                        if (expected.get("topic_id"), expected.get("task_type_id")) != pair:
+                            errors.append(f"{failure_path.relative_to(archive_root)}: expected_task_id belongs to another monitor")
+                    continue
+
+                # A successful no-report task has no metadata.json by design;
+                # its .publication.json carries the task/monitor identity.
+                identity = dict(publication)
+                identity.update(metadata)
+                task_id = identity.get("task_id") or task_dir.name
+                if task_id != task_dir.name:
+                    errors.append(f"{task_dir.relative_to(archive_root)}: task_id does not match directory")
+                if task_dir.name in archived_completed:
+                    errors.append(f"archive: duplicate completed task_id {task_dir.name}")
+                archived_completed[task_dir.name] = identity
+                if (task_dir / "no-report").is_file():
+                    no_report_count += 1
+                    if not completed_marker:
+                        errors.append(f"{task_dir.relative_to(archive_root)}: no-report is not marked completed")
+
+                history_task = history_by_id.get(task_id)
+                if history_task is None:
+                    errors.append(f"completed archive task {task_id}: absent from completed-tasks.json")
+                    continue
+                for field in ("monitor_id", "topic_id", "task_type_id"):
+                    if identity.get(field) != history_task.get(field):
+                        errors.append(f"archive task {task_id}: {field} differs from completed history")
+                check_task(identity, f"archive task {task_id}")
+
+    for task_id, history_task in history_by_id.items():
+        if task_id not in archived_completed:
+            errors.append(f"completed task {task_id}: completed archive directory/identity missing")
 
     publications_root = args.publications_root.resolve()
     feed_index = load(publications_root / "feeds/index.json")
@@ -138,7 +190,10 @@ def main():
 
     print(f"Registered monitors: {len(monitors)}")
     print(f"Completed history records: {len(history)}")
-    print(f"Archived task metadata files: {len(archived)}")
+    print(f"Completed archive task directories: {len(archived_completed)}")
+    print(f"Archived metadata.json files: {metadata_count}")
+    print(f"Archived no-report tasks: {no_report_count}")
+    print(f"Archived failed task directories: {failed_tasks}")
     print(f"Historical screenings: {len(screenings)}")
     print(f"Monitor-specific feed entries: {len(monitor_entries)}")
     print(f"Errors: {len(errors)}")
