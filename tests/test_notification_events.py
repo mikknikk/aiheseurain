@@ -10,6 +10,39 @@ SPEC.loader.exec_module(MODULE)
 
 
 class NotificationEventTests(unittest.TestCase):
+
+    def test_monitor_rule_only_matches_its_publication_monitor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feeds = root / "feeds"
+            data = root / "data"
+            (feeds / "uutiset").mkdir(parents=True)
+            data.mkdir()
+            (feeds / "uutiset" / "news-report.xml").write_text(
+                """<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel>
+                  <item><title>Eurooppa</title><guid>urn:monitor:europe</guid>
+                    <pubDate>Thu, 25 Dec 2026 10:00:00 +0200</pubDate>
+                    <category domain="monitor">uutiset-eurooppa</category></item>
+                  <item><title>Aasia</title><guid>urn:monitor:asia</guid>
+                    <pubDate>Thu, 25 Dec 2026 10:00:00 +0200</pubDate>
+                    <category domain="monitor">uutiset-aasia</category></item>
+                </channel></rss>""",
+                encoding="utf-8",
+            )
+            db = __import__("sqlite3").connect(":memory:")
+            MODULE.schema(db)
+            db.execute(
+                "INSERT INTO notification_rules(enabled,event_type,topic_id,channel,monitor_id) VALUES (1,?,?,?,?)",
+                ("publication-created", "uutiset", "discord:test", "uutiset-eurooppa"),
+            )
+            MODULE.process(db, feeds, data)
+            rows = db.execute("SELECT event_key,payload FROM notification_queue").fetchall()
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0][0], "publication-created:urn:monitor:europe")
+            self.assertEqual(__import__("json").loads(rows[0][1])["monitor_id"], "uutiset-eurooppa")
+            db.close()
+
     def test_content_encoded_is_not_exposed_as_notification_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
