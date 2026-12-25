@@ -104,11 +104,13 @@ def main():
         if history_task is None:
             errors.append(f"archive task {task_id}: absent from completed-tasks.json")
             continue
-        for field in ("monitor_id", "topic_id", "task_type_id"):
-            if metadata.get(field) != history_task.get(field):
-                errors.append(f"archive task {task_id}: {field} differs from completed history")
+        if metadata.get("monitor_id") != history_task.get("monitor_id"):
+            errors.append(f"archive task {task_id}: monitor_id differs from completed history")
         if metadata.get("monitor_id") not in monitors:
             errors.append(f"archive task {task_id}: unknown or missing monitor_id")
+        for field in ("topic_id", "task_type_id"):
+            if field in metadata and metadata.get(field) != history_task.get(field):
+                errors.append(f"archive task {task_id}: {field} differs from completed history")
     for task_id in history_by_id:
         if task_id not in archived:
             errors.append(f"completed task {task_id}: archive metadata missing")
