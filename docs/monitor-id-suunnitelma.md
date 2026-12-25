@@ -18,7 +18,7 @@ Kesken:
 - Pysyvä seurantojen määrittelyrekisteri (`tasks/monitors.json`) on alustettu nykyisistä seurannoista; tehtäväjonon eteneminen validoi aktiivisen tehtävän ja kaikki jonotehtävät rekisteriä vasten.
 - Rekisterin rakenteelle, monitor_id-yksilöllisyydelle, aktiivisuudelle sekä tehtävän profiili-/aihe-/tehtävätyyppivastaavuudelle on automaattiset testit.
 - Rekisterin luonti-, muokkaus-, aktivointi- ja deaktivointitoiminnot Valvomossa/API:ssa ovat vielä toteuttamatta.
-- Profiiliversioiden hallinta ja seurantakohtaisen period_start-tilan hallinta rekisterin kautta.
+- Profiiliversioiden hallinta ja Valvomon ajastustilan hallinta ovat kesken. Jonon täsmäytys rekisteriin tehdään nyt kierroksen vaihtuessa; tauotetun seurannan jatkojakso säilytetään rekisterissä.
 - Näytösrekisterin seurantaerottelu, historiallisten tietojen migraatio sekä kaikkien repositorioiden kattava inventaario.
 - Monitor-hallinta Valvomossa ja API:ssa sekä kokonaisketjun migraatio- ja palautustestit.
 
@@ -58,9 +58,9 @@ Rekisteri sijaitsee tiedostossa `tasks/monitors.json`. Versio 1 sisältää juur
 - `profiles`: järjestyksellinen lista profiiliviittauksista.
 - `active`: sallitaanko seurannasta uusia tehtäviä.
 
-Seurantajakson `period_start` ei ole tässä rekisteriversiossa rinnakkaisena kopiona: se säilyy tehtäväjonossa ja aktiivisen tehtävän tilannekuvassa. Näin vältetään kaksi toisistaan poikkeavaa ajastustilan lähdettä. Rekisterin muutokset eivät saa muuttaa jo käynnissä olevan tehtävän profiilitilannekuvaa.
+Seurantajakson `period_start` ei ole tässä rekisteriversiossa rinnakkaisena kopiona: se säilyy tehtäväjonossa ja aktiivisen tehtävän tilannekuvassa. Näin vältetään kaksi toisistaan poikkeavaa ajastustilan lähdettä. Rekisterin muutokset eivät muuta jo käynnissä olevan tehtävän profiilitilannekuvaa. Seuraavan kierroksen profiilit luetaan rekisteristä. Uudet aktiiviset seurannat lisätään jonon loppuun; epäaktiiviset poistetaan jonosta. Tauotetun seurannan jakson alku säilytetään kentässä `resume_period_start`. Uuden seurannan ensimmäinen jakso voidaan antaa kentässä `initial_period_start`. Käynnissä oleva tehtävä saa valmistua myös seurannan deaktivoinnin jälkeen.
 
-Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävät viittaavat olemassa olevaan aktiiviseen rekisterimerkintään ja että niiden aihe, tehtävätyyppi ja profiilit vastaavat rekisteriä. Rekisteristä poistamista ei tueta: tunnisteet ovat pysyviä eikä niitä saa kierrättää. Deaktivointi estää tehtävän etenemisen kyseiselle seurannalle, joten Valvomon deaktivointitoiminnon on ensin käsiteltävä mahdollinen keskeneräinen tehtävä turvallisesti.
+Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävät viittaavat olemassa olevaan aktiiviseen rekisterimerkintään ja että niiden aihe, tehtävätyyppi ja profiilit vastaavat rekisteriä. Rekisteristä poistamista ei tueta: tunnisteet ovat pysyviä eikä niitä saa kierrättää. Jos kaikki seurannat ovat epäaktiivisia, jonon eteneminen pysähtyy ja nykyinen tilannekuva säilyy. Valvomon hallintatoiminnot ovat vielä toteuttamatta.
 
 ## 3. Tehtäväjono ja seurantajaksot
 
