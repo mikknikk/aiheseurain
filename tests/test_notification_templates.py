@@ -118,7 +118,7 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Julkaisu A", content)
         self.assertIn("**Aihe:** muumit", content)
         self.assertIn("**Tehtävätyyppi:** news-report", content)
-        self.assertIn("Profiilit: toimittajat, analyytikot", content)
+        self.assertIn("**Profiilit:** toimittajat, analyytikot", content)
         self.assertIn("24.12.2026 klo 10.00", content)
         self.assertIn("Avaa julkaisu Lukijassa", content)
         self.assertNotIn("CC BY", content)
@@ -153,7 +153,7 @@ class NotificationTemplateTests(unittest.TestCase):
         content = MODULE.render_notification("publication-created", [payload], MODULE.DEFAULT_TEMPLATES)
         self.assertNotIn("Koko artikkeli", content)
         self.assertNotIn("encoded", content)
-        self.assertIn("CC BY", content)
+        self.assertNotIn("CC BY", content)
 
     def test_legacy_publication_url_uses_reader_when_source_missing(self):
         payload = {"title": "Julkaisu", "topic_id": "uutiset",
