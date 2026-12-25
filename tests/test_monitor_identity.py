@@ -1,4 +1,5 @@
 """Regression tests for independent monitor identities."""
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -6,7 +7,9 @@ from datetime import datetime
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+os.environ.setdefault("GITHUB_WORKSPACE", str(Path(__file__).resolve().parents[1]))
 import update_task_queue as queue
+import process_inbox_delivery as delivery
 
 
 class MonitorIdentityTests(unittest.TestCase):
@@ -39,6 +42,23 @@ class MonitorIdentityTests(unittest.TestCase):
         wrong_metadata = dict(metadata, monitor_id="uutiset-eurooppa")
         with self.assertRaisesRegex(ValueError, "Task metadata monitor_id"):
             queue.validate_archived_identity(current, publication, wrong_metadata)
+
+    def test_active_delivery_must_match_monitor_identity(self):
+        active = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
+        snapshot = dict(active)
+        delivery.validate_active_task_snapshot(active, snapshot)
+
+        wrong_monitor = dict(snapshot, monitor_id="uutiset-eurooppa")
+        with self.assertRaisesRegex(ValueError, "monitor_id"):
+            delivery.validate_active_task_snapshot(active, wrong_monitor)
+
+        wrong_period = dict(snapshot, period_start="2026-12-24T12:00:00+02:00")
+        with self.assertRaisesRegex(ValueError, "period_start"):
+            delivery.validate_active_task_snapshot(active, wrong_period)
+
+        wrong_profiles = dict(snapshot, profiles=["toinen-profiili"])
+        with self.assertRaisesRegex(ValueError, "profiles"):
+            delivery.validate_active_task_snapshot(active, wrong_profiles)
 
     def test_legacy_task(self):
         task = self.task("unused", "aasia")
