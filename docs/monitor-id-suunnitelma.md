@@ -1,0 +1,128 @@
+# Pysyvä monitor_id Aiheseuraimeen
+
+## Tila ja tavoite
+
+Suunnitelma, ei vielä toteutus. Tavoitteena on mahdollistaa saman aiheen ja tehtävätyypin rinnakkaiset seurannat eri profiileilla ja itsenäisillä seurantajaksoilla. Esimerkiksi Euroopan ja Aasian uutisseurannat voivat molemmat käyttää uutiset-aihetta ja news-report-tehtävätyyppiä.
+
+## 1. Tunnisteet ja suositeltu muoto
+
+| Kenttä | Merkitys |
+|---|---|
+| topic_id | Aiheen pysyvä tunniste |
+| task_type_id | Tehtävätyypin tunniste |
+| monitor_id | Yksittäisen seurannan pysyvä, järjestelmänlaajuisesti yksilöllinen tunniste |
+| task_id | Yksittäisen tehtäväkierroksen yksilöllinen tunniste |
+
+Suositus: ihmisen luettava, pienaakkosista, numeroista ja yhdysmerkeistä koostuva slug, esimerkiksi `uutiset-eurooppa`, `uutiset-aasia` ja `tokusatsu-arvostelu`. Käytä ASCII-merkkejä (ä → a, ö → o), ei välilyöntejä, alaviivoja tai peräkkäisiä yhdysmerkkejä. Sallitun muodon esimerkkisääntö: `^[a-z0-9]+(?:-[a-z0-9]+)*$`. Sopiva enimmäispituus esimerkiksi 80 merkkiä; päätä ja dokumentoi raja ennen toteutusta. Nimen ei tarvitse sisältää tehtävätyyppiä, jos se on muuten yksilöllinen; jos samasta aiheesta on eri tehtävätyyppejä, lisää tarvittaessa erottava osa, esim. `tokusatsu-review`. Älä käytä muuttuvaa profiilin nimeä pakollisena identiteetin osana.
+
+Tunniste annetaan seurannan luonnissa ja säilytetään profiilin tai näyttönimen muuttuessa. Erillinen näyttönimi voidaan muuttaa vapaasti. Tunnisteita ei kierrätetä poistamisen jälkeen. Tarkista yksilöllisyys rekisterissä; ehdota tarvittaessa vapaata nimeä. UUID olisi vaihtoehto, mutta slug on helpompi lukea tiedostoissa ja käyttöliittymässä.
+
+### task_id
+
+Muodosta task_id monitor_id:stä ja yksilöllisestä kierrostunnisteesta, esimerkiksi `uutiset-aasia--20261225T180000Z`. Kaksinkertainen yhdysmerkki erottaa osat yksiselitteisesti, koska monitor_id ei saa sisältää sitä. Aikaleima UTC-muodossa on luettava, mutta pelkkä sekuntitarkkuus ei takaa yksilöllisyyttä: varmista atominen varaus ja lisää tarvittaessa satunnainen tai kasvava suffix. Vaihtoehtoisesti käytä UUID:ta kierrososana. Valitse yksi formaatti ja yhteinen muodostusfunktio. Uudelleenyritys säilyttää saman task_id:n, uusi kierros saa uuden. Älä pura monitor_id:tä task_id:stä; välitä se aina omana kenttänään. Vanhoja task_id-arvoja ei muuteta.
+
+## 2. Seurantarekisteri ja profiilit
+
+- Määrittele seurannan sijainti ja tietomalli: monitor_id, topic_id, task_type_id, näyttönimi, profiiliviittaukset, aktiivisuus ja seurantakohtainen tila.
+- Salli useita seurantoja samalla topic_id/task_type_id-parilla. Profiileja voi olla useita, ja sama profiili voi olla useassa seurannassa.
+- Päätä profiilimuutoksen vaikutus: oletuksena sama monitor_id ja historia; kirjaa tehtävälle käytetty profiiliversio tai tilannekuva.
+- Määrittele luonti, deaktivointi, uudelleenaktivointi ja poistaminen; säilytä historia ja estä tunnisteen uudelleenkäyttö.
+
+## 3. Tehtäväjono ja seurantajaksot
+
+- Tarkista tasks/task-queue.json, tasks/current-task.json, tasks/completed-tasks.json ja kaikki niitä käsittelevät skriptit.
+- Muodosta seuraava tehtävä, varaa se raportintuottajalle ja käsittele valmistuminen monitor_id:n perusteella. Säilytä task_id yksittäisen suorituksen avaimena.
+- Seuraavan period_start-arvon lähde on saman monitor_id:n edellisen tehtävän period_end (nykyinen varasääntö tarvittaessa säilyttäen). Älä käytä pelkkää topic_id/task_type_id-paria.
+- Tarkista samanaikaiset varaukset, uudelleenyritykset, epäonnistumiset, no-report sekä päällekkäisten tehtävien esto. no-report on normaali tulos.
+- Päätä, sallitaanko useita keskeneräisiä kierroksia samalle seurannalle; suositus on enintään yksi.
+
+## 4. Raportintuottaja ja toimitusketju
+
+- Päivitä prompts/instructions.md ja tehtävätyyppikohtaiset ohjeet.
+- Välitä monitor_id tehtävädatassa, Inboxin .task.json-tiedostossa, item.xml:ssä, raportin metadatassa, valmistumismerkinnässä ja tarvittaessa .failure.json:ssa.
+- Raportintuottaja kopioi tunnisteet tehtävästä sellaisinaan, ei päättele niitä otsikosta tai profiilista.
+- Tarkista raportin yhdistäminen tehtävään, virhetilanteet ja toimituksen idempotenssi. Inboxin tehtävätilannekuva pysyy tehtävän lähteenä raportintuottajalle.
+
+## 5. Päällekkäisyyksien esto
+
+- Erota saman tehtävän tai raportin kaksoistoimitus saman havainnon uudelleenraportoinnista.
+- Seurantakohtainen havaintohistoria ja deduplikointi monitor_id:n perusteella.
+- Eri seurantojen sama havainto voi olla sallittu (esim. maailman ja Euroopan uutiset). Päätä erikseen mahdolliset globaalit estot.
+- Tarkista erityisesti arvostelujen ja näytöshavaintojen pysyvät tunnisteet.
+
+## 6. Julkaisut ja arkisto
+
+- Tarkista XML-metadata, GUID:t, syötteet, feeds/index.json, arkistopolut, tiedostonimet ja URL:t.
+- Säilytä vanhat GUID:t ja URL:t. Nykyinen /feeds/<topic_id>/<task_type_id>.xml voi jatkua koontisyötteenä; päätä tarvitaanko lisäksi monitorikohtaiset syötteet.
+- Varmista, etteivät saman aiheen ja tehtävätyypin eri seurannat ylikirjoita toistensa julkaisuja tai arkistoa.
+
+## 7. Valvomo
+
+- Seurantojen luonti, muokkaus, aktivointi ja deaktivointi sekä profiilien hallinta.
+- Näytä seurannan nimi ja monitor_id, seurantajakso, jonot, valmistuneet ja epäonnistuneet tehtävät.
+- Lisää seurannan suodatus ja varmista URL-parametrit. Nykyiset aihe- ja tehtävätyyppisuodattimet säilyvät.
+
+## 8. Lukija
+
+- Lue monitor_id julkaisumetadatasta ja mahdollista seurantakohtainen suodatus ja tarvittaessa näyttönimi.
+- Tarkista URL-parametrit, lukutilan ja kirjanmerkkien synkronointi sekä julkaisujen pysyvät tunnisteet.
+- Älä muuta vanhojen julkaisujen identiteettiä.
+
+## 9. Ilmoitukset
+
+- Lisää mahdollisuus rajata ilmoitussääntö monitor_id:llä; säilytä aihe- ja tehtävätyyppikohtaiset säännöt.
+- Tarkista tietomalli, lähetysjono, lähetystiedot, esikatselu, Discord-viestit ja näytösvahtien havainnot.
+- Estä eri seurantojen tilojen sekoittuminen; säilytä testilähetysten ja webhook-vaihdosten nykyinen toiminta.
+
+## 10. Tietokanta ja API
+
+- SQLite-skeema, migraatiot, indeksit, yksilöllisyysrajoitteet ja vanhojen tietojen täydennys.
+- API-pyynnöt ja -vastaukset, suodatus, validointi ja dokumentaatio.
+- Huomioi käytössä oleva SQLite-versio 3.7.17 ja vältä tarpeettomia kirjoituksia tai migraatioita jokaisella pyynnöllä.
+
+## 11. Repositorioiden inventaario
+
+Käy läpi kaikki koodi, konfiguraatiot, esimerkit, testit ja GitHub Actions -workflowt:
+- aiheseurain: tehtäväjono, skriptit, ohjeet, tehtävien muodostus.
+- aiheseurain-inbox: toimitus ja käsittely, tilannekuvat.
+- aiheseurain-archive: arkistointi ja historia.
+- aiheseurain-publications: julkaisut, syötteet ja indeksit.
+- aiheseurain-ui: Lukija, Valvomo, API, tietokanta ja ilmoitukset.
+
+Etsi kaikki topic_id-, task_type_id- ja task_id-käyttökohdat sekä niiden johdannaiset. Selvitä erityisesti kohdat, joissa topic_id/task_type_id-paria käytetään seurannan identiteettinä. Älä korvaa kaikkia tunnisteita automaattisesti: aihe- ja tehtävätyyppitason ryhmittely säilyy.
+
+## 12. Dokumentaatio
+
+Päivitä arkkitehtuuri, tietomallit, tunnisteiden muodostus, raportintuottajan ohjeet, tehtävätyyppiohjeet, profiilit, API, JSON/XML-esimerkit sekä käyttöönotto- ja migraatio-ohjeet. Dokumentoi myös yhteensopivuus ja virhetilanteet.
+
+## 13. Migraatio
+
+- Luo nykyisille seurannoille pysyvät monitor_id:t ja yksiselitteinen vastaavuustaulukko vanhoihin aihe/tehtävätyyppipareihin.
+- Selvitä vanhojen tehtävien ja havaintojen liittäminen seurantoihin. Älä arvaa epäselviä tapauksia.
+- Säilytä vanhat task_id:t, GUID:t, URL:t, lukutilat, kirjanmerkit ja ilmoitusten lähetystiedot.
+- Huomioi käyttöönottohetkellä kesken olevat tehtävät ja yhteensopivuus vanhanmuotoisten toimitusten kanssa.
+- Suunnittele varmuuskopiointi, käyttöönottojärjestys ja palautusmenettely.
+
+## 14. Automaattiset testit
+
+- Kaksi saman aiheen ja tehtävätyypin seurantaa eri profiileilla ja itsenäisillä jaksoilla.
+- Profiilin muutos ilman identiteetin tai historian vaihtumista.
+- Tunnisteiden muodon ja yksilöllisyyden tarkistus, myös samanaikainen luonti.
+- Uudelleenyritys samalla task_id:llä ja uusi kierros uudella task_id:llä.
+- no-report, epäonnistunut toimitus ja kaksoistoimitus.
+- Seurannan deaktivointi ja uudelleenaktivointi.
+- Vanhanmallinen tehtävä siirtymävaiheessa.
+- Seurantakohtaiset ilmoitukset, syötteet ja lukutilat.
+
+## 15. Toteutusjärjestys
+
+1. Päätä tietomalli ja tunnisteiden muodot.
+2. Inventoi tunnisteiden käyttökohdat kaikissa repositorioissa.
+3. Suunnittele migraatio ja taaksepäinyhteensopivuus.
+4. Muuta tehtäväjono ja tehtävien muodostus.
+5. Päivitä raportintuottajan ohjeet ja toimitusketju.
+6. Päivitä julkaiseminen ja arkistointi.
+7. Päivitä Valvomo, Lukija ja ilmoitukset.
+8. Aja automaattiset testit ja kokonaisketjun testaus.
+
+Tämä dokumentti on suunnitelma. Toteutus tehdään erikseen inventaarion ja päätösten perusteella.
