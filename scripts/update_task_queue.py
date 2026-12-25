@@ -137,6 +137,23 @@ def get_task_id(task):
     return task_id
 
 
+def validate_archived_identity(current_task, publication, metadata):
+    """Ensure archived publication and task snapshot belong to this monitor."""
+    for source_name, source in (("Publication", publication), ("Task metadata", metadata)):
+        if source.get("monitor_id") not in (None, current_task["monitor_id"]):
+            raise ValueError(f"{source_name} monitor_id does not match current task.")
+
+    for field in ("topic_id", "task_type_id"):
+        if publication.get(field) != current_task[field]:
+            raise ValueError(
+                f"Publication metadata {field} does not match current task."
+            )
+        if metadata.get(field) not in (None, current_task[field]):
+            raise ValueError(
+                f"Archived task metadata {field} does not match current task."
+            )
+
+
 def validate_task(task, require_task_id=False):
     if not isinstance(task, dict):
         raise ValueError("Task must be a JSON object.")
@@ -235,18 +252,7 @@ def main():
 
     publication, metadata = get_task_metadata(task_id)
 
-    if publication.get("monitor_id") not in (None, current_task["monitor_id"]):
-        raise ValueError("Publication monitor_id does not match current task.")
-    for field in ("topic_id", "task_type_id"):
-        if publication.get(field) != current_task[field]:
-            raise ValueError(
-                f"Publication metadata {field} does not match current task."
-            )
-
-        if metadata.get(field) not in (None, current_task[field]):
-            raise ValueError(
-                f"Archived task metadata {field} does not match current task."
-            )
+    validate_archived_identity(current_task, publication, metadata)
 
     publication_time = get_publication_time(publication)
 
