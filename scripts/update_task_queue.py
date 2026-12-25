@@ -147,7 +147,7 @@ def validate_task(task, require_task_id=False):
     if not task.get("monitor_id"):
         # Compatibility with tasks activated before monitor IDs were introduced.
         task = dict(task, monitor_id=f"{task.get('topic_id')}-{task.get('task_type_id')}")
-    if not isinstance(task["monitor_id"], str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", task["monitor_id"]):
+    if not isinstance(task["monitor_id"], str) or len(task["monitor_id"]) > 80 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", task["monitor_id"]):
         raise ValueError("Invalid monitor_id.")
     for field in ("topic_id", "task_type_id"):
         if not isinstance(task.get(field), str) or not task[field]:
