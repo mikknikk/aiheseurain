@@ -36,5 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - name: Compile audit script
+        run: python -m py_compile tests/validate_monitor_migration.py
       - name: Audit historical monitor identities
         run: python tests/validate_monitor_migration.py --archive-root archive --publications-root publications
