@@ -32,3 +32,10 @@ Aseta halutun webhookin arvoksi `"testi"` tiedostossa `config/notifications.loca
 ## Käyttöönoton alkutila
 
 Alkutila muodostetaan erikseen kullekin aktiiviselle ilmoitustyypin ja aiheen yhdistelmälle, kun kyseinen sääntö otetaan ensimmäisen kerran käyttöön. Aiemmat julkaisut merkitään nähdyiksi ilman ilmoitusta. Näytösilmoituksissa jo päättyneet näytökset ohitetaan, mutta tulevista näytöksistä ja elokuvista, joilla on tuleva näytös, voidaan muodostaa ilmoitus heti käyttöönotossa. Tämän jälkeen ilmoitetaan uusista havainnoista normaalisti. Sääntöjen myöhempi lisääminen toiselle aiheelle muodostaa kyseiselle aiheelle oman alkutilan.
+
+
+## Seurantakohtaiset ilmoitussäännöt
+
+Ilmoitussäännössä voi rajata kohteen myös pysyvällä `monitor_id`-tunnisteella. Tyhjä tunniste tarkoittaa kaikkia kyseisen aiheen tapahtumia. Rajaus tarkistetaan tapahtuman RSS-julkaisun `category domain="monitor"` -arvosta; seurantatunniste välitetään ilmoitustapahtuman payloadissa. Näin saman aiheen rinnakkaiset uutisseurannat eivät laukaise toistensa ilmoitussääntöjä.
+
+Näytöstapahtumille tunniste luetaan näytösrekisterin `monitor_id`-kentästä. Jos kenttää ei ole, yhteensopivuustunnisteena käytetään muotoa `<topic_id>-screening-monitor`. Nykyinen näytösrekisteri on aihekohtainen, joten saman aiheen useita rinnakkaisia näytösseurantoja ei tällä vielä erotella.
