@@ -178,6 +178,35 @@ def validate_task(task, require_task_id=False):
     return task
 
 
+def normalize_completed_history(completed):
+    """Backfill legacy history with the single pre-monitor monitor identity.
+
+    Historical tasks predate parallel monitors, so topic/task-type is a safe
+    mapping for those records. Incomplete or already identified entries are
+    left untouched rather than guessed.
+    """
+    for entry in completed:
+        if not isinstance(entry, dict) or entry.get("monitor_id"):
+            continue
+
+        topic_id = entry.get("topic_id")
+        task_type_id = entry.get("task_type_id")
+        if (
+            isinstance(topic_id, str)
+            and topic_id
+            and isinstance(task_type_id, str)
+            and task_type_id
+        ):
+            legacy_monitor_id = f"{topic_id}-{task_type_id}"
+            if (
+                len(legacy_monitor_id) <= 80
+                and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", legacy_monitor_id)
+            ):
+                entry["monitor_id"] = legacy_monitor_id
+
+    return completed
+
+
 def validate_monitor_set(current_task, queue):
     """Ensure each monitor has at most one outstanding task, including current."""
     current = validate_task(current_task, require_task_id=True)
@@ -274,6 +303,7 @@ def main():
         raise ValueError("Completed tasks must be a JSON array.")
 
     validate_monitor_set(current_task, queue)
+    completed = normalize_completed_history(completed)
 
     matches = [
         entry for entry in completed
