@@ -1,0 +1,24 @@
+name: Test monitor identity
+
+on:
+  push:
+    paths:
+      - 'scripts/update_task_queue.py'
+      - 'scripts/process_inbox_delivery.py'
+      - 'scripts/archive.py'
+      - 'tests/test_monitor_identity.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - run: python3 -m unittest discover -s tests -p test_monitor_identity.py
+      - run: python3 -m py_compile scripts/update_task_queue.py scripts/process_inbox_delivery.py
