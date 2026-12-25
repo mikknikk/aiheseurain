@@ -15,7 +15,9 @@ Valmis:
 - Lukijassa ja Valvomossa on monitor-suodatus. Ilmoitussäännön voi rajata monitor_id:llä.
 
 Kesken:
-- Pysyvä seurantojen määrittelyrekisteri sekä sen luonti-, muokkaus-, aktivointi- ja deaktivointitoiminnot.
+- Pysyvä seurantojen määrittelyrekisteri (`tasks/monitors.json`) on alustettu nykyisistä seurannoista; tehtäväjonon eteneminen validoi aktiivisen tehtävän ja kaikki jonotehtävät rekisteriä vasten.
+- Rekisterin rakenteelle, monitor_id-yksilöllisyydelle, aktiivisuudelle sekä tehtävän profiili-/aihe-/tehtävätyyppivastaavuudelle on automaattiset testit.
+- Rekisterin luonti-, muokkaus-, aktivointi- ja deaktivointitoiminnot Valvomossa/API:ssa ovat vielä toteuttamatta.
 - Profiiliversioiden hallinta ja seurantakohtaisen period_start-tilan hallinta rekisterin kautta.
 - Näytösrekisterin seurantaerottelu, historiallisten tietojen migraatio sekä kaikkien repositorioiden kattava inventaario.
 - Monitor-hallinta Valvomossa ja API:ssa sekä kokonaisketjun migraatio- ja palautustestit.
@@ -45,6 +47,20 @@ Muodosta task_id monitor_id:stä ja yksilöllisestä kierrostunnisteesta, esimer
 - Salli useita seurantoja samalla topic_id/task_type_id-parilla. Profiileja voi olla useita, ja sama profiili voi olla useassa seurannassa.
 - Päätä profiilimuutoksen vaikutus: oletuksena sama monitor_id ja historia; kirjaa tehtävälle käytetty profiiliversio tai tilannekuva.
 - Määrittele luonti, deaktivointi, uudelleenaktivointi ja poistaminen; säilytä historia ja estä tunnisteen uudelleenkäyttö.
+
+## 2.1 Seurantarekisterin ensimmäinen tietomalli
+
+Rekisteri sijaitsee tiedostossa `tasks/monitors.json`. Versio 1 sisältää juuritason `schema_version)-kentän ja `monitors)-taulukon. Jokaisessa seurannassa ovat:
+
+- `monitor_id`: muuttumaton yksilöllinen tunniste.
+- `topic_id` ja `task_type_id`: tehtävän luokittelu.
+- `display_name`: käyttöliittymässä näytettävä nimi.
+- `profiles`: järjestyksellinen lista profiiliviittauksista.
+- `active`: sallitaanko seurannasta uusia tehtäviä.
+
+Seurantajakson `period_start` ei ole tässä rekisteriversiossa rinnakkaisena kopiona: se säilyy tehtäväjonossa ja aktiivisen tehtävän tilannekuvassa. Näin vältetään kaksi toisistaan poikkeavaa ajastustilan lähdettä. Rekisterin muutokset eivät saa muuttaa jo käynnissä olevan tehtävän profiilitilannekuvaa.
+
+Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävät viittaavat olemassa olevaan aktiiviseen rekisterimerkintään ja että niiden aihe, tehtävätyyppi ja profiilit vastaavat rekisteriä. Rekisteristä poistamista ei tueta: tunnisteet ovat pysyviä eikä niitä saa kierrättää. Deaktivointi estää tehtävän etenemisen kyseiselle seurannalle, joten Valvomon deaktivointitoiminnon on ensin käsiteltävä mahdollinen keskeneräinen tehtävä turvallisesti.
 
 ## 3. Tehtäväjono ja seurantajaksot
 
