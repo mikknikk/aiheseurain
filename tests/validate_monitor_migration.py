@@ -79,7 +79,7 @@ def main():
     metadata_count = 0
     no_report_count = 0
     for year_dir in sorted(archive_root.iterdir()):
-        if not year_dir.is_dir() or not re.fullmatch(r"\\d{4}", year_dir.name):
+        if not year_dir.is_dir() or not re.fullmatch(r"\d{4}", year_dir.name):
             continue
         for month_dir in sorted(year_dir.iterdir()):
             if not month_dir.is_dir() or not re.fullmatch(r"(0[1-9]|1[0-2])", month_dir.name):
