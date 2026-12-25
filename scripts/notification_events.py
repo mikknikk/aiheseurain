@@ -41,6 +41,8 @@ def schema(db):
         db.execute("ALTER TABLE notification_rules ADD COLUMN publication_after TEXT")
     if "screening_after" not in columns:
         db.execute("ALTER TABLE notification_rules ADD COLUMN screening_after TEXT")
+    if "monitor_id" not in columns:
+        db.execute("ALTER TABLE notification_rules ADD COLUMN monitor_id TEXT")
 
 
 def screening_is_future(screening):
@@ -187,6 +189,8 @@ def events(feeds, data):
                     category_domain = " ".join(str(v) for k, v in child.attrib.items() if k.lower() in ("domain", "scheme")).lower()
                     if "profile" in category_domain:
                         payload.setdefault("profiles", []).append(value)
+                    elif category_domain == "monitor":
+                        payload["monitor_id"] = value
                     else:
                         payload["categories"].append(value)
                     for attr, attr_value in child.attrib.items():
@@ -252,7 +256,7 @@ def process(db, feeds, data):
     observed = list(events(feeds, data))
     with db:
         rules = db.execute(
-            "SELECT event_type, topic_id, channel, publication_after, screening_after FROM notification_rules WHERE enabled=1"
+            "SELECT event_type, topic_id, channel, publication_after, screening_after, monitor_id FROM notification_rules WHERE enabled=1"
         ).fetchall()
         topics = {path.parent.name for path in feeds.glob("*/*.xml")}
         topics.update(path.parent.name for path in data.glob("*/screenings.json"))
@@ -300,7 +304,8 @@ def process(db, feeds, data):
             for rule in rules:
                 event_type, topic_id, channel = rule[:3]
                 cutoff = rule[cutoff_index]
-                if event_type != kind or (topic_id and topic_id != topic):
+                monitor_id = rule[5] if len(rule) > 5 else None
+                if event_type != kind or (topic_id and topic_id != topic) or (monitor_id and monitor_id != payload.get("monitor_id")):
                     continue
                 if cutoff:
                     try:
