@@ -71,6 +71,34 @@ class MonitorIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inactive monitor"):
             queue.validate_task_against_registry(task, inactive)
 
+    def test_reconcile_queue_preserves_running_snapshot_and_periods(self):
+        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "old")))
+        queued = dict(self.task("uutiset-eurooppa", "old"), period_start="2026-12-24T12:00:00+02:00")
+        def definition(mid, profile, active=True):
+            return {"monitor_id": mid, "topic_id": "uutiset", "task_type_id": "news-report",
+                    "display_name": mid, "profiles": [profile], "active": active}
+        registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
+            definition("uutiset-aasia", "new", False),
+            definition("uutiset-eurooppa", "new"),
+            definition("uutiset-afrikka", "afrikka"),
+        ]})
+        result = queue.reconcile_monitor_queue(current, [queued], registry)
+        self.assertEqual(current["profiles"], ["old"])
+        self.assertEqual(result[0]["profiles"], ["new"])
+        self.assertEqual(result[0]["period_start"], queued["period_start"])
+        self.assertEqual(result[1]["monitor_id"], "uutiset-afrikka")
+        self.assertIsNone(result[1]["period_start"])
+        self.assertEqual(queued["profiles"], ["old"])
+
+    def test_reconcile_removes_inactive_queued_monitor(self):
+        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
+        queued = self.task("uutiset-eurooppa", "eurooppa")
+        registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
+            dict(current, display_name="Aasia", active=True),
+            dict(queued, display_name="Eurooppa", active=False),
+        ]})
+        self.assertEqual(queue.reconcile_monitor_queue(current, [queued], registry), [])
+
     def test_independent_monitors(self):
         a = queue.validate_task(self.task("uutiset-aasia", "aasia"))
         b = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
