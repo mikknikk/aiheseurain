@@ -33,6 +33,28 @@ class MonitorIdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 queue.validate_task(self.task(value, "aasia"))
 
+    def test_outstanding_monitors_must_be_unique(self):
+        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
+        queued = self.task("uutiset-eurooppa", "eurooppa")
+        queue.validate_monitor_set(current, [queued])
+
+        with self.assertRaisesRegex(ValueError, "Duplicate outstanding monitor_id"):
+            queue.validate_monitor_set(current, [self.task("uutiset-aasia", "toinen")])
+
+        with self.assertRaisesRegex(ValueError, "Duplicate outstanding monitor_id"):
+            queue.validate_monitor_set(current, [
+                self.task("uutiset-eurooppa", "eurooppa"),
+                self.task("uutiset-eurooppa", "toinen"),
+            ])
+
+    def test_legacy_monitor_ids_are_checked_for_duplicates(self):
+        current = queue.activate_task(queue.validate_task(self.task("unused", "aasia")))
+        current["monitor_id"] = "uutiset-news-report"
+        legacy = self.task("unused", "eurooppa")
+        del legacy["monitor_id"]
+        with self.assertRaisesRegex(ValueError, "Duplicate outstanding monitor_id"):
+            queue.validate_monitor_set(current, [legacy])
+
     def test_task_ids_use_helsinki_time_and_are_unique(self):
         task = queue.validate_task(self.task("uutiset-aasia", "aasia"))
         first = queue.activate_task(task)
