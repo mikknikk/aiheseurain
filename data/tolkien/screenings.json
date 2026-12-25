@@ -1,0 +1,386 @@
+{
+  "schema_version": "2.0",
+  "topic_id": "tolkien",
+  "films": {
+    "film-[\"The Lord of the Rings – Extended Marathon\",null]": {
+      "title": "Taru Sormusten Herrasta – Extended Marathon",
+      "original_title": "The Lord of the Rings – Extended Marathon",
+      "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/"
+    }
+  },
+  "venues": {
+    "finnkino-tennispalatsi--helsinki": {
+      "name": "Finnkino Tennispalatsi",
+      "screen": "iSense",
+      "municipality": "Helsinki",
+      "region": "Pääkaupunkiseutu"
+    },
+    "finnkino-flamingo--vantaa": {
+      "name": "Finnkino Flamingo",
+      "screen": "Sali 1",
+      "municipality": "Vantaa",
+      "region": "Pääkaupunkiseutu"
+    },
+    "finnkino-fantasia--jyvaskyla": {
+      "name": "Finnkino Fantasia",
+      "screen": "Sali 1",
+      "municipality": "Jyväskylä",
+      "region": "Jyväskylä"
+    },
+    "finnkino-scala--kuopio": {
+      "name": "Finnkino Scala",
+      "screen": "Sali 1",
+      "municipality": "Kuopio",
+      "region": "Kuopio"
+    },
+    "finnkino-kuvapalatsi--lahti": {
+      "name": "Finnkino Kuvapalatsi",
+      "screen": "Sali 1",
+      "municipality": "Lahti",
+      "region": "Lahti"
+    },
+    "finnkino-strand--lappeenranta": {
+      "name": "Finnkino Strand",
+      "screen": "Sali 1",
+      "municipality": "Lappeenranta",
+      "region": "Lappeenranta"
+    },
+    "finnkino-plaza--oulu": {
+      "name": "Finnkino Plaza",
+      "screen": "LUXE",
+      "municipality": "Oulu",
+      "region": "Oulu"
+    },
+    "finnkino-promenadi--pori": {
+      "name": "Finnkino Promenadi",
+      "screen": "Sali 1",
+      "municipality": "Pori",
+      "region": "Pori"
+    },
+    "finnkino-plevna--tampere": {
+      "name": "Finnkino Plevna",
+      "screen": "iSense",
+      "municipality": "Tampere",
+      "region": "Tampere"
+    },
+    "finnkino-kinopalatsi--turku": {
+      "name": "Finnkino Kinopalatsi",
+      "screen": "iSense",
+      "municipality": "Turku",
+      "region": "Turku"
+    }
+  },
+  "halls": {},
+  "screenings": {
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-tennispalatsi--helsinki\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-tennispalatsi--helsinki",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "08d57a0c-7e27-4981-be80-d2cf7e33adba"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-flamingo--vantaa\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-flamingo--vantaa",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "8522352e-90b1-4e01-8a1b-431d6cdab56a"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-fantasia--jyvaskyla\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-fantasia--jyvaskyla",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "7b09e68d-3658-4fdc-8f3f-a3c706cdc708"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-scala--kuopio\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-scala--kuopio",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "60ca427e-fd4c-4b5a-ae52-db5891035926"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-kuvapalatsi--lahti\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-kuvapalatsi--lahti",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "743e9d78-25f9-4ddb-b829-b94f82629a9f"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-strand--lappeenranta\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-strand--lappeenranta",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "2caba83e-fb01-4200-8258-7380cb333625"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-plaza--oulu\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-plaza--oulu",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "99ed519a-4a6c-412e-840e-19c5a79c9a02"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-promenadi--pori\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-promenadi--pori",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "a68de9d0-d5dc-4aee-9a4f-b7f11398cd12"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-plevna--tampere\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-plevna--tampere",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "b68c5342-88d2-4531-a883-03146b0690d2"
+    },
+    "[\"slot\",\"film-[\\\"The Lord of the Rings – Extended Marathon\\\",null]\",\"finnkino-kinopalatsi--turku\",\"2026-12-04T21:05:00+00:00\"]": {
+      "starts_at": "2026-12-04T23:05:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "completed",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "sources": [
+        {
+          "url": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+          "type": "other",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/taru-sormusten-herrasta-extended-marathon/HO00000299/",
+          "type": "theater",
+          "accessed_at": "2026-12-26T01:03:32+02:00"
+        }
+      ],
+      "observed_at": "2026-12-26T01:03:32+02:00",
+      "notes": "Näytösaika ja sali perustuvat Kinoon.fi:n kolmannen osapuolen listaukseen. Finnkinon virallinen elokuvasivu vahvistaa maratonin ja sen 12 h 5 min keston, mutta ei yksittäisiä näytösaikoja.",
+      "film_id": "film-[\"The Lord of the Rings – Extended Marathon\",null]",
+      "venue_id": "finnkino-kinopalatsi--turku",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinoon.fi/en/showtimes/the-lord-of-the-rings-extended-marathon?scope=FIN%3A1111",
+        "ticket": null
+      },
+      "screening_id": "9a4e1787-78f0-4284-9662-6c7fb2918cab"
+    }
+  }
+}
