@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-check monitor identities in history, queue, screenings, feeds and archive."""
+"""Cross-check monitor identities in history, screenings, RSS feeds and archive."""
 import argparse
 import json
 import re
@@ -8,7 +8,6 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-MONITOR_RE = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
 
 
 def load(path):
@@ -18,16 +17,17 @@ def load(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive-root", type=Path, required=True)
+    parser.add_argument("--publications-root", type=Path, required=True)
     args = parser.parse_args()
     errors = []
 
-    registry_doc = load(ROOT / "tasks/monitors.json")
-    monitors = {m["monitor_id"]: m for m in registry_doc["monitors"]}
+    monitors_list = load(ROOT / "tasks/monitors.json")["monitors"]
+    monitors = {m["monitor_id"]: m for m in monitors_list}
     history = load(ROOT / "tasks/completed-tasks.json")
+    history_by_id = {row.get("task_id"): row for row in history if row.get("task_id")}
     queue = load(ROOT / "tasks/task-queue.json")
     current = load(ROOT / "tasks/current-task.json")
     screening_doc = load(ROOT / "data/intialaiset-elokuvat/screenings.json")
-    feed_index = load(ROOT / "feeds/index.json") if (ROOT / "feeds/index.json").exists() else None
 
     def check_task(task, label):
         monitor_id = task.get("monitor_id")
@@ -62,14 +62,15 @@ def main():
     if len(screening_ids) != len(set(screening_ids)):
         errors.append("screening_id values are not unique")
     for key, record in screenings:
+        label = record.get("screening_id") or key
         if record.get("monitor_id") != screening_monitor_id:
-            errors.append(f"screening {record.get('screening_id', key)}: monitor_id mismatch")
+            errors.append(f"screening {label}: monitor_id mismatch")
         if record.get("film_id") not in screening_doc.get("films", {}):
-            errors.append(f"screening {record.get('screening_id', key)}: unknown film_id")
+            errors.append(f"screening {label}: unknown film_id")
         if record.get("venue_id") not in screening_doc.get("venues", {}):
-            errors.append(f"screening {record.get('screening_id', key)}: unknown venue_id")
+            errors.append(f"screening {label}: unknown venue_id")
         if record.get("hall_id") is not None and record.get("hall_id") not in screening_doc.get("halls", {}):
-            errors.append(f"screening {record.get('screening_id', key)}: unknown hall_id")
+            errors.append(f"screening {label}: unknown hall_id")
 
     archive_root = args.archive_root.resolve()
     archived = {}
@@ -98,47 +99,46 @@ def main():
                 if task_dir.name != task_id:
                     errors.append(f"{metadata_path.relative_to(archive_root)}: task_id does not match directory")
 
-    for task_id, task in archived.items():
-        history_task = next((row for row in history if row.get("task_id") == task_id), None)
+    for task_id, metadata in archived.items():
+        history_task = history_by_id.get(task_id)
         if history_task is None:
             errors.append(f"archive task {task_id}: absent from completed-tasks.json")
             continue
         for field in ("monitor_id", "topic_id", "task_type_id"):
-            if task.get(field) != history_task.get(field):
+            if metadata.get(field) != history_task.get(field):
                 errors.append(f"archive task {task_id}: {field} differs from completed history")
-    for task in history:
-        if task.get("task_id") not in archived:
-            errors.append(f"completed task {task.get('task_id')}: archive metadata missing")
+        if metadata.get("monitor_id") not in monitors:
+            errors.append(f"archive task {task_id}: unknown or missing monitor_id")
+    for task_id in history_by_id:
+        if task_id not in archived:
+            errors.append(f"completed task {task_id}: archive metadata missing")
 
-    feed_entries = []
-    index_path = ROOT / "feeds/index.json"
-    if index_path.exists():
-        feed_entries = load(index_path).get("feeds", [])
-        monitor_entries = {entry.get("monitor_id"): entry for entry in feed_entries if entry.get("monitor_id")}
-        for monitor_id in monitors:
-            entry = monitor_entries.get(monitor_id)
-            if not entry:
-                errors.append(f"feed index: monitor feed missing for {monitor_id}")
-                continue
-            feed_path = ROOT / entry["path"]
-            if not feed_path.is_file():
-                errors.append(f"feed index: file missing for {monitor_id}: {entry['path']}")
-                continue
-            try:
-                root = ET.parse(feed_path).getroot()
-                category_values = {
-                    node.text for node in root.findall(".//category[@domain='monitor']")
-                }
-                if category_values and category_values != {monitor_id}:
-                    errors.append(f"feed {monitor_id}: contains another monitor category")
-            except ET.ParseError as exc:
-                errors.append(f"feed {monitor_id}: invalid XML: {exc}")
+    publications_root = args.publications_root.resolve()
+    feed_index = load(publications_root / "feeds/index.json")
+    feed_entries = feed_index.get("feeds", [])
+    monitor_entries = {entry.get("monitor_id"): entry for entry in feed_entries if entry.get("monitor_id")}
+    for monitor_id in monitors:
+        entry = monitor_entries.get(monitor_id)
+        if not entry:
+            errors.append(f"feed index: monitor feed missing for {monitor_id}")
+            continue
+        feed_path = publications_root / "feeds" / entry["path"].removeprefix("feeds/")
+        if not feed_path.is_file():
+            errors.append(f"feed index: file missing for {monitor_id}: {entry['path']}")
+            continue
+        try:
+            root = ET.parse(feed_path).getroot()
+            category_values = {node.text for node in root.findall(".//category[@domain='monitor']")}
+            if category_values and category_values != {monitor_id}:
+                errors.append(f"feed {monitor_id}: contains another monitor category")
+        except ET.ParseError as exc:
+            errors.append(f"feed {monitor_id}: invalid XML: {exc}")
 
     print(f"Registered monitors: {len(monitors)}")
     print(f"Completed history records: {len(history)}")
     print(f"Archived task metadata files: {len(archived)}")
     print(f"Historical screenings: {len(screenings)}")
-    print(f"Monitor-specific feed entries: {len([e for e in feed_entries if e.get('monitor_id')])}")
+    print(f"Monitor-specific feed entries: {len(monitor_entries)}")
     print(f"Errors: {len(errors)}")
     for error in errors[:100]:
         print(f"ERROR: {error}")
