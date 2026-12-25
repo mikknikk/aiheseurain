@@ -278,6 +278,45 @@ def validate_task_against_registry(task, registry):
     return task
 
 
+def reconcile_monitor_queue(current_task, queue, registry):
+    """Apply definitions at the next cycle boundary, never to the active snapshot.
+
+    Preserve queue order and per-monitor period state. Newly activated monitors
+    join at the tail; inactive queued monitors are removed. A running monitor
+    is allowed to finish even if deactivated.
+    """
+    current = validate_task(current_task, require_task_id=True)
+    validate_monitor_set(current, queue)
+    if current["monitor_id"] not in registry:
+        raise ValueError("Current monitor is missing from registry.")
+    result = []
+    seen = {current["monitor_id"]}
+    for entry in queue:
+        task = validate_task(entry)
+        monitor_id = task["monitor_id"]
+        definition = registry.get(monitor_id)
+        if definition is None:
+            raise ValueError(f"Queued monitor missing from registry: {monitor_id}.")
+        if not definition["active"]:
+            continue
+        if any(task[field] != definition[field] for field in ("topic_id", "task_type_id")):
+            raise ValueError(f"Monitor identity fields changed: {monitor_id}.")
+        result.append(dict(task, profiles=list(definition["profiles"])))
+        seen.add(monitor_id)
+    for monitor_id, definition in registry.items():
+        if not definition["active"] or monitor_id in seen:
+            continue
+        result.append({
+            "monitor_id": monitor_id,
+            "topic_id": definition["topic_id"],
+            "task_type_id": definition["task_type_id"],
+            "profiles": list(definition["profiles"]),
+            "period_start": definition.get("initial_period_start"),
+        })
+        seen.add(monitor_id)
+    return result
+
+
 def normalize_task(task):
     """
     period_start belongs only to news-report tasks.
@@ -369,11 +408,9 @@ def main():
         raise ValueError("Completed tasks must be a JSON array.")
 
     registry = validate_monitor_registry(load_json(TASKS_DIR / "monitors.json"))
-    validate_task_against_registry(current_task, registry)
+    queue = reconcile_monitor_queue(current_task, queue, registry)
     for queued_task in queue:
         validate_task_against_registry(queued_task, registry)
-
-    validate_monitor_set(current_task, queue)
     completed = normalize_completed_history(completed)
 
     matches = [
@@ -410,14 +447,20 @@ def main():
             "published_at": published_at,
         })
 
-    repeated = prepare_next_monitor_task(
-        current_task, metadata, publication_time
-    )
+    definition = registry[current_task["monitor_id"]]
+    repeated = None
+    if definition["active"]:
+        repeated = prepare_next_monitor_task(
+            current_task, metadata, publication_time
+        )
+        if any(current_task[field] != definition[field] for field in ("topic_id", "task_type_id")):
+            raise ValueError("Current monitor identity fields changed.")
+        repeated["profiles"] = list(definition["profiles"])
 
     # Do not append the same next iteration twice if a prior execution
     # already staged that queue state. Compare task identity and period,
     # not transient task IDs.
-    already_queued = any(
+    already_queued = repeated is not None and any(
         isinstance(entry, dict)
         and validate_task(entry)["monitor_id"] == repeated["monitor_id"]
         and entry.get("period_start") == repeated["period_start"]
@@ -428,13 +471,14 @@ def main():
         next_task = validate_task(queue.pop(0))
         new_current = activate_task(next_task)
 
-        if not already_queued:
+        if repeated is not None and not already_queued:
             queue.append(repeated)
-    else:
-        # If the completed history exists but the current task still has
-        # this ID, the queue update was not committed. Reactivate the same
-        # topic with its correctly normalized period_start.
+    elif repeated is not None:
         new_current = activate_task(repeated)
+    else:
+        # No active monitors remain. Do not silently reactivate a disabled
+        # monitor or discard the current snapshot.
+        raise ValueError("No active monitors remain; current task retained.")
 
     # GitHub Actions commits these three files together in one repository
     # commit.
