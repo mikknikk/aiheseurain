@@ -276,3 +276,10 @@ Vasta tämän jälkeen tallenna samaan kansioon tiedosto nimeltä `task-complete
 - Älä muuta automaation asetuksia, työnkulkuja tai käynnistystapoja.
 - Älä koskaan poista, pysäytä tai ota automaatiota pois käytöstä.
 - Älä tulkitse `no-report`-tulosta epäonnistumiseksi.
+
+
+## Julkaistavan raportin tyhjien osa-alueiden poistaminen
+
+Jätä kokonaan pois kaikki maininnat siitä, ettei jokin seurattu lähde, järjestö, tapahtumakalenteri, alue tai muu osa-alue tuottanut uusia havaintoja. Tämä koskee myös Suomen Tolkien-seuran tapahtumia ja niiden muutoksia.
+
+Älä kirjoita esimerkiksi ”Suomen Tolkien-seuran tapahtumiin ei ole tullut muutoksia, joten niistä ei raportoida”. Älä korvaa sitä vastaavalla kielteisellä tilannekatsauksella, tyhjällä otsikolla tai yleisellä kattavuuslausumalla. Tarkista ennen toimitusta koko julkaistava teksti ja poista tällaiset maininnat. Raportoi vain konkreettiset uudet tai muuttuneet, raportointikriteerit täyttävät havainnot. Jos niitä ei ole koko tehtävässä, käytä `no-report`-tulosta.
