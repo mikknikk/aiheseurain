@@ -2,7 +2,25 @@
 
 ## Tila ja tavoite
 
-Suunnitelma, ei vielä toteutus. Tavoitteena on mahdollistaa saman aiheen ja tehtävätyypin rinnakkaiset seurannat eri profiileilla ja itsenäisillä seurantajaksoilla. Esimerkiksi Euroopan ja Aasian uutisseurannat voivat molemmat käyttää uutiset-aihetta ja news-report-tehtävätyyppiä.
+Tämä dokumentti toimii sekä suunnitelmana että toteutuksen seurantalistana. Toteutus on osittain valmis; alla oleva tavoite on edelleen mahdollistaa saman aiheen ja tehtävätyypin rinnakkaiset seurannat eri profiileilla ja itsenäisillä seurantajaksoilla. Esimerkiksi Euroopan ja Aasian uutisseurannat voivat molemmat käyttää uutiset-aihetta ja news-report-tehtävätyyppiä.
+
+### Toteutuksen tilanne 25.12.2026
+
+Valmis:
+- Pysyvä `monitor_id` välitetään tehtäväjonossa, tehtävätilannekuvassa, Inboxin toimituksessa, arkistossa, RSS-julkaisussa, Valvomon tehtävälistassa ja ilmoitussäännöissä.
+- Uusien tehtäväkierrosten `task_id` sisältää monitor_id:n, Suomen paikallisajan aikaleiman ja satunnaisen yksilöivän suffixin. Vanhoja tunnisteita ei muuteta.
+- Tehtäväjonossa estetään useampi keskeneräinen tehtävä samalle monitor_id:lle.
+- Arkistoidun julkaisun ja tehtävän monitor-identiteetti tarkistetaan; aktiivisen tehtävän Inbox-tilannekuvan monitor_id, profiilit ja period_start tarkistetaan ennen toimituksen hyväksymistä.
+- Vanhan valmistumishistorian monitor_id täydennetään yhteensopivalla topic_id-task_type_id-tunnisteella silloin, kun molemmat kentät ovat käytettävissä. Epätäydellisiä tai jo yksilöityjä rivejä ei arvata uudelleen.
+- Lukijassa ja Valvomossa on monitor-suodatus. Ilmoitussäännön voi rajata monitor_id:llä.
+
+Kesken:
+- Pysyvä seurantojen määrittelyrekisteri sekä sen luonti-, muokkaus-, aktivointi- ja deaktivointitoiminnot.
+- Profiiliversioiden hallinta ja seurantakohtaisen period_start-tilan hallinta rekisterin kautta.
+- Näytösrekisterin seurantaerottelu, historiallisten tietojen migraatio sekä kaikkien repositorioiden kattava inventaario.
+- Monitor-hallinta Valvomossa ja API:ssa sekä kokonaisketjun migraatio- ja palautustestit.
+
+Toteutuksen workflow-testit ajetaan jokaisen muutoksen jälkeen. Testin onnistuminen ja palvelinjulkaisun onnistuminen tarkistetaan erikseen.
 
 ## 1. Tunnisteet ja suositeltu muoto
 
