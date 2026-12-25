@@ -3131,5 +3131,12 @@
     "topic_id": "striimauskulttuuri",
     "task_type_id": "news-report",
     "published_at": "2026-12-26T00:59:55+02:00"
+  },
+  {
+    "task_id": "tolkien_event-monitor--20261226T005959+0200-8232191f",
+    "monitor_id": "tolkien_event-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "event-monitor",
+    "published_at": "2026-12-26T01:01:39+02:00"
   }
 ]

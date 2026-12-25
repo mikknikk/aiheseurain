@@ -1,12 +1,5 @@
 [
   {
-    "monitor_id": "tolkien_screening-monitor",
-    "topic_id": "tolkien",
-    "task_type_id": "screening-monitor",
-    "profiles": [],
-    "period_start": null
-  },
-  {
     "topic_id": "euroviisut",
     "task_type_id": "news-report",
     "profiles": [],
@@ -121,5 +114,12 @@
     ],
     "period_start": "2026-12-26T00:58:00+02:00",
     "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet"
+  },
+  {
+    "monitor_id": "tolkien_event-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "event-monitor",
+    "profiles": [],
+    "period_start": null
   }
 ]
