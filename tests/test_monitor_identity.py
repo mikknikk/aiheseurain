@@ -99,6 +99,18 @@ class MonitorIdentityTests(unittest.TestCase):
         ]})
         self.assertEqual(queue.reconcile_monitor_queue(current, [queued], registry), [])
 
+    def test_paused_monitor_resumes_its_own_period(self):
+        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
+        paused = dict(self.task("uutiset-eurooppa", "eurooppa"), period_start="2026-12-24T12:00:00+02:00")
+        registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
+            dict(current, display_name="Aasia", active=True),
+            dict(paused, display_name="Eurooppa", active=False),
+        ]})
+        self.assertEqual(queue.reconcile_monitor_queue(current, [paused], registry), [])
+        registry["uutiset-eurooppa"]["active"] = True
+        resumed = queue.reconcile_monitor_queue(current, [], registry)
+        self.assertEqual(resumed[0]["period_start"], paused["period_start"])
+
     def test_independent_monitors(self):
         a = queue.validate_task(self.task("uutiset-aasia", "aasia"))
         b = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
