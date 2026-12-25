@@ -287,7 +287,6 @@ def recover_archived_current_task():
         "task_id": task_id,
         "topic_id": topic_id,
         "task_type_id": task_type_id,
-        "monitor_id": monitor_id_for(active_task),
     }
 
     for key, value in expected.items():
@@ -295,6 +294,11 @@ def recover_archived_current_task():
             raise RuntimeError(
                 f"Archived publication metadata {key} does not match current task."
             )
+
+    if publication.get("monitor_id") not in (None, monitor_id_for(active_task)):
+        raise RuntimeError(
+            "Archived publication metadata monitor_id does not match current task."
+        )
 
     archived_task = read_delivery_task(archive_dir)
     archived_topic_id = archived_task["topic_id"]
