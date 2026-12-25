@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "monitors": [
+    {"monitor_id":"striimauskulttuuri-news-report","topic_id":"striimauskulttuuri","task_type_id":"news-report","display_name":"striimauskulttuuri-news-report","profiles":["striimaajat-ja-aiheet"],"active":true},
+    {"monitor_id":"euroviisut-news-report","topic_id":"euroviisut","task_type_id":"news-report","display_name":"euroviisut-news-report","profiles":[],"active":true},
+    {"monitor_id":"tokusatsu-review","topic_id":"tokusatsu","task_type_id":"review","display_name":"tokusatsu-review","profiles":[],"active":true},
+    {"monitor_id":"taylor-swift-news-report","topic_id":"taylor-swift","task_type_id":"news-report","display_name":"taylor-swift-news-report","profiles":[],"active":true},
+    {"monitor_id":"gurmeet-ram-rahim-news-report","topic_id":"gurmeet-ram-rahim","task_type_id":"news-report","display_name":"gurmeet-ram-rahim-news-report","profiles":[],"active":true},
+    {"monitor_id":"avaruus-news-report","topic_id":"avaruus","task_type_id":"news-report","display_name":"avaruus-news-report","profiles":[],"active":true},
+    {"monitor_id":"tolkien-news-report","topic_id":"tolkien","task_type_id":"news-report","display_name":"tolkien-news-report","profiles":[],"active":true},
+    {"monitor_id":"ohjelmoitava-elektroniikka-practical-guide","topic_id":"ohjelmoitava-elektroniikka","task_type_id":"practical-guide","display_name":"ohjelmoitava-elektroniikka-practical-guide","profiles":[],"active":true},
+    {"monitor_id":"muumit-news-report","topic_id":"muumit","task_type_id":"news-report","display_name":"muumit-news-report","profiles":[],"active":true},
+    {"monitor_id":"intialaiset-elokuvat-news-report","topic_id":"intialaiset-elokuvat","task_type_id":"news-report","display_name":"intialaiset-elokuvat-news-report","profiles":["intialaiset-elokuvantekijat"],"active":true},
+    {"monitor_id":"intialaiset-elokuvat-screening-monitor","topic_id":"intialaiset-elokuvat","task_type_id":"screening-monitor","display_name":"intialaiset-elokuvat-screening-monitor","profiles":[],"active":true},
+    {"monitor_id":"wakaliwood-news-report","topic_id":"wakaliwood","task_type_id":"news-report","display_name":"wakaliwood-news-report","profiles":[],"active":true},
+    {"monitor_id":"muumit-event-monitor","topic_id":"muumit","task_type_id":"event-monitor","display_name":"muumit-event-monitor","profiles":[],"active":true},
+    {"monitor_id":"shakkidraamat-news-report","topic_id":"shakkidraamat","task_type_id":"news-report","display_name":"shakkidraamat-news-report","profiles":[],"active":true},
+    {"monitor_id":"uutiset-news-report","topic_id":"uutiset","task_type_id":"news-report","display_name":"uutiset-news-report","profiles":[],"active":true},
+    {"monitor_id":"tokusatsu-news-report","topic_id":"tokusatsu","task_type_id":"news-report","display_name":"tokusatsu-news-report","profiles":[],"active":true}
+  ]
+}
