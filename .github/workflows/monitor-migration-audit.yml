@@ -1,0 +1,40 @@
+name: Monitor migration audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tasks/monitors.json'
+      - 'tasks/completed-tasks.json'
+      - 'tasks/task-queue.json'
+      - 'tasks/current-task.json'
+      - 'data/**/screenings.json'
+      - 'tests/validate_monitor_migration.py'
+      - '.github/workflows/monitor-migration-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out archive
+        uses: actions/checkout@v4
+        with:
+          repository: mikknikk/aiheseurain-archive
+          path: archive
+          persist-credentials: false
+      - name: Check out publications
+        uses: actions/checkout@v4
+        with:
+          repository: mikknikk/aiheseurain-publications
+          path: publications
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Audit historical monitor identities
+        run: python tests/validate_monitor_migration.py --archive-root archive --publications-root publications
