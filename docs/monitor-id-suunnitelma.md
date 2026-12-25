@@ -19,7 +19,7 @@ Kesken:
 - Rekisterin rakenteelle, monitor_id-yksilöllisyydelle, aktiivisuudelle sekä tehtävän profiili-/aihe-/tehtävätyyppivastaavuudelle on automaattiset testit.
 - Valvomon ja API:n monitor-hallinnan perustoiminnot on nyt toteutettu koodissa: seurannan luonti, näyttönimen/profiilien muokkaus, aktivointi ja deaktivointi. Fyysistä poistamista ei tueta.
 - API lukee palvelimella olevan rekisterin ja tekee muutokset GitHub Contents API:n kautta `aiheseurain`-repositorion `main`-haaraan. Tämä edellyttää palvelimen `api/config.local.php`-tiedostoon rajattua fine-grained GitHub-tokenia (`Contents: read/write`). Ilman tokenia hallintanäkymä on vain luku -tilassa.
-- Profiiliversioiden hallinta ja Valvomon ajastustilan hallinta ovat kesken. Jonon täsmäytys rekisteriin tehdään kierroksen vaihtuessa; tauotetun seurannan jatkojakso säilytetään rekisterissä.
+- Valvomon ajastustilan hallinta on kesken. Profiileja ei versioida: tehtävälle kopioidaan sen muodostushetkellä käytetyt profiiliviittaukset, mutta profiilien sisältöjä tai vanhoja versioita ei säilytetä erikseen. Jonon täsmäytys rekisteriin tehdään kierroksen vaihtuessa; tauotetun seurannan jatkojakso säilytetään rekisterissä.
 - Näytösrekisterin 44 olemassa olevaa näytöstietuetta on kohdistettu tunnisteeseen `intialaiset-elokuvat_screening-monitor`. Näytösten `screening_id`-arvot ovat yksilöllisiä ja niiden elokuva- sekä teatteriviittaukset ovat ehjiä. Näytöksille ei lisätty keinotekoisia `task_id`-arvoja, koska alkuperäistä tehtäväkohtaista yhteyttä ei ole tallennettu.
 - Valmistumishistorian 445 tietuetta ja arkiston 445 onnistuneesti valmistunutta tehtäväkansiota täsmäävät. Kaikkien tietueiden `monitor_id` vastaa valmistumishistoriaa ja seurantarekisteriä.
 - Monitor-hallinnan automaattiset selain-/API-toimintatestit sekä kokonaisketjun migraatio- ja palautustestit ovat kesken.
@@ -47,7 +47,7 @@ Muodosta task_id monitor_id:stä ja yksilöllisestä kierrostunnisteesta, esimer
 
 - Määrittele seurannan sijainti ja tietomalli: monitor_id, topic_id, task_type_id, näyttönimi, profiiliviittaukset, aktiivisuus ja seurantakohtainen tila.
 - Salli useita seurantoja samalla topic_id/task_type_id-parilla. Profiileja voi olla useita, ja sama profiili voi olla useassa seurannassa.
-- Päätä profiilimuutoksen vaikutus: oletuksena sama monitor_id ja historia; kirjaa tehtävälle käytetty profiiliversio tai tilannekuva.
+- Profiilien muokkaus ei muuta monitor_id:tä eikä aiempaa historiaa. Tehtävälle kopioidaan muodostushetkellä käytetty profiiliviittausten lista; profiilien sisältöjä tai versioita ei arkistoida erikseen. Vanhojen tehtävien täsmällistä profiilisisältöä ei tarvitse voida palauttaa.
 - Määrittele luonti, deaktivointi, uudelleenaktivointi ja poistaminen; säilytä historia ja estä tunnisteen uudelleenkäyttö.
 
 ## 2.1 Seurantarekisterin ensimmäinen tietomalli
@@ -60,9 +60,9 @@ Rekisteri sijaitsee tiedostossa `tasks/monitors.json`. Versio 1 sisältää juur
 - `profiles`: järjestyksellinen lista profiiliviittauksista.
 - `active`: sallitaanko seurannasta uusia tehtäviä.
 
-Seurantajakson `period_start` ei ole tässä rekisteriversiossa rinnakkaisena kopiona: se säilyy tehtäväjonossa ja aktiivisen tehtävän tilannekuvassa. Näin vältetään kaksi toisistaan poikkeavaa ajastustilan lähdettä. Rekisterin muutokset eivät muuta jo käynnissä olevan tehtävän profiilitilannekuvaa. Seuraavan kierroksen profiilit luetaan rekisteristä. Uudet aktiiviset seurannat lisätään jonon loppuun; epäaktiiviset poistetaan jonosta. Tauotetun seurannan jakson alku säilytetään kentässä `resume_period_start`. Uuden seurannan ensimmäinen jakso voidaan antaa kentässä `initial_period_start`. Käynnissä oleva tehtävä saa valmistua myös seurannan deaktivoinnin jälkeen. Valvomon hallintanäkymä ja API on toteutettu; kirjoitus vaatii palvelimen GitHub-tokenin, jolla API päivittää rekisterin versionhallittua lähdettä.
+Seurantajakson `period_start` ei ole tässä rekisteriversiossa rinnakkaisena kopiona: se säilyy tehtäväjonossa ja aktiivisen tehtävän tilannekuvassa. Näin vältetään kaksi toisistaan poikkeavaa ajastustilan lähdettä. Rekisterin muutokset eivät muuta jo käynnissä olevan tehtävän profiilitilannekuvaa. Seuraavan kierroksen profiilit luetaan rekisteristä. Uudet aktiiviset seurannat lisätään jonon loppuun; epäaktiiviset poistetaan jonosta. Tauotetun seurannan jakson alku säilytetään kentässä `resume_period_start`. Uuden seurannan ensimmäinen jakso voidaan antaa kentässä `initial_period_start`. Käynnissä oleva tehtävä saa valmistua myös seurannan deaktivoinnin jälkeen. Valvomon hallintanäkymä ja API on toteutettu; kirjoitus vaatii palvelimen GitHub-tokenin, jolla API päivittää rekisterin versionhallittua lähdettä. Profiileista ylläpidetään vain nykyisiä viittauksia, ei erillistä versiohistoriaa.
 
-Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävät viittaavat olemassa olevaan aktiiviseen rekisterimerkintään ja että niiden aihe, tehtävätyyppi ja profiilit vastaavat rekisteriä. Rekisteristä poistamista ei tueta: tunnisteet ovat pysyviä eikä niitä saa kierrättää. Jos kaikki seurannat ovat epäaktiivisia, jonon eteneminen pysähtyy ja nykyinen tilannekuva säilyy. Valvomon rekisterin perushallintatoiminnot ovat toteutettu, mutta profiiliversioiden ja ajastustilan hallinta on vielä kesken.
+Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävät viittaavat olemassa olevaan aktiiviseen rekisterimerkintään ja että niiden aihe, tehtävätyyppi ja profiilit vastaavat rekisteriä. Rekisteristä poistamista ei tueta: tunnisteet ovat pysyviä eikä niitä saa kierrättää. Jos kaikki seurannat ovat epäaktiivisia, jonon eteneminen pysähtyy ja nykyinen tilannekuva säilyy. Valvomon rekisterin perushallintatoiminnot ovat toteutettu, mutta ajastustilan hallinta on vielä kesken. Profiiliversiointia ei toteuteta.
 
 ## 3. Tehtäväjono ja seurantajaksot
 
@@ -96,7 +96,7 @@ Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävä
 
 - Seurantojen luonti, näyttönimen/profiilien muokkaus, aktivointi ja deaktivointi on toteutettu Valvomossa/API:ssa. Tunniste, aihe ja tehtävätyyppi ovat luomisen jälkeen muuttumattomia; poistaminen ei ole sallittua.
 - API:n kirjoitus käyttää GitHub Contents API:a ja edellyttää palvelimen `api/config.local.php`-asetuksiin rajattua `github_token`-arvoa sekä `github_repository`-asetusta.
-- Profiiliversioiden ja ajastustilan hallinta puuttuvat.
+- Ajastustilan hallinta puuttuu. Profiilien versiointia ei toteuteta; tehtävä säilyttää vain käytettyjen profiilien tunnisteet.
 - Näytä seurannan nimi ja monitor_id, seurantajakso, jonot, valmistuneet ja epäonnistuneet tehtävät.
 - Lisää seurannan suodatus ja varmista URL-parametrit. Nykyiset aihe- ja tehtävätyyppisuodattimet säilyvät.
 
