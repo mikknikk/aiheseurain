@@ -134,7 +134,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--turku\",\"2026-11-17T17:10:00+00:00\"]": {
       "screening_id": "188c9e4f-0f28-4f24-b847-ab1889b9fb6f",
@@ -160,7 +161,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"plevna--tampere\",\"2026-11-17T17:30:00+00:00\"]": {
       "screening_id": "17bcd404-9214-4984-afe6-8826dd0fbeac",
@@ -186,7 +188,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-17T17:45:00+00:00\"]": {
       "screening_id": "482ce243-60a4-453b-ae3c-85304780ce3f",
@@ -212,7 +215,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-itis--helsinki\",\"2026-11-17T18:00:00+00:00\"]": {
       "screening_id": "521f8ff4-ee2f-4c2e-a943-0cadb0ae7a54",
@@ -238,7 +242,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"biorex-tripla--helsinki\",\"2026-11-18T17:45:00+00:00\"]": {
       "screening_id": "52ba6400-194f-49ec-a96b-18f6448778c9",
@@ -266,7 +271,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-18T18:00:00+00:00\"]": {
       "screening_id": "0b248690-a083-4057-92b2-d990a44f81ec",
@@ -292,7 +298,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-19T17:30:00+00:00\"]": {
       "screening_id": "92c72360-2a13-4c52-9bc3-e238e44ec03a",
@@ -318,7 +325,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-21T11:30:00+00:00\"]": {
       "screening_id": "f8017c76-ed8e-4613-8861-831aadc0cd78",
@@ -344,7 +352,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-22T12:00:00+00:00\"]": {
       "screening_id": "d0633fc2-54b1-4f1e-800f-e0701b8f544c",
@@ -370,7 +379,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"plevna--tampere\",\"2026-11-22T17:30:00+00:00\"]": {
       "screening_id": "bc910a04-a1b4-4c90-90fb-fd013f1df357",
@@ -396,7 +406,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--turku\",\"2026-11-22T17:45:00+00:00\"]": {
       "screening_id": "a06f041e-ba4b-4a54-bdaa-9c1d974d57cc",
@@ -422,7 +433,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-itis--helsinki\",\"2026-11-22T18:00:00+00:00\"]": {
       "screening_id": "4dc87cea-b000-44d7-9c3e-e60482b08914",
@@ -448,7 +460,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"omena--espoo\",\"2026-11-22T18:15:00+00:00\"]": {
       "screening_id": "93427e2f-105c-46be-82e5-0b2194b965fc",
@@ -474,7 +487,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-23T16:45:00+00:00\"]": {
       "screening_id": "127766fb-f10c-4650-afaa-8b36b66d18cd",
@@ -500,7 +514,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-24T16:45:00+00:00\"]": {
       "screening_id": "d7e77fae-bd7b-4b04-ad51-d61999169b0e",
@@ -526,7 +541,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=pirkanmaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-28T11:00:00+00:00\"]": {
       "screening_id": "723b03d5-4a64-4367-90ea-404eb7d2f004",
@@ -552,7 +568,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-29T11:00:00+00:00\"]": {
       "screening_id": "fd910540-1788-4d30-ba14-2d4df99b4192",
@@ -578,7 +595,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--turku\",\"2026-11-29T16:55:00+00:00\"]": {
       "screening_id": "7052caeb-d3e8-4106-be09-e4a270f654f4",
@@ -604,7 +622,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"finnkino-itis--helsinki\",\"2026-11-29T18:20:00+00:00\"]": {
       "screening_id": "9d416de1-bd52-4b35-bbe8-0fd6fd44788a",
@@ -630,7 +649,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-11-30T11:50:00+00:00\"]": {
       "screening_id": "5c0fc241-cd79-4c52-9682-e207d2d6704f",
@@ -656,7 +676,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-12-01T11:50:00+00:00\"]": {
       "screening_id": "74192466-6a24-4507-890c-f07e93aadaf5",
@@ -682,7 +703,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-12-02T11:50:00+00:00\"]": {
       "screening_id": "2961d399-cfcd-4aba-a6be-7a5307b9d27f",
@@ -708,7 +730,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN:1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kinopalatsi--helsinki\",\"2026-12-03T11:50:00+00:00\"]": {
       "screening_id": "1ae63008-8575-4e20-aa8a-05a142aa797c",
@@ -744,7 +767,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/ramayana-rise-of-a-legend?scope=FIN%3A1100",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"source\",\"mmd.bretbernhoft.com\",\"1150-9743\"]": {
       "screening_id": "cd6f860a-47aa-41eb-9b91-272a59ecbb53",
@@ -783,7 +807,8 @@
         "screening": "https://www.finnkino.fi/elokuvat/ramayana-rise-of-a-legend/HO00000625/?cinema=1150",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1150&showtimeId=1150-9743"
       },
-      "source_screening_id": "1150-9743"
+      "source_screening_id": "1150-9743",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-656908\",\"kino-myyri--vantaa\",\"2026-11-07T16:45:00+00:00\"]": {
       "screening_id": "bcd6ad1e-3a4b-4910-a081-ef99f408606d",
@@ -814,7 +839,8 @@
       "urls": {
         "screening": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"imdb-tt38192494\",\"kino-myyri--vantaa\",\"2026-11-09T17:30:00+00:00\"]": {
       "screening_id": "326c0eb0-751d-4141-85af-593dc100c249",
@@ -850,7 +876,8 @@
       "urls": {
         "screening": "https://kinoon.fi/esitysajat/scene?scope=uusimaa",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"imdb-tt38192494\",\"kino-myyri--vantaa\",\"2026-11-13T17:30:00+00:00\"]": {
       "screening_id": "5b22d636-641e-4469-b0ea-911db95fad52",
@@ -881,7 +908,8 @@
       "urls": {
         "screening": "https://www.businesses10.com/FI/Vantaa/298328530028338/Rasa-Entertainment",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-33544\",\"kino-kilta--turku\",\"2026-11-16T17:30:00+00:00\"]": {
       "screening_id": "adaae104-7b17-4142-8508-3983a1938018",
@@ -916,7 +944,8 @@
       "urls": {
         "screening": "https://taiteentalo.fi/tapahtumat/saapasrasvaa/",
         "ticket": null
-      }
+      },
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1504729\",\"kino-myyri--vantaa\",\"2026-12-27T17:30:00+00:00\"]": {
       "starts_at": "2026-12-27T19:30:00+02:00",
@@ -954,7 +983,8 @@
         "screening": "https://kinomyyri.fi/film/athimanoharam/",
         "ticket": "https://kinomyyri.fi/checkout/10bbfbf0-e45c-48a6-8ff8-15f2a5761b9b/"
       },
-      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992"
+      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-25T17:30:00+00:00\"]": {
       "starts_at": "2026-12-25T19:30:00+02:00",
@@ -998,7 +1028,8 @@
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18687"
       },
       "source_screening_id": "1100-18687",
-      "screening_id": "b7bf6dc3-82ef-474c-b6de-ed250430805a"
+      "screening_id": "b7bf6dc3-82ef-474c-b6de-ed250430805a",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-31T16:00:00+00:00\"]": {
       "starts_at": "2026-12-31T18:00:00+02:00",
@@ -1031,7 +1062,8 @@
         "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
         "ticket": null
       },
-      "screening_id": "29a3e9fd-044e-4e29-a84a-deeaa8a23f54"
+      "screening_id": "29a3e9fd-044e-4e29-a84a-deeaa8a23f54",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-26T17:45:00+00:00\"]": {
       "starts_at": "2026-12-26T19:45:00+02:00",
@@ -1075,7 +1107,8 @@
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18747"
       },
       "source_screening_id": "1100-18747",
-      "screening_id": "024dcf94-e6d5-406b-be30-2004e613ee5a"
+      "screening_id": "024dcf94-e6d5-406b-be30-2004e613ee5a",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-27T17:45:00+00:00\"]": {
       "starts_at": "2026-12-27T19:45:00+02:00",
@@ -1109,7 +1142,8 @@
         "ticket": null
       },
       "source_screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
-      "screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a"
+      "screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-28T17:45:00+00:00\"]": {
       "starts_at": "2026-12-28T19:45:00+02:00",
@@ -1143,7 +1177,8 @@
         "ticket": null
       },
       "source_screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d",
-      "screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d"
+      "screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-29T17:45:00+00:00\"]": {
       "starts_at": "2026-12-29T19:45:00+02:00",
@@ -1177,7 +1212,8 @@
         "ticket": null
       },
       "source_screening_id": "6025bcd9-8245-4690-b5e5-ab0ff7adc4f5",
-      "screening_id": "6025bcd9-8245-4690-b5e5-ab0ff7adc4f5"
+      "screening_id": "6025bcd9-8245-4690-b5e5-ab0ff7adc4f5",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-30T17:45:00+00:00\"]": {
       "starts_at": "2026-12-30T19:45:00+02:00",
@@ -1211,7 +1247,8 @@
         "ticket": null
       },
       "source_screening_id": "bc6786a6-f961-4b86-bdf9-c7081adb98f3",
-      "screening_id": "bc6786a6-f961-4b86-bdf9-c7081adb98f3"
+      "screening_id": "bc6786a6-f961-4b86-bdf9-c7081adb98f3",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-01T17:30:00+00:00\"]": {
       "starts_at": "2027-01-01T19:30:00+02:00",
@@ -1245,7 +1282,8 @@
         "ticket": null
       },
       "source_screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f",
-      "screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f"
+      "screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-02T17:30:00+00:00\"]": {
       "starts_at": "2027-01-02T19:30:00+02:00",
@@ -1279,7 +1317,8 @@
         "ticket": null
       },
       "source_screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74",
-      "screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74"
+      "screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-03T18:00:00+00:00\"]": {
       "starts_at": "2027-01-03T20:00:00+02:00",
@@ -1313,7 +1352,8 @@
         "ticket": null
       },
       "source_screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5",
-      "screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5"
+      "screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-04T18:00:00+00:00\"]": {
       "starts_at": "2027-01-04T20:00:00+02:00",
@@ -1347,7 +1387,8 @@
         "ticket": null
       },
       "source_screening_id": "d6202817-90f8-463e-9aa7-8c8753300614",
-      "screening_id": "d6202817-90f8-463e-9aa7-8c8753300614"
+      "screening_id": "d6202817-90f8-463e-9aa7-8c8753300614",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-05T18:00:00+00:00\"]": {
       "starts_at": "2027-01-05T20:00:00+02:00",
@@ -1381,7 +1422,8 @@
         "ticket": null
       },
       "source_screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf",
-      "screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf"
+      "screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-06T18:00:00+00:00\"]": {
       "starts_at": "2027-01-06T20:00:00+02:00",
@@ -1415,7 +1457,8 @@
         "ticket": null
       },
       "source_screening_id": "cd15a187-145a-47b7-842c-1756d9ed325f",
-      "screening_id": "cd15a187-145a-47b7-842c-1756d9ed325f"
+      "screening_id": "cd15a187-145a-47b7-842c-1756d9ed325f",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-07T18:00:00+00:00\"]": {
       "starts_at": "2027-01-07T20:00:00+02:00",
@@ -1449,7 +1492,8 @@
         "ticket": null
       },
       "source_screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345",
-      "screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345"
+      "screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345",
+      "monitor_id": "intialaiset-elokuvat_screening-monitor"
     }
   }
 }
