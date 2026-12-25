@@ -2487,5 +2487,11 @@
     "topic_id": "tokusatsu",
     "task_type_id": "news-report",
     "published_at": "2026-12-25T06:31:20+02:00"
+  },
+  {
+    "task_id": "striimauskulttuuri_news-report_2026-12-25T06-31-24+0200",
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-25T06:33:45+02:00"
   }
 ]
