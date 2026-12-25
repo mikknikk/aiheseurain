@@ -2607,5 +2607,11 @@
     "topic_id": "taylor-swift",
     "task_type_id": "news-report",
     "published_at": "2026-12-25T07:34:32+02:00"
+  },
+  {
+    "task_id": "gurmeet-ram-rahim_news-report_2026-12-25T07-34-36+0200",
+    "topic_id": "gurmeet-ram-rahim",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-25T07:35:50+02:00"
   }
 ]
