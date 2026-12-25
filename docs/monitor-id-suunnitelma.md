@@ -12,7 +12,7 @@ Valmis:
 - Tehtäväjonossa estetään useampi keskeneräinen tehtävä samalle monitor_id:lle.
 - Arkistoidun julkaisun ja tehtävän monitor-identiteetti tarkistetaan; aktiivisen tehtävän Inbox-tilannekuvan monitor_id, profiilit ja period_start tarkistetaan ennen toimituksen hyväksymistä.
 - Vanhan valmistumishistorian monitor_id täydennetään yhteensopivalla topic_id-task_type_id-tunnisteella silloin, kun molemmat kentät ovat käytettävissä. Epätäydellisiä tai jo yksilöityjä rivejä ei arvata uudelleen.
-- Lukijassa ja Valvomossa on monitor-suodatus. Ilmoitussäännön voi rajata monitor_id:llä.
+- Lukijassa ja Valvomossa on monitor-suodatus. Lukijan feedinavigaatio on kolmitasoinen: aiheen kaikki julkaisut, aiheen tehtävätyypit ja valitun tehtävätyypin monitorit. Monitoritaso näytetään myös silloin, kun tehtävätyypillä on vain yksi monitori. Ilmoitussäännön voi rajata monitor_id:llä.
 
 Kesken:
 - Pysyvä seurantojen määrittelyrekisteri (`tasks/monitors.json`) on alustettu nykyisistä seurannoista; tehtäväjonon eteneminen validoi aktiivisen tehtävän ja kaikki jonotehtävät rekisteriä vasten.
@@ -103,6 +103,7 @@ Tehtäväjonon eteneminen tarkistaa, että aktiivinen tehtävä ja jonotehtävä
 ## 8. Lukija
 
 - Lue monitor_id julkaisumetadatasta ja mahdollista seurantakohtainen suodatus ja tarvittaessa näyttönimi.
+- Näytä vasemmassa feedinavigaatiossa hierarkia aihe → tehtävätyyppi → monitori. Tehtävätyypin monitorit avautuvat kolmannelle tasolle myös yhden monitorin tapauksessa; valinta säilyttää topic-, type- ja monitor-parametrit URL:ssa.
 - Tarkista URL-parametrit, lukutilan ja kirjanmerkkien synkronointi sekä julkaisujen pysyvät tunnisteet.
 - Älä muuta vanhojen julkaisujen identiteettiä.
 
