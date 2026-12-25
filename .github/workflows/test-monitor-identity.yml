@@ -3,6 +3,7 @@ name: Test monitor identity
 on:
   push:
     paths:
+      - '.github/workflows/test-monitor-identity.yml'
       - 'scripts/update_task_queue.py'
       - 'scripts/process_inbox_delivery.py'
       - 'scripts/archive.py'
