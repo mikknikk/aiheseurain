@@ -223,6 +223,61 @@ def validate_monitor_set(current_task, queue):
         seen[monitor_id] = f"queue entry {index}"
 
 
+
+def validate_monitor_registry(registry):
+    """Validate the persistent monitor definitions and their stable identities."""
+    if not isinstance(registry, dict) or registry.get("schema_version") != 1:
+        raise ValueError("Monitor registry must use schema_version 1.")
+    monitors = registry.get("monitors")
+    if not isinstance(monitors, list):
+        raise ValueError("Monitor registry monitors must be an array.")
+
+    indexed = {}
+    for index, monitor in enumerate(monitors):
+        if not isinstance(monitor, dict):
+            raise ValueError(f"Monitor registry entry {index} must be an object.")
+        monitor_id = monitor.get("monitor_id")
+        if (
+            not isinstance(monitor_id, str)
+            or len(monitor_id) > 80
+            or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", monitor_id)
+        ):
+            raise ValueError(f"Invalid monitor_id in registry entry {index}.")
+        if monitor_id in indexed:
+            raise ValueError(f"Duplicate monitor_id in registry: {monitor_id}.")
+        for field in ("topic_id", "task_type_id", "display_name"):
+            if not isinstance(monitor.get(field), str) or not monitor[field].strip():
+                raise ValueError(f"Monitor {monitor_id} has no valid {field}.")
+        profiles = monitor.get("profiles")
+        if (
+            not isinstance(profiles, list)
+            or any(not isinstance(profile, str) or not profile.strip() for profile in profiles)
+            or len(profiles) != len(set(profiles))
+        ):
+            raise ValueError(f"Monitor {monitor_id} has invalid profiles.")
+        if not isinstance(monitor.get("active"), bool):
+            raise ValueError(f"Monitor {monitor_id} has no boolean active flag.")
+        indexed[monitor_id] = monitor
+    return indexed
+
+
+def validate_task_against_registry(task, registry):
+    """Ensure queued/current task snapshots match their persistent definition."""
+    task = validate_task(task)
+    monitor = registry.get(task["monitor_id"])
+    if monitor is None:
+        raise ValueError(f"Task references unknown monitor_id: {task['monitor_id']}.")
+    if not monitor["active"]:
+        raise ValueError(f"Task references inactive monitor: {task['monitor_id']}.")
+    for field in ("topic_id", "task_type_id", "profiles"):
+        actual = task.get(field, [] if field == "profiles" else None)
+        if actual != monitor[field]:
+            raise ValueError(
+                f"Task {task['monitor_id']} {field} does not match monitor registry."
+            )
+    return task
+
+
 def normalize_task(task):
     """
     period_start belongs only to news-report tasks.
@@ -312,6 +367,11 @@ def main():
 
     if not isinstance(completed, list):
         raise ValueError("Completed tasks must be a JSON array.")
+
+    registry = validate_monitor_registry(load_json(TASKS_DIR / "monitors.json"))
+    validate_task_against_registry(current_task, registry)
+    for queued_task in queue:
+        validate_task_against_registry(queued_task, registry)
 
     validate_monitor_set(current_task, queue)
     completed = normalize_completed_history(completed)
