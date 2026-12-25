@@ -161,6 +161,22 @@ def validate_task(task, require_task_id=False):
     return task
 
 
+def validate_monitor_set(current_task, queue):
+    """Ensure each monitor has at most one outstanding task, including current."""
+    current = validate_task(current_task, require_task_id=True)
+    seen = {current["monitor_id"]: "current task"}
+
+    for index, entry in enumerate(queue):
+        queued = validate_task(entry)
+        monitor_id = queued["monitor_id"]
+        if monitor_id in seen:
+            raise ValueError(
+                f"Duplicate outstanding monitor_id {monitor_id!r}: "
+                f"{seen[monitor_id]} and queue entry {index}."
+            )
+        seen[monitor_id] = f"queue entry {index}"
+
+
 def normalize_task(task):
     """
     period_start belongs only to news-report tasks.
@@ -250,6 +266,8 @@ def main():
 
     if not isinstance(completed, list):
         raise ValueError("Completed tasks must be a JSON array.")
+
+    validate_monitor_set(current_task, queue)
 
     matches = [
         entry for entry in completed
