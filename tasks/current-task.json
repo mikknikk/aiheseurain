@@ -1,8 +1,8 @@
 {
-  "topic_id": "uutiset",
+  "topic_id": "tokusatsu",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2026-12-25T07:22:05+02:00",
-  "activated_at": "2026-12-25T19:07:46+02:00",
-  "task_id": "uutiset_news-report_2026-12-25T19-07-46+0200"
+  "period_start": "2026-12-25T07:29:24+02:00",
+  "activated_at": "2026-12-25T19:13:48+02:00",
+  "task_id": "tokusatsu_news-report_2026-12-25T19-13-48+0200"
 }
