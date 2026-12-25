@@ -70,6 +70,21 @@ class MonitorIdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 queue.validate_task(self.task(value, "aasia"))
 
+    def test_legacy_completed_history_is_backfilled_without_guessing(self):
+        history = [
+            {"task_id": "uutiset_news-report_old", "topic_id": "uutiset",
+             "task_type_id": "news-report"},
+            {"task_id": "legacy-incomplete"},
+            {"task_id": "already-set", "topic_id": "uutiset",
+             "task_type_id": "news-report", "monitor_id": "uutiset-eurooppa"},
+        ]
+
+        normalized = queue.normalize_completed_history(history)
+
+        self.assertEqual(normalized[0]["monitor_id"], "uutiset-news-report")
+        self.assertNotIn("monitor_id", normalized[1])
+        self.assertEqual(normalized[2]["monitor_id"], "uutiset-eurooppa")
+
     def test_outstanding_monitors_must_be_unique(self):
         current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
         queued = self.task("uutiset-eurooppa", "eurooppa")
