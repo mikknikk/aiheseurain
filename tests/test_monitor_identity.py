@@ -18,6 +18,59 @@ class MonitorIdentityTests(unittest.TestCase):
                 "task_type_id": "news-report", "profiles": [profile],
                 "period_start": "2026-12-25T12:00:00+02:00"}
 
+    def test_persistent_monitor_registry_matches_live_queue(self):
+        import json
+        registry_path = Path(__file__).resolve().parents[1] / "tasks" / "monitors.json"
+        with registry_path.open(encoding="utf-8") as handle:
+            registry = queue.validate_monitor_registry(json.load(handle))
+
+        current_path = registry_path.parent / "current-task.json"
+        queue_path = registry_path.parent / "task-queue.json"
+        with current_path.open(encoding="utf-8") as handle:
+            current = json.load(handle)
+        with queue_path.open(encoding="utf-8") as handle:
+            queued = json.load(handle)
+
+        queue.validate_task_against_registry(current, registry)
+        for task in queued:
+            queue.validate_task_against_registry(task, registry)
+
+    def test_monitor_registry_rejects_duplicate_or_invalid_definitions(self):
+        definition = {
+            "monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+            "task_type_id": "news-report", "display_name": "Uutiset – Aasia",
+            "profiles": ["aasia"], "active": True,
+        }
+        registry = {"schema_version": 1, "monitors": [definition, dict(definition)]}
+        with self.assertRaisesRegex(ValueError, "Duplicate monitor_id"):
+            queue.validate_monitor_registry(registry)
+
+        registry = {"schema_version": 1, "monitors": [dict(definition, active="yes")]}
+        with self.assertRaisesRegex(ValueError, "boolean active"):
+            queue.validate_monitor_registry(registry)
+
+    def test_task_must_match_registered_monitor_definition(self):
+        definition = {
+            "monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+            "task_type_id": "news-report", "display_name": "Uutiset – Aasia",
+            "profiles": ["aasia"], "active": True,
+        }
+        registry = queue.validate_monitor_registry({
+            "schema_version": 1, "monitors": [definition]
+        })
+        task = self.task("uutiset-aasia", "aasia")
+        queue.validate_task_against_registry(task, registry)
+
+        wrong_profile = dict(task, profiles=["eurooppa"])
+        with self.assertRaisesRegex(ValueError, "profiles"):
+            queue.validate_task_against_registry(wrong_profile, registry)
+
+        inactive = queue.validate_monitor_registry({
+            "schema_version": 1, "monitors": [dict(definition, active=False)]
+        })
+        with self.assertRaisesRegex(ValueError, "inactive monitor"):
+            queue.validate_task_against_registry(task, inactive)
+
     def test_independent_monitors(self):
         a = queue.validate_task(self.task("uutiset-aasia", "aasia"))
         b = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
