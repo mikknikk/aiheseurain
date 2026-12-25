@@ -291,3 +291,13 @@ Jätä kokonaan pois kaikki maininnat siitä, ettei jokin seurattu lähde, järj
 - Tarkista sanojen oikeinkirjoitus, yhdyssanat, taivutus, puuttuvat kirjaimet ja kirjoitusvirheet. Lue otsikko erikseen ja varmista, että jokainen sana vastaa tarkoitettua merkitystä ja lähteiden tietoja.
 - Korjaa esimerkiksi virheellinen ”Nihalin viisiasia ratkesi” muotoon ”Nihalin viisumiasia ratkesi”, jos kyse on viisumista. Älä muuta erisnimiä tai asiasisältöä arvauksen perusteella; tarkista epäselvät ilmaukset lähteistä.
 - Tarkista korjausten jälkeen otsikon ja leipätekstin vastaavuus sekä XML:n oikeellisuus. Toimita vasta tarkistettu versio.
+
+
+## Erikoisalojen suomenkielisen terminologian tarkistus
+
+- Selvitä ennen raportin julkaisemista erikoisalan käsitteiden vakiintuneet suomenkieliset vastineet aina, kun raportintuottaja pystyy tunnistamaan alan ja sen suomenkielisen terminologian.
+- Älä tyydy suoraan englannista tehtyihin käännöksiin tai itse muodostettuihin ilmauksiin, jos käsitteelle on olemassa vakiintunut tai alan asiantuntijalähteissä käytetty suomenkielinen termi.
+- Tarkista termit luotettavista suomenkielisistä lähteistä, alan sanastoista, virallisista julkaisuista tai muista asiantuntevista lähteistä. Käytä lähteissä esiintyvää termiä johdonmukaisesti koko raportissa.
+- Tämä koskee esimerkiksi avaruusalusten rakenteita ja osia sekä Tolkienin laatiman nimistön suomenkielisiä muotoja. Tolkien-aiheissa tarkista nimet ja termit ensisijaisesti julkaistujen suomennosten vakiintuneista muodoista; älä keksi omia suomennoksia.
+- Jos vakiintunutta suomenkielistä vastinetta ei löydy tai termin merkitys on epäselvä, säilytä tarvittaessa alkuperäinen termi ja selitä se täsmällisesti. Älä esitä epävarmaa käännöstä vakiintuneena terminä.
+- Tee terminologian tarkistus osana ennen julkaisua tehtävää kielenhuoltoa ja varmista, että otsikoissa käytetään oikeita termejä.
