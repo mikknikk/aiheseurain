@@ -1,5 +1,12 @@
 [
   {
+    "monitor_id": "tolkien_screening-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "screening-monitor",
+    "profiles": [],
+    "period_start": null
+  },
+  {
     "topic_id": "euroviisut",
     "task_type_id": "news-report",
     "profiles": [],
