@@ -3138,5 +3138,12 @@
     "topic_id": "tolkien",
     "task_type_id": "event-monitor",
     "published_at": "2026-12-26T01:01:39+02:00"
+  },
+  {
+    "task_id": "tolkien_screening-monitor--20261226T010142+0200-935a23f7",
+    "monitor_id": "tolkien_screening-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "screening-monitor",
+    "published_at": "2026-12-26T01:04:38+02:00"
   }
 ]
