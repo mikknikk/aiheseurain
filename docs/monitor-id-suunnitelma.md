@@ -20,7 +20,8 @@ Kesken:
 - Valvomon ja API:n monitor-hallinnan perustoiminnot on nyt toteutettu koodissa: seurannan luonti, näyttönimen/profiilien muokkaus, aktivointi ja deaktivointi. Fyysistä poistamista ei tueta.
 - API lukee palvelimella olevan rekisterin ja tekee muutokset GitHub Contents API:n kautta `aiheseurain`-repositorion `main`-haaraan. Tämä edellyttää palvelimen `api/config.local.php`-tiedostoon rajattua fine-grained GitHub-tokenia (`Contents: read/write`). Ilman tokenia hallintanäkymä on vain luku -tilassa.
 - Profiiliversioiden hallinta ja Valvomon ajastustilan hallinta ovat kesken. Jonon täsmäytys rekisteriin tehdään kierroksen vaihtuessa; tauotetun seurannan jatkojakso säilytetään rekisterissä.
-- Näytösrekisterin seurantaerottelu ja historiallisten tietojen migraatio sekä kaikkien repositorioiden kattava inventaario ovat kesken.
+- Näytösrekisterin 44 olemassa olevaa näytöstietuetta on kohdistettu tunnisteeseen `intialaiset-elokuvat_screening-monitor`. Näytösten `screening_id`-arvot ovat yksilöllisiä ja niiden elokuva- sekä teatteriviittaukset ovat ehjiä. Näytöksille ei lisätty keinotekoisia `task_id`-arvoja, koska alkuperäistä tehtäväkohtaista yhteyttä ei ole tallennettu.
+- Valmistumishistorian 445 tietuetta sisältävät `monitor_id`:n. Arkiston metatietoja on tarkistettu otannalla; kaikkien arkistokansioiden ja valmistumishistorian täsmäytys automatisoitiin erillisellä tarkistusskriptillä, jonka koko arkiston workflow-tulos on vielä vahvistettava.
 - Monitor-hallinnan automaattiset selain-/API-toimintatestit sekä kokonaisketjun migraatio- ja palautustestit ovat kesken.
 
 Toteutuksen workflow-testit ajetaan jokaisen muutoksen jälkeen. Testin onnistuminen ja palvelinjulkaisun onnistuminen tarkistetaan erikseen.
@@ -135,7 +136,8 @@ Päivitä arkkitehtuuri, tietomallit, tunnisteiden muodostus, raportintuottajan 
 ## 13. Migraatio
 
 - Luo nykyisille seurannoille pysyvät monitor_id:t ja yksiselitteinen vastaavuustaulukko vanhoihin aihe/tehtävätyyppipareihin.
-- Selvitä vanhojen tehtävien ja havaintojen liittäminen seurantoihin. Älä arvaa epäselviä tapauksia.
+- Vanhojen tehtävien monitor-kohdistus valmistumishistoriassa: 445/445 tietuetta sisältää `monitor_id`:n. Arkiston kaikkien metatietojen täsmäytys valmistumishistoriaan suoritetaan automaattisessa migraatioauditoinnissa. Älä arvaa epäselviä tapauksia.
+- Näytösrekisterin 44 historiallista tietuetta on kohdistettu nykyiseen ainoaan `screening-monitor`-seurantaan. `screening_id`-tunnisteet säilyivät muuttumattomina; puuttuvia tehtäväkohtaisia tunnisteita ei keksitty.
 - Säilytä vanhat task_id:t, GUID:t, URL:t, lukutilat, kirjanmerkit ja ilmoitusten lähetystiedot.
 - Huomioi käyttöönottohetkellä kesken olevat tehtävät ja yhteensopivuus vanhanmuotoisten toimitusten kanssa.
 - Suunnittele varmuuskopiointi, käyttöönottojärjestys ja palautusmenettely.
@@ -213,3 +215,10 @@ Nykyisten seurantojen monitor_id on `<topic_id>_<task_type_id>[_<profile_id>...]
 | `shakkidraamat-news-report` | `shakkidraamat_news-report` |
 | `uutiset-news-report` | `uutiset_news-report` |
 | `tokusatsu-news-report` | `tokusatsu_news-report` |
+
+
+### Historiallisen migraation auditointi (25.12.2026)
+
+- `tasks/completed-tasks.json` sisältää 445 tietuetta, joista jokaisella on `monitor_id` ja tunniste vastaa rekisterin aihetta ja tehtävätyyppiä.
+- `data/intialaiset-elokuvat/screenings.json` sisältää 44 näytöstä; jokaiselle on asetettu `intialaiset-elokuvat_screening-monitor`. Näytösten 44 `screening_id`-arvoa ovat yksilöllisiä, ja kaikki `film_id`- sekä `venue_id`-viittaukset ovat olemassa.
+- Arkiston metatietojen otantatarkistuksessa verrattiin tehtävän `monitor_id`-, `topic_id`- ja `task_type_id`-arvoja valmistumishistoriaan. Koko arkiston kattava automaattinen tarkistus on toteutettu tiedostossa `tests/validate_monitor_migration.py` ja workflowssa `.github/workflows/monitor-migration-audit.yml`. Migraatio merkitään kokonaan varmennetuksi vasta, kun workflow on onnistunut.
