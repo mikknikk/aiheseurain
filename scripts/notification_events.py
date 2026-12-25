@@ -230,10 +230,10 @@ def events(feeds, data):
             if not sid or not fid:
                 continue
             film = registry["films"].get(fid, {})
-            payload = {"topic_id": topic, "screening_id": sid, "film_id": fid, "film": film,
+            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-screening-monitor"), "screening_id": sid, "film_id": fid, "film": film,
                        "screening": screening, "venue": registry["venues"].get(screening.get("venue_id"), {})}
             yield ("screening-status:" + topic + ":" + sid, "screening-status", topic,
-                   {"topic_id": topic, "screening_id": sid, "status": screening.get("status")})
+                   {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-screening-monitor"), "screening_id": sid, "status": screening.get("status")})
             if screening.get("status") != "scheduled":
                 continue
             if screening_is_future(screening):
@@ -247,7 +247,7 @@ def events(feeds, data):
             film = registry["films"].get(fid, {})
             screening = upcoming_films[fid]
             yield ("movie-first-screening:" + topic + ":" + fid, "movie-first-screening", topic,
-                   {"topic_id": topic, "film_id": fid, "film": film, "screening": screening,
+                   {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-screening-monitor"), "film_id": fid, "film": film, "screening": screening,
                     "venue": registry["venues"].get(screening.get("venue_id"), {})})
 
 
@@ -291,6 +291,7 @@ def process(db, feeds, data):
                             screening = {"topic_id": topic, "screening_id": payload["screening_id"],
                                          "film_id": fid, "film": registry.get("films", {}).get(fid, {}),
                                          "screening": record,
+                                         "monitor_id": registry.get("monitor_id") or (topic + "-screening-monitor"),
                                          "venue": registry.get("venues", {}).get(record.get("venue_id"), {})}
                             break
                 if screening:
