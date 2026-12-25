@@ -50,7 +50,7 @@ Muodosta task_id monitor_id:stä ja yksilöllisestä kierrostunnisteesta, esimer
 
 ## 2.1 Seurantarekisterin ensimmäinen tietomalli
 
-Rekisteri sijaitsee tiedostossa `tasks/monitors.json`. Versio 1 sisältää juuritason `schema_version)-kentän ja `monitors)-taulukon. Jokaisessa seurannassa ovat:
+Rekisteri sijaitsee tiedostossa `tasks/monitors.json`. Versio 1 sisältää juuritason `schema_version`-kentän ja `monitors`-taulukon. Jokaisessa seurannassa ovat:
 
 - `monitor_id`: muuttumaton yksilöllinen tunniste.
 - `topic_id` ja `task_type_id`: tehtävän luokittelu.
