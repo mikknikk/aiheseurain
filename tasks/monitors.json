@@ -142,6 +142,16 @@
             "active": true,
             "initial_period_start": "2026-12-01T00:00:00+02:00",
             "feed_description": "Tolkien-aiheisten elokuvien näytösvahti."
+        },
+        {
+            "monitor_id": "tolkien_event-monitor",
+            "topic_id": "tolkien",
+            "task_type_id": "event-monitor",
+            "display_name": "tolkien-event-monitor",
+            "profiles": [],
+            "active": true,
+            "initial_period_start": "2026-12-01T00:00:00+02:00",
+            "feed_description": "Tolkien-tapahtumien syöte."
         }
     ]
 }
