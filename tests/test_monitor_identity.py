@@ -1,0 +1,46 @@
+"""Regression tests for independent monitor identities."""
+import sys
+import unittest
+from pathlib import Path
+from datetime import datetime
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import update_task_queue as queue
+
+
+class MonitorIdentityTests(unittest.TestCase):
+    def task(self, monitor, profile):
+        return {"monitor_id": monitor, "topic_id": "uutiset",
+                "task_type_id": "news-report", "profiles": [profile],
+                "period_start": "2026-12-25T12:00:00+02:00"}
+
+    def test_independent_monitors(self):
+        a = queue.validate_task(self.task("uutiset-aasia", "aasia"))
+        b = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
+        self.assertNotEqual(a["monitor_id"], b["monitor_id"])
+        self.assertEqual(a["topic_id"], b["topic_id"])
+        a["profiles"] = ["uusi-profiili"]
+        self.assertEqual(a["monitor_id"], "uutiset-aasia")
+
+    def test_legacy_task(self):
+        task = self.task("unused", "aasia")
+        del task["monitor_id"]
+        self.assertEqual(queue.validate_task(task)["monitor_id"], "uutiset-news-report")
+
+    def test_invalid_monitor(self):
+        for value in ("Aasia", "a--b", "a b", "../a"):
+            with self.assertRaises(ValueError):
+                queue.validate_task(self.task(value, "aasia"))
+
+    def test_task_ids_use_helsinki_time_and_are_unique(self):
+        task = queue.validate_task(self.task("uutiset-aasia", "aasia"))
+        first = queue.activate_task(task)
+        second = queue.activate_task(task)
+        self.assertTrue(first["task_id"].startswith("uutiset-aasia--"))
+        self.assertNotEqual(first["task_id"], second["task_id"])
+        self.assertIn(first["activated_at"][-6:].replace(":", ""), first["task_id"])
+
+
+if __name__ == "__main__":
+    unittest.main()
