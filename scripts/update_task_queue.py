@@ -264,6 +264,17 @@ def get_next_period_start(current_task, metadata, publication_time):
     ).isoformat(timespec="seconds")
 
 
+def prepare_next_monitor_task(current_task, metadata, publication_time):
+    """Create the next iteration from this monitor's own completed task."""
+    repeated = current_task.copy()
+    repeated.pop("task_id", None)
+    repeated.pop("activated_at", None)
+    repeated["period_start"] = get_next_period_start(
+        current_task, metadata, publication_time
+    )
+    return repeated
+
+
 def main():
     current_task = validate_task(
         load_json(CURRENT_TASK_FILE),
@@ -339,10 +350,9 @@ def main():
             "published_at": published_at,
         })
 
-    repeated = current_task.copy()
-    repeated.pop("task_id", None)
-    repeated.pop("activated_at", None)
-    repeated["period_start"] = next_period_start
+    repeated = prepare_next_monitor_task(
+        current_task, metadata, publication_time
+    )
 
     # Do not append the same next iteration twice if a prior execution
     # already staged that queue state. Compare task identity and period,
