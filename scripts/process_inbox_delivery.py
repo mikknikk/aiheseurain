@@ -62,6 +62,22 @@ def monitor_id_for(task):
     return task.get("monitor_id") or f"{task['topic_id']}-{task['task_type_id']}"
 
 
+def validate_active_task_snapshot(active_task, delivery_task):
+    """A delivery for the active task must retain its exact monitor identity."""
+    for field in ("topic_id", "task_type_id"):
+        if delivery_task.get(field) != active_task.get(field):
+            raise ValueError(f"Delivery .task.json {field} does not match current task.")
+
+    if monitor_id_for(delivery_task) != monitor_id_for(active_task):
+        raise ValueError("Delivery .task.json monitor_id does not match current task.")
+
+    if delivery_task.get("period_start") != active_task.get("period_start"):
+        raise ValueError("Delivery .task.json period_start does not match current task.")
+
+    if (delivery_task.get("profiles") or []) != (active_task.get("profiles") or []):
+        raise ValueError("Delivery .task.json profiles do not match current task.")
+
+
 def read_delivery_task(task_dir):
     """Load and validate the task snapshot supplied with an inbox delivery."""
     snapshot_file = task_dir / ".task.json"
@@ -253,6 +269,11 @@ def recover_archived_current_task():
             "Archived metadata task_type_id does not match current-task.json."
         )
 
+    if archived_metadata.get("monitor_id") not in (None, monitor_id_for(active_task)):
+        raise RuntimeError(
+            "Archived metadata monitor_id does not match current-task.json."
+        )
+
     publication_file = archive_dir / ".publication.json"
 
     if not publication_file.is_file():
@@ -266,6 +287,7 @@ def recover_archived_current_task():
         "task_id": task_id,
         "topic_id": topic_id,
         "task_type_id": task_type_id,
+        "monitor_id": monitor_id_for(active_task),
     }
 
     for key, value in expected.items():
@@ -277,6 +299,7 @@ def recover_archived_current_task():
     archived_task = read_delivery_task(archive_dir)
     archived_topic_id = archived_task["topic_id"]
     archived_task_type_id = archived_task["task_type_id"]
+    validate_active_task_snapshot(active_task, archived_task)
 
     if archived_metadata.get("topic_id") not in (None, archived_topic_id):
         raise RuntimeError("Archived metadata topic_id does not match .task.json.")
@@ -844,7 +867,7 @@ def main():
     # The delivery's own .task.json determines whether its folder identity is
     # valid. current-task.json is used only to decide whether queue advancement
     # belongs to this delivery.
-    current_task_id, _, _, _ = read_current_task()
+    current_task_id, _, _, current_task = read_current_task()
 
     ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
 
@@ -874,6 +897,9 @@ def main():
 
     topic_id = delivery_task["topic_id"]
     task_type_id = delivery_task["task_type_id"]
+
+    if task_id == current_task_id:
+        validate_active_task_snapshot(current_task, delivery_task)
 
     # A failed delivery is archived as evidence, not validated as a successful
     # delivery. Its metadata task_id may be missing or incorrect.
