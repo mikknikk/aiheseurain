@@ -2,6 +2,8 @@
 
 Seuranta kattaa shakkimaailman merkittävät draamat, kiistat, kohut, syytökset ja julkiset ristiriidat maailmanlaajuisesti.
 
+Seuranta kattaa perinteisen shakin lisäksi myös shakkinyrkkeilyn (chessboxing). Shakkinyrkkeilyyn liittyvät draamat, kiistat, kohut, henkilöiden ja organisaatioiden väliset ristiriidat sekä lajin tapahtumia ja konflikteja valaisevat taustatiedot kuuluvat aiheeseen. Seuraa shakkinyrkkeilyä omana lajinaan eikä vain shakin sivuilmiönä.
+
 Aihe tarkoittaa shakkimaailmaan liittyvää polemiikkia ja konfliktien ympärille syntyvää keskustelua, ei esimerkiksi fiktiivisiä televisiosarjoja tai shakkiaiheista viihdettä.
 
 Älä rajaa seurantaa huippushakkiin, virallisiin kilpailuihin tai tiettyihin henkilöihin. Myös verkossa toimivien shakkisisällöntuottajien, striimaajien ja yhteisöjen väliset kiistat kuuluvat aiheeseen.
@@ -9,6 +11,8 @@ Aihe tarkoittaa shakkimaailmaan liittyvää polemiikkia ja konfliktien ympärill
 Draamojen ja kiistojen ymmärtämiseksi seurataan lisäksi shakkimaailman merkittävimpiä yleisiä uutisia. Ne ovat kuitenkin tausta-aineistoa, eivät seurannan pääsisältöä.
 
 ## Seurannan kohteet
+
+- **Shakkinyrkkeily:** lajin urheilijoiden, järjestäjien, lajiliittojen ja yhteisöjen väliset kiistat ja draamat, kilpailuihin ja sääntöihin liittyvät kohut sekä lajin kehityksen, historian, toimintatapojen ja keskeisten toimijoiden ymmärtämiseksi tarvittavat taustatiedot. Sisällytä myös shakin ja nyrkkeilyn yhdistämisestä syntyvät erityiskysymykset silloin, kun ne liittyvät julkiseen keskusteluun tai ristiriitoihin.
 
 - **Pelaajien väliset kiistat:** pelaajien keskinäiset konfliktit, julkiset syytökset, epäasiallinen käytös, protestit ja kilpailutilanteiden jälkipuinti.
 - **Huijausväitteet ja rehellisyyteen liittyvät kiistat:** pelinaikaiset ja jälkikäteiset huijaussyytökset, niiden käsittely, tutkinnat, päätökset ja seuraukset.
