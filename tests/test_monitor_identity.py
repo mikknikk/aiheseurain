@@ -111,6 +111,20 @@ class MonitorIdentityTests(unittest.TestCase):
         resumed = queue.reconcile_monitor_queue(current, [], registry)
         self.assertEqual(resumed[0]["period_start"], paused["period_start"])
 
+    def test_running_snapshot_keeps_old_profiles_until_next_cycle(self):
+        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "old")))
+        registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
+            dict(current, profiles=["new"], display_name="Aasia", active=True),
+        ]})
+        self.assertEqual(queue.reconcile_monitor_queue(current, [], registry), [])
+        self.assertEqual(current["profiles"], ["old"])
+        publication_time = datetime.fromisoformat("2026-12-25T18:00:00+02:00")
+        next_task = queue.prepare_next_monitor_task(current, {}, publication_time)
+        next_task["profiles"] = list(registry[current["monitor_id"]]["profiles"])
+        self.assertEqual(next_task["profiles"], ["new"])
+        self.assertEqual(next_task["monitor_id"], current["monitor_id"])
+        self.assertEqual(current["profiles"], ["old"])
+
     def test_independent_monitors(self):
         a = queue.validate_task(self.task("uutiset-aasia", "aasia"))
         b = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
