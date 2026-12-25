@@ -24,7 +24,7 @@ Lue aikaisemmat julkaisut Julkaisurepositoriosta (`mikknikk/aiheseurain-publicat
 
 `/feeds/{topic_id}/news-report.xml`
 
-Hyödynnä niitä raporttien jatkuvuuden ylläpitämiseksi ja tarpeettoman toiston välttämiseksi.
+Hyödynnä niitä raporttien jatkuvuuden ylläpitämiseksi ja tarpeettoman toiston välttämiseksi. Uusissa julkaisuissa seurannan tunniste on RSS-itemin category-elementissä, jonka domain on monitor. Jos tehtävällä on monitor_id, käytä saman monitor_id:n julkaisuja ensisijaisena seurantahistoriana. Muun seurannan julkaisu ei yksin estä uutisen raportointia. Vanhojen julkaisujen osalta, joista tunniste puuttuu, käytä historiaa vain silloin, kun niiden kuuluminen samaan seurantaan voidaan päätellä luotettavasti.
 
 Raportointijakso alkaa tehtävän määrityksessä annetusta `period_start`-ajasta ja päättyy raportin laatimisen yhteydessä määritettävään `period_end`-aikaan.
 
@@ -47,7 +47,7 @@ Erota toisistaan:
 
 Tee tämä tarkistus jokaiselle mahdolliselle raporttiin valittavalle uutiselle tai tapahtumalle ennen sen hyväksymistä raporttiin:
 
-1. Avaa ja käy läpi aiemmat julkaisut kyseisen aiheen RSS-syötteestä. Älä luota pelkästään muistiin, hakutulosten päivämääriin tai aikaisempien raporttien yleiskuvaukseen.
+1. Avaa ja käy läpi saman seurannan aiemmat julkaisut kyseisen aiheen RSS-syötteestä (monitor-kategoria). Älä luota pelkästään muistiin, hakutulosten päivämääriin tai aikaisempien raporttien yleiskuvaukseen.
 2. Etsi aiemmista julkaisuista sama tapahtuma ja sen vaihtoehtoiset nimet, osapuolet, tuotteen tai teoksen nimi sekä keskeiset tunnistetiedot. Tarkista tarvittaessa sekä otsikot, tiivistelmät että varsinaiset sisältötekstit.
 3. Vertaa löydöstä aiemmin raportoituun: onko kyse täsmälleen samasta tapahtumasta, uudesta tapahtumasta vai saman tapahtuman aidosti uudesta kehitysvaiheesta?
 4. Jos tapahtuma on jo raportoitu, älä sisällytä sitä uudelleen pelkän uuden artikkelin, lähteen, julkaisupäivän tai hakutuloksen vuoksi. Hyväksy se uudelleen raportoitavaksi vain, jos lähteistä voidaan osoittaa olennainen uusi tieto, merkittävä kehitysvaihe, vaikutusten muutos tai aikaisemman tiedon korjaus.

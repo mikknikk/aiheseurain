@@ -145,3 +145,11 @@ Seuraavat main-haarojen commit-SHA:t on tarkistettu 25.12.2026 ennen toteutusmuu
 - Pysäytä tai hallitse samanaikaiset automaatiot palautuksen ajaksi ja huomioi palautuspisteen jälkeen syntyneet raportit, tehtävät ja ilmoitukset.
 - Palauta repositoriot yhteensopivaan kokonaisuuteen mieluiten palautuscommiteilla; älä ylikirjoita myöhempiä muutoksia sokkona.
 - Tarkista tietokantamigraatioiden palautettavuus sekä palvelimen julkaisu ja workflowt erikseen.
+
+## 17. Toteutuksen käytännöt
+
+- Uusien task_id-arvojen muoto on `<monitor_id>--YYYYMMDDTHHMMSS±HHMM-<8 satunnaista heksamerkkiä>`. Aika on Europe/Helsinki. Vanhoja tunnisteita ei muuteta.
+- Nykyisten seurantojen oletustunniste on `<topic_id>-<task_type_id>`. Uudet rinnakkaiset seurannat tarvitsevat omat, yksilölliset monitor_id-arvonsa.
+- RSS-julkaisun seuranta merkitään category-elementtiin, jonka domain on monitor. Koontisyötteen osoite ja GUID säilyvät ennallaan.
+- Vanha aktiivinen tehtävä voi olla jo toimituksessa: puuttuva monitor_id tulkitaan yhteensopivuussyistä aiheen ja tehtävätyypin yhdistelmäksi. Vanhoja toimituksia ei nimetä uudelleen.
+- Käyttöönoton jälkeen tarkista erityisesti Valvomon seurantasuodatus, ilmoitussäännöt ja historiallisten julkaisujen kohdistus. Näiden käyttöliittymä- ja tietokantamuutokset on tehtävä erikseen, jos niitä ei vielä ole toteutettu.

@@ -47,10 +47,13 @@ Jos tehtäväkierto päivittyy kesken suorituksen, älä vaihda kesken raportoin
 `current-task.json` sisältää seuraavat tehtävän tiedot:
 
 - `task_id`
+- `monitor_id` (pysyvä seurannan tunniste)
 - `task_type_id`
 - `topic_id`
 - mahdollisesti `profiles`
 - `period_start`
+
+Kopioi myös `monitor_id` tehtävästä sellaisenaan raportin `metadata.json`-tiedostoon. Jos vanhassa tehtävässä ei ole monitor_id-kenttää, älä keksi sitä. Seurannan tunniste ei ole sama kuin yksittäisen kierroksen task_id.
 
 Käytä aina tiedoston `task_id`-arvoa. Älä muodosta tai muuta tehtävän tunnistetta itse.
 
