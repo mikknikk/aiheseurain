@@ -23,6 +23,23 @@ class MonitorIdentityTests(unittest.TestCase):
         a["profiles"] = ["uusi-profiili"]
         self.assertEqual(a["monitor_id"], "uutiset-aasia")
 
+    def test_archived_identity_checks_both_monitor_fields(self):
+        current = queue.validate_task(self.task("uutiset-aasia", "aasia"))
+        publication = {"monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+                       "task_type_id": "news-report"}
+        metadata = {"monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+                    "task_type_id": "news-report"}
+
+        queue.validate_archived_identity(current, publication, metadata)
+
+        wrong_publication = dict(publication, monitor_id="uutiset-eurooppa")
+        with self.assertRaisesRegex(ValueError, "Publication monitor_id"):
+            queue.validate_archived_identity(current, wrong_publication, metadata)
+
+        wrong_metadata = dict(metadata, monitor_id="uutiset-eurooppa")
+        with self.assertRaisesRegex(ValueError, "Task metadata monitor_id"):
+            queue.validate_archived_identity(current, publication, wrong_metadata)
+
     def test_legacy_task(self):
         task = self.task("unused", "aasia")
         del task["monitor_id"]
