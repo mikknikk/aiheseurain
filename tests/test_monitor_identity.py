@@ -70,6 +70,24 @@ class MonitorIdentityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 queue.validate_task(self.task(value, "aasia"))
 
+    def test_monitor_periods_advance_independently(self):
+        publication_time = datetime.fromisoformat("2026-12-25T18:00:00+02:00")
+        asia = queue.validate_task(self.task("uutiset-aasia", "aasia"))
+        europe = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
+
+        next_asia = queue.prepare_next_monitor_task(
+            asia, {"period_end": "2026-12-25T16:00:00+02:00"}, publication_time
+        )
+        next_europe = queue.prepare_next_monitor_task(
+            europe, {"period_end": "2026-12-25T17:30:00+02:00"}, publication_time
+        )
+
+        self.assertEqual(next_asia["monitor_id"], "uutiset-aasia")
+        self.assertEqual(next_europe["monitor_id"], "uutiset-eurooppa")
+        self.assertEqual(next_asia["period_start"], "2026-12-25T16:00:00+02:00")
+        self.assertEqual(next_europe["period_start"], "2026-12-25T17:30:00+02:00")
+        self.assertNotEqual(next_asia["period_start"], next_europe["period_start"])
+
     def test_legacy_completed_history_is_backfilled_without_guessing(self):
         history = [
             {"task_id": "uutiset_news-report_old", "topic_id": "uutiset",
