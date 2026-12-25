@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import uuid
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -142,6 +144,11 @@ def validate_task(task, require_task_id=False):
     if require_task_id:
         get_task_id(task)
 
+    if not task.get("monitor_id"):
+        # Compatibility with tasks activated before monitor IDs were introduced.
+        task = dict(task, monitor_id=f"{task.get('topic_id')}-{task.get('task_type_id')}")
+    if not isinstance(task["monitor_id"], str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", task["monitor_id"]):
+        raise ValueError("Invalid monitor_id.")
     for field in ("topic_id", "task_type_id"):
         if not isinstance(task.get(field), str) or not task[field]:
             raise ValueError(f"Task has no valid {field}.")
@@ -175,8 +182,8 @@ def activate_task(task):
 
     task["activated_at"] = activation_time.isoformat(timespec="seconds")
     task["task_id"] = (
-        f"{task['topic_id']}_{task['task_type_id']}_"
-        f"{activation_time.strftime('%Y-%m-%dT%H-%M-%S%z')}"
+        f"{task['monitor_id']}--"
+        f"{activation_time.strftime('%Y%m%dT%H%M%S%z') + '-' + uuid.uuid4().hex[:8]}"
     )
 
     return task
@@ -212,6 +219,8 @@ def main():
 
     publication, metadata = get_task_metadata(task_id)
 
+    if publication.get("monitor_id") not in (None, current_task["monitor_id"]):
+        raise ValueError("Publication monitor_id does not match current task.")
     for field in ("topic_id", "task_type_id"):
         if publication.get(field) != current_task[field]:
             raise ValueError(
@@ -254,6 +263,8 @@ def main():
 
     if matches:
         existing = matches[0]
+        if existing.get("monitor_id") not in (None, current_task["monitor_id"]):
+            raise ValueError("Completed monitor_id mismatch.")
 
         for field in ("topic_id", "task_type_id"):
             if existing.get(field) != current_task[field]:
@@ -268,6 +279,7 @@ def main():
     else:
         completed.append({
             "task_id": task_id,
+            "monitor_id": current_task["monitor_id"],
             "topic_id": current_task["topic_id"],
             "task_type_id": current_task["task_type_id"],
             "published_at": published_at,
@@ -283,8 +295,7 @@ def main():
     # not transient task IDs.
     already_queued = any(
         isinstance(entry, dict)
-        and entry.get("topic_id") == repeated["topic_id"]
-        and entry.get("task_type_id") == repeated["task_type_id"]
+        and validate_task(entry)["monitor_id"] == repeated["monitor_id"]
         and entry.get("period_start") == repeated["period_start"]
         for entry in queue
     )

@@ -5,55 +5,64 @@
     "profiles": [
       "striimaajat-ja-aiheet"
     ],
-    "period_start": "2026-12-25T07:30:34+02:00"
+    "period_start": "2026-12-25T07:30:34+02:00",
+    "monitor_id": "striimauskulttuuri-news-report"
   },
   {
     "topic_id": "euroviisut",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T07:31:39+02:00"
+    "period_start": "2026-12-25T07:31:39+02:00",
+    "monitor_id": "euroviisut-news-report"
   },
   {
     "topic_id": "tokusatsu",
     "task_type_id": "review",
     "profiles": [],
-    "period_start": null
+    "period_start": null,
+    "monitor_id": "tokusatsu-review"
   },
   {
     "topic_id": "taylor-swift",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T07:32:10+02:00"
+    "period_start": "2026-12-25T07:32:10+02:00",
+    "monitor_id": "taylor-swift-news-report"
   },
   {
     "topic_id": "gurmeet-ram-rahim",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T07:35:50+02:00"
+    "period_start": "2026-12-25T07:35:50+02:00",
+    "monitor_id": "gurmeet-ram-rahim-news-report"
   },
   {
     "topic_id": "avaruus",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T07:36:59+02:00"
+    "period_start": "2026-12-25T07:36:59+02:00",
+    "monitor_id": "avaruus-news-report"
   },
   {
     "topic_id": "tolkien",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T07:37:56+02:00"
+    "period_start": "2026-12-25T07:37:56+02:00",
+    "monitor_id": "tolkien-news-report"
   },
   {
     "topic_id": "ohjelmoitava-elektroniikka",
     "task_type_id": "practical-guide",
     "profiles": [],
-    "period_start": null
+    "period_start": null,
+    "monitor_id": "ohjelmoitava-elektroniikka-practical-guide"
   },
   {
     "topic_id": "muumit",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T07:42:54+02:00"
+    "period_start": "2026-12-25T07:42:54+02:00",
+    "monitor_id": "muumit-news-report"
   },
   {
     "topic_id": "intialaiset-elokuvat",
@@ -61,36 +70,42 @@
     "profiles": [
       "intialaiset-elokuvantekijat"
     ],
-    "period_start": "2026-12-25T07:45:46+02:00"
+    "period_start": "2026-12-25T07:45:46+02:00",
+    "monitor_id": "intialaiset-elokuvat-news-report"
   },
   {
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "screening-monitor",
     "profiles": [],
-    "period_start": null
+    "period_start": null,
+    "monitor_id": "intialaiset-elokuvat-screening-monitor"
   },
   {
     "topic_id": "wakaliwood",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T15:50:42+02:00"
+    "period_start": "2026-12-25T15:50:42+02:00",
+    "monitor_id": "wakaliwood-news-report"
   },
   {
     "topic_id": "muumit",
     "task_type_id": "event-monitor",
     "profiles": [],
-    "period_start": null
+    "period_start": null,
+    "monitor_id": "muumit-event-monitor"
   },
   {
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T19:06:51+02:00"
+    "period_start": "2026-12-25T19:06:51+02:00",
+    "monitor_id": "shakkidraamat-news-report"
   },
   {
     "topic_id": "uutiset",
     "task_type_id": "news-report",
     "profiles": [],
-    "period_start": "2026-12-25T19:11:38+02:00"
+    "period_start": "2026-12-25T19:11:38+02:00",
+    "monitor_id": "uutiset-news-report"
   }
 ]

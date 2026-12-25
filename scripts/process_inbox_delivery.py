@@ -57,6 +57,11 @@ def read_current_task():
     return task_id, topic_id, task_type_id, task
 
 
+def monitor_id_for(task):
+    """Legacy snapshots retain their original task ID."""
+    return task.get("monitor_id") or f"{task['topic_id']}-{task['task_type_id']}"
+
+
 def read_delivery_task(task_dir):
     """Load and validate the task snapshot supplied with an inbox delivery."""
     snapshot_file = task_dir / ".task.json"
@@ -81,6 +86,7 @@ def read_delivery_task(task_dir):
     validate_identifier(task.get("topic_id"), "topic_id")
     validate_identifier(task.get("task_type_id"), "task_type_id")
 
+    validate_identifier(monitor_id_for(task), "monitor_id")
     return task
 
 
@@ -562,7 +568,8 @@ def get_publication_metadata(
     task_id,
     topic_id,
     task_type_id,
-    publication_time=None
+    publication_time=None,
+    monitor_id=None
 ):
     metadata_file = archive_dir / ".publication.json"
 
@@ -581,12 +588,15 @@ def get_publication_metadata(
         ):
             raise RuntimeError("Archive metadata does not match the delivery.")
 
+        if metadata.get("monitor_id") not in (None, monitor_id):
+            raise RuntimeError("Archive monitor_id does not match the delivery.")
         return metadata
 
     now = publication_time or datetime.now(TIMEZONE)
 
     metadata = {
         "task_id": task_id,
+        "monitor_id": monitor_id,
         "topic_id": topic_id,
         "task_type_id": task_type_id,
         "guid": str(uuid.uuid4()),
@@ -798,6 +808,7 @@ def archive_failed_delivery(
     # the potentially newer current-task.json.
     failure = {
         "task_id": task_id,
+        "monitor_id": monitor_id_for(snapshot) if snapshot_file.is_file() and isinstance(snapshot, dict) and snapshot.get("topic_id") and snapshot.get("task_type_id") else None,
         "expected_task_id": current_task_id,
         "topic_id": topic_id,
         "task_type_id": task_type_id,
@@ -907,6 +918,8 @@ def main():
         task_id=task_id
     )
 
+    if task_metadata.get("monitor_id") not in (None, monitor_id_for(delivery_task)):
+        raise ValueError("metadata.json monitor_id does not match .task.json.")
     for field, expected in (
         ("topic_id", topic_id),
         ("task_type_id", task_type_id)
@@ -963,6 +976,10 @@ def main():
 
     parsed_item = parse_rss_item(item_file) if has_item else None
 
+    # Include stable monitor identity in the published RSS item.
+    if parsed_item is not None:
+        ET.SubElement(parsed_item, "category", {"domain": "monitor"}).text = monitor_id_for(delivery_task)
+
     # Include task profiles in the published RSS item for notification consumers.
     if parsed_item is not None:
         existing_profiles = {
@@ -984,7 +1001,8 @@ def main():
         task_id,
         topic_id,
         task_type_id,
-        publication_time=archive_timestamp
+        publication_time=archive_timestamp,
+        monitor_id=monitor_id_for(delivery_task)
     )
 
     # get_publication_metadata copies the full inbox folder, including the
