@@ -283,3 +283,11 @@ Vasta tämän jälkeen tallenna samaan kansioon tiedosto nimeltä `task-complete
 Jätä kokonaan pois kaikki maininnat siitä, ettei jokin seurattu lähde, järjestö, tapahtumakalenteri, alue tai muu osa-alue tuottanut uusia havaintoja. Tämä koskee myös Suomen Tolkien-seuran tapahtumia ja niiden muutoksia.
 
 Älä kirjoita esimerkiksi ”Suomen Tolkien-seuran tapahtumiin ei ole tullut muutoksia, joten niistä ei raportoida”. Älä korvaa sitä vastaavalla kielteisellä tilannekatsauksella, tyhjällä otsikolla tai yleisellä kattavuuslausumalla. Tarkista ennen toimitusta koko julkaistava teksti ja poista tällaiset maininnat. Raportoi vain konkreettiset uudet tai muuttuneet, raportointikriteerit täyttävät havainnot. Jos niitä ei ole koko tehtävässä, käytä `no-report`-tulosta.
+
+
+## Oikeinkirjoituksen tarkistuskierros ennen julkaisua
+
+- Tarkista koko valmis raportti vielä erillisellä oikeinkirjoituksen ja kielenhuollon kierroksella ennen toimitusta. Tarkista erityisesti otsikko, väliotsikot ja RSS-itemin title-kenttä sekä metatietojen mahdolliset tekstikentät.
+- Tarkista sanojen oikeinkirjoitus, yhdyssanat, taivutus, puuttuvat kirjaimet ja kirjoitusvirheet. Lue otsikko erikseen ja varmista, että jokainen sana vastaa tarkoitettua merkitystä ja lähteiden tietoja.
+- Korjaa esimerkiksi virheellinen ”Nihalin viisiasia ratkesi” muotoon ”Nihalin viisumiasia ratkesi”, jos kyse on viisumista. Älä muuta erisnimiä tai asiasisältöä arvauksen perusteella; tarkista epäselvät ilmaukset lähteistä.
+- Tarkista korjausten jälkeen otsikon ja leipätekstin vastaavuus sekä XML:n oikeellisuus. Toimita vasta tarkistettu versio.
