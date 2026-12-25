@@ -1,8 +1,8 @@
 {
-  "topic_id": "avaruus",
+  "topic_id": "tolkien",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2026-12-25T06:47:03+02:00",
-  "activated_at": "2026-12-25T07:35:52+02:00",
-  "task_id": "avaruus_news-report_2026-12-25T07-35-52+0200"
+  "period_start": "2026-12-25T06:49:56+02:00",
+  "activated_at": "2026-12-25T07:37:01+02:00",
+  "task_id": "tolkien_news-report_2026-12-25T07-37-01+0200"
 }
