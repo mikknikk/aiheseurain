@@ -22,7 +22,7 @@ class NotificationTemplateTests(unittest.TestCase):
                           "urls": {"broadcast": "https://example.test/tv"}},
         }
         content = MODULE.render_notification("tv-broadcast-created", [payload], MODULE.DEFAULT_TEMPLATES)
-        self.assertIn("2.1.2027 klo 18:30 – Yle TV1", content)
+        self.assertIn("2.1.2027 klo 18:30 – *Yle TV1*", content)
         self.assertIn("Jakso 1", content)
         self.assertIn("[Ohjelmatiedot](https://example.test/tv)", content)
         self.assertNotIn("2027-01-02T", content)
