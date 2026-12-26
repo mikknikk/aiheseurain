@@ -31,7 +31,7 @@ def merge(delivery, registry, topic):
         raise ValueError("Invalid delivery identity")
     if registry.get("schema_version") != "2.0" or registry.get("topic_id") != topic:
         raise ValueError("Invalid registry")
-    rows = delivery.get("broadcasts")
+    rows = delivery.get("broadcasts", [])
     if not isinstance(rows, list):
         raise ValueError("broadcasts must be an array")
     for row in rows:
