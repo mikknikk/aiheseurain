@@ -23,7 +23,11 @@ def program_key(program):
     for field in ("tmdb_id", "imdb_id"):
         if program.get(field):
             return field + "-" + str(program[field])
-    return json.dumps([program.get("original_title") or program["title"], program.get("year")], ensure_ascii=False)
+    title_identity = [program.get("original_title") or program["title"], program.get("year")]
+    media_type = program.get("media_type")
+    if media_type in ("movie", "tv"):
+        return json.dumps([media_type] + title_identity, ensure_ascii=False)
+    return json.dumps(title_identity, ensure_ascii=False)
 
 
 def resolve_program_id(program, registry):
@@ -34,8 +38,12 @@ def resolve_program_id(program, registry):
     title = str(program.get("title") or "").strip().casefold()
     original_title = str(program.get("original_title") or "").strip().casefold()
     year = program.get("year")
+    media_type = program.get("media_type")
     matches = []
     for key, existing in registry["programs"].items():
+        existing_type = existing.get("media_type")
+        if media_type and existing_type and media_type != existing_type:
+            continue
         existing_title = str(existing.get("title") or "").strip().casefold()
         existing_original = str(existing.get("original_title") or "").strip().casefold()
         if year is not None and existing.get("year") != year:
