@@ -1,0 +1,163 @@
+{
+  "schema_version": "2.0",
+  "topic_id": "tolkien",
+  "programs": {
+    "tmdb_id-49051": {
+      "title": "Hobitti - Odottamaton matka",
+      "media_type": "movie",
+      "original_title": "The Hobbit: An Unexpected Journey",
+      "year": 2012,
+      "tmdb_id": 49051,
+      "imdb_id": "tt0903624"
+    },
+    "tmdb_id-84773": {
+      "title": "Taru Sormusten herrasta: Mahtisormukset",
+      "media_type": "tv",
+      "original_title": "The Lord of the Rings: The Rings of Power",
+      "year": 2022,
+      "tmdb_id": 84773,
+      "imdb_id": "tt7631058"
+    }
+  },
+  "channels": {
+    "nelonen": {
+      "name": "Nelonen"
+    },
+    "jim": {
+      "name": "Jim"
+    }
+  },
+  "broadcasts": {
+    "[\"tmdb_id-49051\", \"nelonen\", \"2026-12-27T10:20:00+00:00\", null]": {
+      "starts_at": "2026-12-27T12:20:00+02:00",
+      "ends_at": "2026-12-27T15:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:26:00+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/hobitti-odottamaton-matka"
+        },
+        {
+          "url": "https://www.telsu.fi/20261227"
+        }
+      ],
+      "program_id": "tmdb_id-49051",
+      "channel_id": "nelonen",
+      "broadcast_id": "cf238c94-f2f4-4479-8a02-c0f59f4a48e1"
+    },
+    "[\"tmdb_id-49051\", \"jim\", \"2027-01-01T18:00:00+00:00\", null]": {
+      "starts_at": "2027-01-01T20:00:00+02:00",
+      "ends_at": "2027-01-01T23:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:26:00+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/hobitti-odottamaton-matka"
+        }
+      ],
+      "program_id": "tmdb_id-49051",
+      "channel_id": "jim",
+      "broadcast_id": "8493eaa0-df50-40de-a4c8-f711ac8dd114"
+    }
+  },
+  "streaming_services": {
+    "yle-areena": {
+      "service_id": "yle-areena",
+      "name": "Yle Areena",
+      "operator": "Yle",
+      "url": "https://areena.yle.fi"
+    }
+  },
+  "streaming": {
+    "[\"tmdb_id-84773\", \"yle-areena\", \"\", \"Kausi 1, jaksot 1–8\", \"https://areena.yle.fi/1-78030651\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:26:00+02:00",
+      "episode": "Kausi 1, jaksot 1–8",
+      "urls": {
+        "program": "https://areena.yle.fi/1-78030651",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-78030651"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043407"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043408"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043403"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043406"
+        }
+      ],
+      "program_id": "tmdb_id-84773",
+      "service_id": "yle-areena",
+      "streaming_id": "4f5995db-c0ae-4ca4-a9ee-059d436a272e"
+    },
+    "[\"tmdb_id-84773\", \"yle-areena\", \"\", \"Kausi 2, jaksot 1–8\", \"https://areena.yle.fi/1-78030651\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:26:00+02:00",
+      "episode": "Kausi 2, jaksot 1–8",
+      "urls": {
+        "program": "https://areena.yle.fi/1-78030651",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-78030651"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043494"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043490"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043493"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043492"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043488"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043489"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043495"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043491"
+        }
+      ],
+      "program_id": "tmdb_id-84773",
+      "service_id": "yle-areena",
+      "streaming_id": "852bb93c-e61a-4da2-9b4f-273f0a82b07e"
+    }
+  }
+}
