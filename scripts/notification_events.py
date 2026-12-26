@@ -250,7 +250,7 @@ def events(feeds, data):
             if not bid or broadcast.get("status") != "scheduled" or not screening_is_future(broadcast):
                 continue
             pid = broadcast.get("program_id")
-            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-tv-monitor"),
+            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "_tv-monitor"),
                        "broadcast_id": bid, "program": registry.get("programs", {}).get(pid, {}),
                        "channel": registry.get("channels", {}).get(broadcast.get("channel_id"), {}),
                        "broadcast": broadcast}
@@ -270,7 +270,7 @@ def events(feeds, data):
                     pass
             pid = streaming.get("program_id")
             sid = streaming.get("service_id")
-            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-tv-monitor"),
+            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "_tv-monitor"),
                        "streaming_id": streaming_id, "program": registry.get("programs", {}).get(pid, {}),
                        "service": registry.get("streaming_services", {}).get(sid, {}),
                        "streaming": streaming}
