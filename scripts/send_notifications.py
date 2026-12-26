@@ -15,10 +15,12 @@ from zoneinfo import ZoneInfo
 
 DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
-        "**Uusi TV-esitys: {{program.title}}**\n"
-        "{{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}\n"
-        "{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n"
-        "{{/broadcast.episode}}{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
+        "**Uusia TV-esityksiä**\n"
+        "{{#programs}}**{{title}}**\n"
+        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}"
+        "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
+        "{{#broadcast.urls.broadcast}} · {{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}\n"
+        "{{/broadcasts}}{{/programs}}"
     ),
     "publication-created": (
         "**Uusi julkaisu**\n"
@@ -359,6 +361,10 @@ def load_templates(db):
             "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)",
             "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}}){{/reader_url}}",
         )
+    # Upgrade the untouched single-broadcast default; preserve custom templates.
+    old_tv = "**Uusi TV-esitys: {{program.title}}**\n{{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}\n{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n{{/broadcast.episode}}{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
+    if stored.get("tv-broadcast-created") == old_tv:
+        stored.pop("tv-broadcast-created", None)
     # Upgrade only the untouched legacy default; preserve administrator edits.
     legacy_publication = "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}"
     if stored.get("publication-created") == legacy_publication:
@@ -459,7 +465,25 @@ def publication_context(payloads):
     return context
 
 
+def broadcast_context(payloads):
+    programs = {}
+    for payload in payloads:
+        item = event_context(payload)
+        program = item.get("program") or {}
+        title = str(program.get("title") or payload.get("program_id") or "Ohjelma")
+        key = str(payload.get("program_id") or program.get("id") or title)
+        entry = programs.setdefault(key, {"title": title, "program": program, "broadcasts": []})
+        entry["broadcasts"].append(item)
+    ordered = sorted(programs.values(), key=lambda p: p["title"].casefold())
+    for program in ordered:
+        program["broadcasts"].sort(key=lambda b: str((b.get("broadcast") or {}).get("starts_at") or ""))
+    first = payloads[0] if payloads else {}
+    return {"programs": ordered, "count": len(payloads), "topic_id": first.get("topic_id", ""),
+            "task_type_id": first.get("task_type_id", "")}
+
 def render_notification(kind, payloads, templates):
+    if kind == "tv-broadcast-created":
+        return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), broadcast_context(payloads))
     if kind == "screening-created":
         context = screening_context(payloads)
         return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
@@ -524,7 +548,9 @@ def main():
         groups = {}
         for ident, key, channel, raw in rows:
             payload = json.loads(raw)
-            if key.startswith("screening-created:"):
+            if key.startswith("tv-broadcast-created:"):
+                group = ("tv-broadcast-created", channel, payload.get("topic_id"))
+            elif key.startswith("screening-created:"):
                 group = ("screening-created", channel, payload.get("topic_id"))
             elif key.startswith("publication-created:"):
                 group = ("publication-created", ident, channel)
@@ -537,6 +563,26 @@ def main():
             if kind == "publication-created":
                 # Exactly one Discord message for each new publication.
                 chunks = [[item] for item in items]
+            elif kind == "tv-broadcast-created":
+                programs = {}
+                for item in items:
+                    p = item[2]
+                    program = p.get("program") or {}
+                    key = str(p.get("program_id") or program.get("id") or program.get("title") or "")
+                    programs.setdefault(key, []).append(item)
+                current = []
+                for key in sorted(programs, key=lambda k: str((programs[k][0][2].get("program") or {}).get("title") or k).casefold()):
+                    part = programs[key]
+                    if current and len(render_notification(kind, [x[2] for x in current + part], templates)) > 1900:
+                        chunks.append(current)
+                        current = []
+                    for item in part:
+                        if current and len(render_notification(kind, [x[2] for x in current + [item]], templates)) > 1900:
+                            chunks.append(current)
+                            current = []
+                        current.append(item)
+                if current:
+                    chunks.append(current)
             elif kind == "screening-created":
                 # Split only between films so a film's city/screening group stays intact.
                 payloads = [item[2] for item in items]
