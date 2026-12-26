@@ -377,6 +377,13 @@ def load_templates(db):
         "{{#broadcast.urls.broadcast}} · {{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}\n"
         "{{/broadcasts}}{{/programs}}"
     )
+    old_tv_markdown_defaults = (
+        "**Uusia TV-esityksiä**\n{{#programs}}**{{title}}**\n"
+        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
+        "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
+        "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
+        "{{/broadcasts}}{{/programs}}"
+    )
     old_streaming_defaults = (
         "**Uutta suoratoistossa**\n{{#programs}}**{{title}}**\n"
         "{{#items}}- {{service.name}}{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
@@ -386,7 +393,7 @@ def load_templates(db):
         "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\n"
         "{{/items}}{{/programs}}"
     )
-    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults):
+    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults, old_tv_markdown_defaults):
         stored.pop("tv-broadcast-created", None)
     if stored.get("tv-streaming-created") == old_streaming_defaults:
         stored.pop("tv-streaming-created", None)
