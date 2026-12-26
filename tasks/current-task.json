@@ -1,9 +1,9 @@
 {
-  "topic_id": "tolkien",
-  "task_type_id": "news-report",
+  "topic_id": "ohjelmoitava-elektroniikka",
+  "task_type_id": "practical-guide",
   "profiles": [],
-  "period_start": "2026-12-25T07:37:56+02:00",
-  "monitor_id": "tolkien_news-report",
-  "activated_at": "2026-12-26T06:51:46+02:00",
-  "task_id": "tolkien_news-report--20261226T065146+0200-eba69a43"
+  "period_start": null,
+  "monitor_id": "ohjelmoitava-elektroniikka_practical-guide",
+  "activated_at": "2026-12-26T06:53:53+02:00",
+  "task_id": "ohjelmoitava-elektroniikka_practical-guide--20261226T065353+0200-903623b9"
 }
