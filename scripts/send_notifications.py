@@ -623,7 +623,8 @@ def main():
                 for item in items:
                     p = item[2]
                     program = p.get("program") or {}
-                    key = str(p.get("program_id") or program.get("id") or program.get("title") or "")
+                    streaming = p.get("streaming") or {}
+                    key = str(p.get("program_id") or streaming.get("program_id") or program.get("id") or program.get("title") or "")
                     programs.setdefault(key, []).append(item)
                 current = []
                 for key in sorted(programs, key=lambda k: str((programs[k][0][2].get("program") or {}).get("title") or k).casefold()):
