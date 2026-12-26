@@ -17,19 +17,20 @@ DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
         "**Uusia TV-esityksiä**\n"
         "{{#programs}}**{{title}}**\n"
-        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}"
+        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
+        "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
         "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
-        "{{#broadcast.urls.broadcast}} · {{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}\n"
+        "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
         "{{/broadcasts}}{{/programs}}"
     ),
     "tv-streaming-created": (
         "**Uutta suoratoistossa**\n"
         "{{#programs}}**{{title}}**\n"
-        "{{#items}}- {{service.name}}{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
+        "{{#items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
         "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
         "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
-        "{{#streaming.urls.program}} · {{streaming.urls.program}}{{/streaming.urls.program}}"
-        "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\n"
+        "{{#streaming.urls.program}} · [Ohjelmasivu]({{streaming.urls.program}}){{/streaming.urls.program}}"
+        "{{#streaming.urls.streaming}} · [Katso]({{streaming.urls.streaming}}){{/streaming.urls.streaming}}\n"
         "{{/items}}{{/programs}}"
     ),
     "publication-created": (
@@ -371,10 +372,28 @@ def load_templates(db):
             "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)",
             "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}}){{/reader_url}}",
         )
-    # Upgrade the untouched single-broadcast default; preserve custom templates.
+    # Replace only the previous built-in TV defaults; preserve administrator edits.
     old_tv = "**Uusi TV-esitys: {{program.title}}**\n{{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}\n{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n{{/broadcast.episode}}{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
-    if stored.get("tv-broadcast-created") == old_tv:
+    old_tv_defaults = (
+        "**Uusia TV-esityksiä**\n{{#programs}}**{{title}}**\n"
+        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}"
+        "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
+        "{{#broadcast.urls.broadcast}} · {{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}\n"
+        "{{/broadcasts}}{{/programs}}"
+    )
+    old_streaming_defaults = (
+        "**Uutta suoratoistossa**\n{{#programs}}**{{title}}**\n"
+        "{{#items}}- {{service.name}}{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
+        "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
+        "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
+        "{{#streaming.urls.program}} · {{streaming.urls.program}}{{/streaming.urls.program}}"
+        "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\n"
+        "{{/items}}{{/programs}}"
+    )
+    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults):
         stored.pop("tv-broadcast-created", None)
+    if stored.get("tv-streaming-created") == old_streaming_defaults:
+        stored.pop("tv-streaming-created", None)
     # Upgrade only the untouched legacy default; preserve administrator edits.
     legacy_publication = "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}"
     if stored.get("publication-created") == legacy_publication:
