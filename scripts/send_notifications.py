@@ -17,9 +17,9 @@ DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
         "**TV-esitykset ja suoratoistosisällöt**\n"
         "{{#programs}}**{{title}}**\n"
+        "{{#program.letterboxd_url}}[Letterboxd]({{program.letterboxd_url}}) · {{/program.letterboxd_url}}"
         "{{#program.tmdb_url}}[TMDB]({{program.tmdb_url}}) · {{/program.tmdb_url}}"
-        "{{#program.imdb_url}}[IMDb]({{program.imdb_url}}) · {{/program.imdb_url}}"
-        "{{#program.letterboxd_url}}[Letterboxd]({{program.letterboxd_url}}){{/program.letterboxd_url}}\n"
+        "{{#program.imdb_url}}[IMDb]({{program.imdb_url}}){{/program.imdb_url}}\n"
         "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
         "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
         "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
@@ -387,6 +387,21 @@ def load_templates(db):
         "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
         "{{/broadcasts}}{{/programs}}"
     )
+    old_tv_combined_default = (
+        "**TV-esitykset ja suoratoistosisällöt**\n"
+        "{{#programs}}**{{title}}**\n"
+        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
+        "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
+        "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
+        "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
+        "{{/broadcasts}}"
+        "{{#streaming_items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
+        "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
+        "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
+        "{{#streaming.urls.program}} · [Ohjelmasivu]({{streaming.urls.program}}){{/streaming.urls.program}}"
+        "{{#streaming.urls.streaming}} · [Katso]({{streaming.urls.streaming}}){{/streaming.urls.streaming}}\n"
+        "{{/streaming_items}}{{/programs}}"
+    )
     old_streaming_defaults = (
         "**Uutta suoratoistossa**\n{{#programs}}**{{title}}**\n"
         "{{#items}}- {{service.name}}{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
@@ -396,7 +411,7 @@ def load_templates(db):
         "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\n"
         "{{/items}}{{/programs}}"
     )
-    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults, old_tv_markdown_defaults):
+    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults, old_tv_markdown_defaults, old_tv_combined_default):
         stored.pop("tv-broadcast-created", None)
     if stored.get("tv-streaming-created") == old_streaming_defaults:
         stored.pop("tv-streaming-created", None)
