@@ -3341,5 +3341,12 @@
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "screening-monitor",
     "published_at": "2026-12-26T15:34:32+02:00"
+  },
+  {
+    "task_id": "wakaliwood_news-report--20261226T153437+0200-b37a2db4",
+    "monitor_id": "wakaliwood_news-report",
+    "topic_id": "wakaliwood",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-26T15:41:28+02:00"
   }
 ]

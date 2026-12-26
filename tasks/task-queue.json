@@ -1,12 +1,5 @@
 [
   {
-    "topic_id": "muumit",
-    "task_type_id": "event-monitor",
-    "profiles": [],
-    "period_start": null,
-    "monitor_id": "muumit_event-monitor"
-  },
-  {
     "topic_id": "shakkidraamat",
     "task_type_id": "news-report",
     "profiles": [],
@@ -121,5 +114,12 @@
     "profiles": [],
     "period_start": null,
     "monitor_id": "intialaiset-elokuvat_screening-monitor"
+  },
+  {
+    "topic_id": "wakaliwood",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-26T15:40:18+02:00",
+    "monitor_id": "wakaliwood_news-report"
   }
 ]
