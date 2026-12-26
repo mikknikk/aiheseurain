@@ -285,6 +285,14 @@ Jätä kokonaan pois kaikki maininnat siitä, ettei jokin seurattu lähde, järj
 Älä kirjoita esimerkiksi ”Suomen Tolkien-seuran tapahtumiin ei ole tullut muutoksia, joten niistä ei raportoida”. Älä korvaa sitä vastaavalla kielteisellä tilannekatsauksella, tyhjällä otsikolla tai yleisellä kattavuuslausumalla. Tarkista ennen toimitusta koko julkaistava teksti ja poista tällaiset maininnat. Raportoi vain konkreettiset uudet tai muuttuneet, raportointikriteerit täyttävät havainnot. Jos niitä ei ole koko tehtävässä, käytä `no-report`-tulosta.
 
 
+### Pakollinen julkaisuportti: ei tiedotettavaa -sisällön esto
+
+Ennen item.xml-tiedoston tallentamista tarkista jokainen otsikko ja kappale: mikä uusi tai olennaisesti muuttunut, raportointikriteerit täyttävä havainto siinä kerrotaan? Jos sellaista ei ole, poista koko kohta otsikkoineen. Pelkkä tarkistaminen, ennallaan pysyminen tai tiedon puuttuminen ei ole havainto.
+
+Erityisesti Tolkien-raportissa ei saa julkaista Suomen Tolkien-seuran tai muun yhteisön tapahtumakalenterin tilannekatsausta, jossa vain luetellaan ennallaan olevia tapahtumia tai kerrotaan, ettei uusia tapahtumia löytynyt. Älä myöskään kerro julkaistavassa raportissa, ettei Vihreän Lohikäärmeen keskustelualue ollut käytettävissä. Tällainen rajoite huomioidaan kattavuuden arvioinnissa, ei julkaistavana uutisena. Älä väitä tarkistusta tehdyksi, jos sitä ei tehty.
+
+Jos tapahtumasta on aidosti uusi tieto tai olennainen muutos, raportoi se ja yksilöi mikä muuttui ja milloin. Muuten jätä tapahtuma pois. Jos poistamisen jälkeen ei jää yhtään raportointikriteerit täyttävää havaintoa ja vaadittu tiedonhaku on tehty asianmukaisesti, toimita no-report metatietoineen, älä item.xml-tiedostoa. Jos tiedonhaku jäi teknisen rajoituksen vuoksi kesken, noudata osittaisen raportin ja teknisen ongelman käsittelyn sääntöjä; älä muuta puutteellista hakua perusteettomaksi no-report-tulokseksi.
+
 ## Oikeinkirjoituksen tarkistuskierros ennen julkaisua
 
 - Tarkista koko valmis raportti vielä erillisellä oikeinkirjoituksen ja kielenhuollon kierroksella ennen toimitusta. Tarkista erityisesti otsikko, väliotsikot ja RSS-itemin title-kenttä sekä metatietojen mahdolliset tekstikentät.
