@@ -47,18 +47,16 @@ class TVRegistryTest(unittest.TestCase):
 
     def test_program_reference_ids_are_saved_and_later_enriched(self):
         delivery = {"schema_version": "1.0", "topic_id": "muumit", "task_type_id": "tv-monitor",
-                    "broadcasts": [{"program": {"title": "Muumit", "tmdb_id": 123, "imdb_id": "tt456"},
+                    "broadcasts": [{"program": {"title": "Muumit", "year": 1990},
                                     "channel": {"name": "Yle TV1"},
                                     "observed_at": "2026-12-26T20:00:00+02:00",
                                     "status": "scheduled"}]}
         registry = merge(delivery, empty("muumit"), "muumit")
-        program = next(iter(registry["programs"].values()))
-        self.assertEqual(program["tmdb_id"], 123)
-        self.assertEqual(program["imdb_id"], "tt456")
-        delivery["broadcasts"][0]["program"]["tmdb_id"] = None
-        delivery["broadcasts"][0]["program"]["imdb_id"] = None
+        self.assertEqual(len(registry["programs"]), 1)
+        delivery["broadcasts"][0]["program"].update(tmdb_id=123, imdb_id="tt456")
         delivery["broadcasts"][0]["observed_at"] = "2026-12-26T21:00:00+02:00"
         merge(delivery, registry, "muumit")
+        self.assertEqual(len(registry["programs"]), 1)
         program = next(iter(registry["programs"].values()))
         self.assertEqual(program["tmdb_id"], 123)
         self.assertEqual(program["imdb_id"], "tt456")
