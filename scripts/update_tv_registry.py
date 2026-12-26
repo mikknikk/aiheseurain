@@ -67,6 +67,10 @@ def merge(delivery, registry, topic):
         program, channel = row["program"], row["channel"]
         if not program.get("title") or not channel.get("name"):
             raise ValueError("Program and channel required")
+        # Producers may label already-aired transmissions as "aired"; the
+        # registry uses "completed" as its canonical terminal status.
+        if row.get("status") == "aired":
+            row["status"] = "completed"
         if row.get("status") not in ("scheduled", "completed", "cancelled", "unknown"):
             raise ValueError("Invalid status")
         observed = instant(row["observed_at"])
@@ -153,6 +157,7 @@ def main():
     parser.add_argument("--delivery", type=Path, required=True)
     parser.add_argument("--topic", required=True)
     parser.add_argument("--root", type=Path, default=Path("data"))
+    parser.add_argument("--monitor-id", required=True)
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.topic):
         raise ValueError("Invalid topic")
@@ -162,6 +167,9 @@ def main():
     target = args.root / args.topic / "tv-broadcasts.json"
     registry = json.loads(target.read_text(encoding="utf-8")) if target.exists() else empty(args.topic)
     updated = merge(json.loads(args.delivery.read_text(encoding="utf-8")), registry, args.topic)
+    if not args.monitor_id or not re.fullmatch(r"[A-Za-z0-9._-]+", args.monitor_id):
+        raise ValueError("Invalid monitor_id")
+    updated["monitor_id"] = args.monitor_id
     target.parent.mkdir(parents=True, exist_ok=True)
     temp = target.with_suffix(".json.tmp")
     temp.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
