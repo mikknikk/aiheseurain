@@ -501,7 +501,8 @@ def broadcast_context(payloads):
     programs = {}
     for payload in payloads:
         item = event_context(payload)
-        program = item.get("program") or {}
+        program = film_reference_context(item.get("program") or {})
+        item["program"] = program
         streaming = item.get("streaming") or {}
         title = str(program.get("title") or payload.get("program_id") or "Ohjelma")
         key = str(payload.get("program_id") or streaming.get("program_id") or program.get("id") or title)
