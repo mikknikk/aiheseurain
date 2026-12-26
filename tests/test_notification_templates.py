@@ -23,9 +23,23 @@ class NotificationTemplateTests(unittest.TestCase):
         }
         content = MODULE.render_notification("tv-broadcast-created", [payload], MODULE.DEFAULT_TEMPLATES)
         self.assertIn("2.1.2027 klo 18:30 – Yle TV1", content)
-        self.assertIn("Jakso: Jakso 1", content)
+        self.assertIn("Jakso 1", content)
         self.assertIn("https://example.test/tv", content)
         self.assertNotIn("2027-01-02T", content)
+
+    def test_tv_broadcast_grouping(self):
+        def payload(pid, title, start, episode):
+            return {"program_id": pid, "program": {"title": title}, "channel": {"name": "TV"},
+                    "broadcast": {"starts_at": start, "episode": episode}}
+        items = [payload("b", "Beta", "2027-01-03T12:00:00Z", "B1"),
+                 payload("a", "Alfa", "2027-01-04T12:00:00Z", "A2"),
+                 payload("a", "Alfa", "2027-01-02T12:00:00Z", "A1")]
+        content = MODULE.render_notification("tv-broadcast-created", items, MODULE.DEFAULT_TEMPLATES)
+        self.assertEqual(content.count("**Alfa**"), 1)
+        self.assertLess(content.index("**Alfa**"), content.index("A1"))
+        self.assertLess(content.index("A1"), content.index("A2"))
+        self.assertLess(content.index("A2"), content.index("**Beta**"))
+        self.assertLess(content.index("**Beta**"), content.index("B1"))
 
     def test_screening_group_order_and_hall(self):
         payloads = [
