@@ -108,6 +108,9 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Saataville: 3.1.2027 klo 18:00", content)
         self.assertIn("Poistuu: 3.2.2027 klo 18:00", content)
         self.assertEqual(content.count("**Muumit**"), 1)
+        self.assertLess(content.index("TV-jakso"), content.index("Areena-jakso"))
+        self.assertEqual(content.count("TV-jakso"), 1)
+        self.assertEqual(content.count("Areena-jakso"), 1)
 
     def test_tv_notification_includes_program_reference_links(self):
         payload = {
