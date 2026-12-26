@@ -71,6 +71,43 @@ class NotificationEventTests(unittest.TestCase):
             self.assertEqual(event_topic, "muumit")
             self.assertEqual(payload["service"]["name"], "Yle Areena")
 
+    def test_streaming_notification_baseline_skips_preexisting_catalog(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feeds = root / "feeds"
+            data = root / "data"
+            feeds.mkdir()
+            topic = data / "muumit"
+            topic.mkdir(parents=True)
+            registry = {
+                "schema_version": "2.0", "topic_id": "muumit",
+                "programs": {"p": {"title": "Muumit"}},
+                "streaming_services": {"areena": {"name": "Yle Areena"}},
+                "broadcasts": {}, "streaming": {
+                    "old": {"streaming_id": "old", "program_id": "p", "service_id": "areena",
+                            "available_from": "2027-01-02T18:00:00+02:00",
+                            "available_until": "2099-02-02T18:00:00+02:00",
+                            "observed_at": "2026-12-26T18:00:00+02:00"},
+                    "new": {"streaming_id": "new", "program_id": "p", "service_id": "areena",
+                            "available_from": "2027-01-03T18:00:00+02:00",
+                            "available_until": "2099-02-03T18:00:00+02:00",
+                            "observed_at": "2026-12-26T21:00:00+02:00"}
+                }
+            }
+            (topic / "tv-broadcasts.json").write_text(__import__("json").dumps(registry), encoding="utf-8")
+            db = __import__("sqlite3").connect(":memory:")
+            MODULE.schema(db)
+            db.execute("INSERT INTO notification_rules(enabled,event_type,topic_id,channel) VALUES (1,?,?,?)",
+                       ("tv-streaming-created", "muumit", "discord:test"))
+            baseline = MODULE.parse_iso_datetime("2026-12-26T19:00:00+02:00").timestamp()
+            db.execute("INSERT INTO notification_state(name,value) VALUES ('tv-streaming-baseline',?)",
+                       (str(baseline),))
+            MODULE.process(db, feeds, data)
+            rows = db.execute("SELECT payload FROM notification_queue").fetchall()
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(__import__("json").loads(rows[0][0])["streaming_id"], "new")
+            db.close()
+
     def test_content_encoded_is_not_exposed_as_notification_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
