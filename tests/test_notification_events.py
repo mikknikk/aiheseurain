@@ -67,7 +67,7 @@ class NotificationEventTests(unittest.TestCase):
             self.assertEqual(len(observed), 1)
             key, kind, event_topic, payload = observed[0]
             self.assertEqual(key, "tv-streaming-created:muumit:stream-1:2027-01-02T18:00:00+02:00:2099-02-02T18:00:00+02:00")
-            self.assertEqual(kind, "tv-streaming-created")
+            self.assertEqual(kind, "tv-broadcast-created")
             self.assertEqual(event_topic, "muumit")
             self.assertEqual(payload["service"]["name"], "Yle Areena")
 
@@ -98,7 +98,7 @@ class NotificationEventTests(unittest.TestCase):
             db = __import__("sqlite3").connect(":memory:")
             MODULE.schema(db)
             db.execute("INSERT INTO notification_rules(enabled,event_type,topic_id,channel) VALUES (1,?,?,?)",
-                       ("tv-streaming-created", "muumit", "discord:test"))
+                       ("tv-broadcast-created", "muumit", "discord:test"))
             baseline = MODULE.parse_iso_datetime("2026-12-26T19:00:00+02:00").timestamp()
             db.execute("INSERT INTO notification_state(name,value) VALUES ('tv-streaming-baseline',?)",
                        (str(baseline),))
