@@ -107,7 +107,8 @@ def merge(delivery, registry, topic):
         if row.get("available_from") and row.get("available_until"):
             if instant(row["available_until"]) < instant(row["available_from"]):
                 raise ValueError("available_until precedes available_from")
-        pid = program_key(program)
+        # Use the same title/year/reference-ID resolution as linear broadcasts.
+        pid = resolve_program_id(program, registry)
         sid = str(service.get("service_id") or service["name"].strip().casefold())
         url = (row.get("urls") or {}).get("program") or (row.get("urls") or {}).get("streaming") or ""
         episode = row.get("episode")
