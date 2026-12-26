@@ -23,13 +23,13 @@ DEFAULT_TEMPLATES = {
         "{{/broadcasts}}{{/programs}}"
     ),
     "tv-streaming-created": (
-        "**Uutta suoratoistossa**\\n"
-        "{{#programs}}**{{title}}**\\n"
+        "**Uutta suoratoistossa**\n"
+        "{{#programs}}**{{title}}**\n"
         "{{#items}}- {{service.name}}{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
         "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
         "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
         "{{#streaming.urls.program}} · {{streaming.urls.program}}{{/streaming.urls.program}}"
-        "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\\n"
+        "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\n"
         "{{/items}}{{/programs}}"
     ),
     "publication-created": (
@@ -616,7 +616,7 @@ def main():
                 for item in items:
                     p = item[2]
                     program = p.get("program") or {}
-                    key = str(p.get("program_id") or program.get("id") or program.get("title") or "")
+                    key = str(p.get("program_id") or (p.get("streaming") or {}).get("program_id") or program.get("id") or program.get("title") or "")
                     programs.setdefault(key, []).append(item)
                 current = []
                 for key in sorted(programs, key=lambda k: str((programs[k][0][2].get("program") or {}).get("title") or k).casefold()):
