@@ -132,7 +132,7 @@ def event_timestamp(kind, payload):
                 return None
             parsed = parsedate_to_datetime(value)
         else:
-            screening = payload.get("screening") or {}
+            screening = payload.get("screening") or payload.get("broadcast") or {}
             value = next((str(screening[k]) for k in ("starts_at", "start_at", "start_time", "datetime", "date_time") if screening.get(k)), None)
             if not value and screening.get("date"):
                 value = str(screening["date"]) + "T" + str(screening.get("time") or "00:00")
@@ -218,6 +218,21 @@ def events(feeds, data):
             payload["categories"] = list(dict.fromkeys(payload["categories"]))
             payload["profiles"] = list(dict.fromkeys(payload.get("profiles", [])))
             yield ("publication-created:" + guid, "publication-created", path.parent.name, payload)
+    for path in sorted(data.glob("*/tv-broadcasts.json")):
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        if registry.get("schema_version") != "2.0":
+            continue
+        topic = registry["topic_id"]
+        for broadcast in registry.get("broadcasts", {}).values():
+            bid = broadcast.get("broadcast_id")
+            if not bid or broadcast.get("status") != "scheduled" or not screening_is_future(broadcast):
+                continue
+            pid = broadcast.get("program_id")
+            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-tv-monitor"),
+                       "broadcast_id": bid, "program": registry.get("programs", {}).get(pid, {}),
+                       "channel": registry.get("channels", {}).get(broadcast.get("channel_id"), {}),
+                       "broadcast": broadcast}
+            yield ("tv-broadcast-created:" + topic + ":" + bid, "tv-broadcast-created", topic, payload)
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
         if registry.get("schema_version") != "2.0":
