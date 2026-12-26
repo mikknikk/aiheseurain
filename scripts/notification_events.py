@@ -313,6 +313,19 @@ def process(db, feeds, data):
         rules = db.execute(
             "SELECT event_type, topic_id, channel, publication_after, screening_after, monitor_id FROM notification_rules WHERE enabled=1"
         ).fetchall()
+        # Establish a one-time baseline so introducing the streaming event type
+        # does not enqueue the entire pre-existing catalog as new notifications.
+        baseline_row = db.execute(
+            "SELECT value FROM notification_state WHERE name='tv-streaming-baseline'"
+        ).fetchone()
+        if baseline_row is None:
+            streaming_baseline = time.time()
+            db.execute(
+                "INSERT INTO notification_state(name,value) VALUES ('tv-streaming-baseline',?)",
+                (str(streaming_baseline),)
+            )
+        else:
+            streaming_baseline = float(baseline_row[0])
         topics = {path.parent.name for path in feeds.glob("*/*.xml")}
         topics.update(path.parent.name for path in data.glob("*/screenings.json"))
         deliverable = []
@@ -354,6 +367,13 @@ def process(db, feeds, data):
                     screening["previous_status"] = previous
                     deliverable.append((event_key, transition, topic, screening))
         for key, kind, topic, payload in deliverable:
+            if kind == "tv-streaming-created":
+                observed_at = (payload.get("streaming") or {}).get("observed_at")
+                observed_timestamp = event_timestamp(
+                    kind, {"streaming": {"available_from": observed_at}}
+                ) if observed_at else None
+                if observed_timestamp is None or observed_timestamp <= streaming_baseline:
+                    continue
             timestamp = event_timestamp(kind, payload)
             cutoff_index = 3 if kind == "publication-created" else 4
             channels = set()
