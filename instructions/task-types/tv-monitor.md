@@ -1,31 +1,105 @@
 # TV-vahti
 
-Seuraa tehtävän aiheeseen liittyviä Suomessa televisiossa esitettäviä ohjelmia. Kattaa koko Suomen televisiokanavat, myös maksukanavat ja alueelliset lähetykset. Pelkkä tilausvideopalvelun saatavuus ei ole TV-esitys. Käytä ohjelmaoppaita ja kanavien omia ohjelmatietoja; varmista tiedot ensisijaisista lähteistä, kun mahdollista.
+Seuraa tehtävän aiheeseen liittyviä Suomessa televisiossa esitettäviä ohjelmia sekä suomalaisten televisiotoimijoiden omissa suoratoistopalveluissa julkaistavia ohjelmia.
 
-Tuota item.xml sekä tv-broadcasts.json, jos raportoitavia esityksiä löytyy. Muussa tapauksessa toimita no-report normaalisti. Älä keksi puuttuvia tietoja. Sisällytä tulevat sekä hiljattain menneet, aiemmin raportoimattomat esitykset. Erota uusinnat ja eri kanavien lähetykset toisistaan. Tarkista aiemmat julkaisut feeds/{topic_id}/tv-monitor.xml. Raportoi myös muuttuneet ja perutut lähetykset.
+## Seurannan kattavuus
 
-## JSON (schema_version 1.0)
+1. **Lineaarinen televisio:** koko Suomen televisiokanavat, myös maksukanavat ja alueelliset lähetykset. Käytä ohjelmaoppaita ja kanavien omia ohjelmatietoja. Erota uusinnat ja eri kanavien lähetykset toisistaan.
+2. **TV-toimijoiden omat suoratoistopalvelut:** seuraa ohjelmia ja jaksoja, jotka ovat saatavilla suomalaisen televisiokanavan tai TV-yhtiön omassa palvelussa. Tarkista ainakin aiheeseen liittyvät sisällöt palveluista Yle Areena, MTV Katsomo ja Ruutu sekä muista relevanttien suomalaisten TV-toimijoiden omista palveluista. Palvelulista ei ole tyhjentävä: selvitä aiheeseen liittyvät toimijat ja niiden omat palvelut.
+3. Älä laajenna seurantaa yleisiin kansainvälisiin suoratoistopalveluihin (esim. Netflix, Disney+ tai Prime Video), ellei kyse ole erikseen suomalaisen TV-toimijan omasta palvelusta.
+4. Varmista saatavuustiedot ensisijaisista lähteistä, kun mahdollista. Älä päättele saatavuuden alku- tai päättymisaikaa epäsuorista tiedoista. Jos palvelu ei ilmoita päivämäärää tai kellonaikaa, jätä kyseinen kenttä null-arvoksi.
+5. Suoratoistosisällön saatavuus ei ole TV-lähetys. Älä merkitse suoratoiston saatavuusaikaa broadcastin `starts_at`-kenttään.
+
+## Raportointi ja toimitus
+
+Tuota `item.xml` sekä `tv-broadcasts.json`, jos löydät raportoitavia TV-lähetyksiä tai suoratoistosisältöjä. JSON voi sisältää vain `broadcasts)-taulukon, vain `streaming)-taulukon tai molemmat. Jos kummassakaan ei ole raportoitavaa, toimita `no-report` normaalisti.
+
+Sisällytä tulevat sekä hiljattain menneet, aiemmin raportoimattomat TV-lähetykset. Raportoi myös muuttuneet ja perutut lähetykset. Suoratoiston osalta raportoi uudet tai olennaisesti muuttuneet saatavuudet, mukaan lukien jo saatavilla olevat sekä tulevaisuudessa julkaistavat sisällöt. Älä toista aiemmin rekisteröityä muuttumatonta saatavuutta. Tarkista aiemmat julkaisut syötteestä `feeds/{topic_id}/tv-monitor.xml` ja aiempi rekisteri, jos se on toimituksen yhteydessä käytettävissä.
+
+## JSON-toimitus (schema_version 1.0)
+
+Toimitustiedosto on `tv-broadcasts.json`. Sen juurirakenne:
 
 ```json
 {
   "schema_version": "1.0",
   "topic_id": "muumit",
   "task_type_id": "tv-monitor",
-  "broadcasts": [
-    {
-      "program": {"title": "Ohjelman nimi", "original_title": null, "year": null, "tmdb_id": null, "imdb_id": null},
-      "channel": {"name": "Kanavan nimi"},
-      "starts_at": "2027-01-02T18:00:00+02:00",
-      "ends_at": null,
-      "status": "scheduled",
-      "observed_at": "2026-12-26T20:00:00+02:00",
-      "episode": null,
-      "language": {"dialogue": null, "subtitles": []},
-      "urls": {"broadcast": null},
-      "sources": [{"url": "https://example.org/program"}]
-    }
-  ]
+  "broadcasts": [],
+  "streaming": []
 }
 ```
 
-Käytä Europe/Helsinki-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. status: scheduled, completed, cancelled tai unknown. Ohjelman nimi ja kanava ovat pakolliset. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita. Lisää lähde jokaiselle esitykselle. Ryhmittele RSS ohjelmittain ja esitä kanava, päivämäärä, aika, jakso ja lähdelinkki. Merkitse menneet ja perutut esitykset selvästi. Käytä h2-ohjelmaotsikoita ja h3-kanavaotsikoita. Älä toista vanhoja menneitä esityksiä ilman olennaista uutta tietoa.
+Molemmat taulukot ovat valinnaisia, mutta jos ne ilmoitetaan, niiden on oltava JSON-taulukoita. Käytä seuraavia tietomalleja.
+
+### Lineaarinen TV-lähetys
+
+```json
+{
+  "program": {
+    "title": "Ohjelman nimi",
+    "original_title": null,
+    "year": null,
+    "tmdb_id": null,
+    "imdb_id": null
+  },
+  "channel": {"name": "Kanavan nimi"},
+  "starts_at": "2027-01-02T18:00:00+02:00",
+  "ends_at": null,
+  "status": "scheduled",
+  "observed_at": "2026-12-26T20:00:00+02:00",
+  "episode": null,
+  "language": {"dialogue": null, "subtitles": []},
+  "urls": {"broadcast": null},
+  "sources": [{"url": "https://example.org/program"}]
+}
+```
+
+### TV-toimijan suoratoistosisältö
+
+```json
+{
+  "program": {
+    "title": "Ohjelman nimi",
+    "original_title": null,
+    "year": null,
+    "tmdb_id": null,
+    "imdb_id": null
+  },
+  "service": {
+    "service_id": "yle-areena",
+    "name": "Yle Areena",
+    "operator": "Yle",
+    "url": "https://areena.yle.fi"
+  },
+  "source_id": null,
+  "available_from": "2027-01-02T18:00:00+02:00",
+  "available_until": "2027-02-02T18:00:00+02:00",
+  "observed_at": "2026-12-26T20:00:00+02:00",
+  "episode": "Jakso 1",
+  "urls": {
+    "program": "https://areena.yle.fi/example",
+    "streaming": null
+  },
+  "sources": [{"url": "https://areena.yle.fi/example"}]
+}
+```
+
+Suoratoistokenttien vaatimukset:
+
+- `program.title` ja `service.name` ovat pakollisia.
+- `service.service_id` on palvelun pysyvä, koneellisesti käsiteltävä tunniste. Käytä samaa tunnistetta palvelusta toiseen toimitukseen; esimerkiksi `yle-areena`, `mtv-katsomo` ja `ruutu`. Lisää `operator` ja palvelun etusivun `url`, kun ne ovat tiedossa.
+- `available_from` tarkoittaa hetkeä, jolloin sisältö tulee katsottavaksi. `available_until` tarkoittaa hetkeä, jolloin sisältö poistuu saatavilta. Molemmat ovat valinnaisia ja niiden puuttuessa käytetään null-arvoa. Älä korvaa puuttuvaa tietoa arviolla.
+- Aikaleimojen on oltava ISO 8601 -muodossa aikavyöhykkeen kanssa. Käytä lähteen ilmoittamaa aikaa ja oikeaa Suomen UTC-offsetia.
+- `observed_at` on pakollinen havaintohetki aikavyöhyketietoisena ISO 8601 -aikaleimana.
+- `source_id` on palvelun oma pysyvä sisältö- tai jakso-ID, jos sellainen on saatavilla. Se auttaa tunnistamaan saman sisällön saatavuusajan muutokset. Älä keksi tunnistetta.
+- `episode` voi olla jakson nimi tai numero. Erota sarjan yksittäiset jaksot toisistaan.
+- `urls.program` on suora sisältö- tai ohjelmasivu ja `urls.streaming` varsinainen katselulinkki, jos ne eroavat toisistaan.
+- Lisää jokaiselle sisällölle lähde `sources)-taulukkoon. Suosi palvelun omaa ohjelma- tai sisältösivua.
+- Älä kopioi palvelun koko katalogia. Raportoi vain tehtävän aiheeseen liittyvät ohjelmat.
+
+## Aikavyöhyke, tunnisteet ja raportin esitystapa
+
+Käytä kaikissa aikaleimoissa `Europe/Helsinki)-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
+
+Ryhmittele RSS-raportti ohjelmittain. Esitä lineaarisista lähetyksistä kanava, päivämäärä, kellonaika, jakso ja lähdelinkki; merkitse menneet ja perutut lähetykset selvästi. Esitä suoratoistosisällöt ohjelman ja palvelun alla sekä saataville tulon ja poistumisen ajankohdat silloin, kun ne tiedetään. Käytä h2-ohjelmaotsikoita ja h3-kanava-/palveluotsikoita. Älä toista vanhoja menneitä esityksiä tai muuttumattomia suoratoistosaatavuuksia ilman olennaista uutta tietoa.
