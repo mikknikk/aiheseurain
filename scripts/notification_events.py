@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect new publications and screenings; enqueue matching shared rules.
+"""Detect new publications, TV broadcasts, streaming availability and screenings; enqueue matching shared rules.
 
 Run after a complete deploy. Rule time limits and seen events control delivery.
 """
