@@ -24,7 +24,7 @@ class NotificationTemplateTests(unittest.TestCase):
         content = MODULE.render_notification("tv-broadcast-created", [payload], MODULE.DEFAULT_TEMPLATES)
         self.assertIn("2.1.2027 klo 18:30 – Yle TV1", content)
         self.assertIn("Jakso 1", content)
-        self.assertIn("https://example.test/tv", content)
+        self.assertIn("[Ohjelmatiedot](https://example.test/tv)", content)
         self.assertNotIn("2027-01-02T", content)
 
     def test_tv_broadcast_grouping(self):
@@ -58,7 +58,9 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Saataville: 2.1.2027 klo 18:00", content)
         self.assertIn("Poistuu: 3.2.2027 klo 18:00", content)
         self.assertLess(content.index("Jakso 1"), content.index("Jakso 2"))
-        self.assertIn("https://areena.yle.fi/2", content)
+        self.assertIn("[Ohjelmasivu](https://areena.yle.fi/2)", content)
+        self.assertIn("Saataville: 3.1.2027 klo 18:00", content)
+        self.assertIn("*Yle Areena*", content)
 
     def test_screening_group_order_and_hall(self):
         payloads = [
