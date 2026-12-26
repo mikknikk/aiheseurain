@@ -1,0 +1,3781 @@
+{
+  "schema_version": "2.0",
+  "topic_id": "muumit",
+  "programs": {
+    "tmdb_id-67575": {
+      "title": "Muumilaakson tarinoita",
+      "media_type": "tv",
+      "original_title": "Tanoshî Mûmin ikka",
+      "year": 1990,
+      "tmdb_id": 67575,
+      "imdb_id": "tt0247117"
+    },
+    "tmdb_id-70617": {
+      "title": "Muumilaakso (ruotsinkielinen versio)",
+      "media_type": "tv",
+      "original_title": "Moominvalley",
+      "year": 2019,
+      "tmdb_id": 70617,
+      "imdb_id": "tt6921882"
+    },
+    "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]": {
+      "title": "Muumipapan urotyöt",
+      "media_type": "tv",
+      "original_title": "The Exploits of Moominpappa – Adventures of a Young Moomin",
+      "year": 2022
+    },
+    "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]": {
+      "title": "Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana",
+      "media_type": "tv",
+      "year": 2026
+    },
+    "tmdb_id-844485": {
+      "title": "Muumipapan urotyöt – erään nuoren muumin seikkailut",
+      "media_type": "movie",
+      "original_title": "The Exploits of Moominpappa – Adventures of a Young Moomin",
+      "year": 2022,
+      "tmdb_id": 844485,
+      "imdb_id": "tt16310682"
+    },
+    "tmdb_id-293271": {
+      "title": "Muumit Rivieralla",
+      "media_type": "movie",
+      "original_title": "Moomins on the Riviera",
+      "year": 2014,
+      "tmdb_id": 293271,
+      "imdb_id": "tt2371399"
+    }
+  },
+  "channels": {
+    "mtv juniori": {
+      "name": "MTV Juniori"
+    },
+    "mtv3": {
+      "name": "MTV3"
+    },
+    "mtv sub": {
+      "name": "MTV Sub"
+    },
+    "nelonen": {
+      "name": "Nelonen"
+    },
+    "yle teema & fem": {
+      "name": "Yle Teema & Fem"
+    }
+  },
+  "broadcasts": {
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T04:00:00+00:00\", null]": {
+      "starts_at": "2026-12-26T06:00:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "fe64f60d-1a97-4b98-9e26-49404f10b68c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T04:25:00+00:00\", null]": {
+      "starts_at": "2026-12-26T06:25:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2eddb141-e3a9-4331-91c3-756e995631e1"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-26T07:15:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "96b19174-590a-4f03-a5c7-3fa6baf3e828"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-26T07:40:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "4529bb4e-b23b-4007-9a46-ca6fe01e6b6c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T06:05:00+00:00\", null]": {
+      "starts_at": "2026-12-26T08:05:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "bb83f693-5c3c-45b4-b201-9c61c8e94b29"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T10:25:00+00:00\", null]": {
+      "starts_at": "2026-12-26T12:25:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "634bc3d4-ee40-4f7b-9f3b-5f94463a8170"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T10:50:00+00:00\", null]": {
+      "starts_at": "2026-12-26T12:50:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "7a29b177-2abd-410b-9d17-f689d0ae44a1"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-26T11:15:00+00:00\", null]": {
+      "starts_at": "2026-12-26T13:15:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "599d64c9-7979-41ca-bf5e-e11b7a76ea1d"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T04:00:00+00:00\", null]": {
+      "starts_at": "2026-12-27T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "9288d7cb-0d0a-4228-8a67-e4f3bd6093e9"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T04:25:00+00:00\", null]": {
+      "starts_at": "2026-12-27T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "7e94d2fd-e515-48ae-80fe-1e71c07151ad"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "173cec4e-5530-4ddc-970a-8fcb1f7c71a0"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2b551586-ae01-48ee-a812-7a5769d8f577"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T06:05:00+00:00\", null]": {
+      "starts_at": "2026-12-27T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c4f23f60-1b6f-4960-807c-dc1cc109cb30"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T10:35:00+00:00\", null]": {
+      "starts_at": "2026-12-27T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "512f4149-9ae6-4347-bda5-28b58057c272"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T11:00:00+00:00\", null]": {
+      "starts_at": "2026-12-27T13:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "32e8eb92-97c8-4bdf-9413-33c39d383c31"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-27T11:25:00+00:00\", null]": {
+      "starts_at": "2026-12-27T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c51a0bdc-2816-4cb9-a5b7-eec164522d6f"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T04:00:00+00:00\", null]": {
+      "starts_at": "2026-12-28T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "20b03051-a68a-4077-ae7c-5f46eda9eb91"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T04:25:00+00:00\", null]": {
+      "starts_at": "2026-12-28T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "52d9dc5c-bf5d-461f-b7d2-c4b9a8d96ed4"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-28T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "0f287813-5d83-45f5-934e-9481aeb3fbd5"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-28T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "ef549976-fd5b-436f-ac4c-87038048a019"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T06:05:00+00:00\", null]": {
+      "starts_at": "2026-12-28T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "03506d5e-06ec-4e03-a022-512e7d36b208"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T10:35:00+00:00\", null]": {
+      "starts_at": "2026-12-28T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "ae62728a-64f7-40c3-a089-497d1a66d093"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T11:00:00+00:00\", null]": {
+      "starts_at": "2026-12-28T13:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8932726a-f25f-4628-94ae-7f2a1a9f0a96"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-28T11:25:00+00:00\", null]": {
+      "starts_at": "2026-12-28T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "72239e09-e656-4240-8b77-2f3e2a9217a1"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-29T04:00:00+00:00\", null]": {
+      "starts_at": "2026-12-29T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "198b3dd7-0f78-4f95-b675-9db1b3b3364c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-29T04:25:00+00:00\", null]": {
+      "starts_at": "2026-12-29T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "82c5fe10-f8e3-4000-81d9-60b8ddd5f541"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-29T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-29T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "389e02a9-5543-42a6-bb00-1308ab4a3314"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-29T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-29T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "6f9f5a0f-dc91-4756-8c98-39bed29eaf56"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-29T06:05:00+00:00\", null]": {
+      "starts_at": "2026-12-29T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "e42e1c2d-edf6-444a-ae92-d7d6a5c9a252"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-30T04:00:00+00:00\", null]": {
+      "starts_at": "2026-12-30T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "9b185653-b473-4b89-8ffb-70af545d1240"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-30T04:25:00+00:00\", null]": {
+      "starts_at": "2026-12-30T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c995a021-a94e-4019-afef-e152bb5e5308"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-30T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-30T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c70ffd6c-6860-424f-b3b8-98f56d735186"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-30T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-30T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "db3d41b7-dc36-4a63-b8af-39ed47b995b4"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-30T06:05:00+00:00\", null]": {
+      "starts_at": "2026-12-30T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "e91ce26e-1e97-4835-8811-556c4895ac38"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-31T04:00:00+00:00\", null]": {
+      "starts_at": "2026-12-31T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "41d6400b-497f-4f2f-9c82-569d06275949"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-31T04:25:00+00:00\", null]": {
+      "starts_at": "2026-12-31T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "91c963b2-035e-41c6-8cd9-8d439c9df496"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-31T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-31T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "89ee6eb5-b97d-45b4-8baf-eb7683cf5b7c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-31T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-31T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "f078d5ee-309b-41d8-bcf2-c3fddf7d3b36"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2026-12-31T06:05:00+00:00\", null]": {
+      "starts_at": "2026-12-31T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "43d6950d-71ef-4a33-b3f8-338329b9f614"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-01T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "36a40ead-4e38-402f-b348-d4b298f8cfb7"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-01T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c61b7105-396f-4340-9be8-41b179024e94"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-01T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "d13ca1e1-d60f-456a-89df-aacdcb2719d0"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-01T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "43bf64ae-c4dc-4777-a5e1-e588a6f80a88"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-01T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8f515050-7514-4ef2-b734-72345b1a404f"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T09:45:00+00:00\", null]": {
+      "starts_at": "2027-01-01T11:45:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "e740909e-0255-4e63-901b-984d8ced7d15"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T10:10:00+00:00\", null]": {
+      "starts_at": "2027-01-01T12:10:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "727f7c9e-e6af-4756-ad02-3f0aaf9437fd"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T10:35:00+00:00\", null]": {
+      "starts_at": "2027-01-01T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8342c6c2-0caf-4b1e-a581-7c44edcb1c57"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T11:00:00+00:00\", null]": {
+      "starts_at": "2027-01-01T13:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "efc61d2a-84c3-4ae8-91b3-569e999f3208"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-01T11:25:00+00:00\", null]": {
+      "starts_at": "2027-01-01T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "28c60aad-547c-4704-9318-360fff6de8b1"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-02T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "f21fac07-ee62-4e94-a6aa-2f4dc29bc664"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-02T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "691da987-f840-4123-8d37-09694e1b61fd"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-02T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "aafc235c-4ccd-48a8-a914-84776eccfe99"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-02T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "60d5a224-a610-4e48-8da8-82f491aac420"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-02T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "d9ac48bf-e8de-4cd3-8494-cf6e4e3da81a"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T09:45:00+00:00\", null]": {
+      "starts_at": "2027-01-02T11:45:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "37bee64c-fe10-45d1-a92e-9e3ba087d6a2"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T10:10:00+00:00\", null]": {
+      "starts_at": "2027-01-02T12:10:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "7feef856-7545-41af-88c5-6251832e2bc0"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T10:35:00+00:00\", null]": {
+      "starts_at": "2027-01-02T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "9abaf79d-75bd-4461-b393-4fcce25147c7"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T11:00:00+00:00\", null]": {
+      "starts_at": "2027-01-02T13:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "d14c3020-c197-42f3-a4bc-8184579dee96"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-02T11:25:00+00:00\", null]": {
+      "starts_at": "2027-01-02T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "1236f54c-0b6a-4fe6-88d3-438164fb0865"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-03T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "f6817892-33a7-4878-a038-d2e73b360280"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-03T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "3422c4fc-db33-4a3b-980e-0163b6f71475"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-03T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8a27acdb-0df7-43c2-a32b-7b68211146c1"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-03T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "886d4434-4b91-439d-a78d-659945ba642a"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-03T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "efca6b3e-22c4-4224-9931-f96cb4f61a04"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T09:45:00+00:00\", null]": {
+      "starts_at": "2027-01-03T11:45:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "1054fb34-a2c3-4a0c-a628-fcd23271159a"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T10:10:00+00:00\", null]": {
+      "starts_at": "2027-01-03T12:10:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2f9adbd6-6803-4d60-9298-75f44e0a4aa5"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T10:35:00+00:00\", null]": {
+      "starts_at": "2027-01-03T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "ca67db11-8b0b-46db-9807-54b969b2e70c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T11:00:00+00:00\", null]": {
+      "starts_at": "2027-01-03T13:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "41d71b2c-f960-4fb0-b930-c515b827a7ab"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-03T11:25:00+00:00\", null]": {
+      "starts_at": "2027-01-03T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "f856ab20-9b54-4c04-ba20-6c2164ebc087"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-04T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-04T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "0bc68882-d21c-4193-9b59-c1a57941d117"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-04T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-04T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "a2a9fa89-78d7-4b53-a982-3f26df236239"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-04T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-04T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "5dea0c2e-cb2b-4e99-833c-af9ea31502d6"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-04T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-04T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "d7a2be29-ce24-41f9-b8fb-4be3f399e850"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-04T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-04T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "b245721c-5cbe-4829-b56a-8e29d86b2887"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-05T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-05T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "d53a400e-ec81-402a-9bd7-2df9fa69882c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-05T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-05T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "4ec90340-543b-4f3f-b463-8fda647ff093"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-05T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-05T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "3624f5ce-9b21-45aa-9e8f-a40dac2855a4"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-05T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-05T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2330f7ed-141c-401c-8870-661648cced1b"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-05T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-05T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "e3900f23-fd0d-43c8-af7a-7782388acecd"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-06T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-06T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2a6078f5-994f-4803-9bfa-7f732dbb1e2a"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-06T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-06T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2e958d0f-0831-4a4e-be71-e7b2a568d172"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-06T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-06T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "b1c4b678-fa75-4115-926a-879c70366140"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-06T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-06T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "29090d30-bb3d-4452-bd25-e08cd2ec113d"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-06T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-06T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "30914317-d536-4bce-91f2-efe36c673f62"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T04:00:00+00:00\", null]": {
+      "starts_at": "2027-01-07T06:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "6b5a95d0-b57b-48c6-b79a-20dae2464a8d"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T04:25:00+00:00\", null]": {
+      "starts_at": "2027-01-07T06:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "32dcdc12-b709-42ad-832f-9c9afcafb4d3"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-07T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "f2075008-61a1-446d-8b79-016d46f41c6d"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-07T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "1f0d39c5-19a4-40bd-a768-02e9e7434fd6"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-07T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "250c5e10-b51b-472e-8d02-43ca74bff845"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T09:45:00+00:00\", null]": {
+      "starts_at": "2027-01-07T11:45:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "14689476-3c65-4913-b167-f1b3570273d2"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T10:10:00+00:00\", null]": {
+      "starts_at": "2027-01-07T12:10:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "41bd50c6-7a03-4db0-bef4-af32d177b643"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T10:35:00+00:00\", null]": {
+      "starts_at": "2027-01-07T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "e2afb575-f44a-40a5-81e7-93763da64dbc"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T11:00:00+00:00\", null]": {
+      "starts_at": "2027-01-07T13:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "07453a06-1d1c-42bb-b86c-b1e153620413"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-07T11:25:00+00:00\", null]": {
+      "starts_at": "2027-01-07T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c8bdd571-fa4e-4407-955c-fae3d0819de6"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-08T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-08T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "e4f4f032-76a3-4950-af83-ca0f44f2d3cc"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-08T10:35:00+00:00\", null]": {
+      "starts_at": "2027-01-08T12:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv-juniori/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "eb15ee4f-2ea9-45b8-bcde-72e882f6813c"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2026-12-26T05:00:00+00:00\", null]": {
+      "starts_at": "2026-12-26T07:00:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv3/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "875a913b-aab3-427c-ad96-c5ad4da05db1"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2026-12-26T05:25:00+00:00\", null]": {
+      "starts_at": "2026-12-26T07:25:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv3/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "ff46bc24-3c33-42aa-8f85-d25c57e71b40"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2026-12-27T05:05:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv3/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "354c04ca-47cd-4372-9704-091cea0f8541"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2026-12-27T05:25:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv3/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "7c03f815-766c-4ab3-b61a-752bfdd6944d"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2027-01-03T04:20:00+00:00\", null]": {
+      "starts_at": "2027-01-03T06:20:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv3/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "8764274d-ea81-4359-8dc0-111f1ed0339c"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2027-01-03T04:45:00+00:00\", null]": {
+      "starts_at": "2027-01-03T06:45:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/mtv3/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "6a93de7d-9674-4456-8823-cc66400bec9a"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2026-12-26T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-26T07:15:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "292a38fe-3df9-41a5-b4b4-38c360952c97"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2026-12-26T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-26T07:40:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "7ea7a317-d099-4665-8b10-09cbd218758c"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2026-12-27T05:15:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "e58505e5-baf9-4883-bc67-92bd5dfd5a79"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2026-12-27T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "7bf836cb-b9d9-472e-9943-12b2cfdec957"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2026-12-28T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-28T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "b774affb-e794-480d-84ed-26dd7d51185f"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2027-01-01T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-01T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "1326425b-72ae-46f5-afcc-a68e6295e9ca"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2027-01-01T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-01T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "a66ba5c4-eead-4fb3-8ad2-508565e447fa"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2027-01-02T05:15:00+00:00\", null]": {
+      "starts_at": "2027-01-02T07:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "68ba54db-9ea6-4bf6-aed7-fa10ec005387"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2027-01-07T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-07T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "5eb74604-bcec-41e5-859b-33e06850db08"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2027-01-07T06:05:00+00:00\", null]": {
+      "starts_at": "2027-01-07T08:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "9fef9e9d-f11a-4a5a-a193-5f49dee61276"
+    },
+    "[\"tmdb_id-67575\", \"mtv sub\", \"2027-01-08T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-08T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/sub/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv sub",
+      "broadcast_id": "b56f4de4-273b-4d22-8086-8f250d986dfa"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2026-12-26T04:10:00+00:00\", null]": {
+      "starts_at": "2026-12-26T06:10:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "177ff3a3-c4e6-4510-a9eb-0160c280c443"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2026-12-26T04:35:00+00:00\", null]": {
+      "starts_at": "2026-12-26T06:35:00+02:00",
+      "ends_at": null,
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "a73bb9c6-8b28-4073-959a-bd9b58b73fb3"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2026-12-27T04:15:00+00:00\", null]": {
+      "starts_at": "2026-12-27T06:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "f4092053-a760-4344-abdf-0966d0f29534"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2026-12-27T04:35:00+00:00\", null]": {
+      "starts_at": "2026-12-27T06:35:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "97e3f429-90ad-4a39-aec9-84d163cdabb0"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2026-12-28T04:05:00+00:00\", null]": {
+      "starts_at": "2026-12-28T06:05:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "1529bd6b-a830-4587-ba51-148a602b4d46"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2026-12-28T04:30:00+00:00\", null]": {
+      "starts_at": "2026-12-28T06:30:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "5ca83c40-fdff-4062-8327-9d0479ed4e07"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2027-01-01T04:15:00+00:00\", null]": {
+      "starts_at": "2027-01-01T06:15:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tvohjelmattanaan.fi/kanava/nelonen/"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "d6f71e00-db4a-4e06-8265-3f1dbc1bda1c"
+    },
+    "[\"tmdb_id-70617\", \"yle teema & fem\", \"2026-12-26T07:13:00+00:00\", \"Kausi 3, jakso 7/13 – Talvisia salaisuuksia\"]": {
+      "starts_at": "2026-12-26T09:13:00+02:00",
+      "ends_at": "2026-12-26T09:35:00+02:00",
+      "status": "completed",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Kausi 3, jakso 7/13 – Talvisia salaisuuksia",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/muumilaakso"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "784fbb08-092c-4bab-b417-bce282a3b350"
+    },
+    "[\"tmdb_id-70617\", \"yle teema & fem\", \"2026-12-28T07:13:00+00:00\", \"Kausi 1, jakso 13/13 – Taikatalvi\"]": {
+      "starts_at": "2026-12-28T09:13:00+02:00",
+      "ends_at": "2026-12-28T09:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Kausi 1, jakso 13/13 – Taikatalvi",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/muumilaakso"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "ed02c165-7c34-40fe-91d6-1aa034e79b4d"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"yle teema & fem\", \"2027-01-02T05:40:00+00:00\", \"Jakso 1/3 – Ensimmäinen ystäväni\"]": {
+      "starts_at": "2027-01-02T07:40:00+02:00",
+      "ends_at": "2027-01-02T08:06:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 1/3 – Ensimmäinen ystäväni",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/ohjelma/muumipapan-urotyot-eraan-nuoren-muumin-seikkailut"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "fc83d508-eaec-457f-82ac-e204f0bc634f"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"yle teema & fem\", \"2027-01-02T06:06:00+00:00\", \"Jakso 2/3 – Kuinka perustin siirtokunnan\"]": {
+      "starts_at": "2027-01-02T08:06:00+02:00",
+      "ends_at": "2027-01-02T08:39:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 2/3 – Kuinka perustin siirtokunnan",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/ohjelma/muumipapan-urotyot-eraan-nuoren-muumin-seikkailut"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "e23403f2-03ae-443c-9eee-54ff67998975"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"yle teema & fem\", \"2027-01-02T06:39:00+00:00\", \"Jakso 3/3 – Elämäni rakkaus saapui simpukankuorella\"]": {
+      "starts_at": "2027-01-02T08:39:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 3/3 – Elämäni rakkaus saapui simpukankuorella",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/ohjelma/muumipapan-urotyot-eraan-nuoren-muumin-seikkailut"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "3d9268f2-fa3c-4886-83e6-5a7b21cbb3bf"
+    },
+    "[\"tmdb_id-70617\", \"yle teema & fem\", \"2027-01-03T05:40:00+00:00\", \"Kausi 3, jakso 8/13 – Yksinäisten vuorten seikkailu\"]": {
+      "starts_at": "2027-01-03T07:40:00+02:00",
+      "ends_at": "2027-01-03T08:03:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Kausi 3, jakso 8/13 – Yksinäisten vuorten seikkailu",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/muumilaakso"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "d9eda31f-2e74-4374-9601-1671a53d2cfa"
+    },
+    "[\"tmdb_id-70617\", \"yle teema & fem\", \"2027-01-03T06:03:00+00:00\", \"Kausi 4, jakso 8/13 – Hyytävä kylmyys\"]": {
+      "starts_at": "2027-01-03T08:03:00+02:00",
+      "ends_at": "2027-01-03T08:25:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Kausi 4, jakso 8/13 – Hyytävä kylmyys",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/muumilaakso"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "0729a8d4-8d05-460d-90b3-e839e54d1cc0"
+    },
+    "[\"tmdb_id-70617\", \"yle teema & fem\", \"2027-01-10T16:00:00+00:00\", \"Kausi 1, jakso 1/13 – Pikku Myy tuli taloon\"]": {
+      "starts_at": "2027-01-10T18:00:00+02:00",
+      "ends_at": "2027-01-10T18:22:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Kausi 1, jakso 1/13 – Pikku Myy tuli taloon",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/muumilaakso"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "c8530161-7c7e-4666-9586-18fe17754137"
+    }
+  },
+  "streaming_services": {
+    "mtv-katsomo": {
+      "service_id": "mtv-katsomo",
+      "name": "MTV Katsomo",
+      "operator": "MTV Oy",
+      "url": "https://www.mtv.fi"
+    },
+    "yle-areena": {
+      "service_id": "yle-areena",
+      "name": "Yle Areena",
+      "operator": "Yle",
+      "url": "https://areena.yle.fi"
+    },
+    "ruutu": {
+      "service_id": "ruutu",
+      "name": "Ruutu",
+      "operator": "Sanoma Media Finland",
+      "url": "https://www.ruutu.fi"
+    }
+  },
+  "streaming": {
+    "[\"tmdb_id-67575\", \"mtv-katsomo\", \"\", null, \"https://www.mtv.fi/kaikki-ohjelmat?genre=Lastenohjelmat&hidePlus=true\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "urls": {
+        "program": "https://www.mtv.fi/kaikki-ohjelmat?genre=Lastenohjelmat&hidePlus=true",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.mtv.fi/ohjelmat/lastenohjelmat"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "mtv-katsomo",
+      "streaming_id": "dfb0fd81-1c80-4464-8dab-21829b2b2f67"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"mtv-katsomo\", \"\", \"Jakso 1/3 – Ensimmäinen ystäväni\", \"https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 1/3 – Ensimmäinen ystäväni",
+      "urls": {
+        "program": "https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "service_id": "mtv-katsomo",
+      "streaming_id": "ab50e775-a385-44dd-8615-d97bf6097744"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"mtv-katsomo\", \"\", \"Jakso 2/3 – Minä perustan siirtokunnan\", \"https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 2/3 – Minä perustan siirtokunnan",
+      "urls": {
+        "program": "https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "service_id": "mtv-katsomo",
+      "streaming_id": "b6196935-c6a7-4c43-bdb3-122e314890d4"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"mtv-katsomo\", \"\", \"Jakso 3/3 – Elämäni rakkaus saapuu simpukankuorella\", \"https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 3/3 – Elämäni rakkaus saapuu simpukankuorella",
+      "urls": {
+        "program": "https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.mtv.fi/ohjelma/9e2889f4683d60440e12/muumipapan-urotyot"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "service_id": "mtv-katsomo",
+      "streaming_id": "82e6723f-b03e-4638-89e2-2d9f314b98f1"
+    },
+    "[\"tmdb_id-70617\", \"yle-areena\", \"\", null, \"https://areena.yle.fi/1-4529479\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "urls": {
+        "program": "https://areena.yle.fi/1-4529479",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-4529479"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "service_id": "yle-areena",
+      "streaming_id": "b1332e24-1ac5-4438-a5d7-d2cfdacc173d"
+    },
+    "[\"tmdb_id-70617\", \"yle-areena\", \"\", null, \"https://areena.yle.fi/1-70475890\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "urls": {
+        "program": "https://areena.yle.fi/1-70475890",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-70475890"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "service_id": "yle-areena",
+      "streaming_id": "b3a248e3-3c48-47c6-a70b-d5d4b8b0b703"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 1\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 1",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "19fa2a0e-38d4-40d4-a63b-a9b99ab68904"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 2\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 2",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "78323e7d-caf3-49b2-9c36-fa2dc62b657f"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 3\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 3",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "6bda3e95-70f2-4a4d-b608-1429b3372355"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 4\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 4",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "d431b201-7296-436e-9a7d-3343072f67c3"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 5\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 5",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "5cbfafa5-d625-4e1b-99d2-35e5e598b1f4"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 6\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 6",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "0cb67ec6-945b-4989-a387-bb26f7e9b576"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 7\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 7",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "6f3dbf66-846b-4362-bca1-bfd513e91f85"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 8\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 8",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "a1555046-48f9-41e2-88e6-57ad60ee60ee"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\\\", 2026]\", \"yle-areena\", \"\", \"Jakso 9\", \"https://areena.yle.fi/1-77098903\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 9",
+      "urls": {
+        "program": "https://areena.yle.fi/1-77098903",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-77098903"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumipeikko ja pyrstötähti Tove Janssonin lukemana ja kuvittamana\", 2026]",
+      "service_id": "yle-areena",
+      "streaming_id": "321b0a1e-a981-4ca7-a8ff-04726d78a771"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"yle-areena\", \"\", \"Jakso 1/3 – Ensimmäinen ystäväni\", \"https://areena.yle.fi/1-63086397\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 1/3 – Ensimmäinen ystäväni",
+      "urls": {
+        "program": "https://areena.yle.fi/1-63086397",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-63086397"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "service_id": "yle-areena",
+      "streaming_id": "c629b07f-e398-478c-98ba-ba36b74b1ddb"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"yle-areena\", \"\", \"Jakso 2/3 – Kuinka perustin siirtokunnan\", \"https://areena.yle.fi/1-63086397\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 2/3 – Kuinka perustin siirtokunnan",
+      "urls": {
+        "program": "https://areena.yle.fi/1-63086397",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-63086397"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "service_id": "yle-areena",
+      "streaming_id": "5e3f9b89-6c75-4403-95e4-a138a7c297cb"
+    },
+    "[\"[\\\"tv\\\", \\\"The Exploits of Moominpappa – Adventures of a Young Moomin\\\", 2022]\", \"yle-areena\", \"\", \"Jakso 3/3 – Elämäni rakkaus saapui simpukankuorella\", \"https://areena.yle.fi/1-63086397\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 3/3 – Elämäni rakkaus saapui simpukankuorella",
+      "urls": {
+        "program": "https://areena.yle.fi/1-63086397",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-63086397"
+        }
+      ],
+      "program_id": "[\"tv\", \"The Exploits of Moominpappa – Adventures of a Young Moomin\", 2022]",
+      "service_id": "yle-areena",
+      "streaming_id": "7b9edb8f-1bab-4970-9826-2d3921d77e61"
+    },
+    "[\"tmdb_id-844485\", \"yle-areena\", \"\", null, \"https://areena.yle.fi/1-50387018\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "urls": {
+        "program": "https://areena.yle.fi/1-50387018",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-50387018"
+        }
+      ],
+      "program_id": "tmdb_id-844485",
+      "service_id": "yle-areena",
+      "streaming_id": "9d29a693-caa7-4dda-b10c-792ac02d8464"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 1\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-03-26T04:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 1",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "c29fe1f0-1859-4631-87ff-2be81d462b5f"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 2\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-03-29T04:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 2",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "6cdc1d73-d9e2-4285-9160-2f38d88f63d8"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 3\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-03-30T04:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 3",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "56f695d0-03f5-4880-aa05-f0ca1a77aaf2"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 4\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-03-31T04:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 4",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "caafde5b-336c-489f-9298-cd69b73338f7"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 5\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-01T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 5",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "10b83d03-6862-4e57-a8ee-8dc837d54cd6"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 6\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-02T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 6",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "2cd8b4bf-0198-4170-8228-57bd3c7664e9"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 7\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-05T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 7",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "a0a396fe-bce3-4e0c-9aab-afe061ade199"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 8\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-06T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 8",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "404cc074-6f32-4b33-987c-1c78a2a5bf2d"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 9\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-07T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 9",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "f8977c6d-b461-4122-b000-1c39f4ce1f2a"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 10\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-08T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 10",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "08d60f3e-a644-415d-8883-29e04a5ce8b6"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 11\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-09T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 11",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "364b2e89-f1f3-4e5f-b714-09feb27543c6"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 12\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-12T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 12",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "2e4eb406-27ca-4ee9-bfd6-f2caee42864e"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 13\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-13T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 13",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "c1d174f6-0cdc-4e97-97b6-98875273dedf"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 14\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-14T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 14",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "ef710bbc-4bbf-4563-b30c-83f171a3c1e8"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 15\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": "2027-04-15T03:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 15",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "99356e98-fe3b-4869-8f90-fc876a5e6cda"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 16\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 16",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "f6103534-dafa-4fc7-8e0f-7a9985876ed2"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 17\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 17",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "8bd31fea-5457-4f6a-969f-36fed46d8a0f"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 18\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 18",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "b0802b96-1f47-47a7-8e3d-ed608e706049"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 19\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 19",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "3415fad6-c5a2-44d2-ab29-f15190fa15c0"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 20\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 20",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "c656bdb7-ea0e-44f2-b979-c184ce6e4432"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 21\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 21",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "777451bb-7170-4d47-bea2-94441ce8fd7d"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 22\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 22",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "e4b9b543-a2e5-45c1-951e-53be07862df2"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 23\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 23",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "050dba2e-032d-467f-86e1-4a2ae101e235"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 24\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 24",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "4a897fed-cbf3-46ad-bdaf-c97879fce6ea"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 25\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 25",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "4fc83052-5f6a-4875-a83d-5239c3784a5a"
+    },
+    "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 26\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": "Jakso 26",
+      "urls": {
+        "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "service_id": "ruutu",
+      "streaming_id": "eb3e4a9e-705f-4d4f-8c5d-9453850397c8"
+    },
+    "[\"tmdb_id-293271\", \"ruutu\", \"100156464\", null, \"https://www.ruutu.fi/video/100156464\"]": {
+      "source_id": "100156464",
+      "available_from": "2026-05-31T21:00:00+00:00",
+      "available_until": null,
+      "observed_at": "2026-12-27T00:31:44+02:00",
+      "episode": null,
+      "urls": {
+        "program": "https://www.ruutu.fi/video/100156464",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://www.ruutu.fi/video/100156464"
+        }
+      ],
+      "program_id": "tmdb_id-293271",
+      "service_id": "ruutu",
+      "streaming_id": "3c94475e-742f-4092-9d1b-0cfd0cbd171c"
+    }
+  },
+  "monitor_id": "muumit_tv-monitor"
+}
