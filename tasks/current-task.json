@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tolkien_event-monitor",
+  "monitor_id": "tolkien_screening-monitor",
   "topic_id": "tolkien",
-  "task_type_id": "event-monitor",
+  "task_type_id": "screening-monitor",
   "profiles": [],
   "period_start": null,
-  "activated_at": "2026-12-26T07:19:48+02:00",
-  "task_id": "tolkien_event-monitor--20261226T071948+0200-075fd11d"
+  "activated_at": "2026-12-26T07:21:23+02:00",
+  "task_id": "tolkien_screening-monitor--20261226T072123+0200-bb9d92e3"
 }
