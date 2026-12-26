@@ -15,23 +15,19 @@ from zoneinfo import ZoneInfo
 
 DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
-        "**Uusia TV-esityksiä**\n"
+        "**TV-esitykset ja suoratoistosisällöt**\n"
         "{{#programs}}**{{title}}**\n"
         "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
         "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
         "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
         "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
-        "{{/broadcasts}}{{/programs}}"
-    ),
-    "tv-streaming-created": (
-        "**Uutta suoratoistossa**\n"
-        "{{#programs}}**{{title}}**\n"
-        "{{#items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
+        "{{/broadcasts}}"
+        "{{#streaming_items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
         "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
         "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
         "{{#streaming.urls.program}} · [Ohjelmasivu]({{streaming.urls.program}}){{/streaming.urls.program}}"
         "{{#streaming.urls.streaming}} · [Katso]({{streaming.urls.streaming}}){{/streaming.urls.streaming}}\n"
-        "{{/items}}{{/programs}}"
+        "{{/streaming_items}}{{/programs}}"
     ),
     "publication-created": (
         "**Uusi julkaisu**\n"
@@ -499,16 +495,31 @@ def broadcast_context(payloads):
     for payload in payloads:
         item = event_context(payload)
         program = item.get("program") or {}
+        streaming = item.get("streaming") or {}
         title = str(program.get("title") or payload.get("program_id") or "Ohjelma")
-        key = str(payload.get("program_id") or program.get("id") or title)
-        entry = programs.setdefault(key, {"title": title, "program": program, "broadcasts": []})
-        entry["broadcasts"].append(item)
+        key = str(payload.get("program_id") or streaming.get("program_id") or program.get("id") or title)
+        entry = programs.setdefault(key, {
+            "title": title, "program": program, "broadcasts": [], "streaming_items": []
+        })
+        if streaming:
+            streaming = dict(streaming)
+            streaming["available_from_display"] = notification_datetime(streaming.get("available_from"))
+            streaming["available_until_display"] = notification_datetime(streaming.get("available_until"))
+            item["streaming"] = streaming
+            entry["streaming_items"].append(item)
+        else:
+            entry["broadcasts"].append(item)
     ordered = sorted(programs.values(), key=lambda p: p["title"].casefold())
     for program in ordered:
         program["broadcasts"].sort(key=lambda b: str((b.get("broadcast") or {}).get("starts_at") or ""))
+        program["streaming_items"].sort(key=lambda x: (
+            str((x.get("service") or {}).get("name") or "").casefold(),
+            str((x.get("streaming") or {}).get("available_from") or "")
+        ))
     first = payloads[0] if payloads else {}
     return {"programs": ordered, "count": len(payloads), "topic_id": first.get("topic_id", ""),
             "task_type_id": first.get("task_type_id", "")}
+
 
 def notification_datetime(value):
     if not value:
@@ -523,32 +534,11 @@ def notification_datetime(value):
 
 
 def streaming_context(payloads):
-    programs = {}
-    for payload in payloads:
-        item = dict(payload)
-        streaming = dict(item.get("streaming") or {})
-        streaming["available_from_display"] = notification_datetime(streaming.get("available_from"))
-        streaming["available_until_display"] = notification_datetime(streaming.get("available_until"))
-        item["streaming"] = streaming
-        program = item.get("program") or {}
-        title = str(program.get("title") or "Ohjelma")
-        key = str(item.get("program_id") or streaming.get("program_id") or program.get("id") or title)
-        entry = programs.setdefault(key, {"title": title, "program": program, "items": []})
-        entry["items"].append(item)
-    ordered = sorted(programs.values(), key=lambda p: p["title"].casefold())
-    for program in ordered:
-        program["items"].sort(key=lambda x: (
-            str((x.get("service") or {}).get("name") or "").casefold(),
-            str((x.get("streaming") or {}).get("available_from") or "")
-        ))
-    return {"programs": ordered, "count": len(payloads)}
-
+    return broadcast_context(payloads)
 
 def render_notification(kind, payloads, templates):
-    if kind == "tv-broadcast-created":
-        return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), broadcast_context(payloads))
-    if kind == "tv-streaming-created":
-        return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), streaming_context(payloads))
+    if kind in ("tv-broadcast-created", "tv-streaming-created"):
+        return render_template(templates.get("tv-broadcast-created", DEFAULT_TEMPLATES["tv-broadcast-created"]), broadcast_context(payloads))
     if kind == "screening-created":
         context = screening_context(payloads)
         return render_template(templates.get(kind, DEFAULT_TEMPLATES[kind]), context)
@@ -613,9 +603,7 @@ def main():
         groups = {}
         for ident, key, channel, raw in rows:
             payload = json.loads(raw)
-            if key.startswith("tv-streaming-created:"):
-                group = ("tv-streaming-created", channel, payload.get("topic_id"))
-            elif key.startswith("tv-broadcast-created:"):
+            if key.startswith("tv-streaming-created:") or key.startswith("tv-broadcast-created:"):
                 group = ("tv-broadcast-created", channel, payload.get("topic_id"))
             elif key.startswith("screening-created:"):
                 group = ("screening-created", channel, payload.get("topic_id"))
@@ -630,26 +618,6 @@ def main():
             if kind == "publication-created":
                 # Exactly one Discord message for each new publication.
                 chunks = [[item] for item in items]
-            elif kind == "tv-streaming-created":
-                programs = {}
-                for item in items:
-                    p = item[2]
-                    program = p.get("program") or {}
-                    key = str(p.get("program_id") or (p.get("streaming") or {}).get("program_id") or program.get("id") or program.get("title") or "")
-                    programs.setdefault(key, []).append(item)
-                current = []
-                for key in sorted(programs, key=lambda k: str((programs[k][0][2].get("program") or {}).get("title") or k).casefold()):
-                    part = programs[key]
-                    if current and len(render_notification(kind, [x[2] for x in current + part], templates)) > 1900:
-                        chunks.append(current)
-                        current = []
-                    for item in part:
-                        if current and len(render_notification(kind, [x[2] for x in current + [item]], templates)) > 1900:
-                            chunks.append(current)
-                            current = []
-                        current.append(item)
-                if current:
-                    chunks.append(current)
             elif kind == "tv-broadcast-created":
                 programs = {}
                 for item in items:
