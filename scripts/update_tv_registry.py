@@ -157,7 +157,7 @@ def main():
     parser.add_argument("--delivery", type=Path, required=True)
     parser.add_argument("--topic", required=True)
     parser.add_argument("--root", type=Path, default=Path("data"))
-    parser.add_argument("--monitor-id", required=True)
+    parser.add_argument("--monitor-id")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.topic):
         raise ValueError("Invalid topic")
@@ -167,9 +167,10 @@ def main():
     target = args.root / args.topic / "tv-broadcasts.json"
     registry = json.loads(target.read_text(encoding="utf-8")) if target.exists() else empty(args.topic)
     updated = merge(json.loads(args.delivery.read_text(encoding="utf-8")), registry, args.topic)
-    if not args.monitor_id or not re.fullmatch(r"[A-Za-z0-9._-]+", args.monitor_id):
+    monitor_id = args.monitor_id or (args.topic + "_tv-monitor")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", monitor_id):
         raise ValueError("Invalid monitor_id")
-    updated["monitor_id"] = args.monitor_id
+    updated["monitor_id"] = monitor_id
     target.parent.mkdir(parents=True, exist_ok=True)
     temp = target.with_suffix(".json.tmp")
     temp.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
