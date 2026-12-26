@@ -40,8 +40,8 @@ Molemmat taulukot ovat valinnaisia, mutta jos ne ilmoitetaan, niiden on oltava J
     "title": "Ohjelman nimi",
     "original_title": null,
     "year": null,
-    "tmdb_id": null,
-    "imdb_id": null
+    "tmdb_id": 12345,
+    "imdb_id": "tt1234567"
   },
   "channel": {"name": "Kanavan nimi"},
   "starts_at": "2027-01-02T18:00:00+02:00",
@@ -99,6 +99,8 @@ Suoratoistokenttien vaatimukset:
 - Älä kopioi palvelun koko katalogia. Raportoi vain tehtävän aiheeseen liittyvät ohjelmat.
 
 ## Aikavyöhyke, tunnisteet ja raportin esitystapa
+
+Selvitä ohjelmalle mahdollisuuksien mukaan TMDB- ja IMDb-tunnisteet ensisijaisista tietokannoista tai luotettavista ohjelmatiedoista. Lisää `program.tmdb_id` numeerisena TMDB-elokuvan tai TV-sarjan tunnisteena ja `program.imdb_id` IMDb:n `tt...`-tunnisteena sekä lineaarisiin lähetyksiin että suoratoistosisältöihin. Tunnista myös alkuperäisnimi ja julkaisuvuosi, jos ne auttavat varmistamaan oikean osuman. Älä koskaan arvaa tunnistetta tai valitse samannimistä väärää teosta; epävarmassa tapauksessa käytä `null`-arvoa. Rekisteri yhdistää ohjelmat näiden tunnisteiden perusteella ja täydentää aiempaa ohjelmatietoa, kun luotettava tunniste löytyy myöhemmässä toimituksessa.
 
 Käytä kaikissa aikaleimoissa `Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
 
