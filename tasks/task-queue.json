@@ -1,12 +1,5 @@
 [
   {
-    "topic_id": "taylor-swift",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-25T07:32:10+02:00",
-    "monitor_id": "taylor-swift_news-report"
-  },
-  {
     "topic_id": "gurmeet-ram-rahim",
     "task_type_id": "news-report",
     "profiles": [],
@@ -121,5 +114,12 @@
     "profiles": [],
     "period_start": "2026-12-26T06:45:28+02:00",
     "monitor_id": "euroviisut_news-report"
+  },
+  {
+    "topic_id": "tokusatsu",
+    "task_type_id": "review",
+    "profiles": [],
+    "period_start": null,
+    "monitor_id": "tokusatsu_review"
   }
 ]
