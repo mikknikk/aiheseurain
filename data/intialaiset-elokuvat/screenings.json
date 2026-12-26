@@ -80,7 +80,7 @@
     "kino-myyri--vantaa": {
       "name": "Kino Myyri",
       "municipality": "Vantaa",
-      "address": "Kinorinne 6, 01600 Vantaa",
+      "address": "Kinorinne 6, 01600 Vantaa, Finland",
       "region": "Pääkaupunkiseutu"
     },
     "kino-kilta--turku": {
@@ -99,7 +99,7 @@
       "name": "Finnkino Kinopalatsi",
       "screen": "Sali 9",
       "municipality": "Helsinki",
-      "address": "Kaisaniemenkatu 2, 00100 Helsinki",
+      "address": "Kaisaniemenkatu 2, 00100 Helsinki, Finland",
       "region": "Pääkaupunkiseutu"
     }
   },
@@ -972,10 +972,20 @@
           "url": "https://www.themoviedb.org/movie/1504729",
           "type": "other",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/kino-myyri-vantaa/",
+          "type": "other",
+          "accessed_at": "2026-12-26T07:05:12+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/checkout/10bbfbf0-e45c-48a6-8ff8-15f2a5761b9b/",
+          "type": "ticketing",
+          "accessed_at": "2026-12-26T07:05:12+02:00"
         }
       ],
-      "observed_at": "2026-12-23T20:03:14+02:00",
-      "notes": "Näytös oli jo aiemmin raportoitu; nykyinen Kino Myyrin ohjelmistosivu vahvistaa edelleen ajan ja kielitiedot.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu näytös vahvistettu uudelleen Kino Myyrin omalta sivulta sekä Valkokankaan ja Leffavuoron ohjelmistoista. Puhekieli malajalam, tekstitys englanti.",
       "film_id": "tmdb-1504729",
       "venue_id": "kino-myyri--vantaa",
       "hall_id": null,
@@ -983,19 +993,19 @@
         "screening": "https://kinomyyri.fi/film/athimanoharam/",
         "ticket": "https://kinomyyri.fi/checkout/10bbfbf0-e45c-48a6-8ff8-15f2a5761b9b/"
       },
-      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "source_screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992",
+      "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-25T17:30:00+00:00\"]": {
-      "starts_at": "2026-12-25T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-25T19:30:00+02:00",
+      "status": "completed",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1016,10 +1026,15 @@
           "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18687",
           "type": "ticketing",
           "accessed_at": "2026-12-23T20:03:14+02:00"
+        },
+        {
+          "url": "https://leffajat.fi/elokuva/king/",
+          "type": "other",
+          "accessed_at": "2026-12-26T07:05:12+02:00"
         }
       ],
-      "observed_at": "2026-12-23T20:03:14+02:00",
-      "notes": "Näytös oli jo aiemmin raportoitu. Leffavuoro vahvistaa salin 10 ja Finnkinon näytöstunnisteen 1100-18687.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu näytös on nyt mennyt; status päivitetty scheduled-tilasta completed-tilaan. Finnkino ja Kinoafisha näyttävät ajan 19:30 ja salin 10. Leffa-ajat näyttää kellonajaksi 18:30, joten ristiriidassa on noudatettu teatterin omaa ohjelmistoa ja Kinoafishaa.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1027,20 +1042,19 @@
         "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18687"
       },
-      "source_screening_id": "1100-18687",
-      "screening_id": "b7bf6dc3-82ef-474c-b6de-ed250430805a",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "source_screening_id": "b7bf6dc3-82ef-474c-b6de-ed250430805a",
+      "screening_id": "b7bf6dc3-82ef-474c-b6de-ed250430805a"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-31T16:00:00+00:00\"]": {
-      "starts_at": "2026-12-31T18:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-31T18:00:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1053,8 +1067,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-23T20:03:14+02:00",
-      "notes": "Näytös oli jo aiemmin raportoitu; nykyinen Kinoafisha-listaus näyttää edelleen 31.12. klo 18.00.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Uusi havainto 26.12.2026: Kinoafishan ajantasainen Helsinki-ohjelmisto listaa 31.12. klo 18:00 näytöksen. Teatterin näytöstunnistetta, salia tai erillistä lipunmyyntilinkkiä ei saatu varmennettua; pysyvää lähdetunnistetta ei ole, joten screening_id jätetty null-arvoon.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1062,19 +1076,18 @@
         "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
         "ticket": null
       },
-      "screening_id": "29a3e9fd-044e-4e29-a84a-deeaa8a23f54",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "29a3e9fd-044e-4e29-a84a-deeaa8a23f54"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-26T17:45:00+00:00\"]": {
-      "starts_at": "2026-12-26T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-26T19:45:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1095,10 +1108,15 @@
           "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18747",
           "type": "ticketing",
           "accessed_at": "2026-12-23T20:03:14+02:00"
+        },
+        {
+          "url": "https://leffajat.fi/elokuva/king/",
+          "type": "other",
+          "accessed_at": "2026-12-26T07:05:12+02:00"
         }
       ],
-      "observed_at": "2026-12-23T20:03:14+02:00",
-      "notes": "Näytös oli jo aiemmin raportoitu, mutta sali ja Finnkinon näytöstunniste vahvistuivat nyt. Tunniste 1100-18747.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu näytös; sali tarkentui Sali 9:ksi. Kinoafisha ja Leffavuoro ilmoittavat 19:45 ja Sali 9; Leffa-ajat näyttää 18:45. Aikaan on valittu kahden muun ajantasaisen lähteen yhteinen tieto. Finnkinon näytöstunniste 1100-18747.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1106,20 +1124,19 @@
         "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18747"
       },
-      "source_screening_id": "1100-18747",
-      "screening_id": "024dcf94-e6d5-406b-be30-2004e613ee5a",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "source_screening_id": "024dcf94-e6d5-406b-be30-2004e613ee5a",
+      "screening_id": "024dcf94-e6d5-406b-be30-2004e613ee5a"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-27T17:45:00+00:00\"]": {
-      "starts_at": "2026-12-27T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-27T19:45:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1130,10 +1147,20 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/en/theatre/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2026-12-26T07:05:12+02:00"
+        },
+        {
+          "url": "https://leffajat.fi/elokuva/king/",
+          "type": "other",
+          "accessed_at": "2026-12-26T07:05:12+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu näytös tarkistettu uudelleen. Kinoafisha ja Leffavuoro näyttävät 19:45, Sali 9; Leffa-ajat näyttää 18:45.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1142,19 +1169,18 @@
         "ticket": null
       },
       "source_screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
-      "screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-28T17:45:00+00:00\"]": {
-      "starts_at": "2026-12-28T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-28T19:45:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1167,8 +1193,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1177,19 +1203,18 @@
         "ticket": null
       },
       "source_screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d",
-      "screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-29T17:45:00+00:00\"]": {
-      "starts_at": "2026-12-29T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-29T19:45:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1202,8 +1227,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1212,19 +1237,18 @@
         "ticket": null
       },
       "source_screening_id": "6025bcd9-8245-4690-b5e5-ab0ff7adc4f5",
-      "screening_id": "6025bcd9-8245-4690-b5e5-ab0ff7adc4f5",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "6025bcd9-8245-4690-b5e5-ab0ff7adc4f5"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-30T17:45:00+00:00\"]": {
-      "starts_at": "2026-12-30T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2026-12-30T19:45:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1237,8 +1261,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1247,19 +1271,18 @@
         "ticket": null
       },
       "source_screening_id": "bc6786a6-f961-4b86-bdf9-c7081adb98f3",
-      "screening_id": "bc6786a6-f961-4b86-bdf9-c7081adb98f3",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "bc6786a6-f961-4b86-bdf9-c7081adb98f3"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-01T17:30:00+00:00\"]": {
-      "starts_at": "2027-01-01T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-01T19:30:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1272,8 +1295,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1282,19 +1305,18 @@
         "ticket": null
       },
       "source_screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f",
-      "screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-02T17:30:00+00:00\"]": {
-      "starts_at": "2027-01-02T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-02T19:30:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1307,8 +1329,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1317,19 +1339,18 @@
         "ticket": null
       },
       "source_screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74",
-      "screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-03T18:00:00+00:00\"]": {
-      "starts_at": "2027-01-03T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-03T20:00:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1342,8 +1363,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1352,19 +1373,18 @@
         "ticket": null
       },
       "source_screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5",
-      "screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-04T18:00:00+00:00\"]": {
-      "starts_at": "2027-01-04T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-04T20:00:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1377,8 +1397,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1387,19 +1407,18 @@
         "ticket": null
       },
       "source_screening_id": "d6202817-90f8-463e-9aa7-8c8753300614",
-      "screening_id": "d6202817-90f8-463e-9aa7-8c8753300614",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "d6202817-90f8-463e-9aa7-8c8753300614"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-05T18:00:00+00:00\"]": {
-      "starts_at": "2027-01-05T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-05T20:00:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1412,8 +1431,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1422,19 +1441,18 @@
         "ticket": null
       },
       "source_screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf",
-      "screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-06T18:00:00+00:00\"]": {
-      "starts_at": "2027-01-06T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-06T20:00:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1447,8 +1465,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1457,19 +1475,18 @@
         "ticket": null
       },
       "source_screening_id": "cd15a187-145a-47b7-842c-1756d9ed325f",
-      "screening_id": "cd15a187-145a-47b7-842c-1756d9ed325f",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "cd15a187-145a-47b7-842c-1756d9ed325f"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2027-01-07T18:00:00+00:00\"]": {
-      "starts_at": "2027-01-07T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
+      "starts_at": "2027-01-07T20:00:00+02:00",
+      "status": "scheduled",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1482,8 +1499,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-24T19:08:49+02:00",
-      "notes": "Näytös on palautunut näkyviin Kinoafishan ajantasaiseen listaukseen 24.12.2026. Aiemmassa 23.12. tarkistuksessa näitä päivämääriä ei enää näkynyt. Kyse on kolmannen osapuolen ohjelmistotiedosta; erillistä peruutusilmoitusta ei ole havaittu.",
+      "observed_at": "2026-12-26T07:05:12+02:00",
+      "notes": "Aiemmin raportoitu tuleva näytös tarkistettu uudelleen Kinoafishan ajantasaisesta Helsinki-ohjelmistosta. Näytösaika säilyy; salitietoa ei ollut saatavilla.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1492,8 +1509,7 @@
         "ticket": null
       },
       "source_screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345",
-      "screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345",
-      "monitor_id": "intialaiset-elokuvat_screening-monitor"
+      "screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345"
     }
   }
 }
