@@ -1,12 +1,5 @@
 [
   {
-    "topic_id": "shakkidraamat",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-25T19:06:51+02:00",
-    "monitor_id": "shakkidraamat_news-report"
-  },
-  {
     "topic_id": "uutiset",
     "task_type_id": "news-report",
     "profiles": [],
@@ -121,5 +114,12 @@
     "profiles": [],
     "period_start": "2026-12-26T07:09:03+02:00",
     "monitor_id": "wakaliwood_news-report"
+  },
+  {
+    "topic_id": "muumit",
+    "task_type_id": "event-monitor",
+    "profiles": [],
+    "period_start": null,
+    "monitor_id": "muumit_event-monitor"
   }
 ]
