@@ -9,6 +9,32 @@ SPEC.loader.exec_module(MODULE)
 
 
 class NotificationTemplateTests(unittest.TestCase):
+
+    def test_saved_previous_combined_tv_default_is_upgraded(self):
+        import sqlite3
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE notification_templates (event_type TEXT PRIMARY KEY, template TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+        previous = (
+            "**TV-esitykset ja suoratoistosisällöt**\n"
+            "{{#programs}}**{{title}}**\n"
+            "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
+            "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
+            "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
+            "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
+            "{{/broadcasts}}"
+            "{{#streaming_items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
+            "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
+            "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
+            "{{#streaming.urls.program}} · [Ohjelmasivu]({{streaming.urls.program}}){{/streaming.urls.program}}"
+            "{{#streaming.urls.streaming}} · [Katso]({{streaming.urls.streaming}}){{/streaming.urls.streaming}}\n"
+            "{{/streaming_items}}{{/programs}}"
+        )
+        db.execute("INSERT INTO notification_templates(event_type, template) VALUES (?, ?)", ("tv-broadcast-created", previous))
+        templates = MODULE.load_templates(db)
+        self.assertIn("{{#program.imdb_url}}", templates["tv-broadcast-created"])
+        self.assertIn("{{#program.letterboxd_url}}", templates["tv-broadcast-created"])
+        db.close()
+
     def test_nested_sections_and_missing_values(self):
         template = "{{#movies}}**{{title}}**{{#cities}} {{name}}:{{#screenings}} {{time}}/{{missing}}{{/screenings}}{{/cities}}{{/movies}}"
         context = {"movies": [{"title": "Film", "cities": [{"name": "Helsinki", "screenings": [{"time": "18:00"}]}]}]}
