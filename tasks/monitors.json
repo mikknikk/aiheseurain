@@ -152,6 +152,16 @@
             "active": true,
             "initial_period_start": "2026-12-01T00:00:00+02:00",
             "feed_description": "Tolkien-tapahtumien syöte."
+        },
+        {
+            "monitor_id": "muumit_tv-monitor",
+            "topic_id": "muumit",
+            "task_type_id": "tv-monitor",
+            "display_name": "muumit-tv-monitor",
+            "profiles": [],
+            "active": true,
+            "initial_period_start": "2026-12-01T00:00+02:00",
+            "feed_description": "Muumien TV-vahti."
         }
     ]
 }
