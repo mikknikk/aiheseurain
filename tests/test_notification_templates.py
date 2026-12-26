@@ -82,6 +82,19 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Saataville: 3.1.2027 klo 18:00", content)
         self.assertIn("Poistuu: 3.2.2027 klo 18:00", content)
         self.assertEqual(content.count("**Muumit**"), 1)
+
+    def test_tv_notification_includes_program_reference_links(self):
+        payload = {
+            "program_id": "tmdb-123",
+            "program": {"title": "Esimerkkisarja", "tmdb_id": 123, "imdb_id": "tt456"},
+            "channel": {"name": "Yle TV1"},
+            "broadcast": {"starts_at": "2027-01-02T16:00:00Z"},
+        }
+        content = MODULE.render_notification("tv-broadcast-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("[TMDB](https://www.themoviedb.org/movie/123)", content)
+        self.assertIn("[IMDb](https://www.imdb.com/title/tt456/)", content)
+        self.assertIn("[Letterboxd](https://letterboxd.com/tmdb/123)", content)
+
     def test_screening_group_order_and_hall(self):
         payloads = [
             {"topic_id": "films", "film_id": "z", "film": {"title": "Zeta"}, "screening": {"date": "2026-12-25", "time": "19:00", "room": "Sali 3"}, "venue": {"name": "Scala", "city": "Turku"}},
