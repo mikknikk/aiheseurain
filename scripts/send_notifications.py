@@ -20,19 +20,17 @@ DEFAULT_TEMPLATES = {
         "{{#program.letterboxd_url}}[Letterboxd]({{program.letterboxd_url}}) · {{/program.letterboxd_url}}"
         "{{#program.tmdb_url}}[TMDB]({{program.tmdb_url}}) · {{/program.tmdb_url}}"
         "{{#program.imdb_url}}[IMDb]({{program.imdb_url}}){{/program.imdb_url}}\n"
-        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
+        "{{#episodes}}- {{#broadcast}}{{date}}{{#time}} klo {{time}}{{/time}}"
         "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
-        "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
-        "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast.urls.broadcast}}\n"
-        "{{/broadcasts}}"
-        "{{#streaming_items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
-        "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
-        "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
-        "{{#streaming.urls.program}} · [Ohjelmasivu]({{streaming.urls.program}}){{/streaming.urls.program}}"
-        "{{#streaming.urls.streaming}} · [Katso]({{streaming.urls.streaming}}){{/streaming.urls.streaming}}\n"
-        "{{/streaming_items}}{{/programs}}"
-    ),
-    "publication-created": (
+        "{{#episode}} · {{episode}}{{/episode}}"
+        "{{#urls.broadcast}} · [Ohjelmatiedot]({{urls.broadcast}}){{/urls.broadcast}}{{/broadcast}}"
+        "{{#streaming}}*{{service.name}}*{{#episode}} · {{episode}}{{/episode}}"
+        "{{#available_from_display}} · Saataville: {{available_from_display}}{{/available_from_display}}"
+        "{{#available_until_display}} · Poistuu: {{available_until_display}}{{/available_until_display}}"
+        "{{#urls.program}} · [Ohjelmasivu]({{urls.program}}){{/urls.program}}"
+        "{{#urls.streaming}} · [Katso]({{urls.streaming}}){{/urls.streaming}}{{/streaming}}\n"
+        "{{/episodes}}{{/programs}}"
+    ),    "publication-created": (
         "**Uusi julkaisu**\n"
         "{{#publications}}━━━━━━━━━━━━━━━━━━━━\n"
         "**{{title}}**\n"
@@ -411,7 +409,22 @@ def load_templates(db):
         "{{#streaming.urls.streaming}} · {{streaming.urls.streaming}}{{/streaming.urls.streaming}}\n"
         "{{/items}}{{/programs}}"
     )
-    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults, old_tv_markdown_defaults, old_tv_combined_default):
+    old_tv_markdown_combined_default = (
+        "# Uusia TV-esityksiä\n{{#programs}}## {{title}}\n"
+        "{{#program.letterboxd_url}}[Letterboxd]({{program.letterboxd_url}}) · {{/program.letterboxd_url}}"
+        "{{#program.tmdb_url}}[TMDB]({{program.tmdb_url}}) · {{/program.tmdb_url}}"
+        "{{#program.imdb_url}}[IMDb]({{program.imdb_url}}){{/program.imdb_url}}\n"
+        "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
+        "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
+        "{{#broadcast.urls.broadcast}} · [Ohjelmatiedot]({{broadcast.urls.broadcast}}){{/broadcast/urls.broadcast}}\n{{/broadcasts}}"
+        "{{#streaming_items}}- *{{service.name}}*{{#streaming.episode}} · {{streaming.episode}}{{/streaming.episode}}"
+        "{{#streaming.available_from_display}} · Saataville: {{streaming.available_from_display}}{{/streaming.available_from_display}}"
+        "{{#streaming.available_until_display}} · Poistuu: {{streaming.available_until_display}}{{/streaming.available_until_display}}"
+        "{{#streaming.urls.program}} · [Ohjelmasivu]({{streaming.urls.program}}){{/streaming.urls.program}}"
+        "{{#streaming.urls.streaming}} · [Katso]({{streaming.urls.streaming}}){{/streaming.urls.streaming}}\n"
+        "{{/streaming_items}}{{/programs}}"
+    )
+    if stored.get("tv-broadcast-created") in (old_tv, old_tv_defaults, old_tv_markdown_defaults, old_tv_combined_default, old_tv_markdown_combined_default):
         stored.pop("tv-broadcast-created", None)
     if stored.get("tv-streaming-created") == old_streaming_defaults:
         stored.pop("tv-streaming-created", None)
@@ -522,10 +535,14 @@ def broadcast_context(payloads):
         program = film_reference_context(item.get("program") or {})
         item["program"] = program
         streaming = item.get("streaming") or {}
+        broadcast = item.get("broadcast") or {}
         title = str(program.get("title") or payload.get("program_id") or "Ohjelma")
-        key = str(payload.get("program_id") or streaming.get("program_id") or program.get("id") or title)
+        # Both event kinds carry the registry's canonical program_id in their record.
+        key = str(payload.get("program_id") or broadcast.get("program_id") or
+                  streaming.get("program_id") or program.get("id") or title)
         entry = programs.setdefault(key, {
-            "title": title, "program": program, "broadcasts": [], "streaming_items": []
+            "title": title, "program": program, "broadcasts": [],
+            "streaming_items": [], "episodes": []
         })
         if streaming:
             streaming = dict(streaming)
@@ -533,15 +550,20 @@ def broadcast_context(payloads):
             streaming["available_until_display"] = notification_datetime(streaming.get("available_until"))
             item["streaming"] = streaming
             entry["streaming_items"].append(item)
+            episode_item = dict(item)
+            episode_item["_sort_at"] = str(streaming.get("available_from") or streaming.get("observed_at") or "")
         else:
             entry["broadcasts"].append(item)
+            episode_item = dict(item)
+            episode_item["_sort_at"] = str(broadcast.get("starts_at") or broadcast.get("observed_at") or "")
+        entry["episodes"].append(episode_item)
     ordered = sorted(programs.values(), key=lambda p: p["title"].casefold())
     for program in ordered:
         program["broadcasts"].sort(key=lambda b: str((b.get("broadcast") or {}).get("starts_at") or ""))
-        program["streaming_items"].sort(key=lambda x: (
-            str((x.get("service") or {}).get("name") or "").casefold(),
-            str((x.get("streaming") or {}).get("available_from") or "")
-        ))
+        program["streaming_items"].sort(key=lambda x: str((x.get("streaming") or {}).get("available_from") or ""))
+        program["episodes"].sort(key=lambda item: item.get("_sort_at", ""))
+        for episode in program["episodes"]:
+            episode.pop("_sort_at", None)
     first = payloads[0] if payloads else {}
     return {"programs": ordered, "count": len(payloads), "topic_id": first.get("topic_id", ""),
             "task_type_id": first.get("task_type_id", "")}
@@ -650,7 +672,7 @@ def main():
                     p = item[2]
                     program = p.get("program") or {}
                     streaming = p.get("streaming") or {}
-                    key = str(p.get("program_id") or streaming.get("program_id") or program.get("id") or program.get("title") or "")
+                    key = str(p.get("program_id") or (p.get("broadcast") or {}).get("program_id") or streaming.get("program_id") or program.get("id") or program.get("title") or "")
                     programs.setdefault(key, []).append(item)
                 current = []
                 for key in sorted(programs, key=lambda k: str((programs[k][0][2].get("program") or {}).get("title") or k).casefold()):
