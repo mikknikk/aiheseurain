@@ -26,6 +26,27 @@ def program_key(program):
     return json.dumps([program.get("original_title") or program["title"], program.get("year")], ensure_ascii=False)
 
 
+def resolve_program_id(program, registry):
+    """Keep an existing title/year identity when reference IDs are discovered later."""
+    preferred = program_key(program)
+    if preferred in registry["programs"]:
+        return preferred
+    title = str(program.get("title") or "").strip().casefold()
+    original_title = str(program.get("original_title") or "").strip().casefold()
+    year = program.get("year")
+    matches = []
+    for key, existing in registry["programs"].items():
+        existing_title = str(existing.get("title") or "").strip().casefold()
+        existing_original = str(existing.get("original_title") or "").strip().casefold()
+        if year is not None and existing.get("year") != year:
+            continue
+        if title and title == existing_title and (not original_title or not existing_original or original_title == existing_original):
+            matches.append(key)
+        elif original_title and original_title == existing_original and (not title or not existing_title or title == existing_title):
+            matches.append(key)
+    return matches[0] if len(matches) == 1 else preferred
+
+
 def merge(delivery, registry, topic):
     if (delivery.get("schema_version"), delivery.get("topic_id"), delivery.get("task_type_id")) != ("1.0", topic, "tv-monitor"):
         raise ValueError("Invalid delivery identity")
@@ -42,7 +63,7 @@ def merge(delivery, registry, topic):
             raise ValueError("Invalid status")
         observed = instant(row["observed_at"])
         start = instant(row["starts_at"]).astimezone(timezone.utc).isoformat() if row.get("starts_at") else None
-        pid = program_key(program)
+        pid = resolve_program_id(program, registry)
         cid = channel["name"].strip().casefold()
         episode = row.get("episode")
         # A channel and instant identify a slot; distinguish different programs.
