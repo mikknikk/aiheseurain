@@ -17,6 +17,34 @@ class TVRegistryTest(unittest.TestCase):
         merge(delivery, registry, "muumit")
         self.assertEqual(len(registry["broadcasts"]), 2)
 
+    def test_streaming_availability_merges_and_preserves_identity(self):
+        delivery = {"schema_version": "1.0", "topic_id": "muumit", "task_type_id": "tv-monitor",
+                    "streaming": [{
+                        "program": {"title": "Muumit"}, "service": {"name": "Yle Areena"},
+                        "available_from": "2027-01-02T18:00:00+02:00",
+                        "available_until": "2027-02-02T18:00:00+02:00",
+                        "observed_at": "2026-12-26T20:00:00+02:00",
+                        "urls": {"program": "https://areena.yle.fi/example"},
+                        "sources": [{"url": "https://areena.yle.fi/example"}]
+                    }]}
+        registry = merge(delivery, empty("muumit"), "muumit")
+        self.assertEqual(len(registry["streaming"]), 1)
+        item = next(iter(registry["streaming"].values()))
+        streaming_id = item["streaming_id"]
+        self.assertEqual(item["available_from"], "2027-01-02T16:00:00+00:00")
+        self.assertEqual(item["available_until"], "2027-02-02T16:00:00+00:00")
+        merge(delivery, registry, "muumit")
+        self.assertEqual(len(registry["streaming"]), 1)
+        self.assertEqual(next(iter(registry["streaming"].values()))["streaming_id"], streaming_id)
+
+    def test_streaming_only_delivery_is_valid(self):
+        delivery = {"schema_version": "1.0", "topic_id": "muumit", "task_type_id": "tv-monitor",
+                    "streaming": [{"program": {"title": "Muumit"}, "service": {"name": "Ruutu"},
+                                   "observed_at": "2026-12-26T20:00:00+02:00"}]}
+        registry = merge(delivery, empty("muumit"), "muumit")
+        self.assertEqual(registry["broadcasts"], {})
+        self.assertEqual(len(registry["streaming"]), 1)
+
     def test_wrong_topic_rejected(self):
         with self.assertRaises(ValueError):
             merge({"schema_version": "1.0", "topic_id": "other", "task_type_id": "tv-monitor", "broadcasts": []}, empty("muumit"), "muumit")
