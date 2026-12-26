@@ -16,7 +16,7 @@ def instant(value):
 
 
 def empty(topic):
-    return {"schema_version": "2.0", "topic_id": topic, "programs": {}, "channels": {}, "broadcasts": {}}
+    return {"schema_version": "2.0", "topic_id": topic, "programs": {}, "channels": {}, "broadcasts": {}, "streaming_services": {}, "streaming": {}}
 
 
 def program_key(program):
@@ -68,6 +68,53 @@ def merge(delivery, registry, topic):
                     sources.append(source)
             record["sources"] = sources
         registry["broadcasts"][identity] = record
+    # Streaming catalog entries are separate from scheduled linear broadcasts.
+    registry.setdefault("streaming_services", {})
+    registry.setdefault("streaming", {})
+    entries = delivery.get("streaming", [])
+    if not isinstance(entries, list):
+        raise ValueError("streaming must be an array")
+    for row in entries:
+        program = row.get("program") or {}
+        service = row.get("service") or {}
+        if not program.get("title") or not service.get("name"):
+            raise ValueError("Streaming program and service name required")
+        observed = instant(row["observed_at"])
+        for field in ("available_from", "available_until"):
+            if row.get(field):
+                row[field] = instant(row[field]).astimezone(timezone.utc).isoformat()
+        if row.get("available_from") and row.get("available_until"):
+            if instant(row["available_until"]) < instant(row["available_from"]):
+                raise ValueError("available_until precedes available_from")
+        pid = program_key(program)
+        sid = str(service.get("service_id") or service["name"].strip().casefold())
+        url = (row.get("urls") or {}).get("program") or (row.get("urls") or {}).get("streaming") or ""
+        episode = row.get("episode")
+        identity = json.dumps([pid, sid, row.get("source_id") or "", episode, url], sort_keys=True, ensure_ascii=False)
+        old = registry["streaming"].get(identity)
+        source_id = row.get("source_id")
+        if source_id:
+            matches = [(k, v) for k, v in registry["streaming"].items()
+                       if v.get("service_id") == sid and v.get("source_id") == source_id]
+            if len(matches) == 1:
+                identity, old = matches[0]
+        if old and instant(old["observed_at"]) > observed:
+            continue
+        registry["programs"][pid] = {**registry["programs"].get(pid, {}),
+                                     **{k: v for k, v in program.items() if v is not None}}
+        registry["streaming_services"][sid] = {
+            **registry["streaming_services"].get(sid, {}), **service
+        }
+        record = {k: v for k, v in row.items() if k not in ("program", "service")}
+        record.update(program_id=pid, service_id=sid,
+                      streaming_id=old["streaming_id"] if old else str(uuid.uuid4()))
+        if old:
+            sources = list(old.get("sources") or [])
+            for source in row.get("sources") or []:
+                if source not in sources:
+                    sources.append(source)
+            record["sources"] = sources
+        registry["streaming"][identity] = record
     return registry
 
 
