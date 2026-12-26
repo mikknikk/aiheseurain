@@ -131,10 +131,10 @@ jobs:
                       print('rules_enabled:', db.execute('SELECT COUNT(*) FROM notification_rules WHERE enabled=1').fetchone()[0])
                   elif table == 'notification_queue':
                       print('queue_by_status:', db.execute('SELECT status, COUNT(*) FROM notification_queue GROUP BY status ORDER BY status').fetchall())
-                      print('recent_queue:', db.execute("SELECT id,event_key,channel,status,attempts,substr(payload,1,700) FROM notification_queue ORDER BY id DESC LIMIT 20").fetchall())
+                      print('recent_queue:', ascii(db.execute("SELECT id,event_key,channel,status,attempts FROM notification_queue ORDER BY id DESC LIMIT 20").fetchall()))
                       if 'notification_messages' in tables:
                           print('messages_by_status:', db.execute('SELECT status,COUNT(*) FROM notification_messages GROUP BY status').fetchall())
-                          print('recent_messages:', db.execute('SELECT id,event_type,channel,topic_id,status,attempts,substr(content,1,500) FROM notification_messages ORDER BY id DESC LIMIT 20').fetchall())
+                          print('recent_messages:', ascii(db.execute('SELECT id,event_type,channel,topic_id,status,attempts FROM notification_messages ORDER BY id DESC LIMIT 20').fetchall()))
                   else:
                       print('seen_events:', db.execute('SELECT COUNT(*) FROM notification_seen').fetchone()[0])
               db.close()
