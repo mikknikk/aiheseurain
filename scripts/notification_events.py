@@ -131,6 +131,26 @@ def event_timestamp(kind, payload):
             if not value:
                 return None
             parsed = parsedate_to_datetime(value)
+        elif kind == "tv-streaming-created":
+            streaming = payload.get("streaming") or {}
+            value = streaming.get("available_from") or streaming.get("observed_at")
+            parsed = parse_iso_datetime(str(value)) if value else None
+            if parsed is None:
+                return None
+            if parsed.tzinfo is not None:
+                return parsed.timestamp()
+            old_tz = os.environ.get("TZ")
+            had_tz = "TZ" in os.environ
+            try:
+                os.environ["TZ"] = "Europe/Helsinki"
+                time.tzset()
+                return time.mktime(parsed.timetuple())
+            finally:
+                if had_tz:
+                    os.environ["TZ"] = old_tz
+                else:
+                    os.environ.pop("TZ", None)
+                time.tzset()
         else:
             screening = payload.get("screening") or payload.get("broadcast") or {}
             value = next((str(screening[k]) for k in ("starts_at", "start_at", "start_time", "datetime", "date_time") if screening.get(k)), None)
@@ -233,6 +253,26 @@ def events(feeds, data):
                        "channel": registry.get("channels", {}).get(broadcast.get("channel_id"), {}),
                        "broadcast": broadcast}
             yield ("tv-broadcast-created:" + topic + ":" + bid, "tv-broadcast-created", topic, payload)
+        for streaming in registry.get("streaming", {}).values():
+            streaming_id = streaming.get("streaming_id")
+            if not streaming_id:
+                continue
+            until = streaming.get("available_until")
+            if until:
+                try:
+                    expiry = parse_iso_datetime(str(until))
+                    expiry_timestamp = expiry.timestamp() if expiry.tzinfo else time.mktime(expiry.timetuple())
+                    if expiry_timestamp <= time.time():
+                        continue
+                except (TypeError, ValueError, OverflowError):
+                    pass
+            pid = streaming.get("program_id")
+            sid = streaming.get("service_id")
+            payload = {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-tv-monitor"),
+                       "streaming_id": streaming_id, "program": registry.get("programs", {}).get(pid, {}),
+                       "service": registry.get("streaming_services", {}).get(sid, {}),
+                       "streaming": streaming}
+            yield ("tv-streaming-created:" + topic + ":" + streaming_id, "tv-streaming-created", topic, payload)
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
         if registry.get("schema_version") != "2.0":
