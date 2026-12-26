@@ -1,12 +1,5 @@
 [
   {
-    "topic_id": "tokusatsu",
-    "task_type_id": "review",
-    "profiles": [],
-    "period_start": null,
-    "monitor_id": "tokusatsu_review"
-  },
-  {
     "topic_id": "taylor-swift",
     "task_type_id": "news-report",
     "profiles": [],
@@ -121,5 +114,12 @@
     "task_type_id": "screening-monitor",
     "profiles": [],
     "period_start": null
+  },
+  {
+    "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-26T07:23:28+02:00",
+    "monitor_id": "euroviisut_news-report"
   }
 ]

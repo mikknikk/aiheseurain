@@ -3271,5 +3271,12 @@
     "topic_id": "tolkien",
     "task_type_id": "screening-monitor",
     "published_at": "2026-12-26T07:22:48+02:00"
+  },
+  {
+    "task_id": "euroviisut_news-report--20261226T072250+0200-afa33ac3",
+    "monitor_id": "euroviisut_news-report",
+    "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-26T07:24:04+02:00"
   }
 ]
