@@ -69,9 +69,9 @@ Jokainen uusi raportointisuoritus alkaa uudella Inbox-repositorion commit-haulla
 
 Lue kaikki soveltuvat ohjeet kokonaan käyttäen kohdassa 1.2 määriteltyä Aiheseurain-repositorion commit SHA:ta.
 
-- Tehtävätyyppikohtaiset ohjeet: `docs/task-types/{task_type_id}.md`
-- Aihekohtaiset ohjeet: `docs/topics/{topic_id}.md`
-- Profiilikohtaiset ohjeet: `docs/profiles/{profile_id}.md`
+- Tehtävätyyppikohtaiset ohjeet: `instructions/task-types/{task_type_id}.md`
+- Aihekohtaiset ohjeet: `instructions/topics/{topic_id}.md`
+- Profiilikohtaiset ohjeet: `instructions/profiles/{profile_id}.md`
 
 `profiles` on array, jonka alkiot ovat profiilien `profile_id`-tunnuksia.
 
