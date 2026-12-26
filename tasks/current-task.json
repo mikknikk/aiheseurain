@@ -1,9 +1,9 @@
 {
-  "topic_id": "ohjelmoitava-elektroniikka",
-  "task_type_id": "practical-guide",
+  "topic_id": "muumit",
+  "task_type_id": "news-report",
   "profiles": [],
-  "period_start": null,
-  "monitor_id": "ohjelmoitava-elektroniikka_practical-guide",
-  "activated_at": "2026-12-26T06:53:53+02:00",
-  "task_id": "ohjelmoitava-elektroniikka_practical-guide--20261226T065353+0200-903623b9"
+  "period_start": "2026-12-25T07:42:54+02:00",
+  "monitor_id": "muumit_news-report",
+  "activated_at": "2026-12-26T06:56:43+02:00",
+  "task_id": "muumit_news-report--20261226T065643+0200-62b7761b"
 }
