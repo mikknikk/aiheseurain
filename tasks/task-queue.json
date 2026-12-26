@@ -1,14 +1,5 @@
 [
   {
-    "topic_id": "striimauskulttuuri",
-    "task_type_id": "news-report",
-    "profiles": [
-      "striimaajat-ja-aiheet"
-    ],
-    "period_start": "2026-12-26T00:58:00+02:00",
-    "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet"
-  },
-  {
     "monitor_id": "tolkien_event-monitor",
     "topic_id": "tolkien",
     "task_type_id": "event-monitor",
@@ -121,5 +112,12 @@
     "profiles": [],
     "period_start": "2026-12-26T07:16:19+02:00",
     "monitor_id": "uutiset_news-report"
+  },
+  {
+    "topic_id": "tokusatsu",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-26T07:17:48+02:00",
+    "monitor_id": "tokusatsu_news-report"
   }
 ]
