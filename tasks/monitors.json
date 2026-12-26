@@ -162,6 +162,16 @@
             "active": true,
             "initial_period_start": "2026-12-01T00:00+02:00",
             "feed_description": "Muumien TV-vahti."
+        },
+        {
+            "monitor_id": "tolkien_tv-monitor",
+            "topic_id": "tolkien",
+            "task_type_id": "tv-monitor",
+            "display_name": "tolkien-tv-monitor",
+            "profiles": [],
+            "active": true,
+            "initial_period_start": "2026-12-01T00:00+02:00",
+            "feed_description": "Tolkien-aiheisten TV-ohjelmien esitykset."
         }
     ]
 }
