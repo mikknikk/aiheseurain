@@ -272,7 +272,7 @@ def events(feeds, data):
                        "streaming_id": streaming_id, "program": registry.get("programs", {}).get(pid, {}),
                        "service": registry.get("streaming_services", {}).get(sid, {}),
                        "streaming": streaming}
-            yield ("tv-streaming-created:" + topic + ":" + streaming_id, "tv-streaming-created", topic, payload)
+            yield ("tv-streaming-created:" + topic + ":" + streaming_id + ":" + str(streaming.get("available_from") or "") + ":" + str(streaming.get("available_until") or ""), "tv-streaming-created", topic, payload)
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
         if registry.get("schema_version") != "2.0":
