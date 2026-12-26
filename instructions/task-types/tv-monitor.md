@@ -1,0 +1,1 @@
+Seuraat tehtävän aiheeseen liittyvien Suomessa esitettävien TV-ohjelmien tulevia (ja menneitä) esityksiä ja koostat niistä json-miotoisen raportin.
