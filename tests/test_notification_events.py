@@ -43,6 +43,34 @@ class NotificationEventTests(unittest.TestCase):
             self.assertEqual(__import__("json").loads(rows[0][1])["monitor_id"], "uutiset-eurooppa")
             db.close()
 
+    def test_tv_streaming_entries_create_notification_events(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feeds = root / "feeds"
+            data = root / "data"
+            feeds.mkdir()
+            topic = data / "muumit"
+            topic.mkdir(parents=True)
+            (topic / "tv-broadcasts.json").write_text(__import__("json").dumps({
+                "schema_version": "2.0", "topic_id": "muumit",
+                "programs": {"p1": {"title": "Muumit"}},
+                "streaming_services": {"areena": {"name": "Yle Areena"}},
+                "broadcasts": {},
+                "streaming": {
+                    "one": {"streaming_id": "stream-1", "program_id": "p1", "service_id": "areena",
+                            "available_from": "2027-01-02T18:00:00+02:00",
+                            "available_until": "2099-02-02T18:00:00+02:00",
+                            "observed_at": "2026-12-26T20:00:00+02:00"}
+                }
+            }), encoding="utf-8")
+            observed = list(MODULE.events(feeds, data))
+            self.assertEqual(len(observed), 1)
+            key, kind, event_topic, payload = observed[0]
+            self.assertEqual(key, "tv-streaming-created:muumit:stream-1")
+            self.assertEqual(kind, "tv-streaming-created")
+            self.assertEqual(event_topic, "muumit")
+            self.assertEqual(payload["service"]["name"], "Yle Areena")
+
     def test_content_encoded_is_not_exposed_as_notification_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
