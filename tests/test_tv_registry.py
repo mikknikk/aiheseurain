@@ -78,6 +78,16 @@ class TVRegistryTest(unittest.TestCase):
         self.assertEqual(len(registry["programs"]), 1)
         self.assertEqual(next(iter(registry["streaming"].values()))["program_id"], broadcast_pid)
         self.assertEqual(registry["programs"][broadcast_pid]["tmdb_id"], 123)
+    def test_same_title_movie_and_series_remain_distinct(self):
+        delivery = {"schema_version": "1.0", "topic_id": "muumit", "task_type_id": "tv-monitor",
+                    "broadcasts": [
+                        {"program": {"title": "Muumit", "year": 1990, "media_type": "movie"},
+                         "channel": {"name": "Yle TV1"}, "observed_at": "2026-12-26T20:00:00+02:00", "status": "scheduled"},
+                        {"program": {"title": "Muumit", "year": 1990, "media_type": "tv"},
+                         "channel": {"name": "Yle TV2"}, "observed_at": "2026-12-26T20:00:00+02:00", "status": "scheduled"},
+                    ]}
+        registry = merge(delivery, empty("muumit"), "muumit")
+        self.assertEqual(len(registry["programs"]), 2)
     def test_wrong_topic_rejected(self):
         with self.assertRaises(ValueError):
             merge({"schema_version": "1.0", "topic_id": "other", "task_type_id": "tv-monitor", "broadcasts": []}, empty("muumit"), "muumit")
