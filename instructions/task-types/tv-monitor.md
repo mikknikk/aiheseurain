@@ -12,7 +12,7 @@ Seuraa tehtävän aiheeseen liittyviä Suomessa televisiossa esitettäviä ohjel
 
 ## Raportointi ja toimitus
 
-Tuota `item.xml` sekä `tv-broadcasts.json`, jos löydät raportoitavia TV-lähetyksiä tai suoratoistosisältöjä. JSON voi sisältää vain ``broadcasts`-taulukon, vain ``streaming`-taulukon tai molemmat. Jos kummassakaan ei ole raportoitavaa, toimita `no-report` normaalisti.
+Tuota `item.xml` sekä `tv-broadcasts.json`, jos löydät raportoitavia TV-lähetyksiä tai suoratoistosisältöjä. JSON voi sisältää vain `broadcasts`-taulukon, vain `streaming`-taulukon tai molemmat. Jos kummassakaan ei ole raportoitavaa, toimita `no-report` normaalisti.
 
 Sisällytä tulevat sekä hiljattain menneet, aiemmin raportoimattomat TV-lähetykset. Raportoi myös muuttuneet ja perutut lähetykset. Suoratoiston osalta raportoi uudet tai olennaisesti muuttuneet saatavuudet, mukaan lukien jo saatavilla olevat sekä tulevaisuudessa julkaistavat sisällöt. Älä toista aiemmin rekisteröityä muuttumatonta saatavuutta. Tarkista aiemmat julkaisut syötteestä `feeds/{topic_id}/tv-monitor.xml` ja aiempi rekisteri, jos se on toimituksen yhteydessä käytettävissä.
 
@@ -95,11 +95,11 @@ Suoratoistokenttien vaatimukset:
 - `source_id` on palvelun oma pysyvä sisältö- tai jakso-ID, jos sellainen on saatavilla. Se auttaa tunnistamaan saman sisällön saatavuusajan muutokset. Älä keksi tunnistetta.
 - `episode` voi olla jakson nimi tai numero. Erota sarjan yksittäiset jaksot toisistaan.
 - `urls.program` on suora sisältö- tai ohjelmasivu ja `urls.streaming` varsinainen katselulinkki, jos ne eroavat toisistaan.
-- Lisää jokaiselle sisällölle lähde ``sources`-taulukkoon. Suosi palvelun omaa ohjelma- tai sisältösivua.
+- Lisää jokaiselle sisällölle lähde `sources`-taulukkoon. Suosi palvelun omaa ohjelma- tai sisältösivua.
 - Älä kopioi palvelun koko katalogia. Raportoi vain tehtävän aiheeseen liittyvät ohjelmat.
 
 ## Aikavyöhyke, tunnisteet ja raportin esitystapa
 
-Käytä kaikissa aikaleimoissa ``Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
+Käytä kaikissa aikaleimoissa `Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
 
 Ryhmittele RSS-raportti ohjelmittain. Esitä lineaarisista lähetyksistä kanava, päivämäärä, kellonaika, jakso ja lähdelinkki; merkitse menneet ja perutut lähetykset selvästi. Esitä suoratoistosisällöt ohjelman ja palvelun alla sekä saataville tulon ja poistumisen ajankohdat silloin, kun ne tiedetään. Käytä h2-ohjelmaotsikoita ja h3-kanava-/palveluotsikoita. Älä toista vanhoja menneitä esityksiä tai muuttumattomia suoratoistosaatavuuksia ilman olennaista uutta tietoa.
