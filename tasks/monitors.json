@@ -172,6 +172,16 @@
             "active": true,
             "initial_period_start": "2026-12-01T00:00+02:00",
             "feed_description": "Tolkien-aiheisten TV-ohjelmien esitykset."
+        },
+        {
+            "monitor_id": "intialaiset-elokuvat_tv-monitor",
+            "topic_id": "intialaiset-elokuvat",
+            "task_type_id": "tv-monitor",
+            "display_name": "intialaiset-elokuvat-tv-monitor",
+            "profiles": [],
+            "active": true,
+            "initial_period_start": "2026-12-01T00:00+02:00",
+            "feed_description": "Intialaisten elokuvien TV-esitykset."
         }
     ]
 }
