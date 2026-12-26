@@ -43,6 +43,8 @@ def schema(db):
         db.execute("ALTER TABLE notification_rules ADD COLUMN screening_after TEXT")
     if "monitor_id" not in columns:
         db.execute("ALTER TABLE notification_rules ADD COLUMN monitor_id TEXT")
+    # Streaming belongs to the existing TV notification rule, not a separate rule.
+    db.execute("UPDATE notification_rules SET event_type='tv-broadcast-created' WHERE event_type='tv-streaming-created'")
 
 
 def screening_is_future(screening):
@@ -131,7 +133,7 @@ def event_timestamp(kind, payload):
             if not value:
                 return None
             parsed = parsedate_to_datetime(value)
-        elif kind == "tv-streaming-created":
+        elif kind == "tv-streaming-created" or (kind == "tv-broadcast-created" and payload.get("streaming")):
             streaming = payload.get("streaming") or {}
             value = streaming.get("available_from") or streaming.get("observed_at")
             parsed = parse_iso_datetime(str(value)) if value else None
@@ -272,7 +274,7 @@ def events(feeds, data):
                        "streaming_id": streaming_id, "program": registry.get("programs", {}).get(pid, {}),
                        "service": registry.get("streaming_services", {}).get(sid, {}),
                        "streaming": streaming}
-            yield ("tv-streaming-created:" + topic + ":" + streaming_id + ":" + str(streaming.get("available_from") or "") + ":" + str(streaming.get("available_until") or ""), "tv-streaming-created", topic, payload)
+            yield ("tv-streaming-created:" + topic + ":" + streaming_id + ":" + str(streaming.get("available_from") or "") + ":" + str(streaming.get("available_until") or ""), "tv-broadcast-created", topic, payload)
     for path in sorted(data.glob("*/screenings.json")):
         registry = json.loads(path.read_text(encoding="utf-8"))
         if registry.get("schema_version") != "2.0":
@@ -313,8 +315,8 @@ def process(db, feeds, data):
         rules = db.execute(
             "SELECT event_type, topic_id, channel, publication_after, screening_after, monitor_id FROM notification_rules WHERE enabled=1"
         ).fetchall()
-        # Establish a one-time baseline so introducing the streaming event type
-        # does not enqueue the entire pre-existing catalog as new notifications.
+        # Establish a one-time baseline so existing streaming catalog entries
+        # are not enqueued as new TV notifications when streaming support is enabled.
         baseline_row = db.execute(
             "SELECT value FROM notification_state WHERE name='tv-streaming-baseline'"
         ).fetchone()
@@ -367,7 +369,7 @@ def process(db, feeds, data):
                     screening["previous_status"] = previous
                     deliverable.append((event_key, transition, topic, screening))
         for key, kind, topic, payload in deliverable:
-            if kind == "tv-streaming-created":
+            if kind == "tv-broadcast-created" and payload.get("streaming"):
                 observed_at = (payload.get("streaming") or {}).get("observed_at")
                 observed_timestamp = event_timestamp(
                     kind, {"streaming": {"available_from": observed_at}}
