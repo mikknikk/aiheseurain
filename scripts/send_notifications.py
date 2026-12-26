@@ -12,6 +12,12 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 DEFAULT_TEMPLATES = {
+    "tv-broadcast-created": (
+        "**Uusi TV-esitys: {{program.title}}**\n"
+        "{{broadcast.starts_at}} – {{channel.name}}\n"
+        "{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n{{/broadcast.episode}}"
+        "{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
+    ),
     "publication-created": (
         "**Uusi julkaisu**\n"
         "{{#publications}}━━━━━━━━━━━━━━━━━━━━\n"
