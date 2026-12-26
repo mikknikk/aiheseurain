@@ -1,9 +1,9 @@
 {
-  "topic_id": "gurmeet-ram-rahim",
+  "topic_id": "avaruus",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2026-12-26T06:49:15+02:00",
-  "monitor_id": "gurmeet-ram-rahim_news-report",
-  "activated_at": "2026-12-26T07:27:43+02:00",
-  "task_id": "gurmeet-ram-rahim_news-report--20261226T072743+0200-5073887c"
+  "period_start": "2026-12-26T06:51:02+02:00",
+  "monitor_id": "avaruus_news-report",
+  "activated_at": "2026-12-26T07:29:02+02:00",
+  "task_id": "avaruus_news-report--20261226T072902+0200-5942829c"
 }
