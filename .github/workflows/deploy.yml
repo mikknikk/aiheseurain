@@ -121,7 +121,7 @@ jobs:
           if db_path.is_file():
               db = sqlite3.connect(str(db_path), timeout=5)
               tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-              rules = db.execute('SELECT id, enabled, event_type, topic_id, channel, publication_after, screening_after FROM notification_rules ORDER BY id').fetchall()
+              rules = db.execute('SELECT id, enabled, event_type, topic_id, channel, publication_after, screening_after, monitor_id FROM notification_rules ORDER BY id').fetchall()
               print('rules:', rules)
               for table in ('notification_rules', 'notification_seen', 'notification_queue'):
                   if table not in tables:
@@ -131,9 +131,15 @@ jobs:
                       print('rules_enabled:', db.execute('SELECT COUNT(*) FROM notification_rules WHERE enabled=1').fetchone()[0])
                   elif table == 'notification_queue':
                       print('queue_by_status:', db.execute('SELECT status, COUNT(*) FROM notification_queue GROUP BY status ORDER BY status').fetchall())
+                      print('recent_queue:', db.execute("SELECT id,event_key,channel,status,attempts,substr(payload,1,700) FROM notification_queue ORDER BY id DESC LIMIT 20").fetchall())
+                      if 'notification_messages' in tables:
+                          print('messages_by_status:', db.execute('SELECT status,COUNT(*) FROM notification_messages GROUP BY status').fetchall())
+                          print('recent_messages:', db.execute('SELECT id,event_type,channel,topic_id,status,attempts,substr(content,1,500) FROM notification_messages ORDER BY id DESC LIMIT 20').fetchall())
                   else:
                       print('seen_events:', db.execute('SELECT COUNT(*) FROM notification_seen').fetchone()[0])
               db.close()
           PY
+          echo 'NOTIFICATION_WORKER_LOG'
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" "tail -n 100 '$REMOTE_PATH/data/notification-worker.log' 2>/dev/null || true"
           echo 'NOTIFICATION_CRON'
           ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" "crontab -l 2>/dev/null | grep 'aiheseurain-notification-worker' || true"
