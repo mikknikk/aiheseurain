@@ -66,7 +66,7 @@ class NotificationEventTests(unittest.TestCase):
             observed = list(MODULE.events(feeds, data))
             self.assertEqual(len(observed), 1)
             key, kind, event_topic, payload = observed[0]
-            self.assertEqual(key, "tv-streaming-created:muumit:stream-1")
+            self.assertEqual(key, "tv-streaming-created:muumit:stream-1:2027-01-02T18:00:00+02:00:2099-02-02T18:00:00+02:00")
             self.assertEqual(kind, "tv-streaming-created")
             self.assertEqual(event_topic, "muumit")
             self.assertEqual(payload["service"]["name"], "Yle Areena")
