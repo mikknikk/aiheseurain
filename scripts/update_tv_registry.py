@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Merge TV deliveries into a per-topic, normalized broadcast registry."""
+import argparse
+import json
+import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+def instant(value):
+    dt = datetime.fromisoformat(value)
+    if dt.tzinfo is None:
+        raise ValueError("Timezone required")
+    return dt
+
+
+def empty(topic):
+    return {"schema_version": "2.0", "topic_id": topic, "programs": {}, "channels": {}, "broadcasts": {}}
+
+
+def program_key(program):
+    for field in ("tmdb_id", "imdb_id"):
+        if program.get(field):
+            return field + "-" + str(program[field])
+    return json.dumps([program.get("original_title") or program["title"], program.get("year")], ensure_ascii=False)
+
+
+def merge(delivery, registry, topic):
+    if (delivery.get("schema_version"), delivery.get("topic_id"), delivery.get("task_type_id")) != ("1.0", topic, "tv-monitor"):
+        raise ValueError("Invalid delivery identity")
+    if registry.get("schema_version") != "2.0" or registry.get("topic_id") != topic:
+        raise ValueError("Invalid registry")
+    rows = delivery.get("broadcasts")
+    if not isinstance(rows, list):
+        raise ValueError("broadcasts must be an array")
+    for row in rows:
+        program, channel = row["program"], row["channel"]
+        if not program.get("title") or not channel.get("name"):
+            raise ValueError("Program and channel required")
+        if row.get("status") not in ("scheduled", "completed", "cancelled", "unknown"):
+            raise ValueError("Invalid status")
+        observed = instant(row["observed_at"])
+        start = instant(row["starts_at"]).astimezone(timezone.utc).isoformat() if row.get("starts_at") else None
+        pid = program_key(program)
+        cid = channel["name"].strip().casefold()
+        episode = row.get("episode")
+        # A channel and instant identify a slot; distinguish different programs.
+        identity = json.dumps([pid, cid, start, episode], sort_keys=True, ensure_ascii=False)
+        old = registry["broadcasts"].get(identity)
+        # A source-provided ID can identify a rescheduled broadcast.
+        source_id = row.get("source_id")
+        if source_id:
+            matches = [(k, v) for k, v in registry["broadcasts"].items()
+                       if v.get("channel_id") == cid and v.get("source_id") == source_id]
+            if len(matches) == 1:
+                identity, old = matches[0]
+        if old and instant(old["observed_at"]) > observed:
+            continue
+        registry["programs"][pid] = {**registry["programs"].get(pid, {}), **{k:v for k,v in program.items() if v is not None}}
+        registry["channels"][cid] = {**registry["channels"].get(cid, {}), **channel}
+        record = {k:v for k,v in row.items() if k not in ("program", "channel")}
+        record.update(program_id=pid, channel_id=cid, broadcast_id=old["broadcast_id"] if old else str(uuid.uuid4()))
+        if old:
+            sources = list(old.get("sources") or [])
+            for source in row.get("sources") or []:
+                if source not in sources:
+                    sources.append(source)
+            record["sources"] = sources
+        registry["broadcasts"][identity] = record
+    return registry
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--delivery", type=Path, required=True)
+    parser.add_argument("--topic", required=True)
+    parser.add_argument("--root", type=Path, default=Path("data"))
+    args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.topic):
+        raise ValueError("Invalid topic")
+    if not args.delivery.is_file():
+        print("No TV broadcast data in delivery.")
+        return
+    target = args.root / args.topic / "tv-broadcasts.json"
+    registry = json.loads(target.read_text(encoding="utf-8")) if target.exists() else empty(args.topic)
+    updated = merge(json.loads(args.delivery.read_text(encoding="utf-8")), registry, args.topic)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(target)
+
+
+if __name__ == "__main__":
+    main()
