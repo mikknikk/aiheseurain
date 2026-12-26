@@ -11,6 +11,7 @@ Intialainen elokuva ei tarkoita ainoastaan Bollywoodia tai hindinkielisiä eloku
 Seuranta kattaa:
 
 - Intiassa tuotetut ja tuotannossa olevat pitkät elokuvat.
+- Intialaiset televisiosarjat ja verkkosarjat (kaikki kielet ja alueelliset tuotantokeskittymät), niiden kehitys, tuotanto, näyttelijät ja tekijät, julkaisut sekä esitykset televisiossa ja suoratoistopalveluissa.
 - Kaikkien Intian merkittävien elokuvateollisuuksien tuotannot.
 - Eri intialaiset kielet ja alueelliset elokuvakulttuurit.
 - Intialaisten elokuvantekijöiden kansainväliset tuotannot.
@@ -37,6 +38,7 @@ Luettelo ei ole tyhjentävä. Myös pienempien elokuvateollisuuksien kiinnostava
 Aiheeseen kuuluvat muun muassa:
 
 - Uudet elokuvaprojektit ja tuotantojen julkistukset.
+- Uudet TV-sarjaprojektit, sarjatuotantojen julkistukset, kuvaukset, casting, kaudet, jaksot, ensi-illat ja julkaisut.
 - Elokuvien kehitysvaiheet, kuvaukset ja valmistuminen.
 - Näyttelijöiden, ohjaajien, käsikirjoittajien ja muiden tekijöiden uutiset.
 - Casting-uutiset ja tekijävalinnat.
