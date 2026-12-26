@@ -10,8 +10,42 @@ import urllib.request
 from urllib.parse import urlencode
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone
+
+def parse_notification_datetime(value):
+    """Parse ISO timestamps on Python versions predating fromisoformat."""
+    value = str(value).strip().replace("Z", "+00:00")
+    if hasattr(datetime, "fromisoformat"):
+        return datetime.fromisoformat(value)
+    match = re.fullmatch(r"(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2})(?:\.(\d{1,6}))?)?([+-]\d{2}:?\d{2})?", value)
+    if not match:
+        raise ValueError("Invalid ISO datetime")
+    day, clock, seconds, fraction, offset = match.groups()
+    parsed = datetime.strptime(day + " " + clock + ":" + (seconds or "00"), "%Y-%m-%d %H:%M:%S")
+    if fraction:
+        parsed = parsed.replace(microsecond=int(fraction.ljust(6, "0")))
+    if offset:
+        digits = offset[1:].replace(":", "")
+        delta = timedelta(hours=int(digits[:2]), minutes=int(digits[2:]))
+        parsed = parsed.replace(tzinfo=timezone(delta if offset[0] == "+" else -delta))
+    return parsed
+
+def helsinki_datetime(value):
+    """Use the server's IANA timezone database, including daylight saving time."""
+    if value.tzinfo is None:
+        return value
+    previous = os.environ.get("TZ")
+    try:
+        os.environ["TZ"] = "Europe/Helsinki"
+        time.tzset()
+        return datetime.fromtimestamp(value.timestamp())
+    finally:
+        if previous is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = previous
+        time.tzset()
+
 
 DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
@@ -336,9 +370,9 @@ def event_context(payload):
         broadcast = dict(broadcast)
         raw = broadcast.get("starts_at") or ""
         try:
-            start = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            start = parse_notification_datetime(raw)
             if start.tzinfo is not None:
-                start = start.astimezone(ZoneInfo("Europe/Helsinki"))
+                start = helsinki_datetime(start)
             broadcast["date"] = "{}.{}.{}".format(start.day, start.month, start.year)
             broadcast["time"] = start.strftime("%H:%M")
         except (ValueError, TypeError):
@@ -579,9 +613,9 @@ def notification_datetime(value):
     if not value:
         return ""
     try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        parsed = parse_notification_datetime(value)
         if parsed.tzinfo is not None:
-            parsed = parsed.astimezone(ZoneInfo("Europe/Helsinki"))
+            parsed = helsinki_datetime(parsed)
         return "{}.{}.{} klo {}".format(parsed.day, parsed.month, parsed.year, parsed.strftime("%H:%M"))
     except (ValueError, TypeError):
         return str(value)
