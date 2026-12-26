@@ -1,9 +1,9 @@
 {
-  "monitor_id": "intialaiset-elokuvat_tv-monitor",
-  "topic_id": "intialaiset-elokuvat",
+  "monitor_id": "tolkien_tv-monitor",
+  "topic_id": "tolkien",
   "task_type_id": "tv-monitor",
   "profiles": [],
   "period_start": null,
-  "activated_at": "2026-12-27T00:23:17+02:00",
-  "task_id": "intialaiset-elokuvat_tv-monitor--20261227T002317+0200-0f1703d6"
+  "activated_at": "2026-12-27T00:25:42+02:00",
+  "task_id": "tolkien_tv-monitor--20261227T002542+0200-47cc70ec"
 }

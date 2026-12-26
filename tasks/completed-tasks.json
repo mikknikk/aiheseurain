@@ -3376,5 +3376,12 @@
     "topic_id": "tokusatsu",
     "task_type_id": "news-report",
     "published_at": "2026-12-27T00:23:14+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_tv-monitor--20261227T002317+0200-0f1703d6",
+    "monitor_id": "intialaiset-elokuvat_tv-monitor",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "tv-monitor",
+    "published_at": "2026-12-27T00:25:39+02:00"
   }
 ]
