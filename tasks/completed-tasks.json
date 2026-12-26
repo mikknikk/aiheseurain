@@ -3159,5 +3159,12 @@
     "topic_id": "tokusatsu",
     "task_type_id": "review",
     "published_at": "2026-12-26T06:47:10+02:00"
+  },
+  {
+    "task_id": "taylor-swift_news-report--20261226T064714+0200-50b02f73",
+    "monitor_id": "taylor-swift_news-report",
+    "topic_id": "taylor-swift",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-26T06:48:33+02:00"
   }
 ]
