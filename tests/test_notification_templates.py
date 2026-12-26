@@ -138,6 +138,16 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Turku", content)
 
 
+    def test_tv_series_uses_tvdb_path_and_no_letterboxd_link(self):
+        payload = {
+            "program": {"title": "Esimerkkisarja", "media_type": "tv", "tmdb_id": 123, "imdb_id": "tt456"},
+            "channel": {"name": "Yle TV1"},
+            "broadcast": {"starts_at": "2027-01-02T16:00:00Z"},
+        }
+        content = MODULE.render_notification("tv-broadcast-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("[TMDB](https://www.themoviedb.org/tv/123)", content)
+        self.assertIn("[IMDb](https://www.imdb.com/title/tt456/)", content)
+        self.assertNotIn("Letterboxd", content)
     def test_screening_language_and_subtitle_template_fields(self):
         payload = {
             "topic_id": "films", "film_id": "a", "film": {"title": "Alfa"},
