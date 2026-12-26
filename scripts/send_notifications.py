@@ -435,14 +435,20 @@ def load_templates(db):
     return dict((kind, stored.get(kind, default)) for kind, default in DEFAULT_TEMPLATES.items())
 
 def film_reference_context(film):
-    """Expose verified film reference URLs as optional template variables."""
+    """Expose verified film or TV-series reference URLs as optional template variables."""
     result = dict(film or {})
     tmdb_id = result.get("tmdb_id")
     imdb_id = result.get("imdb_id")
+    media_type = str(result.get("media_type") or "movie").strip().lower()
     if tmdb_id is not None and str(tmdb_id).strip():
         tmdb_id = str(tmdb_id).strip()
-        result["letterboxd_url"] = "https://letterboxd.com/tmdb/" + tmdb_id
-        result["tmdb_url"] = "https://www.themoviedb.org/movie/" + tmdb_id
+        if media_type == "tv":
+            result["tmdb_url"] = "https://www.themoviedb.org/tv/" + tmdb_id
+            # Letterboxd does not provide TV-series pages.
+            result["letterboxd_url"] = ""
+        else:
+            result["tmdb_url"] = "https://www.themoviedb.org/movie/" + tmdb_id
+            result["letterboxd_url"] = "https://letterboxd.com/tmdb/" + tmdb_id
     else:
         result["letterboxd_url"] = ""
         result["tmdb_url"] = ""
