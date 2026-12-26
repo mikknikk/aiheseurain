@@ -38,6 +38,7 @@ Molemmat taulukot ovat valinnaisia, mutta jos ne ilmoitetaan, niiden on oltava J
 {
   "program": {
     "title": "Ohjelman nimi",
+    "media_type": "tv",
     "original_title": null,
     "year": null,
     "tmdb_id": 12345,
@@ -87,7 +88,7 @@ Molemmat taulukot ovat valinnaisia, mutta jos ne ilmoitetaan, niiden on oltava J
 
 Suoratoistokenttien vaatimukset:
 
-- `program.title` ja `service.name` ovat pakollisia.
+- `program.title` ja `service.name` ovat pakollisia. Lisää ohjelmalle `media_type`: `tv` TV-sarjalle tai `movie` elokuvalle, kun tyyppi voidaan varmistaa; epävarmassa tapauksessa käytä null-arvoa. Tämä ohjaa TMDB-linkin oikeaan sarja- tai elokuvasivuun. Letterboxd-linkki muodostetaan vain elokuville.
 - `service.service_id` on palvelun pysyvä, koneellisesti käsiteltävä tunniste. Käytä samaa tunnistetta palvelusta toiseen toimitukseen; esimerkiksi `yle-areena`, `mtv-katsomo` ja `ruutu`. Lisää `operator` ja palvelun etusivun `url`, kun ne ovat tiedossa.
 - `available_from` tarkoittaa hetkeä, jolloin sisältö tulee katsottavaksi. `available_until` tarkoittaa hetkeä, jolloin sisältö poistuu saatavilta. Molemmat ovat valinnaisia ja niiden puuttuessa käytetään null-arvoa. Älä korvaa puuttuvaa tietoa arviolla.
 - Aikaleimojen on oltava ISO 8601 -muodossa aikavyöhykkeen kanssa. Käytä lähteen ilmoittamaa aikaa ja oikeaa Suomen UTC-offsetia.
@@ -102,6 +103,6 @@ Suoratoistokenttien vaatimukset:
 
 Selvitä ohjelmalle mahdollisuuksien mukaan TMDB- ja IMDb-tunnisteet ensisijaisista tietokannoista tai luotettavista ohjelmatiedoista. Lisää `program.tmdb_id` numeerisena TMDB-elokuvan tai TV-sarjan tunnisteena ja `program.imdb_id` IMDb:n `tt...`-tunnisteena sekä lineaarisiin lähetyksiin että suoratoistosisältöihin. Tunnista myös alkuperäisnimi ja julkaisuvuosi, jos ne auttavat varmistamaan oikean osuman. Älä koskaan arvaa tunnistetta tai valitse samannimistä väärää teosta; epävarmassa tapauksessa käytä `null`-arvoa. Rekisteri yhdistää ohjelmat näiden tunnisteiden perusteella ja täydentää aiempaa ohjelmatietoa, kun luotettava tunniste löytyy myöhemmässä toimituksessa.
 
-Käytä kaikissa aikaleimoissa `Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
+Käytä kaikissa aikaleimoissa `Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Aseta `program.media_type` arvoon `tv` sarjoille ja `movie` elokuville, kun tyyppi on varmistettu; käytä muuten null-arvoa. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
 
 Ryhmittele RSS-raportti ohjelmittain. Esitä lineaarisista lähetyksistä kanava, päivämäärä, kellonaika, jakso ja lähdelinkki; merkitse menneet ja perutut lähetykset selvästi. Esitä suoratoistosisällöt ohjelman ja palvelun alla sekä saataville tulon ja poistumisen ajankohdat silloin, kun ne tiedetään. Käytä h2-ohjelmaotsikoita ja h3-kanava-/palveluotsikoita. Älä toista vanhoja menneitä esityksiä tai muuttumattomia suoratoistosaatavuuksia ilman olennaista uutta tietoa.
