@@ -17,6 +17,9 @@ DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
         "**TV-esitykset ja suoratoistosisällöt**\n"
         "{{#programs}}**{{title}}**\n"
+        "{{#program.tmdb_url}}[TMDB]({{program.tmdb_url}}) · {{/program.tmdb_url}}"
+        "{{#program.imdb_url}}[IMDb]({{program.imdb_url}}) · {{/program.imdb_url}}"
+        "{{#program.letterboxd_url}}[Letterboxd]({{program.letterboxd_url}}){{/program.letterboxd_url}}\n"
         "{{#broadcasts}}- {{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}"
         "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
         "{{#broadcast.episode}} · {{broadcast.episode}}{{/broadcast.episode}}"
