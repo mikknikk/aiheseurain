@@ -14,6 +14,19 @@ class NotificationTemplateTests(unittest.TestCase):
         context = {"movies": [{"title": "Film", "cities": [{"name": "Helsinki", "screenings": [{"time": "18:00"}]}]}]}
         self.assertEqual(MODULE.render_template(template, context), "**Film** Helsinki: 18:00/")
 
+    def test_tv_broadcast_local_date_and_time(self):
+        payload = {
+            "program": {"title": "Esimerkki"},
+            "channel": {"name": "Yle TV1"},
+            "broadcast": {"starts_at": "2027-01-02T16:30:00Z", "episode": "Jakso 1",
+                          "urls": {"broadcast": "https://example.test/tv"}},
+        }
+        content = MODULE.render_notification("tv-broadcast-created", [payload], MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("2.1.2027 klo 18:30 – Yle TV1", content)
+        self.assertIn("Jakso: Jakso 1", content)
+        self.assertIn("https://example.test/tv", content)
+        self.assertNotIn("2027-01-02T", content)
+
     def test_screening_group_order_and_hall(self):
         payloads = [
             {"topic_id": "films", "film_id": "z", "film": {"title": "Zeta"}, "screening": {"date": "2026-12-25", "time": "19:00", "room": "Sali 3"}, "venue": {"name": "Scala", "city": "Turku"}},
