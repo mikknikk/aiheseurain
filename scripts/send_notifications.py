@@ -10,13 +10,15 @@ import urllib.request
 from urllib.parse import urlencode
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 DEFAULT_TEMPLATES = {
     "tv-broadcast-created": (
         "**Uusi TV-esitys: {{program.title}}**\n"
-        "{{broadcast.starts_at}} – {{channel.name}}\n"
-        "{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n{{/broadcast.episode}}"
-        "{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
+        "{{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}\n"
+        "{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n"
+        "{{/broadcast.episode}}{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
     ),
     "publication-created": (
         "**Uusi julkaisu**\n"
@@ -319,6 +321,20 @@ def event_context(payload):
     context["film"] = film_reference_context(payload.get("film") or {})
     context.setdefault("title", context["film"].get("title") or payload.get("film_id") or "Aiheseurain")
     context.setdefault("link", "")
+    broadcast = payload.get("broadcast")
+    if isinstance(broadcast, dict):
+        broadcast = dict(broadcast)
+        raw = broadcast.get("starts_at") or ""
+        try:
+            start = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+            if start.tzinfo is not None:
+                start = start.astimezone(ZoneInfo("Europe/Helsinki"))
+            broadcast["date"] = "{}.{}.{}".format(start.day, start.month, start.year)
+            broadcast["time"] = start.strftime("%H:%M")
+        except (ValueError, TypeError):
+            broadcast["date"] = ""
+            broadcast["time"] = ""
+        context["broadcast"] = broadcast
     screening = payload.get("screening")
     if isinstance(screening, dict):
         screening = dict(screening)
