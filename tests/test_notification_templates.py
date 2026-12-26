@@ -62,6 +62,26 @@ class NotificationTemplateTests(unittest.TestCase):
         self.assertIn("Saataville: 3.1.2027 klo 18:00", content)
         self.assertIn("*Yle Areena*", content)
 
+    def test_tv_notification_combines_broadcasts_and_streaming(self):
+        payloads = [
+            {"program_id": "p1", "program": {"title": "Muumit"},
+             "channel": {"name": "Yle TV1"},
+             "broadcast": {"starts_at": "2027-01-02T16:00:00Z", "episode": "TV-jakso"}},
+            {"program_id": "p1", "program": {"title": "Muumit"},
+             "service": {"name": "Yle Areena"},
+             "streaming": {"program_id": "p1", "episode": "Areena-jakso",
+                           "available_from": "2027-01-03T16:00:00Z",
+                           "available_until": "2027-02-03T16:00:00Z",
+                           "urls": {"streaming": "https://areena.yle.fi/1"}}},
+        ]
+        content = MODULE.render_notification("tv-broadcast-created", payloads, MODULE.DEFAULT_TEMPLATES)
+        self.assertIn("TV-jakso", content)
+        self.assertIn("Areena-jakso", content)
+        self.assertIn("Yle TV1", content)
+        self.assertIn("Yle Areena", content)
+        self.assertIn("Saataville: 3.1.2027 klo 18:00", content)
+        self.assertIn("Poistuu: 3.2.2027 klo 18:00", content)
+        self.assertEqual(content.count("**Muumit**"), 1)
     def test_screening_group_order_and_hall(self):
         payloads = [
             {"topic_id": "films", "film_id": "z", "film": {"title": "Zeta"}, "screening": {"date": "2026-12-25", "time": "19:00", "room": "Sali 3"}, "venue": {"name": "Scala", "city": "Turku"}},
