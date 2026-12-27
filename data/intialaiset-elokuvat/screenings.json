@@ -97,7 +97,7 @@
     },
     "finnkino-kinopalatsi--helsinki": {
       "name": "Finnkino Kinopalatsi",
-      "screen": "Sali 9",
+      "screen": "Sali 10",
       "municipality": "Helsinki",
       "address": "Kaisaniemenkatu 2, 00100 Helsinki, Finland",
       "region": "Pääkaupunkiseutu"
@@ -1541,6 +1541,45 @@
       },
       "source_screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345",
       "screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345"
+    },
+    "[\"source\",\"fi.kinoafisha.info\",\"2b540661-53fe-4f77-9d52-bb149f4de45a\"]": {
+      "starts_at": "2026-12-27T19:30:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/?cinema=1100",
+          "type": "theater",
+          "accessed_at": "2026-12-27T06:52:53+02:00"
+        },
+        {
+          "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
+          "type": "other",
+          "accessed_at": "2026-12-27T06:52:53+02:00"
+        },
+        {
+          "url": "https://leffajat.fi/feeds/helsinki/2026-12-27/",
+          "type": "other",
+          "accessed_at": "2026-12-27T06:52:53+02:00"
+        }
+      ],
+      "observed_at": "2026-12-27T06:52:53+02:00",
+      "notes": "Finnkinon oma ajantasainen Kinopalatsin sivu näyttää tämän päivän KING-näytökselle klo 19.30, Sali 10. Kinoafisha näyttää samalle päivälle klo 19.45 eikä salitietoa; Leffa-ajat näyttää klo 18.45 ja Sali 9. Finnkinon omaa listaa käytetään ensisijaisena, mutta kolmansien osapuolten ristiriita on syytä huomioida.",
+      "film_id": "tmdb-1145110",
+      "venue_id": "finnkino-kinopalatsi--helsinki",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://www.finnkino.fi/elokuvat/king/HO00000745/?cinema=1100",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18748"
+      },
+      "source_screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
+      "screening_id": "457077f5-b857-45ea-8b05-1d22a363510a"
     }
   }
 }
