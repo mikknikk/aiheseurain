@@ -88,6 +88,38 @@ class TVRegistryTest(unittest.TestCase):
                     ]}
         registry = merge(delivery, empty("muumit"), "muumit")
         self.assertEqual(len(registry["programs"]), 2)
+    def test_broadcasts_without_start_time_keep_distinct_source_ids(self):
+        delivery = {"schema_version": "1.0", "topic_id": "muumit", "task_type_id": "tv-monitor",
+                    "broadcasts": [
+                        {"program": {"title": "Muumit"}, "channel": {"name": "Yle TV1"},
+                         "source_id": "slot-a", "observed_at": "2026-12-26T20:00:00+02:00",
+                         "status": "scheduled"},
+                        {"program": {"title": "Muumit"}, "channel": {"name": "Yle TV1"},
+                         "source_id": "slot-b", "observed_at": "2026-12-26T20:00:00+02:00",
+                         "status": "scheduled"},
+                    ]}
+        registry = merge(delivery, empty("muumit"), "muumit")
+        self.assertEqual(len(registry["broadcasts"]), 2)
+        ids = {row["broadcast_id"] for row in registry["broadcasts"].values()}
+        self.assertEqual(len(ids), 2)
+
+    def test_streaming_entries_without_url_keep_distinct_availability_windows(self):
+        delivery = {"schema_version": "1.0", "topic_id": "muumit", "task_type_id": "tv-monitor",
+                    "streaming": [
+                        {"program": {"title": "Muumit"}, "service": {"name": "Yle Areena"},
+                         "available_from": "2027-01-01T00:00:00+02:00",
+                         "available_until": "2027-01-31T00:00:00+02:00",
+                         "observed_at": "2026-12-26T20:00:00+02:00"},
+                        {"program": {"title": "Muumit"}, "service": {"name": "Yle Areena"},
+                         "available_from": "2027-02-01T00:00:00+02:00",
+                         "available_until": "2027-02-28T00:00:00+02:00",
+                         "observed_at": "2026-12-26T20:00:00+02:00"},
+                    ]}
+        registry = merge(delivery, empty("muumit"), "muumit")
+        self.assertEqual(len(registry["streaming"]), 2)
+        ids = {row["streaming_id"] for row in registry["streaming"].values()}
+        self.assertEqual(len(ids), 2)
+
     def test_wrong_topic_rejected(self):
         with self.assertRaises(ValueError):
             merge({"schema_version": "1.0", "topic_id": "other", "task_type_id": "tv-monitor", "broadcasts": []}, empty("muumit"), "muumit")
