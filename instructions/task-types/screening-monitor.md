@@ -221,8 +221,8 @@ Menneet näytökset merkitään selvästi menneiksi.
 
 Käytä RSS-sisällössä seuraavaa otsikkotasojen rakennetta:
 
-- elokuvien otsikot: `h2`
-- paikkakuntien otsikot: `h3`.
+- elokuvien otsikot: `h3`
+- paikkakuntien otsikot: `h4`.
 
 Älä käytä `h1`-otsikkoa. RSS-julkaisun pääotsikko on jo RSS-itemin `title`-kentässä, joten älä toista sitä sisällön ensimmäisenä otsikkona.
 
