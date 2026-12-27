@@ -78,14 +78,29 @@ def merge(delivery, registry, topic):
         pid = resolve_program_id(program, registry)
         cid = channel["name"].strip().casefold()
         episode = row.get("episode")
-        # A channel and instant identify a slot; distinguish different programs.
-        identity = json.dumps([pid, cid, start, episode], sort_keys=True, ensure_ascii=False)
-        old = registry["broadcasts"].get(identity)
-        # A source-provided ID can identify a rescheduled broadcast.
+        # A channel + start time identifies a slot. When the start time is
+        # absent, include the source ID (or source URLs) so separate records
+        # for the same program/channel cannot overwrite one another.
         source_id = row.get("source_id")
+        source_urls = sorted({
+            str(source.get("url")) for source in (row.get("sources") or [])
+            if isinstance(source, dict) and source.get("url")
+        })
+        fallback_identity = [source_id or "", source_urls, episode]
+        if start is None and not source_id and not source_urls:
+            fallback_identity.append(observed.isoformat())
+        identity = json.dumps(
+            [pid, cid, start if start is not None else fallback_identity, episode],
+            sort_keys=True, ensure_ascii=False
+        )
+        old = registry["broadcasts"].get(identity)
+        # A source-provided ID may identify a rescheduled broadcast, but only
+        # within the same channel and program.
         if source_id:
             matches = [(k, v) for k, v in registry["broadcasts"].items()
-                       if v.get("channel_id") == cid and v.get("source_id") == source_id]
+                       if v.get("program_id") == pid
+                       and v.get("channel_id") == cid
+                       and v.get("source_id") == source_id]
             if len(matches) == 1:
                 identity, old = matches[0]
         if old and instant(old["observed_at"]) > observed:
@@ -124,12 +139,24 @@ def merge(delivery, registry, topic):
         sid = str(service.get("service_id") or service["name"].strip().casefold())
         url = (row.get("urls") or {}).get("program") or (row.get("urls") or {}).get("streaming") or ""
         episode = row.get("episode")
-        identity = json.dumps([pid, sid, row.get("source_id") or "", episode, url], sort_keys=True, ensure_ascii=False)
-        old = registry["streaming"].get(identity)
         source_id = row.get("source_id")
+        available_from = row.get("available_from")
+        available_until = row.get("available_until")
+        # URL, source ID, or availability window distinguishes catalogue
+        # entries. If none exists, observation time is the only safe fallback:
+        # collapsing solely by title/service/episode can merge distinct entries.
+        fallback_identity = [
+            source_id or "", url, available_from or "", available_until or "", episode
+        ]
+        if not source_id and not url and not available_from and not available_until:
+            fallback_identity.append(observed.isoformat())
+        identity = json.dumps([pid, sid, fallback_identity], sort_keys=True, ensure_ascii=False)
+        old = registry["streaming"].get(identity)
         if source_id:
             matches = [(k, v) for k, v in registry["streaming"].items()
-                       if v.get("service_id") == sid and v.get("source_id") == source_id]
+                       if v.get("program_id") == pid
+                       and v.get("service_id") == sid
+                       and v.get("source_id") == source_id]
             if len(matches) == 1:
                 identity, old = matches[0]
         if old and instant(old["observed_at"]) > observed:
