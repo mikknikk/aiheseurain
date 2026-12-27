@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tolkien_tv-monitor",
-  "topic_id": "tolkien",
+  "monitor_id": "muumit_tv-monitor",
+  "topic_id": "muumit",
   "task_type_id": "tv-monitor",
   "profiles": [],
   "period_start": null,
-  "activated_at": "2026-12-27T07:11:41+02:00",
-  "task_id": "tolkien_tv-monitor--20261227T071141+0200-4930e55a"
+  "activated_at": "2026-12-27T07:16:26+02:00",
+  "task_id": "muumit_tv-monitor--20261227T071626+0200-30f20de4"
 }
