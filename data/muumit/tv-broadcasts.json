@@ -11,7 +11,7 @@
       "imdb_id": "tt0247117"
     },
     "tmdb_id-70617": {
-      "title": "Muumilaakso (ruotsinkielinen versio)",
+      "title": "Muumilaakso",
       "media_type": "tv",
       "original_title": "Moominvalley",
       "year": 2019,
@@ -2879,6 +2879,50 @@
       "program_id": "tmdb_id-70617",
       "channel_id": "yle teema & fem",
       "broadcast_id": "c8530161-7c7e-4666-9586-18fe17754137"
+    },
+    "[\"tmdb_id-844485\", \"yle teema & fem\", \"2026-12-27T05:55:00+00:00\", null]": {
+      "starts_at": "2026-12-27T07:55:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T07:22:04+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://yle.fi/aihe/tekstitv?P=312"
+        }
+      ],
+      "program_id": "tmdb_id-844485",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "827d87a8-9207-4a6c-9739-b0b5b67b89d1"
+    },
+    "[\"tmdb_id-70617\", \"yle teema & fem\", \"2026-12-27T08:07:00+00:00\", null]": {
+      "starts_at": "2026-12-27T10:07:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T07:22:04+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://yle.fi/aihe/tekstitv?P=312"
+        }
+      ],
+      "program_id": "tmdb_id-70617",
+      "channel_id": "yle teema & fem",
+      "broadcast_id": "329b54d6-eee2-4b88-b4c7-dd810412f838"
     }
   },
   "streaming_services": {
