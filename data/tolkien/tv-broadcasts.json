@@ -17,6 +17,14 @@
       "year": 2022,
       "tmdb_id": 84773,
       "imdb_id": "tt7631058"
+    },
+    "tmdb_id-57158": {
+      "title": "Hobitti - Smaugin autioittama maa",
+      "media_type": "movie",
+      "original_title": "The Hobbit: The Desolation of Smaug",
+      "year": 2013,
+      "tmdb_id": 57158,
+      "imdb_id": "tt1170358"
     }
   },
   "channels": {
@@ -25,6 +33,9 @@
     },
     "jim": {
       "name": "Jim"
+    },
+    "yle tv1": {
+      "name": "Yle TV1"
     }
   },
   "broadcasts": {
@@ -74,6 +85,53 @@
       "program_id": "tmdb_id-49051",
       "channel_id": "jim",
       "broadcast_id": "8493eaa0-df50-40de-a4c8-f711ac8dd114"
+    },
+    "[\"tmdb_id-57158\", \"nelonen\", \"2027-01-03T18:00:00+00:00\", null]": {
+      "starts_at": "2027-01-03T20:00:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-27T07:15:20+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://www.nelonen.fi/elokuvat/seuraavaksi/3"
+      },
+      "sources": [
+        {
+          "url": "https://www.nelonen.fi/elokuvat/seuraavaksi/3"
+        }
+      ],
+      "program_id": "tmdb_id-57158",
+      "channel_id": "nelonen",
+      "broadcast_id": "fcbf4edc-7497-44af-baf4-d353309b240c"
+    },
+    "[\"tmdb_id-84773\", \"yle tv1\", \"2027-01-01T21:25:00+00:00\", \"Kausi 2, jakso 8/8: Varjo ja lieska\"]": {
+      "starts_at": "2027-01-01T23:25:00+02:00",
+      "ends_at": "2027-01-02T00:36:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-27T07:15:20+02:00",
+      "episode": "Kausi 2, jakso 8/8: Varjo ja lieska",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://areena.yle.fi/1-78030653"
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/tv/opas?t=2027-01-01"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78030653"
+        }
+      ],
+      "program_id": "tmdb_id-84773",
+      "channel_id": "yle tv1",
+      "broadcast_id": "b26d47cd-115b-449c-87f7-9e6ce4d71bb0"
     }
   },
   "streaming_services": {
@@ -159,5 +217,6 @@
       "service_id": "yle-areena",
       "streaming_id": "852bb93c-e61a-4da2-9b4f-273f0a82b07e"
     }
-  }
+  },
+  "monitor_id": "tolkien_tv-monitor"
 }
