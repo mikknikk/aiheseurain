@@ -1,11 +1,9 @@
 {
   "topic_id": "intialaiset-elokuvat",
-  "task_type_id": "news-report",
-  "profiles": [
-    "intialaiset-elokuvantekijat"
-  ],
-  "period_start": "2026-12-27T06:44:56+02:00",
-  "monitor_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat",
-  "activated_at": "2026-12-27T07:43:34+02:00",
-  "task_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat--20261227T074334+0200-15ee4d32"
+  "task_type_id": "screening-monitor",
+  "profiles": [],
+  "period_start": null,
+  "monitor_id": "intialaiset-elokuvat_screening-monitor",
+  "activated_at": "2026-12-27T15:40:59+02:00",
+  "task_id": "intialaiset-elokuvat_screening-monitor--20261227T154059+0200-0c8f9cee"
 }

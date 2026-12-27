@@ -3621,5 +3621,12 @@
     "topic_id": "muumit",
     "task_type_id": "news-report",
     "published_at": "2026-12-27T07:43:31+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat--20261227T074334+0200-15ee4d32",
+    "monitor_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-27T15:40:56+02:00"
   }
 ]
