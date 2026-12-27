@@ -1,9 +1,9 @@
 {
-  "topic_id": "taylor-swift",
+  "topic_id": "gurmeet-ram-rahim",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2026-12-26T07:27:01+02:00",
-  "monitor_id": "taylor-swift_news-report",
-  "activated_at": "2026-12-27T06:31:07+02:00",
-  "task_id": "taylor-swift_news-report--20261227T063107+0200-fe89e472"
+  "period_start": "2026-12-26T07:28:31+02:00",
+  "monitor_id": "gurmeet-ram-rahim_news-report",
+  "activated_at": "2026-12-27T06:32:46+02:00",
+  "task_id": "gurmeet-ram-rahim_news-report--20261227T063246+0200-309b66aa"
 }
