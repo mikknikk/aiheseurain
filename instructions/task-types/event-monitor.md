@@ -212,7 +212,7 @@ Aiheseurain sijoittaa tiedoston sisällön RSS-syötteen `item`-elementtiin. Äl
 
 RSS-toimituksen rakennevaatimukset:
 - Älä käytä `h1`-otsikkotasoa, koska pääotsikko tulee `title`-elementtiin.
-- Älä toista pääotsikkoa heti raportin alussa `h2`-otsikkona.
+- Älä toista pääotsikkoa heti raportin alussa `h3`-otsikkona.
 - Älä käytä `link`-elementtiä.
 - Älä lisää `guid`- tai `pubDate`-elementtejä. Aiheseurain lisää ne julkaisuvaiheessa.
 - Varmista, että toimitettava XML on kelvollista ja että HTML-erikoismerkit on käsitelty XML:n vaatimalla tavalla.
