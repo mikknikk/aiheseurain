@@ -3649,5 +3649,12 @@
     "topic_id": "muumit",
     "task_type_id": "event-monitor",
     "published_at": "2026-12-27T19:20:41+02:00"
+  },
+  {
+    "task_id": "shakkidraamat_news-report--20261227T192045+0200-6818073f",
+    "monitor_id": "shakkidraamat_news-report",
+    "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-27T19:24:47+02:00"
   }
 ]
