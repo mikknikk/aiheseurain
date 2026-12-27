@@ -309,3 +309,8 @@ Jos tapahtumasta on aidosti uusi tieto tai olennainen muutos, raportoi se ja yks
 - Tämä koskee esimerkiksi avaruusalusten rakenteita ja osia sekä Tolkienin laatiman nimistön suomenkielisiä muotoja. Tolkien-aiheissa tarkista nimet ja termit ensisijaisesti julkaistujen suomennosten vakiintuneista muodoista; älä keksi omia suomennoksia.
 - Jos vakiintunutta suomenkielistä vastinetta ei löydy tai termin merkitys on epäselvä, säilytä tarvittaessa alkuperäinen termi ja selitä se täsmällisesti. Älä esitä epävarmaa käännöstä vakiintuneena terminä. Jos käytät ymmärrettävyyden vuoksi omaa tai epävarmaa suomennosta, lisää heti sen perään sulkeisiin termin alkukielinen muoto, esimerkiksi ”suomennosehdotus (original term)”. Näin lukija tunnistaa, mikä on alkuperäinen termi eikä pidä ehdotusta virallisena suomennoksena.
 - Tee terminologian tarkistus osana ennen julkaisua tehtävää kielenhuoltoa ja varmista, että otsikoissa käytetään oikeita termejä.
+
+
+## Raportin otsikkohierarkia
+
+Lukija näyttää RSS-itemin title-kentän h2-otsikkona. Aloita content:encoded-sisällön otsikot aina h3-tasolta. Käytä sen alatasoina h4-, h5- ja h6-tasoja loogisesti; älä ohita tasoja tai käytä h1- tai h2-otsikoita raportin sisällössä. Älä toista julkaisun pääotsikkoa sisällössä. Sama sääntö koskee kaikkia tehtävätyyppejä ja aihekohtaisia ohjeita.
