@@ -1,4 +1,4 @@
-# TV-vahti
+# TV-seuranta
 
 Seuraa tehtävän aiheeseen liittyviä Suomessa televisiossa esitettäviä ohjelmia sekä suomalaisten televisiotoimijoiden omissa suoratoistopalveluissa julkaistavia ohjelmia.
 
