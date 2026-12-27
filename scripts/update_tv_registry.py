@@ -79,7 +79,7 @@ def merge(delivery, registry, topic):
         cid = channel["name"].strip().casefold()
         episode = row.get("episode")
         # A channel + start time identifies a slot. When the start time is
-        # absent, include the source ID (or source URLs) so separate records
+        # absent, include source ID (or source URLs) so separate records
         # for the same program/channel cannot overwrite one another.
         source_id = row.get("source_id")
         source_urls = sorted({
