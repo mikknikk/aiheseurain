@@ -3544,5 +3544,12 @@
     "topic_id": "muumit",
     "task_type_id": "tv-monitor",
     "published_at": "2026-12-27T07:23:45+02:00"
+  },
+  {
+    "task_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet--20261227T072350+0200-e8df2c37",
+    "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet",
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "published_at": "2026-12-27T07:25:04+02:00"
   }
 ]
