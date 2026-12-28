@@ -3695,5 +3695,13 @@
     "task_type_id": "tv-monitor",
     "period_end": "2026-12-28T06:55:55+02:00",
     "published_at": "2026-12-28T06:56:23+02:00"
+  },
+  {
+    "task_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet--20261228T065628+0200-f45c24e1",
+    "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet",
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "period_end": "2026-12-28T06:57:19+02:00",
+    "published_at": "2026-12-28T06:58:09+02:00"
   }
 ]
