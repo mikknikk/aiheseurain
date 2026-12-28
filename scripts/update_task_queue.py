@@ -278,46 +278,102 @@ def validate_task_against_registry(task, registry):
     return task
 
 
-def reconcile_monitor_queue(current_task, queue, registry):
-    """Apply definitions at the next cycle boundary, never to the active snapshot.
+def get_completed_period_start(monitor_id, task_type_id, completed, definition):
+    """Derive a monitor's next period from its latest completed task."""
+    if task_type_id != NEWS_REPORT_TASK_TYPE:
+        return None
 
-    Preserve queue order and per-monitor period state. Newly activated monitors
-    join at the tail; inactive queued monitors are removed. A running monitor
-    is allowed to finish even if deactivated.
+    for entry in reversed(completed):
+        if not isinstance(entry, dict) or entry.get("monitor_id") != monitor_id:
+            continue
+
+        value = entry.get("period_end") or entry.get("published_at")
+        if not isinstance(value, str):
+            raise ValueError(
+                f"Completed task for {monitor_id} has neither period_end nor published_at."
+            )
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError as error:
+            raise ValueError(
+                f"Invalid completed period timestamp for {monitor_id}: {value}"
+            ) from error
+        if parsed.tzinfo is None:
+            raise ValueError(
+                f"Completed period timestamp for {monitor_id} has no timezone."
+            )
+        return parsed.astimezone(TIMEZONE).isoformat(timespec="seconds")
+
+    # A monitor without history starts from its configured initial boundary.
+    return definition.get(
+        "resume_period_start",
+        definition.get("initial_period_start")
+    )
+
+
+def reconcile_monitor_queue(queue, registry, completed):
+    """Add one queued task for every active monitor not already represented.
+
+    The just-completed current task is deliberately not copied back. Instead,
+    the active monitor registry is reconciled against the remaining queue and
+    completed history. This makes the operation idempotent and supports
+    monitors that were added, paused, or resumed between task cycles.
     """
-    current = validate_task(current_task, require_task_id=True)
-    validate_monitor_set(current, queue)
-    if current["monitor_id"] not in registry:
-        raise ValueError("Current monitor is missing from registry.")
+    if not isinstance(queue, list):
+        raise ValueError("Task queue must be a JSON array.")
+
     result = []
-    seen = {current["monitor_id"]}
-    for entry in queue:
+    seen = set()
+
+    for index, entry in enumerate(queue):
         task = validate_task(entry)
         monitor_id = task["monitor_id"]
+        if monitor_id in seen:
+            raise ValueError(
+                f"Duplicate queued monitor_id {monitor_id!r} at entry {index}."
+            )
+
         definition = registry.get(monitor_id)
         if definition is None:
             raise ValueError(f"Queued monitor missing from registry: {monitor_id}.")
+
         if not definition["active"]:
-            # Preserve the last scheduled period when pausing a queued monitor.
+            # Preserve the scheduled period if a queued monitor is paused.
             definition["resume_period_start"] = task.get("period_start")
             continue
-        if any(task[field] != definition[field] for field in ("topic_id", "task_type_id")):
-            raise ValueError(f"Monitor identity fields changed: {monitor_id}.")
+
+        validate_task_against_registry(task, registry)
         result.append(dict(task, profiles=list(definition["profiles"])))
         seen.add(monitor_id)
+
     for monitor_id, definition in registry.items():
         if not definition["active"] or monitor_id in seen:
             continue
+
         result.append({
             "monitor_id": monitor_id,
             "topic_id": definition["topic_id"],
             "task_type_id": definition["task_type_id"],
             "profiles": list(definition["profiles"]),
-            "period_start": definition.get("resume_period_start", definition.get("initial_period_start")),
+            "period_start": get_completed_period_start(
+                monitor_id,
+                definition["task_type_id"],
+                completed,
+                definition
+            ),
         })
         seen.add(monitor_id)
-    return result
 
+    # Every active monitor must now have exactly one queued task.
+    active_ids = {
+        monitor_id for monitor_id, definition in registry.items()
+        if definition["active"]
+    }
+    queued_ids = [entry["monitor_id"] for entry in result]
+    if set(queued_ids) != active_ids or len(queued_ids) != len(active_ids):
+        raise ValueError("Queue reconciliation did not produce exactly one task per active monitor.")
+
+    return result
 
 def normalize_task(task):
     """
@@ -347,28 +403,14 @@ def activate_task(task):
     return task
 
 
-def get_next_period_start(current_task, metadata, publication_time):
-    """
-    Calculate the next reporting period only for news-report tasks.
-    """
-    if current_task["task_type_id"] != NEWS_REPORT_TASK_TYPE:
-        return None
-
-    return get_period_end(
-        metadata,
-        publication_time
-    ).isoformat(timespec="seconds")
-
-
-def prepare_next_monitor_task(current_task, metadata, publication_time):
-    """Create the next iteration from this monitor's own completed task."""
-    repeated = current_task.copy()
-    repeated.pop("task_id", None)
-    repeated.pop("activated_at", None)
-    repeated["period_start"] = get_next_period_start(
-        current_task, metadata, publication_time
+def get_next_period_start(current_task, completed):
+    """Return the next period start from completed history, when applicable."""
+    return get_completed_period_start(
+        current_task["monitor_id"],
+        current_task["task_type_id"],
+        completed,
+        {}
     )
-    return repeated
 
 
 def main():
@@ -387,39 +429,31 @@ def main():
         )
 
     publication, metadata = get_task_metadata(task_id)
-
     validate_archived_identity(current_task, publication, metadata)
 
     publication_time = get_publication_time(publication)
-
-    next_period_start = get_next_period_start(
-        current_task,
-        metadata,
-        publication_time
-    )
-
     published_at = publication_time.isoformat(timespec="seconds")
+    period_end = get_period_end(metadata, publication_time).isoformat(
+        timespec="seconds"
+    )
 
     queue = load_json(TASK_QUEUE_FILE)
     completed = load_json(COMPLETED_TASKS_FILE)
-
     if not isinstance(queue, list):
         raise ValueError("Task queue must be a JSON array.")
-
     if not isinstance(completed, list):
         raise ValueError("Completed tasks must be a JSON array.")
 
     registry = validate_monitor_registry(load_json(TASKS_DIR / "monitors.json"))
-    queue = reconcile_monitor_queue(current_task, queue, registry)
-    for queued_task in queue:
-        validate_task_against_registry(queued_task, registry)
     completed = normalize_completed_history(completed)
+
+    if current_task["monitor_id"] not in registry:
+        raise ValueError("Current monitor is missing from registry.")
 
     matches = [
         entry for entry in completed
         if isinstance(entry, dict) and entry.get("task_id") == task_id
     ]
-
     if len(matches) > 1:
         raise ValueError(
             f"Task appears more than once in completed history: {task_id}"
@@ -429,73 +463,53 @@ def main():
         existing = matches[0]
         if existing.get("monitor_id") not in (None, current_task["monitor_id"]):
             raise ValueError("Completed monitor_id mismatch.")
-
         for field in ("topic_id", "task_type_id"):
             if existing.get(field) != current_task[field]:
                 raise ValueError(
                     f"Completed history {field} does not match current task."
                 )
-
-        print(
-            "Recovering queue update for task already in completed history: "
-            f"{task_id}"
-        )
+        if existing.get("period_end") not in (None, period_end):
+            raise ValueError("Completed history period_end does not match archived metadata.")
+        existing["monitor_id"] = current_task["monitor_id"]
+        existing["period_end"] = period_end
+        existing.setdefault("published_at", published_at)
+        print(f"Recovering completed task already in history: {task_id}")
     else:
         completed.append({
             "task_id": task_id,
             "monitor_id": current_task["monitor_id"],
             "topic_id": current_task["topic_id"],
             "task_type_id": current_task["task_type_id"],
+            "period_end": period_end,
             "published_at": published_at,
         })
 
-    definition = registry[current_task["monitor_id"]]
-    repeated = None
-    if not definition["active"]:
-        # Resume from this monitor's own completed period after reactivation.
-        definition["resume_period_start"] = next_period_start
-    if definition["active"]:
-        repeated = prepare_next_monitor_task(
-            current_task, metadata, publication_time
-        )
-        if any(current_task[field] != definition[field] for field in ("topic_id", "task_type_id")):
-            raise ValueError("Current monitor identity fields changed.")
-        repeated["profiles"] = list(definition["profiles"])
+    # Rebuild missing queue entries from active monitor definitions and each
+    # monitor's latest completed period. Do not append the completed snapshot.
+    queue = reconcile_monitor_queue(queue, registry, completed)
+    for queued_task in queue:
+        validate_task_against_registry(queued_task, registry)
 
-    # Do not append the same next iteration twice if a prior execution
-    # already staged that queue state. Compare task identity and period,
-    # not transient task IDs.
-    already_queued = repeated is not None and any(
-        isinstance(entry, dict)
-        and validate_task(entry)["monitor_id"] == repeated["monitor_id"]
-        and entry.get("period_start") == repeated["period_start"]
-        for entry in queue
-    )
-
-    if queue:
-        next_task = validate_task(queue.pop(0))
-        new_current = activate_task(next_task)
-
-        if repeated is not None and not already_queued:
-            queue.append(repeated)
-    elif repeated is not None:
-        new_current = activate_task(repeated)
-    else:
-        # No active monitors remain. Do not silently reactivate a disabled
-        # monitor or discard the current snapshot.
+    if not queue:
         raise ValueError("No active monitors remain; current task retained.")
 
-    # GitHub Actions commits these three files together in one repository
-    # commit.
-    save_json(TASKS_DIR / "monitors.json", {"schema_version": 1, "monitors": list(registry.values())})
+    next_task = validate_task(queue.pop(0))
+    new_current = activate_task(next_task)
+
+    # GitHub Actions commits these four task-state files together.
+    save_json(
+        TASKS_DIR / "monitors.json",
+        {"schema_version": 1, "monitors": list(registry.values())}
+    )
     save_json(TASK_QUEUE_FILE, queue)
     save_json(COMPLETED_TASKS_FILE, completed)
     save_json(CURRENT_TASK_FILE, new_current)
 
     print(f"Completed task: {task_id}")
     print(f"Published at: {published_at}")
-    print(f"Next period start: {next_period_start}")
+    print(f"Completed period end: {period_end}")
     print(f"New current task: {get_task_id(new_current)}")
+    print(f"Queued active monitors: {len(queue) + 1}")
 
 
 if __name__ == "__main__":
