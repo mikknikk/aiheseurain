@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tokusatsu_news-report",
-  "topic_id": "tokusatsu",
-  "task_type_id": "news-report",
+  "monitor_id": "intialaiset-elokuvat_tv-monitor",
+  "topic_id": "intialaiset-elokuvat",
+  "task_type_id": "tv-monitor",
   "profiles": [],
-  "period_start": "2026-12-28T02:23:00+02:00",
-  "activated_at": "2026-12-28T12:56:24+02:00",
-  "task_id": "tokusatsu_news-report--20261228T125624+0200-be889fa5"
+  "period_start": null,
+  "activated_at": "2026-12-28T13:01:41+02:00",
+  "task_id": "intialaiset-elokuvat_tv-monitor--20261228T130141+0200-d5be1942"
 }
