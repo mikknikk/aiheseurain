@@ -118,6 +118,10 @@ Jos tiedonhaku keskeytyy käyttörajan täyttymisen, työkalun käyttörajoituks
 
 Älä käytä keinotekoista vähimmäistyöskentelyaikaa.
 
+### YouTube lähteenä
+
+Kun käytät YouTube-videota lähteenä, tarkista videon kuvauksen lisäksi mahdollisuuksien mukaan myös videon transkriptio (tekstitys). Hyödynnä sitä videon varsinaisen sisällön, yksityiskohtien ja asiayhteyden selvittämiseen. Älä oleta kuvauksen kattavan videon sisältöä. Jos transkriptiota ei ole saatavilla, käytä muita luotettavia lähteitä olennaisten tietojen varmistamiseen. Huomioi automaattisen transkription mahdolliset virheet ja tarkista epäselvät nimet, luvut ja väitteet muista lähteistä.
+
 ## 4. Aikakenttien käsittely
 
 Käsittele tehtävän aikakenttiä täsmällisesti. Älä sekoita tehtävän aktivointiaikaa ja raportointijakson alkuaikaa keskenään.
