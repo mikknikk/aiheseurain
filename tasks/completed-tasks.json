@@ -3783,5 +3783,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-28T07:16:08+02:00",
     "published_at": "2026-12-28T07:17:00+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat--20261228T071703+0200-c8615008",
+    "monitor_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "news-report",
+    "period_end": "2026-12-28T10:20:15+02:00",
+    "published_at": "2026-12-28T10:21:14+02:00"
   }
 ]
