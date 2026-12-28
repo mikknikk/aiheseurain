@@ -216,6 +216,31 @@
       "program_id": "tmdb_id-84773",
       "service_id": "yle-areena",
       "streaming_id": "852bb93c-e61a-4da2-9b4f-273f0a82b07e"
+    },
+    "[\"tmdb_id-84773\", \"yle-areena\", [\"1-78030651\", \"https://areena.yle.fi/1-78030651\", \"\", \"\", \"Kaudet 1–2 (16 jaksoa)\"]]": {
+      "source_id": "1-78030651",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2026-12-28T06:54:36+02:00",
+      "episode": "Kaudet 1–2 (16 jaksoa)",
+      "urls": {
+        "program": "https://areena.yle.fi/1-78030651",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://areena.yle.fi/1-78030651"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043407"
+        },
+        {
+          "url": "https://areena.yle.fi/1-78043491"
+        }
+      ],
+      "program_id": "tmdb_id-84773",
+      "service_id": "yle-areena",
+      "streaming_id": "87e9f6f0-c6d3-4887-ba45-a7e49b4280de"
     }
   },
   "monitor_id": "tolkien_tv-monitor"
