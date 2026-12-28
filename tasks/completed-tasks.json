@@ -3847,5 +3847,13 @@
     "task_type_id": "tv-monitor",
     "period_end": "2026-12-28T13:03:36+02:00",
     "published_at": "2026-12-28T13:04:50+02:00"
+  },
+  {
+    "task_id": "tolkien_tv-monitor--20261228T130455+0200-d428f9a7",
+    "monitor_id": "tolkien_tv-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "tv-monitor",
+    "period_end": "2026-12-28T13:11:51+02:00",
+    "published_at": "2026-12-28T13:12:29+02:00"
   }
 ]
