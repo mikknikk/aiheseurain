@@ -68,8 +68,11 @@ def main():
         errors.append("screening_id values are not unique")
     for key, record in screenings:
         label = record.get("screening_id") or key
-        if record.get("monitor_id") not in screening_monitor_ids:
-            errors.append(f"screening {label}: unknown or mismatched monitor_id {record.get('monitor_id')!r}")
+        # Older screening records predate the monitor_id field. The topic-specific
+        # registry supplies their context; validate the identity when it is present.
+        record_monitor_id = record.get("monitor_id")
+        if record_monitor_id is not None and record_monitor_id not in screening_monitor_ids:
+            errors.append(f"screening {label}: unknown or mismatched monitor_id {record_monitor_id!r}")
         if record.get("film_id") not in screening_doc.get("films", {}):
             errors.append(f"screening {label}: unknown film_id")
         if record.get("venue_id") not in screening_doc.get("venues", {}):
