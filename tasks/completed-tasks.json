@@ -3919,5 +3919,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-28T19:12:10+02:00",
     "published_at": "2026-12-28T19:12:41+02:00"
+  },
+  {
+    "task_id": "avaruus_news-report--20261228T191245+0200-17a07e7c",
+    "monitor_id": "avaruus_news-report",
+    "topic_id": "avaruus",
+    "task_type_id": "news-report",
+    "period_end": "2026-12-28T19:15:15+02:00",
+    "published_at": "2026-12-28T19:16:03+02:00"
   }
 ]
