@@ -44,6 +44,12 @@
       "year": 2014,
       "tmdb_id": 293271,
       "imdb_id": "tt2371399"
+    },
+    "[\"tv\", \"Moomin\", 1990]": {
+      "title": "Muumilaakson tarinoita",
+      "media_type": "tv",
+      "original_title": "Moomin",
+      "year": 1990
     }
   },
   "channels": {
@@ -2923,6 +2929,156 @@
       "program_id": "tmdb_id-70617",
       "channel_id": "yle teema & fem",
       "broadcast_id": "329b54d6-eee2-4b88-b4c7-dd810412f838"
+    },
+    "[\"[\\\"tv\\\", \\\"Moomin\\\", 1990]\", \"mtv sub\", \"2026-12-30T05:40:00+00:00\", null]": {
+      "starts_at": "2026-12-30T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-28T06:55:55+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku/?q=muumit"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Moomin\", 1990]",
+      "channel_id": "mtv sub",
+      "broadcast_id": "ed4d748f-6ae9-4b14-a356-cd48bb880403"
+    },
+    "[\"[\\\"tv\\\", \\\"Moomin\\\", 1990]\", \"mtv sub\", \"2027-01-03T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-03T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-28T06:55:55+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku/?q=muumit"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Moomin\", 1990]",
+      "channel_id": "mtv sub",
+      "broadcast_id": "f16297cd-3892-4db8-a3f2-01d51c534428"
+    },
+    "[\"[\\\"tv\\\", \\\"Moomin\\\", 1990]\", \"mtv sub\", \"2027-01-05T05:40:00+00:00\", null]": {
+      "starts_at": "2027-01-05T07:40:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-28T06:55:55+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku/?q=muumit"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Moomin\", 1990]",
+      "channel_id": "mtv sub",
+      "broadcast_id": "2ce6ca20-710d-4b3a-99ea-b4a86a96005b"
+    },
+    "[\"[\\\"tv\\\", \\\"Moomin\\\", 1990]\", \"mtv juniori\", \"2026-12-31T11:25:00+00:00\", null]": {
+      "starts_at": "2026-12-31T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-28T06:55:55+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku/?q=muumit"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Moomin\", 1990]",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "70d5ee91-4e24-44d4-bc93-e1c18d2d8180"
+    },
+    "[\"[\\\"tv\\\", \\\"Moomin\\\", 1990]\", \"mtv juniori\", \"2027-01-05T10:10:00+00:00\", null]": {
+      "starts_at": "2027-01-05T12:10:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-28T06:55:55+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku/?q=muumit"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Moomin\", 1990]",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "097247e9-2aaf-41f0-ad9c-26c536385bb5"
+    },
+    "[\"[\\\"tv\\\", \\\"Moomin\\\", 1990]\", \"mtv juniori\", \"2027-01-05T11:25:00+00:00\", null]": {
+      "starts_at": "2027-01-05T13:25:00+02:00",
+      "ends_at": null,
+      "status": "scheduled",
+      "observed_at": "2026-12-28T06:55:55+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku/?q=muumit"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Moomin\", 1990]",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "b30c0765-af8f-4c15-b6ea-4bd3f544fb7b"
     }
   },
   "streaming_services": {
