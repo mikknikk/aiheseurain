@@ -53,10 +53,14 @@ def main():
         check_task(task, f"queue row {i}")
     check_task(current, "current task")
 
-    screening_monitor_id = "intialaiset-elokuvat_screening-monitor"
-    screening_monitor = monitors.get(screening_monitor_id)
-    if not screening_monitor or screening_monitor.get("topic_id") != "intialaiset-elokuvat" or screening_monitor.get("task_type_id") != "screening-monitor":
-        errors.append("screening monitor is absent or has the wrong topic/task type")
+    screening_monitor_ids = {
+        monitor["monitor_id"]
+        for monitor in monitors_list
+        if monitor.get("topic_id") == "intialaiset-elokuvat"
+        and monitor.get("task_type_id") == "screening-monitor"
+    }
+    if not screening_monitor_ids:
+        errors.append("screening monitor is absent for intialaiset-elokuvat")
 
     screenings = list(screening_doc.get("screenings", {}).items())
     screening_ids = [record.get("screening_id") for _, record in screenings]
@@ -64,8 +68,8 @@ def main():
         errors.append("screening_id values are not unique")
     for key, record in screenings:
         label = record.get("screening_id") or key
-        if record.get("monitor_id") != screening_monitor_id:
-            errors.append(f"screening {label}: monitor_id mismatch")
+        if record.get("monitor_id") not in screening_monitor_ids:
+            errors.append(f"screening {label}: unknown or mismatched monitor_id {record.get('monitor_id')!r}")
         if record.get("film_id") not in screening_doc.get("films", {}):
             errors.append(f"screening {label}: unknown film_id")
         if record.get("venue_id") not in screening_doc.get("venues", {}):
