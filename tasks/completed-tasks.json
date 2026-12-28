@@ -3871,5 +3871,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-28T13:15:16+02:00",
     "published_at": "2026-12-28T13:16:03+02:00"
+  },
+  {
+    "task_id": "tolkien_event-monitor--20261228T131606+0200-fe3917a3",
+    "monitor_id": "tolkien_event-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "event-monitor",
+    "period_end": "2026-12-28T13:17:11+02:00",
+    "published_at": "2026-12-28T13:54:23+02:00"
   }
 ]
