@@ -1,12 +1,5 @@
 [
   {
-    "topic_id": "muumit",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-27T07:42:55+02:00",
-    "monitor_id": "muumit_news-report"
-  },
-  {
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "news-report",
     "profiles": [
@@ -142,5 +135,12 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-28T07:11:29+02:00"
+  },
+  {
+    "monitor_id": "ohjelmoitava-elektroniikka_practical-guide",
+    "topic_id": "ohjelmoitava-elektroniikka",
+    "task_type_id": "practical-guide",
+    "profiles": [],
+    "period_start": null
   }
 ]
