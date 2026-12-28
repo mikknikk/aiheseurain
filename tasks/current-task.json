@@ -1,9 +1,11 @@
 {
-  "monitor_id": "muumit_tv-monitor",
-  "topic_id": "muumit",
-  "task_type_id": "tv-monitor",
-  "profiles": [],
-  "period_start": null,
-  "activated_at": "2026-12-28T06:55:17+02:00",
-  "task_id": "muumit_tv-monitor--20261228T065517+0200-f23cda1a"
+  "topic_id": "striimauskulttuuri",
+  "task_type_id": "news-report",
+  "profiles": [
+    "striimaajat-ja-aiheet"
+  ],
+  "period_start": "2026-12-27T07:25:00+02:00",
+  "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet",
+  "activated_at": "2026-12-28T06:56:28+02:00",
+  "task_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet--20261228T065628+0200-f45c24e1"
 }
