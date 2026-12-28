@@ -207,8 +207,10 @@ RSS-julkaisun `item.xml`-tiedoston on oltava hyvin muodostettu XML-fragmentti, j
 - XML:ssä saa käyttää vain XML:n ennalta määriteltyjä entiteettejä (`&amp;`, `&lt;`, `&gt;`, `&apos;` ja `&quot;`) sekä numeerisia merkintöjä.
 - Älä käytä HTML:n nimettyjä entiteettejä, kuten `&nbsp;`, `&ndash;` tai `&eacute;`.
 - Käytä sitomattomaan välilyöntiin kirjaimellista Unicode-välilyöntiä tai numeerista XML-merkintää `&#160;`.
-- Suojaa tekstin erikoismerkit XML:n mukaisesti.
-- Älä HTML- tai XML-koodaa koko fragmenttia toistamiseen.
+- Suojaa tekstin erikoismerkit XML:n mukaisesti. Erityisesti jokainen tekstisisällön kirjaimellinen et-merkki (`&`) on kirjoitettava muodossa `&amp;`, ellei se aloita sallittua XML-entiteettiä tai numeerista merkintää. Esimerkiksi `Q&A` kirjoitetaan `Q&amp;A` ja URL-osoitteen kyselyparametrien erottimet suojataan samalla tavalla.
+- Säilytä vain oikein muodostetut XML-entiteetit: `&amp;`, `&lt;`, `&gt;`, `&apos;`, `&quot;` sekä kelvolliset desimaaliset (`&#160;`) tai heksadesimaaliset (`&#xA0;`) numeeriset merkinnät.
+- Älä jätä tavallisia suojaamattomia et-merkkejä XML:ään. Älä myöskään käytä tuntemattomia tai HTML:n nimettyjä entiteettejä.
+- Älä HTML- tai XML-koodaa koko fragmenttia toistamiseen. Koodaa erikoismerkit kerran, äläkä muuta jo oikein muodostettuja entiteettejä muotoon `&amp;amp;`.
 - Älä lisää RSS-itemiin `link`-elementtiä, ellei tehtävätyypin ohje nimenomaisesti sitä edellytä.
 
 Ennen toimituksen valmistumista:
