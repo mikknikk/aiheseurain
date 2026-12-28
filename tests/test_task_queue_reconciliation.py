@@ -1,6 +1,11 @@
+import sys
 import unittest
+from pathlib import Path
 
-from scripts.update_task_queue import (
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import update_task_queue as queue
+
+from update_task_queue import (
     get_completed_period_start,
     reconcile_monitor_queue,
 )
