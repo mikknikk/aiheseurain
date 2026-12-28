@@ -1543,7 +1543,7 @@
       "screening_id": "be7a80ca-9c7b-4aa9-9b0c-eb8b54941345"
     },
     "[\"source\",\"fi.kinoafisha.info\",\"2b540661-53fe-4f77-9d52-bb149f4de45a\"]": {
-      "starts_at": "2026-12-27T19:30:00+02:00",
+      "starts_at": "2026-12-28T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
       "language": {
@@ -1569,16 +1569,17 @@
           "accessed_at": "2026-12-27T06:52:53+02:00"
         }
       ],
-      "observed_at": "2026-12-27T06:52:53+02:00",
-      "notes": "Finnkinon oma ajantasainen Kinopalatsin sivu näyttää tämän päivän KING-näytökselle klo 19.30, Sali 10. Kinoafisha näyttää samalle päivälle klo 19.45 eikä salitietoa; Leffa-ajat näyttää klo 18.45 ja Sali 9. Finnkinon omaa listaa käytetään ensisijaisena, mutta kolmansien osapuolten ristiriita on syytä huomioida.",
+      "observed_at": "2026-12-28T12:43:24+02:00",
+      "notes": "Sama rekisterin näytös, jonka aika tarkentui teatterin oman ohjelmiston perusteella klo 19.30:een; Kinoafisha näyttää edelleen 19.45.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
+      "monitor_id": "intialaiset-elokuvat_screening-monitor",
       "urls": {
         "screening": "https://www.finnkino.fi/elokuvat/king/HO00000745/?cinema=1100",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18748"
       },
-      "source_screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
+      "source_screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d",
       "screening_id": "457077f5-b857-45ea-8b05-1d22a363510a"
     }
   }
