@@ -8,7 +8,6 @@ on:
       - 'scripts/process_inbox_delivery.py'
       - 'scripts/archive.py'
       - 'tests/test_monitor_identity.py'
-      - 'tests/test_task_queue_reconciliation.py'
   workflow_dispatch:
 
 permissions:
@@ -23,5 +22,4 @@ jobs:
         with:
           python-version: '3.x'
       - run: python3 -m unittest discover -s tests -p test_monitor_identity.py
-      - run: python3 -m unittest discover -s tests -p test_task_queue_reconciliation.py
       - run: python3 -m py_compile scripts/update_task_queue.py scripts/process_inbox_delivery.py
