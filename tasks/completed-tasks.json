@@ -3903,5 +3903,13 @@
     "task_type_id": "review",
     "period_end": "2026-12-28T16:03:10+02:00",
     "published_at": "2026-12-28T16:04:29+02:00"
+  },
+  {
+    "task_id": "taylor-swift_news-report--20261228T160434+0200-3367b051",
+    "monitor_id": "taylor-swift_news-report",
+    "topic_id": "taylor-swift",
+    "task_type_id": "news-report",
+    "period_end": "2026-12-28T19:07:33+02:00",
+    "published_at": "2026-12-28T19:08:55+02:00"
   }
 ]
