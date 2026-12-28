@@ -3727,5 +3727,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-28T07:01:41+02:00",
     "published_at": "2026-12-28T07:02:21+02:00"
+  },
+  {
+    "task_id": "tokusatsu_review--20261228T070226+0200-bcab127a",
+    "monitor_id": "tokusatsu_review",
+    "topic_id": "tokusatsu",
+    "task_type_id": "review",
+    "period_end": "2026-12-28T07:03:37+02:00",
+    "published_at": "2026-12-28T07:04:08+02:00"
   }
 ]
