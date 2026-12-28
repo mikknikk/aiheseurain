@@ -3839,5 +3839,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-28T12:56:24+02:00",
     "published_at": "2026-12-28T13:01:36+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_tv-monitor--20261228T130141+0200-d5be1942",
+    "monitor_id": "intialaiset-elokuvat_tv-monitor",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "tv-monitor",
+    "period_end": "2026-12-28T13:03:36+02:00",
+    "published_at": "2026-12-28T13:04:50+02:00"
   }
 ]
