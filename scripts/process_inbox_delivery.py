@@ -362,6 +362,9 @@ def recover_archived_current_task():
 HTML_ENTITY_PATTERN = re.compile(r"&([A-Za-z][A-Za-z0-9]+);")
 CDATA_PATTERN = re.compile(r"(<!\[CDATA\[.*?\]\]>)", re.DOTALL)
 XML_PREDEFINED_ENTITIES = frozenset({"amp", "lt", "gt", "apos", "quot"})
+UNESCAPED_AMPERSAND_PATTERN = re.compile(
+    r"&(?!#(?:[0-9]+|[xX][0-9A-Fa-f]+);|(?:amp|lt|gt|apos|quot);)"
+)
 
 
 def normalize_html_entities(xml_text):
@@ -382,7 +385,12 @@ def normalize_html_entities(xml_text):
 
     for index, part in enumerate(parts):
         if not part.startswith("<![CDATA["):
-            parts[index] = HTML_ENTITY_PATTERN.sub(replace_entity, part)
+            # Convert recognized HTML entities first, then escape any remaining
+            # ampersands that are not valid XML entity or numeric references.
+            # This repairs common producer mistakes such as "Q&A" and URLs
+            # containing query-string separators without altering CDATA.
+            part = HTML_ENTITY_PATTERN.sub(replace_entity, part)
+            parts[index] = UNESCAPED_AMPERSAND_PATTERN.sub("&amp;", part)
 
     return "".join(parts)
 
