@@ -233,5 +233,60 @@ class MonitorIdentityTests(unittest.TestCase):
         self.assertIn(first["activated_at"][-6:].replace(":", ""), first["task_id"])
 
 
+    def test_queue_reconciliation_uses_completed_period_end_and_published_at(self):
+        registry = {
+            "uutiset-aasia": {
+                "monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+                "task_type_id": "news-report", "display_name": "Aasia",
+                "profiles": ["aasia"], "active": True,
+            },
+            "uutiset-event-monitor": {
+                "monitor_id": "uutiset-event-monitor", "topic_id": "uutiset",
+                "task_type_id": "event-monitor", "display_name": "Tapahtumat",
+                "profiles": [], "active": True,
+            },
+        }
+        completed = [
+            {"monitor_id": "uutiset-aasia",
+             "period_end": "2026-12-27T18:00:00+02:00",
+             "published_at": "2026-12-27T18:05:00+02:00"},
+        ]
+        result = queue.reconcile_monitor_queue([], registry, completed)
+        self.assertEqual(result[0]["period_start"], "2026-12-27T18:00:00+02:00")
+        self.assertIsNone(result[1]["period_start"])
+
+    def test_queue_reconciliation_uses_published_at_as_legacy_fallback(self):
+        completed = [{
+            "monitor_id": "uutiset-aasia",
+            "published_at": "2026-12-27T19:00:00+02:00",
+        }]
+        self.assertEqual(
+            queue.get_completed_period_start(
+                "uutiset-aasia", "news-report", completed, {}
+            ),
+            "2026-12-27T19:00:00+02:00",
+        )
+
+    def test_queue_reconciliation_is_idempotent(self):
+        registry = {
+            "uutiset-aasia": {
+                "monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+                "task_type_id": "news-report", "display_name": "Aasia",
+                "profiles": ["aasia"], "active": True,
+            },
+            "uutiset-event-monitor": {
+                "monitor_id": "uutiset-event-monitor", "topic_id": "uutiset",
+                "task_type_id": "event-monitor", "display_name": "Tapahtumat",
+                "profiles": [], "active": True,
+            },
+        }
+        first = queue.reconcile_monitor_queue([], registry, [])
+        second = queue.reconcile_monitor_queue(first, registry, [])
+        self.assertEqual(
+            [task["monitor_id"] for task in first],
+            [task["monitor_id"] for task in second],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
