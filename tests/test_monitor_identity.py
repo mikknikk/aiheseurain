@@ -3,7 +3,6 @@ import os
 import sys
 import unittest
 from pathlib import Path
-from datetime import datetime
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -71,59 +70,55 @@ class MonitorIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inactive monitor"):
             queue.validate_task_against_registry(task, inactive)
 
-    def test_reconcile_queue_preserves_running_snapshot_and_periods(self):
-        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "old")))
+    def test_reconcile_queue_updates_queued_profile_and_adds_missing_active_monitors(self):
         queued = dict(self.task("uutiset-eurooppa", "old"), period_start="2026-12-24T12:00:00+02:00")
         def definition(mid, profile, active=True):
             return {"monitor_id": mid, "topic_id": "uutiset", "task_type_id": "news-report",
                     "display_name": mid, "profiles": [profile], "active": active}
         registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
-            definition("uutiset-aasia", "new", False),
+            definition("uutiset-aasia", "old", False),
             definition("uutiset-eurooppa", "new"),
             definition("uutiset-afrikka", "afrikka"),
         ]})
-        result = queue.reconcile_monitor_queue(current, [queued], registry)
-        self.assertEqual(current["profiles"], ["old"])
+        result = queue.reconcile_monitor_queue([queued], registry, [])
         self.assertEqual(result[0]["profiles"], ["new"])
         self.assertEqual(result[0]["period_start"], queued["period_start"])
         self.assertEqual(result[1]["monitor_id"], "uutiset-afrikka")
         self.assertIsNone(result[1]["period_start"])
         self.assertEqual(queued["profiles"], ["old"])
 
-    def test_reconcile_removes_inactive_queued_monitor(self):
-        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
+    def test_reconcile_removes_inactive_queued_monitor_and_fills_other_active(self):
         queued = self.task("uutiset-eurooppa", "eurooppa")
+        active = dict(self.task("uutiset-aasia", "aasia"), display_name="Aasia", active=True)
+        inactive = dict(queued, display_name="Eurooppa", active=False)
         registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
-            dict(current, display_name="Aasia", active=True),
-            dict(queued, display_name="Eurooppa", active=False),
+            active, inactive,
         ]})
-        self.assertEqual(queue.reconcile_monitor_queue(current, [queued], registry), [])
+        result = queue.reconcile_monitor_queue([queued], registry, [])
+        self.assertEqual([task["monitor_id"] for task in result], ["uutiset-aasia"])
 
     def test_paused_monitor_resumes_its_own_period(self):
-        current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "aasia")))
         paused = dict(self.task("uutiset-eurooppa", "eurooppa"), period_start="2026-12-24T12:00:00+02:00")
         registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
-            dict(current, display_name="Aasia", active=True),
-            dict(paused, display_name="Eurooppa", active=False),
+            {"monitor_id": "uutiset-eurooppa", "topic_id": "uutiset",
+             "task_type_id": "news-report", "display_name": "Eurooppa",
+             "profiles": ["eurooppa"], "active": False},
         ]})
-        self.assertEqual(queue.reconcile_monitor_queue(current, [paused], registry), [])
+        self.assertEqual(queue.reconcile_monitor_queue([paused], registry, []), [])
         registry["uutiset-eurooppa"]["active"] = True
-        resumed = queue.reconcile_monitor_queue(current, [], registry)
+        resumed = queue.reconcile_monitor_queue([], registry, [])
         self.assertEqual(resumed[0]["period_start"], paused["period_start"])
 
     def test_running_snapshot_keeps_old_profiles_until_next_cycle(self):
         current = queue.activate_task(queue.validate_task(self.task("uutiset-aasia", "old")))
         registry = queue.validate_monitor_registry({"schema_version": 1, "monitors": [
-            dict(current, profiles=["new"], display_name="Aasia", active=True),
+            {"monitor_id": "uutiset-aasia", "topic_id": "uutiset",
+             "task_type_id": "news-report", "display_name": "Aasia",
+             "profiles": ["new"], "active": True},
         ]})
-        self.assertEqual(queue.reconcile_monitor_queue(current, [], registry), [])
+        queued = queue.reconcile_monitor_queue([], registry, [])
         self.assertEqual(current["profiles"], ["old"])
-        publication_time = datetime.fromisoformat("2026-12-25T18:00:00+02:00")
-        next_task = queue.prepare_next_monitor_task(current, {}, publication_time)
-        next_task["profiles"] = list(registry[current["monitor_id"]]["profiles"])
-        self.assertEqual(next_task["profiles"], ["new"])
-        self.assertEqual(next_task["monitor_id"], current["monitor_id"])
-        self.assertEqual(current["profiles"], ["old"])
+        self.assertEqual(queued[0]["profiles"], ["new"])
 
     def test_independent_monitors(self):
         a = queue.validate_task(self.task("uutiset-aasia", "aasia"))
@@ -178,22 +173,19 @@ class MonitorIdentityTests(unittest.TestCase):
                 queue.validate_task(self.task(value, "aasia"))
 
     def test_monitor_periods_advance_independently(self):
-        publication_time = datetime.fromisoformat("2026-12-25T18:00:00+02:00")
-        asia = queue.validate_task(self.task("uutiset-aasia", "aasia"))
-        europe = queue.validate_task(self.task("uutiset-eurooppa", "eurooppa"))
-
-        next_asia = queue.prepare_next_monitor_task(
-            asia, {"period_end": "2026-12-25T16:00:00+02:00"}, publication_time
+        completed = [
+            {"monitor_id": "uutiset-aasia", "period_end": "2026-12-25T16:00:00+02:00"},
+            {"monitor_id": "uutiset-eurooppa", "published_at": "2026-12-25T17:30:00+02:00"},
+        ]
+        asia = queue.get_completed_period_start(
+            "uutiset-aasia", "news-report", completed, {}
         )
-        next_europe = queue.prepare_next_monitor_task(
-            europe, {"period_end": "2026-12-25T17:30:00+02:00"}, publication_time
+        europe = queue.get_completed_period_start(
+            "uutiset-eurooppa", "news-report", completed, {}
         )
-
-        self.assertEqual(next_asia["monitor_id"], "uutiset-aasia")
-        self.assertEqual(next_europe["monitor_id"], "uutiset-eurooppa")
-        self.assertEqual(next_asia["period_start"], "2026-12-25T16:00:00+02:00")
-        self.assertEqual(next_europe["period_start"], "2026-12-25T17:30:00+02:00")
-        self.assertNotEqual(next_asia["period_start"], next_europe["period_start"])
+        self.assertEqual(asia, "2026-12-25T16:00:00+02:00")
+        self.assertEqual(europe, "2026-12-25T17:30:00+02:00")
+        self.assertNotEqual(asia, europe)
 
     def test_legacy_completed_history_is_backfilled_without_guessing(self):
         history = [
