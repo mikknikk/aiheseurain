@@ -132,6 +132,50 @@
       "program_id": "tmdb_id-84773",
       "channel_id": "yle tv1",
       "broadcast_id": "b26d47cd-115b-449c-87f7-9e6ce4d71bb0"
+    },
+    "[\"tmdb_id-57158\", \"nelonen\", \"2027-01-06T15:45:00+00:00\", null]": {
+      "starts_at": "2027-01-06T17:45:00+02:00",
+      "ends_at": "2027-01-06T21:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-28T13:11:51+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://www.telsu.fi/hobitti-smaugin-autioittama-maa"
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/hobitti-smaugin-autioittama-maa"
+        }
+      ],
+      "program_id": "tmdb_id-57158",
+      "channel_id": "nelonen",
+      "broadcast_id": "e53a40e7-3cf8-4f2b-a7dc-d6bfee4ab8c4"
+    },
+    "[\"tmdb_id-57158\", \"jim\", \"2027-01-08T18:00:00+00:00\", null]": {
+      "starts_at": "2027-01-08T20:00:00+02:00",
+      "ends_at": "2027-01-08T23:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-28T13:11:51+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://www.telsu.fi/hobitti-smaugin-autioittama-maa"
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/hobitti-smaugin-autioittama-maa"
+        }
+      ],
+      "program_id": "tmdb_id-57158",
+      "channel_id": "jim",
+      "broadcast_id": "0874393b-61e4-4b6e-9e30-0d74d1416370"
     }
   },
   "streaming_services": {
