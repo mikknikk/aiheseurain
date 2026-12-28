@@ -332,6 +332,7 @@ def reconcile_monitor_queue(queue, registry, completed):
             raise ValueError(
                 f"Duplicate queued monitor_id {monitor_id!r} at entry {index}."
             )
+        seen.add(monitor_id)
 
         definition = registry.get(monitor_id)
         if definition is None:
@@ -342,9 +343,10 @@ def reconcile_monitor_queue(queue, registry, completed):
             definition["resume_period_start"] = task.get("period_start")
             continue
 
-        validate_task_against_registry(task, registry)
+        for field in ("topic_id", "task_type_id"):
+            if task[field] != definition[field]:
+                raise ValueError(f"Monitor identity fields changed: {monitor_id}.")
         result.append(dict(task, profiles=list(definition["profiles"])))
-        seen.add(monitor_id)
 
     for monitor_id, definition in registry.items():
         if not definition["active"] or monitor_id in seen:
