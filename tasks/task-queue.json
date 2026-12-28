@@ -1,12 +1,5 @@
 [
   {
-    "topic_id": "tolkien",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-27T07:37:21+02:00",
-    "monitor_id": "tolkien_news-report"
-  },
-  {
     "topic_id": "ohjelmoitava-elektroniikka",
     "task_type_id": "practical-guide",
     "profiles": [],
@@ -142,5 +135,12 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-28T07:06:37+02:00"
+  },
+  {
+    "monitor_id": "avaruus_news-report",
+    "topic_id": "avaruus",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-28T07:10:03+02:00"
   }
 ]
