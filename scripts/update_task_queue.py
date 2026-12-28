@@ -403,16 +403,6 @@ def activate_task(task):
     return task
 
 
-def get_next_period_start(current_task, completed):
-    """Return the next period start from completed history, when applicable."""
-    return get_completed_period_start(
-        current_task["monitor_id"],
-        current_task["task_type_id"],
-        completed,
-        {}
-    )
-
-
 def main():
     current_task = validate_task(
         load_json(CURRENT_TASK_FILE),
