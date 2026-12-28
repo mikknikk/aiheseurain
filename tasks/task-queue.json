@@ -1,12 +1,5 @@
 [
   {
-    "monitor_id": "avaruus_news-report",
-    "topic_id": "avaruus",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-28T07:10:03+02:00"
-  },
-  {
     "monitor_id": "tolkien_news-report",
     "topic_id": "tolkien",
     "task_type_id": "news-report",
@@ -142,5 +135,12 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2026-12-28T19:07:33+02:00"
+  },
+  {
+    "monitor_id": "gurmeet-ram-rahim_news-report",
+    "topic_id": "gurmeet-ram-rahim",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2026-12-28T19:12:10+02:00"
   }
 ]

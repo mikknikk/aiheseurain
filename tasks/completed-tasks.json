@@ -3911,5 +3911,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-28T19:07:33+02:00",
     "published_at": "2026-12-28T19:08:55+02:00"
+  },
+  {
+    "task_id": "gurmeet-ram-rahim_news-report--20261228T190859+0200-c93c0ef1",
+    "monitor_id": "gurmeet-ram-rahim_news-report",
+    "topic_id": "gurmeet-ram-rahim",
+    "task_type_id": "news-report",
+    "period_end": "2026-12-28T19:12:10+02:00",
+    "published_at": "2026-12-28T19:12:41+02:00"
   }
 ]
