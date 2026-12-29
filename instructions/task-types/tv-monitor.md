@@ -101,10 +101,36 @@ Suoratoistokenttien vaatimukset:
 - Lisää jokaiselle sisällölle lähde `sources`-taulukkoon. Suosi palvelun omaa ohjelma- tai sisältösivua.
 - Älä kopioi palvelun koko katalogia. Raportoi vain tehtävän aiheeseen liittyvät ohjelmat.
 
+## Kielitiedot
+
+Käsittele lineaaristen lähetysten ja suoratoistosisältöjen kielitiedot samalla tavalla kuin screening-monitor-tehtävässä. Selvitä kunkin lähetyksen tai palvelussa olevan sisältöversion puhekieli ja tekstityskielet lähteistä, ensisijaisesti kanavan tai palvelun omalta ohjelma- tai sisältösivulta. Tarkista myös ohjelman kieli- ja tekstitystiedot erikseen, vaikka muut tiedot löytyisivät jo hakutuloksesta.
+
+Tallenna molemmissa taulukoissa tiedot objektina `language`:
+
+- `dialogue`: puhekielen ISO 639 -koodi yhtenä merkkijonona tai `null`, jos tietoa ei ole saatavilla.
+- `subtitles`: tekstityskielten ISO 639 -koodien taulukko. Jos tekstityksiä ei ole tai tietoa ei ole saatavilla, käytä tyhjää taulukkoa.
+
+Käytä ensisijaisesti kaksikirjaimista ISO 639-1 -koodia. Jos kielellä ei ole ISO 639-1 -koodia, käytä ISO 639-2/T -koodia. Kirjoita koodit pienillä kirjaimilla, esimerkiksi suomi `fi`, ruotsi `sv`, englanti `en`, hindi `hi`, telugu `te` ja tamili `ta`. Älä tallenna kielten nimiä JSONin kielikenttiin.
+
+Älä päättele kieliä ohjelman nimestä, alkuperämaasta tai muista epäsuorista tiedoista. Älä oleta, että saman ohjelman eri lähetyksillä tai suoratoistopalvelujen versioilla on samat kielet. Jos lähde ilmoittaa kielet, älä jätä niitä JSONista pois.
+
+Esimerkiksi:
+
+```json
+{
+  "language": {
+    "dialogue": "hi",
+    "subtitles": ["fi"]
+  }
+}
+```
+
+RSS-julkaisussa muunna kielikoodit luettaviksi suomenkielisiksi kielten nimiksi. Ilmoita tunnettu puhekieli ja tekstityskielet sekä TV-lähetyksen että suoratoistosisällön yhteydessä. Tarkista ennen toimitusta, että RSS:n ja JSONin kielitiedot vastaavat toisiaan ja lähteitä. Älä esitä puuttuvaa tietoa vahvistettuna tietona.
+
 ## Aikavyöhyke, tunnisteet ja raportin esitystapa
 
 Selvitä ohjelmalle mahdollisuuksien mukaan TMDB- ja IMDb-tunnisteet ensisijaisista tietokannoista tai luotettavista ohjelmatiedoista. Lisää `program.tmdb_id` numeerisena TMDB-elokuvan tai TV-sarjan tunnisteena ja `program.imdb_id` IMDb:n `tt...`-tunnisteena sekä lineaarisiin lähetyksiin että suoratoistosisältöihin. Tunnista myös alkuperäisnimi ja julkaisuvuosi, jos ne auttavat varmistamaan oikean osuman. Älä koskaan arvaa tunnistetta tai valitse samannimistä väärää teosta; epävarmassa tapauksessa käytä `null`-arvoa. Rekisteri yhdistää ohjelmat näiden tunnisteiden perusteella ja täydentää aiempaa ohjelmatietoa, kun luotettava tunniste löytyy myöhemmässä toimituksessa.
 
-Käytä kaikissa aikaleimoissa `Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat arvot ovat null, tekstityskielet ISO 639 -koodeja. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Aseta `program.media_type` arvoon `tv` sarjoille ja `movie` elokuville, kun tyyppi on varmistettu; käytä muuten null-arvoa. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
+Käytä kaikissa aikaleimoissa `Europe/Helsinki`-aikaa ja oikeaa UTC-offsetia. Puuttuvat yksittäiset arvot ovat null, tekstityskielet ISO 639 -koodeja yllä kuvatun mukaisesti. Ohjelman nimi ja kanava ovat pakolliset lineaarisille lähetyksille. Aseta `program.media_type` arvoon `tv` sarjoille ja `movie` elokuville, kun tyyppi on varmistettu; käytä muuten null-arvoa. Älä sekoita samannimisiä ohjelmia tai jaksoja; käytä saatavilla olevia tunnisteita.
 
 Ryhmittele RSS-raportti ohjelmittain. Esitä lineaarisista lähetyksistä kanava, päivämäärä, kellonaika, jakso ja lähdelinkki; merkitse menneet ja perutut lähetykset selvästi. Esitä suoratoistosisällöt ohjelman ja palvelun alla sekä saataville tulon ja poistumisen ajankohdat silloin, kun ne tiedetään. Käytä h3-ohjelmaotsikoita ja h4-kanava-/palveluotsikoita. Älä toista vanhoja menneitä esityksiä tai muuttumattomia suoratoistosaatavuuksia ilman olennaista uutta tietoa.
