@@ -39,7 +39,13 @@
       ],
       "program_id": "tmdb_id-191714",
       "service_id": "elisa-viihde",
-      "streaming_id": "1f1f0b06-2d7c-428e-a9ff-a03e3eb7e792"
+      "streaming_id": "1f1f0b06-2d7c-428e-a9ff-a03e3eb7e792",
+      "language": {
+        "dialogue": "hi",
+        "subtitles": [
+          "fi"
+        ]
+      }
     }
   },
   "monitor_id": "intialaiset-elokuvat_tv-monitor"
