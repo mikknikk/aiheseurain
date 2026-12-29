@@ -3975,5 +3975,13 @@
     "task_type_id": "news-report",
     "period_end": "2026-12-29T19:27:57+02:00",
     "published_at": "2026-12-29T19:28:27+02:00"
+  },
+  {
+    "task_id": "muumit_event-monitor--20261229T192830+0200-a622e8fd",
+    "monitor_id": "muumit_event-monitor",
+    "topic_id": "muumit",
+    "task_type_id": "event-monitor",
+    "period_end": "2026-12-29T19:30:51+02:00",
+    "published_at": "2026-12-29T19:31:20+02:00"
   }
 ]
