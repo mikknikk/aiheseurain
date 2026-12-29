@@ -78,6 +78,7 @@ Molemmat taulukot ovat valinnaisia, mutta jos ne ilmoitetaan, niiden on oltava J
   "available_until": "2027-02-02T18:00:00+02:00",
   "observed_at": "2026-12-26T20:00:00+02:00",
   "episode": "Jakso 1",
+  "language": {"dialogue": null, "subtitles": []},
   "urls": {
     "program": "https://areena.yle.fi/example",
     "streaming": null
@@ -93,6 +94,7 @@ Suoratoistokenttien vaatimukset:
 - `available_from` tarkoittaa hetkeä, jolloin sisältö tulee katsottavaksi. `available_until` tarkoittaa hetkeä, jolloin sisältö poistuu saatavilta. Molemmat ovat valinnaisia ja niiden puuttuessa käytetään null-arvoa. Älä korvaa puuttuvaa tietoa arviolla.
 - Aikaleimojen on oltava ISO 8601 -muodossa aikavyöhykkeen kanssa. Käytä lähteen ilmoittamaa aikaa ja oikeaa Suomen UTC-offsetia.
 - `observed_at` on pakollinen havaintohetki aikavyöhyketietoisena ISO 8601 -aikaleimana.
+- Selvitä myös suoratoistosisällön puhekieli ja tekstityskielet palvelun omista tiedoista mahdollisuuksien mukaan. Käytä `language.dialogue`-kentässä ISO 639 -koodia ja `language.subtitles`-taulukossa tekstityskielten koodeja kuten lineaarisissa lähetyksissä. Älä arvaa kieliä; puuttuva puhekieli on null ja puuttuvat tekstitystiedot tyhjä taulukko. Sisällytä tiedot myös RSS-raporttiin, kun ne tunnetaan.
 - `source_id` on palvelun oma pysyvä sisältö- tai jakso-ID, jos sellainen on saatavilla. Se auttaa tunnistamaan saman sisällön saatavuusajan muutokset. Älä keksi tunnistetta.
 - `episode` voi olla jakson nimi tai numero. Erota sarjan yksittäiset jaksot toisistaan.
 - `urls.program` on suora sisältö- tai ohjelmasivu ja `urls.streaming` varsinainen katselulinkki, jos ne eroavat toisistaan.
