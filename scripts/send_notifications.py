@@ -57,8 +57,10 @@ DEFAULT_TEMPLATES = {
         "{{#episodes}}- {{#broadcast}}{{date}}{{#time}} klo {{time}}{{/time}}"
         "{{#channel.name}} – *{{channel.name}}*{{/channel.name}}"
         "{{#episode}} · {{episode}}{{/episode}}"
+        "{{#broadcast.language_display}} · {{broadcast.language_display}}{{/broadcast.language_display}}"
         "{{#urls.broadcast}} · [Ohjelmatiedot]({{urls.broadcast}}){{/urls.broadcast}}{{/broadcast}}"
         "{{#streaming}}*{{service.name}}*{{#episode}} · {{episode}}{{/episode}}"
+        "{{#streaming.language_display}} · {{streaming.language_display}}{{/streaming.language_display}}"
         "{{#available_from_display}} · Saataville: {{available_from_display}}{{/available_from_display}}"
         "{{#available_until_display}} · Poistuu: {{available_until_display}}{{/available_until_display}}"
         "{{#urls.program}} · [Ohjelmasivu]({{urls.program}}){{/urls.program}}"
@@ -403,6 +405,12 @@ def load_templates(db):
             "[Avaa Lukija](https://aiheseurain.mikko.click/lukija/)",
             "{{#reader_url}}[Avaa julkaisu Lukijassa]({{reader_url}}){{/reader_url}}",
         )
+    # Upgrade the previous built-in template without changing customized templates.
+    previous_tv_default = DEFAULT_TEMPLATES["tv-broadcast-created"].replace(
+        '{{#broadcast.language_display}} · {{broadcast.language_display}}{{/broadcast.language_display}}', ''
+    ).replace('{{#streaming.language_display}} · {{streaming.language_display}}{{/streaming.language_display}}', '')
+    if stored.get("tv-broadcast-created") == previous_tv_default:
+        stored.pop("tv-broadcast-created", None)
     # Replace only the previous built-in TV defaults; preserve administrator edits.
     old_tv = "**Uusi TV-esitys: {{program.title}}**\n{{broadcast.date}}{{#broadcast.time}} klo {{broadcast.time}}{{/broadcast.time}}{{#channel.name}} – {{channel.name}}{{/channel.name}}\n{{#broadcast.episode}}Jakso: {{broadcast.episode}}\n{{/broadcast.episode}}{{#broadcast.urls.broadcast}}{{broadcast.urls.broadcast}}{{/broadcast.urls.broadcast}}"
     old_tv_defaults = (
@@ -568,6 +576,22 @@ def publication_context(payloads):
     return context
 
 
+def tv_language_display(record):
+    language = record.get("language") or {}
+    if not isinstance(language, dict):
+        return ""
+    dialogue = language.get("dialogue")
+    subtitles = language.get("subtitles") or []
+    if isinstance(subtitles, str):
+        subtitles = [subtitles]
+    parts = []
+    if dialogue:
+        parts.append("Puhekieli: " + finnish_language_name(dialogue))
+    if subtitles:
+        parts.append("Tekstitys: " + ", ".join(finnish_language_name(v) for v in subtitles if v))
+    return " · ".join(parts)
+
+
 def broadcast_context(payloads):
     programs = {}
     for payload in payloads:
@@ -584,8 +608,13 @@ def broadcast_context(payloads):
             "title": title, "program": program, "broadcasts": [],
             "streaming_items": [], "episodes": []
         })
+        if broadcast:
+            broadcast = dict(broadcast)
+            broadcast["language_display"] = tv_language_display(broadcast)
+            item["broadcast"] = broadcast
         if streaming:
             streaming = dict(streaming)
+            streaming["language_display"] = tv_language_display(streaming)
             streaming["available_from_display"] = notification_datetime(streaming.get("available_from"))
             streaming["available_until_display"] = notification_datetime(streaming.get("available_until"))
             item["streaming"] = streaming
