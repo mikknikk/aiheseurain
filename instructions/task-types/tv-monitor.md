@@ -103,7 +103,9 @@ Suoratoistokenttien vaatimukset:
 
 ## Kielitiedot
 
-Käsittele lineaaristen lähetysten ja suoratoistosisältöjen kielitiedot samalla tavalla kuin screening-monitor-tehtävässä. Selvitä kunkin lähetyksen tai palvelussa olevan sisältöversion puhekieli ja tekstityskielet lähteistä, ensisijaisesti kanavan tai palvelun omalta ohjelma- tai sisältösivulta. Tarkista myös ohjelman kieli- ja tekstitystiedot erikseen, vaikka muut tiedot löytyisivät jo hakutuloksesta.
+**Tallenna jokaisen uuden havaitun TV-lähetyksen ja suoratoistosisällön kielitiedot aina, kun ne ovat saatavilla. Kielitietojen selvittäminen kuuluu jokaisen uuden havainnon perustarkistuksiin, eikä sitä saa ohittaa, vaikka muut ohjelmatiedot olisivat jo riittävät raportointiin.** Tämä koskee sekä `broadcasts`- että `streaming`-taulukkoa, myös yksittäisiä jaksoja ja saman ohjelman eri kanava- tai palveluversioita.
+
+Käsittele lineaaristen lähetysten ja suoratoistosisältöjen kielitiedot samalla tavalla kuin screening-monitor-tehtävässä. Selvitä kunkin lähetyksen tai palvelussa olevan sisältöversion puhekieli ja tekstityskielet lähteistä, ensisijaisesti kanavan tai palvelun omalta ohjelma- tai sisältösivulta. Tarkista myös ohjelman kieli- ja tekstitystiedot erikseen, vaikka muut tiedot löytyisivät jo hakutuloksesta. Jos ensisijainen sivu ei näytä kieliä, etsi niitä palvelun teknisistä ohjelmatiedoista, erillisestä ääni-/tekstitysvalikosta tai muusta luotettavasta lähteestä. Tee tämä tarkistus uusien havaintojen yhteydessä, älä jätä sitä myöhempään täydennyskierrokseen.
 
 Tallenna molemmissa taulukoissa tiedot objektina `language`:
 
@@ -112,7 +114,7 @@ Tallenna molemmissa taulukoissa tiedot objektina `language`:
 
 Käytä ensisijaisesti kaksikirjaimista ISO 639-1 -koodia. Jos kielellä ei ole ISO 639-1 -koodia, käytä ISO 639-2/T -koodia. Kirjoita koodit pienillä kirjaimilla, esimerkiksi suomi `fi`, ruotsi `sv`, englanti `en`, hindi `hi`, telugu `te` ja tamili `ta`. Älä tallenna kielten nimiä JSONin kielikenttiin.
 
-Älä päättele kieliä ohjelman nimestä, alkuperämaasta tai muista epäsuorista tiedoista. Älä oleta, että saman ohjelman eri lähetyksillä tai suoratoistopalvelujen versioilla on samat kielet. Jos lähde ilmoittaa kielet, älä jätä niitä JSONista pois.
+Älä päättele kieliä ohjelman nimestä, alkuperämaasta tai muista epäsuorista tiedoista. Älä oleta, että saman ohjelman eri lähetyksillä tai suoratoistopalvelujen versioilla on samat kielet. Jos lähde ilmoittaa kielet, **tallenna ne aina sekä JSONiin että RSS-raporttiin**. Jos kielitietoa ei löydy tarkistetuista luotettavista lähteistä, käytä `dialogue: null` ja `subtitles: []`; älä kuitenkaan käytä puuttuvia arvoja syynä jättää tarkistus tekemättä.
 
 Esimerkiksi:
 
