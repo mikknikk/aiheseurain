@@ -50,6 +50,11 @@
       "media_type": "tv",
       "original_title": "Moomin",
       "year": 1990
+    },
+    "[\"tv\", \"Muumilaakson tarinoita\", 1991]": {
+      "title": "Muumilaakson tarinoita",
+      "media_type": "tv",
+      "year": 1991
     }
   },
   "channels": {
@@ -67,6 +72,9 @@
     },
     "yle teema & fem": {
       "name": "Yle Teema & Fem"
+    },
+    "sub": {
+      "name": "Sub"
     }
   },
   "broadcasts": {
@@ -3079,6 +3087,50 @@
       "program_id": "[\"tv\", \"Moomin\", 1990]",
       "channel_id": "mtv juniori",
       "broadcast_id": "b30c0765-af8f-4c15-b6ea-4bd3f544fb7b"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumilaakson tarinoita\\\", 1991]\", \"sub\", \"2027-01-03T05:15:00+00:00\", \"Kausi 2, jakso 11/26: Muumilaakson varas\"]": {
+      "starts_at": "2027-01-03T07:15:00+02:00",
+      "ends_at": "2027-01-03T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-30T19:25:00+02:00",
+      "episode": "Kausi 2, jakso 11/26: Muumilaakson varas",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
+      "channel_id": "sub",
+      "broadcast_id": "4abbae5f-f95a-460c-a332-a30980d312d4"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumilaakson tarinoita\\\", 1991]\", \"sub\", \"2027-01-03T05:40:00+00:00\", \"Kausi 2, jakso 12/26: Taianomainen auringonpimennys\"]": {
+      "starts_at": "2027-01-03T07:40:00+02:00",
+      "ends_at": "2027-01-03T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2026-12-30T19:25:00+02:00",
+      "episode": "Kausi 2, jakso 12/26: Taianomainen auringonpimennys",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
+      "channel_id": "sub",
+      "broadcast_id": "e9d3ac69-5d85-4143-9477-0b661f139156"
     }
   },
   "streaming_services": {
