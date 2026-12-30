@@ -277,7 +277,7 @@ Vasta tämän jälkeen tallenna samaan kansioon tiedosto nimeltä `task-complete
 
 ## 12. Suorituksen päättäminen
 
-- Lopeta heti, kun `task-completed` on tallennettu onnistuneesti `main`-haaraan.
+- Lopeta nykyisen raportin tuottaminen heti, kun `task-completed` on tallennettu onnistuneesti `main`-haaraan. Jos sinut on määritelty käsittelemään useita raportteja, et saa lopettaa koko suoritusta, vaan ainoastaan tämän yhden raportin osalta, ja sen jälkeen on tarvittaessa siirryttävä ohjeittesi mukaisesti tuottamaan seuraavaa raporttia.
 - Älä yritä itse julkaista RSS-syötettä, arkistoida toimitusta tai edistää tehtäväkiertoa. Nämä ovat vastaanottavan automaation vastuulla.
 - Älä muuta automaation asetuksia, työnkulkuja tai käynnistystapoja.
 - Älä koskaan poista, pysäytä tai ota automaatiota pois käytöstä.
