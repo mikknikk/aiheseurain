@@ -1,9 +1,9 @@
 {
-  "monitor_id": "shakkidraamat_news-report",
-  "topic_id": "shakkidraamat",
+  "monitor_id": "uutiset_news-report",
+  "topic_id": "uutiset",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2026-12-28T12:49:40+02:00",
-  "activated_at": "2026-12-29T19:31:23+02:00",
-  "task_id": "shakkidraamat_news-report--20261229T193123+0200-fb48a7da"
+  "period_start": "2026-12-28T12:54:20+02:00",
+  "activated_at": "2026-12-30T06:53:08+02:00",
+  "task_id": "uutiset_news-report--20261230T065308+0200-513317d7"
 }
