@@ -4047,5 +4047,13 @@
     "task_type_id": "event-monitor",
     "period_end": "2026-12-31T06:37:10+02:00",
     "published_at": "2026-12-31T06:38:23+02:00"
+  },
+  {
+    "task_id": "tolkien_screening-monitor--20261231T063827+0200-2b4fea29",
+    "monitor_id": "tolkien_screening-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "screening-monitor",
+    "period_end": "2026-12-31T06:39:43+02:00",
+    "published_at": "2026-12-31T06:40:25+02:00"
   }
 ]

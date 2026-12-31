@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tolkien_screening-monitor",
-  "topic_id": "tolkien",
-  "task_type_id": "screening-monitor",
+  "monitor_id": "euroviisut_news-report",
+  "topic_id": "euroviisut",
+  "task_type_id": "news-report",
   "profiles": [],
-  "period_start": null,
-  "activated_at": "2026-12-31T06:38:27+02:00",
-  "task_id": "tolkien_screening-monitor--20261231T063827+0200-2b4fea29"
+  "period_start": "2026-12-28T15:59:25+02:00",
+  "activated_at": "2026-12-31T06:40:27+02:00",
+  "task_id": "euroviisut_news-report--20261231T064027+0200-8fcc08bd"
 }
