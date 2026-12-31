@@ -1069,7 +1069,7 @@ def main():
                     publication["guid"] = source_guid
                     with (archive_dir / ".publication.json").open("w", encoding="utf-8") as file:
                         json.dump(publication, file, ensure_ascii=False, indent=2)
-                        file.write("\\n")
+                        file.write("\n")
                     print(f"Reusing already published source GUID: {source_guid}")
 
     # get_publication_metadata copies the full inbox folder, including the
