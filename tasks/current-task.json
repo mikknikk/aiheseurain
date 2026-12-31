@@ -1,9 +1,9 @@
 {
-  "monitor_id": "euroviisut_news-report",
-  "topic_id": "euroviisut",
-  "task_type_id": "news-report",
+  "monitor_id": "tokusatsu_review",
+  "topic_id": "tokusatsu",
+  "task_type_id": "review",
   "profiles": [],
-  "period_start": "2026-12-28T15:59:25+02:00",
-  "activated_at": "2026-12-31T06:40:27+02:00",
-  "task_id": "euroviisut_news-report--20261231T064027+0200-8fcc08bd"
+  "period_start": null,
+  "activated_at": "2026-12-31T21:46:04+02:00",
+  "task_id": "tokusatsu_review--20261231T214604+0200-42314110"
 }

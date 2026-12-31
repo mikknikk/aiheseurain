@@ -4055,5 +4055,13 @@
     "task_type_id": "screening-monitor",
     "period_end": "2026-12-31T06:39:43+02:00",
     "published_at": "2026-12-31T06:40:25+02:00"
+  },
+  {
+    "task_id": "euroviisut_news-report--20261231T064027+0200-8fcc08bd",
+    "monitor_id": "euroviisut_news-report",
+    "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "period_end": "2026-12-31T06:42:18+02:00",
+    "published_at": "2026-12-31T21:46:01+02:00"
   }
 ]
