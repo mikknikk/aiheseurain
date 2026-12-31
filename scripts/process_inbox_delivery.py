@@ -1055,6 +1055,23 @@ def main():
         monitor_id=monitor_id_for(delivery_task)
     )
 
+    # A delivery may already have been published manually. Reuse its
+    # source GUID when it is present in the destination feed, so retries
+    # complete the archive and queue without creating a duplicate item.
+    if parsed_item is not None:
+        source_guid = (parsed_item.findtext("guid") or "").strip()
+        if source_guid:
+            feed_root, _ = validate_destination_feed(feed_file)
+            channel = feed_root.find("channel")
+            if any(item.findtext("guid") == source_guid
+                   for item in channel.findall("item")):
+                if publication["guid"] != source_guid:
+                    publication["guid"] = source_guid
+                    with (archive_dir / ".publication.json").open("w", encoding="utf-8") as file:
+                        json.dump(publication, file, ensure_ascii=False, indent=2)
+                        file.write("\\n")
+                    print(f"Reusing already published source GUID: {source_guid}")
+
     # get_publication_metadata copies the full inbox folder, including the
     # validated .task.json snapshot, into the archive.
     archived_snapshot = read_delivery_task(archive_dir)
