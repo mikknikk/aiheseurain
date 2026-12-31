@@ -395,9 +395,21 @@ def normalize_html_entities(xml_text):
     return "".join(parts)
 
 
+def trim_item_wrapper(item_text):
+    """Remove optional outer item tags independently before adding our wrapper."""
+    item_text = item_text.strip()
+    # Match the tag name exactly; quoted attribute values may contain ">".
+    opening = re.match(r"""<item(?=[\s>])(?:[^>"']|"[^"]*"|'[^']*')*>""", item_text)
+    if opening and not opening.group(0).endswith("/>"):
+        item_text = item_text[opening.end():].lstrip()
+
+    item_text = re.sub(r"</item\s*>\s*$", "", item_text, count=1)
+    return item_text.strip()
+
+
 def parse_rss_item(item_file):
     item_text = normalize_html_entities(
-        item_file.read_text(encoding="utf-8-sig").strip()
+        trim_item_wrapper(item_file.read_text(encoding="utf-8-sig"))
     )
 
     wrapped = (
