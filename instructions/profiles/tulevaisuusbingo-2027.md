@@ -217,11 +217,21 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_10`
 - **statement:** Suomen ilmatilaa loukataan
-- **success_criteria:** ""
+- **success_criteria:** Suomen ilmatilaan tunkeutuu vuoden 2027 aikana luvatta vieraan valtion sotilaallinen tai muu valtiollinen lentävä kohde. Mukaan lasketaan miehitetyt ja miehittämättömät ilma-alukset sekä ohjukset. Loukkauksen tulee olla Suomen viranomaisten tai muun luotettavan tahon vahvistama. Tahallisuutta ei edellytetä.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Finland airspace violation 2027
+  - Finnish airspace intrusion
+  - Suomen ilmatilaloukkaus
+  - Suomen ilmatila ohjus
+  - Suomen ilmatila sotilaskone
+  - Suomen ilmatila sotilasdrooni
+  - Rajavartiolaitos
+  - Puolustusvoimat
+  - Traficom
+  - Reuters, Yle ja viranomaistiedotteet
+- **notes:** Mukaan lasketaan vieraan valtion sotilas- ja muut valtiolliset ilma-alukset, myös miehittämättömät ilma-alukset, sekä ohjukset. Ohjuksen ei tarvitse olla ilma-alus: ratkaisevaa on luvaton tunkeutuminen Suomen ilmatilaan. Myös vahingossa tapahtunut loukkaus hyväksytään. Siviili-ilma-alusten aiheuttamat loukkaukset eivät kuulu ennusteeseen. Pelkkä epäily tai vahvistamaton havainto ei riitä.
 
 ### 2027_11
 
