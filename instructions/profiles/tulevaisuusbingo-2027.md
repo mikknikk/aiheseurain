@@ -155,11 +155,23 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_07`
 - **statement:** Uusi sota alkaa
-- **success_criteria:** ""
+- **success_criteria:** Vähintään kahden valtion asevoimat osallistuvat vuoden 2027 aikana uuteen aseelliseen konfliktiin, joka täyttää sodan tunnusmerkit. Konfliktin on oltava uusi eli se ei saa olla jo ennen vuotta 2027 käynnissä olleen sodan tai aseellisen konfliktin tavanomaista jatkumista. Myös vuonna 2027 alkava uusi sisällissota lasketaan mukaan.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - New war begins 2027
+  - New armed conflict
+  - Interstate war
+  - Civil war outbreak
+  - Armed conflict outbreak
+  - War declaration
+  - Uusi sota alkaa
+  - Uusi aseellinen konflikti
+  - Uusi sisällissota
+  - UCDP Conflict Data
+  - ACLED
+  - Reuters, AP ja BBC
+- **notes:** Mukaan lasketaan sekä uudet valtioiden väliset sodat että uudet sisällissodat. Pelkkä sodanjulistus ilman tosiasiallisia sotatoimia ei riitä. Yksittäinen rajakahakka, terrori-isku tai sisäinen levottomuus ei yksinään tarkoita uuden sodan alkamista. Ennen vuotta 2027 käynnissä olleen konfliktin laajeneminen tai osapuolten vaihtuminen ei sellaisenaan muodosta uutta sotaa.
 
 ### 2027_08
 
