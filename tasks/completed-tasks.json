@@ -4103,5 +4103,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-01T06:45:51+02:00",
     "published_at": "2027-01-01T06:46:27+02:00"
+  },
+  {
+    "task_id": "ohjelmoitava-elektroniikka_practical-guide--20270101T064631+0200-90384722",
+    "monitor_id": "ohjelmoitava-elektroniikka_practical-guide",
+    "topic_id": "ohjelmoitava-elektroniikka",
+    "task_type_id": "practical-guide",
+    "period_end": "2027-01-01T06:47:12+02:00",
+    "published_at": "2027-01-01T06:47:55+02:00"
   }
 ]
