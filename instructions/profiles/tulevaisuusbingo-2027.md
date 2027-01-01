@@ -77,11 +77,21 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_03`
 - **statement:** Vallassa oleva hallitsija kuolee
-- **success_criteria:** ""
+- **success_criteria:** Vähintään yksi itsenäisen valtion virassa oleva valtionpäämies, monarkki tai hallituksen päämies kuolee vuoden 2027 aikana. Henkilön on täytynyt olla kuolinhetkellään kyseisessä tehtävässä. Mukaan lasketaan myös tilanteet, joissa sama henkilö hoitaa sekä valtionpäämiehen että hallituksen päämiehen tehtävää. Kuolinsyyllä ei ole merkitystä.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Head of state dies 2027
+  - Head of government dies 2027
+  - Monarch dies 2027
+  - Death of president
+  - Death of prime minister
+  - Death of king / queen / emperor
+  - Valtionpäämiehen kuolema
+  - Hallitsijan kuolema
+  - Pääministerin kuolema
+  - Reuters, AP, BBC ja valtioiden viralliset tiedotteet
+- **notes:** Mukaan lasketaan itsenäisten valtioiden virassa olevat valtionpäämiehet ja monarkit sekä hallitusten päämiehet (esimerkiksi pääministerit ja kanslerit). Hallituksen päämies lasketaan mukaan tehtävänsä perusteella; erillistä arviota siitä, onko hän henkilökohtaisesti vaikutusvaltaisempi kuin valtionpäämies, ei tehdä. Jos sama henkilö hoitaa molempia tehtäviä, hänet lasketaan vain kerran. Entisiä johtajia, puoluejohtajia ilman valtion johtotehtävää ja muita vaikutusvaltaisia poliitikkoja ei lasketa mukaan.
 
 ### 2027_04
 
