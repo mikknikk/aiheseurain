@@ -236,7 +236,7 @@ Ylätason rakenne:
 
 ~~~json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "topic_id": "tulevaisuus",
   "task_type_id": "bingo-monitor",
   "profile_id": "tulevaisuusbingo-2027",
