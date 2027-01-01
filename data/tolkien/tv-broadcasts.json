@@ -65,6 +65,12 @@
       "year": 2014,
       "tmdb_id": 122917,
       "imdb_id": "tt2310332"
+    },
+    "[\"tv\", \"Tolkien : La véritable histoire des anneaux\", 2024]": {
+      "title": "Tolkien: Die wahre Geschichte der Ringe",
+      "media_type": "tv",
+      "original_title": "Tolkien : La véritable histoire des anneaux",
+      "year": 2024
     }
   },
   "channels": {
@@ -76,6 +82,9 @@
     },
     "yle tv1": {
       "name": "Yle TV1"
+    },
+    "arte": {
+      "name": "ARTE"
     }
   },
   "broadcasts": {
@@ -216,6 +225,33 @@
       "program_id": "tmdb_id-57158",
       "channel_id": "jim",
       "broadcast_id": "0874393b-61e4-4b6e-9e30-0d74d1416370"
+    },
+    "[\"[\\\"tv\\\", \\\"Tolkien : La véritable histoire des anneaux\\\", 2024]\", \"arte\", \"2027-01-03T10:45:00+00:00\", null]": {
+      "starts_at": "2027-01-03T12:45:00+02:00",
+      "ends_at": "2027-01-03T14:15:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T00:50:00+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": "de",
+        "subtitles": [
+          "de"
+        ]
+      },
+      "urls": {
+        "broadcast": "https://www.arte.tv/de/guide/20270103/"
+      },
+      "sources": [
+        {
+          "url": "https://www.arte.tv/de/guide/20270103/"
+        },
+        {
+          "url": "https://www.telsu.fi/tolkien"
+        }
+      ],
+      "program_id": "[\"tv\", \"Tolkien : La véritable histoire des anneaux\", 2024]",
+      "channel_id": "arte",
+      "broadcast_id": "057ac876-e3fe-4e75-a45c-b66fa54364b2"
     }
   },
   "streaming_services": {
