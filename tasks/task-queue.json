@@ -1,14 +1,5 @@
 [
   {
-    "monitor_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat",
-    "topic_id": "intialaiset-elokuvat",
-    "task_type_id": "news-report",
-    "profiles": [
-      "intialaiset-elokuvantekijat"
-    ],
-    "period_start": "2026-12-29T15:18:58+02:00"
-  },
-  {
     "monitor_id": "intialaiset-elokuvat_screening-monitor",
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "screening-monitor",
@@ -142,5 +133,12 @@
     "task_type_id": "practical-guide",
     "profiles": [],
     "period_start": null
+  },
+  {
+    "monitor_id": "muumit_news-report",
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2027-01-01T06:48:58+02:00"
   }
 ]

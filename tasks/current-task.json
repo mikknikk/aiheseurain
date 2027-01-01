@@ -1,9 +1,11 @@
 {
-  "monitor_id": "muumit_news-report",
-  "topic_id": "muumit",
+  "monitor_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat",
+  "topic_id": "intialaiset-elokuvat",
   "task_type_id": "news-report",
-  "profiles": [],
-  "period_start": "2026-12-29T15:14:51+02:00",
-  "activated_at": "2027-01-01T06:47:58+02:00",
-  "task_id": "muumit_news-report--20270101T064758+0200-772a584f"
+  "profiles": [
+    "intialaiset-elokuvantekijat"
+  ],
+  "period_start": "2026-12-29T15:18:58+02:00",
+  "activated_at": "2027-01-01T06:49:37+02:00",
+  "task_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat--20270101T064937+0200-ca0707b2"
 }
