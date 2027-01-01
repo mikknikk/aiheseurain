@@ -324,11 +324,23 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_15`
 - **statement:** Annetaan lupa rakentaa uusi kiinalainen datakeskus Suomeen
-- **success_criteria:** ""
+- **success_criteria:** Suomessa toimivaltainen viranomainen tai muu päätösvaltainen taho myöntää vuoden 2027 aikana luvan uuden datakeskuksen rakentamiseen Suomeen kiinalaiselle yritykselle tai kiinalaisessa määräysvallassa olevalle yritykselle. Mukaan lasketaan myös suomalaisen yhtiön hanke, jos yhtiö on kiinalaisen yrityksen tai sijoittajan omistuksessa tai kiinalaisessa määräysvallassa.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Chinese data center Finland 2027
+  - China-owned data centre Finland
+  - Chinese investment data center Finland
+  - Finland data centre construction permit Chinese company
+  - kiinalainen datakeskus Suomi
+  - kiinalaisomisteinen datakeskus
+  - kiinalaiset datakeskusinvestoinnit Suomessa
+  - datakeskuksen rakennuslupa
+  - kunnan rakennusvalvonta
+  - Lupa- ja valvontavirasto
+  - Suomen ympäristökeskus
+  - Yle, Helsingin Sanomat, Kauppalehti, Reuters
+- **notes:** Datakeskuksen tulee olla uusi rakennushanke, ei olemassa olevan keskuksen laajennus tai pelkkä laitehankinta. Kiinalaiseksi katsotaan yritys, jonka pääkonttori tai tosiasiallinen määräysvalta on Kiinassa, sekä suomalainen yhtiö, jonka omistaa kiinalainen yritys tai sijoittaja tai joka on kiinalaisessa määräysvallassa. Pelkkä kiinalaisen teknologian tai laitteiston käyttö ei riitä. Rakennusluvan tai muun hankkeen toteuttamisen mahdollistavan virallisen luvan tulee olla myönnetty vuoden 2027 aikana.
 
 ### 2027_16
 
