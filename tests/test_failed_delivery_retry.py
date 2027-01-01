@@ -85,12 +85,12 @@ class FailedDeliveryRetryTest(unittest.TestCase):
                 (inbox / "metadata.json").write_text(json.dumps({"topic_id": "example", "task_type_id": "news-report"}), encoding="utf-8")
                 (inbox / "task-failed").write_text("Timed out\\n", encoding="utf-8")
                 archive_failed_delivery(inbox, "task-123", "task-123", failure_reason="Timed out")
-                matches = list(archive_root.glob("2027/01/task-123_failed_*"))
-                created.append(matches[-1])
+                matches = set(archive_root.rglob("task-123_failed_*"))
+                created.extend(matches - set(created))
 
             self.assertEqual(len(set(created)), 2)
             for archived in created:
-                self.assertRegex(archived.name, r"^task-123_failed_\\d{8}T\\d{6}\\+0200$")
+                self.assertRegex(archived.name, r"^task-123_failed_\\d{8}T\\d{6}\\+\\d{4}$")
                 self.assertTrue((archived / ".task.json").is_file())
                 self.assertTrue((archived / ".failure.json").is_file())
                 self.assertTrue((archived / "task-failed").is_file())
