@@ -136,11 +136,20 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_06`
 - **statement:** Ristoranten mozzarellapizzan hinta ylittää 5 euroa
-- **success_criteria:** ""
+- **success_criteria:** Dr. Oetker Ristorante Mozzarella -pakastepizzan (EAN 4001724039112) normaalihinta ylittää 5,00 euroa vähintään yhdessä Suomessa sijaitsevassa ruokakaupassa vuoden 2027 aikana. Tuotteen on oltava kyseisessä kaupassa kuluttajien ostettavissa.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - 4001724039112
+  - Dr. Oetker Ristorante Mozzarella
+  - Ristorante Mozzarella pakastepizza
+  - Ristorante mozzarella hinta
+  - Suomen ruokakauppojen verkkokaupat ja hinnastot
+  - K-ruoka
+  - S-kaupat
+  - Lidl
+  - Muut Suomessa toimivat ruokakaupat
+- **notes:** Seurataan vain Suomessa sijaitsevien ruokakauppojen hintoja. Tuotteen tunnistamisessa käytetään ensisijaisesti EAN-koodia 4001724039112. Mukaan lasketaan normaalihinta, ei tilapäinen kampanjahinta, henkilökohtainen tarjous tai kanta-asiakasetu. Hinnan tulee olla yli 5,00 euroa; tasan 5,00 euroa ei riitä. Riittää, että yksikin ruokakauppa täyttää ehdon.
 
 ### 2027_07
 
