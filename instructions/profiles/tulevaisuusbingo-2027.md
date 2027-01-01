@@ -177,11 +177,21 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_08`
 - **statement:** Uusia Epstein-paljastuksia, mutta ketään ei vangita
-- **success_criteria:** ""
+- **success_criteria:** Vuoden 2027 aikana julkaistaan tai tulee muuten julkisuuteen uutta, aiemmin julkistamatonta ja olennaista tietoa Jeffrey Epsteiniin, hänen rikoksiinsa, toimintaansa tai hänen verkostoonsa liittyen. Vuoden loppuun mennessä ketään ei vangita tämän uuden tiedon tai siihen liittyvän tutkinnan seurauksena.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Jeffrey Epstein files 2027
+  - Epstein documents release
+  - Epstein investigation
+  - Epstein associates
+  - Epstein court documents
+  - Epstein revelations
+  - Epsteinin asiakirjat
+  - Epsteinin verkosto
+  - Yhdysvaltain oikeusministeriö ja FBI
+  - Reuters, AP, BBC ja oikeusasiakirjat
+- **notes:** Paljastuksen tulee sisältää aidosti uutta tietoa, ei vain aiemmin julkistetun aineiston uudelleen käsittelyä. Mukaan lasketaan esimerkiksi uudet asiakirjat, todistajanlausunnot, tutkintatulokset tai luotettavasti vahvistetut tiedot. Ennuste toteutuu vain, jos uusia paljastuksia tulee julki eikä vuoden 2027 aikana ketään vangita niiden perusteella tai niihin liittyvän asian tutkinnassa. Vangitseminen lasketaan mukaan riippumatta siitä, onko henkilö ollut aiemmin vangittuna. Myös aiemmin vangitun henkilön uusi vangitseminen tai vankilaan joutuminen uuden paljastuksen seurauksena estää ennusteen toteutumisen. Pelkkä kuulustelu, syyte tai etsintä ei ole vangitseminen. Vangitsemisen tulee liittyä Epstein-kokonaisuuteen, ei henkilön täysin erilliseen rikosasiaan.
 
 ### 2027_09
 
