@@ -364,7 +364,11 @@ Ennen toimitusta varmista, että:
 - jokainen profiilin tapahtuma on tarkistettu
 - jokaisella tapahtumalla on profiilin mukainen pysyvä event_id
 - alkuperäisiä ennusteita ja toteutumiskriteereitä ei ole muutettu
-- toteutuneeksi merkitty tapahtuma täyttää kaikki olennaiset kriteerit\n- jokaisella fulfilled-tapahtumalla on vuoden 2027 sisälle sijoittuva tapahtuma-aika (tarkka tai perusteltu arvio)\n- jokaisella fulfilled-tapahtumalla on occurred_at_precision-arvo exact tai estimated\n- jokaisella fulfilled-tapahtumalla on vähintään yksi tapahtuman toteutumisen todentava lähdelinkki
+- toteutuneeksi merkitty tapahtuma täyttää kaikki olennaiset kriteerit
+- jokaisella fulfilled-tapahtumalla on **fulfillment**-objekti, jossa on vuoden 2027 sisälle sijoittuva tapahtuma-aika (tarkka tai perusteltu arvio)
+- jokaisella fulfilled-tapahtumalla on **fulfillment.occurred_at_precision**-arvo exact tai estimated
+- jokaisella fulfilled-tapahtumalla on vähintään yksi **fulfillment.sources**-lähde, joka todentaa toteutumisen
+- jokaisella muulla kuin fulfilled-tapahtumalla **fulfillment** on null eikä sen lopullisen toteutumisen aikaleimaa tai lähteitä ole tallennettu
 - ennusteita, suunnitelmia ja huhuja ei ole merkitty toteutuneiksi
 - lähteet todella tukevat niistä tehtyjä päätelmiä
 - lähteiden riippumattomuutta ei ole yliarvioitu
