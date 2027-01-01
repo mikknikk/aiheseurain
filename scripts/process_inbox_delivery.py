@@ -2,6 +2,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import uuid
 from datetime import datetime
 from email.utils import format_datetime
@@ -768,6 +769,59 @@ def recover_stale_completed_inbox():
 
 
 
+def inbox_timeout_minutes():
+    config_file = CORE / "config" / "inbox.json"
+    if not config_file.is_file():
+        return 60
+    config = load_json(config_file)
+    minutes = config.get("incomplete_delivery_timeout_minutes", 60)
+    if isinstance(minutes, bool) or not isinstance(minutes, int) or minutes < 1:
+        raise ValueError("config/inbox.json incomplete_delivery_timeout_minutes must be a positive integer.")
+    return minutes
+
+
+def inbox_folder_created_at(task_id):
+    """Read the first Git commit that introduced this inbox task directory."""
+    result = subprocess.run(
+        ["git", "log", "--diff-filter=A", "--format=%cI", "--reverse", "--", task_id],
+        cwd=INBOX, check=True, capture_output=True, text=True,
+    )
+    timestamps = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    if not timestamps:
+        raise RuntimeError(f"Could not determine creation time from inbox Git history: {task_id}")
+    created_at = datetime.fromisoformat(timestamps[0])
+    if created_at.tzinfo is None:
+        raise ValueError(f"Inbox creation timestamp has no timezone: {task_id}")
+    return created_at.astimezone(TIMEZONE)
+
+
+def reject_expired_incomplete_delivery(current_task_id):
+    """Reject an incomplete current delivery after its configured age."""
+    task_dir = INBOX / current_task_id
+    if not task_dir.is_dir():
+        return False
+    if (task_dir / "task-completed").exists() or (task_dir / "task-failed").exists():
+        return False
+    if not (task_dir / ".task.json").is_file():
+        return False
+
+    created_at = inbox_folder_created_at(current_task_id)
+    age_minutes = (datetime.now(TIMEZONE) - created_at).total_seconds() / 60
+    timeout_minutes = inbox_timeout_minutes()
+    if age_minutes < timeout_minutes:
+        print(f"Incomplete delivery is not expired: {current_task_id} ({age_minutes:.1f}/{timeout_minutes} minutes).")
+        return False
+
+    reason = (
+        f"Incomplete delivery automatically rejected after {timeout_minutes} minutes "
+        f"(folder created at {created_at.isoformat(timespec='seconds')}). "
+        "The task remains current and can be retried by the next producer run."
+    )
+    print(f"Rejecting expired incomplete delivery: {current_task_id}")
+    archive_failed_delivery(task_dir, current_task_id, current_task_id, failure_reason=reason)
+    return True
+
+
 def archive_failed_delivery(
     task_dir, task_id, current_task_id, failure_reason=None
 ):
@@ -783,6 +837,9 @@ def archive_failed_delivery(
     elif inbox_failed.is_file():
         existing_reason = inbox_failed.read_text(encoding="utf-8").strip()
         reason = failure_reason or existing_reason or reason
+        inbox_failed.write_text(reason + "\n", encoding="utf-8")
+    elif failure_reason:
+        # Timeout rejection is allowed without a producer completion marker.
         inbox_failed.write_text(reason + "\n", encoding="utf-8")
     else:
         raise RuntimeError(
@@ -896,6 +953,8 @@ def main():
     ready_files = list(INBOX.glob("*/task-completed")) + list(INBOX.glob("*/task-failed"))
 
     if not ready_files:
+        if reject_expired_incomplete_delivery(current_task_id):
+            return
         print("No ready marker found.")
         return
 
