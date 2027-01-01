@@ -90,7 +90,7 @@ class FailedDeliveryRetryTest(unittest.TestCase):
 
             self.assertEqual(len(set(created)), 2)
             for archived in created:
-                self.assertRegex(archived.name, r"^task-123_failed_\\d{8}T\\d{6}\\+\\d{4}$")
+                self.assertRegex(archived.name, r"^task-123_failed_\d{8}T\d{6}\+\d{4}$")
                 self.assertTrue((archived / ".task.json").is_file())
                 self.assertTrue((archived / ".failure.json").is_file())
                 self.assertTrue((archived / "task-failed").is_file())
