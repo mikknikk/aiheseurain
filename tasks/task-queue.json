@@ -1,12 +1,5 @@
 [
   {
-    "monitor_id": "tokusatsu_news-report",
-    "topic_id": "tokusatsu",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2026-12-30T15:14:26+02:00"
-  },
-  {
     "monitor_id": "intialaiset-elokuvat_tv-monitor",
     "topic_id": "intialaiset-elokuvat",
     "task_type_id": "tv-monitor",
@@ -142,5 +135,12 @@
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2027-01-01T07:09:48+02:00"
+  },
+  {
+    "monitor_id": "uutiset_news-report",
+    "topic_id": "uutiset",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2027-01-01T07:12:08+02:00"
   }
 ]
