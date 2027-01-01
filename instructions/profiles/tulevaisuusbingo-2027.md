@@ -346,11 +346,24 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_16`
 - **statement:** USA:n ja EU:n välinen kauppasota pahenee
-- **success_criteria:** ""
+- **success_criteria:** Yhdysvaltojen ja Euroopan unionin välinen kauppakiista kärjistyy vuoden 2027 aikana siten, että jompikumpi osapuoli ottaa käyttöön uusia tai kiristää olemassa olevia merkittäviä kaupan tai taloudellisen yhteistyön rajoitustoimia toista osapuolta vastaan.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - US EU trade war escalation 2027
+  - US EU tariffs
+  - Transatlantic trade dispute
+  - US trade restrictions Europe
+  - EU retaliatory tariffs US
+  - USA EU kauppasota
+  - Yhdysvaltain tullit EU:lle
+  - EU:n vastatullit
+  - Reuters
+  - Bloomberg
+  - Financial Times
+  - Euroopan komissio
+  - USTR (Office of the United States Trade Representative)
+- **notes:** Mukaan lasketaan esimerkiksi uusien tullien asettaminen tai tullien huomattava korottaminen, tuonti- tai vientikiellot ja -rajoitukset, kauppaan liittyvät talouspakotteet, vientivalvonnan tai muiden kaupan lupaehtojen merkittävä kiristäminen sekä muut vastaavat merkittävät, toiseen osapuoleen kohdistuvat taloudelliset rajoitustoimet. Pelkkä uhkaus, neuvottelujen kariutuminen tai poliittinen lausunto ei riitä. Toimenpiteen tulee olla tosiasiallisesti otettu käyttöön vuoden 2027 aikana, ja sen tulee kohdistua Yhdysvaltojen ja EU:n väliseen kauppaan tai taloudelliseen yhteistyöhön.
 
 ## Seurannan toimintaperiaatteet
 
