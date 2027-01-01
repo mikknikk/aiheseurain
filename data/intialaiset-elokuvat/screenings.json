@@ -37,7 +37,14 @@
       "year": 2026,
       "tmdb_id": 1145110,
       "imdb_id": "tt28228084",
-      "url": "https://www.finnkino.fi/en/films/king/HO00000745/"
+      "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/"
+    },
+    "imdb-tt26439541": {
+      "title": "Irandu Vaanam",
+      "original_title": "Irandu Vaanam",
+      "year": 2026,
+      "imdb_id": "tt26439541",
+      "url": "https://kinomyyri.fi/film/irandu-vaanam/"
     }
   },
   "venues": {
@@ -97,7 +104,7 @@
     },
     "finnkino-kinopalatsi--helsinki": {
       "name": "Finnkino Kinopalatsi",
-      "screen": "Sali 10",
+      "screen": "Sali 9",
       "municipality": "Helsinki",
       "address": "Kaisaniemenkatu 2, 00100 Helsinki, Finland",
       "region": "Pääkaupunkiseutu"
@@ -997,15 +1004,15 @@
       "screening_id": "cf263d58-e788-4c7c-9eb6-3838bb250992"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-25T17:30:00+00:00\"]": {
+      "starts_at": "2026-12-25T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
           "en"
         ]
       },
-      "starts_at": "2026-12-25T19:30:00+02:00",
-      "status": "completed",
       "sources": [
         {
           "url": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
@@ -1031,10 +1038,15 @@
           "url": "https://leffajat.fi/elokuva/king/",
           "type": "other",
           "accessed_at": "2026-12-26T07:05:12+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T07:05:12+02:00",
-      "notes": "Aiemmin raportoitu näytös on nyt mennyt; status päivitetty scheduled-tilasta completed-tilaan. Finnkino ja Kinoafisha näyttävät ajan 19:30 ja salin 10. Leffa-ajat näyttää kellonajaksi 18:30, joten ristiriidassa on noudatettu teatterin omaa ohjelmistoa ja Kinoafishaa.",
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Finnkino ja Kinoafisha listäsivät ajan 19.30 ja salin 10; Leffa-ajat näytti ristiriitaisen aiemman ajan. Aiemmin rekisterissä, mutta ei RSS-syötteessä.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1048,7 +1060,7 @@
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-31T16:00:00+00:00\"]": {
       "starts_at": "2026-12-31T18:00:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1065,10 +1077,15 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": "Aiemmin raportoitu 31.12. näytös löytyi edelleen.",
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Aiemmin rekisteröity näytös; peruutustietoa ei löytynyt ja ajankohta on ohitettu.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1082,7 +1099,7 @@
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-26T17:45:00+00:00\"]": {
       "starts_at": "2026-12-26T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1131,8 +1148,8 @@
           "accessed_at": "2026-12-26T15:31:18+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": "Finnkino, Kinoafisha, Leffavuoro ja Leffa-ajat antavat ristiriitaisia tietoja. Finnkinon oma nykyinen sivu näyttää 19.30 ja Sali 10; Kinoafisha ja Leffavuoro 19.45 ja Sali 9, Leffa-ajat 18.45 ja Sali 9. Pidä näytös olemassa olevana, mutta huomioi lähderistiriita.",
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Finnkinon oma tieto ja lipunmyynti antoivat ajan 19.30 ja salin 10; Kinoafisha ja Leffavuoro näyttivät 19.45/Sali 9 ja Leffa-ajat 18.45. Ensisijaisena pidettiin teatterin omaa tietoa.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1146,7 +1163,7 @@
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-27T17:45:00+00:00\"]": {
       "starts_at": "2026-12-27T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1178,10 +1195,15 @@
           "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
           "type": "other",
           "accessed_at": "2026-12-26T15:31:18+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Aiemmin rekisteröity näytös; ajankohta on ohitettu eikä peruutusta löytynyt. Ei aiemmin julkaistu RSS:ssä.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1189,7 +1211,7 @@
         "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
         "ticket": null
       },
-      "source_screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a",
+      "source_screening_id": "2b540661-53fe-4f77-9d52-bb149b9f5d6e",
       "screening_id": "2b540661-53fe-4f77-9d52-bb149f4de45a"
     },
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-28T17:45:00+00:00\"]": {
@@ -1234,7 +1256,7 @@
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-29T17:45:00+00:00\"]": {
       "starts_at": "2026-12-29T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1256,10 +1278,15 @@
           "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
           "type": "other",
           "accessed_at": "2026-12-26T15:31:18+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Aiemmin rekisteröity näytös; nyt merkitty menneeksi. Ei aiemmin julkaistu RSS:ssä.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1273,7 +1300,7 @@
     "[\"slot\",\"tmdb-1145110\",\"finnkino-kinopalatsi--helsinki\",\"2026-12-30T17:45:00+00:00\"]": {
       "starts_at": "2026-12-30T19:45:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1290,10 +1317,15 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Aiemmin rekisteröity näytös; nyt merkitty menneeksi. Ei aiemmin julkaistu RSS:ssä.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1324,16 +1356,26 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/?cinema=1100",
+          "type": "theater",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1100&showtimeId=1100-18742",
+          "type": "ticketing",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Finnkinon tämänhetkinen oma ohjelmisto ja Kinoafisha näyttävät ajan 19.30; Finnkino vahvistaa salin 9.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
       "urls": {
         "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
-        "ticket": null
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?cinema=1100&showtimeId=1100-18742"
       },
       "source_screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f",
       "screening_id": "e9110c5b-0a78-492f-a272-ff1c0745f81f"
@@ -1360,8 +1402,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kinoafisha listaa näytöksen. Finnkinon dynaaminen sivu näytti tarkistettaessa vain 1.1. näytöksen, joten tämä aika on vahvistettu kolmannen osapuolen listauksesta.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1394,8 +1436,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1428,8 +1470,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1462,8 +1504,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1496,8 +1538,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1530,8 +1572,8 @@
           "accessed_at": "2026-12-22T15:22:23+02:00"
         }
       ],
-      "observed_at": "2026-12-26T15:31:18+02:00",
-      "notes": null,
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1545,7 +1587,7 @@
     "[\"source\",\"fi.kinoafisha.info\",\"2b540661-53fe-4f77-9d52-bb149f4de45a\"]": {
       "starts_at": "2026-12-28T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
-      "status": "scheduled",
+      "status": "completed",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1567,20 +1609,100 @@
           "url": "https://leffajat.fi/feeds/helsinki/2026-12-27/",
           "type": "other",
           "accessed_at": "2026-12-27T06:52:53+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18748",
+          "type": "ticketing",
+          "accessed_at": "2026-12-27T06:52:53+02:00"
         }
       ],
-      "observed_at": "2026-12-28T12:43:24+02:00",
-      "notes": "Sama rekisterin näytös, jonka aika tarkentui teatterin oman ohjelmiston perusteella klo 19.30:een; Kinoafisha näyttää edelleen 19.45.",
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Uudempi rekisteritietue tarkensi ajan 19.30:een; vanhempi Kinoafisha-listaus näytti 19.45. Uudempi 19.30-tieto säilytetään.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
-      "monitor_id": "intialaiset-elokuvat_screening-monitor",
       "urls": {
-        "screening": "https://www.finnkino.fi/elokuvat/king/HO00000745/?cinema=1100",
+        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
         "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18748"
       },
-      "source_screening_id": "c7b4d7f7-5f5d-4da6-92ef-c084c713080d",
+      "source_screening_id": "457077f5-b857-45ea-8b05-1d22a363510a",
       "screening_id": "457077f5-b857-45ea-8b05-1d22a363510a"
+    },
+    "[\"slot\",\"imdb-tt26439541\",\"kino-myyri--vantaa\",\"2027-01-03T16:45:00+00:00\"]": {
+      "starts_at": "2027-01-03T18:45:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "language": {
+        "dialogue": "ta",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://kinomyyri.fi/film/irandu-vaanam/",
+          "type": "theater",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/ohjelmisto/",
+          "type": "theater",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/checkout/ce7075e9-41fe-45d9-9865-4be74713465b/",
+          "type": "ticketing",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        }
+      ],
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kino Myyri ilmoittaa puhekieleksi tamilin, tekstitykseksi englannin, ikärajaksi K-18 ja kestoksi 159 min. IMDb tt26439541; TMDB-tunnistetta ei varmistettu.",
+      "film_id": "imdb-tt26439541",
+      "venue_id": "kino-myyri--vantaa",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinomyyri.fi/film/irandu-vaanam/",
+        "ticket": "https://kinomyyri.fi/checkout/ce7075e9-41fe-45d9-9865-4be74713465b/"
+      },
+      "screening_id": "e2b31c4d-1b6f-47d4-8d1c-41f99f66ec3e"
+    },
+    "[\"slot\",\"imdb-tt26439541\",\"kino-myyri--vantaa\",\"2027-01-08T17:15:00+00:00\"]": {
+      "starts_at": "2027-01-08T19:15:00+02:00",
+      "timezone": "Europe/Helsinki",
+      "status": "scheduled",
+      "language": {
+        "dialogue": "ta",
+        "subtitles": [
+          "en"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://kinomyyri.fi/film/irandu-vaanam/",
+          "type": "theater",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/ohjelmisto/",
+          "type": "theater",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        },
+        {
+          "url": "https://kinomyyri.fi/checkout/0d461e35-c740-411c-94e0-4136ebdc013e/",
+          "type": "ticketing",
+          "accessed_at": "2027-01-01T06:58:04+02:00"
+        }
+      ],
+      "observed_at": "2027-01-01T06:58:04+02:00",
+      "notes": "Kino Myyri ilmoittaa puhekieleksi tamilin, tekstitykseksi englannin, ikärajaksi K-18 ja kestoksi 159 min. IMDb tt26439541; TMDB-tunnistetta ei varmistettu.",
+      "film_id": "imdb-tt26439541",
+      "venue_id": "kino-myyri--vantaa",
+      "hall_id": null,
+      "urls": {
+        "screening": "https://kinomyyri.fi/film/irandu-vaanam/",
+        "ticket": "https://kinomyyri.fi/checkout/0d461e35-c740-411c-94e0-4136ebdc013e/"
+      },
+      "screening_id": "53a5ab73-9662-4a78-a4eb-ea1b2a77814a"
     }
   }
 }
