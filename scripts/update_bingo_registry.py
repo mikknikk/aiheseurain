@@ -3,25 +3,54 @@
 import argparse
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 IDENTIFIER = re.compile(r"^[A-Za-z0-9._-]{1,120}$")
 STATUSES = {"open", "candidate", "partially_fulfilled", "fulfilled", "not_fulfilled"}
+# Europe/Helsinki is UTC+02:00 at both boundaries of calendar year 2027.
+YEAR_START_UTC = datetime(2026, 12, 31, 22, 0, tzinfo=timezone.utc)
+YEAR_END_UTC = datetime(2027, 12, 31, 22, 0, tzinfo=timezone.utc)
 
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate_timestamp(value, field, nullable=False):
+def parse_timestamp(value, field, nullable=False):
     if value is None and nullable:
-        return
+        return None
     if not isinstance(value, str):
         raise ValueError(f"{field} must be an ISO 8601 timestamp")
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        raise ValueError(f"{field} must be a valid ISO 8601 timestamp")
     if parsed.tzinfo is None:
         raise ValueError(f"{field} must include timezone information")
+    return parsed
+
+
+def validate_timestamp(value, field, nullable=False):
+    parse_timestamp(value, field, nullable)
+
+
+def is_in_2027_helsinki(value):
+    parsed = parse_timestamp(value, "occurred_at")
+    instant = parsed.astimezone(timezone.utc)
+    return YEAR_START_UTC <= instant < YEAR_END_UTC
+
+
+def validate_source(source, event_id):
+    if not isinstance(source, dict):
+        raise ValueError(f"Each source must be an object for event {event_id}")
+    url = source.get("url")
+    if not isinstance(url, str) or not url.strip():
+        raise ValueError(f"Each source must have a URL for event {event_id}")
+    parsed = urlparse(url.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"Invalid source URL for event {event_id}: {url}")
 
 
 def monitor_identity(task):
@@ -69,13 +98,45 @@ def validate_delivery(delivery, topic, profile):
         seen.add(event_id)
         if not isinstance(event.get("statement"), str) or not event["statement"].strip():
             raise ValueError(f"Missing statement for event {event_id}")
-        if event.get("status") not in STATUSES:
+        status = event.get("status")
+        if status not in STATUSES:
             raise ValueError(f"Invalid status for event {event_id}")
-        for field in ("occurred_at", "confirmed_at"):
-            validate_timestamp(event.get(field), f"{event_id}.{field}", nullable=True)
+        occurred_at = event.get("occurred_at")
+        validate_timestamp(occurred_at, f"{event_id}.occurred_at", nullable=True)
+        if occurred_at is not None and not is_in_2027_helsinki(occurred_at):
+            raise ValueError(
+                f"{event_id}.occurred_at must fall within 2027 in Europe/Helsinki"
+            )
+        if occurred_at is not None:
+            precision = event.get("occurred_at_precision")
+            if precision not in ("exact", "estimated"):
+                raise ValueError(
+                    f"{event_id}.occurred_at_precision must be 'exact' or 'estimated'"
+                )
+        elif event.get("occurred_at_precision") not in (None, ""):
+            raise ValueError(
+                f"{event_id}.occurred_at_precision requires occurred_at"
+            )
+        validate_timestamp(event.get("confirmed_at"), f"{event_id}.confirmed_at", nullable=True)
         validate_timestamp(event.get("observed_at"), f"{event_id}.observed_at")
-        if not isinstance(event.get("sources", []), list):
+        sources = event.get("sources", [])
+        if not isinstance(sources, list):
             raise ValueError(f"sources must be an array for event {event_id}")
+        for source in sources:
+            validate_source(source, event_id)
+        if status == "fulfilled":
+            if occurred_at is None:
+                raise ValueError(
+                    f"{event_id} cannot be fulfilled without occurred_at in 2027"
+                )
+            if event.get("occurred_at_precision") not in ("exact", "estimated"):
+                raise ValueError(
+                    f"{event_id} cannot be fulfilled without exact/estimated time precision"
+                )
+            if not sources:
+                raise ValueError(
+                    f"{event_id} cannot be fulfilled without at least one verifying source URL"
+                )
     return events
 
 
