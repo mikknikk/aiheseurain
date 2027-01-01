@@ -8,9 +8,24 @@ Profiilin seurattavien tapahtumien luettelo on käyttäjän ylläpitämä. Älä
 
 ## Seurattavat tapahtumat
 
-Lisää seurattavat tapahtumat alla olevaan luetteloon listamuodossa. Anna jokaiselle tapahtumalle yksilöllinen ja pysyvä `event_id`, alkuperäinen ennuste (`statement`) sekä mahdollisuuksien mukaan täsmällinen toteutumiskriteeri (`success_criteria`). Voit täydentää määritystä myös alkamisajalla, määräajalla, hakuvihjeillä ja huomautuksilla.
+Alla on luetteloitu tällä profiililla seurattavat tapahtumat. Luettelossa on ensin yksilöivä `event_id`, jota seuraa kaksoispiste ja välilyönti, ja lopuksi ennuste (`statement`). Tapahtuma hyväksytään vain, jos se on tapahtunut vuoden 2027 aikana. Esimerkiksi aikaisemmin tapahtuneita, mutta vuonna 2027 uutisoituja tapahtumia ei hyväksytä.
 
-<!-- Lisää omat seurattavat tapahtumat tähän listamuodossa. Älä täytä luetteloa automaattisesti. -->
+- 2027_01: Trumpia ei tuomita virkarikoksesta
+- 2027_02: Tuomiopäivän kellon viisarit etenevät
+- 2027_03: Vallassa oleva hallitsija kuolee
+- 2027_04: Aseellinen yhteenotto Intian ja Pakistanin välillä
+- 2027_05: Itämerellä katkeaa kaapeleita
+- 2027_06: Ristoranten mozzarellapizzan hinta ylittää 5 euroa
+- 2027_07: Uusi sota alkaa
+- 2027_08: Uusia Epstein-paljastuksia, mutta ketään ei vangita
+- 2027_09: Äärioikeisto voittaa vaalit Euroopassa
+- 2027_10: Suomen ilmatilaa loukataan
+- 2027_11: Tekoälykupla puhkeaa
+- 2027_12: Ilmastotavoitteista luovutaan
+- 2027_13: ”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”
+- 2027_14: USA:n, Venäjän ja Kiinan johtajat samassa valokuvassa
+- 2027_15: Annetaan lupa rakentaa uusi kiinalainen datakeskus Suomeen
+- 2027_16: USA:n ja EU:n välinen kauppasota pahenee
 
 ## Seurannan toimintaperiaatteet
 
