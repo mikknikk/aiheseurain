@@ -44,7 +44,7 @@ def main():
         content = send_notifications.render_notification(
             "bingo-event-fulfilled", [payload], templates
         )
-        content = "**TESTI – esimerkkisisältö, ei todellinen toteutuminen.**\\n\\n" + content
+        content = "**TESTI – esimerkkisisältö, ei todellinen toteutuminen.**\n\n" + content
         db.execute("""CREATE TABLE IF NOT EXISTS notification_messages (
             id INTEGER PRIMARY KEY,
             message_key TEXT NOT NULL UNIQUE,
@@ -77,7 +77,7 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     target = args.output_dir / ("notification-" + str(message_id) + ".md")
     temporary = target.with_suffix(".tmp")
-    temporary.write_text(stored_content.rstrip() + "\\n", encoding="utf-8")
+    temporary.write_text(stored_content.rstrip() + "\n", encoding="utf-8")
     temporary.replace(target)
     print("BINGO_NOTIFICATION_TEST_CREATED", message_id, str(target))
 
