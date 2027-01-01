@@ -307,6 +307,40 @@ def events(feeds, data):
                    {"topic_id": topic, "monitor_id": registry.get("monitor_id") or (topic + "-screening-monitor"), "film_id": fid, "film": film, "screening": screening,
                     "venue": registry["venues"].get(screening.get("venue_id"), {})})
 
+    # A fulfilled bingo event requires its dedicated fulfillment object and a verifying URL.
+    for path in sorted(data.glob("*/bingo-events.json")):
+        try:
+            registry = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        topic = registry.get("topic_id") or path.parent.name
+        for monitor_id, monitor in (registry.get("monitors") or {}).items():
+            for event in monitor.get("events", []):
+                if event.get("status") != "fulfilled":
+                    continue
+                fulfillment = event.get("fulfillment")
+                if not isinstance(fulfillment, dict) or not fulfillment.get("occurred_at"):
+                    continue
+                sources = [
+                    source for source in (fulfillment.get("sources") or [])
+                    if isinstance(source, dict)
+                    and isinstance(source.get("url"), str)
+                    and source["url"].startswith(("https://", "http://"))
+                ]
+                if not sources:
+                    continue
+                payload = {
+                    "topic_id": topic,
+                    "monitor_id": monitor.get("monitor_id") or monitor_id,
+                    "event_id": event.get("event_id"),
+                    "statement": event.get("statement") or "",
+                    "fulfillment": dict(fulfillment, sources=sources),
+                }
+                if not payload["event_id"] or not payload["statement"]:
+                    continue
+                key = "bingo-event-fulfilled:" + topic + ":" + str(payload["monitor_id"]) + ":" + str(payload["event_id"])
+                yield (key, "bingo-event-fulfilled", topic, payload)
+
 
 def process(db, feeds, data):
     # Parse all source data before changing the database.
