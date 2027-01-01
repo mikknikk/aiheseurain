@@ -115,11 +115,22 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_05`
 - **statement:** Itämerellä katkeaa kaapeleita
-- **success_criteria:** ""
+- **success_criteria:** Vähintään yksi Itämeren alueella sijaitseva tietoliikenne- tai sähkökaapeli vaurioituu vuoden 2027 aikana siten, että kaapelin toiminta keskeytyy tai sen kapasiteetti olennaisesti heikkenee. Vaurion syyllä ei ole merkitystä.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Baltic Sea cable damage 2027
+  - Balticconnector
+  - Baltic Sea telecommunications cable
+  - Baltic Sea power cable
+  - Undersea cable damage
+  - Itämeren kaapelivaurio
+  - Merikaapelin katkeaminen
+  - Fingrid
+  - Cinia
+  - Traficom
+  - Reuters, AP ja alueen viranomaistiedotteet
+- **notes:** Mukaan lasketaan tietoliikenne- ja sähkökaapelit sekä muut vastaavat merenalaiset kaapelit, jos niiden toiminta häiriintyy olennaisesti. Kaapelin ei tarvitse katketa fyysisesti kokonaan. Pelkkä epäily, tutkinta tai vähäinen vaurio ilman toiminnallista vaikutusta ei riitä. Tahallisuutta tai valtiollista toimijaa ei edellytetä.
 
 ### 2027_06
 
