@@ -281,11 +281,23 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_13`
 - **statement:** ”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”
-- **success_criteria:** ""
+- **success_criteria:** Jonkin valtion tai kansainvälisen järjestön edustaja käyttää vuoden 2027 aikana julkisessa lausunnossa ennusteen alkuperäistä ilmausta tai sen hyvin läheistä sanamuodollista vastinetta.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - "We are watching the situation with concern"
+  - "We are deeply concerned"
+  - "We strongly condemn"
+  - "condemn in the strongest terms"
+  - "Seuraamme tilannetta huolestuneena"
+  - "Tuomitsemme teon jyrkästi"
+  - "tuomitsemme mitä jyrkimmin"
+  - "syvästi huolestuneita"
+  - Government statements
+  - Foreign ministry statements
+  - International organization statements
+  - Reuters, AP, AFP, Yle ja muut luotettavat uutismediat
+- **notes:** Mukaan lasketaan valtioiden ja kansainvälisten järjestöjen edustajien julkiset lausunnot, myös diplomaattien lausunnot. Sanamuodon ei tarvitse olla täysin alkuperäisen kaltainen, mutta sen tulee olla selvästi läheinen vastine sekä huolestuneisuuden ilmaisun että teon jyrkän tuomitsemisen osalta. Lausunnon tulee olla edustajan itsensä tai hänen edustamansa tahon virallinen tai muuten luotettavasti dokumentoitu kannanotto. Pelkkä uutistoimittajan kuvaus, yksityishenkilön kommentti tai vain toisen näistä ajatuksista sisältävä lausunto ei riitä.
 
 ### 2027_14
 
