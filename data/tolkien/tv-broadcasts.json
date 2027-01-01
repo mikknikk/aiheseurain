@@ -25,6 +25,46 @@
       "year": 2013,
       "tmdb_id": 57158,
       "imdb_id": "tt1170358"
+    },
+    "tmdb_id-120": {
+      "title": "Taru sormusten herrasta: Sormuksen ritarit",
+      "media_type": "movie",
+      "original_title": "The Lord of the Rings: The Fellowship of the Ring",
+      "year": 2001,
+      "tmdb_id": 120,
+      "imdb_id": "tt0120737"
+    },
+    "tmdb_id-121": {
+      "title": "Taru sormusten herrasta: Kaksi tornia",
+      "media_type": "movie",
+      "original_title": "The Lord of the Rings: The Two Towers",
+      "year": 2002,
+      "tmdb_id": 121,
+      "imdb_id": "tt0167261"
+    },
+    "tmdb_id-122": {
+      "title": "Taru sormusten herrasta: Kuninkaan paluu",
+      "media_type": "movie",
+      "original_title": "The Lord of the Rings: The Return of the King",
+      "year": 2003,
+      "tmdb_id": 122,
+      "imdb_id": "tt0167260"
+    },
+    "tmdb_id-839033": {
+      "title": "Taru sormusten herrasta: Rohirrimin sota",
+      "media_type": "movie",
+      "original_title": "The Lord of the Rings: The War of the Rohirrim",
+      "year": 2024,
+      "tmdb_id": 839033,
+      "imdb_id": "tt14824600"
+    },
+    "tmdb_id-122917": {
+      "title": "Hobitti - Viiden armeijan taistelu",
+      "media_type": "movie",
+      "original_title": "The Hobbit: The Battle of the Five Armies",
+      "year": 2014,
+      "tmdb_id": 122917,
+      "imdb_id": "tt2310332"
     }
   },
   "channels": {
@@ -184,6 +224,12 @@
       "name": "Yle Areena",
       "operator": "Yle",
       "url": "https://areena.yle.fi"
+    },
+    "elisa-viihde-vuokraamo": {
+      "service_id": "elisa-viihde-vuokraamo",
+      "name": "Elisa Viihde Vuokraamo",
+      "operator": "Elisa",
+      "url": "https://elisaviihde.fi/vuokraamo"
     }
   },
   "streaming": {
@@ -285,6 +331,258 @@
       "program_id": "tmdb_id-84773",
       "service_id": "yle-areena",
       "streaming_id": "87e9f6f0-c6d3-4887-ba45-a7e49b4280de"
+    },
+    "[\"tmdb_id-120\", \"elisa-viihde-vuokraamo\", [\"10019\", \"https://elisaviihde.fi/elokuvat/10019/taru-sormusten-herrasta-sormuksen-ritarit\", \"\", \"\", null]]": {
+      "source_id": "10019",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": "en",
+        "subtitles": [
+          "fi"
+        ]
+      },
+      "urls": {
+        "program": "https://elisaviihde.fi/elokuvat/10019/taru-sormusten-herrasta-sormuksen-ritarit",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/elokuvat/10019/taru-sormusten-herrasta-sormuksen-ritarit"
+        },
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-120",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "2b7fa323-7f2e-4b66-a633-de6eed370190"
+    },
+    "[\"tmdb_id-120\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", \"Extended Edition\", \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": "Extended Edition",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-120",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "a84dcf20-8bcb-4969-b1b7-a99567d82863"
+    },
+    "[\"tmdb_id-121\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", null, \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-121",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "2965e816-a82c-4ffb-aeb8-2682744426a3"
+    },
+    "[\"tmdb_id-121\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", \"Extended Edition\", \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": "Extended Edition",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-121",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "4fbbb5cd-89b6-44fc-8559-0ae14ef2b5af"
+    },
+    "[\"tmdb_id-122\", \"elisa-viihde-vuokraamo\", [\"4445\", \"https://elisaviihde.fi/elokuvat/4445/taru-sormusten-herrasta-kuninkaan-paluu\", \"\", \"\", null]]": {
+      "source_id": "4445",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": "en",
+        "subtitles": [
+          "fi"
+        ]
+      },
+      "urls": {
+        "program": "https://elisaviihde.fi/elokuvat/4445/taru-sormusten-herrasta-kuninkaan-paluu",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/elokuvat/4445/taru-sormusten-herrasta-kuninkaan-paluu"
+        },
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-122",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "313115a4-f42d-4ac8-9a64-625c6634edb6"
+    },
+    "[\"tmdb_id-122\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", \"Extended Version\", \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": "Extended Version",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-122",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "a367a59a-3147-4808-99cf-9c70fd5bd569"
+    },
+    "[\"tmdb_id-839033\", \"elisa-viihde-vuokraamo\", [\"51333\", \"https://elisaviihde.fi/elokuvat/51333/taru-sormusten-herrasta-rohirrimin-sota\", \"\", \"\", null]]": {
+      "source_id": "51333",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": "en",
+        "subtitles": [
+          "sv",
+          "fi"
+        ]
+      },
+      "urls": {
+        "program": "https://elisaviihde.fi/elokuvat/51333/taru-sormusten-herrasta-rohirrimin-sota",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/elokuvat/51333/taru-sormusten-herrasta-rohirrimin-sota"
+        },
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-839033",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "1269a845-550c-41f6-822a-9a68b1cebfb9"
+    },
+    "[\"tmdb_id-49051\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", null, \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/haku?q=Peter+Jackson"
+        },
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-49051",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "41d1da1e-9cc5-470f-a2c2-2e094d9dacca"
+    },
+    "[\"tmdb_id-57158\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", null, \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/ohjelma/49986262"
+        },
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-57158",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "2487b8af-5991-496a-8579-740a94351a32"
+    },
+    "[\"tmdb_id-122917\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", null, \"2027-01-01T07:21:53+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:21:53+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/taru-sormusten-herrasta-ja-hobitti"
+        }
+      ],
+      "program_id": "tmdb_id-122917",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "203c8168-484e-4553-b2a3-0a75732b30a6"
     }
   },
   "monitor_id": "tolkien_tv-monitor"
