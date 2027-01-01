@@ -621,12 +621,7 @@ def get_publication_metadata(
 ):
     metadata_file = archive_dir / ".publication.json"
 
-    if archive_dir.exists():
-        if not metadata_file.is_file():
-            raise RuntimeError(
-                f"Archive exists without publication metadata: {task_id}"
-            )
-
+    if archive_dir.exists() and metadata_file.is_file():
         metadata = load_json(metadata_file)
 
         if (
@@ -640,6 +635,18 @@ def get_publication_metadata(
             raise RuntimeError("Archive monitor_id does not match the delivery.")
         return metadata
 
+    if archive_dir.exists():
+        failed_attempt = (
+            (archive_dir / "task-failed").is_file()
+            or (archive_dir / ".failure.json").is_file()
+        )
+        if not failed_attempt or (archive_dir / "task-completed").is_file():
+            raise RuntimeError(
+                f"Archive exists without publication metadata and is not a "
+                f"retryable failed delivery: {task_id}"
+            )
+        print(f"Starting a new publication record for failed delivery retry: {task_id}")
+
     now = publication_time or datetime.now(TIMEZONE)
 
     metadata = {
@@ -652,7 +659,10 @@ def get_publication_metadata(
     }
 
     archive_dir.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(task_dir, archive_dir)
+    if archive_dir.exists():
+        shutil.copytree(task_dir, archive_dir, dirs_exist_ok=True)
+    else:
+        shutil.copytree(task_dir, archive_dir)
 
     # The inbox marker is not an archive completion marker. Keep it out of
     # the archive until RSS publication (or successful no-report handling)
@@ -1046,8 +1056,20 @@ def main():
 
     if archive_dir.exists():
         archived_metadata_file = archive_dir / "metadata.json"
+        failed_archive_retry = (
+            (
+                (archive_dir / "task-failed").is_file()
+                or (archive_dir / ".failure.json").is_file()
+            )
+            and not (archive_dir / "task-completed").is_file()
+        )
 
-        if not archived_metadata_file.is_file():
+        if failed_archive_retry:
+            # A failed attempt is audit history, not a completed publication.
+            # Refresh its metadata from this retry before validating dates.
+            shutil.copy2(task_dir / "metadata.json", archived_metadata_file)
+            print(f"Refreshing metadata for failed delivery retry: {task_id}")
+        elif not archived_metadata_file.is_file():
             shutil.copy2(
                 task_dir / "metadata.json",
                 archived_metadata_file
