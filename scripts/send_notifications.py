@@ -48,6 +48,15 @@ def helsinki_datetime(value):
 
 
 DEFAULT_TEMPLATES = {
+    "bingo-event-fulfilled": (
+        "**Havaittu uusi tapahtuma**\\n"
+        "**Ennusteen alkuperäinen teksti:** {{statement}}\\n"
+        "**Lopullinen tapahtuma-aika:** {{fulfillment.occurred_at_display}}"
+        "{{#fulfillment.occurred_at_precision}} ({{fulfillment.occurred_at_precision}}){{/fulfillment.occurred_at_precision}}\\n"
+        "**Lopullisen tapahtuman lähteet:**\\n"
+        "{{#fulfillment.sources}}- [{{title}}]({{url}})\\n{{/fulfillment.sources}}"
+    ),
+
     "tv-broadcast-created": (
         "**TV-esitykset ja suoratoistosisällöt**\n"
         "{{#programs}}**{{title}}**\n"
@@ -364,6 +373,16 @@ def screening_context(payloads):
 
 def event_context(payload):
     context = dict(payload)
+    fulfillment = context.get("fulfillment")
+    if isinstance(fulfillment, dict):
+        fulfillment = dict(fulfillment)
+        fulfillment["occurred_at_display"] = notification_datetime(fulfillment.get("occurred_at"))
+        fulfillment["sources"] = [
+            dict(source, title=source.get("title") or source.get("url"))
+            for source in (fulfillment.get("sources") or [])
+            if isinstance(source, dict) and str(source.get("url") or "").startswith(("https://", "http://"))
+        ]
+        context["fulfillment"] = fulfillment
     context["film"] = film_reference_context(payload.get("film") or {})
     context.setdefault("title", context["film"].get("title") or payload.get("film_id") or "Aiheseurain")
     context.setdefault("link", "")
