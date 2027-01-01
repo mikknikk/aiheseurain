@@ -59,7 +59,7 @@ Käytä aina tiedoston `task_id`-arvoa. Älä muodosta tai muuta tehtävän tunn
 
 Jos `task_id` on `null`, seuraavaa tehtävää ei ole määritelty ja voit lopettaa suorituksen.
 
-Jos jompikumpi tilatiedosto puuttuu, haku epäonnistuu, JSON on virheellinen tai tiedostojen sisältö ei ole samasta commitista, älä tulkitse tilannetta tehtävän puuttumiseksi. Yritä hakea arkiston uusin commit ja molemmat tiedostot uudelleen. Älä käytä aiemman suorituksen sisältöä äläkä muodosta tehtävää itse. Ilmoita teknisestä ongelmasta, jos tietoja ei saada luotettavasti.
+Jos jompikumpi tilatiedosto puuttuu, haku epäonnistuu, JSON on virheellinen tai tiedostojen sisältö ei ole samasta commitista, älä tulkitse tilannetta tehtävän puuttumiseksi. Yritä hakea Inbox-repositorion uusin commit ja molemmat tiedostot uudelleen. Älä käytä aiemman suorituksen sisältöä äläkä muodosta tehtävää itse. Ilmoita teknisestä ongelmasta, jos tietoja ei saada luotettavasti.
 
 ### 1.4 Vanhentuneen tiedon välttäminen
 
@@ -150,12 +150,14 @@ Tämä osio on pakollinen ennen tiedonhakua ja uudelleen juuri ennen Inbox-repos
 
 ### 5.2 Tarkista Inbox-repositorio ennen työn aloittamista
 
-Käytä GitHub-yhteyttä `aiheseurain` Inbox-repositorion `mikknikk/aiheseurain-inbox` lukemiseen. Tarkista täsmällisellä `task_id`-arvolla vähintään polku `{task_id}/task-completed` sekä tehtävätyypin pakolliset toimitustiedostot.
+Käytä GitHub-yhteyttä `aiheseurain` Inbox-repositorion `mikknikk/aiheseurain-inbox` lukemiseen. Tarkista täsmällisellä `task_id`-arvolla vähintään polut `{task_id}/task-completed` ja `{task_id}/task-failed` sekä tehtävätyypin pakolliset toimitustiedostot.
 
 - Jos `task-completed` löytyy, tehtävä on jo toimitettu. Älä kirjoita mitään uudelleen.
-- Jos valmiusmerkkiä ei löydy mutta jokin saman `task_id`:n toimitustiedosto löytyy, käsittele kansiota keskeneräisenä toimituksena. Älä luo uutta tunnistetta tai rinnakkaista kansiota. Tarkista tiedostot ja jatka tarvittaessa samaa toimitusta.
+- Jos `task-failed` löytyy, kyseinen toimitusyritys on hylätty eikä tehtävä ole valmistunut. Älä jatka tai korjaa hylättyä toimituskansiota äläkä käsittele sitä valmistumisen todisteena. Vastaanottava automaatio arkistoi hylätyn yrityksen ja poistaa Inbox-kansion. Kun kansio on poistettu ja tehtävä on edelleen sama `current-task.json)-tiedostossa, aloita uusi toimitusyritys samalla `task_id)-arvolla ja uudella toimituskansiolla.
+- Jos valmiusmerkkiä ei löydy mutta jokin saman `task_id`:n toimitustiedosto löytyy eikä `task-failed)-merkkiä ole, käsittele kansiota keskeneräisenä toimituksena. Älä luo uutta tunnistetta tai rinnakkaista kansiota. Tarkista tiedostot ja jatka tarvittaessa samaa toimitusta.
 - Jos yhtään saman tunnisteen toimitustiedostoa ei löydy ja tarkistus onnistui yksiselitteisesti, uuden toimituksen voi aloittaa.
 - Jos GitHub-haku epäonnistuu, palauttaa käyttöoikeus-/palvelinvirheen tai tulos on muuten epäselvä, älä tulkitse sitä puuttuvaksi kansioksi. Älä aloita kirjoittamista ennen kuin tila voidaan varmistaa.
+- Älä tarkista Arkistorepositoriota tehtävän valmistumisen tai aiempien toimitusyritysten selvittämiseksi. Hylättyjä arkistokansioita ei saa käyttää kaksoistoimituksen estoon. Valmistumisen auktoritatiivinen historia on Inboxin `completed-tasks.json` sekä onnistuneen toimituksen `task-completed)-merkki.
 - Älä käytä eri GitHub-yhteyttä tai Raw-välimuistia tarkistuksen korvikkeena.
 
 Jos tehtävä löytyy jo valmistuneena joko `completed-tasks.json`-tiedostosta tai Inbox-repositoriosta, hae Inbox-repositorion uusin commit SHA uudelleen ja tarkista samasta commitista `current-task.json`. Jos siinä on eri `task_id`, käsittele uutta tehtävää tämän ohjeen mukaisesti. Jos siinä on sama tunniste, lopeta kyseisen tehtävän käsittely.
