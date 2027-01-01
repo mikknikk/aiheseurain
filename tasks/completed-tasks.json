@@ -4119,5 +4119,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-01T06:48:58+02:00",
     "published_at": "2027-01-01T06:49:34+02:00"
+  },
+  {
+    "task_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat--20270101T064937+0200-ca0707b2",
+    "monitor_id": "intialaiset-elokuvat_news-report_intialaiset-elokuvantekijat",
+    "topic_id": "intialaiset-elokuvat",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-01T06:53:25+02:00",
+    "published_at": "2027-01-01T06:54:29+02:00"
   }
 ]
