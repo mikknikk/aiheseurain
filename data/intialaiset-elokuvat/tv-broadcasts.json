@@ -9,10 +9,44 @@
       "year": 2013,
       "tmdb_id": 191714,
       "imdb_id": "tt2350496"
+    },
+    "[\"Bollywood Style Finland\", 2018]": {
+      "title": "Bollywood Style Finland",
+      "year": 2018
     }
   },
-  "channels": {},
-  "broadcasts": {},
+  "channels": {
+    "yle tv2": {
+      "name": "Yle TV2"
+    }
+  },
+  "broadcasts": {
+    "[\"[\\\"Bollywood Style Finland\\\", 2018]\", \"yle tv2\", \"2027-01-22T09:26:00+00:00\", null]": {
+      "starts_at": "2027-01-22T11:26:00+02:00",
+      "ends_at": "2027-01-22T11:31:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-01T07:15:57+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/finland"
+        },
+        {
+          "url": "https://areena.yle.fi/1-4361432"
+        }
+      ],
+      "program_id": "[\"Bollywood Style Finland\", 2018]",
+      "channel_id": "yle tv2",
+      "broadcast_id": "0bea7de6-746f-4351-9b35-df0d5eccbf64"
+    }
+  },
   "streaming_services": {
     "elisa-viihde": {
       "service_id": "elisa-viihde",
