@@ -43,11 +43,19 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_01`
 - **statement:** Trumpia ei tuomita virkarikoksesta
-- **success_criteria:** ""
+- **success_criteria:** Donald Trumpia ei tuomita Yhdysvaltain presidentin virassa tekemästään teosta tai virkatoimesta rikosoikeudellisesti vuoden 2027 aikana. Ennuste katsotaan toteutuneeksi, jos vuoden 2027 loppuun mennessä ei ole annettu lainvoimaista eikä muutoksenhakukelpoista rikostuomiota, jossa Trump todetaan syylliseksi tällaiseen virassa tehtyyn tekoon.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Donald Trump criminal conviction
+  - Trump criminal charges
+  - Trump prosecution
+  - Trump presidential immunity
+  - Trump court ruling
+  - Yhdysvaltain oikeusministeriö
+  - Yhdysvaltain liittovaltion tuomioistuimet
+  - Luotettavat uutistoimistot ja oikeusuutisointiin erikoistuneet lähteet
+- **notes:** Tulkitsen tässä virkarikoksen rikokseksi, joka liittyy Trumpin presidentinviran hoitamiseen, en miksi tahansa rikokseksi tai yksityiselämän tapahtumaksi. Pelkkä syyte, tutkinta, siviilioikeudellinen ratkaisu tai poliittinen virkasyyte eivät ole rikostuomioita. Jos tuomio annetaan mutta se myöhemmin kumotaan, arvioidaan tilanne vuoden 2027 lopun oikeudellisen tilanteen perusteella.
 
 ### 2027_02
 
