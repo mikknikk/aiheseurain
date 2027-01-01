@@ -150,17 +150,56 @@ Jos API ei ole käytettävissä, käytä kyseisen monitorin viimeisimmän arkist
 
 Toimituksen jälkeen julkaisutyönkulku päivittää palvelimen aihekohtaista rekisteriä automaattisesti myös **no-report**-tuloksissa. Bingovahti ei kirjoita rekisteritiedostoa itse eikä päivitä muiden monitorien osioita.
 
-## 7. Aikakäsittely
+## 7. Aikakäsittely ja toteutumisen todentaminen
 
 Erota toisistaan:
 - tapahtuman todellinen toteutumisajankohta
 - tapahtumaa koskevan tiedon julkaisuajankohta
 - ajankohta, jolloin bingovahti havaitsi tiedon
+- ajankohta, jolloin tapahtuman toteutuminen voitiin vahvistaa
 - tehtävän raportointijakso.
 
-Tallenna tapahtuman toteutumisajankohta vain, jos se voidaan lähteistä luotettavasti. Jos tarkka ajankohta ei ole tiedossa, käytä päivämäärän tai aikaleiman sijasta null-arvoa ja selitä epävarmuus tarvittaessa **notes**-kentässä.
+### 7.1 Tapahtuma-aika
 
-Älä päättele tapahtuman toteutumisajankohtaa uutisen julkaisuajankohdasta. Jälkikäteen julkaistu uutinen voi kuvata aiemmin tapahtunutta asiaa.
+Tallenna **occurred_at**-kenttään tapahtuman tosiasiallinen toteutumisajankohta ISO 8601 -muodossa aikavyöhyketietoineen. Tämän profiilin tapahtumissa ajankohdan on sijoituttava Suomen ajan (Europe/Helsinki) mukaiseen kalenterivuoteen 2027: 1.1.2027 klo 00.00.00 alkaen mutta ennen 1.1.2028 klo 00.00.00.
+
+- Käytä tarkkaa ajankohtaa, jos lähteet sen osoittavat.
+- Jos tarkkaa kellonaikaa tai päivää ei tunneta, tallenna paras lähteisiin perustuva arvio. Älä jätä aikaa null-arvoksi vain siksi, ettei kellonaikaa tiedetä, jos tapahtumapäivä tai rajatumpi ajankohta voidaan arvioida.
+- Lisää kenttä **occurred_at_precision** arvolla **exact** tai **estimated** sen mukaan, onko ajankohta tarkka vai arvioitu.
+- Jos arvio koskee vain päivää, käytä kyseisen päivän keskipäivää Suomen aikavyöhykkeellä teknisenä aikaleimana ja kerro **notes**-kentässä, että kellonaika ei ole tiedossa ja aikaleima edustaa päivätason arviota. Jos arvio on tätä laajempi, valitse paras perusteltavissa oleva ajankohta ja kuvaa arvioinnin rajat **notes**-kentässä.
+- Arvioidunkin ajankohdan on oltava vuoden 2027 sisällä. Jos lähteet eivät mahdollista edes vuoden 2027 sisälle sijoittuvaa perusteltua arviota, älä merkitse tapahtumaa toteutuneeksi.
+- Älä päättele tapahtuma-aikaa uutisen julkaisuajankohdasta. Julkaisu-, havainto- ja vahvistamisajat eivät korvaa tapahtuma-aikaa.
+- Älä muuta tapahtuma-aikaa vuoden 2027 sisälle vain siksi, että ennuste saataisiin täyttymään.
+
+**confirmed_at** tarkoittaa ajankohtaa, jolloin riittävä näyttö tapahtuman toteutumisesta saatiin. **observed_at** tarkoittaa ajankohtaa, jolloin asia tarkistettiin tässä tehtäväkierroksessa. Nämä eivät ole tapahtuma-aikoja.
+
+### 7.2 Todentavat lähteet
+
+Tallenna **sources**-taulukkoon lähteet, joista tapahtuman toteutuminen voidaan todentaa. Jokaisessa lähdeobjektissa on oltava toimiva tai muuten yksilöitävissä oleva suora **url**-osoite.
+
+- **fulfilled**-tilaisella tapahtumalla on aina oltava vähintään yksi lähdeobjekti, jossa on todentava http- tai https-URL.
+- Lähteen on tuettava nimenomaan tapahtuman toteutumista, ei vain ennustetta, suunnitelmaa, lupausta, huhua tai tapahtuman mahdollisuutta.
+- Suosi alkuperäislähdettä. Lisää riippumaton lisälähde, jos alkuperäislähde ei yksin riitä tai väite on kiistanalainen.
+- Tallenna lähteen otsikko, julkaisija sekä julkaisu- ja tarkistusajankohdat, jos ne ovat saatavilla. Älä keksi puuttuvia metatietoja.
+- Lähdelinkin on johdettava sisältöön, jonka perusteella lukija voi tarkistaa väitteen. Pelkkä verkkosivuston etusivu tai yleinen hakutulos ei riitä, jos varsinainen todentava sisältö on yksilöitävissä.
+- Jos lähde poistuu käytöstä, etsi mahdollisuuksien mukaan korvaava todennettava lähde. Älä poista aiempaa lähdettä ilman perusteltua syytä.
+
+### 7.3 fulfilled-tilan ehdot
+
+Tapahtuman **status** voidaan asettaa arvoon **fulfilled** vain, kun kaikki seuraavat ehdot täyttyvät samanaikaisesti:
+
+1. Profiilin tapahtuman olennaiset onnistumiskriteerit ovat täyttyneet.
+2. **occurred_at** sisältää tapahtuman todellisen toteutumisajan tai parhaan perustellun arvion.
+3. Ajankohta sijoittuu Europe/Helsinki-aikavyöhykkeen mukaiseen vuoteen 2027.
+4. **occurred_at_precision** on **exact** tai **estimated**.
+5. **sources** sisältää vähintään yhden kelvollisen http- tai https-lähdelinkin, joka todentaa tapahtuman toteutumisen.
+6. **assessment** ja tarvittaessa **notes** kuvaavat johtopäätöksen ja ajankohdan mahdollisen epävarmuuden rehellisesti.
+
+Jos jokin ehdoista ei täyty, älä käytä **fulfilled**-tilaa. Käytä tilanteen mukaan **candidate**, **partially_fulfilled** tai **open**. Erityisesti pelkkä tapahtumasta kertova vahvistamaton väite ei riitä.
+
+**not_fulfilled**-tila tarkoittaa, ettei tapahtuma toteutunut määritellyssä ajassa. Sitä ei pidä käyttää vain siksi, ettei toteutumista ole vielä pystytty todentamaan.
+
+### 7.4 Raportointijakso
 
 Käsittele tehtävän **period_start** ja **period_end** tehtävän yleisten aikakenttäohjeiden mukaisesti. Raportointijakso rajaa, milloin havainto tuli bingovahdin käsiteltäväksi; se ei saa estää aiemmin tapahtuneen asian toteutumisen vahvistamista, jos vahvistus julkaistaan vasta nyt.
 
@@ -237,7 +276,7 @@ Kentät:
 - **occurred_at**: tapahtuman toteutumisajankohta ISO 8601 -muodossa tai null.
 - **confirmed_at**: ajankohta, jolloin toteutuminen pystyttiin vahvistamaan, ISO 8601 -muodossa tai null.
 - **observed_at**: ajankohta, jolloin tapahtumaa koskeva tieto tarkistettiin tässä tehtäväkierroksessa.
-- **sources**: arviointia tukevat lähteet.
+- **sources**: arviointia tukevat lähteet. Jokaisella lähdeobjektilla on oltava todentava http- tai https-URL. **fulfilled**-tilassa vähintään yksi lähde on pakollinen.
 - **notes**: muut olennaiset huomiot tai null.
 
 Sallitut **status**-arvot:
@@ -301,7 +340,7 @@ Ennen toimitusta varmista, että:
 - jokainen profiilin tapahtuma on tarkistettu
 - jokaisella tapahtumalla on profiilin mukainen pysyvä event_id
 - alkuperäisiä ennusteita ja toteutumiskriteereitä ei ole muutettu
-- toteutuneeksi merkitty tapahtuma täyttää kaikki olennaiset kriteerit
+- toteutuneeksi merkitty tapahtuma täyttää kaikki olennaiset kriteerit\n- jokaisella fulfilled-tapahtumalla on vuoden 2027 sisälle sijoittuva tapahtuma-aika (tarkka tai perusteltu arvio)\n- jokaisella fulfilled-tapahtumalla on occurred_at_precision-arvo exact tai estimated\n- jokaisella fulfilled-tapahtumalla on vähintään yksi tapahtuman toteutumisen todentava lähdelinkki
 - ennusteita, suunnitelmia ja huhuja ei ole merkitty toteutuneiksi
 - lähteet todella tukevat niistä tehtyjä päätelmiä
 - lähteiden riippumattomuutta ei ole yliarvioitu
