@@ -259,11 +259,23 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_12`
 - **statement:** Ilmastotavoitteista luovutaan
-- **success_criteria:** ""
+- **success_criteria:** Jokin valtio, Euroopan unioni tai kunta tai kaupunki luopuu vuoden 2027 aikana aiemmin virallisesti hyväksymästään ilmastotavoitteesta tai heikentää sitä olennaisesti. Tavoitteen muuttamisen tai siitä luopumisen tulee olla toimivaltaisen päätöksentekijän virallinen päätös.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Climate target abandoned 2027
+  - Climate goal weakened
+  - Net zero target scrapped
+  - Climate commitment rollback
+  - City climate target abandoned
+  - Municipal climate target
+  - Ilmastotavoitteista luopuminen
+  - Hiilineutraaliustavoite peruttu
+  - Kuntien ilmastotavoitteet
+  - EU climate targets
+  - Reuters, AP, Bloomberg ja kansalliset uutismediat
+  - Valtioiden, EU:n ja kuntien viralliset päätökset
+- **notes:** Mukaan lasketaan valtioiden, EU:n sekä kuntien ja kaupunkien viralliset ilmastotavoitteet. Yritysten, järjestöjen ja yksityishenkilöiden tavoitteita ei lasketa. Olennaiseksi heikentämiseksi katsotaan esimerkiksi tavoitevuoden siirtäminen selvästi myöhemmäksi, tavoitellun päästövähennyksen merkittävä pienentäminen tai tavoitteen poistaminen kokonaan. Pelkkä toimeenpanon viivästyminen, poliittinen keskustelu tai yksittäisen päättäjän lausunto ei riitä.
 
 ### 2027_13
 
