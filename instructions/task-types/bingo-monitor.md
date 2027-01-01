@@ -161,24 +161,27 @@ Erota toisistaan:
 
 ### 7.1 Tapahtuma-aika
 
-Tallenna **occurred_at**-kenttään tapahtuman tosiasiallinen toteutumisajankohta ISO 8601 -muodossa aikavyöhyketietoineen. Tämän profiilin tapahtumissa ajankohdan on sijoituttava Suomen ajan (Europe/Helsinki) mukaiseen kalenterivuoteen 2027: 1.1.2027 klo 00.00.00 alkaen mutta ennen 1.1.2028 klo 00.00.00.
+Tallenna tapahtuman lopullinen toteutumisajankohta ainoastaan tapahtuman **fulfillment**-objektin **occurred_at**-kenttään. Älä tallenna sitä tapahtuman ylätason kenttään. Luo ja täytä **fulfillment** vain, kun tapahtuma on vahvistettu kokonaan toteutuneeksi (**status: fulfilled**). Avoimilla, ehdokas- ja osittain toteutuneilla tapahtumilla **fulfillment** on null.
 
 - Käytä tarkkaa ajankohtaa, jos lähteet sen osoittavat.
-- Jos tarkkaa kellonaikaa tai päivää ei tunneta, tallenna paras lähteisiin perustuva arvio. Älä jätä aikaa null-arvoksi vain siksi, ettei kellonaikaa tiedetä, jos tapahtumapäivä tai rajatumpi ajankohta voidaan arvioida.
-- Lisää kenttä **occurred_at_precision** arvolla **exact** tai **estimated** sen mukaan, onko ajankohta tarkka vai arvioitu.
-- Jos arvio koskee vain päivää, käytä kyseisen päivän keskipäivää Suomen aikavyöhykkeellä teknisenä aikaleimana ja kerro **notes**-kentässä, että kellonaika ei ole tiedossa ja aikaleima edustaa päivätason arviota. Jos arvio on tätä laajempi, valitse paras perusteltavissa oleva ajankohta ja kuvaa arvioinnin rajat **notes**-kentässä.
+- Jos tarkkaa kellonaikaa tai päivää ei tunneta, tallenna paras lähteisiin perustuva arvio.
+- Lisää **fulfillment.occurred_at_precision** arvolla **exact** tai **estimated** sen mukaan, onko ajankohta tarkka vai arvioitu.
+- Jos arvio koskee vain päivää, käytä kyseisen päivän keskipäivää Suomen aikavyöhykkeellä teknisenä aikaleimana ja kerro tapahtuman **notes**-kentässä, että kellonaika ei ole tiedossa ja aikaleima edustaa päivätason arviota. Jos arvio on tätä laajempi, kuvaa arvioinnin rajat **notes**-kentässä.
 - Arvioidunkin ajankohdan on oltava vuoden 2027 sisällä. Jos lähteet eivät mahdollista edes vuoden 2027 sisälle sijoittuvaa perusteltua arviota, älä merkitse tapahtumaa toteutuneeksi.
 - Älä päättele tapahtuma-aikaa uutisen julkaisuajankohdasta. Julkaisu-, havainto- ja vahvistamisajat eivät korvaa tapahtuma-aikaa.
 - Älä muuta tapahtuma-aikaa vuoden 2027 sisälle vain siksi, että ennuste saataisiin täyttymään.
 
-**confirmed_at** tarkoittaa ajankohtaa, jolloin riittävä näyttö tapahtuman toteutumisesta saatiin. **observed_at** tarkoittaa ajankohtaa, jolloin asia tarkistettiin tässä tehtäväkierroksessa. Nämä eivät ole tapahtuma-aikoja.
+**fulfillment.confirmed_at** tarkoittaa ajankohtaa, jolloin riittävä näyttö tapahtuman toteutumisesta saatiin. **observed_at** tarkoittaa ajankohtaa, jolloin asia tarkistettiin tässä tehtäväkierroksessa. Nämä eivät ole tapahtuma-aikoja. Vahvistamis- ja tapahtuma-aika tallennetaan **fulfillment**-objektiin vain toteutuneelle tapahtumalle.
 
 ### 7.2 Todentavat lähteet
 
-Tallenna **sources**-taulukkoon lähteet, joista tapahtuman toteutuminen voidaan todentaa. Jokaisessa lähdeobjektissa on oltava toimiva tai muuten yksilöitävissä oleva suora **url**-osoite.
+Tallenna arviointia tukevat lähteet tapahtuman ylätason **sources**-taulukkoon. Se voi sisältää lähteitä myös avoimille, ehdokas- ja osittain toteutuneille tapahtumille, mutta näitä ei saa käsitellä lopullisen toteutumisen lähteinä.
 
-- **fulfilled**-tilaisella tapahtumalla on aina oltava vähintään yksi lähdeobjekti, jossa on todentava http- tai https-URL.
-- Lähteen on tuettava nimenomaan tapahtuman toteutumista, ei vain ennustetta, suunnitelmaa, lupausta, huhua tai tapahtuman mahdollisuutta.
+Kun tapahtuma vahvistetaan kokonaan toteutuneeksi, kopioi tai lisää varsinaiset toteutumisen todentavat lähteet erillisen **fulfillment.sources**-taulukon sisään. Jokaisessa lähdeobjektissa on oltava toimiva tai muuten yksilöitävissä oleva suora **url**-osoite.
+
+- **fulfilled**-tilaisella tapahtumalla on aina oltava vähintään yksi **fulfillment.sources**-lähdeobjekti, jossa on todentava http- tai https-URL.
+- **fulfillment.sources** sisältää vain lähteitä, jotka todentavat tapahtuman tosiasiallisen toteutumisen.
+- Ylätason **sources** voi sisältää lähteitä, jotka tukevat myös keskeneräistä arviointia, esimerkiksi ennakkoilmoituksia, päätöksiä, suunnitelmia tai ehdokashavaintoja.
 - Suosi alkuperäislähdettä. Lisää riippumaton lisälähde, jos alkuperäislähde ei yksin riitä tai väite on kiistanalainen.
 - Tallenna lähteen otsikko, julkaisija sekä julkaisu- ja tarkistusajankohdat, jos ne ovat saatavilla. Älä keksi puuttuvia metatietoja.
 - Lähdelinkin on johdettava sisältöön, jonka perusteella lukija voi tarkistaa väitteen. Pelkkä verkkosivuston etusivu tai yleinen hakutulos ei riitä, jos varsinainen todentava sisältö on yksilöitävissä.
@@ -189,11 +192,12 @@ Tallenna **sources**-taulukkoon lähteet, joista tapahtuman toteutuminen voidaan
 Tapahtuman **status** voidaan asettaa arvoon **fulfilled** vain, kun kaikki seuraavat ehdot täyttyvät samanaikaisesti:
 
 1. Profiilin tapahtuman olennaiset onnistumiskriteerit ovat täyttyneet.
-2. **occurred_at** sisältää tapahtuman todellisen toteutumisajan tai parhaan perustellun arvion.
+2. **fulfillment.occurred_at** sisältää tapahtuman todellisen toteutumisajan tai parhaan perustellun arvion.
 3. Ajankohta sijoittuu Europe/Helsinki-aikavyöhykkeen mukaiseen vuoteen 2027.
-4. **occurred_at_precision** on **exact** tai **estimated**.
-5. **sources** sisältää vähintään yhden kelvollisen http- tai https-lähdelinkin, joka todentaa tapahtuman toteutumisen.
-6. **assessment** ja tarvittaessa **notes** kuvaavat johtopäätöksen ja ajankohdan mahdollisen epävarmuuden rehellisesti.
+4. **fulfillment.occurred_at_precision** on **exact** tai **estimated**.
+5. **fulfillment.sources** sisältää vähintään yhden kelvollisen http- tai https-lähdelinkin, joka todentaa tapahtuman toteutumisen.
+6. **fulfillment.confirmed_at** sisältää ajankohdan, jolloin riittävä näyttö saatiin.
+7. **assessment** ja tarvittaessa **notes** kuvaavat johtopäätöksen ja ajankohdan mahdollisen epävarmuuden rehellisesti.
 
 Jos jokin ehdoista ei täyty, älä käytä **fulfilled**-tilaa. Käytä tilanteen mukaan **candidate**, **partially_fulfilled** tai **open**. Erityisesti pelkkä tapahtumasta kertova vahvistamaton väite ei riitä.
 
@@ -260,10 +264,9 @@ Jokainen **events**-alkio vastaa yhtä profiilissa määriteltyä tapahtumaa:
   "statement": "Alkuperäinen ennuste sellaisenaan",
   "status": "open",
   "assessment": "Toteutumiskriteeri ei ole vielä täyttynyt.",
-  "occurred_at": null,
-  "confirmed_at": null,
   "observed_at": "2027-01-01T12:00:00+02:00",
   "sources": [],
+  "fulfillment": null,
   "notes": null
 }
 ~~~
@@ -273,10 +276,29 @@ Kentät:
 - **statement**: profiilin alkuperäinen ennusteteksti.
 - **status**: arvioinnin tila.
 - **assessment**: lyhyt perustelu nykyiselle arviolle.
-- **occurred_at**: tapahtuman toteutumisajankohta ISO 8601 -muodossa tai null.
-- **confirmed_at**: ajankohta, jolloin toteutuminen pystyttiin vahvistamaan, ISO 8601 -muodossa tai null.
 - **observed_at**: ajankohta, jolloin tapahtumaa koskeva tieto tarkistettiin tässä tehtäväkierroksessa.
-- **sources**: arviointia tukevat lähteet. Jokaisella lähdeobjektilla on oltava todentava http- tai https-URL. **fulfilled**-tilassa vähintään yksi lähde on pakollinen.
+- **sources**: arviointia tukevat lähteet, joita voidaan tallentaa myös avoimille tapahtumille. Ne eivät yksinään todista tapahtuman toteutumista.
+- **fulfillment**: lopullisen toteutumisen erillinen tietue tai null. Aseta null kaikille muille kuin **fulfilled**-tilaisille tapahtumille. Tietueen rakenne on:
+
+~~~json
+{
+  "occurred_at": "2027-03-15T12:00:00+02:00",
+  "occurred_at_precision": "estimated",
+  "confirmed_at": "2027-03-16T09:30:00+02:00",
+  "sources": [
+    {
+      "url": "https://example.com/confirmed-event",
+      "title": "Toteutumisen vahvistava lähde",
+      "publisher": "Julkaisija",
+      "published_at": "2027-03-16T08:00:00+02:00",
+      "accessed_at": "2027-03-16T09:30:00+02:00",
+      "role": "primary"
+    }
+  ]
+}
+~~~
+
+**fulfillment.occurred_at** on tapahtuman tosiasiallinen toteutumisajankohta, **fulfillment.occurred_at_precision** sen tarkkuus (**exact** tai **estimated**), **fulfillment.confirmed_at** vahvistamisen ajankohta ja **fulfillment.sources** toteutumisen todentavat lähteet. Näitä kenttiä ei saa tallentaa tapahtuman ylätasolle.
 - **notes**: muut olennaiset huomiot tai null.
 
 Sallitut **status**-arvot:
@@ -307,7 +329,9 @@ JSONin käsittelysäännöt:
 - Älä luo profiiliin kuulumattomia uusia seurattavia tapahtumia.
 - Älä muuta aiempien tapahtumien tunnisteita.
 - Älä korvaa puuttuvia tietoja arvauksilla; käytä null-arvoa.
-- Sisällytä kaikki arvioinnin kannalta olennaiset lähteet.
+- Sisällytä kaikki arvioinnin kannalta olennaiset lähteet ylätason **sources**-taulukkoon.
+- Sisällytä lopullisen toteutumisen aika ja sitä todentavat lähteet vain **fulfillment**-objektiin ja vain **fulfilled**-tilaiselle tapahtumalle.
+- Muilla tiloilla **fulfillment** on null; älä täytä sitä ehdokas-, osittais- tai avoimen tapahtuman lähteillä tai aikaleimoilla.
 - Varmista, että JSON on syntaktisesti kelvollista ja että kaikki aikaleimat ovat ISO 8601 -muodossa aikavyöhyketietoineen.
 - Älä lisää JSONiin Markdownia, kommentteja tai muuta JSON-syntaksin ulkopuolista sisältöä.
 
