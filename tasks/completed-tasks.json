@@ -4191,5 +4191,13 @@
     "task_type_id": "tv-monitor",
     "period_end": "2027-01-01T07:22:48+02:00",
     "published_at": "2027-01-01T07:22:48+02:00"
+  },
+  {
+    "task_id": "muumit_tv-monitor--20270101T072253+0200-9b752fd9",
+    "monitor_id": "muumit_tv-monitor",
+    "topic_id": "muumit",
+    "task_type_id": "tv-monitor",
+    "period_end": "2027-01-01T07:25:40+02:00",
+    "published_at": "2027-01-01T07:25:40+02:00"
   }
 ]
