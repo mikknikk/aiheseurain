@@ -4255,5 +4255,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-01T07:41:59+02:00",
     "published_at": "2027-01-01T07:42:27+02:00"
+  },
+  {
+    "task_id": "avaruus_news-report--20270101T074231+0200-34df2fa7",
+    "monitor_id": "avaruus_news-report",
+    "topic_id": "avaruus",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-01T07:43:15+02:00",
+    "published_at": "2027-01-01T07:43:49+02:00"
   }
 ]
