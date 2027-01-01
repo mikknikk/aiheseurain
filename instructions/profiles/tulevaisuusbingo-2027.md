@@ -97,11 +97,19 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_04`
 - **statement:** Aseellinen yhteenotto Intian ja Pakistanin välillä
-- **success_criteria:** ""
+- **success_criteria:** Intian ja Pakistanin asevoimat osallistuvat vuoden 2027 aikana keskinäiseen aseelliseen yhteenottoon. Ennuste toteutuu, jos jommankumman valtion asevoimat käyttävät aseellista voimaa toisen valtion asevoimia vastaan. Vastapuolen ei tarvitse vastata tulitukseen tai muuhun voimankäyttöön. Yhteenotto voi tapahtua maa-, meri- tai ilmatilassa.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - India Pakistan military clash 2027
+  - India Pakistan armed conflict
+  - India Pakistan border clash
+  - Line of Control (LoC)
+  - Kashmir ceasefire violation
+  - Intia Pakistan aseellinen yhteenotto
+  - Reuters, AP, BBC
+  - Intian ja Pakistanin viranomaistiedotteet
+- **notes:** Pelkkä diplomaattinen kriisi, uhkaus, joukkojen siirtely tai asevoimiin kohdistumaton voimankäyttö ei riitä. Yksipuolinen tulitus tai muu aseellinen hyökkäys toisen valtion asevoimia vastaan riittää, kun tapahtuma on luotettavasti vahvistettu. Vastapuolen ei tarvitse vastata hyökkäykseen.
 
 ### 2027_05
 
