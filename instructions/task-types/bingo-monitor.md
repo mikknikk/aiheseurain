@@ -136,6 +136,20 @@ Jos aiemmin ehdokkaaksi merkitty tapahtuma vahvistuu, raportoi uusi tilamuutos t
 
 Aiempi julkaisu ei ole itsessään pysyvä tapahtumarekisteri. Käytä profiilin **event_id**-tunnisteita ja tehtävän tuottamaa JSON-aineistoa tapahtumien täsmälliseen yksilöintiin.
 
+### Pysyvä monitorikohtainen tapahtumarekisteri
+
+Ennen tapahtumien arviointia hae aiempi tilannekuva julkisesta Aiheseurain APIsta:
+
+`GET https://aiheseurain.mikko.click/api/?r=%2Fv1%2Fbingo-events&topic={topic_id}`
+
+Valitse vastauksen **monitors**-oliosta täsmälleen nykyisen tehtävän **monitor_id**-avainta vastaava osio. Tarkista myös, että osion **profile_id** vastaa tehtävän profiilia. Käytä vain tämän monitorin **events**-taulukkoa vertailupohjana. Älä käytä toisen profiilin tai monitorin tapahtumatietoja, vaikka ne olisivat samassa aihekohtaisessa rekisteritiedostossa.
+
+Vertaa jokaista profiilin tapahtumaa rekisterin aiempaan tilaan. Säilytä tapahtuman tunniste ja aiempi arviointihistoria loogisesti jatkuvana: älä palauta jo vahvistettua tapahtumaa avoimeksi ilman lähteisiin perustuvaa syytä äläkä kadota aiemmin havaittuja olennaisia lähteitä tai tietoja. Uusi **events.json** sisältää silti koko profiilin ajantasaisen tapahtumaluettelon, ei vain muutoksia.
+
+Jos API ei ole käytettävissä, käytä kyseisen monitorin viimeisimmän arkistoidun tehtävän **events.json**-tiedostoa varmistettuna varalähteenä. Älä käsittele tilannetta tyhjänä rekisterinä vain siksi, ettei API-vastausta saatu. Jos aiempaa rekisteriä ei löydy kummastakaan lähteestä, käsittele ajo ensimmäisenä tilannekuvana ja vältä väittämästä, että tapahtumat olisivat uusia vain puuttuvan vertailutiedon vuoksi.
+
+Toimituksen jälkeen julkaisutyönkulku päivittää palvelimen aihekohtaista rekisteriä automaattisesti myös **no-report**-tuloksissa. Bingovahti ei kirjoita rekisteritiedostoa itse eikä päivitä muiden monitorien osioita.
+
 ## 7. Aikakäsittely
 
 Erota toisistaan:
