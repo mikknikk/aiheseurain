@@ -4,7 +4,7 @@ import re
 import shutil
 import subprocess
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from email.utils import format_datetime
 from html.entities import html5
 from pathlib import Path
@@ -895,21 +895,24 @@ def archive_failed_delivery(
     if task_type_id:
         validate_identifier(task_type_id, "task_type_id")
 
-    archive_dir = find_archived_task(ARCHIVE, task_id)
-    if archive_dir is None:
-        archive_dir = path_for_timestamp(
-            ARCHIVE, datetime.now(TIMEZONE)
-        ) / task_id
+    # Failed attempts are immutable archive entries of their own. Keep the
+    # stable task_id in .task.json, but suffix the directory name so a later
+    # successful retry can use the canonical <task_id> directory.
+    failed_at = datetime.now(TIMEZONE)
+    while True:
+        failed_suffix = failed_at.strftime("%Y%m%dT%H%M%S%z")
+        archive_dir = (
+            path_for_timestamp(ARCHIVE, failed_at)
+            / f"{task_id}_failed_{failed_suffix}"
+        )
+        if not archive_dir.exists():
+            break
+        # The directory name format has one-second precision. If multiple
+        # failures occur in the same second, advance until the name is free.
+        failed_at += timedelta(seconds=1)
 
     archive_dir.parent.mkdir(parents=True, exist_ok=True)
-    if archive_dir.exists():
-        if (archive_dir / "task-completed").is_file():
-            raise RuntimeError(
-                f"Refusing to overwrite a completed archive for mismatched task: {task_id}"
-            )
-        shutil.copytree(task_dir, archive_dir, dirs_exist_ok=True)
-    else:
-        shutil.copytree(task_dir, archive_dir)
+    shutil.copytree(task_dir, archive_dir)
 
     archived_completed = archive_dir / "task-completed"
     if archived_completed.exists():
@@ -926,7 +929,7 @@ def archive_failed_delivery(
         "expected_task_id": current_task_id,
         "topic_id": topic_id,
         "task_type_id": task_type_id,
-        "failed_at": datetime.now(TIMEZONE).isoformat(),
+        "failed_at": failed_at.isoformat(),
         "failure_reason": reason,
     }
     with (archive_dir / ".failure.json").open("w", encoding="utf-8") as file:
