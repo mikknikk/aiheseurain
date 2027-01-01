@@ -197,12 +197,22 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_09`
 - **statement:** Äärioikeisto voittaa vaalit Euroopassa
-- **success_criteria:** ""
+- **success_criteria:** Äärioikeistoksi luokiteltu puolue tai vaaliliitto saavuttaa vuoden 2027 aikana Euroopan valtion vaaleissa vaalivoiton. Mukaan lasketaan kansalliset parlamenttivaalit, valtionlaajuiset presidentinvaalit sekä alue- ja paikallisvaalit. Parlamentti- ja alueellisissa tai paikallisissa vaaleissa voitoksi lasketaan suurimman paikkamäärän saavuttaminen kyseisessä vaalissa. Presidentinvaaleissa voitoksi lasketaan ehdokkaan valinta presidentiksi.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
-
+- **search_hints:**
+  - Far-right election victory Europe 2027
+  - European elections 2027 far right
+  - Far-right parties Europe
+  - Radical right electoral success
+  - Äärioikeisto vaalivoitto Eurooppa
+  - Kansalliset parlamenttivaalit 2027
+  - Alue- ja paikallisvaalit Euroopassa 2027
+  - Presidentinvaalit Euroopassa 2027
+  - Politico Europe, Reuters, BBC
+  - Chapel Hill Expert Survey
+  - European party classifications
+- **notes:** Äärioikeistoksi luokittelu perustuu luotettaviin politiikan tutkimuksen lähteisiin tai vakiintuneeseen asiantuntijaluokitukseen, ei yksittäisen uutisotsikon sanavalintaan. Mukaan lasketaan Euroopan valtiot, myös EU:n ulkopuoliset maat. Kansallisten parlamentti- ja presidentinvaalien lisäksi myös alue- ja paikallisvaalit lasketaan. Euroopan parlamentin vaalit eivät yksin riitä. Parlamentti-, alue- ja paikallisvaaleissa suurin paikkamäärä ratkaisee, vaikka puolue ei muodostaisi hallitusta tai alueellista/paikallista johtoa. Presidentinvaaleissa ehdokkaan on tultava valituksi. Pelkkä kannatuksen tai paikkamäärän kasvu ilman vaalivoittoa ei riitä.
 ### 2027_10
 
 - **event_id:** `2027_10`
