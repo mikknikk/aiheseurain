@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tokusatsu_review",
-  "topic_id": "tokusatsu",
-  "task_type_id": "review",
+  "monitor_id": "taylor-swift_news-report",
+  "topic_id": "taylor-swift",
+  "task_type_id": "news-report",
   "profiles": [],
-  "period_start": null,
-  "activated_at": "2026-12-31T21:46:04+02:00",
-  "task_id": "tokusatsu_review--20261231T214604+0200-42314110"
+  "period_start": "2026-12-28T19:07:33+02:00",
+  "activated_at": "2027-01-01T06:41:35+02:00",
+  "task_id": "taylor-swift_news-report--20270101T064135+0200-5a1371ac"
 }
