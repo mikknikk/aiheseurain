@@ -1,6 +1,6 @@
 """Shared archive path and lookup helpers for Aiheseurain.
 
-Archive layout: <archive-root>/<YYYY>/<MM>/<task_id>/
+Archive layout: <archive-root>/<YYYY>/<MM>/<task_id>/ or\n<task_id>_failed_<YYYYMMDDTHHMMSS+ZZZZ>/ for rejected attempts.
 """
 import re
 from datetime import datetime
