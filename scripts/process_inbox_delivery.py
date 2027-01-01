@@ -1076,6 +1076,12 @@ def main():
                     f"Archived metadata {field} does not match the inbox delivery."
                 )
 
+        # A successful retry supersedes the earlier failed-delivery marker.
+        # Keep .failure.json as an audit record of the rejected attempt.
+        previous_failure_marker = archive_dir / "task-failed"
+        if previous_failure_marker.is_file():
+            previous_failure_marker.unlink()
+
     feed_file = (
         PUBLICATIONS
         / "feeds"
