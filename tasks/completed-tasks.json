@@ -4167,5 +4167,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-01T07:12:08+02:00",
     "published_at": "2027-01-01T07:13:27+02:00"
+  },
+  {
+    "task_id": "tokusatsu_news-report--20270101T071331+0200-a1f48c1a",
+    "monitor_id": "tokusatsu_news-report",
+    "topic_id": "tokusatsu",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-01T07:14:25+02:00",
+    "published_at": "2027-01-01T07:14:51+02:00"
   }
 ]
