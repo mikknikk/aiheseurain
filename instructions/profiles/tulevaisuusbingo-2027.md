@@ -6,31 +6,204 @@ Tämä profiili määrittää vuonna 2027 seurattavat ennustetut tapahtumat ja e
 
 Profiilin seurattavien tapahtumien luettelo on käyttäjän ylläpitämä. Älä lisää siihen omia tapahtumaehdotuksia tai päättele seurattavia kohteita muista lähteistä. Seuraa vain tähän profiiliin kirjattuja tapahtumia.
 
+## Seuranta-aika
+
+Kaikkien tämän profiilin tapahtumien hyväksyttävä toteutumisajanjakso on sama:
+
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+
+Päivämääräväli on molemmista päistä inklusiivinen ja tarkoittaa Suomen aikaa (Europe/Helsinki). Tapahtuman on täytynyt tosiasiallisesti toteutua tällä aikavälillä.
+
+Vuonna 2026 tai sitä ennen tapahtunut asia ei kelpaa, vaikka siitä julkaistaisiin uusi tieto vuonna 2027. Vastaavasti 31.12.2027 jälkeen julkaistu tieto voidaan ottaa huomioon, jos luotettava näyttö osoittaa tapahtuman toteutuneen viimeistään 31.12.2027. Erota aina tapahtuman toteutumisajankohta tiedon julkaisu- ja vahvistamisajankohdasta.
+
+Älä muuta yksittäisen tapahtuman aikarajaa ilman käyttäjän nimenomaista muutosta tähän profiiliin.
+
+## Tapahtumien tietorakenne
+
+Jokainen tapahtuma määritellään omana tietueenaan. Säilytä kaikki kentät ja niiden nimet, vaikka niiden arvot olisivat vielä tyhjiä.
+
+- **event_id:** pysyvä yksilöllinen tunniste. Älä muuta tunnistetta.
+- **statement:** alkuperäinen ennuste täsmälleen käyttäjän antamassa muodossa. Älä muotoile sitä uudelleen.
+- **success_criteria:** täsmälliset ehdot, joiden kaikkien olennaisten osien tulee täyttyä, jotta ennuste voidaan merkitä toteutuneeksi. Tämä kenttä on tarkoituksella tyhjä, kunnes käyttäjä täydentää sen.
+- **valid_from:** aikaisin hyväksyttävä toteutumisajankohta. Kaikilla tämän profiilin tapahtumilla 2027-01-01.
+- **deadline:** viimeinen hyväksyttävä toteutumisajankohta. Kaikilla tämän profiilin tapahtumilla 2027-12-31.
+- **search_hints:** hakusanat, vaihtoehtoiset nimet, olennaiset lähteet tai muut tiedonhaun apuvihjeet. Täydennetään tarvittaessa.
+- **notes:** muut tulkintaa, rajausta tai seurantaa koskevat huomiot. Täydennetään tarvittaessa.
+
+Tyhjä `success_criteria` tarkoittaa, ettei käyttäjä ole vielä määritellyt tapahtumalle tarkempaa onnistumiskriteeriä. Älä keksi tai täydennä sitä itse, äläkä käsittele tyhjää kenttää lupana soveltaa mielivaltaisen väljää tulkintaa. Arvioi tällöin vain ennusteen tavanomaisen, objektiivisen sanamuodon mukainen toteutuminen ja ilmaise olennainen tulkinnanvaraisuus. Älä merkitse tapahtumaa toteutuneeksi, jos näyttö tai ennusteen merkitys jää olennaisesti epäselväksi.
+
+Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata päivitettyä määrittelyä. Älä muuta alkuperäistä `statement`-tekstiä äläkä jälkikäteen sovita kriteerejä havaittuun tapahtumaan.
+
 ## Seurattavat tapahtumat
 
-Alla on luetteloitu tällä profiililla seurattavat tapahtumat. Luettelossa on ensin yksilöivä `event_id`, jota seuraa kaksoispiste ja välilyönti, ja lopuksi ennuste (`statement`). Tapahtuma hyväksytään vain, jos se on tapahtunut vuoden 2027 aikana. Esimerkiksi aikaisemmin tapahtuneita, mutta vuonna 2027 uutisoituja tapahtumia ei hyväksytä.
+### 2027_01
 
-- 2027_01: Trumpia ei tuomita virkarikoksesta
-- 2027_02: Tuomiopäivän kellon viisarit etenevät
-- 2027_03: Vallassa oleva hallitsija kuolee
-- 2027_04: Aseellinen yhteenotto Intian ja Pakistanin välillä
-- 2027_05: Itämerellä katkeaa kaapeleita
-- 2027_06: Ristoranten mozzarellapizzan hinta ylittää 5 euroa
-- 2027_07: Uusi sota alkaa
-- 2027_08: Uusia Epstein-paljastuksia, mutta ketään ei vangita
-- 2027_09: Äärioikeisto voittaa vaalit Euroopassa
-- 2027_10: Suomen ilmatilaa loukataan
-- 2027_11: Tekoälykupla puhkeaa
-- 2027_12: Ilmastotavoitteista luovutaan
-- 2027_13: ”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”
-- 2027_14: USA:n, Venäjän ja Kiinan johtajat samassa valokuvassa
-- 2027_15: Annetaan lupa rakentaa uusi kiinalainen datakeskus Suomeen
-- 2027_16: USA:n ja EU:n välinen kauppasota pahenee
+- **event_id:** `2027_01`
+- **statement:** Trumpia ei tuomita virkarikoksesta
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_02
+
+- **event_id:** `2027_02`
+- **statement:** Tuomiopäivän kellon viisarit etenevät
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_03
+
+- **event_id:** `2027_03`
+- **statement:** Vallassa oleva hallitsija kuolee
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_04
+
+- **event_id:** `2027_04`
+- **statement:** Aseellinen yhteenotto Intian ja Pakistanin välillä
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_05
+
+- **event_id:** `2027_05`
+- **statement:** Itämerellä katkeaa kaapeleita
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_06
+
+- **event_id:** `2027_06`
+- **statement:** Ristoranten mozzarellapizzan hinta ylittää 5 euroa
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_07
+
+- **event_id:** `2027_07`
+- **statement:** Uusi sota alkaa
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_08
+
+- **event_id:** `2027_08`
+- **statement:** Uusia Epstein-paljastuksia, mutta ketään ei vangita
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_09
+
+- **event_id:** `2027_09`
+- **statement:** Äärioikeisto voittaa vaalit Euroopassa
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_10
+
+- **event_id:** `2027_10`
+- **statement:** Suomen ilmatilaa loukataan
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_11
+
+- **event_id:** `2027_11`
+- **statement:** Tekoälykupla puhkeaa
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_12
+
+- **event_id:** `2027_12`
+- **statement:** Ilmastotavoitteista luovutaan
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_13
+
+- **event_id:** `2027_13`
+- **statement:** ”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_14
+
+- **event_id:** `2027_14`
+- **statement:** USA:n, Venäjän ja Kiinan johtajat samassa valokuvassa
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_15
+
+- **event_id:** `2027_15`
+- **statement:** Annetaan lupa rakentaa uusi kiinalainen datakeskus Suomeen
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
+
+### 2027_16
+
+- **event_id:** `2027_16`
+- **statement:** USA:n ja EU:n välinen kauppasota pahenee
+- **success_criteria:** ""
+- **valid_from:** 2027-01-01
+- **deadline:** 2027-12-31
+- **search_hints:** []
+- **notes:** ""
 
 ## Seurannan toimintaperiaatteet
 
-1. Tarkista jokainen tähän profiiliin lisätty tapahtuma bingovahdin tehtävätyypin ohjeiden mukaisesti.
-2. Säilytä tapahtumien alkuperäinen sanamuoto ja pysyvät tunnisteet. Älä muuta toteutumiskriteereitä jälkikäteen.
+1. Tarkista jokainen tähän profiiliin kirjattu tapahtuma bingovahdin tehtävätyypin ohjeiden mukaisesti.
+2. Säilytä tapahtumien alkuperäinen sanamuoto, tietueiden rakenne ja pysyvät tunnisteet.
 3. Älä lisää profiiliin uusia seurattavia tapahtumia ilman käyttäjän tekemää muutosta.
-4. Älä käsittele ennusteita, suunnitelmia, huhuja tai osittaisia toteutumisia vahvistettuina toteutumisina.
-5. Jos luettelo on tyhjä, älä keksi seurattavia tapahtumia. Ilmoita tehtävän tuloksena normaalisti, ettei profiilissa ole vielä seurattavia tapahtumia; älä käsittele tätä teknisenä virheenä.
+4. Älä keksi puuttuvia onnistumiskriteereitä, aikarajoja tai muita tapahtumakohtaisia ehtoja. Kaikkien tapahtumien aikarajat ovat tässä profiilissa jo määritellyt.
+5. Älä käsittele ennusteita, suunnitelmia, huhuja tai osittaisia toteutumisia vahvistettuina toteutumisina.
+6. Jos onnistumiskriteeri on tyhjä tai ennusteen sanamuoto on tulkinnanvarainen, älä venytä tulkintaa toteutumisen aikaansaamiseksi. Perustele arvio ja säilytä epävarmuus.
+7. Tapahtuman toteutumisajankohdan on oltava välillä 2027-01-01–2027-12-31. Myöhemmin saatu vahvistus hyväksytään vain, jos se osoittaa tapahtuman toteutuneen tämän aikavälin sisällä.
+8. Jos luettelo on tyhjä, älä keksi seurattavia tapahtumia. Ilmoita tehtävän tuloksena normaalisti, ettei profiilissa ole vielä seurattavia tapahtumia; älä käsittele tätä teknisenä virheenä.
