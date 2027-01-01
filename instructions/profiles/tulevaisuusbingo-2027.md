@@ -19,6 +19,8 @@ Vuonna 2026 tai sitä ennen tapahtunut asia ei kelpaa, vaikka siitä julkaistais
 
 Älä muuta yksittäisen tapahtuman aikarajaa ilman käyttäjän nimenomaista muutosta tähän profiiliin.
 
+Tapahtumaa ei saa merkitä toteutuneeksi ilman, että sen **occurred_at**-kenttään on tallennettu vuoden 2027 sisälle sijoittuva todellinen tapahtuma-aika tai paras perusteltu arvio. Merkitse **occurred_at_precision** arvoksi **exact** tai **estimated**. Jos kellonaika ei ole tiedossa, käytä päivätason arviota ja selitä sen epätarkkuus **notes**-kentässä. Tallenna lisäksi vähintään yksi suora lähdelinkki, joka todentaa tapahtuman tosiasiallisen toteutumisen. Julkaisu- tai vahvistamispäivä ei korvaa tapahtuma-aikaa. Jos aikaa ei pystytä sijoittamaan vuoteen 2027 tai toteutumista ei voida todentaa lähteellä, älä merkitse tapahtumaa toteutuneeksi.
+
 ## Tapahtumien tietorakenne
 
 Jokainen tapahtuma määritellään omana tietueenaan. Säilytä kaikki kentät ja niiden nimet, vaikka niiden arvot olisivat vielä tyhjiä.
