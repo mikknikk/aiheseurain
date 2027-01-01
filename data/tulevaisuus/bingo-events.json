@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "topic_id": "tulevaisuus",
   "monitors": {
     "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027": {
@@ -14,19 +14,16 @@
           "statement": "Trumpia ei tuomita virkarikoksesta",
           "status": "open",
           "assessment": "Avoin: kyse on koko vuoden 2027 lopputulosta koskevasta ennusteesta. Tarkistuksessa ei löytynyt vahvistettua vuoden 2027 tapahtumaa, joka täyttäisi kriteerin; kahden ensimmäisen päivän perusteella ei voi tehdä lopullista arviota.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_02",
           "statement": "Tuomiopäivän kellon viisarit etenevät",
           "status": "open",
           "assessment": "Avoin: Bulletin of the Atomic Scientists ilmoittaa vuoden 2027 kellonajan 26.1.2027. Viimeisin ennen vuotta 2027 vahvistettu asetus on 85 sekuntia keskiyöhön; vuoden 2027 siirtoa ei ole vielä ilmoitettu.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [
             {
@@ -38,92 +35,84 @@
               "role": "primary"
             }
           ],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_03",
           "statement": "Vallassa oleva hallitsija kuolee",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 kuolemantapausta, joka täyttäisi profiilin valtionpäämiestä, monarkkia tai hallituksen päämiestä koskevat ehdot.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_04",
           "statement": "Aseellinen yhteenotto Intian ja Pakistanin välillä",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt luotettavasti vahvistettua vuoden 2027 aseellista voimankäyttöä Intian ja Pakistanin asevoimien välillä.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_05",
           "statement": "Itämerellä katkeaa kaapeleita",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 Itämeren tietoliikenne- tai sähkökaapelin toiminnan keskeytymistä tai olennaista heikkenemistä.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_06",
           "statement": "Ristoranten mozzarellapizzan hinta ylittää 5 euroa",
           "status": "open",
           "assessment": "Avoin: hakutuloksissa näkyneet EAN-koodin 4001724039112 hinnat olivat alle 5 euroa, mutta sivujen ajantasaisuutta ja normaalihintaa ei voitu tässä tarkistuksessa varmistaa riittävästi. Toteutumiskriteeriä ei siten voi vahvistaa.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_07",
           "statement": "Uusi sota alkaa",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 aikana alkanutta uutta sotaa, joka erottautuisi ennen vuotta 2027 käynnissä olleiden konfliktien jatkumisesta.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_08",
           "statement": "Uusia Epstein-paljastuksia, mutta ketään ei vangita",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 aikana julkistettua uutta olennaista Epstein-tietoa, jonka perusteella ennusteen toteutumista voisi arvioida.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_09",
           "statement": "Äärioikeisto voittaa vaalit Euroopassa",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 vaalitulosta, joka täyttäisi profiilin kansallisia, alueellisia tai paikallisia vaaleja koskevat voiton ehdot.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_10",
           "statement": "Suomen ilmatilaa loukataan",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa esiin tullut Suomen ilmatilan epäilty loukkaus tapahtui 25.12.2026, joten se jää profiilin vuoden 2027 hyväksyttävän ajanjakson ulkopuolelle eikä täytä tätä ennustetta.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [
             {
@@ -135,70 +124,64 @@
               "role": "primary"
             }
           ],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_11",
           "statement": "Tekoälykupla puhkeaa",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa löytyi keskustelua tekoälyalan kuplariskistä, mutta ei merkittävän uutismedian toteamusta siitä, että kupla olisi jo puhjennut toteutuneen merkittävän heikkenemisen seurauksena.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_12",
           "statement": "Ilmastotavoitteista luovutaan",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 aikana tehtyä toimivaltaisen tahon virallista päätöstä, joka täyttäisi valtion, EU:n tai kunnan/kaupungin ilmastotavoitteen poistamisen tai olennaisen heikentämisen ehdot.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_13",
           "statement": "”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt luotettavasti dokumentoitua vuoden 2027 valtion tai kansainvälisen järjestön edustajan lausuntoa, joka sisältäisi molemmat vaaditut merkityssisällöt riittävän läheisessä sanamuodossa.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_14",
           "statement": "USA:n, Venäjän ja Kiinan johtajat samassa valokuvassa",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt varmennettua aitoa vuoden 2027 valokuvaa, jossa kaikkien kolmen valtion virassa olevat presidentit esiintyisivät samanaikaisesti.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_15",
           "statement": "Annetaan lupa rakentaa uusi kiinalainen datakeskus Suomeen",
           "status": "open",
           "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 aikana myönnettyä, kriteerit täyttävää virallista lupaa uudelle kiinalaisomisteiselle tai kiinalaisessa määräysvallassa olevalle datakeskukselle Suomessa.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         },
         {
           "event_id": "2027_16",
           "statement": "USA:n ja EU:n välinen kauppasota pahenee",
           "status": "open",
           "assessment": "Avoin: Yhdysvaltain teräs- ja alumiinitulleihin liittyviä EU:n vastatoimia koskeva ilmoitus oli jo 31.12.2026; lähteen mukaan EU-toimien soveltaminen on vasta vaiheistettu myöhemmäksi. Tarkistuksessa ei löytynyt näyttöä siitä, että kriteerin mukainen uusi tai kiristetty toimi olisi jo otettu käyttöön vuoden 2027 puolella.",
-          "occurred_at": null,
-          "confirmed_at": null,
           "observed_at": "2027-01-02T00:56:59+02:00",
           "sources": [
             {
@@ -210,7 +193,8 @@
               "role": "other"
             }
           ],
-          "notes": null
+          "notes": null,
+          "fulfillment": null
         }
       ]
     }
