@@ -237,11 +237,23 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_11`
 - **statement:** Tekoälykupla puhkeaa
-- **success_criteria:** ""
+- **success_criteria:** Vähintään yksi merkittävä ja toimituksellisesti luotettava uutismedia toteaa vuoden 2027 aikana tekoälykuplan puhjenneen. Toteamuksen tulee perustua jo toteutuneeseen markkinoiden, investointien tai tekoälyalan yritystoiminnan merkittävään heikkenemiseen.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - AI bubble burst
+  - AI bubble has burst
+  - Artificial intelligence bubble collapse
+  - AI investment collapse
+  - AI industry downturn
+  - Tekoälykupla puhkeaa
+  - Tekoälyalan romahdus
+  - Reuters
+  - Bloomberg
+  - Financial Times
+  - The Economist
+  - Wall Street Journal
+- **notes:** Pelkkä ennuste, varoitus, spekulaatio tai arvio tekoälykuplan mahdollisesta puhkeamisesta ei riitä. Uutismedian tulee esittää kuplan puhkeaminen jo tapahtuneena asiana, ei vain mahdollisena tulevaisuuden kehityksenä. Merkittäväksi mediaksi hyväksytään kansainvälisesti tai kansallisesti vakiintunut uutismedia, jolla on toimituksellinen journalistinen vastuu. Yksittäinen mielipidekirjoitus tai haastateltavan spekulatiivinen lausunto ei yksin riitä.
 
 ### 2027_12
 
