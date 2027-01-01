@@ -4095,5 +4095,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-01T06:44:17+02:00",
     "published_at": "2027-01-01T06:44:46+02:00"
+  },
+  {
+    "task_id": "tolkien_news-report--20270101T064450+0200-ae0ce8bf",
+    "monitor_id": "tolkien_news-report",
+    "topic_id": "tolkien",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-01T06:45:51+02:00",
+    "published_at": "2027-01-01T06:46:27+02:00"
   }
 ]
