@@ -4215,5 +4215,13 @@
     "task_type_id": "event-monitor",
     "period_end": "2027-01-01T07:30:11+02:00",
     "published_at": "2027-01-01T07:30:35+02:00"
+  },
+  {
+    "task_id": "tolkien_screening-monitor--20270101T073038+0200-be459bda",
+    "monitor_id": "tolkien_screening-monitor",
+    "topic_id": "tolkien",
+    "task_type_id": "screening-monitor",
+    "period_end": "2027-01-01T07:31:13+02:00",
+    "published_at": "2027-01-01T07:31:43+02:00"
   }
 ]
