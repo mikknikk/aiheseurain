@@ -303,11 +303,22 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_14`
 - **statement:** USA:n, Venäjän ja Kiinan johtajat samassa valokuvassa
-- **success_criteria:** ""
+- **success_criteria:** Yhdysvaltain, Venäjän ja Kiinan virassa olevat presidentit esiintyvät vuoden 2027 aikana samassa aidossa valokuvassa. Kaikkien kolmen tulee olla tunnistettavasti samassa kuvassa yhtä aikaa.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - US president Russia China presidents same photo 2027
+  - Trump Putin Xi Jinping photo
+  - US Russia China trilateral meeting
+  - Yhdysvaltain Venäjän Kiinan presidentit yhteiskuva
+  - Trump Putin Xi yhteiskuva
+  - Reuters
+  - Associated Press
+  - AFP
+  - Valkoisen talon tiedotteet
+  - Kremlin tiedotteet
+  - Kiinan ulkoministeriö
+- **notes:** Kaikkien kolmen henkilön tulee olla presidenttejä ja virassa kuvan ottamishetkellä. Pääministerit tai muut valtion edustajat eivät kelpaa presidentin sijaisiksi. Kuvan tulee esittää todellista tilannetta, eikä se saa olla tekoälyn luoma tai digitaalisesti koottu. Kuva voi olla peräisin virallisesta tilaisuudesta tai luotettavasta uutislähteestä.
 
 ### 2027_15
 
