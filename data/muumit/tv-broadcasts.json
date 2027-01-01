@@ -55,6 +55,24 @@
       "title": "Muumilaakson tarinoita",
       "media_type": "tv",
       "year": 1991
+    },
+    "imdb_id-tt6315872": {
+      "title": "Muumien taikatalvi",
+      "media_type": "movie",
+      "original_title": "Moomins and the Winter Wonderland",
+      "year": 2017,
+      "imdb_id": "tt6315872"
+    },
+    "imdb_id-tt0240425": {
+      "title": "Muumipeikko ja pyrstötähti",
+      "media_type": "movie",
+      "original_title": "Comet in Moominland",
+      "year": 1992,
+      "imdb_id": "tt0240425"
+    },
+    "[\"movie\", \"Muumien Maailma - Joulujuhla ja muita Muumi-tarinoita\", null]": {
+      "title": "Muumien Maailma - Joulujuhla ja muita Muumi-tarinoita",
+      "media_type": "movie"
     }
   },
   "channels": {
@@ -3151,6 +3169,12 @@
       "name": "Ruutu",
       "operator": "Sanoma Media Finland",
       "url": "https://www.ruutu.fi"
+    },
+    "elisa-viihde-vuokraamo": {
+      "service_id": "elisa-viihde-vuokraamo",
+      "name": "Elisa Viihde Vuokraamo",
+      "operator": "Elisa",
+      "url": "https://elisaviihde.fi/vuokraamo"
     }
   },
   "streaming": {
@@ -4039,6 +4063,112 @@
       "program_id": "tmdb_id-293271",
       "service_id": "ruutu",
       "streaming_id": "3c94475e-742f-4092-9d1b-0cfd0cbd171c"
+    },
+    "[\"imdb_id-tt6315872\", \"elisa-viihde-vuokraamo\", [\"49937132\", \"https://elisaviihde.fi/ohjelma/49937132\", \"\", \"\", null]]": {
+      "source_id": "49937132",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:24:57+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": "https://elisaviihde.fi/ohjelma/49937132",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/ohjelma/49937132"
+        },
+        {
+          "url": "https://elisaviihde.fi/haku?q=muumi"
+        }
+      ],
+      "program_id": "imdb_id-tt6315872",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "7b4e1016-c3ef-4815-9c06-acdc8d049a05"
+    },
+    "[\"imdb_id-tt0240425\", \"elisa-viihde-vuokraamo\", [\"49260\", \"https://elisaviihde.fi/elokuvat/49260/muumipeikko-ja-pyrstotahti\", \"\", \"\", null]]": {
+      "source_id": "49260",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:24:57+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": "https://elisaviihde.fi/elokuvat/49260/muumipeikko-ja-pyrstotahti",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/elokuvat/49260/muumipeikko-ja-pyrstotahti"
+        },
+        {
+          "url": "https://vintti.yle.fi/yle.fi/kinokone/index-884.html?doc=48&s=8"
+        }
+      ],
+      "program_id": "imdb_id-tt0240425",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "a10c6ffd-c01a-4ff1-84cb-1864a121edc3"
+    },
+    "[\"tmdb_id-293271\", \"elisa-viihde-vuokraamo\", [\"2238\", \"https://elisaviihde.fi/elokuvat/2238/muumit-rivieralla\", \"\", \"\", null]]": {
+      "source_id": "2238",
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:24:57+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": "fi",
+        "subtitles": [
+          "no",
+          "sv",
+          "fi",
+          "da"
+        ]
+      },
+      "urls": {
+        "program": "https://elisaviihde.fi/elokuvat/2238/muumit-rivieralla",
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/elokuvat/2238/muumit-rivieralla"
+        },
+        {
+          "url": "https://www.imdb.com/title/tt2371399/"
+        }
+      ],
+      "program_id": "tmdb_id-293271",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "d9458fd4-92c4-4e92-bc96-da7cff8a31f7"
+    },
+    "[\"[\\\"movie\\\", \\\"Muumien Maailma - Joulujuhla ja muita Muumi-tarinoita\\\", null]\", \"elisa-viihde-vuokraamo\", [\"\", \"\", \"\", \"\", null, \"2027-01-01T07:24:57+02:00\"]]": {
+      "source_id": null,
+      "available_from": null,
+      "available_until": null,
+      "observed_at": "2027-01-01T07:24:57+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "program": null,
+        "streaming": null
+      },
+      "sources": [
+        {
+          "url": "https://elisaviihde.fi/vuokraamo/lasten-jouluelokuvat"
+        }
+      ],
+      "program_id": "[\"movie\", \"Muumien Maailma - Joulujuhla ja muita Muumi-tarinoita\", null]",
+      "service_id": "elisa-viihde-vuokraamo",
+      "streaming_id": "4bfd22f2-3f18-4f42-b699-9d1795c73463"
     }
   },
   "monitor_id": "muumit_tv-monitor"
