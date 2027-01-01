@@ -49,12 +49,12 @@ def helsinki_datetime(value):
 
 DEFAULT_TEMPLATES = {
     "bingo-event-fulfilled": (
-        "**Havaittu uusi tapahtuma**\\n"
-        "**Ennusteen alkuperäinen teksti:** {{statement}}\\n"
+        "**Havaittu uusi tapahtuma**\n"
+        "**Ennusteen alkuperäinen teksti:** {{statement}}\n"
         "**Lopullinen tapahtuma-aika:** {{fulfillment.occurred_at_display}}"
-        "{{#fulfillment.occurred_at_precision}} ({{fulfillment.occurred_at_precision}}){{/fulfillment.occurred_at_precision}}\\n"
-        "**Lopullisen tapahtuman lähteet:**\\n"
-        "{{#fulfillment.sources}}- [{{title}}]({{url}})\\n{{/fulfillment.sources}}"
+        "{{#fulfillment.occurred_at_precision}} ({{fulfillment.occurred_at_precision}}){{/fulfillment.occurred_at_precision}}\n"
+        "**Lopullisen tapahtuman lähteet:**\n"
+        "{{#fulfillment.sources}}- [{{title}}]({{url}})\n{{/fulfillment.sources}}"
     ),
 
     "tv-broadcast-created": (
@@ -490,7 +490,7 @@ def load_templates(db):
     if stored.get("tv-streaming-created") == old_streaming_defaults:
         stored.pop("tv-streaming-created", None)
     # Upgrade only the untouched legacy default; preserve administrator edits.
-    legacy_publication = "**{{title}}**\\nAihe: {{topic_id}}\\n{{link}}"
+    legacy_publication = "**{{title}}**\nAihe: {{topic_id}}\n{{link}}"
     if stored.get("publication-created") == legacy_publication:
         stored.pop("publication-created", None)
     return dict((kind, stored.get(kind, default)) for kind, default in DEFAULT_TEMPLATES.items())
