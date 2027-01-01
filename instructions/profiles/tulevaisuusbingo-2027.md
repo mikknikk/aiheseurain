@@ -61,11 +61,17 @@ Kun käyttäjä myöhemmin täydentää kriteerejä tai muita kenttiä, noudata 
 
 - **event_id:** `2027_02`
 - **statement:** Tuomiopäivän kellon viisarit etenevät
-- **success_criteria:** ""
+- **success_criteria:** Bulletin of the Atomic Scientists -järjestö siirtää Tuomiopäivän kellon (Doomsday Clock) viisareita vuoden 2027 aikana lähemmäs keskiyötä verrattuna järjestön viimeisimpään ennen vuotta 2027 julkaistuun viralliseen kellonaikaan. Ennuste toteutuu, jos järjestö ilmoittaa kellon olevan aiempaa lähempänä keskiyötä, riippumatta siirron suuruudesta.
 - **valid_from:** 2027-01-01
 - **deadline:** 2027-12-31
-- **search_hints:** []
-- **notes:** ""
+- **search_hints:**
+  - Doomsday Clock 2027
+  - Bulletin of the Atomic Scientists
+  - Doomsday Clock announcement
+  - Doomsday Clock seconds to midnight
+  - Tuomiopäivän kello
+  - Bulletin of the Atomic Scientists -järjestön viralliset tiedotteet
+- **notes:** Ratkaiseva lähde on Bulletin of the Atomic Scientists -järjestön virallinen ilmoitus. Kellon siirtäminen kauemmas keskiyöstä ei toteuta ennustetta. Pelkkä asiantuntijoiden arvio maailman riskeistä ilman kellon virallista siirtämistä ei myöskään riitä.
 
 ### 2027_03
 
