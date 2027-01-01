@@ -4247,5 +4247,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-01T07:40:52+02:00",
     "published_at": "2027-01-01T07:41:14+02:00"
+  },
+  {
+    "task_id": "gurmeet-ram-rahim_news-report--20270101T074117+0200-d0e6379d",
+    "monitor_id": "gurmeet-ram-rahim_news-report",
+    "topic_id": "gurmeet-ram-rahim",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-01T07:41:59+02:00",
+    "published_at": "2027-01-01T07:42:27+02:00"
   }
 ]
