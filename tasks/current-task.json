@@ -1,11 +1,9 @@
 {
-  "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet",
-  "topic_id": "striimauskulttuuri",
-  "task_type_id": "news-report",
-  "profiles": [
-    "striimaajat-ja-aiheet"
-  ],
-  "period_start": "2027-01-02T11:33:20+02:00",
-  "activated_at": "2027-01-02T20:16:12+02:00",
-  "task_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet--20270102T201612+0200-fb4c8d2f"
+  "monitor_id": "tolkien_event-monitor",
+  "topic_id": "tolkien",
+  "task_type_id": "event-monitor",
+  "profiles": [],
+  "period_start": null,
+  "activated_at": "2027-01-02T20:17:20+02:00",
+  "task_id": "tolkien_event-monitor--20270102T201720+0200-0e759ce4"
 }
