@@ -152,6 +152,23 @@ def merge(delivery, registry, topic):
             fallback_identity.append(observed.isoformat())
         identity = json.dumps([pid, sid, fallback_identity], sort_keys=True, ensure_ascii=False)
         old = registry["streaming"].get(identity)
+        # When a service publishes a new availability window for an existing
+        # episode without exposing a stable source ID, update the unique
+        # matching program/service/episode/page record instead of duplicating it.
+        if old is None and not source_id:
+            matches = []
+            for key, existing in registry["streaming"].items():
+                if (existing.get("program_id") != pid
+                        or existing.get("service_id") != sid
+                        or existing.get("episode") != episode
+                        or existing.get("source_id")):
+                    continue
+                existing_urls = existing.get("urls") or {}
+                existing_url = existing_urls.get("program") or existing_urls.get("streaming") or ""
+                if existing_url == url:
+                    matches.append((key, existing))
+            if len(matches) == 1:
+                identity, old = matches[0]
         if source_id:
             matches = [(k, v) for k, v in registry["streaming"].items()
                        if v.get("program_id") == pid
