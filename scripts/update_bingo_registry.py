@@ -76,9 +76,10 @@ def monitor_identity(task):
 def validate_delivery(delivery, topic, profile):
     if not isinstance(delivery, dict):
         raise ValueError("events.json must contain an object")
-    if (delivery.get("schema_version"), delivery.get("topic_id"),
-            delivery.get("task_type_id"), delivery.get("profile_id")) != (
-            "1.0", topic, "bingo-monitor", profile):
+    schema_version = delivery.get("schema_version")
+    if (schema_version not in ("1.0", "1.1") or delivery.get("topic_id") != topic
+            or delivery.get("task_type_id") != "bingo-monitor"
+            or delivery.get("profile_id") != profile):
         raise ValueError("events.json identity does not match the task snapshot")
     validate_timestamp(delivery.get("generated_at"), "generated_at")
     for field in ("period_start", "period_end"):
@@ -101,54 +102,82 @@ def validate_delivery(delivery, topic, profile):
         status = event.get("status")
         if status not in STATUSES:
             raise ValueError(f"Invalid status for event {event_id}")
-        occurred_at = event.get("occurred_at")
-        validate_timestamp(occurred_at, f"{event_id}.occurred_at", nullable=True)
-        if occurred_at is not None and not is_in_2027_helsinki(occurred_at):
-            raise ValueError(
-                f"{event_id}.occurred_at must fall within 2027 in Europe/Helsinki"
-            )
-        if occurred_at is not None:
-            precision = event.get("occurred_at_precision")
-            if precision not in ("exact", "estimated"):
-                raise ValueError(
-                    f"{event_id}.occurred_at_precision must be 'exact' or 'estimated'"
-                )
-        elif event.get("occurred_at_precision") not in (None, ""):
-            raise ValueError(
-                f"{event_id}.occurred_at_precision requires occurred_at"
-            )
-        validate_timestamp(event.get("confirmed_at"), f"{event_id}.confirmed_at", nullable=True)
         validate_timestamp(event.get("observed_at"), f"{event_id}.observed_at")
         sources = event.get("sources", [])
         if not isinstance(sources, list):
             raise ValueError(f"sources must be an array for event {event_id}")
         for source in sources:
             validate_source(source, event_id)
-        if status == "fulfilled":
-            if occurred_at is None:
+
+        if schema_version == "1.0":
+            # Backward compatibility with the legacy flat fulfillment fields.
+            occurred_at = event.get("occurred_at")
+            validate_timestamp(occurred_at, f"{event_id}.occurred_at", nullable=True)
+            if occurred_at is not None and not is_in_2027_helsinki(occurred_at):
                 raise ValueError(
-                    f"{event_id} cannot be fulfilled without occurred_at in 2027"
+                    f"{event_id}.occurred_at must fall within 2027 in Europe/Helsinki"
                 )
-            if event.get("occurred_at_precision") not in ("exact", "estimated"):
+            if occurred_at is not None and event.get("occurred_at_precision") not in ("exact", "estimated"):
                 raise ValueError(
-                    f"{event_id} cannot be fulfilled without exact/estimated time precision"
+                    f"{event_id}.occurred_at_precision must be 'exact' or 'estimated'"
                 )
-            if not sources:
+            if occurred_at is None and event.get("occurred_at_precision") not in (None, ""):
                 raise ValueError(
-                    f"{event_id} cannot be fulfilled without at least one verifying source URL"
+                    f"{event_id}.occurred_at_precision requires occurred_at"
+                )
+            validate_timestamp(event.get("confirmed_at"), f"{event_id}.confirmed_at", nullable=True)
+            if status == "fulfilled" and (occurred_at is None or not sources):
+                raise ValueError(
+                    f"{event_id} cannot be fulfilled without a 2027 occurred_at and verifying source URL"
+                )
+        else:
+            # Schema 1.1 keeps final fulfillment evidence in a dedicated object.
+            if any(field in event for field in ("occurred_at", "occurred_at_precision", "confirmed_at")):
+                raise ValueError(
+                    f"{event_id} must store final fulfillment data inside fulfillment"
+                )
+            fulfillment = event.get("fulfillment")
+            if status == "fulfilled":
+                if not isinstance(fulfillment, dict):
+                    raise ValueError(f"{event_id} cannot be fulfilled without a fulfillment object")
+                occurred_at = fulfillment.get("occurred_at")
+                validate_timestamp(occurred_at, f"{event_id}.fulfillment.occurred_at")
+                if not is_in_2027_helsinki(occurred_at):
+                    raise ValueError(
+                        f"{event_id}.fulfillment.occurred_at must fall within 2027 in Europe/Helsinki"
+                    )
+                if fulfillment.get("occurred_at_precision") not in ("exact", "estimated"):
+                    raise ValueError(
+                        f"{event_id}.fulfillment.occurred_at_precision must be 'exact' or 'estimated'"
+                    )
+                validate_timestamp(
+                    fulfillment.get("confirmed_at"),
+                    f"{event_id}.fulfillment.confirmed_at",
+                    nullable=True,
+                )
+                fulfillment_sources = fulfillment.get("sources")
+                if not isinstance(fulfillment_sources, list) or not fulfillment_sources:
+                    raise ValueError(
+                        f"{event_id} cannot be fulfilled without at least one verifying fulfillment source"
+                    )
+                for source in fulfillment_sources:
+                    validate_source(source, event_id)
+            elif fulfillment is not None:
+                raise ValueError(
+                    f"{event_id}.fulfillment must be null unless status is fulfilled"
                 )
     return events
 
 
 def empty(topic):
-    return {"schema_version": "1.0", "topic_id": topic, "monitors": {}}
+    return {"schema_version": "1.1", "topic_id": topic, "monitors": {}}
 
 
 def update(delivery, task, registry):
     topic, profile, monitor_id = monitor_identity(task)
     if not isinstance(registry, dict):
         raise ValueError("Registry must contain an object")
-    if registry.get("schema_version") != "1.0" or registry.get("topic_id") != topic:
+    if registry.get("schema_version") not in ("1.0", "1.1") or registry.get("topic_id") != topic:
         raise ValueError("Existing registry has an incompatible identity or schema")
     monitors = registry.get("monitors")
     if not isinstance(monitors, dict):
@@ -162,6 +191,7 @@ def update(delivery, task, registry):
         "period_end": delivery.get("period_end"),
         "events": events,
     }
+    registry["schema_version"] = "1.1"
     registry["monitors"] = monitors
     registry["updated_at"] = delivery["generated_at"]
     return registry
