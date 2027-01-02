@@ -4543,5 +4543,13 @@
     "task_type_id": "bingo-monitor",
     "period_end": "2027-01-02T11:19:27+02:00",
     "published_at": "2027-01-02T11:19:27+02:00"
+  },
+  {
+    "task_id": "muumit_tv-monitor--20270102T112156+0200-3434aea5",
+    "monitor_id": "muumit_tv-monitor",
+    "topic_id": "muumit",
+    "task_type_id": "tv-monitor",
+    "period_end": "2027-01-02T11:28:32+02:00",
+    "published_at": "2027-01-02T11:29:00+02:00"
   }
 ]
