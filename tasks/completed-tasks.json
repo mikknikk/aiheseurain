@@ -4655,5 +4655,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-02T15:29:25+02:00",
     "published_at": "2027-01-02T15:29:53+02:00"
+  },
+  {
+    "task_id": "muumit_event-monitor--20270102T152956+0200-a56938e6",
+    "monitor_id": "muumit_event-monitor",
+    "topic_id": "muumit",
+    "task_type_id": "event-monitor",
+    "period_end": "2027-01-02T15:32:48+02:00",
+    "published_at": "2027-01-02T15:33:36+02:00"
   }
 ]
