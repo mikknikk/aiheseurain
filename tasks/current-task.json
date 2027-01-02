@@ -1,9 +1,9 @@
 {
-  "monitor_id": "euroviisut_news-report",
-  "topic_id": "euroviisut",
+  "monitor_id": "taylor-swift_news-report",
+  "topic_id": "taylor-swift",
   "task_type_id": "news-report",
   "profiles": [],
   "period_start": "2027-01-02T06:51:44+02:00",
-  "activated_at": "2027-01-02T11:39:25+02:00",
-  "task_id": "euroviisut_news-report--20270102T113925+0200-5926ba5f"
+  "activated_at": "2027-01-02T11:43:31+02:00",
+  "task_id": "taylor-swift_news-report--20270102T114331+0200-356632a8"
 }
