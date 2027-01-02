@@ -85,9 +85,8 @@ jobs:
           ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
             "python3 '$REMOTE_PATH/scripts/notification_events.py' --database '$REMOTE_PATH/data/database.sqlite3' --feeds '$REMOTE_PATH/private/feeds' --data '$REMOTE_PATH/data-repository'"
 
-      # Runs only for the explicitly tagged one-time test commit.
-      - name: Create one-time bingo notification test
-        if: contains(github.event.head_commit.message, '[bingo-notification-test]')
+      - name: Remove bingo test notification 497
+        if: contains(github.event.head_commit.message, '[remove-bingo-test-497]')
         env:
           REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
           REMOTE_PORT: ${{ secrets.REMOTE_PORT }}
@@ -95,8 +94,17 @@ jobs:
           REMOTE_USER: ${{ secrets.REMOTE_USER }}
         run: |
           set -euo pipefail
-          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" \
-            "python3 '$REMOTE_PATH/scripts/create_bingo_notification_test.py' --database '$REMOTE_PATH/data/database.sqlite3' --output-dir '$REMOTE_PATH/test-notifications' --test-id '$GITHUB_SHA'"
+          ssh -p "${REMOTE_PORT:-22}" "$REMOTE_USER@$REMOTE_HOST" "python3 - '$REMOTE_PATH'" <<'PY'
+          import sqlite3, sys
+          from pathlib import Path
+          root = Path(sys.argv[1])
+          db = sqlite3.connect(str(root / 'data/database.sqlite3'), timeout=10)
+          with db:
+              cur = db.execute("DELETE FROM notification_messages WHERE id=? AND status=? AND event_type=? AND channel=?", (497, 'test', 'bingo-event-fulfilled', 'discord:testi'))
+              print('deleted_test_messages:', cur.rowcount)
+          db.close()
+          (root / 'test-notifications/notification-497.md').unlink(missing_ok=True)
+          PY
 
       - name: Install notification worker schedule
         env:
