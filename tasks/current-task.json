@@ -1,9 +1,9 @@
 {
-  "monitor_id": "avaruus_news-report",
-  "topic_id": "avaruus",
+  "monitor_id": "tolkien_news-report",
+  "topic_id": "tolkien",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2027-01-02T06:55:54+02:00",
-  "activated_at": "2027-01-02T11:49:37+02:00",
-  "task_id": "avaruus_news-report--20270102T114937+0200-ea7a6ac4"
+  "period_start": "2027-01-02T06:57:15+02:00",
+  "activated_at": "2027-01-02T11:52:46+02:00",
+  "task_id": "tolkien_news-report--20270102T115246+0200-8bd9ddc7"
 }
