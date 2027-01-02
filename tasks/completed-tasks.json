@@ -4535,5 +4535,13 @@
     "task_type_id": "tv-monitor",
     "period_end": "2027-01-02T11:16:05+02:00",
     "published_at": "2027-01-02T11:16:05+02:00"
+  },
+  {
+    "task_id": "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027--20270102T111607+0200-d481f454",
+    "monitor_id": "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027",
+    "topic_id": "tulevaisuus",
+    "task_type_id": "bingo-monitor",
+    "period_end": "2027-01-02T11:19:27+02:00",
+    "published_at": "2027-01-02T11:19:27+02:00"
   }
 ]
