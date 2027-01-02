@@ -4647,5 +4647,13 @@
     "task_type_id": "screening-monitor",
     "period_end": "2027-01-02T15:25:41+02:00",
     "published_at": "2027-01-02T15:26:11+02:00"
+  },
+  {
+    "task_id": "wakaliwood_news-report--20270102T152614+0200-5689c4a5",
+    "monitor_id": "wakaliwood_news-report",
+    "topic_id": "wakaliwood",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-02T15:29:25+02:00",
+    "published_at": "2027-01-02T15:29:53+02:00"
   }
 ]
