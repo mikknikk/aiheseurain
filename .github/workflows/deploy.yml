@@ -103,7 +103,8 @@ jobs:
               cur = db.execute("DELETE FROM notification_messages WHERE id=? AND status=? AND event_type=? AND channel=?", (497, 'test', 'bingo-event-fulfilled', 'discord:testi'))
               print('deleted_test_messages:', cur.rowcount)
           db.close()
-          (root / 'test-notifications/notification-497.md').unlink(missing_ok=True)
+          path = root / 'test-notifications/notification-497.md'
+          if path.is_file(): path.unlink()
           PY
 
       - name: Install notification worker schedule
