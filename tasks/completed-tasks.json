@@ -4623,5 +4623,13 @@
     "task_type_id": "practical-guide",
     "period_end": "2027-01-02T13:07:36+02:00",
     "published_at": "2027-01-02T13:08:01+02:00"
+  },
+  {
+    "task_id": "muumit_news-report--20270102T130805+0200-29df7db4",
+    "monitor_id": "muumit_news-report",
+    "topic_id": "muumit",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-02T13:09:49+02:00",
+    "published_at": "2027-01-02T13:10:18+02:00"
   }
 ]
