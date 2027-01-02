@@ -5,9 +5,9 @@
     "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027": {
       "monitor_id": "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027",
       "profile_id": "tulevaisuusbingo-2027",
-      "generated_at": "2027-01-02T11:40:00+02:00",
+      "generated_at": "2027-01-02T20:16:00+02:00",
       "period_start": null,
-      "period_end": "2027-01-02T11:40:00+02:00",
+      "period_end": "2027-01-02T20:16:00+02:00",
       "events": [
         {
           "event_id": "2027_01",
@@ -114,8 +114,8 @@
           "event_id": "2027_06",
           "statement": "Ristoranten mozzarellapizzan hinta ylittää 5 euroa",
           "status": "open",
-          "assessment": "Avoin: EAN-koodia vastaavan Dr. Oetker Ristorante Mozzarella -pizzan ajantasaiset verkkokauppahinnat olivat tarkistushetkellä K-Ruoassa 3,99 € ja S-kaupoissa 3,67 €. Kummankaan normaalihinta ei ylitä 5,00 euroa.",
-          "observed_at": "2027-01-02T11:38:00+02:00",
+          "assessment": "Avoin: EAN-koodia vastaavan Dr. Oetker Ristorante Mozzarella -pizzan ajantasaiset verkkokauppahinnat olivat tarkistushetkellä K-Ruoassa 3,99 € ja S-kaupoissa 3,67 €. Kummankaan normaalihinta ei ylitä 5,00 euroa. K-Ruoan haussa tuotteen hinnaksi näkyi edelleen 3,99 euroa; tämä ei vahvista yli viiden euron hintaa.",
+          "observed_at": "2027-01-02T20:16:00+02:00",
           "sources": [
             {
               "url": "https://www.k-ruoka.fi/kauppa/tuotehaku/pakasteet/pizzat-ja-pizzapohjat/pizzat?tuotemerkit=dr-oetker-1822",
@@ -131,6 +131,14 @@
               "publisher": "S-kaupat",
               "published_at": null,
               "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            },
+            {
+              "url": "https://www.k-ruoka.fi/kauppa/tuotehaku/pakasteet/pizzat-ja-pizzapohjat/pizzat?tuotemerkit=1822",
+              "title": "Dr. Oetker pizzat",
+              "publisher": "K-Ruoka",
+              "published_at": null,
+              "accessed_at": "2027-01-02T20:16:00+02:00",
               "role": "primary"
             }
           ],
@@ -236,8 +244,8 @@
           "event_id": "2027_13",
           "statement": "”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”",
           "status": "candidate",
-          "assessment": "Ehdokas: Iranin ulkoministeriön 2.1.2027 julkaisemassa lausunnossa yhdistyvät jyrkkä tuomitseminen ja maininta alueen maiden huolesta sodan jatkumisesta. Sanamuoto on lähellä ennustetta, mutta huolestuneisuus esitetään alueen maiden tunteena eikä ulkoministeriön omana kannanottona. Siksi lausuntoa ei vielä hyväksytä toteutumiseksi; tarvitaan selkeämpi lausunto, jossa sama valtion tai kansainvälisen järjestön edustaja ilmaisee sekä huolensa että teon jyrkän tuomitsemisen.",
-          "observed_at": "2027-01-02T11:38:00+02:00",
+          "assessment": "Ehdokas: Iranin ulkoministeriön 2.1.2027 julkaisemassa lausunnossa yhdistyvät jyrkkä tuomitseminen ja maininta alueen maiden huolesta sodan jatkumisesta. Sanamuoto on lähellä ennustetta, mutta huolestuneisuus esitetään alueen maiden tunteena eikä ulkoministeriön omana kannanottona. Siksi lausuntoa ei vielä hyväksytä toteutumiseksi; tarvitaan selkeämpi lausunto, jossa sama valtion tai kansainvälisen järjestön edustaja ilmaisee sekä huolensa että teon jyrkän tuomitsemisen. Uusissa lähteissä on myös huolestuneisuuden ilmauksia, mutta tässä tarkistuksessa ei vahvistettu saman edustajan molemmat ehdot täyttävää lausuntoa.",
+          "observed_at": "2027-01-02T20:16:00+02:00",
           "sources": [
             {
               "url": "https://www.tasnimnews.ir/en/news/2027/01/02/3786740/foreign-ministry-condemns-us-israeli-aggression-as-flagrant-violation-of-un-charter",
@@ -246,6 +254,14 @@
               "published_at": "2027-01-02",
               "accessed_at": "2027-01-02T11:38:00+02:00",
               "role": "primary"
+            },
+            {
+              "url": "https://www.reuters.com/world/middle-east/reaction-renewed-us-israeli-strikes-iran-2027-01-02/",
+              "title": "Reaction to renewed US and Israeli strikes on Iran",
+              "publisher": "Reuters",
+              "published_at": "2027-01-02",
+              "accessed_at": "2027-01-02T20:16:00+02:00",
+              "role": "secondary"
             }
           ],
           "fulfillment": null,
@@ -343,5 +359,5 @@
       ]
     }
   },
-  "updated_at": "2027-01-02T11:40:00+02:00"
+  "updated_at": "2027-01-02T20:16:00+02:00"
 }
