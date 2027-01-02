@@ -16,7 +16,7 @@ GitHub-yhteyksien nimet tarkoittavat yhteyksiä, eivät repositorioita.
 1. `tasks/monitors.json` määrittää seurannat. Tehtäväkierto muodostaa aktiivisista seurannoista jonon ja aktiivisen tehtävän.
 2. Tehtäväkierto kopioi `tasks/current-task.json`- ja `tasks/completed-tasks.json`-tilannekuvat Inboxin juureen.
 3. Raportintuottaja lukee molemmat tilannekuvat samasta Inbox-commitista sekä tehtäväkohtaiset ohjeet tästä repositoriosta.
-4. Raportintuottaja toimittaa tehtäväkansion `/<task_id>/`. `.task.json` sisältää tehtävän tilannekuvan. Onnistunut toimitus merkitään `task-completed)-tiedostolla ja epäonnistunut `task-failed)-tiedostolla.
+4. Raportintuottaja toimittaa tehtäväkansion `/<task_id>/`. `.task.json` sisältää tehtävän tilannekuvan. Onnistunut toimitus merkitään `task-completed`-tiedostolla ja epäonnistunut `task-failed`-tiedostolla.
 5. Inbox-workflow käynnistyy marker-tiedoston muutoksesta, 15 minuutin varmistusajastuksesta tai manuaalisesti. Se validoi ja arkistoi toimituksen.
 6. Onnistuneen raportin RSS-item julkaistaan. `no-report` on normaali onnistunut tulos: RSS-itemiä ei julkaista, mutta tehtäväkierto voi edetä.
 7. Näytös-, TV-esitys- ja bingotoimitukset päivittävät lisäksi tämän repositorion aihekohtaisia JSON-rekistereitä.
