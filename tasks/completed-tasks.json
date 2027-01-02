@@ -4583,5 +4583,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-02T11:42:34+02:00",
     "published_at": "2027-01-02T11:43:27+02:00"
+  },
+  {
+    "task_id": "taylor-swift_news-report--20270102T114331+0200-356632a8",
+    "monitor_id": "taylor-swift_news-report",
+    "topic_id": "taylor-swift",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-02T11:45:18+02:00",
+    "published_at": "2027-01-02T11:47:10+02:00"
   }
 ]
