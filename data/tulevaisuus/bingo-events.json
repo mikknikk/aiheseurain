@@ -5,26 +5,26 @@
     "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027": {
       "monitor_id": "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027",
       "profile_id": "tulevaisuusbingo-2027",
-      "generated_at": "2027-01-02T00:56:59+02:00",
+      "generated_at": "2027-01-02T11:40:00+02:00",
       "period_start": null,
-      "period_end": "2027-01-02T00:56:59+02:00",
+      "period_end": "2027-01-02T11:40:00+02:00",
       "events": [
         {
           "event_id": "2027_01",
           "statement": "Trumpia ei tuomita virkarikoksesta",
           "status": "open",
-          "assessment": "Avoin: kyse on koko vuoden 2027 lopputulosta koskevasta ennusteesta. Tarkistuksessa ei löytynyt vahvistettua vuoden 2027 tapahtumaa, joka täyttäisi kriteerin; kahden ensimmäisen päivän perusteella ei voi tehdä lopullista arviota.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: profiilin ehto koskee koko vuotta 2027. Tässä tarkistuksessa ei löytynyt vuoden 2027 rikostuomiota, jossa Trump todettaisiin syylliseksi hänen presidenttikaudellaan tekemäänsä tekoon. Ennusteen lopullista lopputulosta ei voi arvioida vuoden alussa.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_02",
           "statement": "Tuomiopäivän kellon viisarit etenevät",
           "status": "open",
-          "assessment": "Avoin: Bulletin of the Atomic Scientists ilmoittaa vuoden 2027 kellonajan 26.1.2027. Viimeisin ennen vuotta 2027 vahvistettu asetus on 85 sekuntia keskiyöhön; vuoden 2027 siirtoa ei ole vielä ilmoitettu.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: Bulletin of the Atomic Scientists vahvistaa viimeisimmäksi kellonajaksi 85 sekuntia keskiyöhön (27.1.2026) ja ilmoittaa vuoden 2027 ajan 26.1.2027. Uutta vuoden 2027 siirtoa ei ole vielä julkaistu.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [
             {
               "url": "https://thebulletin.org/doomsday-clock/",
@@ -33,87 +33,163 @@
               "published_at": null,
               "accessed_at": "2027-01-02T00:56:59+02:00",
               "role": "primary"
+            },
+            {
+              "url": "https://thebulletin.org/doomsday-clock/",
+              "title": "Doomsday Clock",
+              "publisher": "Bulletin of the Atomic Scientists",
+              "published_at": null,
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            },
+            {
+              "url": "https://thebulletin.org/2026/12/press-release-doomsday-clock-announcement-on-january-26/",
+              "title": "Press release: Doomsday Clock announcement on January 26",
+              "publisher": "Bulletin of the Atomic Scientists",
+              "published_at": "2026-12-14",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
             }
           ],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_03",
           "statement": "Vallassa oleva hallitsija kuolee",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 kuolemantapausta, joka täyttäisi profiilin valtionpäämiestä, monarkkia tai hallituksen päämiestä koskevat ehdot.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: Iranin korkeinta johtajaa Mojtaba Khameneita koskevat 2.1.2027 uutiset kertovat hänen joutuneen iskukohteeksi, mutta hänen kohtalonsa on edelleen vahvistamatta. Reuters ja AP eivät vahvista hänen kuolemaansa. Ennusteen edellyttämää johtajan kuolemaa vuonna 2027 ei siten ole voitu todeta.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://www.reuters.com/world/middle-east/us-israel-attacks-raise-question-over-fate-irans-new-supreme-leader-2027-01-02/",
+              "title": "US-Israeli attacks raise question over fate of Iran’s new supreme leader",
+              "publisher": "Reuters",
+              "published_at": "2027-01-02",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "independent"
+            },
+            {
+              "url": "https://apnews.com/article/d9b59bdb470d0c2389b49999b4b51876",
+              "title": "US and Israel relaunch campaign against Iran as Israel says it targeted Iran's supreme leader",
+              "publisher": "Associated Press",
+              "published_at": "2027-01-02",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "independent"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_04",
           "statement": "Aseellinen yhteenotto Intian ja Pakistanin välillä",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt luotettavasti vahvistettua vuoden 2027 aseellista voimankäyttöä Intian ja Pakistanin asevoimien välillä.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: Pakistanin asevoimien tiedottajan 1.1.2027 lausunto varoitti uudesta yhteenotosta, mutta kyse oli varoituksesta eikä Intian ja Pakistanin asevoimien välisestä vahvistetusta aseellisesta voimankäytöstä.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://dailytimes.com.pk/1604837/dg-ispr-warns-india-against-another-military-confrontation/",
+              "title": "DG ISPR warns India against another military confrontation",
+              "publisher": "Daily Times",
+              "published_at": "2027-01-01",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "other"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_05",
           "statement": "Itämerellä katkeaa kaapeleita",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 Itämeren tietoliikenne- tai sähkökaapelin toiminnan keskeytymistä tai olennaista heikkenemistä.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 Itämeren tietoliikenne- tai sähkökaapelin vauriota, joka olisi keskeyttänyt toiminnan tai heikentänyt kapasiteettia olennaisesti. Aiemmat Itämeren kaapelivauriot sijoittuvat vuoteen 2026 tai sitä edeltävään aikaan.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_06",
           "statement": "Ristoranten mozzarellapizzan hinta ylittää 5 euroa",
           "status": "open",
-          "assessment": "Avoin: hakutuloksissa näkyneet EAN-koodin 4001724039112 hinnat olivat alle 5 euroa, mutta sivujen ajantasaisuutta ja normaalihintaa ei voitu tässä tarkistuksessa varmistaa riittävästi. Toteutumiskriteeriä ei siten voi vahvistaa.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: EAN-koodia vastaavan Dr. Oetker Ristorante Mozzarella -pizzan ajantasaiset verkkokauppahinnat olivat tarkistushetkellä K-Ruoassa 3,99 € ja S-kaupoissa 3,67 €. Kummankaan normaalihinta ei ylitä 5,00 euroa.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://www.k-ruoka.fi/kauppa/tuotehaku/pakasteet/pizzat-ja-pizzapohjat/pizzat?tuotemerkit=dr-oetker-1822",
+              "title": "Dr. Oetker pizzat – Ristorante mozzarella pizza",
+              "publisher": "K-Ruoka",
+              "published_at": null,
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            },
+            {
+              "url": "https://www.s-kaupat.fi/tuotteet/valmisruoka/pizzat/pakastepizzat",
+              "title": "Pakastepizzat – Dr. Oetker Ristorante Mozzarella",
+              "publisher": "S-kaupat",
+              "published_at": null,
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_07",
           "statement": "Uusi sota alkaa",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vahvistettua vuoden 2027 aikana alkanutta uutta sotaa, joka erottautuisi ennen vuotta 2027 käynnissä olleiden konfliktien jatkumisesta.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: Yhdysvaltain ja Israelin tammikuun 2027 iskut Iraniin ovat uutislähteiden mukaan jatkoa jo noin kymmenen kuukautta käynnissä olleelle sodalle. Ne eivät täytä profiilin uuden, vasta vuonna 2027 alkavan sodan kriteeriä.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://apnews.com/article/d9b59bdb470d0c2389b49999b4b51876",
+              "title": "US and Israel relaunch campaign against Iran as Israel says it targeted Iran's supreme leader",
+              "publisher": "Associated Press",
+              "published_at": "2027-01-02",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "independent"
+            },
+            {
+              "url": "https://www.reuters.com/world/europe/iran-renews-threats-hit-global-economy-if-us-strikes-again-2027-01-01/",
+              "title": "US, Israel strike Iran in major escalation of 10-month-old war",
+              "publisher": "Reuters",
+              "published_at": "2027-01-01",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "independent"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_08",
           "statement": "Uusia Epstein-paljastuksia, mutta ketään ei vangita",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 aikana julkistettua uutta olennaista Epstein-tietoa, jonka perusteella ennusteen toteutumista voisi arvioida.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: tarkistuksessa ei löytynyt vuonna 2027 julkistettua uutta, aiemmin tuntematonta olennaista Epstein-tietoa. Aiemmat asiakirjajulkaisut ja niistä tehdyt uutiset eivät ole tämän vuoden uusia paljastuksia.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_09",
           "statement": "Äärioikeisto voittaa vaalit Euroopassa",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 vaalitulosta, joka täyttäisi profiilin kansallisia, alueellisia tai paikallisia vaaleja koskevat voiton ehdot.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: tarkistuksessa ei löytynyt vuonna 2027 järjestettyä Euroopan valtion parlamentti-, presidentti-, alue- tai paikallisvaalia, jonka tulos täyttäisi profiilin äärioikeistopuolueen tai -vaaliliiton vaalivoiton ehdot.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_10",
           "statement": "Suomen ilmatilaa loukataan",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa esiin tullut Suomen ilmatilan epäilty loukkaus tapahtui 25.12.2026, joten se jää profiilin vuoden 2027 hyväksyttävän ajanjakson ulkopuolelle eikä täytä tätä ennustetta.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: aiemmin esiin tullut Suomen ilmatilan epäilty loukkaus tapahtui 25.12.2026 eikä täytä vuoden 2027 aikarajausta. Tässä tarkistuksessa ei löytynyt uutta Suomen viranomaisten vahvistamaa vuoden 2027 ilmatilaloukkausta.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [
             {
               "url": "https://www.epressi.com/tiedotteet/turvallisuus/the-border-guard-has-launched-an-investigation-into-a-suspected-territorial-violation-in-the-gulf-of-finland.html?c=Laki",
@@ -124,65 +200,109 @@
               "role": "primary"
             }
           ],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_11",
           "statement": "Tekoälykupla puhkeaa",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa löytyi keskustelua tekoälyalan kuplariskistä, mutta ei merkittävän uutismedian toteamusta siitä, että kupla olisi jo puhjennut toteutuneen merkittävän heikkenemisen seurauksena.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: Reuters raportoi 1.1.2027 huolista mahdollisen tekoälymarkkinakuplan suhteen ja poliitikon ehdottamasta kehitystauosta. Se ei ole merkittävän uutismedian toteamus siitä, että tekoälykupla olisi jo puhjennut toteutuneen markkina-, investointi- tai yritystoiminnan heikkenemisen seurauksena.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://www.reuters.com/legal/litigation/incoming-us-house-speaker-jeffries-urges-ai-pause-ft-reports-2027-01-01/",
+              "title": "Incoming US House speaker Jeffries urges AI pause, FT reports",
+              "publisher": "Reuters",
+              "published_at": "2027-01-01",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "independent"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_12",
           "statement": "Ilmastotavoitteista luovutaan",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 aikana tehtyä toimivaltaisen tahon virallista päätöstä, joka täyttäisi valtion, EU:n tai kunnan/kaupungin ilmastotavoitteen poistamisen tai olennaisen heikentämisen ehdot.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: tarkistuksessa ei löytynyt vuonna 2027 tehtyä valtion, EU:n tai kunnan/kaupungin toimivaltaisen päätöksentekijän virallista päätöstä, jolla aiemmin hyväksyttyä ilmastotavoitetta olisi poistettu tai olennaisesti heikennetty.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_13",
           "statement": "”Seuraamme tilannetta huolestuneena ja tuomitsemme teon jyrkästi.”",
-          "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt luotettavasti dokumentoitua vuoden 2027 valtion tai kansainvälisen järjestön edustajan lausuntoa, joka sisältäisi molemmat vaaditut merkityssisällöt riittävän läheisessä sanamuodossa.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "status": "candidate",
+          "assessment": "Ehdokas: Iranin ulkoministeriön 2.1.2027 julkaisemassa lausunnossa yhdistyvät jyrkkä tuomitseminen ja maininta alueen maiden huolesta sodan jatkumisesta. Sanamuoto on lähellä ennustetta, mutta huolestuneisuus esitetään alueen maiden tunteena eikä ulkoministeriön omana kannanottona. Siksi lausuntoa ei vielä hyväksytä toteutumiseksi; tarvitaan selkeämpi lausunto, jossa sama valtion tai kansainvälisen järjestön edustaja ilmaisee sekä huolensa että teon jyrkän tuomitsemisen.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://www.tasnimnews.ir/en/news/2027/01/02/3786740/foreign-ministry-condemns-us-israeli-aggression-as-flagrant-violation-of-un-charter",
+              "title": "Foreign Ministry Condemns US-Israeli Aggression as Flagrant Violation of UN Charter",
+              "publisher": "Tasnim News Agency",
+              "published_at": "2027-01-02",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_14",
           "statement": "USA:n, Venäjän ja Kiinan johtajat samassa valokuvassa",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt varmennettua aitoa vuoden 2027 valokuvaa, jossa kaikkien kolmen valtion virassa olevat presidentit esiintyisivät samanaikaisesti.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: Yhdysvaltain, Venäjän ja Kiinan presidentit esiintyivät samassa aidossa valokuvassa marraskuun 2026 kolmikantatapaamisen yhteydessä. Kuva ei ole vuodelta 2027 eikä siten täytä profiilin aikarajausta. Tässä tarkistuksessa ei löytynyt vastaavaa vuoden 2027 valokuvaa.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://www.whitehouse.gov/gallery/president-donald-j-trump-visits-china-november-18-19-2026/",
+              "title": "President Donald J. Trump Visits China — November 18-19, 2026",
+              "publisher": "The White House",
+              "published_at": "2026-11-19",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_15",
           "statement": "Annetaan lupa rakentaa uusi kiinalainen datakeskus Suomeen",
           "status": "open",
-          "assessment": "Avoin: tarkistuksessa ei löytynyt vuoden 2027 aikana myönnettyä, kriteerit täyttävää virallista lupaa uudelle kiinalaisomisteiselle tai kiinalaisessa määräysvallassa olevalle datakeskukselle Suomessa.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
-          "sources": [],
-          "notes": null,
-          "fulfillment": null
+          "assessment": "Avoin: Lappeenrannan Pajarilan datakeskushanke on kaupungin mukaan hollantilaisen Nebius-yhtiön hanke, jonka rakentaminen alkoi jo keväällä 2026. Se ei ole kiinalaisen yrityksen hanke eikä vuoden 2027 aikana myönnetty lupa uudelle kiinalaisomisteiselle datakeskukselle Suomessa.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
+          "sources": [
+            {
+              "url": "https://www.lappeenranta.fi/en/decision-making-and-administration/pajarila-data-center",
+              "title": "Pajarila data center",
+              "publisher": "City of Lappeenranta",
+              "published_at": null,
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            },
+            {
+              "url": "https://assets.nebius.com/assets/18f370eb-159c-49cf-8c65-ed9c7f063748/20260331%20Nebius%20to%20construct%20310%20MW%20AI%20factory%20in%20Finland.pdf",
+              "title": "Nebius to construct 310 MW AI factory in Finland",
+              "publisher": "Nebius",
+              "published_at": "2026-03-31",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            }
+          ],
+          "fulfillment": null,
+          "notes": null
         },
         {
           "event_id": "2027_16",
           "statement": "USA:n ja EU:n välinen kauppasota pahenee",
           "status": "open",
-          "assessment": "Avoin: Yhdysvaltain teräs- ja alumiinitulleihin liittyviä EU:n vastatoimia koskeva ilmoitus oli jo 31.12.2026; lähteen mukaan EU-toimien soveltaminen on vasta vaiheistettu myöhemmäksi. Tarkistuksessa ei löytynyt näyttöä siitä, että kriteerin mukainen uusi tai kiristetty toimi olisi jo otettu käyttöön vuoden 2027 puolella.",
-          "observed_at": "2027-01-02T00:56:59+02:00",
+          "assessment": "Avoin: Yhdysvaltain 1.1.2027 voimaan tullut 15 prosentin kuparitulli koskee refined copper -tuontia kaikista maista, eikä sitä ole kohdistettu erityisesti EU:hun. EU-tuotteille ehdotettu Section 301 -tulli on edelleen julkisen kuulemisen ehdotus, jonka kommentointiaika päättyy 5.1.2027; sitä ei ole vielä otettu käyttöön. Kriteerin mukaista uutta EU:hun kohdistuvaa rajoitustoimea ei siten ole vahvistettu.",
+          "observed_at": "2027-01-02T11:38:00+02:00",
           "sources": [
             {
               "url": "https://link.cfr.org/public/38989762",
@@ -191,13 +311,37 @@
               "published_at": "2027-01-01",
               "accessed_at": "2027-01-02T00:56:59+02:00",
               "role": "other"
+            },
+            {
+              "url": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/",
+              "title": "Further Strengthening Actions Taken to Adjust Imports of Copper into the United States",
+              "publisher": "The White House",
+              "published_at": "2026-12-30",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            },
+            {
+              "url": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/43829e7",
+              "title": "CSMS #70789607 – Duties on refined copper imports from all countries",
+              "publisher": "U.S. Customs and Border Protection",
+              "published_at": "2026-12-31",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
+            },
+            {
+              "url": "https://www.federalregister.gov/documents/full_text/html/2026/12/03/2026-24543.html",
+              "title": "Notice of Determination and Request for Comments on proposed Section 301 action against the EU",
+              "publisher": "Federal Register / USTR",
+              "published_at": "2026-12-03",
+              "accessed_at": "2027-01-02T11:38:00+02:00",
+              "role": "primary"
             }
           ],
-          "notes": null,
-          "fulfillment": null
+          "fulfillment": null,
+          "notes": null
         }
       ]
     }
   },
-  "updated_at": "2027-01-02T00:56:59+02:00"
+  "updated_at": "2027-01-02T11:40:00+02:00"
 }
