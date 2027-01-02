@@ -4375,5 +4375,13 @@
     "task_type_id": "tv-monitor",
     "period_end": "2027-01-02T06:47:56+02:00",
     "published_at": "2027-01-02T06:48:22+02:00"
+  },
+  {
+    "task_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet--20270102T064827+0200-77909e46",
+    "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet",
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-02T06:49:05+02:00",
+    "published_at": "2027-01-02T06:49:35+02:00"
   }
 ]
