@@ -3246,6 +3246,1272 @@
       "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
       "channel_id": "mtv3",
       "broadcast_id": "3a5e0ce2-ce62-45c3-99af-dfb89594cb26"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2027-01-20T04:05:00+00:00\", null]": {
+      "starts_at": "2027-01-20T06:05:00+02:00",
+      "ends_at": "2027-01-20T06:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/20270120"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "68ba204d-6c75-4235-8b6d-63ee4cd9c8e2"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-20T05:10:00+00:00\", \"Kausi 4, jakso 3/25: Vapaata elämää\"]": {
+      "starts_at": "2027-01-20T07:10:00+02:00",
+      "ends_at": "2027-01-20T07:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 3/25: Vapaata elämää",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        },
+        {
+          "url": "https://www.telsu.fi/20270120"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "4012226d-80a0-4e4e-b7d3-20708df6f2ee"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-20T05:35:00+00:00\", \"Kausi 4, jakso 4/25: Hemulitädin vierailu\"]": {
+      "starts_at": "2027-01-20T07:35:00+02:00",
+      "ends_at": "2027-01-20T08:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 4/25: Hemulitädin vierailu",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        },
+        {
+          "url": "https://www.telsu.fi/20270120"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "3d10096a-08d7-44f0-8114-35ebef97922e"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T04:00:00+00:00\", \"Kausi 2, jakso 5/26: Muumipappa muistelee osa 3\"]": {
+      "starts_at": "2027-01-20T06:00:00+02:00",
+      "ends_at": "2027-01-20T06:25:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 5/26: Muumipappa muistelee osa 3",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "38f397e3-8659-40f8-969a-81de67f06a6a"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T04:25:00+00:00\", \"Kausi 2, jakso 6/26: Muumipapan tuoli\"]": {
+      "starts_at": "2027-01-20T06:25:00+02:00",
+      "ends_at": "2027-01-20T06:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 6/26: Muumipapan tuoli",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "da601c5d-8b77-451c-9496-f1cd8b4fbe9e"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T05:15:00+00:00\", \"Kausi 3, jakso 6/24: Aliisan noitakävely\"]": {
+      "starts_at": "2027-01-20T07:15:00+02:00",
+      "ends_at": "2027-01-20T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 6/24: Aliisan noitakävely",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "a43faa88-b95b-4ed0-a696-ba29261106b1"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T05:40:00+00:00\", \"Kausi 3, jakso 7/24: Uskomaton lahja\"]": {
+      "starts_at": "2027-01-20T07:40:00+02:00",
+      "ends_at": "2027-01-20T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 7/24: Uskomaton lahja",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "0939e2fa-1ae9-4c7b-b225-5f5df15f33f9"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T06:05:00+00:00\", \"Kausi 3, jakso 8/24: Kuningatarsmaragdi\"]": {
+      "starts_at": "2027-01-20T08:05:00+02:00",
+      "ends_at": "2027-01-20T08:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 8/24: Kuningatarsmaragdi",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "3fb79ac1-3c3a-4af6-8b78-6f6dd18f0afd"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T09:45:00+00:00\", \"Kausi 4, jakso 20/25: Merenneito ja lohikäärmeen kyynel\"]": {
+      "starts_at": "2027-01-20T11:45:00+02:00",
+      "ends_at": "2027-01-20T12:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 20/25: Merenneito ja lohikäärmeen kyynel",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "334d7b5c-886c-44c0-806e-6a208aa7751d"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T10:10:00+00:00\", \"Kausi 4, jakso 21/25: Retki renessanssiin\"]": {
+      "starts_at": "2027-01-20T12:10:00+02:00",
+      "ends_at": "2027-01-20T12:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 21/25: Retki renessanssiin",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "6afa3e19-ebac-4538-8267-190008c55a16"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T10:35:00+00:00\", \"Kausi 4, jakso 22/25: Punainen Kuutamo\"]": {
+      "starts_at": "2027-01-20T12:35:00+02:00",
+      "ends_at": "2027-01-20T13:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 22/25: Punainen Kuutamo",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "35d33aa1-e29a-409f-b48c-004a25062886"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T11:00:00+00:00\", \"Kausi 4, jakso 23/25: Koulunpenkille\"]": {
+      "starts_at": "2027-01-20T13:00:00+02:00",
+      "ends_at": "2027-01-20T13:25:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 23/25: Koulunpenkille",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "bc497e96-f887-483f-9cd1-2bdbc8ba7281"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-20T11:25:00+00:00\", \"Kausi 4, jakso 24/25: Lumimiehen tarina\"]": {
+      "starts_at": "2027-01-20T13:25:00+02:00",
+      "ends_at": "2027-01-20T13:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 24/25: Lumimiehen tarina",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=18"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "9ae7a7f7-35d7-4bfe-bd9f-88ae02ac0e3a"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2027-01-21T04:05:00+00:00\", null]": {
+      "starts_at": "2027-01-21T06:05:00+02:00",
+      "ends_at": "2027-01-21T06:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/20270121"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "270233ce-27bb-4cd4-9459-98a76368dd7a"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-21T05:10:00+00:00\", null]": {
+      "starts_at": "2027-01-21T07:10:00+02:00",
+      "ends_at": "2027-01-21T07:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/20270121"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "e199092d-b191-4c09-8914-584b3cd8d23c"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-21T05:35:00+00:00\", null]": {
+      "starts_at": "2027-01-21T07:35:00+02:00",
+      "ends_at": "2027-01-21T08:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/20270121"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "6daea80f-be91-4f84-aaaf-43c7d20479be"
+    },
+    "[\"tmdb_id-67575\", \"nelonen\", \"2027-01-22T04:05:00+00:00\", null]": {
+      "starts_at": "2027-01-22T06:05:00+02:00",
+      "ends_at": "2027-01-22T06:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/20270122"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "nelonen",
+      "broadcast_id": "e72c741c-c0ed-4f67-bad8-25555d25826d"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-22T05:15:00+00:00\", \"Kausi 4, jakso 15/25: Nipsu on reipas apuri\"]": {
+      "starts_at": "2027-01-22T07:15:00+02:00",
+      "ends_at": "2027-01-22T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 15/25: Nipsu on reipas apuri",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        },
+        {
+          "url": "https://www.telsu.fi/20270122"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "1ecec630-1de6-406c-96ad-968a34620fe0"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-22T05:40:00+00:00\", \"Kausi 4, jakso 16/25: Muumipeikko ja Haisuli vaihtavat paikkaa\"]": {
+      "starts_at": "2027-01-22T07:40:00+02:00",
+      "ends_at": "2027-01-22T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 16/25: Muumipeikko ja Haisuli vaihtavat paikkaa",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        },
+        {
+          "url": "https://www.telsu.fi/20270122"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "0fdbef65-8bbb-49d2-9af1-fb377c0611cb"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T04:00:00+00:00\", \"Kausi 2, jakso 13/26: Primadonna ja voimamies\"]": {
+      "starts_at": "2027-01-22T06:00:00+02:00",
+      "ends_at": "2027-01-22T06:25:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 13/26: Primadonna ja voimamies",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8d62d012-c172-4ddc-9b18-8aaee058c18c"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T04:25:00+00:00\", \"Kausi 2, jakso 14/26: Palaa kotiin Nuuskamuikkunen!\"]": {
+      "starts_at": "2027-01-22T06:25:00+02:00",
+      "ends_at": "2027-01-22T06:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 14/26: Palaa kotiin Nuuskamuikkunen!",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "5f62de41-c12a-4744-b7cc-0d7beb503ec9"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T05:15:00+00:00\", \"Kausi 3, jakso 18/24: Muumipeikko povaa tulevaisuutta\"]": {
+      "starts_at": "2027-01-22T07:15:00+02:00",
+      "ends_at": "2027-01-22T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 18/24: Muumipeikko povaa tulevaisuutta",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "0d02034d-f67b-4892-8cff-55d0238da5a8"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T05:40:00+00:00\", \"Kausi 3, jakso 19/24: Iso pamaus\"]": {
+      "starts_at": "2027-01-22T07:40:00+02:00",
+      "ends_at": "2027-01-22T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 19/24: Iso pamaus",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "4708da9d-d7ca-4195-a9f2-8722c529fed7"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T06:05:00+00:00\", \"Kausi 3, jakso 20/24: Muumipappa tahtoo nuortua\"]": {
+      "starts_at": "2027-01-22T08:05:00+02:00",
+      "ends_at": "2027-01-22T08:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 20/24: Muumipappa tahtoo nuortua",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "c3627a7d-3e49-42d8-85c0-2dc76c9009c2"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T08:30:00+00:00\", \"Kausi 1, jakso 15/26: Noitametsän asukkaat\"]": {
+      "starts_at": "2027-01-22T10:30:00+02:00",
+      "ends_at": "2027-01-22T10:55:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 15/26: Noitametsän asukkaat",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "de3fcd74-0b48-42aa-96aa-d38987497aa5"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T08:55:00+00:00\", \"Kausi 1, jakso 16/26: Kohta tulee joulu\"]": {
+      "starts_at": "2027-01-22T10:55:00+02:00",
+      "ends_at": "2027-01-22T11:20:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 16/26: Kohta tulee joulu",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "1ff4a868-4339-4158-bfa1-a041ee105883"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T09:20:00+00:00\", \"Kausi 1, jakso 17/26: Matka majakalle\"]": {
+      "starts_at": "2027-01-22T11:20:00+02:00",
+      "ends_at": "2027-01-22T11:45:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 17/26: Matka majakalle",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "6aaa4236-2bfa-4caa-bb46-a454d4ece33b"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T09:45:00+00:00\", \"Kausi 1, jakso 18/26: Majakan vartija\"]": {
+      "starts_at": "2027-01-22T11:45:00+02:00",
+      "ends_at": "2027-01-22T12:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 18/26: Majakan vartija",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "0b182426-595f-49fd-b728-0a9db861ee49"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-22T10:10:00+00:00\", \"Kausi 1, jakso 19/26: Vilijonkka muuttaa naapuriin\"]": {
+      "starts_at": "2027-01-22T12:10:00+02:00",
+      "ends_at": "2027-01-22T12:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 19/26: Vilijonkka muuttaa naapuriin",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=20"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8a98c9a8-9393-4f31-b578-26142a3f3923"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2027-01-23T04:25:00+00:00\", \"Kausi 4, jakso 9/25: Aikamatka esi-isien luo\"]": {
+      "starts_at": "2027-01-23T06:25:00+02:00",
+      "ends_at": "2027-01-23T06:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 9/25: Aikamatka esi-isien luo",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "bbf2cebe-f8ca-4c63-93aa-be722d7dba83"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2027-01-23T04:50:00+00:00\", \"Kausi 4, jakso 10/25: Tahmatassu ja salaisuudet\"]": {
+      "starts_at": "2027-01-23T06:50:00+02:00",
+      "ends_at": "2027-01-23T07:15:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 10/25: Tahmatassu ja salaisuudet",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "815de104-5dc0-47af-851a-5e0ddab737ab"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-23T05:15:00+00:00\", \"Kausi 4, jakso 11/25: Vierailulla Mimmi-tädin luona\"]": {
+      "starts_at": "2027-01-23T07:15:00+02:00",
+      "ends_at": "2027-01-23T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 11/25: Vierailulla Mimmi-tädin luona",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "2e294ee6-1f19-471d-9a83-df76bb325f36"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-23T05:40:00+00:00\", \"Kausi 4, jakso 12/25: Aikamatka aavikolle\"]": {
+      "starts_at": "2027-01-23T07:40:00+02:00",
+      "ends_at": "2027-01-23T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 12/25: Aikamatka aavikolle",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "3bc17cc0-b3b1-4ae9-8d46-458fb57544d5"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T04:00:00+00:00\", \"Kausi 2, jakso 11/26: Muumilaakson varas\"]": {
+      "starts_at": "2027-01-23T06:00:00+02:00",
+      "ends_at": "2027-01-23T06:25:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 11/26: Muumilaakson varas",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "84a1419f-1580-46fb-8c29-64bdebe824f9"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T04:25:00+00:00\", \"Kausi 2, jakso 12/26: Taianomainen auringonpimennys\"]": {
+      "starts_at": "2027-01-23T06:25:00+02:00",
+      "ends_at": "2027-01-23T06:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 12/26: Taianomainen auringonpimennys",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "28b9481f-7eef-4b9c-a7d0-3112ccb96cfa"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T05:15:00+00:00\", \"Kausi 3, jakso 15/24: Hienot naamiaiset\"]": {
+      "starts_at": "2027-01-23T07:15:00+02:00",
+      "ends_at": "2027-01-23T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 15/24: Hienot naamiaiset",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "2928fc98-aa0e-46db-9143-a1aefb5522c3"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T05:40:00+00:00\", \"Kausi 3, jakso 16/24: Vampyyri hukassa\"]": {
+      "starts_at": "2027-01-23T07:40:00+02:00",
+      "ends_at": "2027-01-23T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 16/24: Vampyyri hukassa",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "5d7ea304-5a93-4049-89b6-b17dc8162980"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T06:05:00+00:00\", \"Kausi 3, jakso 17/24: Hirmuinen Pikku Myy\"]": {
+      "starts_at": "2027-01-23T08:05:00+02:00",
+      "ends_at": "2027-01-23T08:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 17/24: Hirmuinen Pikku Myy",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "8a923137-66bc-414e-b84f-4754925e7f20"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T08:30:00+00:00\", \"Kausi 1, jakso 10/26: Arvoituksellinen matkalaukku\"]": {
+      "starts_at": "2027-01-23T10:30:00+02:00",
+      "ends_at": "2027-01-23T10:55:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 10/26: Arvoituksellinen matkalaukku",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "6daa7268-0e8f-47d9-ab0f-e3113b64d5b5"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T08:55:00+00:00\", \"Kausi 1, jakso 11/26: Muumipeikko löytää lohikäärmeen\"]": {
+      "starts_at": "2027-01-23T10:55:00+02:00",
+      "ends_at": "2027-01-23T11:20:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 11/26: Muumipeikko löytää lohikäärmeen",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "27fb1d2f-c7d6-478f-96bc-2893e2cc204d"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T09:20:00+00:00\", \"Kausi 1, jakso 12/26: Taikuri ja kuningasrubiini\"]": {
+      "starts_at": "2027-01-23T11:20:00+02:00",
+      "ends_at": "2027-01-23T11:45:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 12/26: Taikuri ja kuningasrubiini",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "dd1e2ab8-3252-4572-b3e3-e2bbf3eb31ad"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T09:45:00+00:00\", \"Kausi 1, jakso 13/26: Prinsessa Niiskuneiti\"]": {
+      "starts_at": "2027-01-23T11:45:00+02:00",
+      "ends_at": "2027-01-23T12:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 13/26: Prinsessa Niiskuneiti",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "a47f3e88-6394-44c2-8b21-ca155c6f5060"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-23T10:10:00+00:00\", \"Kausi 1, jakso 14/26: Muumimamman ruokahuolet\"]": {
+      "starts_at": "2027-01-23T12:10:00+02:00",
+      "ends_at": "2027-01-23T12:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 14/26: Muumimamman ruokahuolet",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=21"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "92a0abae-705a-4da2-99ee-54392522e6d0"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2027-01-24T04:25:00+00:00\", \"Kausi 4, jakso 13/25: Aikamatka Kleopatran luo\"]": {
+      "starts_at": "2027-01-24T06:25:00+02:00",
+      "ends_at": "2027-01-24T06:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 13/25: Aikamatka Kleopatran luo",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "a4c74867-3dbb-4068-aa39-6ca33ceba2cd"
+    },
+    "[\"tmdb_id-67575\", \"mtv3\", \"2027-01-24T04:50:00+00:00\", \"Kausi 4, jakso 14/25: Aarrekartta\"]": {
+      "starts_at": "2027-01-24T06:50:00+02:00",
+      "ends_at": "2027-01-24T07:15:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 14/25: Aarrekartta",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv3",
+      "broadcast_id": "e3d3babd-4741-4ddf-97bb-5e001318932b"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-24T05:15:00+00:00\", \"Kausi 4, jakso 15/25: Nipsu on reipas apuri\"]": {
+      "starts_at": "2027-01-24T07:15:00+02:00",
+      "ends_at": "2027-01-24T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 15/25: Nipsu on reipas apuri",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "e94fdc96-5e1a-407b-80d4-5c202e706a93"
+    },
+    "[\"tmdb_id-67575\", \"sub\", \"2027-01-24T05:40:00+00:00\", \"Kausi 4, jakso 16/25: Muumipeikko ja Haisuli vaihtavat paikkaa\"]": {
+      "starts_at": "2027-01-24T07:40:00+02:00",
+      "ends_at": "2027-01-24T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 4, jakso 16/25: Muumipeikko ja Haisuli vaihtavat paikkaa",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "sub",
+      "broadcast_id": "b4f32669-f0fe-4c92-9137-6974446c64be"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T04:00:00+00:00\", \"Kausi 2, jakso 13/26: Primadonna ja voimamies\"]": {
+      "starts_at": "2027-01-24T06:00:00+02:00",
+      "ends_at": "2027-01-24T06:25:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 13/26: Primadonna ja voimamies",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "7517610c-1722-4116-88ba-b13cca92c0a0"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T04:25:00+00:00\", \"Kausi 2, jakso 14/26: Palaa kotiin Nuuskamuikkunen!\"]": {
+      "starts_at": "2027-01-24T06:25:00+02:00",
+      "ends_at": "2027-01-24T06:50:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 2, jakso 14/26: Palaa kotiin Nuuskamuikkunen!",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "62e0d91a-6a97-4ce3-a5f9-2eddf9a3adef"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T05:15:00+00:00\", \"Kausi 3, jakso 18/24: Muumipeikko povaa tulevaisuutta\"]": {
+      "starts_at": "2027-01-24T07:15:00+02:00",
+      "ends_at": "2027-01-24T07:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 18/24: Muumipeikko povaa tulevaisuutta",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "11d22ae9-1f45-476a-8155-38393f700a4a"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T05:40:00+00:00\", \"Kausi 3, jakso 19/24: Iso pamaus\"]": {
+      "starts_at": "2027-01-24T07:40:00+02:00",
+      "ends_at": "2027-01-24T08:05:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 19/24: Iso pamaus",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "7bd9896b-9141-444a-adb3-57ae19059c19"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T06:05:00+00:00\", \"Kausi 3, jakso 20/24: Muumipappa tahtoo nuortua\"]": {
+      "starts_at": "2027-01-24T08:05:00+02:00",
+      "ends_at": "2027-01-24T08:30:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 3, jakso 20/24: Muumipappa tahtoo nuortua",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "ad45ae64-1773-45ca-9a7d-55f2ce4b25a7"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T08:30:00+00:00\", \"Kausi 1, jakso 15/26: Noitametsän asukkaat\"]": {
+      "starts_at": "2027-01-24T10:30:00+02:00",
+      "ends_at": "2027-01-24T10:55:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 15/26: Noitametsän asukkaat",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "374a0c06-5027-49fe-9421-12fd46b65c76"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T08:55:00+00:00\", \"Kausi 1, jakso 16/26: Kohta tulee joulu\"]": {
+      "starts_at": "2027-01-24T10:55:00+02:00",
+      "ends_at": "2027-01-24T11:20:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 16/26: Kohta tulee joulu",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "62d65cdd-93c1-4804-b145-5fb647edd56b"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T09:20:00+00:00\", \"Kausi 1, jakso 17/26: Matka majakalle\"]": {
+      "starts_at": "2027-01-24T11:20:00+02:00",
+      "ends_at": "2027-01-24T11:45:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 17/26: Matka majakalle",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "7b2065e6-2d76-4e64-ab08-d52fea99ebd6"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T09:45:00+00:00\", \"Kausi 1, jakso 18/26: Majakan vartija\"]": {
+      "starts_at": "2027-01-24T11:45:00+02:00",
+      "ends_at": "2027-01-24T12:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 18/26: Majakan vartija",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "5b9d1d7e-1f3f-4aca-bf5a-e468161ca926"
+    },
+    "[\"tmdb_id-67575\", \"mtv juniori\", \"2027-01-24T10:10:00+00:00\", \"Kausi 1, jakso 19/26: Vilijonkka muuttaa naapuriin\"]": {
+      "starts_at": "2027-01-24T12:10:00+02:00",
+      "ends_at": "2027-01-24T12:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T11:27:45+02:00",
+      "episode": "Kausi 1, jakso 19/26: Vilijonkka muuttaa naapuriin",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": null
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=22"
+        }
+      ],
+      "program_id": "tmdb_id-67575",
+      "channel_id": "mtv juniori",
+      "broadcast_id": "a92ba467-36ff-440c-9cc2-68dbec85b553"
     }
   },
   "streaming_services": {
@@ -3669,10 +4935,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 2\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": "2027-03-29T04:00:00+00:00",
+      "available_from": "2027-03-29T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 2",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -3688,10 +4958,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 3\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": "2027-03-30T04:00:00+00:00",
+      "available_from": "2027-03-30T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 3",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -3707,10 +4981,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 4\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": "2027-03-31T04:00:00+00:00",
+      "available_from": "2027-03-31T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 4",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -3935,10 +5213,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 16\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": null,
+      "available_from": "2027-04-16T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 16",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -3954,10 +5236,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 17\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": null,
+      "available_from": "2027-04-19T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 17",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -3973,10 +5259,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 18\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": null,
+      "available_from": "2027-04-20T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 18",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -3992,10 +5282,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 19\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": null,
+      "available_from": "2027-04-21T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 19",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
@@ -4011,10 +5305,14 @@
     },
     "[\"tmdb_id-67575\", \"ruutu\", \"\", \"Jakso 20\", \"https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita\"]": {
       "source_id": null,
-      "available_from": null,
+      "available_from": "2027-04-22T03:00:00+00:00",
       "available_until": null,
-      "observed_at": "2026-12-27T00:31:44+02:00",
+      "observed_at": "2027-01-02T11:27:45+02:00",
       "episode": "Jakso 20",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
       "urls": {
         "program": "https://www.ruutu.fi/ohjelmat/muumilaakson-tarinoita",
         "streaming": null
