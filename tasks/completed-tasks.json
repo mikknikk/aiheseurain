@@ -4671,5 +4671,13 @@
     "task_type_id": "news-report",
     "period_end": "2027-01-02T19:49:29+02:00",
     "published_at": "2027-01-02T19:49:58+02:00"
+  },
+  {
+    "task_id": "uutiset_news-report--20270102T195002+0200-ccf857c8",
+    "monitor_id": "uutiset_news-report",
+    "topic_id": "uutiset",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-02T19:53:12+02:00",
+    "published_at": "2027-01-02T19:53:56+02:00"
   }
 ]

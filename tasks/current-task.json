@@ -1,9 +1,9 @@
 {
-  "monitor_id": "uutiset_news-report",
-  "topic_id": "uutiset",
+  "monitor_id": "tokusatsu_news-report",
+  "topic_id": "tokusatsu",
   "task_type_id": "news-report",
   "profiles": [],
-  "period_start": "2027-01-02T08:32:05+02:00",
-  "activated_at": "2027-01-02T19:50:02+02:00",
-  "task_id": "uutiset_news-report--20270102T195002+0200-ccf857c8"
+  "period_start": "2027-01-02T11:11:00+02:00",
+  "activated_at": "2027-01-02T19:54:00+02:00",
+  "task_id": "tokusatsu_news-report--20270102T195400+0200-422954b1"
 }
