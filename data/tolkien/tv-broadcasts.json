@@ -19,7 +19,7 @@
       "imdb_id": "tt7631058"
     },
     "tmdb_id-57158": {
-      "title": "Hobitti - Smaugin autioittama maa",
+      "title": "Hobitti – Smaugin autioittama maa",
       "media_type": "movie",
       "original_title": "The Hobbit: The Desolation of Smaug",
       "year": 2013,
@@ -252,6 +252,31 @@
       "program_id": "[\"tv\", \"Tolkien : La véritable histoire des anneaux\", 2024]",
       "channel_id": "arte",
       "broadcast_id": "057ac876-e3fe-4e75-a45c-b66fa54364b2"
+    },
+    "[\"tmdb_id-57158\", \"nelonen\", \"2027-01-03T18:10:00+00:00\", null]": {
+      "starts_at": "2027-01-03T20:10:00+02:00",
+      "ends_at": "2027-01-03T23:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T20:12:43+02:00",
+      "episode": null,
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://www.telsu.fi/hobitti-smaugin-autioittama-maa"
+      },
+      "sources": [
+        {
+          "url": "https://www.telsu.fi/hobitti-smaugin-autioittama-maa"
+        },
+        {
+          "url": "https://www.telsu.fi/sunnuntai/nelonen"
+        }
+      ],
+      "program_id": "tmdb_id-57158",
+      "channel_id": "nelonen",
+      "broadcast_id": "ba3b4120-7ea9-46a4-a947-11b986901ad5"
     }
   },
   "streaming_services": {
