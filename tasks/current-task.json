@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tokusatsu_review",
-  "topic_id": "tokusatsu",
-  "task_type_id": "review",
+  "monitor_id": "intialaiset-elokuvat_tv-monitor",
+  "topic_id": "intialaiset-elokuvat",
+  "task_type_id": "tv-monitor",
   "profiles": [],
   "period_start": null,
-  "activated_at": "2027-01-02T11:13:03+02:00",
-  "task_id": "tokusatsu_review--20270102T111303+0200-9870eaeb"
+  "activated_at": "2027-01-02T11:14:18+02:00",
+  "task_id": "intialaiset-elokuvat_tv-monitor--20270102T111418+0200-2f765b08"
 }
