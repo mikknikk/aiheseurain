@@ -1384,6 +1384,7 @@
       "starts_at": "2027-01-02T19:30:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": "Sali 9",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1400,16 +1401,31 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18790",
+          "type": "ticketing",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kinoafisha listaa näytöksen. Finnkinon dynaaminen sivu näytti tarkistettaessa vain 1.1. näytöksen, joten tämä aika on vahvistettu kolmannen osapuolen listauksesta.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Finnkinon 2.1. ohjelmanäkymä näyttää ajan 19.30 ja salin 9. Leffavuoron listauksessa on sama näytös ja suora Finnkinon lippulinkki.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
       "urls": {
-        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
-        "ticket": null
+        "screening": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18790"
       },
       "source_screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74",
       "screening_id": "b439fe84-69ba-4043-951d-7d68d9006a74"
@@ -1418,6 +1434,7 @@
       "starts_at": "2027-01-03T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": "Sali 5",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1434,16 +1451,31 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18828",
+          "type": "ticketing",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Leffavuoro listaa ajan 20.00 ja salin 5 sekä linkittää suoraan Finnkinon lipunmyyntiin.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
       "urls": {
-        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
-        "ticket": null
+        "screening": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18828"
       },
       "source_screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5",
       "screening_id": "75d163c4-e8f6-4bb0-a8ee-fe9c3c78e4f5"
@@ -1452,6 +1484,7 @@
       "starts_at": "2027-01-04T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": "Sali 5",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1468,16 +1501,31 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18900",
+          "type": "ticketing",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Leffavuoro listaa ajan 20.00 ja salin 5 sekä linkittää suoraan Finnkinon lipunmyyntiin.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
       "urls": {
-        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
-        "ticket": null
+        "screening": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18900"
       },
       "source_screening_id": "d6202817-90f8-463e-9aa7-8c8753300614",
       "screening_id": "d6202817-90f8-463e-9aa7-8c8753300614"
@@ -1486,6 +1534,7 @@
       "starts_at": "2027-01-05T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": "Sali 5",
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1502,16 +1551,31 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18835",
+          "type": "ticketing",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Leffavuoro listaa ajan 20.00 ja salin 5 sekä linkittää suoraan Finnkinon lipunmyyntiin.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
       "urls": {
-        "screening": "https://fi.kinoafisha.info/helsinki/movies/8387754/",
-        "ticket": null
+        "screening": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+        "ticket": "https://www.finnkino.fi/liput/valitse-paikat/?showtimeId=1100-18835"
       },
       "source_screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf",
       "screening_id": "e8f3f55d-f6dd-46e1-866d-67c990600adf"
@@ -1520,6 +1584,7 @@
       "starts_at": "2027-01-06T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": null,
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1536,10 +1601,20 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Kinoafisha listaa näytöksen klo 20.00. Salia ei voitu vahvistaa ajantasaisesta päiväkohtaisesta lähteestä.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1554,6 +1629,7 @@
       "starts_at": "2027-01-07T20:00:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": null,
       "language": {
         "dialogue": "hi",
         "subtitles": [
@@ -1570,10 +1646,20 @@
           "url": "https://www.finnkino.fi/en/films/king/HO00000745/",
           "type": "theater",
           "accessed_at": "2026-12-22T15:22:23+02:00"
+        },
+        {
+          "url": "https://leffavuoro.fi/teatteri/finnkino-kinopalatsi-helsinki/",
+          "type": "other",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
+        },
+        {
+          "url": "https://www.finnkino.fi/elokuvat/king/HO00000745/",
+          "type": "theater",
+          "accessed_at": "2027-01-02T07:08:20+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kinoafisha listaa näytöksen; erillistä päivämääräkohtaista Finnkino-näkymää ei saatu tarkistettua.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Kinoafisha listaa näytöksen klo 20.00. Salia ei voitu vahvistaa ajantasaisesta päiväkohtaisesta lähteestä.",
       "film_id": "tmdb-1145110",
       "venue_id": "finnkino-kinopalatsi--helsinki",
       "hall_id": null,
@@ -1632,6 +1718,7 @@
       "starts_at": "2027-01-03T18:45:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": null,
       "language": {
         "dialogue": "ta",
         "subtitles": [
@@ -1655,8 +1742,8 @@
           "accessed_at": "2027-01-01T06:58:04+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kino Myyri ilmoittaa puhekieleksi tamilin, tekstitykseksi englannin, ikärajaksi K-18 ja kestoksi 159 min. IMDb tt26439541; TMDB-tunnistetta ei varmistettu.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Kino Myyrin ilmoittama puhekieli on tamili ja tekstitys englanniksi; ikäraja K-18, kesto 159 min.",
       "film_id": "imdb-tt26439541",
       "venue_id": "kino-myyri--vantaa",
       "hall_id": null,
@@ -1664,12 +1751,14 @@
         "screening": "https://kinomyyri.fi/film/irandu-vaanam/",
         "ticket": "https://kinomyyri.fi/checkout/ce7075e9-41fe-45d9-9865-4be74713465b/"
       },
+      "source_screening_id": "e2b31c4d-1b6f-47d4-8d1c-41f99f66ec3e",
       "screening_id": "e2b31c4d-1b6f-47d4-8d1c-41f99f66ec3e"
     },
     "[\"slot\",\"imdb-tt26439541\",\"kino-myyri--vantaa\",\"2027-01-08T17:15:00+00:00\"]": {
       "starts_at": "2027-01-08T19:15:00+02:00",
       "timezone": "Europe/Helsinki",
       "status": "scheduled",
+      "screen": null,
       "language": {
         "dialogue": "ta",
         "subtitles": [
@@ -1693,8 +1782,8 @@
           "accessed_at": "2027-01-01T06:58:04+02:00"
         }
       ],
-      "observed_at": "2027-01-01T06:58:04+02:00",
-      "notes": "Kino Myyri ilmoittaa puhekieleksi tamilin, tekstitykseksi englannin, ikärajaksi K-18 ja kestoksi 159 min. IMDb tt26439541; TMDB-tunnistetta ei varmistettu.",
+      "observed_at": "2027-01-02T07:08:20+02:00",
+      "notes": "Kino Myyrin ilmoittama puhekieli on tamili ja tekstitys englanniksi; ikäraja K-18, kesto 159 min.",
       "film_id": "imdb-tt26439541",
       "venue_id": "kino-myyri--vantaa",
       "hall_id": null,
@@ -1702,6 +1791,7 @@
         "screening": "https://kinomyyri.fi/film/irandu-vaanam/",
         "ticket": "https://kinomyyri.fi/checkout/0d461e35-c740-411c-94e0-4136ebdc013e/"
       },
+      "source_screening_id": "53a5ab73-9662-4a78-a4eb-ea1b2a77814a",
       "screening_id": "53a5ab73-9662-4a78-a4eb-ea1b2a77814a"
     }
   }
