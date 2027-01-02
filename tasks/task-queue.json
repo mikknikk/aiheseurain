@@ -1,12 +1,5 @@
 [
   {
-    "monitor_id": "tolkien_event-monitor",
-    "topic_id": "tolkien",
-    "task_type_id": "event-monitor",
-    "profiles": [],
-    "period_start": null
-  },
-  {
     "monitor_id": "tolkien_screening-monitor",
     "topic_id": "tolkien",
     "task_type_id": "screening-monitor",
@@ -149,5 +142,14 @@
     "task_type_id": "tv-monitor",
     "profiles": [],
     "period_start": null
+  },
+  {
+    "monitor_id": "striimauskulttuuri_news-report_striimaajat-ja-aiheet",
+    "topic_id": "striimauskulttuuri",
+    "task_type_id": "news-report",
+    "profiles": [
+      "striimaajat-ja-aiheet"
+    ],
+    "period_start": "2027-01-02T11:33:20+02:00"
   }
 ]
