@@ -1,9 +1,11 @@
 {
-  "monitor_id": "tolkien_tv-monitor",
-  "topic_id": "tolkien",
-  "task_type_id": "tv-monitor",
-  "profiles": [],
+  "monitor_id": "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027",
+  "topic_id": "tulevaisuus",
+  "task_type_id": "bingo-monitor",
+  "profiles": [
+    "tulevaisuusbingo-2027"
+  ],
   "period_start": null,
-  "activated_at": "2027-01-02T20:12:04+02:00",
-  "task_id": "tolkien_tv-monitor--20270102T201204+0200-9edfb6e3"
+  "activated_at": "2027-01-02T20:13:22+02:00",
+  "task_id": "tulevaisuus_bingo-monitor_tulevaisuusbingo-2027--20270102T201322+0200-586fe534"
 }
