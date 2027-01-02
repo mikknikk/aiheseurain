@@ -1,12 +1,5 @@
 [
   {
-    "monitor_id": "gurmeet-ram-rahim_news-report",
-    "topic_id": "gurmeet-ram-rahim",
-    "task_type_id": "news-report",
-    "profiles": [],
-    "period_start": "2027-01-01T07:41:59+02:00"
-  },
-  {
     "monitor_id": "avaruus_news-report",
     "topic_id": "avaruus",
     "task_type_id": "news-report",
@@ -148,6 +141,13 @@
   {
     "monitor_id": "euroviisut_news-report",
     "topic_id": "euroviisut",
+    "task_type_id": "news-report",
+    "profiles": [],
+    "period_start": "2027-01-02T06:51:44+02:00"
+  },
+  {
+    "monitor_id": "taylor-swift_news-report",
+    "topic_id": "taylor-swift",
     "task_type_id": "news-report",
     "profiles": [],
     "period_start": "2027-01-02T06:51:44+02:00"
