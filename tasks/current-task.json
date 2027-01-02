@@ -1,9 +1,9 @@
 {
-  "monitor_id": "tokusatsu_news-report",
+  "monitor_id": "tokusatsu_review",
   "topic_id": "tokusatsu",
-  "task_type_id": "news-report",
+  "task_type_id": "review",
   "profiles": [],
-  "period_start": "2027-01-02T11:11:00+02:00",
-  "activated_at": "2027-01-02T19:54:00+02:00",
-  "task_id": "tokusatsu_news-report--20270102T195400+0200-422954b1"
+  "period_start": null,
+  "activated_at": "2027-01-02T19:56:37+02:00",
+  "task_id": "tokusatsu_review--20270102T195637+0200-9cb9b657"
 }
