@@ -73,6 +73,13 @@
     "[\"movie\", \"Muumien Maailma - Joulujuhla ja muita Muumi-tarinoita\", null]": {
       "title": "Muumien Maailma - Joulujuhla ja muita Muumi-tarinoita",
       "media_type": "movie"
+    },
+    "imdb_id-tt0146012": {
+      "title": "Muumilaakson tarinoita",
+      "media_type": "tv",
+      "original_title": "Tanoshii Mūmin Ikka",
+      "year": 1990,
+      "imdb_id": "tt0146012"
     }
   },
   "channels": {
@@ -4512,6 +4519,56 @@
       "program_id": "tmdb_id-67575",
       "channel_id": "mtv juniori",
       "broadcast_id": "a92ba467-36ff-440c-9cc2-68dbec85b553"
+    },
+    "[\"imdb_id-tt0146012\", \"nelonen\", \"2027-01-03T04:15:00+00:00\", \"Kausi 1, jakso 17/26\"]": {
+      "starts_at": "2027-01-03T06:15:00+02:00",
+      "ends_at": "2027-01-03T06:35:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T20:17:00+02:00",
+      "episode": "Kausi 1, jakso 17/26",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/?day=3"
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=3"
+        },
+        {
+          "url": "https://www.telsu.fi/sunnuntai/nelonen"
+        }
+      ],
+      "program_id": "imdb_id-tt0146012",
+      "channel_id": "nelonen",
+      "broadcast_id": "f54dbeba-d12d-4dd2-aab2-c0ab38be5986"
+    },
+    "[\"imdb_id-tt0146012\", \"nelonen\", \"2027-01-03T04:35:00+00:00\", \"Kausi 1, jakso 18/26\"]": {
+      "starts_at": "2027-01-03T06:35:00+02:00",
+      "ends_at": "2027-01-03T07:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T20:17:00+02:00",
+      "episode": "Kausi 1, jakso 18/26",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/?day=3"
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/?day=3"
+        },
+        {
+          "url": "https://www.telsu.fi/sunnuntai/nelonen"
+        }
+      ],
+      "program_id": "imdb_id-tt0146012",
+      "channel_id": "nelonen",
+      "broadcast_id": "89509923-23a9-4c6b-ab15-8417153cb404"
     }
   },
   "streaming_services": {
