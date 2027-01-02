@@ -4487,5 +4487,13 @@
     "task_type_id": "event-monitor",
     "period_end": "2027-01-02T07:15:00+02:00",
     "published_at": "2027-01-02T07:15:35+02:00"
+  },
+  {
+    "task_id": "shakkidraamat_news-report--20270102T071539+0200-60d26f38",
+    "monitor_id": "shakkidraamat_news-report",
+    "topic_id": "shakkidraamat",
+    "task_type_id": "news-report",
+    "period_end": "2027-01-02T07:16:18+02:00",
+    "published_at": "2027-01-02T07:16:18+02:00"
   }
 ]
