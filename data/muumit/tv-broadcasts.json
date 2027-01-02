@@ -3149,6 +3149,103 @@
       "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
       "channel_id": "sub",
       "broadcast_id": "e9d3ac69-5d85-4143-9477-0b661f139156"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumilaakson tarinoita\\\", 1991]\", \"nelonen\", \"2027-01-02T04:15:00+00:00\", \"Kausi 1, jakso 15/26\"]": {
+      "starts_at": "2027-01-02T06:15:00+02:00",
+      "ends_at": "2027-01-02T06:40:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T06:47:56+02:00",
+      "episode": "Kausi 1, jakso 15/26",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://www.tvohjelmat.net/kanava/nelonen-hd?date=2027-01-02"
+        },
+        {
+          "url": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
+      "channel_id": "nelonen",
+      "broadcast_id": "732045cc-c8f5-46d9-85cb-15f0cf55c13b"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumilaakson tarinoita\\\", 1991]\", \"nelonen\", \"2027-01-02T04:40:00+00:00\", \"Kausi 1, jakso 16/26\"]": {
+      "starts_at": "2027-01-02T06:40:00+02:00",
+      "ends_at": "2027-01-02T07:00:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T06:47:56+02:00",
+      "episode": "Kausi 1, jakso 16/26",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/ohjelma/muumilaakson-tarinoita"
+      },
+      "sources": [
+        {
+          "url": "https://www.tvohjelmat.net/kanava/nelonen-hd?date=2027-01-02"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
+      "channel_id": "nelonen",
+      "broadcast_id": "90b35b8f-e4bd-45e0-94bc-ceba8bae37e7"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumilaakson tarinoita\\\", 1991]\", \"mtv3\", \"2027-01-02T04:20:00+00:00\", \"Kausi 2, jakso 5/26: Muumipappa muistelee osa 3\"]": {
+      "starts_at": "2027-01-02T06:20:00+02:00",
+      "ends_at": "2027-01-02T06:45:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T06:47:56+02:00",
+      "episode": "Kausi 2, jakso 5/26: Muumipappa muistelee osa 3",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/kanava/mtv3"
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/kanava/mtv3"
+        },
+        {
+          "url": "https://www.tvohjelmat.net/kanava/mtv3-hd?date=2027-01-02"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
+      "channel_id": "mtv3",
+      "broadcast_id": "d5669eec-3b8a-41f0-8c86-99a44d948020"
+    },
+    "[\"[\\\"tv\\\", \\\"Muumilaakson tarinoita\\\", 1991]\", \"mtv3\", \"2027-01-02T04:45:00+00:00\", \"Kausi 2, jakso 6/26: Muumipapan tuoli\"]": {
+      "starts_at": "2027-01-02T06:45:00+02:00",
+      "ends_at": "2027-01-02T07:10:00+02:00",
+      "status": "scheduled",
+      "observed_at": "2027-01-02T06:47:56+02:00",
+      "episode": "Kausi 2, jakso 6/26: Muumipapan tuoli",
+      "language": {
+        "dialogue": null,
+        "subtitles": []
+      },
+      "urls": {
+        "broadcast": "https://tv.fi/kanava/mtv3"
+      },
+      "sources": [
+        {
+          "url": "https://tv.fi/kanava/mtv3"
+        },
+        {
+          "url": "https://www.tvohjelmat.net/kanava/mtv3-hd?date=2027-01-02"
+        }
+      ],
+      "program_id": "[\"tv\", \"Muumilaakson tarinoita\", 1991]",
+      "channel_id": "mtv3",
+      "broadcast_id": "3a5e0ce2-ce62-45c3-99af-dfb89594cb26"
     }
   },
   "streaming_services": {
